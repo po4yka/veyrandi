@@ -450,7 +450,9 @@ struct NativeSharingTests {
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         try await other.commit([.event(try records.expense("10"))], at: later)
         _ = try await other.engine.sync(at: now)
+        // Device records are rewritten under the newest key at each sync; the check is about book records.
         let latest = try await zone.fetch(spaceID: records.space, after: nil).envelopes
+            .filter { $0.header.format == NativeSyncHeader.format }
         #expect(latest.contains { $0.header.epoch == 2 })
         #expect(!latest.contains { $0.header.epoch == 1 && $0.header.objectID != latest.first?.header.objectID })
         owner.remove(); other.remove(); member.remove()

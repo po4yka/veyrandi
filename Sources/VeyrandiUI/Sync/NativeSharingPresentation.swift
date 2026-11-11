@@ -4,6 +4,7 @@
     public import SwiftUI
     import UniformTypeIdentifiers
     public import VeyrandiApplication
+    import VeyrandiCore
 
     struct NativeMembersLink: View {
         @Environment(\.nativeSharingSession) private var session
@@ -110,12 +111,113 @@
         @Environment(\.nativeSyncSession) private var sync
 
         var body: some View {
-            if let session, let access = session.access {
-                NativeSpaceAccessBanner(
-                    access: access, bookName: session.bookName, waiting: sync?.status.waitingCommands ?? 0
-                ) {
-                    Task { await session.acknowledgeChange() }
+            VStack(spacing: 0) {
+                if let session, let access = session.access {
+                    NativeSpaceAccessBanner(
+                        access: access, bookName: session.bookName, waiting: sync?.status.waitingCommands ?? 0
+                    ) {
+                        Task { await session.acknowledgeChange() }
+                    }
                 }
+                if let sync { NativeSyncRootBanner(session: sync) }
+            }
+        }
+    }
+
+    /// "Added by" on a record of a shared book, when another member added it. A private book shows nothing.
+    struct NativeRecordAuthorRow: View {
+        let event: EntityID<LedgerEvent>
+        @Environment(\.nativeSharingSession) private var sharing
+        @Environment(\.nativeSyncSession) private var sync
+        @Environment(NativeLedgerSession.self) private var ledger
+
+        var body: some View {
+            if let name = author {
+                LabeledContent {
+                    Text(verbatim: name)
+                } label: {
+                    Text.shell("Added by")
+                }
+                .accessibilityIdentifier("native.transaction.author")
+            }
+            if participant != nil, author == nil {
+                Color.clear.frame(height: 0).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden).accessibilityHidden(true)
+                    .task(id: participant) {
+                        // The members come from iCloud; they load once when a record of another member opens.
+                        if sharing?.overview.members.isEmpty == true { await sharing?.load() }
+                    }
+            }
+        }
+
+        private var participant: String? {
+            guard let sync, let book = ledger.book, let device = NativeRecordAuthor.deviceID(of: event, in: book)
+            else { return nil }
+            return sync.status.authors[device]
+        }
+
+        private var author: String? {
+            guard let sharing, let participant,
+                let member = sharing.overview.members.first(where: { $0.id == participant }), !member.isCurrentUser
+            else { return nil }
+            return member.name
+        }
+    }
+
+    /// The one sync state that needs the person, with Details to the Sync and backup page.
+    struct NativeSyncRootBanner: View {
+        let session: NativeSyncSession
+        @State private var details = false
+
+        var body: some View {
+            if let banner = NativeSyncBanner(status: session.status, failure: session.failure) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Image(systemName: symbol(banner)).foregroundStyle(.secondary)
+                    message(banner).frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        details = true
+                    } label: {
+                        Text.shell("Details")
+                    }
+                    .accessibilityIdentifier("native.syncBanner.details")
+                }
+                .font(.subheadline)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .background(.bar)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.syncBanner")
+                .sheet(isPresented: $details) {
+                    NavigationStack {
+                        NativeSyncSettings(session: session)
+                            .toolbar {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button {
+                                        details = false
+                                    } label: {
+                                        Text.shell("Done")
+                                    }
+                                }
+                            }
+                    }
+                }
+            }
+        }
+
+        private func symbol(_ banner: NativeSyncBanner) -> String {
+            switch banner {
+            case .needsReview: "exclamationmark.icloud"
+            case .offline, .signedOut, .removed: "icloud.slash"
+            case .storageFull: "externaldrive.badge.exclamationmark"
+            }
+        }
+
+        private func message(_ banner: NativeSyncBanner) -> Text {
+            switch banner {
+            case .needsReview(let count): Text.shell("Sync: \(count) changes need review")
+            case .offline(let waiting): Text.shell("Offline. \(waiting) changes wait on this device")
+            case .storageFull(let waiting): Text.shell("iCloud storage is full. \(waiting) changes wait")
+            case .signedOut: Text.shell("Sign in to iCloud to sync")
+            case .removed: Text.shell("This device was removed from sync")
             }
         }
     }

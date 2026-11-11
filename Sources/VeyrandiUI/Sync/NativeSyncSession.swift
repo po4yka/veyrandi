@@ -89,6 +89,27 @@ public final class NativeSyncSession {
         }
     }
 
+    public func removeDevice(_ device: NativeSyncDevice) async {
+        await run {
+            try await engine.removeDevice(device.id)
+            publish(try await engine.status())
+        }
+    }
+
+    /// Both versions of the records of a conflict. Nil when they could not be read.
+    public func versions(of conflict: NativeSyncConflict) async -> NativeSyncConflictVersions? {
+        try? await engine.versions(of: conflict)
+    }
+
+    /// Keeps the version that the fixed order rejected. It syncs to the other devices as a new change.
+    public func keepRejected(_ conflict: NativeSyncConflict) async {
+        await run {
+            try await engine.keepRejected(conflict)
+            await ledger.load()
+            publish(try await engine.sync())
+        }
+    }
+
     private func run(_ work: () async throws -> Void) async {
         guard !busy else { return }
         busy = true

@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
@@ -36,12 +37,17 @@ enum NativeSyncComposition {
     ) -> NativeSyncEngine {
         // An unreadable access record uses the private database, where a shared book has no zone: nothing leaves.
         let zoneOwner = try? NativeSpaceAccessDisk(root: configuration.rootURL).read(spaceID: spaceID)?.zoneOwner
+        let sharing = sharing(configuration)
+        let participant = NativeSyncParticipantCache(spaceID: spaceID, sharing: sharing)
         return NativeSyncEngine(
             spaceID: spaceID,
             services: .init(
                 ledger: repository, transport: CloudKitSyncTransport(zoneOwner: zoneOwner),
                 crypto: CryptoKitSyncCrypto(), keys: NativeSyncKeychain(),
-                state: NativeSyncStateDisk(root: configuration.rootURL), access: sharing(configuration)))
+                state: NativeSyncStateDisk(root: configuration.rootURL), access: sharing,
+                device: .init(
+                    id: configuration.deviceID, name: UIDevice.current.model,
+                    participant: { await participant.value() })))
     }
 
     private static func sharing(_ configuration: NativeStoreConfiguration) -> NativeSharingService {
@@ -250,5 +256,25 @@ enum NativeLedgerComposition {
                 encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection(),
                 recordCSV: NativeRecordCSVEncoder()),
             verification: NativeLocalDataDeliveryVerifier(), deliveryStore: deliveries)
+    }
+}
+
+/// The share participant of this person, read from iCloud at most once an hour. A private book has none.
+actor NativeSyncParticipantCache {
+    private let spaceID: SpaceID
+    private let sharing: NativeSharingService
+    private var cached: (value: String?, at: Date)?
+
+    init(spaceID: SpaceID, sharing: NativeSharingService) {
+        self.spaceID = spaceID
+        self.sharing = sharing
+    }
+
+    func value() async -> String? {
+        if let cached, Date().timeIntervalSince(cached.at) < 3600 { return cached.value }
+        let overview = try? await sharing.overview(spaceID: spaceID, at: Date())
+        let value = overview?.members.first(where: \.isCurrentUser)?.id
+        cached = (value, Date())
+        return value
     }
 }

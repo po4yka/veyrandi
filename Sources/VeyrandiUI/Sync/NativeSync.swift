@@ -1,5 +1,7 @@
 #if os(iOS)
+    import Foundation
     public import SwiftUI
+    import VeyrandiApplication
 
     private struct NativeSyncSessionKey: EnvironmentKey {
         static let defaultValue: NativeSyncSession? = nil
@@ -14,7 +16,7 @@
 
     public extension View {
         /// Provides the session and syncs when the app becomes active, after a local save, and every two minutes
-        /// while the app is active. A save never waits for sync.
+        /// while the app is active and not in Low Power Mode. A save never waits for sync.
         @MainActor
         func nativeSync(_ session: NativeSyncSession?, generation: UInt64?) -> some View {
             environment(\.nativeSyncSession, session)
@@ -36,7 +38,12 @@
                     try? await Task.sleep(for: .seconds(2))
                     while !Task.isCancelled {
                         await session.sync()
-                        try? await Task.sleep(for: .seconds(120))
+                        // Low Power Mode keeps the sync after a save and stops the periodic one.
+                        guard
+                            let interval = NativeSyncSchedule.pollInterval(
+                                lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+                        else { return }
+                        try? await Task.sleep(for: interval)
                     }
                 }
         }

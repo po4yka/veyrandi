@@ -49,6 +49,17 @@ final class VeyrandiAppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = notifications
+        NativeDiagnosticsSubscriber.shared.start()
+        NativeAutomaticBackupComposition.register()
+        application.registerForRemoteNotifications()
+        Task { await NativeBackgroundSync.subscribe() }
         return true
+    }
+
+    /// iCloud sends a silent push when another device saved a change.
+    func application(
+        _ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]
+    ) async -> UIBackgroundFetchResult {
+        await NativeBackgroundSync.run() ? .newData : .noData
     }
 }

@@ -70,7 +70,8 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         let changed = envelopes.values.filter { $0.change > since }.sorted { $0.change < $1.change }.map(\.envelope)
         return (changed, Data(String(change).utf8))
     }
-    var count: Int { envelopes.count }
+    /// Command records only; device records are not records of the book.
+    var count: Int { envelopes.values.count { $0.envelope.header.format == NativeSyncHeader.format } }
     /// Flips one ciphertext byte, as a damaged or forged record would.
     func tamper(_ object: UUID) throws {
         guard let stored = envelopes[object] else { return }
@@ -103,7 +104,9 @@ struct NativeSyncTestDevice {
     let deviceID = UUID()
     let directory: URL
 
-    init(space: SpaceID, cloud: NativeSyncTestCloud) throws {
+    init(
+        space: SpaceID, cloud: NativeSyncTestCloud, name: String = "Synthetic device", participant: String? = nil
+    ) throws {
         self.space = space
         directory = FileManager.default.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -114,7 +117,8 @@ struct NativeSyncTestDevice {
             spaceID: space,
             services: .init(
                 ledger: ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: NativeSyncTestKeys(),
-                state: NativeSyncStateDisk(root: directory)))
+                state: NativeSyncStateDisk(root: directory),
+                device: .init(id: deviceID, name: name, participant: { participant })))
     }
 
     func book() async throws -> LedgerBook { try await ledger.read(spaceID: space).ledger }

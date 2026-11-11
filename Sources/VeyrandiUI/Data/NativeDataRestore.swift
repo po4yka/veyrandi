@@ -177,10 +177,14 @@
                     ).font(.footnote)
                 }
                 TextField(text: nameBinding) { Text.shell("New local space name") }
-                    .disabled(session.hasOriginalPreparation || hidden)
+                    .disabled(session.hasOriginalPreparation || hidden || session.replacing != nil)
                     .accessibilityIdentifier("native.data.restore.name")
+                NativeRestoreChoices(
+                    session: session, file: $file, code: $code, name: $name, pendingID: $pendingID,
+                    fileFailed: $fileFailed)
             }
         }
+
         private var pending: some View {
             Section {
                 ForEach(session.pending, id: \.identity.operationID) { intent in

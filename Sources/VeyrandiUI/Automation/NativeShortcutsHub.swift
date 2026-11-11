@@ -16,12 +16,18 @@
             Action(title: "Record income", symbol: "plus.circle"),
             Action(title: "Record transfer", symbol: "arrow.left.arrow.right.circle"),
             Action(title: "Record a Wallet payment", symbol: "wallet.pass"),
+            Action(title: "Capture a bank message", symbol: "message"),
         ]
         private static let find = [
             Action(title: "Find finance items", symbol: "magnifyingglass"),
             Action(title: "Budget left", symbol: "chart.pie"),
             Action(title: "Category spending", symbol: "cart"),
             Action(title: "Subscription count", symbol: "repeat"),
+        ]
+        private static let data = [
+            Action(title: "Export records", symbol: "square.and.arrow.up"),
+            Action(title: "Read records with a token", symbol: "key"),
+            Action(title: "Add an expense with a token", symbol: "key.horizontal"),
         ]
 
         var body: some View {
@@ -39,6 +45,16 @@
                     Text.shell("Find")
                 } footer: {
                     Text.shell("Hidden amounts stay hidden. The app lock closes these actions.")
+                }
+                Section {
+                    ForEach(Self.data) { row($0) }
+                } header: {
+                    Text.shell("Data")
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text.shell("Export records asks for Face ID or the passcode.")
+                        Text.shell("The token actions need a token from Personal data API.")
+                    }
                 }
                 Section {
                     ShortcutsLink().frame(maxWidth: .infinity)

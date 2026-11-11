@@ -59,6 +59,7 @@ targets:
       - package: Veyrandi
         product: VeyrandiIntegrations
       - target: VeyrandiWidgets
+      - target: VeyrandiShare
     configFiles:
       Debug: config/Signing.xcconfig
       Release: config/Signing.xcconfig
@@ -114,6 +115,31 @@ targets:
         INFOPLIST_FILE: Widgets/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
         CODE_SIGN_ENTITLEMENTS: Widgets/VeyrandiWidgets.entitlements
+        SKIP_INSTALL: "YES"
+  VeyrandiShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Share
+        excludes: [Info.plist]
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiApplication
+    configFiles:
+      Debug: config/Signing.xcconfig
+      Release: config/Signing.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.share
+        PRODUCT_NAME: VeyrandiShare
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: "NO"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        GENERATE_INFOPLIST_FILE: "YES"
+        # The extension point is a dictionary, which the INFOPLIST_KEY_ settings cannot express.
+        INFOPLIST_FILE: Share/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
+        CODE_SIGN_ENTITLEMENTS: Share/VeyrandiShare.entitlements
         SKIP_INSTALL: "YES"
   VeyrandiCoreTests:
     type: bundle.unit-test

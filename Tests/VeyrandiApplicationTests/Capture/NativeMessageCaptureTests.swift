@@ -1,0 +1,46 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+/// A bank message from a Shortcuts automation becomes unsaved drafts that the person reviews.
+struct NativeMessageCaptureTests {
+    @Test func aBankMessageBecomesAnUnsavedDraftOnTheDefaultAccount() throws {
+        let entry = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: entry.space).applying(entry.setup(), at: entry.instant).book
+        let request = NativeMessageCaptureRequest(
+            spaceID: entry.space.rawValue, text: "Card payment 12.50 Synthetic Cafe", receivedAt: entry.instant)
+        let drafts = try request.drafts(
+            in: book, unit: entry.sourceUnit, today: entry.day, locale: Locale(identifier: "en_US"))
+        #expect(drafts.count == 1)
+        #expect(drafts.first?.amountText == "12.5")
+        #expect(drafts.first?.kind == .expense)
+        #expect(drafts.first?.source?.id == entry.sourceUnit.id)
+        #expect(drafts.first?.prepared == nil)
+    }
+
+    @Test func aMessageWithoutAnAmountOrForAnotherBookGivesNoDraft() throws {
+        let entry = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: entry.space).applying(entry.setup(), at: entry.instant).book
+        let words = NativeMessageCaptureRequest(
+            spaceID: entry.space.rawValue, text: "Your card is ready", receivedAt: entry.instant)
+        #expect(throws: NativeCaptureFailure.self) {
+            try words.drafts(in: book, unit: entry.sourceUnit, today: entry.day, locale: Locale(identifier: "en_US"))
+        }
+        let other = NativeMessageCaptureRequest(spaceID: UUID(), text: "Paid 5 EUR", receivedAt: entry.instant)
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try other.drafts(in: book, unit: entry.sourceUnit, today: entry.day, locale: Locale(identifier: "en_US"))
+        }
+    }
+
+    @Test func theInboxKeepsAMessageUntilItsDraftsAreSaved() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = NativeMessageCaptureStore(url: url)
+        let request = NativeMessageCaptureRequest(spaceID: UUID(), text: "Paid 5 EUR", receivedAt: Date())
+        try store.add(request)
+        #expect(NativeMessageCaptureStore(url: url).pending() == [request])
+        try store.remove([request])
+        #expect(store.pending().isEmpty)
+    }
+}

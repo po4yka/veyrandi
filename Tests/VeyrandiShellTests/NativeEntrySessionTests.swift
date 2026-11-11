@@ -62,10 +62,11 @@ actor EntryTestRepository: LedgerRepository {
 actor EntryTestDraftStore: NativeEntryDraftStore {
     var values: [UUID: NativeEntryDraft] = [:]
     var failing = false
+    var failure: any Error = EntryTestFailure.storage
     private var blockNext = false
     private var heldWrite: CheckedContinuation<Void, Never>?
     private var waitingForWrite: CheckedContinuation<Void, Never>?
-    func setFailure(_ value: Bool) { failing = value }
+    func setFailure(_ value: Bool, error: any Error = EntryTestFailure.storage) { failing = value; failure = error }
     func read(spaceID: SpaceID) -> [NativeEntryDraft] { values.values.filter { $0.spaceID == spaceID } }
     func holdNextWrite() { blockNext = true }
     func waitUntilWriteIsHeld() async {
@@ -74,7 +75,7 @@ actor EntryTestDraftStore: NativeEntryDraftStore {
     }
     func releaseWrite() { heldWrite?.resume(); heldWrite = nil }
     func save(_ draft: NativeEntryDraft) async throws {
-        guard !failing else { throw EntryTestFailure.storage }
+        guard !failing else { throw failure }
         if blockNext {
             blockNext = false
             await withCheckedContinuation { continuation in

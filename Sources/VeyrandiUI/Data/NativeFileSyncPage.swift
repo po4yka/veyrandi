@@ -1,0 +1,147 @@
+#if os(iOS)
+    public import SwiftUI
+    import UniformTypeIdentifiers
+    import VeyrandiApplication
+
+    public extension EnvironmentValues {
+        @Entry var nativeFileSyncSession: NativeFileSyncSession?
+    }
+
+    public extension View {
+        func nativeFileSync(_ session: NativeFileSyncSession?) -> some View {
+            environment(\.nativeFileSyncSession, session)
+        }
+    }
+
+    /// User-owned file sync: an encrypted file in a folder of the person. Another device restores it with the code.
+    struct NativeFileSyncPage: View {
+        let session: NativeFileSyncSession
+        @State private var choosing = false
+        @State private var shownCode: String?
+
+        var body: some View {
+            Form {
+                folderSection
+                if session.folder != nil {
+                    fileSection
+                    codeSection
+                    Section {
+                        Button(role: .destructive) {
+                            session.forget()
+                        } label: {
+                            Text.shell("Forget folder")
+                        }
+                    } footer: {
+                        Text.shell("The file stays in the folder.")
+                    }
+                }
+            }
+            .navigationTitle(Text.shell("File sync")).toolbarTitleDisplayMode(.inline)
+            .onAppear { session.refresh() }
+            .onDisappear { shownCode = nil }
+            .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
+                if case .success(let url) = result { session.choose(url) }
+            }
+        }
+
+        private var folderSection: some View {
+            Section {
+                LabeledContent {
+                    if let folder = session.folder {
+                        Text(verbatim: folder.lastPathComponent)
+                    } else {
+                        Text.shell("None")
+                    }
+                } label: {
+                    Text.shell("Folder")
+                }
+                Button {
+                    choosing = true
+                } label: {
+                    Text.shell(session.folder == nil ? "Choose folder" : "Change folder")
+                }
+                .accessibilityIdentifier("native.fileSync.choose")
+            } footer: {
+                Text.shell(
+                    "The folder can be in iCloud Drive or another provider in Files. It gets only encrypted data.")
+            }
+        }
+
+        private var fileSection: some View {
+            Section {
+                LabeledContent {
+                    Text.shell(statusText).accessibilityIdentifier("native.fileSync.status")
+                } label: {
+                    Text.shell("File")
+                }
+                if let state = session.state {
+                    LabeledContent {
+                        Text(state.uploadedAt, format: .dateTime.day().month().hour().minute())
+                    } label: {
+                        Text.shell("Uploaded from this device")
+                    }
+                }
+                actions
+                if session.busy { ProgressView() }
+                if session.failed {
+                    Text.shell("The file was not written. Your records on this device did not change.")
+                }
+            } footer: {
+                if session.status == .changedElsewhere {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text.shell("Another device changed the file.")
+                        Text.shell("Restore local backup makes a new space from it.")
+                        Text.shell("Replace overwrites it with the records of this device.")
+                    }
+                }
+            }
+        }
+
+        @ViewBuilder private var actions: some View {
+            if session.status == .changedElsewhere {
+                Button(role: .destructive) {
+                    Task { await session.upload(replacing: true) }
+                } label: {
+                    Text.shell("Replace the file with this device")
+                }
+                .accessibilityIdentifier("native.fileSync.replace")
+                NativeDataRestoreLink()
+            } else {
+                Button {
+                    Task { await session.upload() }
+                } label: {
+                    Text.shell("Upload now")
+                }
+                .disabled(session.busy)
+                .accessibilityIdentifier("native.fileSync.upload")
+            }
+        }
+
+        private var codeSection: some View {
+            Section {
+                if let shownCode {
+                    Text(verbatim: shownCode).font(.body.monospaced()).textSelection(.enabled)
+                        .accessibilityIdentifier("native.fileSync.code")
+                } else {
+                    Button {
+                        Task { shownCode = await session.code()?.displayText }
+                    } label: {
+                        Text.shell("Show the code")
+                    }
+                    .accessibilityIdentifier("native.fileSync.showCode")
+                }
+            } footer: {
+                Text.shell("Another device needs this code to restore the file. Keep it outside the folder.")
+            }
+        }
+
+        private var statusText: LocalizedStringKey {
+            switch session.status {
+            case .upToDate: "Up to date"
+            case .changedElsewhere: "Changed on another device"
+            case .missing: "Missing from the folder"
+            case .neverUploaded: "Not uploaded yet"
+            }
+        }
+    }
+#endif

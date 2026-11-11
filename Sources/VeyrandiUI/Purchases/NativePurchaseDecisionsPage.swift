@@ -10,10 +10,14 @@
         @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var sheet: NativePurchaseSheet?
+        /// Settings opens only the commitments of the space.
+        var commitmentsOnly = false
 
         var body: some View {
             List {
-                if let purchases, purchases.loaded {
+                if let purchases, purchases.loaded, commitmentsOnly {
+                    NativeCommitmentsSection(session: purchases) { sheet = $0 }
+                } else if let purchases, purchases.loaded {
                     Section {
                         Button {
                             sheet = .check
@@ -47,7 +51,7 @@
                 }
             }
             .accessibilityIdentifier("native.purchases")
-            .navigationTitle(Text.shell("Purchase decisions"))
+            .navigationTitle(Text.shell(commitmentsOnly ? "Spending commitments" : "Purchase decisions"))
             .toolbarTitleDisplayMode(.inline)
             .task { await purchases?.receiveWalletPayments() }
             .sheet(item: $sheet) { sheet in

@@ -32,6 +32,23 @@ struct NativeLocalBooksSessionTests {
         #expect(observer.values.count == 1)
     }
 
+    @Test func renameOfTheOpenSpacePublishesTheRenamedRegistry() async throws {
+        let registry = try LocalBooksTestingRegistry()
+        let observer = LocalBooksTestingObserver()
+        let session = NativeLocalBooksSession(registry: registry, ledger: nil) { observer.values.append($0) }
+        await session.load()
+        // The first acknowledgement of this registry fails; the retry keeps the original review.
+        #expect(await session.create(name: "Synthetic home") == false)
+        #expect(await session.create(name: "Synthetic home"))
+        let book = try #require(session.value?.books.first)
+        #expect(await session.rename(spaceID: book.spaceID, to: "Synthetic flat"))
+        #expect(session.value?.books.first?.name == "Synthetic flat")
+        #expect(observer.values.last?.books.first?.name == "Synthetic flat")
+        #expect(await session.rename(spaceID: book.spaceID, to: " ") == false)
+        #expect(session.failed)
+        #expect(session.value?.books.first?.name == "Synthetic flat")
+    }
+
     @Test func blankReplacementNameCannotProduceAReviewedCreation() async throws {
         let registry = try LocalBooksTestingRegistry()
         let session = NativeLocalBooksSession(registry: registry, ledger: nil) { _ in }
@@ -58,6 +75,21 @@ private actor LocalBooksTestingRegistry: NativeLocalDataRegistry {
             basis: .init(storeID: UUID(), principal: .init(), revision: .initial), books: [], selectedSpaceID: nil)
     }
     func creationCalls() -> Int { operations.count }
+    func rename(
+        spaceID: SpaceID, to name: String, from registry: NativeLocalRegistryRead
+    ) async throws -> NativeLocalRegistryRead {
+        guard registry == value, let book = value.books.first(where: { $0.spaceID == spaceID }) else {
+            throw DomainValidationError.conflict
+        }
+        let renamed = try NativeLocalBook(
+            spaceID: book.spaceID, storeID: book.storeID, name: name, location: book.location)
+        value = try .init(
+            basis: .init(
+                storeID: value.basis.storeID, principal: value.basis.principal,
+                revision: value.basis.revision.advanced()),
+            books: value.books.map { $0.spaceID == spaceID ? renamed : $0 }, selectedSpaceID: value.selectedSpaceID)
+        return value
+    }
     func submittedOperations() -> [UUID] { operations }
     func read() async throws -> NativeLocalRegistryRead { value }
     func prepareCreation(name: String) async throws -> NativeReviewedLocalBookCreation {

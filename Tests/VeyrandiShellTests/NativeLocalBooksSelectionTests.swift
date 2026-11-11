@@ -173,8 +173,7 @@ private actor LocalBooksSelectionRegistry: NativeLocalDataRegistry {
     func prepareCreation(name: String) throws -> NativeReviewedLocalBookCreation {
         try .init(
             registry: value,
-            book: .init(spaceID: .init(), storeID: UUID(), name: name, location: .restored(directoryID: UUID())),
-            joiningSync: true)
+            book: .init(spaceID: .init(), storeID: UUID(), name: name, location: .restored(directoryID: UUID())))
     }
     func restore(_ review: NativeReviewedLocalRestore, at instant: Date) throws -> NativeLocalRestoreAcceptance {
         throw LocalBooksSelectionFailure.unavailable

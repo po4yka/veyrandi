@@ -6,6 +6,7 @@ import VeyrandiUI
 @MainActor
 struct VeyrandiApp: App {
     @UIApplicationDelegateAdaptor(VeyrandiAppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var phase
 
     init() {
         #if DEBUG
@@ -29,6 +30,12 @@ struct VeyrandiApp: App {
                     NativeFirstLaunchView()
                 #endif
             }
+            .onChange(of: phase) { _, phase in
+                if phase == .background {
+                    NativeBackgroundSync.scheduleRefresh()
+                    NativeAutomaticBackupComposition.schedule()
+                }
+            }
             // A link waits in the inbox until a ledger is mounted, so a cold launch keeps it.
             .onOpenURL { url in
                 if NativeSharingInvitationLink.isInvitation(url) {
@@ -39,5 +46,9 @@ struct VeyrandiApp: App {
             }
         }
         .commands { ShellCommands() }
+        .backgroundTask(.appRefresh(NativeBackgroundSync.refreshIdentifier)) {
+            await NativeBackgroundSync.run()
+            await MainActor.run { NativeBackgroundSync.scheduleRefresh() }
+        }
     }
 }

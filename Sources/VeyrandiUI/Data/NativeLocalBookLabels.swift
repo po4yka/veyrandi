@@ -37,3 +37,14 @@ public struct NativeLocalBookLabels: Sendable {
         Localizer(locale: locale)("Local space \(index + 1)")
     }
 }
+
+extension NativeLocalBookLabels {
+    /// The name of a space in a list of spaces. Personal keeps its built-in name, as in the shell.
+    static func spaceName(
+        _ book: NativeLocalBook, labels: NativeLocalBookLabels?, hidden: Bool, locale: Locale
+    ) -> String {
+        if case .current = book.location { return Localizer(locale: locale)("Personal") }
+        return (try? labels?.label(for: book, hidden: hidden, locale: locale))
+            ?? Localizer(locale: locale)("Unavailable")
+    }
+}

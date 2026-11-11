@@ -1,0 +1,93 @@
+public import Foundation
+public import Observation
+public import VeyrandiApplication
+
+/// User-owned file sync as Settings shows it: the folder, the state of the file, and the one code that opens it.
+@MainActor @Observable
+public final class NativeFileSyncSession {
+    public struct Services: Sendable {
+        /// Encrypts every own book of this device under the code.
+        let seal: @Sendable (NativeBackupRecoveryCode) async throws -> Data
+        /// The code of file sync on this device, made at the first upload. It lives in the device-only Keychain.
+        let code: @Sendable () async throws -> NativeBackupRecoveryCode
+        public init(
+            seal: @escaping @Sendable (NativeBackupRecoveryCode) async throws -> Data,
+            code: @escaping @Sendable () async throws -> NativeBackupRecoveryCode
+        ) {
+            self.seal = seal; self.code = code
+        }
+    }
+
+    public private(set) var folder: URL?
+    public private(set) var status: NativeFileSyncStatus = .neverUploaded
+    public private(set) var state: NativeFileSyncState?
+    public private(set) var busy = false
+    public private(set) var failed = false
+    private let services: Services
+    private let defaults: UserDefaults
+    private static let folderKey = "native.fileSync.folder", stateKey = "native.fileSync.state"
+
+    public init(services: Services, defaults: UserDefaults = .standard) {
+        self.services = services; self.defaults = defaults
+        load()
+    }
+
+    public var fileURL: URL? { folder?.appending(path: NativeFileSync.fileName) }
+
+    public func load() {
+        var stale = false
+        folder = defaults.data(forKey: Self.folderKey).flatMap {
+            try? URL(resolvingBookmarkData: $0, bookmarkDataIsStale: &stale)
+        }
+        state = defaults.data(forKey: Self.stateKey).flatMap {
+            try? JSONDecoder().decode(NativeFileSyncState.self, from: $0)
+        }
+        refresh()
+    }
+
+    public func choose(_ url: URL) {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        defaults.set(try? url.bookmarkData(), forKey: Self.folderKey)
+        defaults.removeObject(forKey: Self.stateKey)
+        load()
+    }
+
+    /// Forgets the folder. The file stays in it.
+    public func forget() {
+        defaults.removeObject(forKey: Self.folderKey)
+        defaults.removeObject(forKey: Self.stateKey)
+        load()
+    }
+
+    public func refresh() {
+        guard let folder else { status = .neverUploaded; return }
+        let access = folder.startAccessingSecurityScopedResource()
+        defer { if access { folder.stopAccessingSecurityScopedResource() } }
+        status = NativeFileSync.status(in: folder, after: state)
+    }
+
+    /// `replacing` is the explicit choice after another device changed the file.
+    public func upload(replacing: Bool = false) async {
+        guard let folder, !busy else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            let sealed = try await services.seal(try await services.code())
+            let access = folder.startAccessingSecurityScopedResource()
+            defer { if access { folder.stopAccessingSecurityScopedResource() } }
+            let next = try NativeFileSync.upload(sealed, to: folder, after: state, at: Date(), replacing: replacing)
+            state = next
+            defaults.set(try? JSONEncoder().encode(next), forKey: Self.stateKey)
+            failed = false
+        } catch NativeFileSyncError.changedElsewhere {
+            failed = false
+        } catch {
+            failed = true
+        }
+        refresh()
+    }
+
+    /// Read only to show the code once, or to restore the file on this device.
+    public func code() async -> NativeBackupRecoveryCode? { try? await services.code() }
+}

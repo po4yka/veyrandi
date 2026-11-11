@@ -84,4 +84,34 @@ public final class NativeLocalBooksSession {
     }
 
     public func pauseReview() { guard !isBusy else { return }; review = nil }
+
+    /// Opens another space at once, from the space menu or the Settings list.
+    public func open(spaceID: SpaceID) async -> Bool {
+        guard value?.selectedSpaceID != spaceID else { return true }
+        await prepare(spaceID: spaceID)
+        guard review?.target.spaceID == spaceID else { return false }
+        return await acceptSelection()
+    }
+
+    /// Creates a space next to the existing spaces and opens it. A failed save keeps the review for retry.
+    public func create(name: String) async -> Bool {
+        if creationReview == nil { await prepareCreation(name: name) }
+        guard creationReview != nil else { return false }
+        return await acceptCreation()
+    }
+
+    /// Renames a space other than Personal. The shell opens the renamed registry when the space is open.
+    public func rename(spaceID: SpaceID, to name: String) async -> Bool {
+        guard !isBusy, let current = value else { return false }
+        isBusy = true
+        var renamed: NativeLocalRegistryRead?
+        do {
+            renamed = try await registry.rename(spaceID: spaceID, to: name, from: current)
+            value = renamed; failed = false
+        } catch { failed = true }
+        isBusy = false
+        guard let renamed else { return false }
+        if renamed.selectedSpaceID == spaceID { await onSelected(renamed) }
+        return true
+    }
 }

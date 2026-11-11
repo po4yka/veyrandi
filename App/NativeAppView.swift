@@ -39,6 +39,7 @@ struct NativeAppView: View {
     @State private var sharing: NativeSharingSession?
     @State private var life: NativeLifeSession?
     @State private var access: NativeAccessSession?
+    @State private var deviceServices = NativeDeviceServices()
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
@@ -118,7 +119,7 @@ struct NativeAppView: View {
         .nativeOverviewContent(overview)
         .nativePurchases(purchases)
         .nativeLife(life)
-        .nativeAccess(access)
+        .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
         .nativeWarrantyReminders(life)
         .nativeOverviewSnapshots(overviewSnapshots)
@@ -257,6 +258,7 @@ extension NativeAppView {
         ) {
             await select($0, registry: registry, configuration: configuration)
         }
+        deviceServices.mount(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         let hidden = shell.amountsHidden
         shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)

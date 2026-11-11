@@ -1,0 +1,40 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+
+@Suite("Sync banner on the root screens")
+struct NativeSyncBannerTests {
+    private func status(waiting: Int = 0, conflicts: Int = 0) -> NativeSyncStatus {
+        .init(
+            enabled: true, waitingEvents: [], waitingCommands: waiting,
+            conflicts: (0..<conflicts).map { _ in
+                .init(operationID: UUID(), origin: .otherDevice, committedAt: Date())
+            },
+            lastSync: nil, damaged: 0)
+    }
+
+    @Test("Sync off or up to date shows no banner")
+    func quiet() {
+        #expect(NativeSyncBanner(status: .off, failure: .transport) == nil)
+        #expect(NativeSyncBanner(status: status(), failure: nil) == nil)
+        #expect(NativeSyncBanner(status: status(waiting: 2), failure: nil) == nil)
+        #expect(NativeSyncBanner(status: status(), failure: .transport) == nil)
+    }
+
+    @Test("A conflict wins over every other state")
+    func review() {
+        #expect(NativeSyncBanner(status: status(waiting: 1, conflicts: 2), failure: .storageFull) == .needsReview(2))
+    }
+
+    @Test("Waiting changes show why they wait")
+    func waiting() {
+        #expect(NativeSyncBanner(status: status(waiting: 2), failure: .transport) == .offline(waiting: 2))
+        #expect(NativeSyncBanner(status: status(waiting: 1), failure: .storageFull) == .storageFull(waiting: 1))
+        #expect(NativeSyncBanner(status: status(), failure: .accountUnavailable) == .signedOut)
+    }
+
+    @Test("A removed device states it once sync is off")
+    func removed() {
+        #expect(NativeSyncBanner(status: .off, failure: .deviceRemoved) == .removed)
+    }
+}

@@ -89,7 +89,10 @@
             .accessibilityIdentifier("native.setup.currency")
             .navigationTitle(Text.shell("Currency"))
             .safeAreaInset(edge: .bottom) {
-                primary("Continue", identifier: "native.setup.continue", enabled: currency != nil && !savingCurrency) {
+                primary(
+                    "Continue", identifier: "native.setup.continue", enabled: currency != nil && !savingCurrency,
+                    reason: currency == nil ? "Choose a currency." : nil
+                ) {
                     Task { await acceptCurrency() }
                 }
             }
@@ -138,12 +141,10 @@
                     } label: {
                         Text.shell("Currency")
                     }
-                    TextField(text: $opening) { Text.shell("Opening balance") }
+                    DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
+                    TextField(text: $opening) { balanceLabel }
                         .keyboardType(.numbersAndPunctuation)
                         .accessibilityIdentifier("native.setup.opening")
-                    DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
-                    Text.shell("The opening balance belongs to the start of this day.")
-                        .font(.footnote).foregroundStyle(.secondary)
                 } header: {
                     Text.shell("Personal")
                 }
@@ -166,7 +167,9 @@
             .onChange(of: date) { pending = nil }
             .onChange(of: accountType) { pending = nil }
             .safeAreaInset(edge: .bottom) {
-                primary("Create account", identifier: "native.setup.save", enabled: canSave) {
+                primary(
+                    "Create account", identifier: "native.setup.save", enabled: canSave, reason: saveBlockedReason
+                ) {
                     Task { await save() }
                 }
             }
@@ -198,23 +201,43 @@
             !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && parsedOpening != nil
                 && !ledger.isSaving && ledger.failure != .unknownOutcome
         }
-
-        private func primary(
-            _ key: LocalizedStringKey, identifier: String, enabled: Bool, action: @escaping () -> Void,
-        ) -> some View {
-            Button(action: action) {
-                Text.shell(key).font(.headline.weight(.bold))
-                    .foregroundStyle(ShellTint.ink(for: palette))
-                    .frame(maxWidth: .infinity).padding(.vertical, 6)
-            }
-            .buttonStyle(.borderedProminent).disabled(!enabled)
-            .accessibilityIdentifier(identifier)
-            .padding().background(.background)
-        }
-
     }
 
     extension NativeSetupView {
+        /// The docked button of a step. While it is off, the line above it says why (DESIGN.md section 12).
+        private func primary(
+            _ key: LocalizedStringKey, identifier: String, enabled: Bool, reason: LocalizedStringKey? = nil,
+            action: @escaping () -> Void,
+        ) -> some View {
+            VStack(spacing: 8) {
+                if !enabled, let reason {
+                    Text.shell(reason).font(.footnote).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("\(identifier).reason")
+                }
+                Button(action: action) {
+                    Text.shell(key).font(.headline.weight(.bold))
+                        .foregroundStyle(ShellTint.ink(for: palette))
+                        .frame(maxWidth: .infinity).padding(.vertical, 6)
+                }
+                .buttonStyle(.borderedProminent).disabled(!enabled)
+                .accessibilityIdentifier(identifier)
+            }
+            .padding().background(.background)
+        }
+
+        /// "Balance on 24 Sep 2026, EUR": the label names the day that the balance belongs to.
+        private var balanceLabel: Text {
+            Text.shell(
+                "Balance on \(date, format: .dateTime.day().month(.abbreviated).year()), \(currency?.code ?? "")")
+        }
+
+        private var saveBlockedReason: LocalizedStringKey? {
+            if ledger.isSaving { return nil }
+            if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter an account name." }
+            if parsedOpening == nil { return "Enter the balance." }
+            return nil
+        }
+
         private func acceptCurrency() async {
             guard let currency, !savingCurrency else { return }
             if purpose == .additionalAccount {

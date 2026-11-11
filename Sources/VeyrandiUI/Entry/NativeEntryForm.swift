@@ -391,6 +391,8 @@
         private func failureKey(_ failure: NativeEntrySession.Failure) -> LocalizedStringKey {
             switch failure {
             case .draftStorage: "Your draft could not be stored. Keep this form open and retry."
+            case .storageFull:
+                "This device is out of storage. Nothing was saved; your entry is kept. Free space, then save."
             case .invalidInput: "Check the amounts, accounts and record details. Your entries remain available."
             case .unresolved: "The save outcome is unknown. Retry the original command or check its outcome."
             case .changedSource:

@@ -6,7 +6,11 @@ public import VeyrandiCore
 /// One recoverable form. Financial state is published only by the shared accepted-ledger session.
 @MainActor @Observable
 public final class NativeEntrySession {
-    public enum Failure: Hashable, Sendable { case draftStorage, invalidInput, unresolved, changedSource }
+    public enum Failure: Hashable, Sendable {
+        case draftStorage, invalidInput, unresolved, changedSource
+        /// The device storage is full. Nothing was saved and the entered values stay.
+        case storageFull
+    }
     public enum DraftReadState: Hashable, Sendable { case notLoaded, ready, failed }
     public private(set) var draftReadState: DraftReadState = .notLoaded
     public private(set) var defaults: NativeEntryDefaults?
@@ -172,11 +176,15 @@ public final class NativeEntrySession {
                         failure = .draftStorage
                     }
                 }
+            } else if ledger.storageFull {
+                failure = .storageFull
             } else {
                 failure = ledger.failure == .unknownOutcome ? .unresolved : .changedSource
             }
         } catch {
-            failure = error is DomainValidationError ? .invalidInput : .draftStorage
+            failure =
+                NativeStorageFull.matches(error)
+                ? .storageFull : error is DomainValidationError ? .invalidInput : .draftStorage
         }
     }
 

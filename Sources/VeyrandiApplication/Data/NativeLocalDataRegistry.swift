@@ -190,4 +190,13 @@ public protocol NativeLocalDataRegistry: Sendable {
     func create(_ review: NativeReviewedLocalBookCreation, at instant: Date) async throws
         -> NativeLocalBookCreationAcceptance
     func creationReceipt(operationID: UUID) async throws -> NativeLocalBookCreationLookup?
+    /// Gives a local space other than Personal a new name. The identity, the store and the selection stay.
+    func rename(spaceID: SpaceID, to name: String, from registry: NativeLocalRegistryRead) async throws
+        -> NativeLocalRegistryRead
+}
+
+public extension NativeLocalDataRegistry {
+    func rename(spaceID: SpaceID, to name: String, from registry: NativeLocalRegistryRead) async throws
+        -> NativeLocalRegistryRead
+    { throw DomainValidationError.scopeMismatch }
 }

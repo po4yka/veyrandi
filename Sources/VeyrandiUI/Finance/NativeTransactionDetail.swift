@@ -56,6 +56,7 @@
                 Section {
                     NativeTransactionRow(event: event, markForm: .lead)
                         .accessibilityIdentifier("native.transaction.summary")
+                    NativeRecordAuthorRow(event: event.id)
                 }
                 recordContext(event)
                 NativeRecordPurchaseSection(event: event, reviewing: $reviewing)
