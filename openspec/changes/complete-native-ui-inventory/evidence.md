@@ -1960,8 +1960,10 @@ Not observed: a live bank response, the launch refresh on a device, Russian and 
 
 Owner decisions: "Budget even pace" (planned-aware line) and one stored category per subscription, no merchant logos.
 
-Commits: `7f6c37c6` rows 16 to 34 and 36, `f61c3e9d` archive journey on the All subscriptions page. Rows 9 and 35 were
-already on `main` (task 4.2g and `ba5c8cd8`). The row-by-row evidence is in `mockup-gap-audit-2026-11-05.md`, update
+Commits: `7f6c37c6` rows 16 to 34 and 36, `f61c3e9d` archive journey on the All subscriptions page, `05dfe504`
+merge of `main` (`b74916be`; the lead block also draws main's share bar), `f97796c0` the Planning More menu items
+(the environment now follows `rootChrome`) and the paused journey on the All subscriptions page.
+Rows 9 and 35 were already on `main` (task 4.2g and `ba5c8cd8`). The row-by-row evidence is in `mockup-gap-audit-2026-11-05.md`, update
 2026-11-11.
 
 - Application: plan estimate revisions and quotes, purchase lines with fees, Duplicate and plan templates, the cash
@@ -1983,13 +1985,15 @@ Green:
   at `7f6c37c6`: exit 0, 876 tests. An earlier wider run: exit 0, 944 tests.
 - `./tools/build.sh` (unsigned Simulator build) at `7f6c37c6`: exit 0.
 - `swiftlint lint --strict` and `xcrun swift-format lint --strict` on the changed files: exit 0.
-- UI, iPhone Simulator `veyrandi-planning-4-2i`: `NativeSubscriptionTests/testExampleSubscriptionEditSavesBeforeItsFirstCharge`
-  passed. `testArchivedSubscriptionStaysReadOnlyAcrossRelaunchUntilItIsRestored` failed at `7f6c37c6` because Planning
-  no longer lists an archived subscription; `f61c3e9d` opens the list page. `testAnnualOwner…` timed out in the system
-  Settings app during appearance setup (host load average above 170).
+- After the merge: `swift test --filter "Subscription|NativePlan|Budget|NativeAccountCorrection|SwiftDataLifeBookStore|NativeLife|ShellRoute|ShellCatalog"`
+  exit 0 (651 tests); `./tools/build.sh` exit 0.
+- UI, iPhone Simulator `veyrandi-planning-4-2i`, at `05dfe504` plus `f97796c0`: exit 0 for
+  `ShellPrivacyTests/testMoreMenuKeepsPrivacyFirstAndOnlyOverviewAddsCustomization`, `NativeSubscriptionTests/
+  testArchivedSubscriptionStaysReadOnlyAcrossRelaunchUntilItIsRestored`, `testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch`,
+  `NativeCardSystemTests/testPlanningLeadStatesTheFirstBudget` and `testEnglishLightShowsTheSentencesAndTitleChips`;
+  `ShellToolbarTests` (both roots tests) and `ShellEmptyStateTests/testRussianNoBudgetIsFullyRendered` passed at
+  `05dfe504`. Red first: the menu test found 1 item of 5, and the annual journey found no paused row in Planning.
 
-Not observed: the UI rerun at `f61c3e9d` of the archive and annual journeys, the More menu, toolbar and Russian No
-budget tests. Runs stopped while the host was overloaded (load average 250 to 500, xcodebuild found no Simulator).
 Not observed natively: the pace chart, the scope sheet, the cancel flow and the templates sheet on a device.
 
 ## Task 9.1 final gates (2026-11-09 to 2026-11-11, open)
