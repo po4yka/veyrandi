@@ -260,10 +260,10 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeReveal(create, in: app)
         create.tap()
         lifeType("Car", into: app.textFields["native.noncash.name"], in: app, inSheet: true)
-        lifeType("1000", into: app.textFields["native.noncash.value.input"], in: app, inSheet: true)
         let currency = app.shellElement("native.noncash.currency")
         lifeReveal(currency, in: app, inSheet: true)
         currency.tap(); app.buttons[code].firstMatch.tap()
+        lifeType("1000", into: app.textFields["native.noncash.value.input"], in: app, inSheet: true)
         lifeType("Dealer quote", into: app.textFields["native.noncash.source"], in: app, inSheet: true)
         lifeTap(app.buttons["native.noncash.review"], in: app, inSheet: true)
         let save = app.buttons["native.noncash.save"]

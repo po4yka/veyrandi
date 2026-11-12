@@ -14,10 +14,14 @@ extension XCTestCase {
             let bar = app.tabBars.firstMatch
             return !bar.exists || bar.frame.isEmpty || element.frame.maxY <= bar.frame.minY
         }
-        for _ in 0..<12 {
+        // A row that exists shows the direction. A row that does not exist is first looked for further down the
+        // list, then back up, because a page can open scrolled past it.
+        for step in 0..<24 {
             if element.waitForExistence(timeout: 1), clear() { return true }
-            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
-                forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
+            let above = element.exists ? element.frame.midY < window.frame.midY : step >= 12
+            let (start, end): (CGFloat, CGFloat) = above ? (0.4, 0.7) : (0.7, 0.4)
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start)).press(
+                forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)),
                 withVelocity: .slow, thenHoldForDuration: 0.1)
         }
         return clear()

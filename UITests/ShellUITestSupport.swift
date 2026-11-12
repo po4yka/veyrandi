@@ -518,29 +518,13 @@ extension XCTestCase {
     /// Establishes the accepted shell through native setup in a fresh store retained by this app's launch arguments.
     func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        let currency = app.buttons["EUR"].firstMatch
-        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return app }
-        currency.tap()
-        let next = app.buttons["native.setup.continue"]
-        let nextReady = await waitForNativeSetupAction("native.setup.continue", in: app)
-        XCTAssertTrue(nextReady)
-        guard nextReady else { return app }
-        next.tap()
-
+        guard await chooseSetupCurrency("EUR", in: app) else { return app }
         let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap()
         guard waitForNativeKeyboard(in: app) else { return app }
         account.typeText("Shell fixture account")
         XCTAssertTrue(waitForValue("Shell fixture account", of: account))
-        let opening = app.textFields["native.setup.opening"]
-        XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
-        guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return app }
-        opening.typeText("0")
-        XCTAssertTrue(waitForValue("0", of: opening))
+        guard await typeSetupOpening("0", in: app) else { return app }
 
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeSetupAction("native.setup.save", in: app, requiresVisibleKeyboard: true)
@@ -907,5 +891,36 @@ extension XCTestCase {
             XCTAssertGreaterThan(edge, previousEdge, "Tab \(title) must follow the earlier tab.")
             previousEdge = edge
         }
+    }
+}
+
+@MainActor
+extension XCTestCase {
+    /// Chooses the setup currency clear of the docked Continue bar, continues, and waits for the account name.
+    func chooseSetupCurrency(_ code: String, in app: XCUIApplication) async -> Bool {
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        let currency = app.buttons[code].firstMatch
+        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return false }
+        currency.tap()
+        let nextReady = await waitForNativeSetupAction("native.setup.continue", in: app)
+        XCTAssertTrue(nextReady)
+        guard nextReady else { return false }
+        app.buttons["native.setup.continue"].tap()
+        let account = app.textFields["native.setup.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        return account.exists
+    }
+
+    /// Types the opening balance after the field is clear of the docked Create account bar and the keyboard.
+    func typeSetupOpening(_ text: String, in app: XCUIApplication) async -> Bool {
+        let opening = app.textFields["native.setup.opening"]
+        XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
+        guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return false }
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return false }
+        opening.typeText(text)
+        let typed = waitForValue(text, of: opening)
+        XCTAssertTrue(typed)
+        return typed
     }
 }

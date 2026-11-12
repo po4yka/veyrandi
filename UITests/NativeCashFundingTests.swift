@@ -49,9 +49,9 @@ final class NativeCashFundingTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         let first = app.shellElement("native.budget.cash.period.assigned.0")
-        XCTAssertTrue(first.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(first, in: app))
         XCTAssertTrue(first.label.contains("60.00"), first.label)
         let pool = app.shellElement("native.budget.cash.pool")
         XCTAssertTrue(pool.label.contains("400.00"), pool.label)
@@ -120,7 +120,7 @@ final class NativeCashFundingTests: XCTestCase {
         app.buttons["native.budget.cash.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         return app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout)
     }
 }

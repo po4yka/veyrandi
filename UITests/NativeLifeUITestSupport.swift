@@ -25,7 +25,23 @@ extension XCTestCase {
     /// cannot close it.
     func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
         for step in 0..<16 {
-            if element.exists, element.isHittable { return }
+            if element.exists, element.isHittable {
+                // XCUITest reports a row under the docked action above the keyboard as hittable, but a tap there
+                // reaches the action. Drag slowly until the row is clear of that bar.
+                let keyboard = app.keyboards.firstMatch
+                let limit = keyboard.exists ? keyboard.frame.minY - 88 : .infinity
+                if !inSheet || element.frame.maxY <= limit { return }
+                let window = app.windows.firstMatch
+                // The drag starts inside the form, above the bar background, and stays below the navigation bar.
+                let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                    CGVector(dx: window.frame.midX, dy: max(limit - 140, window.frame.minY + 200)))
+                let travel = min(element.frame.maxY - limit + 16, max(limit - 140 - window.frame.minY - 120, 0))
+                guard travel > 0 else { return }
+                start.press(
+                    forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -travel)),
+                    withVelocity: .slow, thenHoldForDuration: 0.1)
+                continue
+            }
             if inSheet && step >= 8 { return }
             // Down the list first, then back up: the element can sit above or below the visible rows.
             if step < 8 { app.swipeUp() } else { app.swipeDown() }

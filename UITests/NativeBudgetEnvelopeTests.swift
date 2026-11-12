@@ -122,8 +122,8 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
                 in: app)
         else { return }
         let budget = row(named: "Cover trial", in: app)
-        XCTAssertTrue(budget.waitForExistence(timeout: shellTimeout)); budget.tap()
-        XCTAssertTrue(envelopeFigureRows(in: app).firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(budget, in: app)); budget.tap()
+        XCTAssertTrue(revealLazyRow(envelopeFigureRows(in: app).firstMatch, in: app))
         guard let groceries = categoryID(of: "Groceries", in: app) else { return }
         let groceriesRow = app.shellElement("native.budget.envelope.row.\(groceries)")
         XCTAssertTrue(groceriesRow.label.contains("Over"), "Groceries must be over: \(groceriesRow.label)")

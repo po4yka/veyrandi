@@ -120,14 +120,10 @@ final class NativeCapitalTests: XCTestCase {
     private func verifyAccountCorrection(arguments: [String], largest: Bool) async {
         let arguments = arguments + ["-native-test-store", UUID().uuidString]
         let app = launchShell(arguments)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
         let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Capital source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
+        guard await typeSetupOpening("500", in: app) else { return }
         let save = app.buttons["native.setup.save"]
         let setupReady = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); save.tap()

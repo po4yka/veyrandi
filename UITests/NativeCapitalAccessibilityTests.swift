@@ -53,12 +53,10 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
     }
 
     private func createCashAndAsset(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
         let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        let opening = app.textFields["native.setup.opening"]; account.typeText("Cash"); opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
+        account.tap(); account.typeText("Cash")
+        guard await typeSetupOpening("500", in: app) else { return }
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
@@ -66,10 +64,10 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         let create = app.buttons["native.noncash.new.asset"]
         lifeReveal(create, in: app); create.tap()
         lifeType("Car", into: app.textFields["native.noncash.name"], in: app, inSheet: true)
-        lifeType("1000", into: app.textFields["native.noncash.value.input"], in: app, inSheet: true)
         let currency = app.shellElement("native.noncash.currency")
         lifeReveal(currency, in: app, inSheet: true)
         currency.tap(); app.buttons["EUR"].firstMatch.tap()
+        lifeType("1000", into: app.textFields["native.noncash.value.input"], in: app, inSheet: true)
         lifeType("Dealer quote", into: app.textFields["native.noncash.source"], in: app, inSheet: true)
         lifeTap(app.buttons["native.noncash.review"], in: app, inSheet: true)
         let confirm = app.buttons["native.noncash.save"]

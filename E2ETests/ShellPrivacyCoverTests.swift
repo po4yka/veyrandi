@@ -296,11 +296,13 @@ extension ShellPrivacyCoverTests {
     private func assertShownAddForm(in app: XCUIApplication) {
         XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["New record"].exists)
-        XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "12.50")
-        XCTAssertEqual(app.textFields["native.entry.note"].value as? String, "Synthetic private note")
+        // The lazy form builds only the rows near the visible part: reveal the note, then the top rows.
+        let note = app.textFields["native.entry.note"]
+        for _ in 0..<8 where !note.exists { slowDrag(in: app, from: 0.6, to: 0.45) }
+        XCTAssertEqual(note.value as? String, "Synthetic private note")
         let kind = app.shellElement("native.entry.kind")
-        // The note was scrolled into view, so the lazy form can drop the top row; slow drags bring it back.
         for _ in 0..<8 where !kind.exists { slowDrag(in: app, from: 0.4, to: 0.55) }
+        XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "12.50")
         let spokenKind = kind.label + " " + (kind.value as? String ?? "")
         XCTAssertTrue(spokenKind.contains("Expense"), "Resume must preserve the accepted draft direction.")
         XCTAssertTrue(app.shellElement("native.entry.account").label.contains("Shell fixture account"))

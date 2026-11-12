@@ -74,7 +74,7 @@ final class NativeBudgetTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(row, in: app))
         XCTAssertTrue(row.label.contains("Fortnight")); row.tap()
         XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["€150.00"].firstMatch.exists)
@@ -93,7 +93,7 @@ final class NativeBudgetTests: XCTestCase {
         app.buttons["native.budget.done"].tap()
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         XCTAssertTrue(app.staticTexts["€200.00"].firstMatch.waitForExistence(timeout: shellTimeout))
         assertFortnightSchedule(app)
         let screenshot = XCTAttachment(screenshot: app.screenshot())

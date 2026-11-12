@@ -43,7 +43,7 @@ final class NativeCashBudgetTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         let detail = app.shellElement("native.budget.cash.detail")
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
         let categoryValue = app.shellElement("native.budget.cash.categoryValue")

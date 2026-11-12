@@ -10,7 +10,7 @@ final class NativeCashReleaseTests: XCTestCase {
         let second = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@ AND identifier != %@", "native.budget.cash.assign.", firstID)
         ).firstMatch
-        XCTAssertTrue(second.waitForExistence(timeout: shellTimeout)); guard second.exists else { return }
+        XCTAssertTrue(revealLazyRow(second, in: app)); guard second.exists else { return }
         let futurePeriodID = String(second.identifier.dropFirst("native.budget.cash.assign.".count))
         guard await assign(second, in: app) else { return }
         let back = app.navigationBars.buttons.firstMatch
@@ -23,7 +23,7 @@ final class NativeCashReleaseTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         let budget = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
-        XCTAssertTrue(budget.waitForExistence(timeout: shellTimeout)); guard budget.exists else { return }
+        XCTAssertTrue(revealLazyRow(budget, in: app)); guard budget.exists else { return }
         budget.tap()
         XCTAssertTrue(app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout))
         guard await release("30", period: futurePeriodID, shortage: "130.00", in: app) else { return }
@@ -64,7 +64,7 @@ final class NativeCashReleaseTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         XCTAssertTrue(app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout))
     }
 
@@ -72,7 +72,7 @@ final class NativeCashReleaseTests: XCTestCase {
     private func period(_ index: Int, assigned: String, outstanding: String, in app: XCUIApplication) {
         for (name, value) in [("assigned", assigned), ("remaining", outstanding)] {
             let element = app.shellElement("native.budget.cash.period.\(name).\(index)")
-            lifeReveal(element, in: app)
+            XCTAssertTrue(revealLazyRow(element, in: app))
             waitLabel(
                 element, matches: "[^0-9]" + value.replacingOccurrences(of: ".", with: "\\."),
                 "Period \(index) \(name) must read \(value).")
@@ -84,12 +84,12 @@ final class NativeCashReleaseTests: XCTestCase {
         let release = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.release." + id + ".")
         ).firstMatch
-        lifeReveal(release, in: app)
+        XCTAssertTrue(revealLazyRow(release, in: app))
         let releaseReady = await waitForNativeAction(release, in: app)
         XCTAssertTrue(releaseReady); guard releaseReady else { return false }
         release.tap()
         let originalShortage = app.shellElement("native.budget.cash.use.shortage")
-        XCTAssertTrue(originalShortage.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(originalShortage, in: app))
         XCTAssertTrue(originalShortage.label.contains(shortage), "Shortage: \(originalShortage.label)")
         let amount = app.textFields["native.budget.cash.use.amount"]
         let amountReady = await waitForNativeAction(amount, in: app)
@@ -173,7 +173,7 @@ final class NativeCashReleaseTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         let detail = app.shellElement("native.budget.cash.detail")
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
         let categoryValue = app.shellElement("native.budget.cash.categoryValue")
@@ -187,7 +187,7 @@ final class NativeCashReleaseTests: XCTestCase {
     private func assignFirstPeriod(in app: XCUIApplication) async -> String? {
         let button = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.assign."))
             .firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: shellTimeout)); guard button.exists else { return nil }
+        XCTAssertTrue(revealLazyRow(button, in: app)); guard button.exists else { return nil }
         let identity = button.identifier
         return await assign(button, in: app) ? identity : nil
     }

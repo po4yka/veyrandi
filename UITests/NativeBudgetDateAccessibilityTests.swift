@@ -61,8 +61,9 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
             let viewport = try viewport(in: app)
             if picker.exists && viewport.contains(picker.frame) { return }
             let moveDown = picker.exists && picker.frame.minY < viewport.minY
+            // Start in the list margin: a press on a text field focuses it, and the form then scrolls back to it.
             let start = app.coordinate(withNormalizedOffset: .zero).withOffset(
-                CGVector(dx: viewport.midX, dy: viewport.midY))
+                CGVector(dx: viewport.minX + 6, dy: viewport.midY))
             start.press(
                 forDuration: 0.1,
                 thenDragTo: start.withOffset(CGVector(dx: 0, dy: viewport.height / 3 * (moveDown ? 1 : -1))),
@@ -71,7 +72,8 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
         let finalViewport = try viewport(in: app)
         _ = try XCTUnwrap(
             picker.exists && finalViewport.contains(picker.frame) ? picker : nil,
-            "The complete actual DatePicker must fit clear of navigation and pinned Save after bounded scrolling.")
+            "The complete actual DatePicker must fit clear of navigation and pinned Save after bounded scrolling. "
+                + "picker: \(picker.exists ? String(describing: picker.frame) : "absent"); viewport: \(finalViewport)")
     }
 
     private func viewport(in app: XCUIApplication) throws -> CGRect {

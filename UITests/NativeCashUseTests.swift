@@ -27,7 +27,7 @@ final class NativeCashUseTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         let detail = app.shellElement("native.budget.cash.detail")
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
         let categoryValue = app.shellElement("native.budget.cash.categoryValue")
@@ -38,26 +38,26 @@ final class NativeCashUseTests: XCTestCase {
         XCTAssertTrue(pool.label.contains("500.00"))
         let assign = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.assign."))
             .firstMatch
-        XCTAssertTrue(assign.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(assign, in: app))
         guard assign.exists else { return }
         assign.tap()
         app.shellElement("native.budget.cash.assignment.source").tap()
         app.buttons["Unassigned pool"].firstMatch.tap()
         let amount = app.textFields["native.budget.cash.assignment.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("100")
+        lifeType("100", into: amount, in: app)
         let confirm = app.buttons["native.budget.cash.assignment.confirm"]
         let confirmReady = await waitForNativeAction(confirm, in: app)
         XCTAssertTrue(confirmReady); guard confirmReady else { return }
         confirm.tap()
         XCTAssertTrue(app.shellElement("native.budget.cash.assignment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.assignment.done"].tap()
-        XCTAssertTrue(pool.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(pool.label.contains("400.00"))
+        XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
         guard await addClassifiedExpense(in: app) else { return }
-        XCTAssertTrue(pool.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(pool.label.contains("370.00"))
+        XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("370.00"))
         let consume = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.consume.")
         ).firstMatch
-        XCTAssertTrue(consume.waitForExistence(timeout: shellTimeout)); guard consume.exists else { return }
+        XCTAssertTrue(revealLazyRow(consume, in: app)); guard consume.exists else { return }
         consume.tap()
         app.shellElement("native.budget.cash.use.actual").tap()
         app.buttons["native.budget.cash.use.actual.first"].tap()
@@ -80,14 +80,14 @@ final class NativeCashUseTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.cash.use.saved").waitForExistence(timeout: shellTimeout))
         keepRender("Consumption accepted", app: app)
         app.buttons["native.budget.cash.use.done"].tap()
-        XCTAssertTrue(pool.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(pool.label.contains("400.00"))
+        XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         let remaining = app.shellElement("native.budget.cash.period.remaining.0")
-        XCTAssertTrue(remaining.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(remaining, in: app))
         XCTAssertTrue(remaining.label.contains("70.00"))
-        XCTAssertTrue(pool.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(pool.label.contains("400.00"))
+        XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
         shellTabButton(.overview, in: app).tap()
         let retained = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
@@ -135,7 +135,11 @@ final class NativeCashUseTests: XCTestCase {
         app.buttons["Cash backing · EUR"].tap()
         let categoryPicker = app.shellElement("native.entry.category")
         XCTAssertTrue(categoryPicker.waitForExistence(timeout: shellTimeout)); categoryPicker.tap()
-        app.buttons["Groceries"].tap()
+        // The form also shows a Groceries category chip; choose the option of the open menu.
+        app.buttons.matching(
+            NSPredicate(
+                format: "label == %@ AND NOT (identifier BEGINSWITH %@)", "Groceries", "native.entry.categoryChip.")
+        ).firstMatch.tap()
         let actualAmount = app.textFields["native.entry.amount"]
         XCTAssertTrue(actualAmount.waitForExistence(timeout: shellTimeout)); actualAmount.tap()
         actualAmount.typeText("30")

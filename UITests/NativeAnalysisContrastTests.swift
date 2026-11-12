@@ -140,19 +140,10 @@ final class NativeAnalysisContrastTests: XCTestCase {
     }
 
     private func createAccount(_ app: XCUIApplication, opening: String) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        // At the largest text size the docked Continue bar covers the EUR row; move the row above the bar first.
-        let euro = app.buttons["EUR"].firstMatch
-        let bar = app.shellElement("native.setup.continue.reason")
-        for _ in 0..<4 where bar.exists && euro.frame.maxY > bar.frame.minY { app.swipeUp(velocity: .slow) }
-        euro.tap()
-        app.shellElement("native.setup.continue").tap()
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
         let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText("Synthetic contrast account")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText(opening)
+        guard await typeSetupOpening(opening, in: app) else { return }
         let save = app.buttons["native.setup.save"]
         for _ in 0..<6 { if save.exists && save.isHittable { break }; app.swipeUp() }
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
