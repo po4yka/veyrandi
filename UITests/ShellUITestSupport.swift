@@ -240,6 +240,9 @@ extension XCTestCase {
         guard !content.isEmpty, !content.isNull, !content.isInfinite else { return nil }
         let top = max(content.minY, navigation)
         var bottom = min(content.maxY, action.frame.minY)
+        // A blocked action shows its reason line above the action in the same docked bar.
+        let reason = app.staticTexts["\(actionIdentifier).reason"]
+        if reason.exists, !reason.frame.isEmpty { bottom = min(bottom, reason.frame.minY) }
         let keyboard = app.keyboards.firstMatch
         if keyboard.exists, content.intersects(keyboard.frame) { bottom = min(bottom, keyboard.frame.minY) }
         guard bottom > top else { return nil }
