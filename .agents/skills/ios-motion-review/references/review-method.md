@@ -11,7 +11,10 @@ For behavior that depends on rendering or input, run the relevant flow when the
 authorized environment supports it. Use synthetic data and record the runtime,
 device or Simulator, input, accessibility settings, and result. Keep captures in
 ignored local output. Review changes in motion with a recording or an interactive
-run; still images support layout and contrast inspection only.
+run; still images support layout and contrast inspection only. To read a
+recording, run `swift .agents/skills/ios-motion-design/scripts/motion_frames.swift <video> .local-output/motion/<name>`
+and read `sheet.png`. Compare each effect with the entry of its row in the
+[native crosswalk](../../ios-motion-design/references/native-crosswalk.md).
 
 Classify evidence separately:
 

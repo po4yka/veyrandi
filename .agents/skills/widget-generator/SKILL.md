@@ -1,6 +1,6 @@
 ---
 name: widget-generator
-description: Generate WidgetKit widgets for iOS/macOS home screen and lock screen with timeline providers, interactive elements, and App Intent configuration. Use when adding widgets to an app.
+description: Generate WidgetKit widgets for iOS/macOS home screen and lock screen with timeline providers, interactive elements, and App Intent configuration. Also covers controls (ControlWidget) and Live Activities (ActivityKit, Dynamic Island). Use when adding or changing widgets, controls, or Live Activities in an app.
 last_verified: 2026-07-16
 review_by: 2027-06-22
 os_version: iOS 27 / macOS 27
@@ -13,6 +13,7 @@ os_version: iOS 27 / macOS 27
 > Do not copy the App Group `UserDefaults`, network, gradient-background, or fixed `.blue` templates in this skill.
 > Shared storage and Lock Screen content need a review under `../ios-privacy/SKILL.md`.
 > The existing widgets, the control, and the Live Activity are in `Widgets/`.
+> For the control, the Live Activity, accessory privacy, rendering modes, and widget charts, read `veyrandi-surfaces.md` in this folder first.
 
 Generate a complete WidgetKit widget implementation with timeline providers, size-specific views, lock screen accessory widgets, interactive elements (iOS 17+), and App Intent configuration.
 

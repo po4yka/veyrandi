@@ -572,7 +572,7 @@ Search this file's lookup table when migrating an API that the 27 SDK marks soft
 - `ToolbarContent.axisBehavior(_:)`, `toolbarVerticalEdge`, `toolbarVerticalCompressionBehavior(_:)`, and `toolbarVerticalBehavior(_:)` support adaptive vertical bars. See [`toolbar-patterns.md`](toolbar-patterns.md).
 - `onHingeChange` and the optional `DeviceHingeContext.hinge` support live effects and interactions, not layout decisions. For iPhone Duo-specific use, see [`iphone-duo.md`](iphone-duo.md).
 
-These APIs are from the beta iOS 27.1 SDK (Xcode 27.1). They are not declared in the iOS 27.0 SDK, so code that uses them does not compile with Xcode 27.0, not even inside `if #available(iOS 27.1, *)`: `#available` checks the runtime OS, but the compiler still needs the symbol. Before you write this code, confirm that the project builds with the Xcode 27.1 SDK. With that SDK, gate runtime use with `#available(iOS 27.1, *)`, provide an earlier-system fallback, and recheck semantics against the shipping SDK. With Xcode 27.0, use the fallback only.
+These APIs need the iOS 27.1 SDK (Xcode 27.1 or later). They are not declared in the iOS 27.0 SDK, so code that uses them does not compile with Xcode 27.0, not even inside `if #available(iOS 27.1, *)`: `#available` checks the runtime OS, but the compiler still needs the symbol. The project pins Xcode 27.2, whose SDK declares them, so they compile. Gate runtime use with `#available(iOS 27.1, *)`, provide an earlier-system fallback, and recheck semantics against the shipping SDK. With Xcode 27.0, use the fallback only.
 
 ---
 

@@ -13,6 +13,9 @@ OpenSpec change; this skill does not turn a design request into code changes.
 
 ## Select the motion
 
+Read the [native crosswalk](references/native-crosswalk.md) before you select a
+mechanism. Reuse the type that it lists for the row. Do not build it again.
+
 Inspect the current state transition and native control behavior first. For
 each candidate, identify its purpose: preserve context, show selection, explain
 changed data, or confirm a completed action. Also consider leaving it immediate.
@@ -77,11 +80,17 @@ In an HTML mockup, show the beats as two or three full frozen frames; a browser
 recording needs a dependency that is not approved. Record native motion on the
 dedicated Simulator with `xcrun simctl io <device> recordVideo <file>`, which Xcode
 supplies, into `.local-output/`. Stop it with SIGINT (Control-C or `kill -INT` on
-that process); a hard kill damages the file. Read a recording as a strip of frames
-in order: one main moving element per beat, motion only where the state changes,
-and no jump when a live state repeats. To get frames, use a one-off AVFoundation
-image generator script in `.local-output/`, or ask a person to watch the video. Do
-not add a recording or frame tool to the project.
+that process); a hard kill damages the file. To get frames, run the project tool:
+
+```sh
+swift .agents/skills/ios-motion-design/scripts/motion_frames.swift <video> .local-output/motion/<name> [--fps N] [--from SECONDS] [--to SECONDS] [--columns N]
+```
+
+It writes one PNG for each frame and `sheet.png`: the frames in reading order, with
+the time below each. One run writes at most 60 frames: select the transition with
+`--from` and `--to`. Read `sheet.png`. The sheet proves the order of the beats, one
+main moving element per beat, motion only where the state changes, and no jump when
+a live state repeats. It does not prove frame pacing, haptics, or spoken output.
 
 ## Preserve product meaning
 

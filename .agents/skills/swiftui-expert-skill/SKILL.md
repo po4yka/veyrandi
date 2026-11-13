@@ -16,7 +16,7 @@ description: Use when writing or refactoring SwiftUI code for iOS or macOS (for 
 - Follow Apple's Human Interface Guidelines and API design patterns
 - Only adopt Liquid Glass when explicitly requested by the user (see `references/liquid-glass.md`)
 - Present performance optimizations as suggestions, not requirements
-- Gate only APIs newer than iOS 26.0 (for example iOS 26.4, 27.0, and 27.1) with `#available`. Do not gate or add fallbacks for iOS 26.0-or-earlier APIs. `#available` cannot make an API from a newer SDK compile: the iOS 27.1 APIs (`ArrangementView`, `ReservedRegion`, `onHingeChange`, vertical-bar toolbar APIs) need the Xcode 27.1 SDK and cannot be used with Xcode 27.0, so check the installed SDK first
+- Gate only APIs newer than iOS 26.0 (for example iOS 26.4, 27.0, and 27.1) with `#available`. Do not gate or add fallbacks for iOS 26.0-or-earlier APIs. `#available` cannot make an API from a newer SDK compile: the iOS 27.1 APIs (`ArrangementView`, `ReservedRegion`, `onHingeChange`, vertical-bar toolbar APIs) need the Xcode 27.1 SDK or later and cannot be used with Xcode 27.0. The project pins Xcode 27.2, whose SDK declares them, so they compile behind `#available(iOS 27.1, *)`; check the installed SDK first
 - For layout and rendering inputs, read the value nearest the SwiftUI view that consumes it; do not substitute process-global screen state
 
 ## Task Workflow

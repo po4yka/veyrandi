@@ -98,7 +98,8 @@ Some references describe iOS 27 and iOS 27.1 APIs. The deployment target is
 iOS 26.0. Verify each API against the installed SDK and gate it with
 `#available` before use. The iOS 27.1 APIs (iPhone Duo layouts and vertical bars)
 need the Xcode 27.1 SDK or later; with Xcode 27.0 they do not compile, even under
-`#available`. Upstream recording scripts are
+`#available`. The project pins Xcode 27.2, whose SDK declares them: gate each use
+with `#available(iOS 27.1, *)`. Upstream recording scripts are
 optional tools; use them only for a requested profiling task and an authorized
 target. Their presence does not grant device or process access.
 
@@ -525,6 +526,28 @@ regeneration, apply a correction again only when the source has not fixed it.
 
 The local skills had the same audit. Statements about the current code became
 rules with a search command, or name the type to reuse.
+
+Additions on 2026-11-13, after the corrections:
+
+- `ios-motion-design` has a [native crosswalk](../.agents/skills/ios-motion-design/references/native-crosswalk.md)
+  from each DESIGN.md section 10 row to its SwiftUI mechanism and the existing type,
+  and the script `scripts/motion_frames.swift`. The script reads a Simulator
+  recording and writes frames and one contact sheet into the directory that it gets;
+  the skill command uses `.local-output/motion/<name>`. It
+  uses Apple frameworks only. A contact sheet shows the order of a motion; it does
+  not show frame pacing, haptics, or spoken output.
+- `ios-accessibility` has matrix rows and patterns for the system settings (Reduce
+  Transparency, Increase Contrast, Differentiate Without Color, Button Shapes, Bold
+  Text, Smart Invert, Large Content Viewer, Switch Control, Voice Control), the
+  `xcrun simctl ui` options that set a state on the dedicated Simulator, and a rule
+  for App Store accessibility declarations.
+- `widget-generator` has the local file `veyrandi-surfaces.md` (PolyForm-Noncommercial-1.0.0, project
+  text): the surfaces of DESIGN.md section 16 with the existing types, privacy on the
+  Lock Screen and in StandBy, rendering modes, the control, the Live Activity, and
+  charts in widgets. Its description covers controls and Live Activities.
+- `swiftui-pro`, `swiftui-expert-skill`, `ipados-adaptive`: the iOS 27.1 statements
+  agree with the Xcode 27.2 SDK; `ipados-adaptive` cites the iPhone Duo decision of
+  DESIGN.md section 11.
 
 ## Integrity and updates
 

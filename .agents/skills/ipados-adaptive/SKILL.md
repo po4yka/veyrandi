@@ -37,6 +37,11 @@ to avoid resizing. Every screen must work at every window size the system allows
   through resizing, rotation, keyboard appearance, and sidebar collapse. Keep this
   state in the shell or screen model, not in view identity that changes with size.
 - Large text can reduce the number of dashboard columns (DESIGN.md section 11).
+- On iPhone, a fold or unfold can also change the width (iOS 27.1 APIs). The same
+  rule applies: decide from the available width and the size classes, not from the
+  device name or the hinge angle (DESIGN.md section 11, iPhone Duo). The API detail
+  is in `../swiftui-pro/references/resizability.md` and
+  `../swiftui-expert-skill/references/iphone-duo.md`.
 
 ## Layout
 

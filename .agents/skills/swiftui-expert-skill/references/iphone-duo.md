@@ -1,8 +1,8 @@
 # iPhone Duo SwiftUI Guidance
 
-> iPhone Duo support in Xcode 27.1 and the iOS 27.1 SDK is beta. Confirm behavior against the shipping SDK.
+> iPhone Duo support needs Xcode 27.1 or later and the iOS 27.1 SDK. Confirm behavior against the shipping SDK.
 >
-> The Duo APIs in this file (`ArrangementView`, `ReservedRegion` / `reservedRegions`, `onHingeChange`, `DeviceHingeContext`, and the vertical-bar toolbar APIs) need the Xcode 27.1 SDK. They are not declared in the iOS 27.0 SDK, so code that uses them does not compile with Xcode 27.0, not even inside `#available(iOS 27.1, *)` or an `@available(iOS 27.1, *)` type: `#available` checks the runtime OS, but the compiler still needs the symbols. Check the installed SDK (`xcrun --sdk iphoneos --show-sdk-version`) before writing this code. With Xcode 27.0, use only the size-class, `NavigationSplitView`, and two-column reflow techniques, which need no 27.1 API.
+> The Duo APIs in this file (`ArrangementView`, `ReservedRegion` / `reservedRegions`, `onHingeChange`, `DeviceHingeContext`, and the vertical-bar toolbar APIs) need the Xcode 27.1 SDK or later. The project pins Xcode 27.2, whose SDK declares them, so they compile behind `#available(iOS 27.1, *)`. They are not declared in the iOS 27.0 SDK, so code that uses them does not compile with Xcode 27.0, not even inside `#available(iOS 27.1, *)` or an `@available(iOS 27.1, *)` type: `#available` checks the runtime OS, but the compiler still needs the symbols. Check the installed SDK (`xcrun --sdk iphoneos --show-sdk-version`) before writing this code. With Xcode 27.0, use only the size-class, `NavigationSplitView`, and two-column reflow techniques, which need no 27.1 API.
 
 ## Displays and Continuity
 
@@ -60,7 +60,7 @@ struct HingeReactiveArtwork: View {
 }
 ```
 
-With the Xcode 27.1 SDK, select this view behind `#available(iOS 27.1, *)`; the fallback omits the optional effect. With Xcode 27.0, this code does not compile; leave the effect out.
+With the Xcode 27.2 SDK that the project pins, select this view behind `#available(iOS 27.1, *)`; the fallback omits the optional effect. With Xcode 27.0, this code does not compile; leave the effect out.
 
 ## Scene Accessories
 

@@ -25,12 +25,19 @@ materials change. A small spacing or copy edit needs no complete assistive audit
 | Exact values | A readable route to complete sums, currency, sign, period, and scope; abbreviated charts and summaries expose their full values without relying on animation |
 | VoiceOver | Meaningful labels, logical reading order, actions, focus changes and return; hidden or locked data stays hidden in spoken values and hints |
 | Visual access | Readability of changed colors or materials in relevant appearances; meaning beyond color; system contrast and transparency settings when affected |
-| Motion | The `DESIGN.md` Reduce Motion equivalent; final data and required actions remain available without decorative movement |
+| Transparency and contrast | When a change adds a custom material, glass, or a color over a changing background, render it with Reduce Transparency and with Increase Contrast. The surface must become opaque and readable. The token gate checks stored colors only; it does not check a rendered material |
+| Differentiate Without Color and Button Shapes | When a change adds a status, a chart series, or a text action, turn both settings on. Each state keeps a symbol, a word, an underline, or a shape; no meaning stays in color alone |
+| Bold Text | When a change adds a custom font, a fixed-width label, or a fixed-height row, turn Bold Text on. Text must not clip or wrap into a hidden line |
+| Smart Invert | When a change shows a photo, a receipt, a cover, or a merchant mark, turn Smart Invert on. These images must keep their original colors; `accessibilityIgnoresInvertColors()` does that |
+| Large Content Viewer | When a change adds a bar item, a tab, or a toolbar control that cannot grow with Dynamic Type, it must show its large content on a long press |
+| Switch Control and Full Keyboard Access | When a change adds a gesture, a hover, a drag, or a timed element, every action must also be reachable without the gesture. No required control disappears by itself; a banner with an action stays until a person dismisses it |
+| Voice Control | When a change adds a control with an icon or a short label, its spoken name matches the visible label, or `accessibilityInputLabels` adds the synonym |
+| Motion | The `DESIGN.md` Reduce Motion equivalent; final data and required actions remain available without decorative movement. When a change adds a flashing or looping effect, also check Dim Flashing Lights. When a change adds a custom transition, also check Prefer Cross-Fade Transitions |
 | iPad input | Touch, keyboard, and pointer reach the same required actions; visible focus, standard editing commands, accessible alternatives to drag and hover, and usable keyboard insets |
 
 For a custom view, use the [SwiftUI patterns](references/swiftui-patterns.md): hit
 regions, rows with actions, spoken amounts, custom controls, chart descriptors, rotors,
-focus, and larger-text layouts. A new screen, sheet, or menu adds its states to the
+focus, larger-text layouts, and system settings. A new screen, sheet, or menu adds its states to the
 automated audit in `UITests/ShellAccessibilityTests.swift`; the patterns file states how.
 
 For a future Mac feature, extend only that feature's input and layout checks.
@@ -46,6 +53,16 @@ Read [ios-privacy](../ios-privacy/SKILL.md) when values are hidden, locked, or s
 Use `docs/testing.md` to select local lanes. Report the checks performed and any
 material gap briefly. Exhaustive device, palette, text-size, and setting
 combinations are not required.
+
+## App Store accessibility declarations
+
+App Store Connect lets an app declare the accessibility features that it supports
+(Accessibility Nutrition Labels). A declaration is a public claim about the common
+tasks of the app. Declare a feature only after the checks of this skill ran for
+those tasks and the evidence is recorded. Take the feature list and the evaluation
+criteria from Apple's current page, not from memory:
+[Overview of Accessibility Nutrition Labels](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels).
+A declaration is an account change: it needs the owner's explicit request.
 
 ## Color contrast
 

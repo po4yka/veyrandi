@@ -139,7 +139,7 @@ Apple's iPhone Duo guidance says not to just stretch the compact layout: reflow 
 
 ## Two-Region Arrangements (iOS 27.1+)
 
-> `ArrangementView` and its tuning modifiers need the beta Xcode 27.1 SDK. They are not declared in the iOS 27.0 SDK, so this code does not compile with Xcode 27.0, not even inside `if #available(iOS 27.1, *)`. With Xcode 27.0, write only the fallback branch.
+> `ArrangementView` and its tuning modifiers need the Xcode 27.1 SDK or later. The iOS 27.0 SDK does not declare them, so this code does not compile with Xcode 27.0, not even inside `if #available(iOS 27.1, *)`. The project pins Xcode 27.2, whose SDK declares them, so they compile behind `#available(iOS 27.1, *)`; keep the fallback branch for earlier systems.
 
 `ArrangementView` is a layout container for a primary and secondary view. Prefer the system's adaptive navigation and presentation containers when they already express the interface. Use an arrangement for an existing custom two-region layout that would otherwise be an `HStack`/`VStack` or `ZStack`:
 
@@ -224,7 +224,7 @@ To put a gutter over a fold (for example in the [two-column reflow](#two-column-
 
 The query's `layoutDirectionBehavior` defaults to `.mirrors`, so directional geometry follows right-to-left layout. Preserve that default for interface content. Override it only when coordinates intentionally represent physical hardware placement rather than leading/trailing UI, and keep the reason explicit.
 
-These APIs require the Xcode 27.1 SDK and iOS 27.1 at runtime. They are not declared in the iOS 27.0 SDK, so with Xcode 27.0 the code does not compile, even behind `#available` or `@available(iOS 27.1, *)`; use the safe-area or ordinary adaptive-layout fallback only. With the Xcode 27.1 SDK, put declarations that name the new types in an `@available(iOS 27.1, *)` scope, select them with `#available`, and keep that fallback for earlier systems.
+These APIs require the Xcode 27.1 SDK or later and iOS 27.1 at runtime. The project pins Xcode 27.2, whose SDK declares them. They are not declared in the iOS 27.0 SDK, so with Xcode 27.0 the code does not compile, even behind `#available` or `@available(iOS 27.1, *)`; use the safe-area or ordinary adaptive-layout fallback only. With the Xcode 27.1 SDK or later, put declarations that name the new types in an `@available(iOS 27.1, *)` scope, select them with `#available`, and keep that fallback for earlier systems.
 
 ## Own Your Container
 

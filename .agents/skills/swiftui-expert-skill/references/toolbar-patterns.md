@@ -84,7 +84,7 @@ The view `matchedTransitionSource(id:in:)` is available on iOS 18+, macOS 15+, t
 
 ## Adaptive vertical bars (iOS 27.1+)
 
-The vertical-bar APIs below (`axisBehavior(_:)`, `toolbarVerticalEdge`, `toolbarVerticalCompressionBehavior(_:)`, `toolbarVerticalBehavior(_:)`) need the beta iOS 27.1 SDK (Xcode 27.1). They are not declared in the iOS 27.0 SDK, so with Xcode 27.0 the code does not compile, not even inside `#available(iOS 27.1, *)`. With Xcode 27.0, keep the ordinary system toolbar only.
+The vertical-bar APIs below (`axisBehavior(_:)`, `toolbarVerticalEdge`, `toolbarVerticalCompressionBehavior(_:)`, `toolbarVerticalBehavior(_:)`) need the iOS 27.1 SDK (Xcode 27.1 or later). They are not declared in the iOS 27.0 SDK, so with Xcode 27.0 the code does not compile, not even inside `#available(iOS 27.1, *)`. The project pins Xcode 27.2, whose SDK declares them, so they compile behind `#available(iOS 27.1, *)`. With Xcode 27.0, keep the ordinary system toolbar only.
 
 Build with the iOS 27.1 SDK and attach `.toolbar` content to a system `NavigationStack`, `NavigationSplitView`, or `TabView`. Those containers can move eligible controls between horizontal and vertical bars as available space and context change; a hand-built bar does not gain this behavior.
 
