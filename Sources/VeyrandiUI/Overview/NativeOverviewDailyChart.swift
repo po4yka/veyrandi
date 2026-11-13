@@ -223,16 +223,18 @@
             return max(first, 1)
         }
 
-        /// The axis step: 1, 2, 2.5, or 5 times a power of ten, near a third of the scale (all of it at larger text).
+        /// The axis step: 1, 2, 2.5, or 5 times a power of ten, near a third of the plotted range (all of it at
+        /// larger text), and at least one whole unit, because the labels show whole units.
         var step: Double {
-            let rough = scale / (textSize.isAccessibilitySize ? 1 : 3)
-            guard rough > 0, rough.isFinite else { return 1 }
+            let rough = (scale - lower) / (textSize.isAccessibilitySize ? 1 : 3)
+            guard rough > 1, rough.isFinite else { return 1 }
             let magnitude = pow(10, (log10(rough)).rounded(.down))
             return [1, 2, 2.5, 5, 10].map { $0 * magnitude }.first { $0 >= rough } ?? rough
         }
 
-        /// The top of the plot: the scale rounded up to a whole step, so the top gridline has a label. The step is
-        /// less than two thirds of the scale, so a day more than twice the scale still reaches the top with a break.
+        /// The top of the plot: the scale rounded up to a whole step, so the top gridline has a label. Without a loss
+        /// day the step is less than two thirds of the scale, so a day above twice
+        /// the scale reaches the top with a break.
         var upper: Double {
             hidden ? 1 : (scale / step).rounded(.up) * step
         }
