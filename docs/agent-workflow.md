@@ -7,6 +7,13 @@
 test value, check selection, result reuse and stopping. Follow those sources
 instead of maintaining a second task checklist.
 Use separate worktrees for concurrent sessions.
+A new worktree has no installed tools. Before the Python suite or a mockup check,
+run `npm ci --ignore-scripts --no-audit --no-fund` and
+`python3 tools/mockup_browser.py install` in it, and run commands through
+`mise exec --` when the shell does not use the pinned Node. Without this setup the
+suite reports import errors and browser cache errors that are not defects of the change.
+Uncommitted files of another session in a shared checkout also fail the CI cache
+guard tests (`test_ci_ios`); run the suite in a clean worktree.
 Publication follows the [shared Git policy](../AGENTS.md#work-and-authority):
 one branch owner publishes an authorized complete batch; local checkpoints stay local.
 
