@@ -419,6 +419,8 @@ extension XCUIApplication {
         let title = NSPredicate(format: "label IN %@ AND identifier != %@", root.titles as NSArray, "BackButton")
         let cell = cells.matching(title).firstMatch
         if cell.exists && cell.isHittable { return cell }
+        // Active Search makes the sidebar cell not hittable, but the cell still reports its selection.
+        if let control = identified.first(where: \.exists) { return control }
         return buttons.matching(title).firstMatch
     }
 

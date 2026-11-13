@@ -9,10 +9,17 @@ final class NativePersonalFactsTests: XCTestCase {
         let equivalents = app.shellElement("native.personalFacts.equivalents")
         XCTAssertTrue(equivalents.waitForExistence(timeout: shellTimeout), "The hub must offer the equivalents.")
         attach("Personal facts hub", app: app)
+        // The statistics session adds the income comparison, the saved facts, and the sources (85bf95a0).
         let rows = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.personalFacts.")
-        ).count
-        XCTAssertEqual(rows, 1, "The hub must show only the parts that work without a statistical series.")
+        ).allElementsBoundByIndex.map(\.identifier)
+        XCTAssertEqual(
+            Set(rows),
+            [
+                "native.personalFacts.equivalents", "native.personalFacts.income",
+                "native.personalFacts.saved", "native.personalFacts.sources",
+            ],
+            "The hub must show the equivalents and the parts that read the statistics sources.")
         equivalents.tap()
         XCTAssertTrue(app.navigationBars["Purchase decisions"].waitForExistence(timeout: shellTimeout))
         attach("Equivalents from Personal facts", app: app)

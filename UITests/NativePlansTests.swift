@@ -438,7 +438,9 @@ final class NativePlansTests: XCTestCase {
     private func createPlan(_ name: String, estimate: String, button: String, in app: XCUIApplication) {
         lifeTap(app.buttons[button], in: app)
         lifeType(name, into: app.textFields["native.plans.form.name"], in: app)
-        if !estimate.isEmpty { lifeType(estimate, into: app.textFields["native.plans.form.estimate"], in: app) }
+        // A new purchase reads its price each from the purchase section; other plans read one estimate.
+        let field = button == "native.plans.new.purchase" ? "native.plans.form.price" : "native.plans.form.estimate"
+        if !estimate.isEmpty { lifeType(estimate, into: app.textFields[field], in: app) }
         lifeTap(app.buttons["native.plans.form.save"], in: app, inSheet: true)
         XCTAssertTrue(
             app.buttons["native.plans.form.save"].waitForNonExistence(timeout: shellTimeout),
