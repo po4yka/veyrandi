@@ -16,7 +16,7 @@
         @State private var revealed: Set<FinancialDate>?
         @State private var showAnnotations = true
         @GestureState private var lensCenter: CGPoint?
-        @ScaledMetric(relativeTo: .body) private var outlierLabelHeight: CGFloat = 44
+        @ScaledMetric(relativeTo: .caption) private var outlierLabelHeight: CGFloat = 20
         @ScaledMetric(relativeTo: .body) private var accessibleCalloutSize: CGFloat = 8.5
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
@@ -246,6 +246,13 @@
                     .accessibilityValue(Text(verbatim: amount(day)))
                 }
                 if value > upper, showAnnotations {
+                    // The break: a cut in the surface color near the top of the clipped column.
+                    RectangleMark(
+                        xStart: .value("Day", date),
+                        xEnd: .value("Day", Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date),
+                        y: .value("Expense", upper), height: .fixed(2.5)
+                    )
+                    .offset(y: 8).foregroundStyle(Color(uiColor: .secondarySystemBackground)).accessibilityHidden(true)
                     PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper))
                         .symbolSize(0).annotation(
                             position: .top, spacing: 4,
@@ -267,19 +274,13 @@
         }
 
         func outlierLabel(_ day: NativeOverviewDay) -> some View {
-            VStack(spacing: 1) {
-                Text(verbatim: peak(day))
-                    .font(
-                        textSize.isAccessibilitySize
-                            ? .system(size: accessibleCalloutSize, weight: .semibold) : .body.weight(.semibold)
-                    )
-                    .monospacedDigit()
-                    .accessibilityLabel(Text(verbatim: amount(day)))
-                Text(verbatim: "//")
-                    .font(
-                        textSize.isAccessibilitySize
-                            ? .system(size: accessibleCalloutSize, weight: .bold) : .caption.bold())
-            }
+            Text(verbatim: peak(day))
+                .font(
+                    textSize.isAccessibilitySize
+                        ? .system(size: accessibleCalloutSize, weight: .semibold) : .caption.weight(.semibold)
+                )
+                .monospacedDigit()
+                .accessibilityLabel(Text(verbatim: amount(day)))
         }
 
         /// The visible callout of a clipped column, in whole units as the axis. The readout keeps the exact value.
