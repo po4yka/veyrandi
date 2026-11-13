@@ -306,7 +306,6 @@
         private var modeCaption: some View {
             Text.shell(mode == .flow ? "Income and expense" : "Daily expense")
                 .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel).fixedSize()
-                .accessibilityHidden(true)
         }
 
         func modeChoice(
