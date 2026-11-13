@@ -68,8 +68,7 @@
         var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    NativeRootHeader(placement: .scroll)
-                    monthPicker
+                    NativeRootHeader(placement: .scroll, trailing: AnyView(monthPicker))
                     if content?.failed == true {
                         recovery
                     }
@@ -330,8 +329,7 @@
 
     private extension NativeOverviewScreen {
         var monthPicker: some View {
-            HStack {
-                Spacer()
+            HStack(spacing: 0) {
                 Button {
                     moveMonth(-1)
                 } label: {
@@ -340,7 +338,7 @@
                 .accessibilityLabel(Text.shell("Previous month"))
                 .accessibilityIdentifier("native.overview.previous")
                 .disabled(!canMove(-1))
-                Text(shell.overviewMonth, format: .dateTime.year().month(.wide)).font(.headline)
+                Text(shell.overviewMonth, format: .dateTime.year().month(.wide)).font(.subheadline.weight(.semibold))
                     .accessibilityIdentifier("native.overview.period")
                 Button {
                     moveMonth(1)

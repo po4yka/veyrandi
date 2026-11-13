@@ -7,7 +7,10 @@
         enum Placement { case list, scroll }
         var placement: Placement = .list
         var isSearchPresented = false
+        /// A control on the trailing side of the space Menu, such as the Overview month stepper.
+        var trailing: AnyView?
         @Environment(\.nativeRootHeader) private var rootHeader
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             Group {
@@ -26,7 +29,18 @@
             }
         }
 
-        private var spaceCommand: some View {
+        @ViewBuilder private var spaceCommand: some View {
+            if let trailing, textSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    spaceMenuRow
+                    trailing
+                }
+            } else {
+                spaceMenuRow
+            }
+        }
+
+        private var spaceMenuRow: some View {
             HStack {
                 SpaceMenu()
                     .background {
@@ -38,6 +52,7 @@
                         .allowsHitTesting(false)
                     }
                 Spacer(minLength: 0)
+                if let trailing, !textSize.isAccessibilitySize { trailing }
             }
             .textCase(nil)
             .accessibilityElement(children: .contain)
