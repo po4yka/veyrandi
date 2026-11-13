@@ -1612,3 +1612,260 @@ A reviewed subscription correction that applies from the first effective day SHA
 #### Scenario: Invalid removed subscription children
 - **WHEN** a new owner contains an already removed child, or an existing child retirement uses another instant
 - **THEN** the financial command is rejected without weakening the generic removed-record guard or changing the accepted owner
+
+### Requirement: Subscription decision points
+
+Core SHALL derive the decision points of the subscriptions of a space inside a
+60-day horizon from today. Decision points SHALL be ordered by decide-by date.
+Ended and archived subscriptions SHALL have no decision points, and a cancelling
+subscription SHALL have no renewal decision point.
+
+#### Scenario: Monthly renewal
+
+- **WHEN** a monthly subscription charges inside the horizon without a price change
+- **THEN** its charges are listed and no decision point is derived
+
+### Requirement: Subscription decision point kinds
+
+A decision point SHALL be a trial that converts (decide by the trial end), a
+price change of the effective terms (decide by the day before it starts), a
+renewal of a subscription with four or fewer charges a year (decide by the day
+before the charge), a fixed term that ends (decide by its end), or an account
+expiry of the paying account of a charging subscription (decide by the expiry
+date).
+
+#### Scenario: Announced price change
+
+- **WHEN** a monthly subscription has terms of 12.99 EUR and later terms of 15.99 EUR from 2026-11-22, and today is 2026-09-24
+- **THEN** a price-change decision point with decide-by date 2026-11-21 names both amounts and an increase of 23 percent
+
+#### Scenario: Large renewal
+
+- **WHEN** a yearly subscription charges 99.00 EUR on 2026-11-15
+- **THEN** a renewal decision point has decide-by date 2026-11-14
+
+### Requirement: Subscription charge check
+
+Core SHALL compare each expected slot of the first effective terms from the
+start of the current month to today with accepted expense actuals that have no
+active subscription link, in the same space and currency. A candidate SHALL have
+the counterparty of the subscription when the subscription has one, and
+otherwise the payee name of the subscription, and its financial date SHALL be
+within 3 days of the nominal slot date.
+
+#### Scenario: Subscription without a known start
+
+- **WHEN** a subscription was added without a start date or is in a trial
+- **THEN** it has no expected past slots and no check result
+
+### Requirement: Subscription charge check results
+
+The result SHALL be matched when one candidate has the effective amount, amount
+differs when one candidate has another amount, multiple when more than one
+candidate exists, waiting when no candidate exists and the window has not
+passed, and not found otherwise. One actual SHALL be a candidate for one slot
+only. The check SHALL NOT create a link, change a status, or count a candidate
+as paid.
+
+#### Scenario: Different amount
+
+- **WHEN** a slot of 24.90 EUR on 2026-09-02 has one candidate of 27.90 EUR on the same day
+- **THEN** the result is amount differs by 3.00 EUR more than planned and no link exists
+
+#### Scenario: Repeated charge
+
+- **WHEN** a slot of 12.99 EUR on 2026-09-22 has candidates on 2026-09-22 and 2026-09-23
+- **THEN** the result is multiple with both dates
+
+### Requirement: Subscription usage review
+
+A subscription SHALL keep the last usage answer of the person, yes or no, with its date. A live subscription SHALL be due for review when it has no answer or its last yes is older than 90 days. A no SHALL include the subscription in the could-save total with its normalized yearly cost when a rate exists. An answer SHALL NOT pause, cancel, or end a subscription.
+
+#### Scenario: Not used
+
+- **WHEN** the person answers no for a monthly subscription of 12.99 EUR
+- **THEN** the could-save total includes 155.88 EUR a year and the subscription stays active
+
+#### Scenario: Recent yes
+
+- **WHEN** the last yes is 72 days old
+- **THEN** the subscription is not due for review
+
+### Requirement: Subscription type and overlap
+
+A subscription SHALL store one type from video, music, cloud storage, mobile, internet, software, learning, fitness, food, transport, insurance, and other. A service template SHALL set the type, a subscription without a template SHALL start as other, and the person SHALL be able to change it. Two or more live subscriptions of one type SHALL form an overlap, except for other and insurance.
+
+#### Scenario: Two video services
+
+- **WHEN** two active subscriptions have the type video
+- **THEN** one overlap of type video lists both with their normalized monthly cost
+
+#### Scenario: Two insurances
+
+- **WHEN** two active subscriptions have the type insurance
+- **THEN** no overlap is reported
+
+### Requirement: Subscription payment exposure
+
+Core SHALL group the charging subscriptions of a space by paying account with
+their count and normalized monthly reporting amount, and SHALL count
+subscriptions without a reporting rate separately instead of converting them at
+an assumed rate. Subscriptions in a currency other than the reporting currency
+SHALL show their original amount and the converted amount or an unavailable
+rate.
+
+#### Scenario: Missing rate
+
+- **WHEN** a subscription charges 30.00 GEL a month and no current GEL rate exists
+- **THEN** its account group counts one subscription without a current rate and its reporting total excludes it
+
+### Requirement: Paying account expiry decision points
+
+An account MAY have an expiry date; when it is inside the decision horizon, each
+charging subscription paid from it SHALL have an account-expiry decision point.
+
+#### Scenario: Expiring card
+
+- **WHEN** the paying account of an active subscription expires on 2026-10-31 and today is 2026-09-24
+- **THEN** the subscription has an account-expiry decision point with decide-by date 2026-10-31
+
+### Requirement: Native subscription setup from a service or the records
+Add subscription SHALL offer service templates, a custom subscription, and the repeating charges found in the records. A template SHALL fill the name, the type, and the repeat and SHALL NOT suggest a price. A found charge SHALL become a subscription only when the person picks it, and no payment SHALL be added.
+
+#### Scenario: Pick a found charge
+- **WHEN** three monthly 9.99 EUR expenses of one payee are found and the person adds them
+- **THEN** one subscription for that payee charges on the same day each month and the ledger has no new expense
+
+### Requirement: Native subscription reactivation
+An active subscription whose terms have ended SHALL start again with the same identity from today or later. Earlier terms and recorded payments SHALL stay. A subscription that still charges SHALL NOT reactivate.
+
+#### Scenario: Reactivate an ended plan
+- **WHEN** a plan ended on 2026-08-31 reactivates from 2026-10-01 at 13.99 EUR
+- **THEN** it keeps its identity and both terms and charges again
+
+### Requirement: Native subscription reminders and website
+A subscription SHALL keep a reminder of standard, off, or 0 to 30 days before a charge, and an optional https website. The reminder schedule SHALL plan reminders for charges in the next 60 days and SHALL skip a reminder day before today. Opening the website SHALL ask first.
+
+#### Scenario: Reminder lead time
+- **WHEN** today is 2026-09-24 and a subscription with a 3-day reminder charges on the 26th
+- **THEN** the first reminder is on 2026-10-23, because 2026-09-23 is past
+
+### Requirement: Native waiting list
+The native app SHALL keep purchase waits with a fixed tier from the price, an end at the same local time in the zone of the start, optional desire ratings, and an outcome of bought, skipped, or removed. A price edit SHALL NOT shorten a wait. A decision before the end SHALL be recorded as early. Buy SHALL offer candidates and link only a confirmed one.
+
+#### Scenario: Wait across a clock change
+- **WHEN** a 240.00 EUR wait starts on 2026-10-22 at 19:30 in Europe/Berlin
+- **THEN** it ends on 2026-10-29 at 19:30 local time, and a price edit to 80.00 keeps that end
+
+### Requirement: Native purchase reviews and patterns
+The native app SHALL ask "Was it worth it?" 14 days after an expense that a wait bought, at any amount, or an expense of 50 or more in a selected category. A return-by date before the purchase SHALL be refused; an open window SHALL plan a reminder two days before. Patterns SHALL show a not-worth-it rate only from five answers.
+
+#### Scenario: Group below five answers
+- **WHEN** a time band has four answered purchases
+- **THEN** it shows the answer count and no rate
+
+### Requirement: Native commitments and challenges
+A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
+
+#### Scenario: Raised cap
+- **WHEN** a weekly cap of 100.00 is raised to 150.00 on 2026-10-13 at 14:00
+- **THEN** 100.00 stays in force until 2026-10-15 at 14:00 unless the change is cancelled
+
+### Requirement: Native Wallet capture review
+A Wallet payment from the Shortcuts action SHALL be a draft that is in no total. A repeat of the same payment SHALL be one draft. A confirmation SHALL add one expense through the entry path; a rejection SHALL change no record.
+
+#### Scenario: Repeated trigger
+- **WHEN** the same payment of 42.80 EUR at one merchant arrives twice in one minute
+- **THEN** the book holds one pending draft
+
+### Requirement: Native purchase check
+The native purchase check SHALL show the envelope after, the daily allowance after, work hours, similar purchases in 90 days, and the yearly cost of a repeat, each with a value or a reason that it is not available. It SHALL store nothing; Buy now, Wait, and Skip SHALL have equal weight, and Wait SHALL NOT be offered below the first tier.
+
+#### Scenario: Over the envelope
+- **WHEN** the Shopping envelope has 50.00 left and the pay basis is 18.00 an hour
+- **THEN** a check of 90.00 shows over by 40.00 and 5 hours
+
+### Requirement: Native pay in parts
+Pay in parts SHALL split the price, the fees, and the interest into monthly payments with the remainder in the last payment, and SHALL show the totals only when fees and interest each have a value.
+
+#### Scenario: Four parts with fees
+- **WHEN** 600.00 is paid in four monthly parts from 5 Nov with 24.00 fees and 0.00 interest
+- **THEN** each payment is 156.00, the total paid is 624.00, and the extra cost is 24.00
+
+### Requirement: Native purchase refund and goal move
+Recording a refund SHALL add a separate refund record up to the purchase amount and mark the review refunded. Move to goal SHALL use the goal funding review and keep moved funding apart from the not-spent estimate.
+
+#### Scenario: Refund above the purchase
+- **WHEN** a refund of 120.01 is recorded for a 120.00 purchase
+- **THEN** it is refused and no record changes
+
+### Requirement: Native purchase reminders and data
+Review days and return windows SHALL schedule system reminders with generic text when permission exists. The purchase decisions SHALL be in data export, and restore SHALL remap their references to the restored identities.
+
+#### Scenario: Restored review
+- **WHEN** a book with a review of one record is restored to a new space
+- **THEN** the review refers to the restored record and a review of a record that was not restored is dropped
+
+### Requirement: Budget envelopes
+
+An expense-limit budget SHALL be able to hold category envelopes. Each envelope SHALL have one category and a limit, and the budget limit SHALL equal the sum of the envelope limits. A budget with envelopes SHALL count only the spending of its envelope categories.
+
+#### Scenario: Envelope total
+
+- **WHEN** a budget has Groceries 250.00, Eating out 120.00, and Transport 30.00
+- **THEN** its limit is 400.00 and its spending is the spending of those three categories
+
+### Requirement: Cover overspend
+
+Cover SHALL move limit from a donor envelope to an overspent envelope for one period only. The amount SHALL be positive and not above the donor's remaining capacity. The preview SHALL show both capacities before and after and the unchanged total. Ledger records and account balances SHALL NOT change, and a failed save SHALL keep the input for retry.
+
+#### Scenario: Move 5.00
+
+- **WHEN** Groceries has 6.90 left and the person covers Eating out with 5.00
+- **THEN** the period capacities become Groceries 245.00 and Eating out 125.00 and the total stays 400.00
+
+### Requirement: Budget allocation warnings
+
+The budget editor SHALL show warnings that never block Save: limits above the period income or no income, limits above eligible cash, an envelope limit below its spending, and spending categories without an envelope. It SHALL show "No warnings." when none apply.
+
+#### Scenario: Envelope below spending
+
+- **WHEN** the Eating out limit is 120.00 and 168.40 is spent
+- **THEN** the Check group says that Eating out is already over and Save stays available
+
+### Requirement: Remove budget or envelope with Undo
+
+Remove budget and Remove envelope SHALL ask first. After a saved change or a removal, Planning SHALL show a notice with Undo that restores the earlier budget. Undo SHALL refuse when the budget changed after the write, and a cash budget SHALL NOT be removed while it holds reserved cash.
+
+#### Scenario: Undo a removal
+
+- **WHEN** the person removes a budget and selects Undo
+- **THEN** the budget returns with its envelopes, limits, and limit moves
+
+#### Scenario: Undo after a newer change
+
+- **WHEN** the budget changed after the removal or save
+- **THEN** Undo changes nothing and reports that the review changed
+
+### Requirement: Native wait commitment days
+A wait commitment SHALL hold its own days from 1 to 365. The wait for a price SHALL be the larger of its tier and the days of each active wait rule that the price meets. A rule whose days are more than the tier and more than each rule that is met SHALL make the wait unavailable and name the rate when it has no rate. A shorter wait SHALL be less strict and SHALL apply after 48 hours; a longer wait SHALL be stricter and SHALL apply at once.
+
+#### Scenario: A rule raises the tier
+- **WHEN** "Wait 14 days at or above 200.00" is active and a check is 240.00
+- **THEN** the wait is 14 days, the check shows "Your rule: wait 14 days at or above 200.00", and it offers "Wait 14 days"
+
+#### Scenario: The tier stays longer
+- **WHEN** "Wait 14 days at or above 200.00" is active and a check is 600.00
+- **THEN** the wait is the 30-day tier and the check shows no rule line
+
+#### Scenario: A rule that can change the wait has no rate
+- **WHEN** "Wait 14 days at or above 200.00 GBP" is active, a check is 240.00 EUR, and no EUR to GBP rate exists
+- **THEN** the wait is not offered and the line names the rate
+
+#### Scenario: A rule that cannot change the wait has no rate
+- **WHEN** "Wait 3 days at or above 200.00 GBP" is active, a check is 240.00 EUR, and no EUR to GBP rate exists
+- **THEN** the wait is the 7-day tier
+
+#### Scenario: A lower threshold with a shorter wait
+- **WHEN** the user changes "Wait 14 days at or above 200.00" to "Wait 7 days at or above 150.00"
+- **THEN** the change applies after 48 hours
