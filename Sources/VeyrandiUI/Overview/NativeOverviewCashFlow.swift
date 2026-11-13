@@ -267,14 +267,35 @@
                 .accessibilityLabel(Text.shell("Cash flow view"))
                 .accessibilityIdentifier("native.overview.mode")
             } else {
-                Picker(selection: Binding(get: { mode }, set: saveMode)) {
-                    Text.shell("Over time").tag(NativeOverviewCashFlowMode.overTime)
-                    Text.shell("Flow").tag(NativeOverviewCashFlowMode.flow)
-                } label: {
-                    Text.shell("Cash flow view")
+                // A compact control with the measure of the chart beside it, as the mockup chart head (.chead).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        modePicker
+                        Spacer(minLength: 0)
+                        modeCaption
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        modePicker
+                        modeCaption
+                    }
                 }
-                .pickerStyle(.segmented).accessibilityIdentifier("native.overview.mode")
             }
+        }
+
+        private var modePicker: some View {
+            Picker(selection: Binding(get: { mode }, set: saveMode)) {
+                Text.shell("Over time").tag(NativeOverviewCashFlowMode.overTime)
+                Text.shell("Flow").tag(NativeOverviewCashFlowMode.flow)
+            } label: {
+                Text.shell("Cash flow view")
+            }
+            .pickerStyle(.segmented).fixedSize().accessibilityIdentifier("native.overview.mode")
+        }
+
+        private var modeCaption: some View {
+            Text.shell(mode == .flow ? "Income and expense" : "Daily expense")
+                .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel).fixedSize()
+                .accessibilityHidden(true)
         }
 
         func modeChoice(
