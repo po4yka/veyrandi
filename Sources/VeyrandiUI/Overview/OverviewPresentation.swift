@@ -115,12 +115,12 @@
         var showsChevron = true
         var body: some View {
             HStack {
-                Text.shell(LocalizedStringKey(key)).font(.title2.bold())
+                Text.shell(LocalizedStringKey(key)).font(.title2.bold()).foregroundStyle(Color.primary)
                 if showsChevron {
-                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        .accessibilityHidden(true)
                 }
             }
-            .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
     }

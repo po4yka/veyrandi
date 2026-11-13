@@ -14,11 +14,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
                 NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .trips)) {
-                    HStack {
-                        Text.shell("Trips and events").font(.title2.bold())
-                        Image(systemName: "chevron.forward").font(.caption).accessibilityHidden(true)
-                    }
-                    .foregroundStyle(.primary)
+                    OverviewSectionTitle(key: "Trips and events")
                 }
                 .accessibilityIdentifier("native.overview.trips.open")
                 if let trip = content?.value?.trips.first(where: { !$0.isClosed }) {
