@@ -26,6 +26,11 @@ overshoot for figures, chart marks, layout, and sheets. Only selection indicator
 and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new custom
 effects when their behavior or timing changes; routine edits need no device tuning.
 
+**Owner decision (2026-11-13):** the settle token stays a timing curve, the settle
+curve of the token table, in the mockups and in the native build. "Spring-like" names
+the feel of the motion, not the mechanism. A spring that keeps velocity is considered
+again only for a custom gesture that settles on release.
+
 **Design defaults:** the table applies the owner decision on motion.
 
 | Interaction | Standard motion | Reduce Motion equivalent |

@@ -68,3 +68,7 @@ Also on 2026-11-03, the owner accepted five additions from a review of an extern
 ## 2026-11-08
 
 The owner decided that the first release has no merchant logos. Each merchant and subscription uses its category tile and glyph (section 9), with no logo source and no brand color. This replaces the logo disc of the decision of 2026-10-07 in section 5. The record is in `docs/product-decisions.md` (Merchant logos).
+
+## 2026-11-13
+
+The owner decided that the settle motion token stays a timing curve (section 10). The mockups and the native build read one token source, and "spring-like" names the feel of the motion, not the mechanism. A spring that keeps velocity is considered again only for a custom gesture that settles on release. The record is in `docs/design/spec/10-motion-and-feedback.md`.
