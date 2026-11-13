@@ -1,6 +1,6 @@
 # SwiftUI Toolbar Patterns
 
-## Customizable toolbars (iOS 26+, macOS 26+, tvOS 26+, watchOS 26+, visionOS 26+)
+## Customizable toolbars
 
 Use `.toolbar(id:)` when people should be able to add, remove, or rearrange toolbar content. Every customizable `ToolbarItem` needs a stable, unique string ID. Keep IDs tied to the meaning of the action rather than to a changing array position.
 
@@ -80,7 +80,7 @@ Attach `matchedTransitionSource(id:in:)` to toolbar content that presents anothe
 }
 ```
 
-The view `matchedTransitionSource(id:in:)` is available on iOS 18+, macOS 15+, tvOS 18+, watchOS 11+, and visionOS 2+. Its toolbar-content form is available on iOS 26+ and is unavailable on macOS, tvOS, watchOS, and visionOS. The zoom navigation transition is available on iOS 18+, macOS 15+, tvOS 18+, watchOS 11+, and visionOS 2+.
+The view `matchedTransitionSource(id:in:)` is available on iOS 18+, macOS 15+, tvOS 18+, watchOS 11+, and visionOS 2+. Its toolbar-content form is available on iOS 26+ and is unavailable on macOS, tvOS, watchOS, and visionOS. The zoom navigation transition is available on iOS 18+, tvOS 18+, watchOS 11+, and visionOS 2+; it is unavailable on macOS.
 
 ## Adaptive vertical bars (iOS 27.1+)
 

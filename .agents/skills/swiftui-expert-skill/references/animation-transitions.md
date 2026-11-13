@@ -82,7 +82,7 @@ if showDetail {
 |------------|--------|
 | `.opacity` | Fade in/out (default) |
 | `.scale` | Scale up/down |
-| `.slide` | Slide from leading edge |
+| `.slide` | Insert from the leading edge; remove to the trailing edge |
 | `.move(edge:)` | Move from specific edge |
 | `.offset(x:y:)` | Move by offset amount |
 
@@ -117,7 +117,7 @@ if showCard {
 // BAD - same transition when different behaviors needed
 if showCard {
     CardView()
-        .transition(.slide)  // Same both ways - may feel awkward
+        .transition(.slide)  // Inserts from leading, removes to trailing - may feel awkward
 }
 ```
 

@@ -4,6 +4,12 @@ description: Diagnose Swift Concurrency issues, refactor callback-based code to 
 ---
 # Swift Concurrency
 
+## Veyrandi project settings
+
+Veyrandi uses Swift 6 language mode, strict concurrency `complete`, default actor isolation `nonisolated`, and the upcoming feature `NonisolatedNonsendingByDefault`. `SWIFT_APPROACHABLE_CONCURRENCY` is also set, but the explicit upcoming-feature flags give the behavior in Swift 6 mode. Read `project.yml` and `Package.swift` for the full list.
+
+A nonisolated async function runs on the caller's actor. Use `@concurrent` to move work off that actor. See [swift-boundaries](../ios-build-test/references/swift-boundaries.md).
+
 ## Fast Path
 
 Before proposing a fix:
@@ -17,7 +23,7 @@ Project settings that change concurrency behavior:
 
 | Setting | SwiftPM (`Package.swift`) | Xcode (`.pbxproj`) |
 |---|---|---|
-| Language mode | `swiftLanguageVersions` or `-swift-version` (`// swift-tools-version:` is not a reliable proxy) | Swift Language Version |
+| Language mode | `swiftLanguageModes` (`swiftLanguageVersions` before tools 6.0) or `-swift-version` (`// swift-tools-version:` is not a reliable proxy) | Swift Language Version |
 | Strict concurrency | `.enableExperimentalFeature("StrictConcurrency=targeted")` | `SWIFT_STRICT_CONCURRENCY` |
 | Default isolation | `.defaultIsolation(MainActor.self)` | `SWIFT_DEFAULT_ACTOR_ISOLATION` |
 | Upcoming features | `.enableUpcomingFeature("NonisolatedNonsendingByDefault")` | `SWIFT_UPCOMING_FEATURE_*` |
@@ -25,7 +31,7 @@ Project settings that change concurrency behavior:
 
 > **Xcode 26 and 27 note**: New app projects start with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` on the app target. The Xcode 27 project template also sets `SWIFT_VERSION = 5.0`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, and `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`. Xcode 27 applies the `SWIFT_APPROACHABLE_CONCURRENCY` setting only in the Swift 4 and 5 language modes, so a Swift 6 target should set the `SWIFT_UPCOMING_FEATURE_*` settings it needs explicitly. Treat template values as likely defaults, not as confirmed settings: read the target's build settings or the compiler invocation.
 
-If any of these are unknown, ask the developer to confirm them before giving migration-sensitive guidance. Do not guess, even for new Xcode 26 or 27 projects.
+If any of these are unknown, read them from `project.yml` and `Package.swift` before giving migration-sensitive guidance. Do not guess, even for new Xcode 26 or 27 projects.
 
 Guardrails:
 
@@ -161,15 +167,13 @@ Key changes in Swift 6:
 
 ### Migration Validation Loop
 
-Apply this cycle for each migration change:
+Apply this cycle for each batch of related migration fixes:
 
-1. **Build** — Run `swift build` or Xcode build to surface new diagnostics
-2. **Fix** — Address one category of error at a time (e.g., all Sendable issues first)
-3. **Rebuild** — Confirm the fix compiles cleanly before moving on
-4. **Test** — Run the test suite to catch regressions (`swift test` or Cmd+U)
-5. **Only proceed** to the next file/module when all diagnostics are resolved
+1. **Fix** — Address one category of error at a time (e.g., all Sendable issues first)
+2. **Check** — Run the selected checks of docs/testing.md after the batch of related fixes
+3. **Only proceed** to the next file/module when all diagnostics are resolved
 
-If a fix introduces new warnings, resolve them before continuing. Never batch multiple unrelated fixes — keep commits small and reviewable.
+If a fix introduces new warnings, resolve them before continuing. Never batch unrelated fixes into one change.
 
 For detailed migration steps, see `references/migration.md`.
 
@@ -203,8 +207,8 @@ Open the smallest reference that matches the question:
 When changing concurrency code:
 
 1. Re-check build settings before interpreting diagnostics.
-2. Build and clear one category of errors before moving on. Do not batch unrelated fixes into the same change.
-3. Run tests, especially actor-, lifetime-, and cancellation-sensitive tests.
+2. Clear one category of errors before moving on. Do not batch unrelated fixes into the same change.
+3. After a batch of related fixes, run the selected checks of docs/testing.md, especially actor-, lifetime-, and cancellation-sensitive tests.
 4. Use Instruments for performance claims instead of guessing.
 5. Verify deallocation and cancellation behavior for long-lived tasks.
 6. Check `Task.isCancelled` in long-running operations.

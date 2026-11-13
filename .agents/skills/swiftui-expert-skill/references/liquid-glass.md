@@ -10,7 +10,6 @@
 - [Morphing Transitions](#morphing-transitions)
 - [Modifier Order](#modifier-order)
 - [Complete Examples](#complete-examples)
-- [Fallback Strategies](#fallback-strategies)
 - [Design System Notes](#design-system-notes)
 - [Best Practices](#best-practices)
 - [Checklist](#checklist)
@@ -23,15 +22,14 @@ Liquid Glass is Apple's new design language introduced in iOS 26. It provides tr
 
 ## Availability
 
-All Liquid Glass APIs require iOS 26 or later. Always provide fallbacks:
+The deployment target is iOS 26.0. Call the Liquid Glass APIs directly. Do not add `#available` gates or material fallbacks for them.
 
-```swift
-if #available(iOS 26, *) {
-    // Liquid Glass implementation
-} else {
-    // Fallback using materials
-}
-```
+## Where Glass Belongs
+
+- Use glass for controls that float above content: toolbar items, floating buttons, and tab bars. The system draws these.
+- Do not apply `glassEffect` to content such as cards, list rows, and text blocks. Content stays on solid surfaces.
+- Never add `glassEffect` to a view that is already inside a system bar, a sheet, or another glass surface.
+- Use a system `Picker` with `.pickerStyle(.segmented)` for a segmented control. It gets the system appearance. Do not build one from glass buttons.
 
 ## Core APIs
 
@@ -43,10 +41,12 @@ The primary modifier for applying glass effects to views:
 .glassEffect(_ glass: Glass = .regular, in shape: some Shape = DefaultGlassEffectShape())
 ```
 
+The examples below show the label of a custom floating control, not content.
+
 #### Basic Usage
 
 ```swift
-Text("Hello")
+Label("Filter", systemImage: "line.3.horizontal.decrease")
     .padding()
     .glassEffect()  // Default regular style, capsule shape
 ```
@@ -54,7 +54,7 @@ Text("Hello")
 #### With Shape
 
 ```swift
-Text("Rounded Glass")
+Label("Sort", systemImage: "arrow.up.arrow.down")
     .padding()
     .glassEffect(in: .rect(cornerRadius: 16))
 
@@ -62,7 +62,7 @@ Image(systemName: "star")
     .padding()
     .glassEffect(in: .circle)
 
-Text("Capsule")
+Label("Today", systemImage: "calendar")
     .padding(.horizontal, 20)
     .padding(.vertical, 10)
     .glassEffect(in: .capsule)
@@ -136,7 +136,7 @@ GlassEffectContainer(spacing: 24) {
 }
 ```
 
-**Note**: The container's `spacing` parameter should match the actual spacing in your layout for proper glass effect rendering.
+**Note**: The container's `spacing` parameter sets the distance at which glass shapes merge. It need not equal the layout spacing. Inspect the result.
 
 > Source: "Build a SwiftUI app with the new design" (WWDC25, session 323)
 
@@ -156,15 +156,14 @@ Button("Primary Action") { }
 
 ### Custom Glass Buttons
 
-For more control, apply glass effect manually:
+Use the glass button styles. Do not apply `glassEffect` to a `Button` by hand when a style fits:
 
 ```swift
-Button(action: { }) {
-    Label("Settings", systemImage: "gear")
-        .padding()
-}
-.glassEffect(.regular.interactive(), in: .capsule)
+Button("Settings", systemImage: "gear") { }
+    .buttonStyle(.glass)
 ```
+
+Do not use `buttonStyle(.glass)` or `glassEffect` on a view that is already inside a system bar, a sheet, or another glass surface.
 
 ## Morphing Transitions
 
@@ -177,14 +176,15 @@ struct MorphingExample: View {
 
     var body: some View {
         GlassEffectContainer {
+            // A floating control that grows into its expanded form.
             if isExpanded {
-                ExpandedCard()
+                ExpandedControls()
                     .glassEffect()
-                    .glassEffectID("card", in: animation)
+                    .glassEffectID("controls", in: animation)
             } else {
-                CompactCard()
+                CompactControl()
                     .glassEffect()
-                    .glassEffectID("card", in: animation)
+                    .glassEffectID("controls", in: animation)
             }
         }
         .animation(.smooth, value: isExpanded)
@@ -206,11 +206,15 @@ Use `glassEffectUnion(id:namespace:)` when related glass views should render as 
 ```swift
 @Namespace private var glassNamespace
 
-HStack {
-    ActionButton()
-        .glassEffectUnion(id: "actions", namespace: glassNamespace)
-    StatusView()
-        .glassEffectUnion(id: "actions", namespace: glassNamespace)
+GlassEffectContainer(spacing: 8) {
+    HStack(spacing: 8) {
+        ActionButton()
+            .glassEffect()
+            .glassEffectUnion(id: "actions", namespace: glassNamespace)
+        ShareButton()
+            .glassEffect()
+            .glassEffectUnion(id: "actions", namespace: glassNamespace)
+    }
 }
 ```
 
@@ -239,156 +243,38 @@ Text("Label")
 
 ### Toolbar with Glass Buttons
 
-```swift
-struct GlassToolbar: View {
-    var body: some View {
-        if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: 16) {
-                HStack(spacing: 16) {
-                    ToolbarButton(icon: "pencil", action: { })
-                    ToolbarButton(icon: "eraser", action: { })
-                    ToolbarButton(icon: "scissors", action: { })
-                    Spacer()
-                    ToolbarButton(icon: "square.and.arrow.up", action: { })
-                }
-                .padding(.horizontal)
-            }
-        } else {
-            // Fallback toolbar
-            HStack(spacing: 16) {
-                // ... fallback implementation
-            }
-        }
-    }
-}
-
-struct ToolbarButton: View {
-    let icon: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.title2)
-                .frame(width: 44, height: 44)
-        }
-        .glassEffect(.regular.interactive(), in: .circle)
-    }
-}
-```
-
-### Card with Glass Effect
+Use a system toolbar. The system draws the glass for each item. Do not add `glassEffect` to toolbar items.
 
 ```swift
-struct GlassCard: View {
-    let title: String
-    let subtitle: String
-
+struct EditorToolbar: View {
     var body: some View {
-        if #available(iOS 26, *) {
-            cardContent
-                .glassEffect(.regular, in: .rect(cornerRadius: 20))
-        } else {
-            cardContent
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
-        }
-    }
-
-    private var cardContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-            Text(subtitle)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-```
-
-### Segmented Control
-
-```swift
-struct GlassSegmentedControl: View {
-    @Binding var selection: Int
-    let options: [String]
-    @Namespace private var animation
-
-    var body: some View {
-        if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: 4) {
-                HStack(spacing: 4) {
-                    ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                        Button(option) {
-                            withAnimation(.smooth) {
-                                selection = index
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .glassEffect(
-                            selection == index
-                                ? .regular.tint(.accentColor.opacity(0.4)).interactive()
-                                : .regular.interactive(),
-                            in: .capsule
-                        )
-                        .glassEffectID(selection == index ? "selected" : "option\(index)", in: animation)
+        NavigationStack {
+            Color.clear
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarLeading) {
+                        Button("Pencil", systemImage: "pencil") { }
+                        Button("Eraser", systemImage: "eraser") { }
+                    }
+                    ToolbarSpacer(.flexible, placement: .topBarTrailing)
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Share", systemImage: "square.and.arrow.up") { }
                     }
                 }
-                .padding(4)
-            }
-        } else {
-            Picker("Options", selection: $selection) {
-                ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                    Text(option).tag(index)
-                }
-            }
-            .pickerStyle(.segmented)
         }
     }
 }
 ```
 
-## Fallback Strategies
-
-### Using Materials
+### Floating Action Button
 
 ```swift
-if #available(iOS 26, *) {
-    content.glassEffect()
-} else {
-    content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-}
+Button("Add", systemImage: "plus") { }
+    .buttonStyle(.glassProminent)
 ```
 
-### Available Materials for Fallback
+### Content and Selection
 
-- `.ultraThinMaterial` - Closest to glass appearance
-- `.thinMaterial` - Slightly more opaque
-- `.regularMaterial` - Standard blur
-- `.thickMaterial` - More opaque
-- `.ultraThickMaterial` - Most opaque
-
-### Conditional Modifier Extension
-
-```swift
-extension View {
-    @ViewBuilder
-    func glassEffectWithFallback(
-        _ glass: Glass = .regular,
-        in shape: some Shape = .rect,
-        fallbackMaterial: Material = .ultraThinMaterial
-    ) -> some View {
-        if #available(iOS 26, *) {
-            self.glassEffect(glass, in: shape)
-        } else {
-            self.background(fallbackMaterial, in: shape)
-        }
-    }
-}
-```
+Keep cards, list rows, and text blocks on solid surfaces. Use `Picker` with `.pickerStyle(.segmented)` for a segmented control.
 
 ## Design System Notes
 
@@ -398,7 +284,7 @@ In the new design, toolbar icons use **monochrome rendering** by default. The mo
 
 ### Sheet Presentations
 
-Partial-height sheets use a Liquid Glass background by default. If you previously used `presentationBackground(_:)` with a custom background, consider removing it to let the new material shine. Sheets can morph out of the glass controls that present them: mark the control (or, on iOS 26+, its `ToolbarItem`) with `matchedTransitionSource(id:in:)` and apply `.navigationTransition(.zoom(sourceID:in:))` to the sheet content (see `toolbar-patterns.md`).
+Partial-height sheets use a Liquid Glass background by default. If you previously used `presentationBackground(_:)` with a custom background, consider removing it to let the new material shine. Sheets can morph out of the glass controls that present them: mark the control (or its `ToolbarItem`) with `matchedTransitionSource(id:in:)` and apply `.navigationTransition(.zoom(sourceID:in:))` to the sheet content (see `toolbar-patterns.md`).
 
 ### Scroll Edge Effects
 
@@ -413,8 +299,8 @@ An automatic scroll edge effect blurs and fades content under system toolbars to
 - Use `GlassEffectContainer` for grouped glass elements (glass cannot sample other glass)
 - Apply glass after layout modifiers
 - Use `.interactive()` only on tappable elements
-- Match container spacing with layout spacing
-- Provide material-based fallbacks for older iOS
+- Set container spacing for the merge distance of glass shapes; it need not equal the layout spacing
+- Keep glass on the control and navigation layer; keep content on solid surfaces
 - Keep glass shapes consistent within a feature
 - Remove custom `presentationBackground(_:)` on sheets to use the default glass material
 
@@ -423,7 +309,8 @@ An automatic scroll edge effect blurs and fades content under system toolbars to
 - Apply glass to every element (use sparingly)
 - Use `.interactive()` on static content
 - Mix different corner radii arbitrarily
-- Forget iOS version checks
+- Apply `glassEffect` to content, or to a view inside a system bar, a sheet, or another glass surface
+- Build a toolbar or segmented control by hand when a system one fits
 - Apply glass before padding/frame modifiers
 - Nest `GlassEffectContainer` unnecessarily
 - Add custom darkening backgrounds behind toolbars (conflicts with scroll edge effect)
@@ -431,11 +318,12 @@ An automatic scroll edge effect blurs and fades content under system toolbars to
 
 ## Checklist
 
-- [ ] `#available(iOS 26, *)` with fallback
+- [ ] No `#available` gate or fallback for Liquid Glass APIs (iOS 26.0 target)
+- [ ] No `glassEffect` on content, inside system bars or sheets, or on glass
 - [ ] `GlassEffectContainer` wraps grouped elements
 - [ ] `.glassEffect()` applied after layout modifiers
 - [ ] `.interactive()` only on user-interactable elements
 - [ ] `glassEffectID` with `@Namespace` for morphing
 - [ ] Consistent shapes and spacing across feature
-- [ ] Container spacing matches layout spacing
+- [ ] Container spacing checked by eye; it need not equal layout spacing
 - [ ] Tint opacity used instead of non-existent `.prominent` for emphasis

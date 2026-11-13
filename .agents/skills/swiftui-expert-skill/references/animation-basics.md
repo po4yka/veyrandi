@@ -22,7 +22,7 @@ State changes trigger view updates. SwiftUI provides mechanisms to animate these
 **Animation Process:**
 1. State change triggers view tree re-evaluation
 2. SwiftUI compares new tree to current render tree
-3. Animatable properties are identified and interpolated (~60 fps)
+3. Animatable properties are identified and interpolated on every frame
 
 **Key Characteristics:**
 - Animations are additive and cancelable
@@ -37,10 +37,12 @@ Use `.animation(_:value:)` to animate when a specific value changes.
 
 ```swift
 // GOOD - uses value parameter
-Rectangle()
-    .frame(width: isExpanded ? 200 : 100, height: 50)
-    .animation(.spring, value: isExpanded)
-    .onTapGesture { isExpanded.toggle() }
+VStack {
+    Rectangle()
+        .frame(width: isExpanded ? 200 : 100, height: 50)
+        .animation(.spring, value: isExpanded)
+    Button("Toggle") { isExpanded.toggle() }
+}
 
 // BAD - deprecated, animates all changes unexpectedly
 Rectangle()
@@ -224,9 +226,9 @@ VStack {
 ## Disabling Animations
 
 ```swift
-// GOOD - disable with transaction
+// GOOD - disable animation for one value
 Text("Count: \(count)")
-    .transaction { $0.animation = nil }
+    .animation(nil, value: count)
 
 // GOOD - disable from parent context
 DataView()
@@ -283,3 +285,33 @@ struct AnimationDebugModifier: ViewModifier, Animatable {
 - Apply broad animations at root level
 - Use linear timing for UI (feels robotic)
 - Animate on every frame in scroll handlers
+
+---
+
+## Reduce Motion
+
+Read `@Environment(\.accessibilityReduceMotion)` before you animate movement.
+
+- Replace movement, scale, and parallax with a short opacity change or no animation.
+- Stop repeating animators.
+- Keep the final state the same with and without Reduce Motion.
+
+```swift
+struct Panel: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isOpen = false
+
+    var body: some View {
+        VStack {
+            Button("Toggle") { isOpen.toggle() }
+            if isOpen {
+                Text("Details")
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+            }
+        }
+        .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring, value: isOpen)
+    }
+}
+```
+
+For project rules, see `../../ios-motion-design/SKILL.md` and `../../ios-accessibility/SKILL.md`.

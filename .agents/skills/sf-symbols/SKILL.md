@@ -7,11 +7,14 @@ review_by: 2027-06-22
 
 # SF Symbols
 
+> **Veyrandi override.** `docs/iconography.md` owns symbol choice: SF Symbols for navigation, commands, and system states; Lucide for categories and contexts.
+> Use no symbol gradient. DESIGN.md allows no gradient in app surfaces.
+> Motion follows `../ios-motion-design/SKILL.md` and DESIGN.md section 10. Use no decorative loops.
+
 Over 7,000 system symbols with free platform consistency, Dynamic Type alignment, and
 accessibility — the default answer to "we need an icon." This skill covers using them well,
 authoring custom ones that behave like system ones, and the animation vocabulary.
-(Animation *implementation patterns* live in `design/animation-patterns` → symbol-effects.md;
-this skill owns selection, authoring, and rendering.)
+(For motion rules, use `../ios-motion-design/SKILL.md`. This skill owns selection, authoring, and rendering.)
 
 ## When This Skill Activates
 
@@ -57,8 +60,7 @@ content transition.
 - Draw On/Off playback: By Layer (default) · Whole Symbol · Individually. Symbols define their
   own drawing direction (wind draws left→right; symmetric symbols from center).
 - Effects propagate down the view hierarchy — `.symbolEffectsRemoved()` blocks them on subviews.
-- Full API patterns (SwiftUI `symbolEffect`, UIKit `addSymbolEffect`) in
-  `design/animation-patterns/symbol-effects.md`.
+- For `symbolEffect` API detail, use Apple's "Animate symbols" link in the references list and the installed SDK interface.
 
 ## Authoring custom symbols
 
@@ -102,4 +104,4 @@ For custom-symbol requests: the 6-step authoring checklist above with per-step s
 - https://developer.apple.com/videos/play/wwdc2023/10258/ (Animate symbols)
 - https://developer.apple.com/videos/play/wwdc2022/10158/ (Variable Color)
 - https://developer.apple.com/design/human-interface-guidelines/sf-symbols
-- Related skills: `design/animation-patterns` (symbol-effects implementation), `design/typography` (SF font pairing), `generators/app-icon-generator` (app icons are NOT symbols)
+- Related skills: `../ios-motion-design/SKILL.md` (symbol motion), `../typography/SKILL.md` (font pairing), `../ios-app-icons/SKILL.md` (app icons are NOT symbols)

@@ -155,26 +155,29 @@ final class DatabaseTests {
 For async teardown:
 
 ```swift
-@MainActor
+// `Database` is an actor here, so it is Sendable.
 struct DatabaseTrait: SuiteTrait, TestTrait, TestScoping {
     func provideScope(
         for test: Test,
         testCase: Test.Case?,
-        performing function: () async throws -> Void
+        performing function: @concurrent @Sendable () async throws -> Void
     ) async throws {
         let database = Database()
-        
-        try await Environment.$database.withValue(database) {
-            await database.prepare()
-            try await function()
-            await database.cleanup() // Async teardown
+        await database.prepare()
+        do {
+            try await Environment.$database.withValue(database) {
+                try await function()
+            }
+        } catch {
+            await database.cleanup()
+            throw error
         }
+        await database.cleanup() // Async teardown
     }
 }
 
 // Environment for task-local storage
-@MainActor
-struct Environment {
+enum Environment {
     @TaskLocal static var database = Database()
 }
 
@@ -244,6 +247,8 @@ func isLoadingState() async throws {
     }
 }
 ```
+
+Not a Veyrandi dependency; ask the owner for approval before use.
 
 **Add package**: `https://github.com/pointfreeco/swift-concurrency-extras.git`
 

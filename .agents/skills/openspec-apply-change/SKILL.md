@@ -2,12 +2,14 @@
 name: openspec-apply-change
 description: Implement tasks from an OpenSpec change. Use when the user wants to start implementing, continue implementation, or work through tasks. Also use when the user says "openspec apply", "opsx apply", or "openspec implement".
 license: MIT
-compatibility: Requires openspec CLI.
+compatibility: Requires the project wrapper ./tools/openspec.sh (local OpenSpec CLI).
 metadata:
   author: openspec
   version: "1.0"
   generatedBy: "2.0.0"
 ---
+
+**Veyrandi project note:** Run each `openspec ...` example below as `./tools/openspec.sh ...` from the repository root. This repository has a local root and no external store. Do not run `init` or `store`.
 
 Implement tasks from an OpenSpec change.
 
@@ -108,7 +110,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - Make the code changes required
    - Keep changes minimal and focused
    - Before editing, confirm the checkbox at the returned `sourcePath` and `line` still matches the task description; if it does not, rerun the apply instructions and use the refreshed location
-   - Mark the task complete at its returned `sourcePath` and `line`: `- [ ]` → `- [x]`
+   - Mark a task complete at its returned `sourcePath` and `line` (`- [ ]` → `- [x]`) only after its stated check ran and passed. Batch related tasks before the selected checks (docs/testing.md)
    - Refresh apply instructions after a related task batch and confirm completed tasks and progress; refresh sooner if task locations, dependencies, or concurrent edits change the controlling state
    - Continue to next task
 
@@ -185,7 +187,7 @@ What would you like to do?
 - If task is ambiguous, pause and ask before implementing
 - If implementation reveals issues, pause and suggest artifact updates
 - Keep code changes minimal and scoped to each task
-- Update task checkbox immediately after completing each task
+- Mark a task `[x]` only after its stated check ran and passed; batch related tasks before the selected checks (docs/testing.md)
 - Pause on errors, blockers, or unclear requirements - don't guess
 - When a task needs work beyond what the spec describes, surface the added scope and pause - never silently narrow, defer, or simplify away specified behavior
 - Only mark a task `- [x]` when its specified behavior is fully implemented, not when it is partially done or deferred

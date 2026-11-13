@@ -12,8 +12,10 @@ Run it on the change, not on the whole app.
 
 ## Procedure
 
-1. **Scope.** List the changed screens with `git diff HEAD --name-only`: mockups in `docs/design/mockups/`,
-   views in `Sources/VeyrandiUI/` and `App/`, and `*.xcstrings`. With no changed screen, stop and say so.
+1. **Scope.** Take the diff base from the request. Default: `git merge-base HEAD main`. List the changed
+   files with `git diff --name-only <base>` and the untracked files from `git status --porcelain`. Keep
+   these paths: mockups in `docs/design/mockups/`, views in `Sources/VeyrandiUI/` and `App/`, and
+   `*.xcstrings`. With no changed screen, stop and say so.
    For each screen, name the states that the change affects (address fragment, pushed page, sheet, or
    preview) and the DESIGN.md sections that own them.
 2. **Deterministic checks.** Run `python3 tools/screen_text_lint.py --check`. For a changed mockup, also run
@@ -26,7 +28,7 @@ Run it on the change, not on the whole app.
    state and `--setup` for a pushed page. For a native view, render the preview or the Simulator state as
    [ios-mockup-implementation](../ios-mockup-implementation/SKILL.md) step 4 describes. For a native view of a
    state that `tools/parity_check.py` knows, add its accessibility parity report. Keep the output folder path.
-4. **Judge.** Give the `design-reviewer` agent the diff base, the changed screens and states, the evidence
+4. **Judge.** Give the `design-reviewer` agent the diff base of step 1, the changed screens and states, the evidence
    folder, and the owning DESIGN.md sections. It returns findings with a region and an evidence grade.
    Where no subagent is available, apply its rubric in
    [.claude/plugins/veyrandi-automation/agents/design-reviewer.md](../../../.claude/plugins/veyrandi-automation/agents/design-reviewer.md)
@@ -44,10 +46,9 @@ For a SwiftUI view, judge these items on the changed code. The SwiftLint rules i
 need a reviewer. Fix a hit in the requested scope, or record it as debt with a reason.
 
 - **S3 Fixed font size.** `.font(.system(size:))` or `.font(.custom(` outside the Geist display styles and
-  `@ScaledMetric` symbol sizes. Text must scale with Dynamic Type (DESIGN.md section 11). Current hits, to fix
-  or record as debt: `Widgets/TripWidget.swift`, `NativeMonthStoryPage.swift` (the calendar symbol and a
-  15 pt caption), `NativeOverviewContextCover.swift` and `NativeCaptureVoiceInput.swift`; most are symbol
-  images.
+  `@ScaledMetric` symbol sizes. Text must scale with Dynamic Type (DESIGN.md section 11). Find hits with
+  `rg -n --glob '*.swift' '\.font\(\.(system\(size|custom\()' Sources App Widgets`. Fix each hit or
+  record it as debt. A symbol image sized with a `@ScaledMetric` value is not a hit.
 - **S10 Entrance in a reused row.** An `.onAppear` that calls `withAnimation` in a `List` or `LazyVStack` row
   plays again when the row is reused.
 - **S11 Timer sized to a Motion token.** `Task.sleep(for: Motion.x)` or `asyncAfter` in a view. Accept it only
@@ -63,8 +64,9 @@ need a reviewer. Fix a hit in the requested scope, or record it as debt with a r
   spacing. Ask the owner about the recurring `.padding(20)` before you record it as debt.
 - **S16 Glass on content.** `.glassEffect` on a content surface, not on a control.
 - **S17 Copyable value not selectable.** A detail value that DESIGN.md section 6 names as copyable has
-  no `.textSelection(.enabled)`, or a hidden value has it. Current state: no view uses
-  `.textSelection`; record the detail pages as debt until their next change.
+  no `.textSelection(.enabled)`, or a hidden value has it. Find the views that have it with
+  `rg -n --glob '*.swift' 'textSelection' Sources App Widgets`. Check each copyable value of a changed
+  detail page against that list.
 
 ## Calibration
 

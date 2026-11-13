@@ -291,7 +291,7 @@ struct MyAppIntentTimelineProvider: AppIntentTimelineProvider {
             date: .now,
             title: category.displayName,
             value: "42",
-            subtitle: "Updated just now",
+            subtitle: nil,
             progress: 0.65,
             iconName: category.iconName,
             itemID: category.rawValue,
@@ -462,17 +462,6 @@ struct LargeWidgetView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-            }
-
-            Spacer()
-
-            // Footer
-            HStack {
-                Text("Updated \(entry.date, style: .relative) ago")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-
-                Spacer()
             }
         }
         .padding()
@@ -1237,7 +1226,7 @@ if let imageData = SharedContainer.readImageData(named: "widget-thumb-small.jpg"
         .resizable()
 }
 
-// ❌ Bad: Load full-resolution images (risks exceeding 40MB limit)
+// ❌ Bad: Load full-resolution images (risks exceeding the memory limit)
 if let imageData = SharedContainer.readImageData(named: "original-photo-12MB.heic") {
     Image(uiImage: UIImage(data: imageData)!)
 }

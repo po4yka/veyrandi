@@ -201,6 +201,8 @@ func testBackgroundContext() {
 
 ## Testing CloudKit Sync
 
+> Not for Veyrandi: do not set up CloudKit sync (see `SKILL.md`).
+
 ```swift
 func testCloudKitExport() {
     let expectation = XCTestExpectation(description: "Export")
@@ -287,7 +289,7 @@ extension XCTestCase {
 7. **Clean up** - Reset context between tests
 8. **Test validation** - Verify business rules
 9. **Test relationships** - Ensure integrity
-10. **Test migrations** - Verify upgrade paths
+10. **Test migrations** - Verify upgrade paths (not for Veyrandi: no migrations before the first App Store publication)
 
 ## Summary
 
@@ -298,4 +300,4 @@ extension XCTestCase {
 - Use expectations for async operations
 - Measure performance with `measure` blocks
 - Test threading with background contexts
-- Test CloudKit sync with event notifications
+- Test CloudKit sync with event notifications (not for Veyrandi)

@@ -40,6 +40,7 @@ struct ContentView: View {
     // MARK: - State Properties
     @Binding var isToggled: Bool
     @State private var viewModel: SomeViewModel
+    @State private var counter = 0
 
     // MARK: - Private Properties
     private let title: String = "SwiftUI Guide"
@@ -47,6 +48,7 @@ struct ContentView: View {
     // MARK: - Initializer (if needed)
     init(isToggled: Binding<Bool>) {
         self._isToggled = isToggled
+        self._viewModel = State(initialValue: SomeViewModel())
     }
 
     // MARK: - Body

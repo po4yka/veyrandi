@@ -27,14 +27,20 @@ they differ.
 
 ## Catalogs
 
-| Catalog | Holds | Note |
-| --- | --- | --- |
-| `Sources/VeyrandiUI/Resources/Localizable.xcstrings` | All interface strings of the shared UI | Package resource (`.process("Resources")`, `defaultLocalization: "en"` in `Package.swift`) |
-| `App/InfoPlist.xcstrings` | Info.plist values, now `CFBundleDisplayName` only | Declares `en` and `ru` for the app bundle. Without it, a Russian launch stays English |
-| `SnapshotTests/Localizable.xcstrings` | One synthetic status for snapshot tests | Test data, not app copy |
+Find every catalog with `rg --files -g '*.xcstrings'`. Each catalog belongs to one target:
 
-Each catalog has source language `en`, and each entry has an `en` and a `ru`
-value with the state `translated` and the extraction state `manual`. Keys are
+| Catalog | Target and holds | How a string finds its table |
+| --- | --- | --- |
+| `Sources/VeyrandiUI/Resources/Localizable.xcstrings` | `VeyrandiUI` package: all interface strings of the shared UI | Package resource (`.process("Resources")`, `defaultLocalization: "en"` in `Package.swift`). See [Load a string](#load-a-string) |
+| `App/InfoPlist.xcstrings` | App: Info.plist values such as the display name and usage descriptions | The system reads it for the app bundle. It declares `en` and `ru`. Without it, a Russian launch stays English |
+| `Widgets/InfoPlist.xcstrings` | Widget extension: Info.plist values | The system reads it for the widget bundle |
+| `Widgets/Shared/SystemSurfaces.xcstrings` | Widgets, Live Activity, and system surface text | `LocalizedStringResource(value, table: "SystemSurfaces", locale:, bundle: .main)` in `Widgets/Shared/SystemSurfaceText.swift`. Use `SystemSurfaceText`; a bare `Text` misses this table |
+| `App/SystemSurfaces/AppIntents.xcstrings` | App Intents: titles, descriptions, parameters | `LocalizedStringResource("…", table: "AppIntents")` at each intent declaration |
+| `App/SystemSurfaces/AppShortcuts.xcstrings` | App Shortcuts (`VeyrandiShortcuts` in `App/SystemSurfaces/Intents`) | This skill has no verified route for it. Check how Xcode builds the table before you add a phrase |
+| `Share/Localizable.xcstrings` | Share extension (`ShareViewController.swift`) | This skill has no verified route for it. Check at the call site that a string localizes before you add one |
+| `SnapshotTests/Localizable.xcstrings` | Snapshot tests: synthetic test data | Test data, not app copy |
+
+Keys are
 the English source text, for example `"Add transaction"`. Use an explicit dotted
 key only when two strings share one English format, as
 `label.hidden.period` does. Format details are in
@@ -73,8 +79,8 @@ summary card code.
 5. A name that a person entered goes in as `Text(verbatim:)` or a `%@` value. It
    is never a key, and code does not decline or change its case.
 6. Add a comment to a new entry when the English alone does not state where the
-   text shows or what a placeholder holds. In the package catalog, only `Cancel`
-   has one now. Xcode 27 marks a string with the comment "do not translate" as
+   text shows or what a placeholder holds. Find the
+   entries that have one with `rg -n -B2 '"comment"' Sources/VeyrandiUI/Resources/Localizable.xcstrings`. Xcode 27 marks a string with the comment "do not translate" as
    Don't Translate in the catalog.
 7. Add the entry with `en` and `ru` values. Keep the placeholders the same in
    both. In Russian, use positional placeholders (`%1$@`, `%2$@`) when the order

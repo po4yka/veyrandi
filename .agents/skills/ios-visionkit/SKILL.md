@@ -15,8 +15,10 @@ input aid ([F-015](../../../docs/features/records/f-015-receipt-image-extraction
 with `RecognizeDocumentsRequest` and PDFs with PDFKit; the Receipt or photo and File
 import steps are in `Sources/VeyrandiUI/Capture`. `project.yml` has the camera usage
 description; the privacy manifest declares no collected data types, because nothing
-leaves the device. The image is not kept with the record. The OpenSpec change
-`add-native-assisted-entry` records the open decisions.
+leaves the device. The image is not kept with the record. The archived change
+`openspec/changes/archive/2026-11-03-add-native-assisted-entry/` and the spec
+`openspec/specs/ledger-models/spec.md` (requirement "Native assisted entry methods")
+record the decisions.
 
 ## Owners
 
@@ -81,9 +83,11 @@ Details and verified code are in [recognition](references/recognition.md) and
 
 - **Exact values.** Never parse an amount through `Double`. `ExactDecimal(_:)` accepts
   plain ASCII digits with an optional leading `-` and at most one `.`, with no group
-  separator. Recognized text such as `329,50 ₽` needs the strict locale parser that
-  [ios-amount-display](../ios-amount-display/SKILL.md#amount-input) requires. That
-  parser does not exist yet: build it first, test-first, in the implementing change. A `Decimal` from data detection goes through its `en_US_POSIX` string,
+  separator. For recognized text such as `329,50 ₽`, remove the currency symbol or code first (the
+  currency is a separate field), then give the number text to the strict locale parser
+  `NativeLocalizedDecimalInput` of [ios-amount-display](../ios-amount-display/SKILL.md#amount-input).
+  The parser rejects text that holds a symbol.
+  A `Decimal` from data detection goes through its `en_US_POSIX` string,
   never through `Double`. Currency is a separate field; a symbol alone can be
   ambiguous (F-083).
 - **Dates.** A detected date is a `Date` with a time and a zone. Keep only the
@@ -116,16 +120,20 @@ Details and verified code are in [recognition](references/recognition.md) and
 - On iPad, present the camera full screen. The review follows DESIGN.md section 11 and
   [ipados-adaptive](../ipados-adaptive/SKILL.md).
 
-## When the feature starts
+## When you change the feature
 
-1. Record the open decisions of F-015 and F-016 in an OpenSpec change: image types,
-   languages, retention, processing route, limits.
-2. Add `INFOPLIST_KEY_NSCameraUsageDescription` in `project.yml` and its Russian text
-   in `App/InfoPlist.xcstrings`. Review `App/PrivacyInfo.xcprivacy` with ios-privacy.
-3. Put recognition behind a protocol in the integration layer
+1. Record a new decision about image types, languages, retention, processing route, or
+   limits in an OpenSpec change. Read the archived change and the spec of
+   [Current state](#current-state) first.
+2. Keep `INFOPLIST_KEY_NSCameraUsageDescription` in `project.yml` and its Russian text in
+   `App/InfoPlist.xcstrings` true to what the feature does. Review the manifest of the app and
+   of each extension that the change touches with ios-privacy.
+3. Keep recognition behind the `NativeCaptureTextRecognizer` protocol of
+   `VeyrandiApplication`; the Vision implementation stays in `VeyrandiIntegrations`
    (`docs/architecture.md`). Shared rules and candidate parsing stay free of Vision
    types, so they test on the Mac host.
-4. Write tests first at that boundary, as [testing](references/recognition.md#tests)
+4. Select coverage at that boundary under
+   [docs/testing.md](../../../docs/testing.md#test-value), as [testing](references/recognition.md#tests)
    describes.
 
 ## Sources

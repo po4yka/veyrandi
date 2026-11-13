@@ -2,12 +2,14 @@
 name: openspec-archive-change
 description: Archive a completed OpenSpec change in the experimental workflow. Use when the user wants to finalize and archive a change after implementation is complete. Also use when the user says "openspec archive" or "opsx archive".
 license: MIT
-compatibility: Requires openspec CLI.
+compatibility: Requires the project wrapper ./tools/openspec.sh (local OpenSpec CLI).
 metadata:
   author: openspec
   version: "1.0"
   generatedBy: "2.0.0"
 ---
+
+**Veyrandi project note:** Run each `openspec ...` example below as `./tools/openspec.sh ...` from the repository root. This repository has a local root and no external store. Do not run `init` or `store`.
 
 Archive a completed change in the experimental workflow.
 
@@ -79,9 +81,8 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - `artifacts`: List of artifacts with their status (`done`, `skipped`, or other)
 
    **If any artifacts are neither `done` nor `skipped`** (skipped artifacts satisfy the requirement - the change declares skip_specs):
-   - Display warning listing incomplete artifacts
-   - Ask the user to confirm they want to proceed
-   - Proceed if user confirms
+   - List the incomplete artifacts
+   - Stop. Do not archive until every artifact is `done` or `skipped`
 
 3. **Check task completion status**
 
@@ -101,9 +102,8 @@ In both branches, never create the root as a side effect: do not run `openspec i
    other markers, including unfamiliar ones, remain incomplete.
 
    **If incomplete tasks found:**
-   - Display warning showing count of incomplete tasks
-   - Ask the user to confirm they want to proceed
-   - Proceed if user confirms
+   - Show the count of incomplete tasks
+   - Stop. Do not archive until every task is complete (docs/development-workflow.md: a task is complete only after its stated checks pass)
 
    **If `totalTasks` is zero:** Proceed without a task-related warning.
 
@@ -125,13 +125,14 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - Continue assessing the remaining capabilities even when one is sync-blocked. Show a combined summary before prompting.
 
    **Prompt options:**
-   - If any capability is sync-blocked: explain why and offer only "Archive without syncing", "Cancel"
-   - Otherwise, if changes needed: "Sync now (recommended)", "Archive without syncing"
+   - If any capability is sync-blocked: explain why and offer only "Cancel". Veyrandi does not archive a change whose deltas cannot reach the canonical specs (`docs/development-workflow.md`: archive updates canonical specs). Correct the delta spec first.
+   - Otherwise, if changes needed: "Sync now (recommended)", "Archive and let the CLI apply the deltas", "Cancel"
    - Otherwise, if already synced: "Archive now", "Sync anyway", "Cancel"
 
    Route on the answer:
    - "Cancel" — stop, do not archive
-   - "Archive without syncing" or "Archive now" — proceed to archive
+   - "Archive and let the CLI apply the deltas" — proceed to archive; step 5 archives without `--skip-specs`
+   - "Archive now" — proceed to archive; step 5 archives with `--skip-specs`
    - "Sync now" or "Sync anyway" — sync, then verify (below). Do not start any sync while a capability is sync-blocked; explain the blocker and repeat the available choices.
    - Anything else — ask again rather than archiving
 
@@ -181,11 +182,18 @@ In both branches, never create the root as a side effect: do not run `openspec i
    Project archive gate (Veyrandi, from `docs/development-workflow.md`). Stop and do not archive if any check fails:
    - Every task in `tasks.md` is checked, and `evidence.md` records the actual commands and results.
    - `./tools/openspec.sh validate <change-name> --strict --no-interactive` passes.
-   - `./tools/check.sh` passes, or the summary names each unrun lane with its reason.
+   - The selected checks of docs/testing.md passed, or the summary names each unrun lane.
 
-   Archive with the pinned wrapper. Step 4 already synced the specs, so skip the spec update:
+   Archive with the pinned wrapper. If the step 4 sync ran and passed, or step 4 found the specs already synced or found no delta specs, skip the spec update:
    ```bash
    ./tools/openspec.sh archive <change-name> --yes --skip-specs
+   ```
+   If the user selected "Archive and let the CLI apply the deltas", archive without `--skip-specs`. This command updates the canonical specs:
+   ```bash
+   ./tools/openspec.sh archive <change-name> --yes
+   ```
+   Then run the spec check:
+   ```bash
    npm run spec:check
    ```
 
@@ -196,7 +204,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - Schema that was used
    - Archive location
    - Whether specs were synced (if applicable)
-   - Note about any warnings (incomplete artifacts/tasks)
+   - Note about any warnings (for example, a spec purpose shorter than validation expects)
 
 **Output On Success**
 
@@ -208,13 +216,13 @@ In both branches, never create the root as a side effect: do not run `openspec i
 **Archived to:** the archive path derived from `planningHome.changesDir`/<target-name>/
 **Specs:** <"✓ Synced to main specs" only if the step 4 verification passed; otherwise "No delta specs" or "Sync skipped">
 
-<"All artifacts complete. All tasks complete." — or, if archived with warnings, list them instead (e.g. "Archived with 2 incomplete tasks")>
+All artifacts complete. All tasks complete.
 ```
 
 **Guardrails**
 - Announce the selected change; prompt for selection when it is ambiguous
 - Use artifact graph (openspec status --json) for completion checking
-- Don't block archive on warnings - just inform and confirm
+- Incomplete artifacts or tasks stop the archive. Other warnings do not block it; inform the user
 - Preserve .openspec.yaml when moving to archive (it moves with the directory)
 - Show clear summary of what happened
 - If sync is requested, run the `openspec-sync-specs` workflow inline (agent-driven)

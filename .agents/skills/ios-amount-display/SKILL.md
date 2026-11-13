@@ -35,8 +35,8 @@ numbers are not in its scope: use [ios-localization](../ios-localization/SKILL.m
   `ExactRational` share or a converted total, is quantized in the domain with
   `DecimalQuantization`. The view does not round.
 - Format `money.amount.decimalValue`, which is a `Decimal`. Do not convert an amount
-  to `Double` or `Float` for text, sorting, or comparison. The one exception today is
-  `.contentTransition(.numericText(value:))` in `DifferenceCard+Parts.swift`: the
+  to `Double` or `Float` for text, sorting, or comparison. The one exception is
+  `.contentTransition(.numericText(value:))` in `HeroFigure.swift`: the
   `Double` there is only an animation hint, and the shown text stays exact.
 - `.precision(.fractionLength(n))` rounds silently (half-even): `0.129` EUR shows as
   `€0.13`. Call `money.requireEntryPrecision()` before display, or show the value at
@@ -44,13 +44,24 @@ numbers are not in its scope: use [ios-localization](../ios-localization/SKILL.m
 
 ## Format
 
-Two formatters exist. `Localizer.money(_:signed:)` makes the strings for sentences
-and labels; it adds a sign only when `signed` is true. `HeroFigure.parts(for:locale:)`
-makes attributed runs with a role for each run and the hidden variant. It always
-applies `.sign(strategy: .always(showZero: false))`, because its one user today is
-the signed Overview Difference. A positive value in another hero, such as a budget
-Remaining or a net worth, would show `+€…`. Before a hero other than the Difference
-uses `HeroFigure`, add a sign option to it and test both modes. The base style is:
+Each target formats an amount with its own formatter. Find the formatters with
+`rg -n --glob '*.swift' 'FormatStyle\.Currency|\.currency\(code' Sources App Widgets`.
+Use the formatter of the target that you edit:
+
+- `VeyrandiUI`: `Localizer.money(_:signed:)` makes the strings for sentences
+  and labels; it adds a sign only when `signed` is true. `HeroFigure.parts(for:locale:)`
+  makes attributed runs with a role for each run and the hidden variant. It always
+  applies `.sign(strategy: .always(showZero: false))`, because its one user is
+  the signed Overview Difference. A positive value in another hero, such as a budget
+  Remaining or a net worth, would show `+€…`. Before a hero other than the Difference
+  uses `HeroFigure`, add a sign option to it and test both modes.
+- Widgets: `SystemSurfaceText.money(_:precision:signed:)` in `Widgets/Shared`. It also makes
+  the hidden mask and the spoken amount.
+- Intents and Wallet payment (`App/SystemSurfaces/Intents`, `App/Purchases`): a
+  `.currency(code:)` style at the call site. Use `.precision(.fractionLength(minorUnits))` on it; `FinanceEntities.swift` does, and `RecordWalletPaymentIntent.swift` does not yet.
+- Notifications: `NativeUpcomingDueNotificationCodec.money(_:locale:)` in `Sources/VeyrandiIntegrations/Notifications`.
+
+The base style is:
 
 ```swift
 /// The text of an exact amount. The value is final: it already has the currency precision.
@@ -62,8 +73,9 @@ func amountText(_ money: Money, signed: Bool, locale: Locale) -> String {
 }
 ```
 
-- Reuse these formatters. When a third view type needs an amount, move the style
-  into one shared, tested formatter in `VeyrandiUI`. Do not add another copy.
+- Reuse the formatter of the target. Add no new copy of the style in a target
+  that has one. When two view types in one target need the same amount text, use one shared,
+  tested formatter.
 - Read the locale from `@Environment(\.locale)`. The currency comes from the
   `Money`. A locale change never changes the stored amount or its currency.
 - The system sets the symbol position and the separators. Do not build them by hand.
@@ -115,14 +127,15 @@ widgets, snapshots, previews, and the privacy cover.
 
 ## Amount input
 
-No locale parser exists yet. `ExactDecimal(_:)` accepts plain ASCII digits with an
+Reuse `NativeLocalizedDecimalInput.parse(_:maximumFractionDigits:localeIdentifier:)`
+in `Sources/VeyrandiApplication/Entry/`. It reads locale text and returns an `ExactDecimal`.
+It throws on ambiguous text and on extra fraction digits. Test each new entry field against the
+cases in [observed formats](references/observed-formats.md#input-parsing).
+`ExactDecimal(_:)` accepts plain ASCII digits with an
 optional leading `-` and at most one `.` with digits on both sides, and no group
 separator (`DecimalText.normalize`). It removes leading and trailing zeros, so
-`-1234.50` and `001` are accepted. An amount field needs a strict parser at the UI
-boundary that writes this form. The system parser is lenient: in `ru_RU` it reads the pasted text
-`1234.56` as `123456`. The parser must reject ambiguous text and extra fraction
-digits, and keep the draft. See the required cases in
-[observed formats](references/observed-formats.md#input-parsing).
+`-1234.50` and `001` are accepted. The system parser is lenient: in `ru_RU` it reads the pasted text
+`1234.56` as `123456`. On a parse failure, keep the draft.
 
 ## Tests
 

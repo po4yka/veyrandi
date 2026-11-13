@@ -78,6 +78,8 @@ Extends Swift's AsyncSequence with time-based operators, stream combination tool
 
 ### Installation
 
+Not a Veyrandi dependency; ask the owner for approval before use.
+
 ```swift
 dependencies: [
     .package(url: "https://github.com/apple/swift-async-algorithms", from: "1.0.0")

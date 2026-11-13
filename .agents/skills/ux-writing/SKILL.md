@@ -7,6 +7,10 @@ review_by: 2027-06-22
 
 # UX Writing
 
+> **Veyrandi override.** DESIGN.md section 1 (screen text test) and section 2 own wording. `tools/screen_text_lint.py` gates it.
+> "Lead with the why" yields to the purpose-clause rule. A reused generic label such as "Next" yields to a specific label.
+> Permission text follows `../ios-privacy/SKILL.md`. English and Russian strings follow `../ios-localization/SKILL.md`.
+
 Interface text is interface design. This skill covers writing it: the frameworks Apple's
 writers use, the anatomy of the hardest components (alerts, errors, empty states, names), and
 the mechanical edits that improve any screen's copy in minutes.
@@ -77,7 +81,7 @@ markets, platforms).
 
 - **Empty states**: never dead-end — say what will appear and how, ideally with example input.
 - **Permission prompts**: explain value first, ask at the contextually right moment (mechanics
-  in `generators/permission-priming`).
+  in `../ios-privacy/SKILL.md`).
 - **Localization**: plain language over idiom/humor; leave layout room and accessibility text
   for every element.
 
@@ -98,4 +102,4 @@ ordered by frequency-of-exposure (navigation labels before deep-screen prose).
 - https://developer.apple.com/videos/play/wwdc2025/404/ (Small writing changes)
 - https://developer.apple.com/videos/play/wwdc2026/290/ (Craft clear names)
 - https://developer.apple.com/videos/play/wwdc2017/813/ (Writing Great Alerts)
-- Related skills: `generators/permission-priming`, `generators/push-notifications` (notification copy), `app-store/app-description-writer` (store copy)
+- Related skills: `../ios-privacy/SKILL.md` (permission text), `../ios-localization/SKILL.md` (strings)

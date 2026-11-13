@@ -2,12 +2,14 @@
 name: openspec-sync-specs
 description: Sync delta specs from an OpenSpec change to main specs. Use when the user wants to update main specs with changes from a delta spec, without archiving the change. Also use when the user says "openspec sync" or "opsx sync".
 license: MIT
-compatibility: Requires openspec CLI.
+compatibility: Requires the project wrapper ./tools/openspec.sh (local OpenSpec CLI).
 metadata:
   author: openspec
   version: "1.0"
   generatedBy: "2.0.0"
 ---
+
+**Veyrandi project note:** Run each `openspec ...` example below as `./tools/openspec.sh ...` from the repository root. This repository has a local root and no external store. Do not run `init` or `store`.
 
 Sync delta specs from a change to main specs.
 
@@ -176,7 +178,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
 5. **Validate updated main specs**
 
-   Run `openspec validate --specs` with the same selected-root flags used earlier.
+   Run `npm run spec:check` from the repository root.
    If validation fails, report the problems and do not claim the sync succeeded.
 
 6. **Show summary**
@@ -276,6 +278,7 @@ Main specs are now updated. The change remains active - archive when implementat
 ```
 
 **Guardrails**
+- Sync only a change whose tasks are complete, or when the user asks for it explicitly
 - Read both delta and main specs before making changes
 - Preserve existing content not mentioned in delta
 - Never copy a delta file into a main spec as-is - merge its content so the main spec keeps the Main Spec Format Reference structure, with no delta operation headers

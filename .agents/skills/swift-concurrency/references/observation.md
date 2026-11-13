@@ -177,6 +177,8 @@ final class ImageProcessor {
 
 Swift 6.2 added [`Observations`](https://developer.apple.com/documentation/observation/observations), an `AsyncSequence` that streams transactional updates to any `@Observable` properties read inside its closure. This is the modern, framework-independent way to observe `@Observable` from concurrency code.
 
+The `.debounce(for:)` call in this example needs AsyncAlgorithms. It is not a Veyrandi dependency; ask the owner for approval before use.
+
 ```swift
 @MainActor
 @Observable
@@ -203,6 +205,8 @@ On iOS 27 / macOS 27 and later, `withContinuousObservation(options:apply:)` deli
 ### Pre-Swift 6.2 fallback: `withObservationTracking` + `AsyncStream`
 
 `withObservationTracking` fires `onChange` only once per cycle, so the closure has to re-register itself to keep observing.
+
+AsyncAlgorithms is not a Veyrandi dependency; ask the owner for approval before use.
 
 ```swift
 import AsyncAlgorithms

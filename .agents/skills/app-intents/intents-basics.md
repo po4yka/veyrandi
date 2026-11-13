@@ -73,6 +73,7 @@ Return a spoken/displayed response to the user:
 ```swift
 struct CheckBalanceIntent: AppIntent {
     static let title: LocalizedStringResource = "Check Balance"
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         let balance = await AccountService.shared.currentBalance()

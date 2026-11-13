@@ -95,10 +95,9 @@ On synthetic receipts with clean monospaced text (EN: `TOTAL EUR   5.59`; RU:
 1. Find candidate totals: table rows or lines with total words in the receipt
    language, money detections, and the largest amount. Several plausible totals make
    the amount field unresolved (F-015).
-2. Normalize each amount text with the strict locale parser that
-   [ios-amount-display](../../ios-amount-display/SKILL.md#amount-input) requires.
-   That parser does not exist yet; build it first, test-first, in the implementing
-   change. Normalize to the canonical form, then build `Money(_:currency:)`. It throws on invalid text; show
+2. Remove the currency symbol or code from each amount text (the currency is a separate
+   field). Then normalize the number text with `NativeLocalizedDecimalInput`, the strict locale parser
+   in [ios-amount-display](../../ios-amount-display/SKILL.md#amount-input). Normalize to the canonical form, then build `Money(_:currency:)`. It throws on invalid text; show
    the field as unresolved. For a detected `Decimal`, write its `en_US_POSIX` string
    (`NSDecimalString`) and parse that. Never pass through `Double`.
 3. Currency is certain only when the text has an ISO code, such as `EUR`. Otherwise

@@ -15,8 +15,8 @@ Core Data's thread safety rules don't change with Swift Concurrency:
 
 ```swift
 @objc(Article)
-public class Article: NSManagedObject {
-    @NSManaged public var title: String // ❌ Mutable, can't be Sendable
+class Article: NSManagedObject {
+    @NSManaged var title: String // ❌ Mutable, can't be Sendable
 }
 ```
 
@@ -52,9 +52,9 @@ Thread-safe value types representing managed objects.
 ```swift
 // Managed object (not Sendable)
 @objc(Article)
-public class Article: NSManagedObject {
-    @NSManaged public var title: String?
-    @NSManaged public var timestamp: Date?
+class Article: NSManagedObject {
+    @NSManaged var title: String?
+    @NSManaged var timestamp: Date?
 }
 
 // DAO (Sendable)
@@ -128,8 +128,10 @@ Task {
 
 ```swift
 extension NSPersistentContainer {
+    // The SDK marks the completion-handler API `NS_SWIFT_DISABLE_ASYNC`, so write the wrapper yourself.
+    // Name the continuation type: without it, the compiler cannot infer the closure.
     func loadPersistentStores() async throws {
-        try await withCheckedThrowingContinuation { continuation in
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
             self.loadPersistentStores { description, error in
                 if let error {
                     continuation.resume(throwing: error)
@@ -144,6 +146,8 @@ extension NSPersistentContainer {
 // Usage
 try await container.loadPersistentStores()
 ```
+
+This wrapper is valid for one store description only. The handler runs once for each store, and a second call would resume the continuation twice.
 
 ## Simple CoreDataStore Pattern
 

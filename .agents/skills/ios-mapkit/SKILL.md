@@ -8,7 +8,8 @@ description: Build and verify Veyrandi maps and places with SwiftUI MapKit and C
 This skill turns the place and map decisions into SwiftUI MapKit work. It does not
 decide product behavior. The Places report is in `Sources/VeyrandiUI/Places`, and
 the Location level is `NativeLocationLevel` there. A change to location data needs
-a new review of the usage description and `App/PrivacyInfo.xcprivacy` (`AGENTS.md`).
+a new review of the usage description and `App/PrivacyInfo.xcprivacy`, and of the manifest of each
+extension that the change touches (`AGENTS.md`).
 
 ## Sources
 
@@ -88,7 +89,7 @@ Details and typechecked code are in [SwiftUI map](references/swiftui-map.md).
 - `MapUserLocationButton` shows only when access is allowed (handoff). Denied
   access shows the Location is off line and leaves search, the list, and saved
   places usable.
-- Before you add `NSLocationWhenInUseUsageDescription`, compare its text with the
+- Before you change `NSLocationWhenInUseUsageDescription`, compare its text with the
   consent text in DESIGN.md section 8 and the handoff. Do not say that data stays
   on the device. Localize it in `App/InfoPlist.xcstrings`.
 - Review collected data and the privacy manifest with

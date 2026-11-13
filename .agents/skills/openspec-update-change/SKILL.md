@@ -1,13 +1,15 @@
 ---
 name: openspec-update-change
-description: Update an OpenSpec change by revising its existing planning artifacts and keeping them coherent with one another. Use when the user wants to revise a change's plan, fold new decisions into it, or reconcile its artifacts after an edit. Also use when the user says "openspec update change" or "opsx update". If the user means the openspec update CLI command, which refreshes generated files, run that command instead. Never edits code.
+description: Update an OpenSpec change by revising its existing planning artifacts and keeping them coherent with one another. Use when the user wants to revise a change's plan, fold new decisions into it, or reconcile its artifacts after an edit. Also use when the user says "openspec update change" or "opsx update". If the user means the openspec update CLI command, do not run it, because it rewrites the generated skill files and removes the local corrections; follow the upgrade procedure in docs/development-workflow.md. Never edits code.
 license: MIT
-compatibility: Requires openspec CLI.
+compatibility: Requires the project wrapper ./tools/openspec.sh (local OpenSpec CLI).
 metadata:
   author: openspec
   version: "1.0"
   generatedBy: "2.0.0"
 ---
+
+**Veyrandi project note:** Run each `openspec ...` example below as `./tools/openspec.sh ...` from the repository root. This repository has a local root and no external store. Do not run `init` or `store`.
 
 Revise a change's existing planning artifacts and keep them coherent. Never edit code.
 

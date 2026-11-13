@@ -72,7 +72,8 @@ meaning.
   and a route under F-076 and the
   [AI architecture](../../../../docs/architecture/ai-and-insights.md).
 - Review `NSMicrophoneUsageDescription`, its RU text in
-  `App/InfoPlist.xcstrings`, and `App/PrivacyInfo.xcprivacy` with
+  `App/InfoPlist.xcstrings`, and `App/PrivacyInfo.xcprivacy` (and the manifest of each
+  extension that the change touches) with
   [ios-privacy](../../ios-privacy/SKILL.md) in the implementing change.
 
 ## Tests

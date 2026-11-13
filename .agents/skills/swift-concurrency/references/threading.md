@@ -89,6 +89,8 @@ DispatchQueue.global(qos: .background).async {
 
 ### New way (Swift Concurrency)
 
+> **Veyrandi:** A plain `async` function does not run on a background thread. With `NonisolatedNonsendingByDefault` it runs on the caller's actor. Background work needs `@concurrent`.
+
 ```swift
 // Thinking about isolation domains
 @MainActor
@@ -241,9 +243,11 @@ Note that `Task { @concurrent in ... }` changes the closure's isolation, so any 
 
 Tasks run on cooperative thread pool (background threads):
 
+> **Veyrandi:** This holds only for a task that has no actor to inherit, or for `Task { @concurrent in ... }`. A `Task { }` started from a main-actor context inherits the main actor. Background work needs `@concurrent`.
+
 ```swift
-Task {
-    print(Thread.current) // Background thread
+Task { @concurrent in
+    // Runs on the cooperative thread pool, not on the caller's actor
 }
 ```
 
@@ -255,25 +259,28 @@ Use `@MainActor` for main thread:
 @MainActor
 func updateUI() {
     Task {
-        print(Thread.current) // Main thread
+        MainActor.assertIsolated() // Main thread
     }
 }
 ```
 
 ### Inheritance example
 
+> **Veyrandi:** `backgroundTask()` below stays on the main actor. Mark it `@concurrent` to switch to the background.
+
 ```swift
 @MainActor
-func updateUI() {
-    print("Main thread: \(Thread.current)")
-    
-    await backgroundTask() // Switches to background
-    
-    print("Back on main: \(Thread.current)") // Returns to main
+func updateUI() async {
+    MainActor.assertIsolated() // Main thread
+
+    await backgroundTask() // Switches to background only if backgroundTask is @concurrent
+
+    MainActor.assertIsolated() // Returns to main
 }
 
+@concurrent
 func backgroundTask() async {
-    print("Background: \(Thread.current)")
+    // Background: not on the main actor
 }
 ```
 
@@ -288,7 +295,7 @@ func backgroundTask() async {
 ```swift
 class NotSendable {
     func performAsync() async {
-        print(Thread.current)
+        // Runs on the caller's actor with the new behavior
     }
 }
 
@@ -317,7 +324,7 @@ Force function to switch away from caller's isolation:
 ```swift
 @concurrent
 func performAsync() async {
-    print(Thread.current) // Always background
+    // Always runs away from the caller's actor (background)
 }
 ```
 
@@ -462,12 +469,14 @@ Values crossing suspension points may cross threads. **Sendable** ensures safety
 6. **Use priorities as hints** - not guarantees
 7. **Make types Sendable** - safe across thread boundaries
 8. **Enable Swift 6.2 features** - easier migration, better defaults
-9. **Set default isolation for apps** - reduce false warnings
+9. **Set default isolation for apps** - reduce false warnings (not for Veyrandi; default isolation stays `nonisolated`)
 10. **Don't force thread switching** - let Swift optimize
 
 ## Migration Strategy
 
 ### For new projects (Xcode 26+)
+
+> **Not for Veyrandi:** default isolation stays `nonisolated`. Do not set default `@MainActor` isolation.
 
 1. Set default isolation to `@MainActor`
 2. Enable `NonisolatedNonsendingByDefault`
@@ -486,7 +495,7 @@ Values crossing suspension points may cross threads. **Sendable** ensures safety
 Need to control execution?
 ├─ UI updates? → @MainActor
 ├─ Specific state isolation? → Custom actor
-├─ Background work? → Regular async (trust Swift)
+├─ Background work? → Regular async (Veyrandi: use @concurrent; plain async stays on the caller's actor)
 └─ Need to force background? → @concurrent (Swift 6.2+)
 
 Seeing Sendable warnings?
@@ -508,7 +517,7 @@ Instead of asking "what thread should this run on?" ask "what isolation domain s
 
 - UI state → usually `@MainActor`
 - Mutable shared state → usually an `actor`
-- Plain async work with no isolated state → `async` API with explicit ownership
+- Plain async work with no isolated state → `async` API with explicit ownership (Veyrandi: it runs on the caller's actor; background work needs `@concurrent`)
 - Work that must hop away from caller isolation under Swift 6.2-era behavior → consider `@concurrent`
 
 ## Common Mistakes Agents Make

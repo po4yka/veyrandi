@@ -117,7 +117,7 @@ Make layout decisions from the size SwiftUI proposes to the view. Flag code that
 
 Choose the safe-area modifier by content:
 
-- Use `safeAreaBar(edge:)` for bar content on iOS 26 and aligned releases. It reserves space and supplies bar appearance and scroll-edge behavior. Use `safeAreaInset(edge:)` as the fallback for older targets.
+- Use `safeAreaBar(edge:)` for bar content on iOS 26 and aligned releases. It reserves space and supplies bar appearance and scroll-edge behavior.
 - Use `safeAreaInset(edge:)` for other controls or content that should occupy an inset region.
 - When interactive bar content in a `ZStack` or overlay covers scrolling or other content, move the bar out to `safeAreaBar(edge:)` so SwiftUI reserves its space. Do not apply this replacement to a full-bleed background, gradient, artwork layer, or scrim.
 - Use `safeAreaPadding` only for an intentional fixed design margin measured inward from the safe area. It does not read or track the current inset, so do not replace a hardcoded stand-in for a bar or device inset with `safeAreaPadding`; remove the stand-in and let safe-area layout reserve the space.
@@ -415,7 +415,7 @@ Button("Publish Project") {
 - [ ] Size classes replace available-space decisions, not genuine idiom or product-capability decisions
 - [ ] No device-sized fixed frames or hard-coded safe-area insets
 - [ ] Breakpoint decisions observe the size class, not every `geometry.size` change; self-adapting containers are not swapped by branch
-- [ ] Bar content uses `safeAreaBar` (with an availability fallback); other inset content uses `safeAreaInset`
+- [ ] Bar content uses `safeAreaBar`; other inset content uses `safeAreaInset`
 - [ ] Overlay bars that cover content move to `safeAreaBar`; full-bleed visual layers remain overlays/backgrounds
 - [ ] `safeAreaPadding` represents a fixed design margin, not a stand-in for a dynamic inset
 - [ ] `ignoresSafeArea` names only intended edges unless the layer is truly full-bleed

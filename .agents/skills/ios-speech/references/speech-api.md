@@ -126,7 +126,7 @@ launch. The prompt shows `NSMicrophoneUsageDescription`; localize it in
 
 `SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith:)` gives the format.
 The input node format is usually different, so convert each buffer. On iOS 26
-use `AVAudioConverter`; `AnalyzerInputConverter` exists only on iOS 27.
+use one `AVAudioConverter` for the whole recording; `AnalyzerInputConverter` exists only on iOS 27.
 
 `AVAudioNode.installTap(onBus:bufferSize:format:block:)` is deprecated in iOS 27
 (`AVAudioNode.h`). Its replacement is refined for Swift and has no Swift wrapper.
@@ -139,25 +139,39 @@ moves to iOS 27.
 ```swift
 enum ConversionError: Error { case noConverter, noBuffer, failed }
 
-func convert(_ buffer: AVAudioPCMBuffer, to format: AVAudioFormat) throws -> AVAudioPCMBuffer {
-    if buffer.format == format { return buffer }
-    guard let converter = AVAudioConverter(from: buffer.format, to: format) else { throw ConversionError.noConverter }
-    let ratio = format.sampleRate / buffer.format.sampleRate
-    let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
-    guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { throw ConversionError.noBuffer }
-    nonisolated(unsafe) var consumed = false
-    var error: NSError?
-    let status = converter.convert(to: output, error: &error) { _, inputStatus in
-        if consumed {
-            inputStatus.pointee = .noDataNow
-            return nil
-        }
-        consumed = true
-        inputStatus.pointee = .haveData
-        return buffer
+/// One converter for the whole recording: it keeps frames between calls. The tap calls it
+/// one buffer at a time, so it needs no lock.
+final class RecordingConverter: @unchecked Sendable {
+    private let converter: AVAudioConverter
+    private let source: AVAudioFormat
+    private let target: AVAudioFormat
+
+    init(from source: AVAudioFormat, to target: AVAudioFormat) throws {
+        guard let converter = AVAudioConverter(from: source, to: target) else { throw ConversionError.noConverter }
+        self.converter = converter
+        self.source = source
+        self.target = target
     }
-    if status == .error { throw error ?? ConversionError.failed }
-    return output
+
+    func convert(_ buffer: AVAudioPCMBuffer) throws -> AVAudioPCMBuffer {
+        if source == target { return buffer }
+        let ratio = target.sampleRate / source.sampleRate
+        let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
+        guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { throw ConversionError.noBuffer }
+        nonisolated(unsafe) var consumed = false
+        var error: NSError?
+        let status = converter.convert(to: output, error: &error) { _, inputStatus in
+            if consumed {
+                inputStatus.pointee = .noDataNow
+                return nil
+            }
+            consumed = true
+            inputStatus.pointee = .haveData
+            return buffer
+        }
+        if status == .error { throw error ?? ConversionError.failed }
+        return output
+    }
 }
 ```
 
@@ -165,62 +179,83 @@ func convert(_ buffer: AVAudioPCMBuffer, to format: AVAudioFormat) throws -> AVA
 
 ## Analyzer lifecycle
 
-One owner (for example a `@MainActor` voice session model) holds the engine, the
-stream continuation, and the analyzer for one recording. Start:
+One owner, a `@MainActor` voice session, holds the engine, the stream continuation,
+and the analyzer for one recording. It creates one `RecordingConverter` for each
+recording. Start and stop are two methods of that owner, so `stopOnDone()` needs no
+arguments:
 
 ```swift
 enum CaptureError: Error { case noAudioFormat }
 
 @available(iOS, deprecated: 27, message: "Use CaptureInputSequenceProvider")
-func liveTranscript(
-    with transcriber: SpeechTranscriber,
-    onText: @escaping @Sendable (_ text: String, _ isFinal: Bool) async -> Void
-) async throws {
-    guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
-        throw CaptureError.noAudioFormat
-    }
-    let (inputs, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
-    let analyzer = SpeechAnalyzer(modules: [transcriber])
-    try await analyzer.prepareToAnalyze(in: format)
+@MainActor
+final class VoiceSession {
+    private let engine = AVAudioEngine()
+    private var continuation: AsyncStream<AnalyzerInput>.Continuation?
+    private var analyzer: SpeechAnalyzer?
 
-    // Activate the session before the input node reports its format.
-    try activateRecording()
-    let engine = AVAudioEngine()
-    let node = engine.inputNode
-    node.installTap(onBus: 0, bufferSize: 4096, format: node.outputFormat(forBus: 0)) { buffer, _ in
-        if let converted = try? convert(buffer, to: format) {
-            continuation.yield(AnalyzerInput(buffer: converted))
+    func liveTranscript(
+        with transcriber: SpeechTranscriber,
+        onText: @escaping @Sendable (_ text: String, _ isFinal: Bool) async -> Void
+    ) async throws {
+        guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+            throw CaptureError.noAudioFormat
+        }
+        let (inputs, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
+        let analyzer = SpeechAnalyzer(modules: [transcriber])
+        try await analyzer.prepareToAnalyze(in: format)
+
+        // Activate the session before the input node reports its format.
+        try activateRecording()
+        self.continuation = continuation
+        self.analyzer = analyzer
+        let node = engine.inputNode
+        // One cleanup for every exit: normal end, a thrown error, and cancellation.
+        // It is in place before the first call that can throw after activation.
+        defer {
+            engine.stop()
+            node.removeTap(onBus: 0)
+            continuation.finish()
+            self.continuation = nil
+            self.analyzer = nil
+            try? deactivateRecording()
+        }
+        let converter = try RecordingConverter(from: node.outputFormat(forBus: 0), to: format)
+        Self.installTap(on: node, converter: converter, continuation: continuation)
+        try engine.start()
+        try await analyzer.start(inputSequence: inputs)
+
+        try await withTaskCancellationHandler {
+            for try await result in transcriber.results {
+                await onText(String(result.text.characters), result.isFinal)
+            }
+        } onCancel: {
+            Task { await analyzer.cancelAndFinishNow() }
         }
     }
-    // One cleanup for every exit: normal end, a thrown error, and cancellation.
-    defer {
+
+    /// The engine calls the tap on its audio thread. A closure that a `@MainActor` method
+    /// makes is isolated to the main actor and traps on that thread, so a nonisolated
+    /// function makes the closure (as `SpeechCaptureTranscriber` does).
+    private nonisolated static func installTap(
+        on node: AVAudioInputNode,
+        converter: RecordingConverter,
+        continuation: AsyncStream<AnalyzerInput>.Continuation
+    ) {
+        node.installTap(onBus: 0, bufferSize: 4096, format: node.outputFormat(forBus: 0)) { buffer, _ in
+            if let converted = try? converter.convert(buffer) {
+                continuation.yield(AnalyzerInput(buffer: converted))
+            }
+        }
+    }
+
+    /// Done stops the input and finalizes, so the last volatile text becomes final.
+    func stopOnDone() async throws {
         engine.stop()
-        node.removeTap(onBus: 0)
-        continuation.finish()
-        try? deactivateRecording()
+        engine.inputNode.removeTap(onBus: 0)
+        continuation?.finish()
+        try await analyzer?.finalizeAndFinishThroughEndOfInput()
     }
-    try engine.start()
-    try await analyzer.start(inputSequence: inputs)
-
-    try await withTaskCancellationHandler {
-        for try await result in transcriber.results {
-            await onText(String(result.text.characters), result.isFinal)
-        }
-    } onCancel: {
-        Task { await analyzer.cancelAndFinishNow() }
-    }
-}
-```
-
-Done stops the input and finalizes, so the last volatile text becomes final:
-
-```swift
-func stopOnDone(_ engine: AVAudioEngine, _ continuation: AsyncStream<AnalyzerInput>.Continuation,
-                _ analyzer: SpeechAnalyzer) async throws {
-    engine.stop()
-    engine.inputNode.removeTap(onBus: 0)
-    continuation.finish()
-    try await analyzer.finalizeAndFinishThroughEndOfInput()
 }
 ```
 

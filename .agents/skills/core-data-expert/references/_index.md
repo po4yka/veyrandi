@@ -39,19 +39,19 @@ Quick navigation for Core Data topics.
 - **Use async/await with Core Data** → `concurrency.md`
 - **Import large datasets** → `batch-operations.md`
 - **Configure my model** → `model-configuration.md`
-- **Migrate my schema** → `migration.md`
-- **Sync with CloudKit** → `cloudkit-integration.md`
+- **Migrate my schema** → not for Veyrandi (change the model directly; AGENTS.md pre-release rule)
+- **Sync with CloudKit** → not for Veyrandi
 - **Optimize performance** → `performance.md`
 - **Write tests** → `testing.md`
 
 ### "I'm getting an error about..."
 
-- **"NSPersistentStoreIncompatibleVersionHashError"** → `migration.md`
+- **"NSPersistentStoreIncompatibleVersionHashError"** → delete the development store and use a fresh one (AGENTS.md pre-release rule)
 - **"Cannot delete objects in other contexts"** → `threading.md`
 - **"NSMergeConflict"** → `stack-setup.md` (merge policies), `model-configuration.md` (constraints)
 - **"Failed to find unique match for NSEntityDescription"** → `testing.md` (shared model)
 - **Batch operations not updating UI** → `persistent-history.md`
-- **CloudKit sync issues** → `cloudkit-integration.md`
+- **CloudKit sync issues** → not for Veyrandi
 - **Memory growing unbounded** → `performance.md`, `fetch-requests.md`
 - **Validation errors** → `model-configuration.md`
 

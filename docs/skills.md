@@ -372,9 +372,10 @@ wrapper. Removal keeps tool permissions under the user's control. After a
 regeneration, remove the line again.
 
 Local change: in `openspec-archive-change`, step 5 runs the archive gate of the
-development workflow and archives with
-`./tools/openspec.sh archive <change-name> --yes --skip-specs` instead of a plain
-`mv`. After a regeneration, apply this change again.
+development workflow and archives with `./tools/openspec.sh archive <change-name> --yes`
+instead of a plain `mv`. It adds `--skip-specs` only when step 4 synced the specs or
+found them synced; a sync-blocked change is not archived. After a regeneration, apply
+this change again.
 
 Local change: `openspec-propose` and `openspec-update-change` follow `AGENTS.md`
 for authority. An existing implementation or update authorization stays valid;
@@ -481,6 +482,49 @@ Local policy adaptations on 2026-10-25:
   `swiftui-pro` limits Duo matrix checks to affected surfaces and relevant risks.
 - Generated OpenSpec skills keep the local changes in
   [OpenSpec integrations](#openspec-integrations); retain authoritative task checks.
+
+Local corrections on 2026-11-13. An audit read each skill against the project rules,
+the repository, and the Xcode 27.2 SDK. The vendored and generated skills below
+differ from their source by these corrections also. After an upstream update or a
+regeneration, apply a correction again only when the source has not fixed it.
+
+- Project block: `widget-generator`, `foundation-models`, `app-intents`,
+  `sf-symbols`, `typography`, `ux-writing`, and `swift-concurrency` state the
+  project route at the top of `SKILL.md`, as `core-data-expert` does;
+  `swiftdata-pro` states it in its core rules. An
+  agent that loads a skill does not load this document. Names of skills that are
+  not installed point to installed skills.
+- OpenSpec skills: a project note sends each `openspec` example to
+  `./tools/openspec.sh` and forbids `init` and `store`. `openspec-archive-change`
+  stops on incomplete tasks and has the archive branches of
+  [OpenSpec integrations](#openspec-integrations). `openspec-update-change` does not run `openspec update`.
+  `openspec-apply-change` marks a task only after its check passed.
+  `openspec-propose` validates the change with `--strict`. `openspec-sync-specs`
+  uses `npm run spec:check`.
+- `swiftui-expert-skill`: `#available` only for APIs newer than iOS 26.0; no gates
+  or fallbacks in the Liquid Glass, chart, and layout references. The Liquid Glass
+  reference keeps glass on the control layer and uses system toolbars and button
+  styles. It has no glass card, no hand-made segmented control, and no hand-made
+  toolbar. `animation-basics.md` has a Reduce Motion section. The topic router has
+  rows for haptics, symbol effects, zoom transitions, and tab bars.
+- `swiftui-pro`: `phaseAnimator` or `keyframeAnimator` for a fixed sequence; String
+  Catalog plural forms instead of `inflect: true`, which has no Russian support; a
+  Liquid Glass review rule.
+- `swift-concurrency`, `core-data-expert`, `swift-testing-expert`: the project
+  isolation settings (a nonisolated async function runs on the actor of its
+  caller; `@concurrent` leaves it); snippets that did not compile in Swift 6 mode;
+  package additions marked as not approved; the migration and CloudKit routes of
+  `core-data-expert` removed; test value belongs to `docs/testing.md`.
+- `fitness-functions`: the network sentinel uses
+  `URLSessionConfiguration.protocolClasses`, because `URLProtocol.registerClass`
+  reaches `URLSession.shared` only; the import fence matches imports that have an
+  attribute, an access modifier, or a kind keyword; contract pins cite the
+  contract, not a history.
+- `app-intents`: the balance example sets an authentication policy; the pointer to
+  a file in the user's Downloads folder is removed.
+
+The local skills had the same audit. Statements about the current code became
+rules with a search command, or name the type to reuse.
 
 ## Integrity and updates
 

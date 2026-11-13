@@ -8,6 +8,12 @@ os_version: iOS 27 / macOS 27
 
 # Widget Generator
 
+> **Veyrandi override.** `docs/design/spec/16-widgets.md` and feature F-084 own widget content.
+> The data source is the snapshot file that the app writes. The widgets read it with `Widgets/Shared/SystemSurfaceSnapshotReader.swift` and build timelines in `Widgets/SurfaceTimeline.swift`. The extension makes no network request.
+> Do not copy the App Group `UserDefaults`, network, gradient-background, or fixed `.blue` templates in this skill.
+> Shared storage and Lock Screen content need a review under `../ios-privacy/SKILL.md`.
+> The existing widgets, the control, and the Live Activity are in `Widgets/`.
+
 Generate a complete WidgetKit widget implementation with timeline providers, size-specific views, lock screen accessory widgets, interactive elements (iOS 17+), and App Intent configuration.
 
 ## When This Skill Activates
@@ -54,7 +60,6 @@ If widget code with the same name exists:
 **Widgets require:**
 - A widget extension target (File > New > Target > Widget Extension)
 - App Groups capability if sharing data between the main app and widget
-- iOS 14+ for basic widgets, iOS 16+ for lock screen, iOS 17+ for interactive widgets
 
 ## Configuration Questions
 
@@ -76,10 +81,10 @@ Ask user via AskUserQuestion:
    - **Interactive** (`AppIntentConfiguration` + `Button`/`Toggle`, iOS 17+) -- user can tap buttons or toggles directly on the widget
 
 4. **What is the data source?**
-   - Local data (UserDefaults, SwiftData, Core Data)
-   - Shared data via App Groups (main app writes, widget reads)
-   - Network API (fetched during timeline refresh)
-   - Combination of local and network
+   - Local data (UserDefaults, SwiftData, Core Data) (not for Veyrandi: use the app-written snapshot file)
+   - Shared data via App Groups (main app writes, widget reads) (not for Veyrandi: use the app-written snapshot file)
+   - Network API (fetched during timeline refresh) (not for Veyrandi: no network request in the extension)
+   - Combination of local and network (not for Veyrandi)
 
 5. **How often should the widget update?**
    - Every 15 minutes (minimum practical interval)
@@ -133,7 +138,7 @@ Use the templates in **templates.md** and customize based on user answers:
 - Configure supported families based on size selection
 - Include or exclude interactive elements
 - Include or exclude lock screen accessory views
-- Set up App Group shared data access if needed
+- Set up App Group shared data access if needed (not for Veyrandi: use the app-written snapshot file)
 - Configure timeline refresh policy based on update frequency
 
 ## Widget Design Rules (WWDC20)
@@ -209,7 +214,7 @@ WidgetCenter.shared.reloadTimelines(ofKind: "{Name}Widget")
 WidgetCenter.shared.reloadAllTimelines()
 ```
 
-**5. For App Group data sharing, write from the main app:**
+**5. For App Group data sharing, write from the main app (not for Veyrandi: use the app-written snapshot file):**
 ```swift
 let sharedDefaults = UserDefaults(suiteName: "group.com.yourcompany.yourapp")
 sharedDefaults?.set(encodedData, forKey: "widgetData")
@@ -226,14 +231,14 @@ WidgetCenter.shared.reloadTimelines(ofKind: "{Name}Widget")
 4. **Preview in Xcode:** Use `#Preview` with timeline entry data for rapid iteration.
 5. **Timeline debugging:** Use `WidgetCenter.shared.getCurrentConfigurations` to verify registered widgets.
 6. **Interactive widget testing (iOS 17+):** Tap buttons/toggles directly on the widget in Simulator or device.
-7. **Memory profiling:** Widgets have a 40MB memory limit. Profile in Instruments if loading images or large datasets.
+7. **Memory profiling:** Widgets have a memory limit. Profile in Instruments if loading images or large datasets.
 
 ## Common Widget Patterns
 
 ### Weather Widget
 - **Data:** Temperature, condition icon, hourly forecast
 - **Sizes:** systemSmall (current temp), systemMedium (hourly), accessoryCircular (temp gauge)
-- **Update:** Every 30 minutes via network API
+- **Update:** Every 30 minutes via network API (not for Veyrandi)
 - **Timeline:** Generate entries for next few hours with forecast data
 
 ### Calendar / Events Widget
@@ -263,11 +268,11 @@ WidgetCenter.shared.reloadTimelines(ofKind: "{Name}Widget")
 ## Gotchas and Limits
 
 - **Timeline budget:** The system limits how often your timeline provider runs. Typically ~40-70 refreshes per day. Do not rely on exact timing.
-- **40MB memory limit:** Widget extensions are killed if they exceed 40MB. Avoid loading large images or datasets. Use thumbnails and minimal data.
+- **Memory limit:** Widget extensions are killed if they exceed the system memory limit. Avoid loading large images or datasets. Use thumbnails and minimal data.
 - **`containerBackground` required (iOS 17+):** All widget views must use `.containerBackground(for: .widget)` to support the system's removable background feature. Without this, widgets show a default placeholder background.
 - **Accessory family rendering:** Lock screen widgets render in a limited color space. Use `AccessoryWidgetBackground()` for backgrounds and keep designs simple with high contrast.
 - **Accented rendering on the Home Screen:** With a tinted or clear Home Screen, the system renders home screen widgets in the `.accented` rendering mode, removes the background, and tints content. Read `@Environment(\.widgetRenderingMode)`, mark the accent group with `widgetAccentable()`, and set image rendering with `widgetAccentedRenderingMode(_:)` (iOS 18+). See templates.md.
-- **No animation:** Widgets do not support explicit animations. Use `Text(date, style: .timer)` for countdowns; the system animates these for you.
+- **Animation:** Changes between timeline entries animate. There is no continuous or timer-driven animation. Reduce Motion applies. Use `Text(date, style: .timer)` for countdowns; the system updates these for you.
 - **No scrolling:** Widgets cannot scroll. Design for fixed, visible content.
 - **No video or maps:** MapKit and AVKit are not available in widget extensions.
 - **Networking in timeline provider:** Network requests in `getTimeline` must complete quickly. The system may terminate long-running providers.

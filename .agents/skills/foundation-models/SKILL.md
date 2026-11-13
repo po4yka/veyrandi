@@ -8,6 +8,12 @@ os_version: iOS 27 / macOS 27
 
 # Foundation Models
 
+> **Veyrandi override.** The on-device model is the default. `docs/ai/foundation-models.md` and feature F-160 own model selection.
+> Private Cloud Compute is allowed only under F-188 with F-076 consent. Third-party models are allowed only under `docs/ai/byok-providers.md`, also with F-076 consent.
+> A local failure never moves a request off the device.
+> A session transcript holds private financial text. Do not attach it to a feedback report without a review under `../ios-privacy/SKILL.md`.
+> The utilities package (`utilities-package.md`) is not a Veyrandi dependency. Adding it needs owner approval and a full revision pin, never a branch.
+
 Integrate Apple's on-device LLM into your apps for privacy-preserving AI features. Companion references: **safety-and-guardrails.md** (model limits, prompt design, the four-layer safety stack), **models-and-agents.md** (Private Cloud Compute, `LanguageModel` protocol, vision input, `DynamicProfile` agentic sessions — the iOS 27 wave), and **utilities-package.md** (Apple's open-source utilities package: OpenAI-compatible endpoints, just-in-time Skills, history compression).
 
 ## When This Skill Activates

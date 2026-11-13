@@ -14,10 +14,10 @@ DESIGN.md does not state, stop and ask the owner.
 
 ## Current state
 
-The Overview charts exist in `Sources/VeyrandiUI/Overview/` (`NativeOverviewDailyChart`,
-`NativeOverviewFlowChart`, `NativeOverviewTileChart`, `NativeOverviewShareStrip`), and
+List the chart types with
+`rg --files Sources/VeyrandiUI Widgets | rg -i 'chart|plot|stream|radial'`.
 `Sources/VeyrandiUI/Charts/` holds the shared kit: `NativeChartGeometry` (axis steps,
-line runs), `NativeChartStyle` with `NativeShareTrack` and `NativePlannedStripes`,
+line runs), `NativeChartStyle` with `NativeShareTrack`, the line widths, and `NativePlannedStripes`,
 `NativeChartReadout`, and `NativeTrendLineChart` (the trend-line rule). `Colors.xcassets`
 holds the chart ink and neutral per palette, the status colors, and the category colors.
 Reuse the kit and `OverviewColors` before you add a helper. The HTML mockups show the
@@ -47,6 +47,12 @@ Use Swift Charts when the chart has a scale, an axis, or a selection. Use plain
 SwiftUI shapes for a one-row strip or bar, and a custom view for a form that
 Swift Charts cannot draw.
 
+Native types that exist for a form: the daily columns (`NativeOverviewDailyChart`), flow
+(`NativeOverviewFlowChart`), the trend line (`NativeTrendLineChart`), the net worth
+history (`NativeNetWorthHistoryChart`), the budget pace chart (`NativeBudgetPaceChart`), the
+12-month radial plan (`NativeRadialPlanChart`), and the charge stream (`NativeChargeStream`). For any
+other form in the table, no type is confirmed: run the command above before you add one.
+
 ## Rules for every chart
 
 - **Exact values stay in the domain.** A projection turns domain values
@@ -72,7 +78,8 @@ Swift Charts cannot draw.
   controls. The price-change mark of the charge stream is chart ink with an arrow
   symbol and the new price as text, not the tint (owner decision 2026-10-14). Tint alone is a weak cue
   in a muted palette: the current period of a trend line also gets a heavier stroke
-  (2.5 pt against 2 pt for earlier periods) and an end dot (DESIGN.md section 9, D9).
+  and an end dot. `currentLineWidth`, `earlierLineWidth`, and `endDotDiameter` in
+  `NativeChartStyle` own the widths.
 - **Hidden amounts.** Read the `amountsHidden` environment value. Tracks stay;
   marks, rules, guides, annotations, readout values, and spoken values hide, as
   DESIGN.md sections 4 and 5 state for each form. Section 12 also hides direction
@@ -101,7 +108,8 @@ Interaction, axes, performance, and tests are in
 
 1. Read the DESIGN.md text for the form, the feature document, and the handoff of
    the mockup. List the states, the selection behavior, and the hidden mode.
-2. Write the projection first, with Swift Testing tests: plotted values, the scale
+2. Write the projection. Select its coverage under
+   [docs/testing.md](../../../docs/testing.md#test-value): plotted values, the scale
    cap, averages, shares, selection parts, and the text of each row. Check the
    expected values by hand, not from the mockup fixture.
 3. Build the view from the projection. Keep the domain out of the view body.

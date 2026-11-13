@@ -63,8 +63,11 @@ diagnostics, with call stacks.
 
 Reports stay on the device unless the app sends them. Sending reports is
 diagnostics collection: it needs a product decision, an `ios-privacy` review, the
-privacy manifest and App Privacy answers, and disclosure. Do not add a MetricKit
-consumer until a feature contract requests it. Xcode Organizer and App Store
+privacy manifest and App Privacy answers, and disclosure. One MetricKit consumer
+exists: `NativeDiagnosticsSubscriber` in `App/NativeDiagnosticsComposition.swift`. It receives
+`MXDiagnosticPayload` values and passes their JSON to `NativeDiagnosticsStore`, which keeps them
+only while Diagnostics is on. Do not add a second consumer. Handle each payload as
+[ios-privacy](../../ios-privacy/SKILL.md) states. Xcode Organizer and App Store
 Connect metrics need a distributed build.
 
 ## Sources

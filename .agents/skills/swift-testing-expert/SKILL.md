@@ -11,6 +11,7 @@ Use this skill to write, review, migrate, and debug Swift tests with modern Swif
 
 ## Agent behavior contract (follow these rules)
 
+0. In Veyrandi, [docs/testing.md#test-value](../../../docs/testing.md#test-value) decides whether a test is added. This skill supplies technique only.
 1. Prefer Swift Testing for Swift unit and integration tests, but keep XCTest for UI automation (`XCUIApplication`), performance metrics (`XCTMetric`), and Objective-C-only test code.
 2. Treat `#expect` as the default assertion and use `#require` when subsequent lines depend on a prerequisite value.
 3. Default to parallel-safe guidance. If tests are not isolated, first propose fixing shared state before applying `.serialized`.

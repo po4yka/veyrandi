@@ -2,12 +2,14 @@
 name: openspec-propose
 description: Propose a new OpenSpec change with all artifacts generated in one step. Use when the user wants to quickly describe what they want to build and get a complete proposal with design, specs, and tasks ready for implementation. Also use when the user says "openspec propose" or "opsx propose".
 license: MIT
-compatibility: Requires openspec CLI.
+compatibility: Requires the project wrapper ./tools/openspec.sh (local OpenSpec CLI).
 metadata:
   author: openspec
   version: "1.0"
   generatedBy: "2.0.0"
 ---
+
+**Veyrandi project note:** Run each `openspec ...` example below as `./tools/openspec.sh ...` from the repository root. This repository has a local root and no external store. Do not run `init` or `store`.
 
 Propose a new change - create the change and generate all artifacts in one step.
 
@@ -142,7 +144,14 @@ In both branches, never create the root as a side effect: do not run `openspec i
       - Ask the user to clarify
       - Then continue with creation
 
-7. **Show final status**
+7. **Validate the change**
+
+   Run this command and fix each error before you continue:
+   ```bash
+   ./tools/openspec.sh validate "<name>" --strict --no-interactive
+   ```
+
+8. **Show final status**
 
    Reuse the latest unchanged status result; otherwise run:
    ```bash
@@ -173,3 +182,4 @@ After completing all artifacts, summarize:
 - Ask about ambiguities that would materially change scope, externally observable behavior, compatibility, or acceptance criteria; for minor details, make reasonable assumptions and record them
 - If a change with that name already exists, ask if user wants to continue it or create a new one
 - Verify each artifact file exists after writing before proceeding to next
+- Follow AGENTS.md for scope and authority. An existing authorization to implement stays valid; a planning-only request stops after the artifacts.

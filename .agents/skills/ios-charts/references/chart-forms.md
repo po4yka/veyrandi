@@ -304,39 +304,13 @@ Hidden mode hides these views and keeps the names.
 ## Planned and estimated parts
 
 One striped pattern at 135 degrees in the series color for planned and estimated
-bars and areas, and a dashed line after a today divider (DESIGN.md section 5). The
-pattern is one geometry, but each series color needs its own stripe style: an
-asset image cannot follow the color. One way is to render a tile for each color
-and appearance and use it as `ImagePaint`:
-
-```swift
-struct StripeTile: View {
-    let color: Color
-    var body: some View {
-        Canvas { context, size in
-            var path = Path()
-            for offset in stride(from: -size.width, through: size.width, by: size.width / 2) {
-                path.move(to: CGPoint(x: offset, y: size.height))
-                path.addLine(to: CGPoint(x: offset + size.width, y: 0))
-            }
-            context.stroke(path, with: .color(color), lineWidth: 1.5)
-        }
-        .frame(width: 8, height: 8)
-    }
-}
-
-@MainActor
-func stripes(_ color: Color, scale: CGFloat) -> ImagePaint? {
-    let renderer = ImageRenderer(content: StripeTile(color: color))
-    renderer.scale = scale
-    return renderer.uiImage.map { ImagePaint(image: Image(uiImage: $0), scale: 1 / scale) }
-}
-```
-
-Render the tile in the appearance of the chart (an asset color resolves per
-appearance), cache it for each color, and compare the angle and spacing with the
-mockup in a render. A Metal shader is another option; choose one in the first
-change that draws planned values.
+bars and areas, and a dashed line after a today divider (DESIGN.md section 5). Use
+`NativePlannedStripes` in `Sources/VeyrandiUI/Charts/NativeChartStyle.swift`. As a view,
+put it in an overlay and clip it with the shape of the part. For a Swift Charts mark, use
+`NativePlannedStripes.paint(color:colorScheme:displayScale:)`, which returns a cached
+`ImagePaint` for the appearance of the chart. `NativeChargeStream` is a user of it. Do
+not add a second stripe implementation. Compare the angle and spacing with the mockup
+in a render.
 
 Each planned value keeps the word Planned or Estimate in its text.
 

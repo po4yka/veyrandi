@@ -1,9 +1,10 @@
 // ContractPinTests.swift — fitness function, Pattern 3
 //
 // Pins facts that must change DELIBERATELY, never by drift:
-//  A. Count pins — registry/configuration sizes, with a comment trail so
-//     every number carries its history. Updating a pin is a reviewed
-//     decision with a written reason, not a chore.
+//  A. Count pins — registry/configuration sizes, with a comment that cites
+//     the contract and the reason for the current value. Do not keep a
+//     history ledger in code. Updating a pin is a reviewed decision with a
+//     written reason, not a chore.
 //  B. Copy-contract pins — structural rules on user-facing content,
 //     iterated over CaseIterable so new cases are covered automatically,
 //     plus a few verbatim exemplars pinned with exact equality.
@@ -26,10 +27,10 @@ struct ContractPinTests {
     // MARK: - A. Count pins
 
     @Test func registrySizesMatchTheDocumentedContract() {
-        // COMMENT TRAIL (mandatory): each number's history, so the next
-        // person updating this pin writes the next line, e.g.:
-        //   Phase 2 shipped 9 modes, 5 streaming.
-        //   Phase 3 added the reunion pack — 15 modes, 9 streaming.
+        // CONTRACT COMMENT (mandatory): cite the contract that fixes these
+        // numbers and the reason for the current value, e.g.:
+        //   Contract: docs/modes.md — 3 modes, 1 streaming.
+        //   Update these numbers only together with that contract.
         #expect(PinnedRegistry.allCases.count == 3)
         #expect(PinnedRegistry.allCases.filter(\.isStreaming).count == 1)
     }

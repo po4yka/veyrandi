@@ -9,6 +9,10 @@ os_version: iOS 27 / macOS 27
 
 # App Intents
 
+> **Veyrandi override.** `App/SystemSurfaces/Intents/` holds the current intents.
+> An intent that exposes a financial value sets an authentication policy and follows hidden mode (`docs/design/spec/12-setup-spaces-and-privacy.md`) and `../ios-privacy/SKILL.md`.
+> Strings go to the catalogs `App/SystemSurfaces/AppIntents.xcstrings` and `App/SystemSurfaces/AppShortcuts.xcstrings`.
+
 Build intents that expose your app's functionality to Siri, Shortcuts, Spotlight, and Apple Intelligence. Covers the full App Intents framework from basic actions through advanced features like interactive snippets, intent modes, visual intelligence integration, and Spotlight entity indexing.
 
 ## When This Skill Activates
@@ -82,7 +86,7 @@ What do you need?
 | `AppShortcutsProvider` | iOS 16 / macOS 13 | AppIntents |
 | `@Parameter` macro | iOS 16 / macOS 13 | AppIntents |
 | `IndexedEntity` protocol | iOS 18 / macOS 15 | AppIntents |
-| `@Property` with `indexingKey` | iOS 18 / macOS 15 | AppIntents |
+| `@Property` with `indexingKey` | iOS 18.4 / macOS 15.4 | AppIntents |
 | `IntentDonationManager` | iOS 16 / macOS 13 | AppIntents |
 | `AppIntentsPackage` protocol | iOS 17 / macOS 14 (Swift packages and static libraries need Xcode 26 or later) | AppIntents |
 | Intent Modes (`supportedModes`), `continueInForeground` | iOS 26 / macOS 26 (`openAppWhenRun` deprecated) | AppIntents |
@@ -354,4 +358,3 @@ Rules throughout the reference files carry inline attributions to these sessions
 - [App Shortcuts](https://developer.apple.com/documentation/AppIntents/app-shortcuts)
 - [IndexedEntity](https://developer.apple.com/documentation/AppIntents/IndexedEntity)
 - [Spotlight integration](https://developer.apple.com/documentation/CoreSpotlight)
-- Local captured doc (optional): `~/Downloads/docs/AppIntents-Updates.md` — read if present; skip silently if absent.

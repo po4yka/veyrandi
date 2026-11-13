@@ -1,21 +1,30 @@
 // NetworkSentinelTests.swift — fitness function, Pattern 2
 //
 // Enforces: "this code path never ATTEMPTS a network request" — stronger
-// than "happens to succeed offline." The sentinel intercepts every request
-// made through URLSession's default-configuration loading system, counts
-// it, and fails it loudly (it never reaches the network) — so a regression
-// fails in CI instead of silently succeeding against a live server.
+// than "happens to succeed offline." The sentinel intercepts the requests of
+// the URLSession under test, counts them, and fails them loudly (they never
+// reach the network) — so a regression fails in CI instead of silently
+// succeeding against a live server.
+//
+// Inject the sentinel through `protocolClasses` of the URLSessionConfiguration
+// that the code under test uses. `URLProtocol.registerClass` reaches
+// `URLSession.shared` only: a session made with a `.default` or `.ephemeral`
+// configuration does not see a registered class. The test does both, so a
+// path that uses `URLSession.shared` is counted too. A session that the path
+// makes from its own configuration is NOT counted: find those with an API
+// scan for `URLSession(` (Pattern 1). The sentinel does not cover NWConnection
+// or background sessions.
 //
 // Adapt the marked section to drive YOUR real production path (real
-// service, real composition; only storage in-memory), then assert the
-// counter stayed at zero.
+// service, real composition; only storage in-memory), with the session
+// configuration from `NetworkSentinelProtocol.configuration()`, then assert
+// the counter stayed at zero.
 //
-// URLProtocol registration is process-wide, and Swift Testing runs tests in
-// parallel. `.serialized` keeps this suite's tests from sharing the counter
-// at the same time; the counter is a Mutex because URL loading calls
-// `canInit` on its own threads. Tests in OTHER suites still run in parallel:
-// keep network-using tests out of the run that includes this suite, or the
-// sentinel counts and fails their requests too.
+// The counter is static and Swift Testing runs tests in parallel. `.serialized`
+// keeps this suite's tests from sharing the counter at the same time; the
+// counter is a Mutex because URL loading calls `canInit` on its own threads.
+// Sessions of tests in OTHER suites do not use the sentinel, so they are not
+// counted.
 
 import Testing
 import Foundation
@@ -26,14 +35,17 @@ struct NetworkSentinelTests {
 
     @Test func guaranteedOfflinePathIssuesNoNetworkRequests() async throws {
         NetworkSentinelProtocol.reset()
-        URLProtocol.registerClass(NetworkSentinelProtocol.self)
+        // Covers `URLSession.shared`; the injected configuration covers the session under test.
+        #expect(URLProtocol.registerClass(NetworkSentinelProtocol.self))
         defer { URLProtocol.unregisterClass(NetworkSentinelProtocol.self) }
 
-        // ADAPT: drive the real production path end-to-end, e.g.
-        //   let service = DeckService(modelContainer: inMemoryContainer())
+        // ADAPT: drive the real production path end-to-end with the sentinel
+        // configuration injected into the session that the path creates, e.g.
+        //   let session = URLSession(configuration: NetworkSentinelProtocol.configuration())
+        //   let service = DeckService(modelContainer: inMemoryContainer(), session: session)
         //   let result = await service.build(request, capability: .templateFallback)
         //   ...assert the path completed successfully first...
-        try await runTheOfflineGuaranteedPath()
+        try await runTheOfflineGuaranteedPath(configuration: NetworkSentinelProtocol.configuration())
 
         #expect(
             NetworkSentinelProtocol.interceptedRequestCount == 0,
@@ -42,12 +54,13 @@ struct NetworkSentinelTests {
     }
 
     // ADAPT: replace with the real path under guarantee.
-    private func runTheOfflineGuaranteedPath() async throws {}
+    private func runTheOfflineGuaranteedPath(configuration: URLSessionConfiguration) async throws {}
 }
 
-/// Registered for the duration of one test — intercepts, counts, and fails
-/// every request it sees. The contract asserted above is ZERO ATTEMPTS,
-/// not zero successes.
+/// Injected through `URLSessionConfiguration.protocolClasses` — intercepts,
+/// counts, and fails every request of the sessions made from that
+/// configuration. The contract asserted above is ZERO ATTEMPTS, not zero
+/// successes.
 final class NetworkSentinelProtocol: URLProtocol, @unchecked Sendable {
     // Test-only counter. URL loading calls `canInit` from its own threads,
     // so guard it with a Mutex instead of `nonisolated(unsafe)`.
@@ -55,6 +68,13 @@ final class NetworkSentinelProtocol: URLProtocol, @unchecked Sendable {
 
     static var interceptedRequestCount: Int { count.withLock { $0 } }
     static func reset() { count.withLock { $0 = 0 } }
+
+    /// An ephemeral configuration whose only protocol class is the sentinel.
+    static func configuration() -> URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [NetworkSentinelProtocol.self]
+        return configuration
+    }
 
     override class func canInit(with request: URLRequest) -> Bool {
         count.withLock { $0 += 1 }

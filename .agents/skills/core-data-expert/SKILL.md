@@ -28,7 +28,7 @@ Fast, production-oriented guidance for building **correct**, **performant** Core
   - exact error message + stack trace/logs
 - **Branch immediately**:
   - threading/crash → focus on context confinement + `NSManagedObjectID` handoff
-  - migration error → identify model versions + migration strategy
+  - model version error → delete the development store and use a fresh one (AGENTS.md pre-release rule)
   - batch ops not updating UI → persistent history tracking + merge pipeline
 
 ## Routing map (pick the right reference fast)
@@ -50,12 +50,12 @@ Fast, production-oriented guidance for building **correct**, **performant** Core
 ## Common errors → next best move
 
 - **“Failed to find a unique match for an NSEntityDescription”** → `references/testing.md` (shared `NSManagedObjectModel`)
-- **`NSPersistentStoreIncompatibleVersionHashError`** → `references/migration.md` (versioning + migration)
+- **`NSPersistentStoreIncompatibleVersionHashError`** → delete the development store and use a fresh one (AGENTS.md pre-release rule); do not migrate
 - **Cross-context/threading exceptions** (e.g. delete/update from wrong context) → `references/threading.md` and/or `references/concurrency.md` (use `NSManagedObjectID`)
 - **Sendable / actor-isolation warnings around Core Data** → `references/concurrency.md` (don’t “paper over” with `@unchecked Sendable`)
 - **`NSMergeConflict` / constraint violations** → `references/model-configuration.md` + `references/stack-setup.md` (constraints + merge policy)
 - **Batch operations not updating UI** → `references/persistent-history.md` + `references/batch-operations.md`
-- **CloudKit schema/sync issues** → `references/cloudkit-integration.md`
+- **CloudKit schema/sync issues** → not for Veyrandi (no CloudKit sync of plaintext financial models)
 - **Memory grows during fetch** → `references/performance.md` + `references/fetch-requests.md`
 
 ## Verification checklist (when changing Core Data code)

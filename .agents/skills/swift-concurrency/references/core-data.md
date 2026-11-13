@@ -174,6 +174,8 @@ extension NSPersistentContainer {
 try await container.loadPersistentStores()
 ```
 
+This wrapper is valid for one store description only. The handler runs once for each store, and a second call would resume the continuation twice.
+
 ## Simple CoreDataStore Pattern
 
 Enforce isolation at API level:

@@ -28,8 +28,9 @@ A per-line regex (SwiftLint `custom_rules`) can flag a *line*. A fitness functio
 Enforces "only these files may import X." The test walks the shipped source tree and compares the *actual* importer set against an allowlist — so a fifth importer fails a test, not a code review.
 
 Key rules (learned in production):
-- **Resolve the source root from `#filePath`**, never a hardcoded path — the test stays correct wherever the repo is checked out.
-- **Match exact trimmed lines** (`line == "import X"`), not `contains` — comments documenting the contract itself must not count as hits.
+- **Resolve the source root from `#filePath`**, never a hardcoded path — the test stays correct wherever the repo is checked out. For a `Sources/<Module>` layout, the repository root is three levels above `Tests/<Module>Tests/File.swift`.
+- **Match anchored import lines**, not `contains` — comments documenting the contract itself must not count as hits. Accept an optional attribute and access modifier and an optional kind keyword (`@preconcurrency import X`, `public import X`, `internal import X`, `@testable import X`, `import struct X.Y`). Reject `import XY`.
+- **Compare paths relative to the source root**, not `lastPathComponent`.
 - **Compare full sets, not counts** — the failure message then names the drifted file.
 - **Exclude non-shipping directories deliberately** (DEBUG-only spikes, generated code) and say why in a comment: the guarantee is about what ships.
 - **The allowlist is a fence, not a headcount.** Widening it is a legitimate, *documented* decision: when a new file genuinely belongs inside the boundary, the test failing is the system working — record why in the allowlist comment, then add it.
@@ -39,11 +40,11 @@ Template: `templates/ImportBoundaryTests.swift`
 
 ### Pattern 2: Runtime Sentinel
 
-Enforces "this code path never *attempts* X" — stronger than "happens to succeed without X." The canonical case is an offline guarantee: register a `URLProtocol` subclass that intercepts, counts, and fails every network request, drive the real production path, and assert the counter stayed at zero.
+Enforces "this code path never *attempts* X" — stronger than "happens to succeed without X." The canonical case is an offline guarantee: use a `URLProtocol` subclass that intercepts, counts, and fails the requests of the session under test, drive the real production path, and assert the counter stayed at zero.
 
 Key rules:
-- Register the sentinel per-test and unregister in `defer`.
-- Registration is process-wide and Swift Testing runs tests in parallel. Mark the sentinel suite `.serialized`, guard the counter with a `Mutex` (URL loading calls `canInit` from its own threads), and keep network-using tests out of the same run — otherwise the sentinel counts and fails their requests.
+- Inject the sentinel through `protocolClasses` of the `URLSessionConfiguration` that the session under test uses. `URLProtocol.registerClass` covers `URLSession.shared` only; a session made with a `.default` or `.ephemeral` configuration is not intercepted. The template does both. A session that the path makes from its own configuration is not counted; find those with a Pattern 1 scan for `URLSession(`. The sentinel does not cover `NWConnection` or background sessions.
+- The counter is static and Swift Testing runs tests in parallel. Mark the sentinel suite `.serialized` and guard the counter with a `Mutex` (URL loading calls `canInit` from its own threads).
 - The sentinel **fails** requests loudly (never lets them reach the network) — a regression fails in CI instead of silently succeeding against a live server.
 - Assert `interceptedRequestCount == 0`: the contract is *zero attempts*, not zero successes.
 - Drive the real path (real service, real composition), with only storage in-memory.
@@ -57,9 +58,8 @@ Pins facts that must change *deliberately*, never by drift.
 **Count pins** — registry and configuration sizes:
 
 ```swift
-// Phase 3.5 added 3 modes — 9 modes, 5 streaming.
-// Phase 3.8 added the four reunion music games — 15 modes, 9 streaming.
-// Phase 3.10 added the DJ-host quartet — 18 modes, 10 streaming.
+// Contract: docs/modes.md lists 18 big-party modes, 10 with the DJ engine.
+// Update these numbers only together with that contract.
 #expect(PartyOccasion.bigParty.modes.count == 18)
 #expect(PartyOccasion.bigParty.modes.filter(\.usesDJEngine).count == 10)
 ```

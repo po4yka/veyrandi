@@ -1,8 +1,8 @@
 # Latest SwiftUI APIs Reference
 
-> Based on a comparison of Apple's documentation using the Sosumi MCP, we found the latest recommended APIs to use.
+> This list names the latest recommended APIs. Check each API against the installed SDK interfaces.
 
-> This file lists *what* the modern replacements are. For *how to behave* when you find a soft-deprecated API — when to migrate, when to leave it alone, and the scoping rule for unrelated edits — see `references/soft-deprecation.md`. To refresh this list after a new SDK release, run the maintenance skill at `.agents/skills/update-swiftui-apis/SKILL.md`.
+> This file lists *what* the modern replacements are. For *how to behave* when you find a soft-deprecated API — when to migrate, when to leave it alone, and the scoping rule for unrelated edits — see `references/soft-deprecation.md`. For project corrections to this list, see the section "Local SDK 27 corrections" in `docs/skills.md`.
 
 ## Table of Contents
 - [Always Use (iOS 15+)](#always-use-ios-15)
@@ -241,7 +241,7 @@ let cgColor = color.resolve(in: environment).cgColor
 
 ### Toolbar Visibility
 
-Use `toolbarVisibility(_:for:)` instead of `navigationBarHidden(_:)` or the older `toolbar(_:for:)` visibility overload. For deployment targets below iOS 18, retain the older modifier in the fallback branch.
+Use `toolbarVisibility(_:for:)` instead of `navigationBarHidden(_:)` or the older `toolbar(_:for:)` visibility overload.
 
 Use `toolbarBackgroundVisibility(_:for:)` instead of the `toolbarBackground(_:for:)` overload whose first argument is `Visibility`.
 
@@ -582,7 +582,7 @@ These APIs are from the beta iOS 27.1 SDK (Xcode 27.1). They are not declared in
 |-----------|-------------|-------|
 | `navigationBarTitle(_:)` | `navigationTitle(_:)` | iOS 15+ |
 | `navigationBarItems(...)` | `toolbar { ToolbarItem(...) }` | iOS 15+ |
-| `navigationBarHidden(_:)` | `toolbarVisibility(.hidden, for: .navigationBar)` | iOS 18+; retain old API in earlier fallback |
+| `navigationBarHidden(_:)` | `toolbarVisibility(.hidden, for: .navigationBar)` | iOS 18+ |
 | `statusBar(hidden:)` / `statusBarHidden(_:)` | `toolbarVisibility(_:for: .statusBar)` | iOS 27+; retain old API in earlier fallback |
 | `edgesIgnoringSafeArea(_:)` | `ignoresSafeArea(_:edges:)` | iOS 15+ |
 | `colorScheme(_:)` | `preferredColorScheme(_:)` | iOS 15+ |

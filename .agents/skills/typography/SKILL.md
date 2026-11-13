@@ -7,6 +7,10 @@ review_by: 2027-06-22
 
 # Typography
 
+> **Veyrandi override.** DESIGN.md section 2 and `docs/typography.md` own the font roles: Geist for hero figures and summary sentences, the system font elsewhere.
+> Do not select SF Rounded, New York, or a width variant without an owner decision.
+> Size checks follow the validation matrix of `../ios-accessibility/SKILL.md`: the normal size and one larger size by default. Do not test all 12 sizes.
+
 Type is most of your UI. The system does the hard parts — optical sizes, tracking tables,
 Dynamic Type — *if* you use its APIs. This skill covers when to trust the system, how to build
 hierarchy deliberately, and what custom fonts owe you back.
@@ -62,8 +66,7 @@ at AX5 — roughly 3× taller, and layouts must expect that. Escalate in order:
    quarter (WWDC24 10074). Scaling is always preferred; the viewer is the fallback, not
    the fix.
 
-Test at all 12 sizes (Xcode Previews → Variants → Dynamic Type Variants), not just the
-biggest — mid-range accessibility sizes catch different wrap points.
+Test the sizes that the validation matrix of `../ios-accessibility/SKILL.md` names (Xcode Previews → Variants → Dynamic Type Variants). Add a mid-range accessibility size when a layout wraps.
 
 ## The San Francisco family — pick by job
 
@@ -108,7 +111,7 @@ wrapping was possible.
 
 Type review: `Element | Current (font/size/style) | Issue (hierarchy/scaling/legibility) | Fix`
 — check Dynamic Type at XXL + AX sizes before signing off; pairs with the contrast rules in
-`generators/accessibility-generator`.
+`../ios-accessibility/SKILL.md`.
 
 ## References
 
@@ -116,4 +119,4 @@ Type review: `Element | Current (font/size/style) | Issue (hierarchy/scaling/leg
 - https://developer.apple.com/videos/play/wwdc2022/110381/ (The expanded San Francisco family)
 - https://developer.apple.com/fonts/ (SF + New York downloads)
 - https://developer.apple.com/design/human-interface-guidelines/typography
-- Related skills: `design/sf-symbols` (symbols align to text styles), `foundation/attributed-string` (rich text mechanics), `generators/accessibility-generator`
+- Related skills: `../sf-symbols/SKILL.md` (symbols align to text styles), `../swiftui-expert-skill/references/styled-text-editing.md` (rich text mechanics), `../ios-accessibility/SKILL.md`

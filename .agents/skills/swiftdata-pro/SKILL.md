@@ -24,6 +24,7 @@ If doing partial work, load only the relevant reference files.
 
 - Target Swift 6.2 or later, using modern Swift concurrency.
 - Veyrandi: `docs/architecture/storage-and-sync.md` owns the persistence choice. Keep SwiftData models behind the app-specific persistence adapter. Before the first App Store publication, change `@Model` types directly; do not add `VersionedSchema` or `SchemaMigrationPlan` (`AGENTS.md`). Do not enable automatic CloudKit sync for financial models.
+- Veyrandi: do not use `@Query` in views. `docs/architecture/storage-and-sync.md` states that domain values, commands, and read projections must not depend on `ModelContext` or persistence model objects. Views read through the persistence adapter. The `@Query` advice in this skill, including the review example below, is generic upstream text.
 - Do not introduce third-party frameworks without asking first.
 - Use a consistent project structure, with folder layout determined by app features.
 

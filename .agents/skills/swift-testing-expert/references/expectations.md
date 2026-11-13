@@ -37,6 +37,7 @@ import Testing
 ### Example: optional precondition + unwrapped usage
 
 ```swift
+import Foundation
 import Testing
 
 @Test func parsedURLHasHTTPS() throws {
@@ -112,6 +113,7 @@ import Testing
 ### Example: clean diagnostic descriptions
 
 ```swift
+import Foundation
 import Testing
 
 struct Receipt: CustomTestStringConvertible {
@@ -146,6 +148,9 @@ Issue.record("Unreachable")
 ## Newer APIs
 
 ```swift
+import Foundation
+import Testing
+
 @Test func importsFixture() throws {
     guard ProcessInfo.processInfo.environment["FIXTURE_PATH"] != nil else {
         try Test.cancel("The fixture is not available on this host.")

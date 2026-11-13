@@ -30,11 +30,43 @@ Use invented fixtures for private and shared flows, including denied access and
 partial failure. Keep real imports, identifiers, and private source material out
 of fixtures, screenshots, and logs. Review copied or exported test artifacts too.
 
-Check `App/PrivacyInfo.xcprivacy`, Info.plist usage descriptions, entitlements,
+Find the declaration files with `rg --files -g '*.xcprivacy' -g '*.entitlements'`.
+Each target has its own: `App/PrivacyInfo.xcprivacy` with `App/Veyrandi.entitlements`,
+`Widgets/PrivacyInfo.xcprivacy` with `Widgets/VeyrandiWidgets.entitlements`, and
+`Share/PrivacyInfo.xcprivacy` with `Share/VeyrandiShare.entitlements`. Check the files of
+each target that the change touches, the Info.plist usage descriptions,
 required-reason API usage, and each added SDK against Apple's current rules.
 Update the declarations with the behavior. A privacy manifest describes use; it
 does not grant permission or replace a consent flow. Request a protected resource
 at the point where the user needs the feature and test denied or revoked access.
+
+## App Group container
+
+The widgets, the intents, and the Share extension read and write the App Group
+container (`group.dev.po4yka.veyrandi`). Data that the app writes there is an export
+to those extensions. The host app writes the snapshot
+(`App/SystemSurfaces/SystemSurfaceSnapshotWriter.swift`); the widget side only reads it
+(`Widgets/Shared/SystemSurfaceSnapshotReader.swift`). The Share extension and the
+Capture a bank message action leave text in the inbox that `NativeMessageCaptureStore`
+(`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`) owns. Review each
+change to what the container holds in these steps. Each step ends in a named file or
+a named finding:
+
+1. List each value that the change writes to the container. Name its file and the
+   type that encodes it.
+2. Name the file protection of each write. The snapshot uses
+   `.completeFileProtectionUntilFirstUserAuthentication`; the message inbox uses
+   `.completeFileProtection`. Use one of these, or write the reason for a weaker level.
+3. Show that hidden mode and the app lock apply before the snapshot leaves the app. Name
+   the test or the writer code that replaces each amount, or write the finding that
+   none exists. The rules are the "Widgets, previews, and snapshots" row of the table in
+   [section 12](../../../docs/design/spec/12-setup-spaces-and-privacy.md) and the Lock
+   Screen and Privacy items in
+   [section 16](../../../docs/design/spec/16-widgets.md). By default the Lock Screen
+   shows no amount and no name until the person permits them in Settings.
+4. Name the entitlement file of each extension that reads or writes the container.
+   Check that each lists the same group.
+5. Write one finding for each value that an extension can read but needs not show.
 
 Keep team IDs, certificates, profiles, and local account configuration out of Git.
 Cloud sync, analytics, payments, and release upload require an explicit product

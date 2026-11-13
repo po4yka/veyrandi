@@ -31,6 +31,9 @@ Every model declares a `LanguageModelCapabilities` set — `.toolCalling`, `.vis
 The on-device model accepts images inline in prompt builders:
 
 ```swift
+import FoundationModels
+import UIKit
+
 @available(iOS 27, *)
 func describe(_ image: UIImage, session: LanguageModelSession) async throws -> String {
     let response = try await session.respond {
@@ -85,7 +88,8 @@ struct CraftProfile: LanguageModelSession.DynamicProfile {
         }
     }
 }
-let session = LanguageModelSession(profile: CraftProfile())
+let states = CraftProjectStates()
+let session = LanguageModelSession(profile: CraftProfile(states: states))
 ```
 
 This replaces the old pattern of one session per mode plus manual transcript surgery. **`DynamicInstructions`** are composable instruction+tool bundles — nesting concatenates them; custom `DynamicProfileModifier`s package reusable behavior.

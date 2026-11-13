@@ -29,7 +29,7 @@ An entry from `Sources/VeyrandiUI/Resources/Localizable.xcstrings`:
 }
 ```
 
-All entries in the three catalogs use `extractionState: manual`, and
+Each entry in the app catalogs uses `extractionState: manual`, and
 `ShellCatalogTests` checks it for the shell keys. With Xcode 27, the compiled
 `en.lproj/Localizable.strings` also keeps an English value that equals its key.
 The catalog tests read the source file because they check `extractionState` and
@@ -38,7 +38,7 @@ the placeholders, which only the source file has, and the `en` and `ru` values.
 ## Plural entry
 
 The whole value varies by plural. English uses `one` and `other`. Russian uses
-`one`, `few`, `many`, and `other`. This entry is in the package catalog:
+`one`, `few`, `many`, and `other`. This shape is in the package catalog:
 
 ```json
 "%lld records in %@" : {
@@ -98,7 +98,7 @@ now. Create it in the Xcode editor; this reference does not state the JSON keys.
 | `Int` | `%lld` |
 
 In Russian, number placeholders by position (`%1$@`, `%2$@`) when the order
-changes. 11 Russian values in the package catalog do this now. Keep the same set
+changes. Count the lines that do this with `rg -c '%[0-9]+\$' Sources/VeyrandiUI/Resources/Localizable.xcstrings`. Keep the same set
 of placeholders in both languages; `ShellCatalogTests` checks it for the shell
 keys.
 

@@ -12,6 +12,8 @@ Use this file when tests are flaky in CI, have hidden ordering dependencies, or 
 
 ## Example: hidden dependency exposed by parallel execution
 
+This example does not compile in Swift 6 mode (`static var` is not concurrency-safe). It is shown as the legacy pattern.
+
 ```swift
 import Testing
 
