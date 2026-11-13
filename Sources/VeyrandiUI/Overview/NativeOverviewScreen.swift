@@ -142,21 +142,26 @@
             if visibleBlocks.isEmpty {
                 Text.shell("All blocks are hidden. Add a block in Customize Overview.")
             }
-            NativeOverviewBlockLayout(
-                minimumColumn: textSize.isAccessibilitySize ? .infinity : minimumColumnWidth, spacing: 28
-            ) {
-                ForEach(sectionStarts, id: \.element.kind) { index, block in
-                    if block.kind.isOverviewTile {
-                        let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
-                        NativeOverviewTileLayout(
-                            minimumWidth: minimumTileWidth, maximumColumns: isRegularWidth ? 3 : .max,
-                            singleColumn: textSize.isAccessibilitySize
-                        ) {
-                            ForEach(run, id: \.kind) { tile in NativeOverviewTile(kind: tile.kind, snapshot: snapshot) }
+            // The lead alone leaves no block for the page, so it adds no empty row.
+            if !visible.isEmpty {
+                NativeOverviewBlockLayout(
+                    minimumColumn: textSize.isAccessibilitySize ? .infinity : minimumColumnWidth, spacing: 28
+                ) {
+                    ForEach(sectionStarts, id: \.element.kind) { index, block in
+                        if block.kind.isOverviewTile {
+                            let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
+                            NativeOverviewTileLayout(
+                                minimumWidth: minimumTileWidth, maximumColumns: isRegularWidth ? 3 : .max,
+                                singleColumn: textSize.isAccessibilitySize
+                            ) {
+                                ForEach(run, id: \.kind) { tile in
+                                    NativeOverviewTile(kind: tile.kind, snapshot: snapshot)
+                                }
+                            }
+                            .layoutValue(key: NativeOverviewBlockSpans.self, value: true)
+                        } else {
+                            blockCell(block.kind, snapshot: snapshot, lead: false)
                         }
-                        .layoutValue(key: NativeOverviewBlockSpans.self, value: true)
-                    } else {
-                        blockCell(block.kind, snapshot: snapshot, lead: false)
                     }
                 }
             }
