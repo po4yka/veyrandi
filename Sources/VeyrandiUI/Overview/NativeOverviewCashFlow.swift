@@ -151,6 +151,19 @@
             }
         }
 
+        @ViewBuilder private var monthParts: some View {
+            NativeOverviewReadoutPart(
+                label: "Spent",
+                money: snapshot.report.value?.flowTotalsComplete == true
+                    ? OverviewPresentation.money(snapshot.report.value?.totals.netSpending) : nil,
+                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.netSpending))
+            NativeOverviewReadoutPart(
+                label: "Income",
+                money: snapshot.report.value?.flowTotalsComplete == true
+                    ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
+                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income), positive: true)
+        }
+
         private var coveredPeriod: FinancialDateRange {
             OverviewPresentation.coveredPeriod(snapshot.query)
         }
@@ -165,16 +178,11 @@
                             estimated: day.isEstimated, positive: true)
                     }
                 } else {
-                    NativeOverviewReadoutPart(
-                        label: "Spent",
-                        money: snapshot.report.value?.flowTotalsComplete == true
-                            ? OverviewPresentation.money(snapshot.report.value?.totals.netSpending) : nil,
-                        estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.netSpending))
-                    NativeOverviewReadoutPart(
-                        label: "Income",
-                        money: snapshot.report.value?.flowTotalsComplete == true
-                            ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
-                        estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income), positive: true)
+                    // The parts share one line when it fits, as the line of parts of the Health header.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 14) { monthParts }
+                        VStack(alignment: .leading, spacing: 4) { monthParts }
+                    }
                 }
             }
         }
@@ -198,16 +206,15 @@
                     vertical
                 } else {
                     ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
                             name.fixedSize(horizontal: true, vertical: true)
-                            Spacer(minLength: 0)
                             value.fixedSize(horizontal: true, vertical: true)
                         }
                         vertical
                     }
                 }
             }
-            .font(.body)
+            .font(.subheadline)
             .accessibilityElement(children: .combine)
         }
 
