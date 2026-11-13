@@ -40,8 +40,11 @@
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
 
+        /// The rows of the strip: the largest four and one Other row for the rest, so every segment has a row.
         private var visible: [NativeOverviewCategory] {
-            fullList ? categories : Array(categories.prefix(4))
+            fullList
+                ? categories
+                : (try? NativeOverviewProjection.chartCategories(categories)) ?? Array(categories.prefix(4))
         }
 
         var body: some View {

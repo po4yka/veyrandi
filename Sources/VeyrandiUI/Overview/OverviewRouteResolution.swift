@@ -13,9 +13,12 @@ enum OverviewRouteResolution {
         _ selector: OverviewRoute.CategorySelector, in snapshot: NativeOverviewSnapshot
     ) -> Set<EntityID<LedgerEvent>>? {
         let categories = selector.scope == .week ? snapshot.week.categories : snapshot.categories
-        let match = categories.first {
+        let matches: (NativeOverviewCategory) -> Bool = {
             $0.categoryID?.rawValue == selector.categoryID && $0.isOther == selector.isOther
         }
+        // The Other row of the Overview strip groups the smaller categories; it is not in the ledger result.
+        let grouped = selector.isOther ? (try? NativeOverviewProjection.chartCategories(categories)) : nil
+        let match = categories.first(where: matches) ?? grouped?.first(where: matches)
         return match.map { Set($0.eventIDs) }
     }
 

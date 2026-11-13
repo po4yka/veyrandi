@@ -35,6 +35,18 @@ struct OverviewRouteResolutionTests {
         #expect(OverviewRouteResolution.category(unknown, in: snapshot) == nil)
     }
 
+    /// The example month has seven categories, so the strip and its rows show the largest four and one Other row
+    /// for Travel 48.03, Health 18.13, and Subscriptions 51.84 (118.00).
+    @Test("The Other row of the strip resolves to the records of the smaller categories")
+    func otherRowRecords() async throws {
+        let snapshot = try await SeededOverview.snapshot()
+        #expect(snapshot.categories.count == 7)
+        let other = OverviewRoute.CategorySelector(categoryID: nil, isOther: true, scope: .month)
+        let expected = Set(snapshot.categories.dropFirst(4).flatMap(\.eventIDs))
+        #expect(!expected.isEmpty)
+        #expect(OverviewRouteResolution.category(other, in: snapshot) == expected)
+    }
+
     @Test("Income, expense and period records come from the report rows")
     func flowRecords() async throws {
         let snapshot = try await SeededOverview.snapshot()
