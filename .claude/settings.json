@@ -22,7 +22,14 @@
       "Bash(zizmor *)",
       "Bash(mise install *)",
       "Bash(npm ci *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(axe describe-ui *)",
+      "Bash(axe tap *)",
+      "Bash(axe type *)",
+      "Bash(axe swipe *)",
+      "Bash(axe batch *)",
+      "Bash(axe screenshot *)",
+      "Bash(axe list-simulators*)"
     ]
   },
   "enabledMcpjsonServers": ["xcode"],
