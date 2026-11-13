@@ -1568,3 +1568,129 @@ The root HTML mockup SHALL show one processing indicator, the Thinking Orb with 
 - **THEN** every run shows one representative frame with usable status text and its control
 - **WHEN** the reviewer uses the processing example
 - **THEN** its nine states, two sizes, pause, and outcomes behave as before
+
+### Requirement: Semantic analysis uses the active platform context
+
+The semantic analysis gate SHALL use fresh host compiler evidence for source
+files with explicit macOS conditional declarations and fresh iOS Simulator
+evidence for other selected files. It MUST verify the target and source
+membership of each selected context.
+
+#### Scenario: macOS test declarations use their real host context
+
+- **WHEN** a selected test source contains an explicit macOS conditional declaration
+- **THEN** the analyzer uses a fresh macOS compiler invocation that includes that source and its module sources
+- **AND** every other selected source remains covered
+
+#### Scenario: Swift driver forwards linker operands
+
+- **WHEN** an actual compiler log forwards an operand through `-Xlinker`, including `@loader_path` or a linker file list
+- **THEN** compiler evidence preserves that opaque linker operand without opening it as a Swift response file or counting it as a Swift source
+- **AND** actual Swift response files are still expanded and a missing response file fails the gate
+
+#### Scenario: current host target spelling is verified
+
+- **WHEN** a host compiler invocation uses the `apple-macos` or `apple-macosx` target spelling and an actual MacOSX SDK
+- **THEN** the platform plan accepts its actual source inputs as host evidence
+- **AND** a different platform or SDK cannot replace the required host context
+
+### Requirement: Semantic analysis keeps full coverage and fails closed
+
+It MUST retain full first-party compiler coverage, selected-file analyzer
+counts, warnings-as-errors, strict diagnostics, locked packages and isolated
+build output. It SHALL fail instead of using a different platform when required
+evidence is missing.
+
+#### Scenario: required host invocation is missing or wrong
+
+- **WHEN** required host compiler evidence omits the source or uses an iOS target
+- **THEN** planning fails and names the missing or invalid platform context
+
+#### Scenario: platform routing does not hide a real finding
+
+- **WHEN** the selected analyzer reports an unused import or compiler diagnostic
+- **THEN** the gate fails without suppressing, filtering or skipping the diagnostic
+
+### Requirement: Accepted shell launch fixtures establish native setup
+
+A shell UI fixture that requires an accepted account SHALL use a fresh per-case test-store namespace and SHALL establish the account through the real native first-account controls. It SHALL retain that namespace across application relaunches in the same case. The raw launch fixture SHALL remain available for tests that inspect setup itself.
+
+#### Scenario: English shell starts after a real zero-balance account save
+
+- **WHEN** the English launch case starts in a fresh namespace
+- **THEN** the fixture selects EUR and saves a synthetic account with a zero opening balance through native setup
+- **AND** the existing five-tab order, selected Overview, and Overview title assertions execute unchanged
+
+#### Scenario: Russian shell retains its complete localized assertions
+
+- **WHEN** the Russian launch case starts in its own fresh namespace
+- **THEN** the fixture completes the same native first-account save
+- **AND** the existing tab, Add, avatar, space menu, and Close copy assertions execute unchanged
+
+#### Scenario: Raw setup and relaunch contracts remain available
+
+- **WHEN** a test uses the raw launch helper or relaunches the accepted-shell application
+- **THEN** the raw helper still passes only its supplied arguments
+- **AND** the accepted-shell application retains its per-case namespace in its launch arguments
+
+### Requirement: Installed-shell navigation assertions follow current native routes
+
+The shell navigation tests SHALL establish an accepted account and SHALL inspect the real Ask AI account-context page and current root content. They SHALL retain their checks for native Back navigation, independent tab stacks, rotation, Add sheet selection, localized page copy, absence of in-app alerts, and absence of root-only toolbars on the pushed page.
+
+#### Scenario: Back returns from the real account-context page
+
+- **WHEN** Analytics opens Ask AI and the native Back control is activated
+- **THEN** the account-context page and actual model readiness are checked before Back
+- **AND** the Analytics cash-flow root returns with no Ask AI context page visible
+
+#### Scenario: Independent navigation survives tabs and Add
+
+- **WHEN** the account-context page is open and the user changes tabs or opens and closes Add from Planning
+- **THEN** the actual selected root remains visible
+- **AND** returning to Analytics restores the same account-context page
+
+#### Scenario: Rotation and Russian copy preserve the actual page
+
+- **WHEN** the account-context page rotates or opens in Russian
+- **THEN** its native title and account-context controls remain available
+- **AND** the Russian context label matches the current String Catalog
+
+### Requirement: Accepted-account privacy fixtures retain their existing assertions
+
+The six shell privacy menu and toggle cases SHALL establish an accepted account through the shared native setup fixture. They SHALL retain their existing menu counts, labels, symbols, toggle states, cross-root state propagation, and rendered-symbol pixel assertions. Their only fixture changes SHALL be asynchronous setup and use of the accepted-shell helper.
+
+#### Scenario: More menu preserves its one privacy command on every root
+
+- **WHEN** the More menu opens on each accepted root
+- **THEN** the existing one-item and one-command assertions remain
+- **AND** hide/show labels, symbols, menu dismissal, and shared state are checked as before
+
+#### Scenario: Settings and context controls share the accepted privacy state
+
+- **WHEN** privacy is changed through the context control or Settings switch
+- **THEN** the existing selected state propagates across Overview, Planning, and Capital
+- **AND** the existing symbol pixel and toggle-state assertions remain intact
+
+#### Scenario: Russian privacy labels remain exact
+
+- **WHEN** the accepted shell opens with Russian language settings
+- **THEN** the existing Russian hide/show context and menu labels remain exact
+- **AND** each case uses its own isolated store without changing the raw setup fixture
+
+### Requirement: Package and Xcode targets use the same Swift 6.4 language settings
+
+The package manifest MUST declare Swift tools 6.4 and Swift 6 language mode. Every package target and
+every Xcode target MUST enable the upcoming features `ExistentialAny`, `MemberImportVisibility`,
+`InternalImportsByDefault`, `InferIsolatedConformances`, `NonisolatedNonsendingByDefault`, and
+`ImmutableWeakCaptures`. Default actor isolation SHALL stay `nonisolated`. The repository check MUST
+fail when the two manifests differ in these settings.
+
+#### Scenario: A package target misses a feature
+
+- **WHEN** a target in `Package.swift` does not enable one of the six features
+- **THEN** the repository check fails and names the target
+
+#### Scenario: The Xcode project misses a feature
+
+- **WHEN** the `project.yml` base settings do not enable one of the six features
+- **THEN** the repository check fails and names the setting

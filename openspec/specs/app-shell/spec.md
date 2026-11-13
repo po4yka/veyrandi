@@ -51,12 +51,13 @@ The tab bar on iPhone and the sidebar on iPad SHALL come from one native contain
 
 ### Requirement: Active space is visible
 
-The active space name SHALL show in the first scrollable content header below the large title on every root, and in the sidebar header on an iPad. After the content menu leaves the viewport, the native inline subtitle SHALL show the plain space name. The space avatar SHALL show the first character of the space name without a change of case.
+Outside active Transactions Search, the active space name SHALL appear in the native scroll header directly below the system large title on every root. A collapsed inline navigation title SHALL show the plain space name. The sidebar header on an iPad SHALL also show the active space name. The space avatar SHALL show the first character of the space name without a change of case.
 
 #### Scenario: Space name on every root
 
-- **WHEN** each root is shown at its initial scroll position
-- **THEN** its first scrollable content header shows the name of the active space
+- **WHEN** each root is shown outside active Transactions Search
+- **THEN** its native scroll header shows the name of the active space
+- **AND** its collapsed inline title shows the plain space name
 
 #### Scenario: Monogram
 
@@ -71,7 +72,7 @@ The active space name SHALL show in the first scrollable content header below th
 
 ### Requirement: Independent navigation stacks
 
-Each destination SHALL keep its own navigation stack. Selecting a destination SHALL NOT change the stack of another destination. A destination SHALL show its stack as the user left it when the user returns to it from another destination. A stack SHALL hold only routes that belong to its destination.
+Each destination SHALL keep its own navigation stack. Selecting a destination SHALL NOT change the stack of another destination. A destination SHALL show its stack as the user left it when the user returns to it from another destination. A stack SHALL hold only routes that belong to its destination. The modeled stack SHALL equal the pages that are shown; no page SHALL be pushed outside the modeled stack.
 
 #### Scenario: Stack of another destination
 
@@ -89,6 +90,12 @@ Each destination SHALL keep its own navigation stack. Selecting a destination SH
 - **WHEN** a stack that holds the Ask AI route is set for Planning
 - **THEN** the Planning stack stays empty
 - **AND** the Analytics stack is unchanged
+
+#### Scenario: Modeled stack equals shown pages
+
+- **WHEN** the user opens Ask AI and then an analysis history run
+- **THEN** the Analytics stack holds the Ask AI route followed by the history run route
+- **AND** the back control returns to Ask AI without cancelling a running generation
 
 ### Requirement: Opening a route from any destination
 
@@ -108,7 +115,7 @@ Opening a route SHALL select the destination that owns the route and push the ro
 
 ### Requirement: Root toolbar
 
-Every root SHALL show a native large title and the space header defined by Active space is visible. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
+Every root SHALL show a system large title. Outside active Transactions Search, a native scroll header directly below it SHALL show the space-name Menu. A collapsed inline navigation title SHALL show the plain space name. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
 
 #### Scenario: Toolbar on every root
 
@@ -237,12 +244,12 @@ The avatar SHALL open the Settings sheet on every root. Settings SHALL show only
 
 ### Requirement: Space menu
 
-The first scrollable content header below the large title SHALL contain a native space menu. Its native action capsule SHALL provide a complete hit region of at least 44 points in each dimension. An ordinary tap on the control SHALL open the menu without touch forwarding. After the menu leaves the viewport, the native inline subtitle SHALL show the plain space name without a menu action. Returning to the header SHALL restore the menu. The expanded header SHALL NOT duplicate the name in a navigation subtitle. The menu SHALL list the active space with a checkmark and a Settings command. The Settings command SHALL open the Settings sheet. The menu SHALL NOT list New space, Join, or another space until spaces persist.
+The space name in the native scroll header directly below the system large title SHALL open a menu. In the collapsed inline title, the subtitle is plain text. The menu SHALL list the active space with a checkmark and a Settings command. The Settings command SHALL open the Settings sheet. The menu SHALL NOT list New space, Join, or another space until spaces persist.
 
 #### Scenario: Open the space menu
 
-- **WHEN** the user activates the space menu in the first scrollable content header on each root
-- **THEN** an ordinary tap opens the active space with a checkmark and a Settings command
+- **WHEN** the user activates the space-name Menu in the native scroll header below the system large title
+- **THEN** the menu lists the active space with a checkmark and a Settings command
 - **AND** it lists nothing else
 
 #### Scenario: Collapse and restore the space header
@@ -263,6 +270,13 @@ The first scrollable content header below the large title SHALL contain a native
 
 - **WHEN** the user chooses Settings in the space menu
 - **THEN** the Settings sheet opens
+
+#### Scenario: Partial visibility and rotation keep one space context
+
+- **WHEN** any positive part of the original space Menu remains inside the actual native content viewport, including after a partial scroll rest or rotation
+- **THEN** no duplicate inline space subtitle is shown
+- **AND** after the Menu completely leaves the viewport exactly one plain inline space name is shown
+- **AND** returning to the original visible Menu removes that subtitle and preserves ordinary Menu activation
 
 ### Requirement: Search on Transactions
 
@@ -613,3 +627,242 @@ The Reports list SHALL open a story of the last complete month and of the curren
 #### Scenario: Current month
 - **WHEN** the person opens the current month
 - **THEN** the story says that the month is incomplete and through which day
+
+### Requirement: Root header ownership preserves app content
+
+Each accepted root SHALL render one concrete native space Menu below the system large title without replacing app-provided root content. The app-provided example banner SHALL remain available independently of space Menu visibility.
+
+#### Scenario: Personal roots without an example banner
+
+- **WHEN** the user opens each of the five accepted roots outside Search
+- **THEN** one current-space Menu is rendered in the native scroll content
+- **AND** its effective target is at least 44 by 44 points and does not cover the large title
+- **AND** ordinary activation opens the selected current-space row and Settings
+
+#### Scenario: Example roots keep their exit
+
+- **WHEN** the isolated example is open on each accepted root
+- **THEN** the current-space Menu and the existing example banner are both available
+- **AND** the banner retains its existing start-own-data command
+
+#### Scenario: Transactions Search keeps the example banner
+
+- **WHEN** Search is presented on Transactions in the isolated example
+- **THEN** the space Menu is absent
+- **AND** the example banner and its exit remain available
+- **AND** closing Search restores exactly one space Menu
+
+#### Scenario: Native List host keeps the visible space context
+
+- **WHEN** the original space Menu crosses the measured viewport boundary inside a native List host
+- **THEN** current geometry is compared in one coordinate plane even when a named ancestor lookup is unavailable inside the cell
+- **AND** positive visible intersection keeps only the content Menu, while complete occlusion yields exactly one plain inline space name
+- **AND** the measured root viewport is not inset twice and original activation, Search and return behavior remain intact
+
+#### Scenario: Current native layouts remain intact
+
+- **WHEN** the header is mounted on the current Overview and List roots
+- **THEN** Overview keeps its existing ScrollView and content
+- **AND** the List roots use a native Section header for the space command
+- **AND** a collapsed native navigation bar shows the plain space subtitle
+
+#### Scenario: Example disclosure retains a submitted Search context
+
+- **WHEN** the isolated example Search submits its unique amount query 30.80 in English or 30,80 in Russian
+- **THEN** pre-submission Search exposes its keyboard and sole native Close while hiding the space Menu, and native Return dismisses the keyboard while retaining exact query, exactly one real matching event ending 000000000084 and selected Transactions
+- **AND** at accessibility text sizes the one enabled hittable native image-containing disclosure control exposes actual exit content after one expansion activation and removes it after one collapse activation, retaining query, real record and root throughout
+- **AND** actual collapsed/expanded content visibility is checked without relying on framework-private or English image identifiers
+- **AND** lazy result and banner/exit controls are reached independently within eight native movements, with existing44-point positive drag floor and unchanged gesture timings; bounded uptime and geometry observations preserve the original synchronization
+- **AND** after result/exit checks, an explicit native field tap may restore focus solely for Close; no result traversal follows that focus tap and passive exact-query/root checks remain
+- **AND** Close restores the unique Menu and clears prior query and localized Clear search and filters action; reopened Search is proved empty before typing and resubmitting the same real query
+- **AND** re-expansion, actual exit activation and setup persistence after relaunch remain required, without requiring keyboard focus to survive disclosure interaction
+
+#### Scenario: Complete example poses use a fixed lifecycle boundary
+
+- **WHEN** the complete example journey has passed all Portrait assertions
+- **THEN** the fixture terminates and relaunches once with the same arguments and isolated real store before Landscape
+- **AND** each pose retains all five roots, real Menu commands, submitted Search query and result, disclosure visibility and Close/reopen checks
+- **AND** the real example exit and persisted personal setup after relaunch remain required once after both poses
+- **AND** failure before the fixed boundary remains fatal, with no action retry, idle override or deadline increase
+- **AND** the original iPad navigation and rotation methods keep their continuous app lifetime and all cross-rotation state assertions
+
+#### Scenario: Minimized Russian diagnostic preserves public postconditions
+
+- **WHEN** the separate Russian largest-text diagnostic opens only Transactions in Landscape Left in a fresh isolated example
+- **THEN** it retains all submitted-query, real-record, disclosure-content, Close/reopen-empty, real-exit and relaunch postconditions above
+- **AND** only unrelated all-root visits and the second pose are omitted for diagnosis; both complete English and Russian journeys remain required with original native limits and no acceptance credit from preparation
+
+#### Scenario: Lazy control absence does not abort observation
+
+- **WHEN** a requested real result, banner or exit is not yet realized after a bounded native movement
+- **THEN** the diagnostic records an explicit unrealized-control marker instead of resolving that absent element's identifier
+- **AND** the existing eight-movement limit, measured viewport, gesture, exact query/result and fatal failure assertions remain unchanged
+- **AND** an absent control cannot be accepted as a successful result or cause a second activation attempt
+
+### Requirement: Interface language reaches every native string
+Every native string, date, and number that the app shows or speaks SHALL use the interface language that the person selected in the app, also when the system language is different. A Russian interface SHALL NOT show English catalog text for a key that has a Russian value.
+
+#### Scenario: Russian interface on an English system
+- **WHEN** the system language is English and the person selects Russian in the app
+- **THEN** placeholder names such as Account, Local space, Debt, and Amounts are hidden show their Russian values
+- **AND** the spoken chart axis titles and dates are Russian
+
+#### Scenario: New strings have both languages
+- **WHEN** a palette name, the template load failure, or the model readiness row shows
+- **THEN** it has an English and a Russian value in the package catalog
+
+### Requirement: First-launch restore
+The first-account setup screen SHALL offer Restore local backup before any account exists. Opening the restore route SHALL NOT create an account.
+
+#### Scenario: Restore on a fresh install
+- **WHEN** a fresh install shows the first-account setup
+- **THEN** a Restore local backup link is available on the currency step
+- **AND** a restored and opened space shows its own accounts without a setup account
+
+### Requirement: Ask AI language default
+Ask AI SHALL start in the interface language when the session has no language choice. After the person selects a language, Ask AI SHALL keep that language when the page opens again in the same app session.
+
+#### Scenario: Russian interface
+- **WHEN** the interface is Russian and Ask AI opens for the first time
+- **THEN** the analysis language is Russian
+
+#### Scenario: Choice is kept
+- **WHEN** the person selects English, leaves Ask AI, and opens it again
+- **THEN** the analysis language is English
+
+#### Scenario: Readiness row
+- **WHEN** the on-device model is available
+- **THEN** the readiness row states that the model is ready, in the interface language, and shows no system build string
+
+### Requirement: Example reference day
+In example mode, every screen that reads the current day SHALL use the reference day of the example data as today. Example screens SHALL open on periods that contain example records. A period or month that the person changes SHALL stay when the screen appears again.
+
+#### Scenario: Analytics in example mode
+- **WHEN** the real date is later than the example month and the person opens Analytics in example mode
+- **THEN** the cash flow period is the month of the example reference day
+
+#### Scenario: Month is kept
+- **WHEN** the person selects another Overview month in example mode and switches tabs and back
+- **THEN** the selected month stays
+
+### Requirement: Record detail order
+Record detail SHALL show the record summary first, then its category, tags, payee, report inclusion, and account movements, and Move to Trash last. Category and tags SHALL show only when the record has them and amounts are not hidden. The metadata sheet SHALL always have a way to close it.
+
+#### Scenario: Classified record
+- **WHEN** a record with a category and two tags opens
+- **THEN** the detail shows the category name and both tag names above the account movements
+- **AND** Move to Trash is the last command
+
+#### Scenario: Metadata without an editable component
+- **WHEN** the metadata sheet opens for a record that has no editable component
+- **THEN** the sheet states that the record is not available and has a Close control
+
+### Requirement: Increase Contrast toolbar ink
+Rasterized toolbar glyphs SHALL use the Increase Contrast variant of the palette ink when Increase Contrast is on.
+
+#### Scenario: Increase Contrast
+- **WHEN** Increase Contrast is on
+- **THEN** the Add plus glyph uses the high-contrast ink, as its label does
+
+### Requirement: Localized time zone choice
+The daily logging time zone SHALL show the localized time zone name with its identifier and SHALL be searchable by name or identifier.
+
+#### Scenario: Search by name
+- **WHEN** the interface is Russian and the person searches for "Моск"
+- **THEN** the list contains Europe/Moscow
+
+### Requirement: Every pushed page is a route
+
+Every page pushed inside a destination stack SHALL be a route in the modeled stack of that destination. A route SHALL carry stable identifiers and scope only: a space identifier, an entity identifier, a day, a period, or a kind. It SHALL NOT carry a copied record, a calculated result, or a binding.
+
+#### Scenario: Detail pages are modeled
+
+- **WHEN** the user opens a budget, goal, subscription, debt, investment holding, account list, trip, work insight, analysis history run, or any Overview drill-down
+- **THEN** the modeled stack of that destination holds exactly one route for the page
+- **AND** the route resolves to the same page after a Codable round trip
+
+#### Scenario: Pushed detail survives a tab change
+
+- **WHEN** a budget detail is open in Planning, the user selects Overview, and then selects Planning
+- **THEN** the budget detail is still on top
+
+#### Scenario: Route of a page reached from another root
+
+- **WHEN** the user opens a debt detail from the Overview net worth page
+- **THEN** the route is pushed in the Overview stack
+- **AND** the Capital stack stays unchanged
+
+#### Scenario: Same page not pushed twice
+
+- **WHEN** a route is opened while the same route is already on top of its stack
+- **THEN** the stack is unchanged
+
+### Requirement: Overview drill-downs survive recalculation
+
+A pushed Overview page SHALL stay pushed while the Overview recalculates the same month, and SHALL show the recalculated values. When the subject of the page is no longer in the recalculated result, the page SHALL show a recovery state instead of another subject. The page SHALL NOT change subject because the order or the count of categories, days, or trips changed.
+
+#### Scenario: Return to the foreground
+
+- **WHEN** the day records page is open and the app returns from the inactive state
+- **THEN** the day records page is still on top with the same day
+
+#### Scenario: Edit behind a drill-down
+
+- **WHEN** a record is edited from the category records page and the user returns to it
+- **THEN** the page shows the same category with the recalculated records
+
+#### Scenario: Closed trip
+
+- **WHEN** the trip detail is open and the user closes the trip from it
+- **THEN** the detail shows the same trip as closed
+- **AND** another open trip is not shown in its place
+
+#### Scenario: Subject removed
+
+- **WHEN** a category records page is open and the recalculated month has no such category
+- **THEN** the page shows a recovery state with the system back control
+
+#### Scenario: Unavailable values resolved
+
+- **WHEN** the unavailable values page is open and the user adds the missing currency rate from its own "Currency and rates" sheet
+- **THEN** the sheet closes and the page stays open with no remaining unavailable value
+
+### Requirement: Focus returns to the presenting control
+
+After a sheet closes, accessibility focus SHALL return to the control that presented the sheet when that control is still visible on the top page of the selected destination. Otherwise no focus request SHALL be made.
+
+#### Scenario: Sheet from a pushed page
+
+- **WHEN** the Add sheet is presented from the trip detail page and then closed
+- **THEN** accessibility focus is on the Add control of the trip detail page
+- **AND** the root Add button receives no focus request
+
+#### Scenario: Sheet from the root header
+
+- **WHEN** Settings is presented from the space menu in the root header and then closed
+- **THEN** accessibility focus is on the space menu
+- **AND** the avatar receives no focus request
+
+#### Scenario: Presenting page left before close
+
+- **WHEN** a sheet is presented from a pushed page, the page is popped programmatically, and the sheet closes
+- **THEN** no control receives a focus request
+
+### Requirement: Destination presentation state survives a container rebuild
+
+The Overview month and the Transactions query, filters, search presentation, and record selection SHALL be owned per destination outside the view tree. They SHALL survive a tab change and a size-class change of the container.
+
+#### Scenario: Transactions query after a tab change
+
+- **WHEN** the user types a search query on Transactions, selects Overview, and selects Transactions
+- **THEN** the query, the filters, and the selected records are unchanged
+
+#### Scenario: Overview month after a size-class change
+
+- **WHEN** the user selects an earlier month on Overview and the container changes between compact and regular width
+- **THEN** the same month stays selected
+
+#### Scenario: Relaunch
+
+- **WHEN** the app relaunches
+- **THEN** Overview shows the current month, Transactions has an empty query, and no record is selected

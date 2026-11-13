@@ -114,15 +114,15 @@ The week start SHALL use ISO weekday numbers, Monday 1 through Sunday 7, with Mo
 - **AND** the identifier America/New_York is accepted
 
 ### Requirement: Dashboard block identity
-A dashboard block kind SHALL be one of cash flow, accounts, upcoming payments, categories, context, insights, capital, plans, budget, subscriptions, goals or debt. A dashboard layout SHALL hold at most one block per kind and SHALL identify a block by its kind. An empty layout and a layout with every block hidden SHALL be valid, because the design shows a dedicated state for them.
+A dashboard block kind SHALL be one of cash flow, accounts, upcoming payments, categories, context, insights, capital, plans, budget, subscriptions, goals, debt, week, top spending, net worth, liabilities or assets. A dashboard layout SHALL hold at most one block per kind and SHALL identify a block by its kind. An empty layout and a layout with every block hidden SHALL be valid. The initial native arrangement SHALL be cash flow, week, top spending, net worth, liabilities, assets, goals, accounts, upcoming payments, categories, context and insights.
 
 #### Scenario: Duplicate kind
 - **WHEN** a layout holds two blocks of the kind accounts
 - **THEN** construction fails with a duplicate identity error
 
 #### Scenario: Default arrangement
-- **WHEN** a layout lists cash flow, accounts, upcoming payments, categories, context and insights in that order
-- **THEN** the layout is valid and keeps the order
+- **WHEN** a person first opens Overview in a space
+- **THEN** the twelve initial blocks appear in the stated order, and each of the six tiles can be hidden or moved independently
 
 ### Requirement: Archive coverage of every record type
 Every domain entity type SHALL belong to exactly one archive record family or to the non-restorable set. A test SHALL fail when a new entity type has no classification.
@@ -1045,3 +1045,512 @@ After the device time zone changes, the app SHALL recalculate the daily logging 
 
 - **WHEN** the new device zone is EST
 - **THEN** the change is rejected and the saved preferences do not change
+
+### Requirement: Separate first-launch demonstration space
+
+On a fresh installation the app SHALL offer the complete Overview in a separate
+durable demonstration space labeled Example data. Start with my data SHALL leave
+the demonstration namespace and open the ordinary empty account setup. Existing
+personal data SHALL open normally and MUST NOT be replaced, seeded or deleted.
+
+#### Scenario: Explore and start personal recording
+- **WHEN** a new user opens the app, explores Overview and chooses Start with my data
+- **THEN** examples remain isolated, personal setup contains no example transactions, and a relaunch preserves the selected personal path
+
+#### Scenario: Leave an empty replacement example book
+- **WHEN** a user replaces the example book and reaches first-account setup before adding an account
+- **THEN** Example data and Start with my data remain available, and that action opens personal setup and preserves the personal choice after relaunch
+
+#### Scenario: Leave while example notification work is pending
+- **WHEN** a user starts personal recording while an example reminder operation is still pending
+- **THEN** the example notification service stops accepting work, drains its accepted operation, and removes its owned reminder before personal recording opens
+- **AND** personal notification preferences and requests remain unchanged
+
+#### Scenario: Existing personal installation
+- **WHEN** the user already has a local financial store
+- **THEN** the app opens that data and does not seed examples into it
+
+### Requirement: Shared synthetic dataset for demonstration and tests
+
+One shared synthetic dataset SHALL supply the demonstration and explicit test
+fixtures through the real accepted storage and calculation paths. The fixture
+date SHALL be explicit, and examples MUST NOT appear as the person's financial
+records.
+
+#### Scenario: Replace the designated example book
+- **WHEN** the user replaces the designated example book with another local book inside the demonstration namespace, records an ordinary dated opening balance and expense, and relaunches
+- **THEN** Example data and Start with my data remain available, the replacement book uses the actual current month and valuation clock, and its Difference reflects its accepted expense rather than the original example's fixed reference date
+- **AND** the designated original example book retains its explicit fixture date, and personal namespaces remain unchanged
+
+### Requirement: Native Overview accepted financial projection
+
+Overview SHALL derive every financial figure from a same-generation accepted
+read, explicit dates, currency and rates. Transfers SHALL not become income or
+expense. Refunds SHALL reduce recorded expense under the report contract.
+Missing opening balances, rates or prices SHALL produce qualified or unavailable
+totals rather than fabricated zeroes. Correcting a source SHALL refresh the
+affected projection.
+
+#### Scenario: Exact daily and category totals
+- **WHEN** an accepted EUR ledger has income 1000, expenses 20 and 30, a refund of 5 and a transfer of 100
+- **THEN** Overview shows income 1000, net expense 45 and Difference 955, and its day and category details identify the contributing records without the transfer principal
+
+#### Scenario: Missing conversion
+- **WHEN** a selected total needs a missing exchange rate
+- **THEN** it is incomplete or unavailable and original-currency source rows remain inspectable
+
+#### Scenario: Nonreporting cash change is not valuation
+- **WHEN** an accepted account movement changes net worth but is excluded from reports or is a reconciliation adjustment
+- **THEN** balances and net-worth change include it, report exclusions remain intact, and an unproved cash-flow-to-net-worth bridge produces unavailable valuation attribution rather than labeling the residual as a price change
+
+#### Scenario: Repaid credit remains in the liability aggregate comparison
+- **GIVEN** EUR 600 owed at the recorded comparison basis, made up of EUR 500 and EUR 100 credit balances
+- **WHEN** the second credit balance becomes an asset of EUR 50 while the first still owes EUR 500
+- **THEN** current liabilities are EUR 500 and their change is EUR -100, displayed as -17 percent against the same EUR 600 basis
+- **AND** the repaid owner's overpayment remains an asset and does not reduce liabilities below zero
+
+#### Scenario: All liability owners have been repaid
+- **GIVEN** EUR 600 owed at a supported recorded comparison basis
+- **WHEN** every liability is repaid to zero or becomes a positive credit balance
+- **THEN** current liabilities are EUR 0 and their change remains available as EUR -600 and -100 percent with the original basis date
+
+#### Scenario: Liability change uses the first complete balance basis
+- **GIVEN** a credit balance of EUR -500 on 1 September, an expense of EUR 50 that day, and a positive checking opening on 10 September
+- **WHEN** Overview compares current liabilities on 24 September
+- **THEN** the comparison basis is 10 September, both complete liability totals are EUR 550, and the change is EUR 0
+- **AND** the earlier unknown checking balance is not treated as an absent account or a proved zero
+
+#### Scenario: Variable upcoming subscription charge
+- **WHEN** a scheduled subscription charge has a variable range around its target
+- **THEN** its target amount remains qualified as an estimate in visible and spoken Overview rows, while an explicit fixed charge remains exact
+
+#### Scenario: Goal conversion recovery
+- **WHEN** a foreign-currency cash assignment cannot be valued for a goal and the user supplies an eligible dated exchange rate
+- **THEN** the goal tile and goal detail recover the same exact funded and needed amounts, mark converted values as estimates, and exclude future observations
+
+#### Scenario: Inspect unavailable values
+- **WHEN** Overview has a missing or incomplete financial basis
+- **THEN** affected values remain qualified, and Review unavailable values opens the affected cash flow, capital or goal sources plus Currency and rates
+
+#### Scenario: Correction and period replacement
+- **WHEN** a source is corrected or the user chooses another month
+- **THEN** the screen replaces stale results and selections with figures for the new accepted basis and selected month
+
+### Requirement: Native Overview monthly capital history
+
+Monthly capital history SHALL use the actual historical cutoff and dated prices,
+not repeat today's balance into earlier months.
+
+#### Scenario: Historical overdraft after a positive opening
+- **GIVEN** a bank opening of EUR 100 on 1 August, an expense of EUR 150 on 5 September, a card opening of EUR -500 on 10 September, and an income of EUR 100 on 20 September
+- **WHEN** Overview compares liabilities on 24 September with the first complete balance basis on 10 September
+- **THEN** the historical bank overdraft of EUR 50 contributes to the EUR 550 baseline, current liabilities are EUR 500, and the change is EUR -50
+- **AND** the bank's current positive balance of EUR 50 remains an asset
+
+### Requirement: Native Overview period and charts
+
+One month control SHALL drive Cash flow, Categories, the last week in that
+period and the selected month's Net worth change. Independently scoped blocks
+SHALL state their own dates. Overview SHALL begin in the current month and Over
+time and remember later mode choices.
+
+#### Scenario: Week at month boundary
+- **WHEN** the selected month ends inside a week
+- **THEN** Week and Top spending use that last week with the selected week-start policy and compare only the same covered days of the preceding week
+
+#### Scenario: Goal ring keeps incomplete progress visibly open
+- **GIVEN** a goal funded to EUR 996 of EUR 1000, displayed as 99 percent in the compact tile
+- **WHEN** its progress ring has an 88 point centerline diameter and a 10 point stroke with round caps
+- **THEN** its centerline gap is at least 20 points, leaving at least one stroke width of visible track between the caps
+- **AND** a progress arc shorter than its cap stays hidden, only an actually reached target closes the ring, and ordinary 60 percent progress retains its proportion
+- **AND** an invalid or nonfinite diameter draws no progress arc, while exact financial text and accessibility values remain unchanged
+
+### Requirement: Native Overview Over time and Flow charts
+
+Over time SHALL show expense columns on one scale, a daily average, income dots,
+future stubs, outlier breaks and exact selected-day values. Future days SHALL
+not be selectable. Flow SHALL pool Income into category groups and Difference or
+Shortfall without inventing source-income attribution. Both modes SHALL provide
+equivalent lists and original-record navigation.
+
+#### Scenario: Select and inspect a day
+- **WHEN** the user selects a covered day by touch or the accessible selection control
+- **THEN** the readout shows that day's exact amount and categories, Show operations opens its source records, and Clear selection restores the period readout
+
+#### Scenario: Flow and an overspending period
+- **WHEN** recorded expense exceeds income and the user selects Flow
+- **THEN** a labeled Shortfall remains distinct from income and the exact list agrees with the financial report
+
+#### Scenario: Fractional converted chart weights
+- **WHEN** income is EUR0.02 and two separately categorized USD0.01 expenses convert at0.5 EUR per USD
+- **THEN** Flow derives its geometric proportions from exact EUR0.005 category values and EUR0.01 Difference before display-money quantization
+- **AND** both expense bands remain nonzero and the income source fits the200point track
+- **AND** final floating-point conversion is limited to geometry and cannot change accepted amounts or exact labels
+- **AND** an exactly zero category has no allocation band even when its readable row has a minimum visual marker size
+
+#### Scenario: Safe final chart conversion
+- **WHEN** an exact rational has large numerator and denominator values with a finite geometric ratio
+- **THEN** conversion preserves that finite ratio without currency-minor-unit rounding or an intermediate infinity
+- **AND** an unavailable or unrepresentable geometric value does not create a nonfinite frame or a claimed exact financial value
+
+### Requirement: Native Overview blocks and details
+
+All default blocks and available optional blocks SHALL have functional native
+presentation and detail routes. Six tiles SHALL show recorded weekly spending,
+weekly categories, dated net-worth change, dated liabilities, assets and the
+first goal. Accounts SHALL open account detail. Upcoming SHALL show
+next-fourteen-day supported obligations and future accepted records without
+claiming payment.
+
+#### Scenario: Tile source routes
+- **WHEN** the user opens each tile
+- **THEN** its detail shows the same amount, scope and source identities as the tile, with a route to the relevant owner or records
+
+#### Scenario: Add an account from the scrolled dashboard
+- **WHEN** the user scrolls Overview past its charts, chooses Add account and accepts a second account
+- **THEN** the native account form opens without blocking the dashboard, both accounts retain distinct source identities and balances, hidden labels remain private, and a relaunch preserves the accepted accounts
+
+### Requirement: Native Overview detail and empty routes
+
+Category, week, day and context details SHALL open the correct scoped source
+records and return to the same Overview scope. Optional capital, budget,
+subscription, debt and plan blocks SHALL open relevant owner views or their real
+creation route. A lack of data SHALL offer the relevant creation/input route,
+not a sample fact.
+
+#### Scenario: Empty selected period
+- **WHEN** a past month has no records
+- **THEN** weekly blocks show empty results while current accounts, assets, liabilities, goals, upcoming events and independently scoped contexts retain their actual data
+
+### Requirement: Durable native Overview content
+
+Trip/event definitions, budgets, selected linked event identities and
+work-equivalent inputs SHALL be durable and scoped to their local person and
+space. Newly added trip links SHALL accept only existing permitted events in
+that space and SHALL not change ledger balances. Work equivalents SHALL use
+explicit purchase price, net earnings, paid hours and period through exact Core
+calculations. Inputs and missing basis SHALL remain inspectable.
+
+#### Scenario: Trip creation and linked expense
+- **WHEN** a user creates a trip, links accepted expenses and relaunches
+- **THEN** its dates, budget and links remain, its recorded cost agrees with those events, and the account balances are unchanged by the links
+
+#### Scenario: Linked records outside the trip expense
+- **WHEN** a trip links an accepted expense dated after today, or one excluded from reports
+- **THEN** the recorded expense counts only the reported records, and the trip card and detail state that later-dated and excluded records are not counted
+
+#### Scenario: Earnings equivalent
+- **WHEN** the user supplies a purchase price of EUR 100, net earnings EUR 1000 and 160 paid hours for the stated period
+- **THEN** the insight is 16 work hours, labels its basis, and survives relaunch
+
+#### Scenario: Reject a newly added unavailable link
+- **WHEN** the user retains an old unavailable link and also adds a missing, trashed, or wrong-space record identity
+- **THEN** the new link is rejected, accepted trip data remains unchanged, and the proposed editor input remains available for correction
+
+### Requirement: Retained Overview links and failed writes
+
+Previously accepted link identities MAY remain when their records are later
+trashed or unavailable; retaining those identities SHALL not block edits, close,
+or reopen. Their missing financial basis SHALL remain unavailable, and all
+writes SHALL still require the current owner, space, and accepted revision.
+Create, edit, link and remove actions SHALL be available; failed storage SHALL
+retain the editor and SHALL not claim success.
+
+#### Scenario: Edit a trip with a retained unavailable link
+- **WHEN** an accepted linked record is later trashed or unavailable, and the user changes the trip title or budget, closes it, or reopens it while retaining that link identity
+- **THEN** the trip changes are saved against the current revision, the link remains inspectable as unavailable, its recorded cost stays incomplete, and the edit makes no financial write
+
+#### Scenario: Wrong space or failed save
+- **WHEN** a link names an event from another space, or durable saving fails
+- **THEN** it is rejected, accepted data stays unchanged and entered values remain available for correction or retry
+
+### Requirement: Durable native Overview customization
+
+Overview SHALL keep block visibility, order and chart mode per person and space.
+Customize SHALL use an ordered native list with On the dashboard, Hidden and Add
+blocks, Cancel and Done. Drag, menu and accessibility movement SHALL have
+equivalent outcomes. An all-hidden dashboard SHALL provide Customize. Layout
+preferences SHALL not change financial data.
+
+#### Scenario: Save and relaunch
+- **WHEN** a user hides a block, moves another and confirms Done, then relaunches
+- **THEN** the same space restores that arrangement and another space keeps its own preferences
+
+#### Scenario: Initial arrangement is still loading
+- **WHEN** Customize opens before its first accepted arrangement is available
+- **THEN** block editing and Done remain disabled until the initial draft is ready, while Cancel and recovery stay available
+
+### Requirement: Overview customization saves durably
+
+Cancel SHALL preserve accepted preferences. Done SHALL report success only after
+durable storage. Concurrent stale edits SHALL not overwrite a newer accepted
+revision.
+
+#### Scenario: Cancel or stale revision
+- **WHEN** the user cancels edits or saves against an outdated revision
+- **THEN** the previous or newer accepted arrangement remains, and a rejected save retains the draft with recovery
+
+#### Scenario: Repeated trip-link conflict review
+- **WHEN** a trip editor preserves a concurrent link during explicit conflict review, the user unlinks that record, and another unrelated change causes a second conflict
+- **THEN** the next explicit review preserves additions since the last reviewed revision and keeps the user's unlink
+
+### Requirement: Native Overview accessible private presentation
+
+Overview and its details SHALL support EN/RU, Dynamic Type, iPad widths, native
+keyboard and accessible alternatives to chart gestures and drag. Reduce Motion
+SHALL preserve final state without overshoot. Financial data SHALL remain local;
+no new permission or network route is needed.
+
+#### Scenario: Return from privacy settings at a scrolled account section
+- **WHEN** the user scrolls to Accounts, hides amounts in Settings and returns to Overview
+- **THEN** navigation remains responsive, distinct account rows retain their identities and original balances stay hidden until explicitly revealed
+
+#### Scenario: Russian accessibility size on iPad
+- **WHEN** Overview uses Russian, an accessibility text size and a narrow iPad window
+- **THEN** tiles use readable full-width rows, amounts and titles remain complete, and every required route remains reachable
+
+#### Scenario: Accessibility layout keeps the result before secondary example controls
+- **GIVEN** a labelled example book at an accessibility text size
+- **WHEN** Overview is opened
+- **THEN** the example identity and date remain visible in a native disclosure, its exact Start with my data action remains available on expansion, and financial text keeps the selected Dynamic Type size
+- **AND** hidden chart geometry is compact and independent of text scaling, with equal neutral marks and safe day selection controls
+
+#### Scenario: Current accessibility chart and row defaults
+- **WHEN** Overview uses an accessibility text size
+- **THEN** Over time and Flow are vertical native choices with an explicit selected state and the same persisted mode across relaunch
+- **AND** daily and tile charts omit axis ticks and labels, the daily average capsule is absent, and an outlier callout scales at about half the body size
+- **AND** an Upcoming row places its amount below its descriptive text
+- **AND** work-input copy identifies the viewing person's own supplied earnings and hours without claiming automatic job data
+- **AND** week tiles state the actual covered date interval from their projection
+
+#### Scenario: Daily average has a meaningful accessible name
+- **WHEN** an unselected period has an exact zero daily average
+- **THEN** its spoken element combines the localized Daily average role with the unchanged formatted value
+- **AND** the selected-day amount retains its own identifier and exact value
+
+#### Scenario: Overview More includes its working customization command
+- **WHEN** the user opens More on Overview
+- **THEN** Hide amounts or Show amounts is first and Customize Overview is second
+- **AND** the other roots retain their existing single privacy command
+
+#### Scenario: Opening correction reports a failed save beside its action
+- **WHEN** a reviewed investment opening correction receives a known save failure
+- **THEN** the unchanged failure message and Review again action are visible beside Save without scrolling
+- **AND** the original and corrected facts, retained command and exact amounts remain available
+
+### Requirement: Hidden Overview amounts and share rounding
+
+Hidden mode SHALL remove amounts, category-derived labels, shares, directions
+and chart marks from both visible and spoken output while keeping safe tracks
+and dates. Compact shares SHALL sum to 100 and full category shares to 100.00 by
+largest remainder, with spoken values equal to shown values.
+
+#### Scenario: Hidden details and charts
+- **WHEN** Hide amounts is enabled on a populated dashboard and the user opens details
+- **THEN** neither dashboard nor detail accessibility text exposes an amount, share, rank or financial direction, and controls remain usable
+
+### Requirement: Local restore input completion preserves recovery authority
+
+The native local-restore view SHALL expose one localized native Done confirmation action only while its existing recovery-code SecureField is focused. The whole target SHALL be at least44 by44 points, enabled, hittable and show its complete label. Done SHALL clear only that focus and dismiss the keyboard without changing raw code, preparing a restore or granting disclosure. The view SHALL NOT contribute a keyboard toolbar host.
+
+#### Scenario: Recovery code completion precedes review
+
+- **WHEN** a person activates Done during recovery-code input
+- **THEN** the keyboard and input Done disappear while the entered code, selected source, destination name and original pending identity remain unchanged
+- **AND** the original Review eligibility and resume-versus-prepare authority still decide whether an operation may start
+- **AND** the complete original before-Save restore/discard assertions, empty SDK runtime-warning array and own-device cleanup are required for qualification
+
+#### Scenario: File choice and revoked disclosure
+
+- **WHEN** recovery code is not focused, including file choice, or disclosure is revoked
+- **THEN** Restore contributes no input Done or keyboard toolbar host
+- **AND** original importer cancellation, retained preparation, retry/discard and busy predicates remain unchanged
+- **AND** loss of disclosure, disappearance, successful review and discard retain their original recovery-code wiping rules
+
+#### Scenario: Cold system file destination readiness precedes Restore
+
+- **WHEN** the existing backup export requests a native system file destination and its remote service has not started
+- **THEN** the fixture waits at most60seconds for the actual system Save action after the original export action
+- **AND** expiry still fails without another tap, retry, substitute destination or delivery claim
+- **AND** the original On My iPhone, verified file delivery and Restore assertions remain required
+- **AND** application-action and code Done waits remain ten seconds and the whole method retains its600-second bound
+
+#### Scenario: Existing Restore journey qualifies Done without secret artifacts
+
+- **WHEN** the original complete Restore journey has entered the real recovery code and is ready for its existing single Done activation
+- **THEN** it captures only the original native Done bar, checks one complete Done label and a clear enabled44-by44 target, and activates Done once
+- **AND** the original keyboard/Done disappearance predicate remains required while Boolean comparisons retain the secure field value and destination without printing recovery text
+- **AND** the same input route remains without prepared or saved acknowledgement until the original explicit Review
+- **AND** no full-window image, full AX tree or plaintext recovery-code diagnostic is added
+- **AND** actual verified delivery, review, failed retention, discard, financial relaunch facts and all existing timeout bounds remain required
+
+### Requirement: Warning-free native manual input accessory
+The native manual-entry numeric input completion area SHALL complete input without invalid-frame runtime warnings. Done SHALL dismiss the keyboard without changing raw input or saving. Existing Save eligibility, draft decisions, privacy and native actionability requirements SHALL remain enforced.
+
+#### Scenario: Incomplete numeric input completion without layout warnings
+- **WHEN** the user types incomplete English amount `12.` and activates the native Done action once
+- **THEN** the keyboard disappears and the exact raw amount remains `12.`
+- **AND** Save remains unavailable and Keep editing retains the unfinished entry
+- **AND** only explicit Discard removes the unfinished draft
+- **AND** the original native flow produces no SDK runtime warnings
+
+#### Scenario: Native completion action preservation
+- **WHEN** numeric input has focus on an owned iPad test device
+- **THEN** the existing native Done action remains enabled, hittable and visible with its existing identifier
+- **AND** existing actionability and touch-target assertions remain enforced without coordinate fallback or retries
+
+#### Scenario: Adaptive focused input actions
+- **WHEN** an entry field has focus at ordinary or accessibility text sizes
+- **THEN** one localized Done action and the existing Save action remain visible in one native action area
+- **AND** compact height with field focus uses native navigation confirmation actions without a duplicate bottom action area
+- **AND** other layouts retain the ordinary action row or regular-height accessibility stack
+- **AND** controls have complete readable labels and hit regions of at least 44 by 44 points
+- **AND** Done only ends focus and never changes raw input, saves or discards the entry
+- **WHEN** focus ends
+- **THEN** Done disappears and the existing Save area remains available under its unchanged eligibility rules
+
+#### Scenario: Russian largest input actions through rotation
+- **WHEN** the user opens a real manual entry at the largest Russian text size and types incomplete raw amount `12,`
+- **AND** the focused form is shown in portrait and then landscape on iPhone or iPad
+- **THEN** one localized Done and one localized Save remain complete and non-overlapping, either in the native navigation bar or in its form-owned bottom area
+- **AND** both targets remain at least 44 by 44 points and clear the actual keyboard and system input assistant
+- **AND** native navigation actions do not overlap the existing Cancel or Choose method controls
+- **AND** the complete focused field and its separate visible caption remain below native navigation and above any bottom action area or keyboard UI without changing focus or raw input
+- **AND** one ordinary Done activation in each pose dismisses the keyboard and removes Done while retaining exact `12,`, the unfinished form and unavailable Save
+- **AND** no record is saved by Done
+
+#### Scenario: Focus survives adaptive row direction changes
+- **WHEN** a focused manual amount row changes between compact height and regular-height compact-width accessibility layout
+- **THEN** its keyboard remains available without another field activation or a new focus assignment
+- **AND** its exact raw input, separate readable caption and unchanged native input completion remain available
+
+### Requirement: Reviewable no transactions state
+An empty ledger SHALL name its selected scope and provide Add or supported import; the first accepted record SHALL open detail and correction in its own book.
+
+#### Scenario: No transactions boundary
+- **WHEN** the first expense is saved into an empty personal or shared book
+- **THEN** its balance and detail agree, and correction does not leak into another book
+
+### Requirement: Reviewable missing comparison inputs state
+A work equivalent SHALL name missing or incompatible pay/hour inputs and open optional setup. Selected dated jobs SHALL state net/gross, currency and reference hours without inferring missing values.
+
+#### Scenario: Missing comparison inputs boundary
+- **WHEN** a selected job lacks eligible hours or currency alignment
+- **THEN** the equivalent is unavailable with the exact missing basis and an actionable setup route
+
+### Requirement: Reviewable unsupported or stale statistics state
+Statistical eligibility, rights, retrieval and freshness SHALL remain visible; incompatible or stale inputs SHALL retain ordinary reports and explicitly historical offline facts.
+
+#### Scenario: Unsupported or stale statistics boundary
+- **WHEN** a selected statistical release becomes stale or its retrieval fails
+- **THEN** the last retained fact stays historical and ordinary local reports remain reachable
+
+### Requirement: Reviewable too little chart data state
+A financial chart SHALL show exact zero, one-point and partial data. Missing values SHALL break trend segments and changes; no selected empty range SHALL fabricate a trend or crash.
+
+#### Scenario: Too little chart data boundary
+- **WHEN** a capital series contains one valid snapshot or an unavailable interior observation
+- **THEN** the exact available values remain readable and no line or change bridges the missing interval
+
+### Requirement: Reviewable offline state
+Offline writes SHALL retain local results and separate queued upload, device application and original unknown receipt. A repeated delivery SHALL create no second financial effect.
+
+#### Scenario: Offline boundary
+- **WHEN** an offline command later receives the same acknowledgement twice
+- **THEN** the local balance remains exact and one operation is acknowledged once
+
+### Requirement: Reviewable permission denied state
+A denied or changed permission SHALL explain its affected action, retain recoverable work, and expose manual or local alternatives. Background and protected execution SHALL not bypass current access.
+
+#### Scenario: Permission denied boundary
+- **WHEN** capture or service permission is denied while a draft is open
+- **THEN** no accepted write occurs and the draft or manual alternative remains reachable
+
+### Requirement: Reviewable uncertain or duplicate capture state
+Uncertain captures and duplicate candidates SHALL retain source identity, corrections and explicit match/separate decisions. Pending settlement or overlap SHALL not create an automatic accepted payment.
+
+#### Scenario: Uncertain or duplicate capture boundary
+- **WHEN** a late connected-source observation overlaps a reviewed transfer or workbook row
+- **THEN** the original accepted movement remains unique and unresolved evidence stays reviewable
+
+### Requirement: Reviewable save or apply failure state
+Failure SHALL preserve unsaved input and publish exact saved, failed and unresolved outcomes. Unknown external or local results SHALL resolve their original command before retry.
+
+#### Scenario: Save or apply failure boundary
+- **WHEN** one reviewed operation fails or has an unknown outcome
+- **THEN** the interface retains its input or original receipt without falsely reporting complete success
+
+### Requirement: Reviewable shared access changed state
+Each reviewed command SHALL recheck current book, role and revisions. Changed authority SHALL block mutation and preserve recoverable pending work within its original scope.
+
+#### Scenario: Shared access changed boundary
+- **WHEN** write access changes after review and before confirmation
+- **THEN** no write commits under stale authority and the pending work remains recoverable
+
+### Requirement: Reviewable hidden or locked state
+Hidden or locked views SHALL mask sensitive financial text, accessible values, chart marks and disclosure previews. Reveal or unlock SHALL be deliberate and SHALL not grant write authority.
+
+#### Scenario: Hidden or locked boundary
+- **WHEN** a detail, map or sharing review is opened while hidden or locked
+- **THEN** its protected projection contains no sensitive amount or private disclosure
+
+### Requirement: Reviewable empty context state
+An empty context or filtered source list SHALL explain its scope and offer a valid first action, link, manual alternative or filter reset.
+
+#### Scenario: Empty context boundary
+- **WHEN** connector filters match no supported capability
+- **THEN** the list explains the absence and provides reachable recovery without claiming a connection
+
+### Requirement: Reviewable cancelled task state
+Cancellation SHALL return to the prior context without a success claim. Dirty drafts SHALL require explicit discard; pending remote work SHALL retain its original outcome identity.
+
+#### Scenario: Cancelled task boundary
+- **WHEN** a person cancels a changed connector, API or spreadsheet draft
+- **THEN** a discard review preserves input until explicit discard and creates no grant or delivery
+
+### Requirement: Privacy-projected system surface snapshot
+
+The host app SHALL be the only writer of one dated system surface snapshot. With the app lock on, the snapshot SHALL hold no content. With hidden mode on, it SHALL hold no amount and no financial mark, and it SHALL keep dates, counts, and names. Extensions and intents SHALL only read it.
+
+#### Scenario: Hidden mode before the snapshot leaves the app
+
+- **WHEN** hidden mode is on and the app writes the snapshot
+- **THEN** the snapshot contains no amount, no over status, no income marker, and no chart series
+- **AND** the budget days left, the upcoming item count, and the trip dates remain
+
+#### Scenario: App lock
+
+- **WHEN** the app lock is on
+- **THEN** the snapshot state is locked and every widget shows its name, the lock symbol, and Locked with no figure
+
+### Requirement: Lock Screen and StandBy output permission
+
+Lock Screen accessories, StandBy, and the trip Live Activity SHALL show only days, counts, and dates unless the person chose Names and amounts in Settings. Hidden mode and the app lock SHALL take priority over that choice. Permitted financial content SHALL be marked privacy sensitive.
+
+#### Scenario: Generic Lock Screen budget
+
+- **WHEN** the choice is Generic and the budget has 6 days left
+- **THEN** the inline accessory shows "Budget · 6 days left" with no amount
+
+#### Scenario: Live Activity after revocation
+
+- **WHEN** the person changes the choice to Generic during a trip
+- **THEN** the next submitted Live Activity content has the title Trip, no amount, and the day count
+
+### Requirement: Upcoming-due notification
+
+Upcoming-due reminders SHALL be opt-in and separate from daily logging. Each SHALL use the generic title "Planned payment" and the body "Due tomorrow." unless amounts in notifications are permitted. Hidden mode SHALL remove the amount before the request is scheduled.
+
+#### Scenario: Generic reminder
+
+- **WHEN** reminders are on, amounts are not permitted, and Rent is due tomorrow
+- **THEN** the pending request has the title "Planned payment" and the body "Due tomorrow."
+
+### Requirement: System surface links
+
+A system surface SHALL open its destination through a `veyrandi://open` link that holds only stable identifiers. The host app SHALL reject a malformed link, SHALL ignore a link for another space, and SHALL keep the destination behind the app lock.
+
+#### Scenario: Malformed link
+
+- **WHEN** the app receives a link with an unknown path or an extra query item
+- **THEN** the app does not navigate

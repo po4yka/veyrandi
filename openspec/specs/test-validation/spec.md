@@ -55,11 +55,26 @@ and tablet landscape. Missing baselines and image differences MUST fail normal t
 Visual validation MUST select an explicit profile for Xcode build, SDK, runtime
 build, device type, and host architecture. It MUST fix language, theme, text size,
 and view dimensions. Unsupported environments MUST fail before comparison.
+The current approved compiler tuple SHALL be Xcode 27.2 / 27B52 and iOS Simulator
+SDK 27.2. Historical profiles SHALL retain their complete original toolchain,
+runtime, device identities and reference images. The `xcode27.1-ios27.0` profile
+SHALL bind the current compiler tuple with the iOS 27.0 / 24A434 reference runtime.
+Registering a compiler tuple SHALL NOT itself record or accept references;
+explicit recording requires visual review and comparison-mode validation. Normal
+comparison differences MUST remain failures.
 
 #### Scenario: Different rendering environment
 
 - **WHEN** a screenshot run uses an unsupported runtime, toolchain, or device
 - **THEN** the command fails with the environment mismatch instead of choosing a fallback
+
+#### Scenario: Approved compiler upgrade with an exact reference environment
+
+- **WHEN** the current profile uses Xcode 27.2 / 27B52 and SDK 27.2
+- **THEN** the reference runtime stays iOS 27.0 / 24A434 on iPhone 17
+- **AND** normal validation compares the reviewed profile without recording
+- **AND** missing references or changed render pixels fail for review
+- **AND** historical profiles remain bound to their original compiler tuples
 
 ### Requirement: Readable empty state at maximum text size
 
@@ -630,3 +645,176 @@ Normal CI SHALL preserve immutable signed Products and master xctestrun. It SHAL
 - **WHEN** cancellation arrives after native device creation returns but before its UUID is stored
 - **THEN** the bounded creation receipt and owner save finish before cancellation is raised inside the owned cleanup guard
 - **AND** lease, boot and test execution do not start, the exact newly created device is cleaned up, and the original cancellation remains143 or130
+
+### Requirement: Exact approved Apple toolchain
+
+The CI metadata and Apple setup boundaries MUST require Xcode 27.2 / 27B52,
+Simulator SDK 27.2 and ARM64. The previous Xcode 27.1 / 27A9275 and SDK 27.1 tuple
+MUST be rejected. This selection MUST NOT modify global Xcode selection or use a
+fallback runtime, compiler or SDK.
+
+#### Scenario: Current metadata
+
+- **WHEN** CI metadata reports the approved Xcode build, SDK, source commit and architecture
+- **THEN** its identity names 27B52 / 27.2 and retains runtime build 24A434
+
+#### Scenario: Retired compiler or SDK
+
+- **WHEN** either Xcode 27A9275 or SDK 27.1 is reported
+- **THEN** the existing CI metadata boundary fails instead of accepting a compatible tuple
+
+### Requirement: Explicit real-model qualification registration
+
+Normal checks SHALL compile the real-model qualification method without registering it or emitting a disabled-test skip. Explicit qualification SHALL register and execute that unchanged method. Normal mandatory model readiness and failure tests SHALL remain registered. Normal results SHALL gain no model-generation credit or skip exception.
+
+#### Scenario: Default validation
+
+- **WHEN** normal host or Simulator tests are built without explicit capability registration
+- **THEN** the optional real-generation method is absent from discovered tests
+- **AND** its source still compiles and mandatory readiness and recovery tests execute
+
+#### Scenario: Explicit available-model qualification
+
+- **WHEN** the explicit capability build runs on a host with an available English model
+- **THEN** the real adapter generates a grounded result with durable reopened history
+- **AND** the ledger remains unchanged and original-result replay is verified
+
+#### Scenario: Unavailable model during explicit qualification
+
+- **WHEN** the explicit capability test finds its required model unavailable
+- **THEN** it fails without a skipped or simulated positive result
+
+### Requirement: Preserve mockup VM failures with bounded timing diagnostics
+
+The mockup loader SHALL keep its public `loadMockup(path)` and
+`page.run(expression)` interfaces and fixed 3000 ms VM deadline. When an
+evaluation fails with `ERR_SCRIPT_EXECUTION_TIMEOUT`, it SHALL emit one stderr
+metadata line containing only a closed initialization-or-run phase, monotonic
+wall milliseconds, and nonnegative process user/system CPU microsecond deltas.
+
+#### Scenario: Initial script times out
+
+- **WHEN** the actual initial script exceeds the unchanged VM deadline
+- **THEN** stderr identifies phase `init` with numeric timing metadata
+- **AND** the original timeout code, message and nonzero process result remain
+
+#### Scenario: Public page evaluation times out
+
+- **WHEN** `page.run` exceeds the unchanged VM deadline
+- **THEN** stderr identifies phase `run` with the same bounded metadata schema
+- **AND** no expression, fixture contents, path or environment value is included in that metadata
+- **AND** the original timeout remains a failure
+
+### Requirement: Mockup VM timeout diagnostics keep the original error
+
+It MUST rethrow the original error without retries or acceptance substitutes.
+Success and other errors MUST NOT emit this diagnostic. Diagnostic output
+failure MUST NOT replace the original VM error.
+
+#### Scenario: Evaluation succeeds or throws another error
+
+- **WHEN** an evaluation succeeds or throws an ordinary error
+- **THEN** its return value or original error object is preserved without timeout metadata
+
+### Requirement: Current-attempt CI diagnostic ownership
+
+CI diagnostic collection SHALL select only native results registered for its current repository, run, attempt, commit, checkout and job before SDK access. Compact artifacts SHALL use a run/attempt/job-specific directory. Unknown ownership and unsafe paths SHALL fail collection. Failed-test export SHALL reject unreadable current results. Jobs that do not run native tests SHALL export no native results.
+
+#### Scenario: Source job has an older corrupt result nearby
+
+- **WHEN** the source job collects diagnostics and the checkout contains an older unreadable native result
+- **THEN** the collector exports no native results and does not query that older bundle
+- **AND** the old bundle cannot turn a successful source command into a failed source job
+
+#### Scenario: Current native result has failures or was interrupted
+
+- **WHEN** a current registered native result contains exact failed test identities, including after a nonzero native command
+- **THEN** the collector retains original PNG and TXT attachments for those identities
+- **AND** another attempt or job's results and compact attachments are excluded
+
+#### Scenario: Current result is unreadable
+
+- **WHEN** failed-test export reads the current registered result and it is incomplete or the SDK rejects it
+- **THEN** collection exits nonzero and retains explicit collection errors and available compact facts
+- **AND** a cached Passed summary cannot hide that error
+
+#### Scenario: Ownership or path is unsafe
+
+- **WHEN** a native receipt has a foreign identity, missing ownership, a symlink or an escaping result path
+- **THEN** collection fails before querying that result through the SDK
+
+### Requirement: Owned command groups retain a cleanup anchor
+
+The native CI command helper SHALL retain its unreaped group leader until all
+live group members have finished. It SHALL observe completion without releasing
+this ownership anchor, preserve the actual command exit, and signal only a
+verified owned group with live members. A zombie-only owned group SHALL be
+reaped without group signals.
+
+#### Scenario: A completed command has no live descendants
+- **WHEN** an owned command exits with any status and its group contains no live members
+- **THEN** cleanup reaps the original leader without signaling a zombie-only or recycled group and preserves the command status
+
+#### Scenario: A command leaves live descendants
+- **WHEN** an owned command exits or is interrupted while live owned group members remain
+- **THEN** bounded cleanup retains its leader, terminates those members and reaps the leader, preserving timeout or cancellation and any cleanup denial
+
+#### Scenario: The last live member exits before a signal
+- **WHEN** group signaling returns EPERM after a live member was observed
+- **THEN** cleanup finishes only if a fresh successful observation of the same unreaped owned group proves no live members; a live or unknown result preserves the original failure
+
+#### Scenario: Metadata stays scoped to the owned group
+- **WHEN** a command completes or needs cleanup
+- **THEN** ordinary group cleanup queries only its exact owned PGID in modern Darwin mode with PID, PGID, effective UID and state
+- **AND** only the separately specified late-exit proof may query its exact direct-child PID with parent identity
+- **AND** a broad query, a different returned group, an unavailable observation or timeout cannot qualify successful cleanup
+
+#### Scenario: The direct child exits before kqueue registration
+- **WHEN** the exact owned PID and PROC/NOTE_EXIT registration returns EV_ERROR with ESRCH while Popen has not reaped the child
+- **THEN** observation completes only after a single bounded modern ps query proves exactly one direct zombie child with matching PID, parent PID, PGID equal to PID and effective UID
+- **AND** no wait, poll, group signal, retry or assumed success substitutes for that proof
+- **AND** the unchanged group cleanup still handles all live descendants before reaping the leader and returning its actual zero or nonzero status
+
+### Requirement: Owned command group cleanup fails closed
+
+Unknown membership, a reaped leader, foreign ownership, live cleanup denial or
+surviving live descendants SHALL fail closed. Original phase deadlines and
+cancellation SHALL remain effective, and cleanup SHALL reap the direct child
+even on failure.
+
+#### Scenario: Ownership cannot be proved
+- **WHEN** group metadata is malformed, unavailable, foreign or lacks the original unreaped leader
+- **THEN** the helper does not signal that group and reports failure instead of assuming cleanup succeeded
+
+#### Scenario: Late-exit ownership proof is not established
+- **WHEN** the event identity, filter, NOTE_EXIT flag or error differs, or the direct-child proof is live, missing, malformed, duplicate, foreign, unknown, unavailable or already reaped
+- **THEN** the original observation error remains a failure and the helper grants no command or native acceptance
+- **AND** metadata timeouts and cancellation propagate unchanged, while existing bounded group cleanup still handles owned descendants, reaps only the owned direct child and preserves cleanup errors
+
+### Requirement: Adaptive fixtures exercise accepted native content
+
+Installed-app adaptive validation SHALL establish a fresh accepted account and exercise current native destinations, actions and independent navigation stacks. It SHALL preserve complete toolbar, Search, keyboard, selection, largest-text and canonical orientation assertions.
+
+#### Scenario: Five destinations rotate with native chrome
+
+- **WHEN** the accepted app rotates between portrait and landscape on its dedicated device
+- **THEN** all five current native destinations, toolbar actions and selected destination remain available
+- **AND** Transactions Search retains its active field, keyboard and single native close control
+
+#### Scenario: Analytics stack survives destination and sheet changes
+
+- **WHEN** the actual account-analysis page is open across rotation, a destination change and Add/Settings sheets
+- **THEN** the page context remains in the independent Analytics stack
+- **AND** returning with the native Back control shows current Analytics content
+
+#### Scenario: Largest Russian controls remain complete
+
+- **WHEN** all roots and sheets are reviewed at the largest Russian text size in both orientations
+- **THEN** current native content, full Manual button, settings privacy control and retained selection remain reachable and readable
+
+#### Scenario: Every supported pose returns to canonical Portrait
+
+- **WHEN** the dedicated device passes through each supported portrait or landscape pose
+- **THEN** the fixture preserves exact setter and observed bitmap-orientation checks with full-device captures
+- **AND** cleanup returns the actual app window and Overview dashboard to canonical Portrait
+- **AND** its accepted account remains reachable on Capital before the fixture returns to the selected Overview

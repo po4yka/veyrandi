@@ -85,6 +85,12 @@ Each destination SHALL keep its own navigation stack. Selecting a destination SH
 - **THEN** the Planning stack stays empty
 - **AND** the Analytics stack is unchanged
 
+#### Scenario: Modeled stack equals shown pages
+
+- **WHEN** the user opens Ask AI and then an analysis history run
+- **THEN** the Analytics stack holds the Ask AI route followed by the history run route
+- **AND** the back control returns to Ask AI without cancelling a running generation
+
 ### Requirement: Opening a route from any destination
 
 Opening a route SHALL select the destination that owns the route and push the route there. It SHALL leave the stacks of the other destinations unchanged. It SHALL NOT push a route that is already on top of that stack.
@@ -258,6 +264,13 @@ The first scrollable content header below the large title SHALL contain a native
 
 - **WHEN** the user chooses Settings in the space menu
 - **THEN** the Settings sheet opens
+
+#### Scenario: Partial visibility and rotation keep one space context
+
+- **WHEN** any positive part of the original space Menu remains inside the actual native content viewport, including after a partial scroll rest or rotation
+- **THEN** no duplicate inline space subtitle is shown
+- **AND** after the Menu completely leaves the viewport exactly one plain inline space name is shown
+- **AND** returning to the original visible Menu removes that subtitle and preserves ordinary Menu activation
 
 ### Requirement: Search on Transactions
 
