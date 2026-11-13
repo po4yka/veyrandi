@@ -50,7 +50,8 @@ prefix_rule(
 )
 
 prefix_rule(pattern = ["python3", "-m", "unittest"], decision = "allow", justification = "Tool regression tests")
-prefix_rule(pattern = ["node", ["tools/test-swift-lsp.mjs", "tools/audit-npm.mjs"]], decision = "allow")
+prefix_rule(pattern = ["node", "tools/test-swift-lsp.mjs"], decision = "allow")
+prefix_rule(pattern = ["npm", "audit", "--package-lock-only"], decision = "allow", justification = "Lock audit without install scripts")
 prefix_rule(pattern = ["swift", ["build", "test"]], decision = "allow", justification = "Swift package build and tests")
 prefix_rule(pattern = ["swift", "run", "veyrandi"], decision = "allow", justification = "Business logic CLI in a local book")
 prefix_rule(pattern = [["xcodegen", "swiftlint", "actionlint", "zizmor"]], decision = "allow")

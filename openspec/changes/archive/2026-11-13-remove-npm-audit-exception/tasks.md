@@ -1,0 +1,3 @@
+- [x] 1. Replace `tools/audit-npm.mjs`, its test, and its fixture with the raw npm audit in the Security workflow and the Codex rule.
+- [x] 2. Remove the exception from `docs/dependency-security.md`.
+- [x] 3. Run the audit, the tooling tests, and the spec checks, and record the evidence.

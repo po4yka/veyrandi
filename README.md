@@ -34,7 +34,7 @@ Financial UI, persistence, durable commands and sync remain Planned.
 ## Start
 
 Use macOS with Xcode 27.2 (27B52), its bundled Swift compiler, and the reference iOS 27.0 Simulator.
-OpenSpec needs the Node 26.13.0 runtime pinned in `.mise.toml`.
+OpenSpec needs the Node 26.13.1 runtime pinned in `.mise.toml`.
 The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
 Xcode with `DEVELOPER_DIR` for the current task or `xcode-select` before using the tools. Install the versions of XcodeGen
 and SwiftLint in `.mise.toml` (`mise install` if you use mise). The shader effects need the Metal Toolchain
@@ -96,7 +96,7 @@ contracts. Implement the smallest complete slice, select coverage and validation
 through [docs/testing.md](docs/testing.md), and reuse results while their inputs
 remain unchanged. Archive only completed work. Normal CI retains its full gate.
 
-OpenSpec 1.16.0 is a locked development dependency. Use the local wrapper:
+OpenSpec 2.0.0 is a locked development dependency. Use the local wrapper:
 
 ```sh
 ./tools/openspec.sh list --specs
@@ -105,9 +105,9 @@ OpenSpec 1.16.0 is a locked development dependency. Use the local wrapper:
 npm run spec:check
 ```
 
-Claude Code exposes `/opsx:propose`, `/opsx:apply`, and `/opsx:archive`. Codex uses
-`$openspec-propose`, `$openspec-apply-change`, and `$openspec-archive-change` skills.
-These agent workflows use the same tracked specs and the pre-release data policy.
+Claude Code and Codex use the `openspec-propose`, `openspec-apply-change`, and
+`openspec-archive-change` skills (`/openspec-propose` in Claude Code,
+`$openspec-propose` in Codex). These agent workflows use the same tracked specs and the pre-release data policy.
 See [the development procedure](docs/development-workflow.md) for the full cycle.
 
 Swift semantic tools use Xcode's SourceKit-LSP: a tracked `swift-lsp` plugin for

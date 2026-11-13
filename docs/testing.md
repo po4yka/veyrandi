@@ -44,7 +44,7 @@ new tests, temporary assertions, or an artificial red/green cycle.
 
 ## Mockup renderer setup
 
-The layout tests use official Chrome headless-shell 156.0.8078.80 on macOS
+The layout tests use official Chrome headless-shell 157.0.8103.78 on macOS
 ARM64. Run `python3 tools/mockup_browser.py install` explicitly after tool setup.
 It downloads about 100 MB, verifies the fixed archive size and SHA-256, checks
 all sixteen installed files, and keeps the upstream notices in the local cache.

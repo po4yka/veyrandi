@@ -48,8 +48,7 @@ pins. Do not merge until the affected checks pass.
   change runner requirements. Keep comments aligned with the pinned release.
 
 Do not use `npm audit fix --force` or relax quality gates to accept an update.
-Advisory exceptions require an explicit owner decision. The one accepted
-exception below does not authorize another exclusion.
+An advisory exception requires an explicit owner decision. No exception is active.
 
 ## Security workflows
 
@@ -66,8 +65,9 @@ jobs use GitHub-hosted Linux runners. Pull requests get the secret scan and the
 workflow checks from `tools/check.sh` in Apple CI.
 
 npm audit checks the whole lock without installation or package scripts.
-High or Critical advisories fail the job except the specific owner-accepted
-advisory below. A new high or critical advisory fails the next daily run; run `node tools/audit-npm.mjs` locally when a change edits the npm lock.
+Each High or Critical advisory, and an audit that cannot complete, fails the job.
+A new high or critical advisory fails the next daily run. When a change edits the
+npm lock, run `npm audit --package-lock-only --ignore-scripts --audit-level=high` locally.
 actionlint validates syntax; zizmor checks workflows, composite actions and Dependabot offline.
 gitleaks scans the full Git history with the default rules and
 `.gitleaks.toml`. The only allowlist entry accepts SHA-256 digests in
@@ -113,12 +113,12 @@ environment variable, not a template expression.
 ```sh
 mise install
 ./tools/check.sh
-node tools/audit-npm.mjs
-npm exec --yes --package=renovate@44.138.0 -- renovate-config-validator --strict .github/renovate.json
+npm audit --package-lock-only --ignore-scripts --audit-level=high
+npm exec --yes --package=renovate@44.238.0 -- renovate-config-validator --strict .github/renovate.json
 ```
 
 The repository check includes actionlint, offline zizmor, and gitleaks. The npm audit
-policy is a separate network check. The Renovate validator is a temporary development tool,
+is a separate network check. The Renovate validator is a temporary development tool,
 not an app dependency. Its local installation can use a RegExp fallback if the
 optional native RE2 package is absent; verify extraction before bot activation.
 
@@ -146,24 +146,10 @@ already covers this repository through an existing installation for all
 `po4yka` repositories. The owner authorized retention of that existing access.
 No new App access was granted. Its first update PR remains unverified.
 
-On 2026-10-06, npm audit reports four high severity entries through OpenSpec,
-fast-glob, micromatch, and braces. The underlying
-[GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) has no
-patched braces release. The raw npm audit still reports these findings.
-On 2026-10-07, the owner explicitly accepted this development-tool risk and instructed the project to
-wait for upstream without replacing the dependency.
-
-`node tools/audit-npm.mjs` runs the full lock audit without installation scripts.
-It accepts only the High braces advisory at the exact GHSA URL and affected
-range `<=3.0.3`, plus dependent entries caused only by it. It prints an accepted-risk
-warning. Every other High/Critical advisory, mixed finding, unresolved reference,
-malformed report, or audit retrieval failure still fails the gate. No package
-version, npm lock, app dependency, workflow permission, or scanner threshold changed.
-
-This exception does not fix the vulnerability or establish a clean security
-baseline. Remove it after a reviewed upstream fix is installed and the raw command
-`npm audit --package-lock-only --ignore-scripts --audit-level=high` passes.
-Review the exception when updating OpenSpec or its transitive dependencies.
+On 2026-10-07, the owner accepted the braces advisory
+[GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm), which
+came in through OpenSpec, until an upstream fix. OpenSpec 2.0.0 no longer depends on braces,
+and on 2026-11-13 the raw npm audit passed. The exception was removed.
 
 On 2026-11-02, npm audit reported
 [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (High)

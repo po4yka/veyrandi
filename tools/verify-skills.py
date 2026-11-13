@@ -168,16 +168,6 @@ def verify(root):
         path = root / name
         if path.is_symlink() or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             errors.append(f"Skill metadata differs from lock: {name}")
-    # The generator also writes the /opsx commands; lock them like the generated skills.
-    commands = root / ".claude/commands/opsx"
-    expected_commands = lock.get("commands_sha256", {})
-    actual_commands = {p.relative_to(root).as_posix() for p in commands.glob("*") if commands.is_dir()}
-    if actual_commands != set(expected_commands):
-        errors.append("Generated command inventory differs from lock")
-    for name, digest in expected_commands.items():
-        path = root / name
-        if path.is_symlink() or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-            errors.append(f"Generated command differs from lock: {name}")
     mirror = root / ".claude/skills"
     if not mirror.is_symlink() or mirror.readlink() != pathlib.Path("../.agents/skills"):
         errors.append("Claude skills must link to ../.agents/skills")

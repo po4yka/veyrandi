@@ -344,21 +344,20 @@ privacy, selective validation, and pre-release data remain in force.
 
 ## OpenSpec integrations
 
-The core profile of OpenSpec 1.16.0 adds six generated shared skills:
+The core profile of OpenSpec 2.0.0 adds six generated shared skills:
 `openspec-propose`, `openspec-explore`, `openspec-apply-change`,
 `openspec-update-change`, `openspec-sync-specs`, and `openspec-archive-change`.
-The same generation creates six Claude commands under `.claude/commands/opsx/`.
-Codex uses the skills directly. All tools read the same repository specs.
+OpenSpec 2.0 removed the `/opsx:*` commands. Claude Code reads the skills through
+the `.claude/skills` link; Codex uses them directly. All tools read the same
+repository specs.
 
 Generation used the locked project CLI with `init --tools claude,codex
 --profile core` in a temporary project. The canonical copies retain their
 MIT license and generator version. `skills-lock.json` records the npm package
-integrity and the upstream v1.16.0 commit
-`27c0515724decc633818c735ee596481eec78a8b`.
+integrity and the upstream v2.0.0 commit
+`d12c2817776779e06891d68230773b3bb673b106`.
 The `.openspec-target` discovery marker is tracked and hashed separately.
-The six `/opsx` command files are hashed in `commands_sha256`; the verifier
-fails when a command changes, appears, or disappears.
-[Generator source](https://github.com/Fission-AI/OpenSpec/tree/27c0515724decc633818c735ee596481eec78a8b).
+[Generator source](https://github.com/Fission-AI/OpenSpec/tree/d12c2817776779e06891d68230773b3bb673b106).
 
 Use `./tools/openspec.sh` for every CLI example in these generated files.
 Keep test value and validation in `docs/testing.md`, authority in `AGENTS.md`,
@@ -366,16 +365,24 @@ and specification mechanics in `docs/development-workflow.md`. They take priorit
 over generic generated examples. Regeneration must preserve the directory link
 and existing skills; use the upgrade procedure in the development workflow.
 
-Local change: the generated skills and commands omit the `allowed-tools:
+Local change: the generated skills omit the `allowed-tools:
 Bash(openspec:*)` frontmatter line. That line pre-approves the bare `openspec`
 binary, which can be an unpinned global installation, and does not cover the
 wrapper. Removal keeps tool permissions under the user's control. After a
 regeneration, remove the line again.
 
-Local change: in `openspec-archive-change` and `/opsx:archive`, step 5 runs the
-archive gate of the development workflow and archives with
+Local change: in `openspec-archive-change`, step 5 runs the archive gate of the
+development workflow and archives with
 `./tools/openspec.sh archive <change-name> --yes --skip-specs` instead of a plain
 `mv`. After a regeneration, apply this change again.
+
+Local change: `openspec-propose` and `openspec-update-change` follow `AGENTS.md`
+for authority. An existing implementation or update authorization stays valid;
+the generated text makes each workflow planning-only and asks before each write.
+`openspec-apply-change`, `openspec-explore`, and `openspec-propose` reuse unchanged
+status and file reads within a batch instead of a refresh after each artifact or
+task. After a regeneration, apply these changes again: the diff from the stock
+generated files to the locked copies is the record.
 
 ## Local SDK 27 corrections
 
@@ -472,11 +479,8 @@ Local policy adaptations on 2026-10-25:
 - Native mockup, privacy, performance and fitness skills use selected checks and
   coverage instead of blanket TDD, full matrices, or fixed critique rounds.
   `swiftui-pro` limits Duo matrix checks to affected surfaces and relevant risks.
-- Generated OpenSpec skills and matching Claude commands refresh progress after
-  related batches or when dependencies/concurrent edits require it. Update applies
-  authorized edits without asking again for each artifact; propose preserves an
-  existing implementation request after planning. Reapply these
-  local adaptations after regeneration; retain authoritative task checks.
+- Generated OpenSpec skills keep the local changes in
+  [OpenSpec integrations](#openspec-integrations); retain authoritative task checks.
 
 ## Integrity and updates
 
