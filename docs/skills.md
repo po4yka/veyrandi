@@ -22,6 +22,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
 | `swiftdata-pro` | SwiftData review: autosave, relationships, delete rules, predicates, CloudKit limits, indexes | [twostraws/SwiftData-Agent-Skill 1.0](https://github.com/twostraws/SwiftData-Agent-Skill/tree/922d989473a9914210b41529a1ac5636aff4b8c1/swiftdata-pro), MIT |
 | `core-data-expert` | Core Data stack, contexts, saving and rollback, fetching, persistent history, constraints | [AvdLee/Core-Data-Agent-Skill 1.0.0](https://github.com/AvdLee/Core-Data-Agent-Skill/tree/855ca7d0df50e82b00c12881dd9cd23c19ef5f49/core-data-expert), MIT |
+| `axe` | Read, operate, and capture the running app on the dedicated Simulator with the AXe CLI | [cameroncooke/AXe 2.0.4](https://github.com/cameroncooke/AXe/tree/3e4100f6805b78a2b457935afa086e95d1c8cf7d/agent-plugin/skills/axe), MIT |
 | `ux-writing` | Interface text: labels, alerts, empty states, errors, feature names | [Apple platform skills](#apple-platform-skills), MIT |
 | `typography` | Text styles, Dynamic Type, San Francisco and custom font scaling | [Apple platform skills](#apple-platform-skills), MIT |
 | `sf-symbols` | Symbol selection, rendering modes, custom symbols, symbol animation | [Apple platform skills](#apple-platform-skills), MIT |
@@ -91,6 +92,21 @@ inside the app-specific persistence adapter. Its `migration.md` reference and it
 rule to prefer lightweight or staged migration do not apply before the first App
 Store publication. Do not use its `cloudkit-integration.md` reference: the storage
 document forbids automatic sync of plaintext financial models.
+
+`axe` is the upstream `agent-plugin/skills/axe` folder at the v2.0.4 commit, with
+a copy of the upstream root license. The project does not copy the upstream
+plugin manifests. `.mise.toml` pins the matching AXe CLI; install it with
+`mise install`, not with the Homebrew commands in step 1 of the skill. These
+project rules have priority over the skill:
+
+- Use only the dedicated Simulator of `VEYRANDI_SIMULATOR_ID`; pass its UDID to
+  each command. Never use a personal Simulator or a physical device without an
+  explicit request.
+- Do not run `axe agent`. It sends the accessibility tree to external model
+  services. Agent mode (`--agent`) runs locally and is permitted.
+- Write screenshots and recordings to `.local-output/`.
+- AXe output is evidence for an agent, not test acceptance. Tests, lanes, and CI
+  continue to use XCTest; [testing](testing.md#inspect-the-running-app) owns these rules.
 
 SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.

@@ -171,6 +171,25 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh ui
 ```
 
+### Inspect the running app
+
+AXe (pinned in `.mise.toml`, guided by the
+[axe skill](../.agents/skills/axe/SKILL.md)) lets an agent read the accessibility
+tree, operate controls, set display settings, and capture screenshots or video of
+the installed app. Use it to bring the app to a state for a design comparison, an
+accessibility inspection, or motion evidence:
+
+```sh
+axe describe-ui --agent --view navigation --udid "$VEYRANDI_SIMULATOR_ID"
+axe settings set --udid "$VEYRANDI_SIMULATOR_ID" --text-size accessibility-large
+axe screenshot --udid "$VEYRANDI_SIMULATOR_ID" --output .local-output/axe/state.png
+```
+
+Use only the dedicated Simulator, and do not run `axe agent`, which sends the
+screen to external model services. Restore each setting that you change. AXe
+results do not replace a test: tests, lanes, and CI use XCTest, and an AXe
+observation proves only the state that it captured.
+
 `./tools/check.sh` runs in three phases. First it checks the pinned tool versions.
 Then it starts all source checks at the same time, each with its own log in
 `.local-output/check/`, and waits for all of them. If a check fails, it prints the

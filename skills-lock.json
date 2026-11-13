@@ -104,7 +104,7 @@
     },
     "ios-accessibility": {
       "files_sha256": {
-        "SKILL.md": "0a4a644d898d33780e161542c72b1c1d89a3666d37f2f1a9d087abadc3372cb5",
+        "SKILL.md": "32911282671644a3ca05602c97e3e5f585b86169fd424e3d08905a539ebe562c",
         "references/swiftui-patterns.md": "38a3ea99c8548d604e3b1d9ddabdde9f1f4026531e78c7c53bae04e66741ee53"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -112,7 +112,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "8beff7c9867d514759d7816b58ef3c0b3e65a671a43e6a8aec33a39a6f034ddc"
+      "tree_sha256": "1319707d8b4b669ffc0377e20a1ae996ec06989c2b6e445ae2f95b5a2b4cb7c6"
     },
     "ios-build-test": {
       "files_sha256": {
@@ -157,7 +157,7 @@
     "ios-mockup-implementation": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "ac2f9fd0ed59cbfcb2edd7c8d91c1fa589d832efbd86d25065c95d2836ee13d7",
+        "SKILL.md": "bea782e3a38ecfb7c8120b4116b6f521d1d92e0125cfe1798b403894dd815a9d",
         "agents/openai.yaml": "dfd354c925972f434d7ffdbd0b249c2588a7b108573eb18398fb05be520ea4e6",
         "references/component-crosswalk.md": "fb25f4ca6a88ecb7890758644f39826223585a545d59c37b6f2b42993d4b31a2"
       },
@@ -166,7 +166,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "a792bea857a18dd63183cf7b5160e06c00769d26f72d072e9aae1a7f0ca32e66"
+      "tree_sha256": "cddba8b03a32444d2ed0d230fc1bd8e249820d585d7cc35a4df2ee241b0bc8c6"
     },
     "ios-motion-design": {
       "files_sha256": {
@@ -869,6 +869,29 @@
         "type": "local"
       },
       "tree_sha256": "7d8370d2e1087c65b6d6a321b6f35ae9bd69273ef46864d96e7165b15cf6ef86"
+    },
+    "axe": {
+      "files_sha256": {
+        "LICENSE": "fef28fc4165c72b1f0e4ce94654ba44ad7ff7d5d2538b3d01e66e9cc5be3c4f6",
+        "SKILL.md": "e1db28f49ff2ce309bc87e27fed28d628625e2d1df6f3b49c77f11c5039a5127",
+        "references/agent-reference.md": "b796df93d1c9fb00406b1f61b482b4b771d0f715d0f65637f2255f089bef5acc",
+        "references/batch-reference.md": "db8b339c2f19cdf8fa085bfbb8ad796f44d3695a50e64ed72eb958a7324c58da",
+        "references/cli-quick-reference.md": "702a7655e7c1d5d44a3735ed7727f712192abe71fa24cc705ec38ef0b72a0038",
+        "references/clipboard-reference.md": "66d4da1bcc69bfb436a8d4197812b1a816f9c957c325597148426147d17f1a86",
+        "references/device-reference.md": "b530242aade75fa28c2de76c4cdfdcf925b40d4e7ab5d7831ef0424064713c83",
+        "references/physical-device-reference.md": "4d65612ac8b7539a07ea41c4c2b4d8d609bfac32a8d9493e574e9e8c72e08d5b",
+        "references/recording-reference.md": "db63344f6b5ef49bae7bce89dbc46fae3501336519c64aab88c05a0994518f7c",
+        "references/settings-reference.md": "c0c537c1087775deb3087ab292770f5c95957394f312ae7f31be30cfd10effe3",
+        "references/slider-reference.md": "66b89b5a64138a72fde1606fe0a8b473bca6125c742f65b5ea864e82f0125072"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "agent-plugin/skills/axe",
+        "repository": "https://github.com/cameroncooke/AXe",
+        "revision": "3e4100f6805b78a2b457935afa086e95d1c8cf7d",
+        "type": "github"
+      },
+      "tree_sha256": "2bca9f802bd4af5ca480616c322483e8099dcff21f519e88777307a85cd1dc21"
     }
   }
 }
