@@ -134,13 +134,12 @@
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         Text.shell("Daily average").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                        OverviewAmount(
-                            money: snapshot.report.value?.flowTotalsComplete == true
-                                ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
-                            estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending)
-                        )
-                        // At rest the average is a body line, so the block keeps one hero; a selected day is large.
-                        .fontWeight(.semibold)
+                        // A long amount at a large text size scrolls, as the readout parts do; it never truncates.
+                        ViewThatFits(in: .horizontal) {
+                            restingAverage.fixedSize(horizontal: true, vertical: true)
+                            ScrollView(.horizontal) { restingAverage.fixedSize(horizontal: true, vertical: true) }
+                                .scrollIndicators(.hidden).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -151,6 +150,16 @@
                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 readoutParts
             }
+        }
+
+        /// At rest the average is a body line, so the block keeps one hero; a selected day is large.
+        private var restingAverage: some View {
+            OverviewAmount(
+                money: snapshot.report.value?.flowTotalsComplete == true
+                    ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
+                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending)
+            )
+            .fontWeight(.semibold)
         }
 
         @ViewBuilder private var monthParts: some View {
