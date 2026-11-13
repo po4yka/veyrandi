@@ -14,5 +14,7 @@
 ## 3. Checks and documents
 
 - [x] 3.1 Update `docs/code-quality.md` and `docs/architecture/module-contracts.md`.
-- [ ] 3.2 Pass lint, the package tests, the build of all targets, `./tools/analyze.sh`, `./tools/check.sh`,
-  and the Simulator gate.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 3.2 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

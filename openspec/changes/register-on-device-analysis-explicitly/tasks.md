@@ -8,4 +8,6 @@
 
 ## 2. Integration
 
-- [ ] 2.1 Complete current composed repository and semantic checks after the focused registration, SDK, strict-specification, lint and diff checks; retain Simulator and hosted gaps explicitly.
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 2.1 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

@@ -8,10 +8,13 @@
 
 ## 2. Integration
 
-- [ ] 2.1 Run the original nine-method composition and applicable current-source check/analysis; retain full native/source/product/signature/cleanup scope before completion.
 
 ## 3. Explicit Done coverage after original journey passes
 
 - [x] 3.1 Define and strictly validate the added Done capture, activation and raw-retention boundaries before changing the tests.
 - [x] 3.2 Extend the existing complete Money methods and pass scoped source checks while preserving all original financial and failure assertions.
 - [x] 3.3 Run the extended original methods, inspect focused Done pixels and retain strict result, warning, emitter and lifecycle checks without claiming an earlier Done geometry pass.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 2.1 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

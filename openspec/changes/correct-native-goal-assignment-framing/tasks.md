@@ -20,5 +20,8 @@
 ## Complete Assignment discovery anchors
 
 - [x] Retain the G17 no-gesture discovery RED, strictly validate the whole-caption anchor contract before code and pass scoped static checks while preserving all native limits and final oracles.
-- [ ] Qualify the complete current ordinary/largest funding methods on M5 and affected phone inputs with original captures, financial assertions and all SDK/emitter/lifecycle guards; keep the G17 ordinary pass separate from aggregate acceptance.
 - [x] Retain the separate G18 early Picker RED, strictly validate whole source and exact pool readiness, share the original Assignment eight-total budget and pass scoped static checks before current native qualification.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final qualification task ("Qualify the complete current ordinary/largest funding methods") is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

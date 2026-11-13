@@ -23,4 +23,7 @@
 
 - [x] 4.1 Run package tests, lint, and the signed Simulator build, and record the evidence
 - [x] 4.2 Render the Home Screen widget families in Xcode previews, including hidden, locked, Russian, dark, and larger text, and fix the defects found
-- [ ] 4.3 Observe Lock Screen accessories, StandBy, the Live Activity, the Add entry control, Siri answers, and notification delivery on a Simulator or device
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 4.3 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

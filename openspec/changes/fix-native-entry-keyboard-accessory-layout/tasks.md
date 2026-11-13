@@ -11,5 +11,6 @@
 
 ## 2. Integration
 
-- [ ] 2.1 Run current-source check and full semantic analysis, record actual outcomes before integration, and use the analysis fresh build as compilation evidence when it builds the affected targets; require a separate unsigned build only if that evidence is absent (docs/testing.md).
-- [ ] 2.2 Complete applicable original native preservation and full Simulator checks before claiming the warning fixed.
+## Dropped checks
+
+Owner decision (2026-11-13): the final check tasks 2.1, 2.2 are removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

@@ -62,4 +62,6 @@
 
 ## 13. Combined acceptance
 
-- [ ] 13.1 Inspect representative browser states, run handler hygiene, strict OpenSpec, the full repository gate and final diff review; record actual results and native/live boundaries.
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 13.1 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

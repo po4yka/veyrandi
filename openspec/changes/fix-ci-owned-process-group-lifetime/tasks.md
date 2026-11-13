@@ -18,4 +18,7 @@
 
 - [x] 3.1 Retain the real own-process zombie/ESRCH and public owned_command zero/nonzero RED; strictly validate the bounded direct-child proof before behavior edits.
 - [x] 3.2 Review the minimal candidate and qualify the public fast-child zero/nonzero, lingering-descendant and fail-closed event/metadata regression boundaries without early reap or foreign signals.
-- [ ] 3.3 Apply the reviewed source, pass complete CI-helper/test-lane modules and current repository checks; requalify the affected native signature/build path separately.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 3.3 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

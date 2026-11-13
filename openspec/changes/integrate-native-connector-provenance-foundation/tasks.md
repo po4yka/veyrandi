@@ -9,10 +9,13 @@
 ## 2. Root integration validation
 
 - [x] 2.1 Run the copied public connector test families through the machine build gate; verify actual disk reopen, unknown receipts, authority, CAS, clocks, callbacks and evidence scenarios.
-- [ ] 2.2 Run applicable package, strict quality and semantic checks on the candidate; verify no new dependency, target, App or native UI changes.
 - [x] 2.3 Build the composed Simulator source and review the staged foundation diff before committing; keep Data and UI activation as separate stages.
 
 ## 3. Evidence limits
 
 - [x] 3.1 Record that reconstruction adds no new behavior, historical TDD is not repeated, and copied controlled adapters are not live-source proof.
 - [x] 3.2 Append the observed Root public log results and distinguish the failed full check from targeted green; keep current integration gates open.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 2.2 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

@@ -8,7 +8,6 @@
 
 ## 2. Integration
 
-- [ ] 2.1 Run the original Runtime9 composition and applicable current-source checks/analysis, preserving source/products/signatures and own-device cleanup before completion.
 
 
 ## 3. System destination readiness precondition
@@ -22,3 +21,7 @@
 - [x] 4.1 Define and strictly validate the added geometry and secret-safe retention boundaries before changing the test.
 - [x] 4.2 Extend the original Done activation and pass scoped source checks without changing the60-second system readiness wait or other original assertions.
 - [x] 4.3 Run the extended complete original method and inspect its controls-only crop with strict results, empty warnings and owned cleanup before qualification.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 2.1 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

@@ -9,7 +9,6 @@
 ## 3. Validate the real launch journeys
 
 - [x] 3.1 Run both launch scenarios on the released dedicated Simulator and inspect their runtime evidence.
-- [ ] 3.2 Run the applicable repository checks and review the final scoped diff.
 
 ## 4. Draft current navigation-route coverage
 
@@ -20,3 +19,7 @@
 
 - [x] 5.1 Integrate the separately owned six privacy-case fixture adaptation with every existing assertion and helper intact.
 - [x] 5.2 Run and inspect the joint 13-case launch/navigation/privacy validation after startup is resolved; record all results without skips or removed assertions.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 3.2 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

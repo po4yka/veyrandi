@@ -8,4 +8,7 @@
 ## 2. Integrated iPad validation
 
 - [x] 2.1 Run the existing complete ten-case iPad lane once on a dedicated iPad; verify exact inventory, zero failures/skips, unchanged oracles, owned cleanup and actual screenshots.
-- [ ] 2.2 Record observed outcomes and limits, validate the strict spec, run relevant formatting and composed source checks, and review the scoped fixture and generated registration diff.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 2.2 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

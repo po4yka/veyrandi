@@ -8,4 +8,7 @@
 ## 2. Integration
 
 - [x] 2.1 Run both affected Python test modules, strict OpenSpec validation and whitespace checks; retain actual results and remaining hosted acceptance limits.
-- [ ] 2.2 Observe a complete current-head hosted CI run with current-attempt diagnostic isolation and unchanged native acceptance.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 2.2 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

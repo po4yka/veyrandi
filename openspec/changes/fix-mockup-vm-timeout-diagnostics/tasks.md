@@ -8,4 +8,7 @@
 ## 2. Integration
 
 - [x] 2.1 Validate this contract, review the bounded diff, and record actual red/green evidence without claiming the hosted timeout cause is fixed.
-- [ ] 2.2 Run the full repository check after integration and record its actual result.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 2.2 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

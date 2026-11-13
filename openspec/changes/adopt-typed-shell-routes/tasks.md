@@ -39,5 +39,8 @@
 ## 7. Integration checks
 
 - [x] 7.1 Run `./tools/check.sh` and `./tools/analyze.sh`; fix any lint budget overrun from the larger `ShellRoute` and `ShellRouteView` by splitting files; record results in `evidence.md`.
-- [ ] 7.2 Run `./tools/test-ios.sh all` on the dedicated iPhone and `./tools/test-ios.sh ipad` on the dedicated iPad; run the snapshot comparison and confirm no image changed; record the passed counts in `evidence.md`.
 - [x] 7.3 Update `docs/architecture/application-structure.md` navigation paragraph and `openspec/changes/add-app-navigation-shell/design.md` decision 3 note on untyped links to state that every push is a route; verify links with `git diff --check`.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 7.2 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

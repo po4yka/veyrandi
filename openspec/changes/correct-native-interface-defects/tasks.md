@@ -22,4 +22,7 @@
 ## 4. Checks
 
 - [x] 4.1 Pass focused package tests, the full package test run with warnings as errors, lint, the unsigned Simulator build, and strict OpenSpec validation.
-- [ ] 4.2 Run the listed Simulator UI tests (parent run).
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 4.2 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.

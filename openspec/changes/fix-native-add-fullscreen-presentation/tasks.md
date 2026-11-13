@@ -63,4 +63,7 @@
 
 - [x] 9.1 Retain the canonical A34 Add Close failure and validate the bounded delivery contract without attributing the native cause to observer timing.
 - [ ] 9.2 Add unique transient request identity and exact consume-once claim, invalidate stale published requests on navigation/presentation, and deliver through the existing initial native observer without nil/unrelated false writes. Preserve native presentation and data behavior; add the model boundary regressions and pass scoped checks.
-- [ ] 9.3 Run the original complete Add and Settings focus oracles and affected current-source checks with their unchanged commands, identifiers, actual-focus assertions, time bounds, privacy/financial facts and lifecycle guards. Unit or static success alone does not close native focus return.
+
+## Dropped checks
+
+Owner decision (2026-11-13): the final check task 9.3 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.
