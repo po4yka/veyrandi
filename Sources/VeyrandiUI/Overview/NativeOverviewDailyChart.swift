@@ -35,19 +35,6 @@
             snapshot.days.filter { $0.canSelect && $0.complete }.map { OverviewPresentation.geometry($0.netSpending) }
         }
 
-        private var upper: Double {
-            if hidden {
-                return 1
-            }
-            let positive = values.filter { $0 > 0 }.sorted(by: >)
-            guard let first = positive.first else { return 1 }
-            if positive.count > 1, first > positive[1] * 2 {
-                let mean = average.map(OverviewPresentation.geometry) ?? 0
-                return max(max(positive[1], mean), 1)
-            }
-            return max(first, 1)
-        }
-
         private var lower: Double {
             hidden ? 0 : min(0, values.min() ?? 0)
         }
@@ -173,8 +160,10 @@
             } catch { /* A new input or hidden mode shows the final chart immediately. */  }
         }
 
-        private var yAxisValues: AxisMarkValues {
-            .automatic(desiredCount: textSize.isAccessibilitySize ? 2 : 4)
+        private var yAxisValues: [Double] {
+            guard !hidden else { return [0, 1] }
+            let below = Int((lower / step).rounded(.up))
+            return (below...Int((upper / step).rounded())).map { Double($0) * step }
         }
 
         private var axisDates: [Date] {
@@ -220,27 +209,62 @@
     }
 
     private extension NativeOverviewDailyChart {
+        /// The value the scale fits: the largest day, or the next largest day when the largest is more than twice it.
+        var scale: Double {
+            if hidden {
+                return 1
+            }
+            let positive = values.filter { $0 > 0 }.sorted(by: >)
+            guard let first = positive.first else { return 1 }
+            if positive.count > 1, first > positive[1] * 2 {
+                let mean = average.map(OverviewPresentation.geometry) ?? 0
+                return max(max(positive[1], mean), 1)
+            }
+            return max(first, 1)
+        }
+
+        /// The axis step: 1, 2, 2.5, or 5 times a power of ten, near a third of the scale (all of it at larger text).
+        var step: Double {
+            let rough = scale / (textSize.isAccessibilitySize ? 1 : 3)
+            guard rough > 0, rough.isFinite else { return 1 }
+            let magnitude = pow(10, (log10(rough)).rounded(.down))
+            return [1, 2, 2.5, 5, 10].map { $0 * magnitude }.first { $0 >= rough } ?? rough
+        }
+
+        /// The top of the plot: the scale rounded up to a whole step, so the top gridline has a label. The step is
+        /// less than two thirds of the scale, so a day more than twice the scale still reaches the top with a break.
+        var upper: Double {
+            hidden ? 1 : (scale / step).rounded(.up) * step
+        }
+
+        /// A capsule column is 62% of its day slot wide, as the mockup's CASH_COL.
+        var columnWidth: MarkDimension {
+            .ratio(0.62)
+        }
+
         @ChartContentBuilder func column(_ day: NativeOverviewDay, date: Date) -> some ChartContent {
             let factor = revealed == nil || revealed?.contains(day.date) == true ? 1.0 : 0.0
             let value = OverviewPresentation.geometry(day.netSpending)
             if hidden || !day.canSelect || !day.complete {
-                BarMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper * 0.018))
+                BarMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper * 0.018), width: columnWidth)
                     .foregroundStyle(colors.ink.opacity(0.10)).accessibilityHidden(true)
             } else {
                 if shouldSplit(day) {
+                    let fit = min(1, upper / value) * factor
                     ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                         BarMark(
                             x: .value("Day", date, unit: .day),
-                            y: .value(
-                                "Expense", OverviewPresentation.geometry(part.amount) * min(1, upper / value) * factor)
+                            y: .value("Expense", OverviewPresentation.geometry(part.amount) * fit), width: columnWidth
                         )
                         .foregroundStyle(OverviewColors.category(part))
                     }
                 } else {
                     BarMark(
-                        x: .value("Day", date, unit: .day), y: .value("Expense", min(value, upper) * factor)
+                        x: .value("Day", date, unit: .day), y: .value("Expense", min(value, upper) * factor),
+                        width: columnWidth
                     )
-                    .cornerRadius(4).foregroundStyle(colors.ink)
+                    // A radius larger than half the width gives a capsule.
+                    .cornerRadius(100).foregroundStyle(colors.ink)
                     .opacity(selection == nil || displayedDay == day.date ? 1 : 0.35)
                     .accessibilityLabel(Text(date, format: .dateTime.day().month()))
                     .accessibilityValue(Text(verbatim: amount(day)))
