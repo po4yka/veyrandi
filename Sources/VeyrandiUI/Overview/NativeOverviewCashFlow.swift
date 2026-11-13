@@ -135,9 +135,10 @@
                         OverviewAmount(
                             money: snapshot.report.value?.flowTotalsComplete == true
                                 ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
-                            prominent: true,
                             estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending)
                         )
+                        // At rest the average is a body line, so the block keeps one hero; a selected day is large.
+                        .fontWeight(.semibold)
                     }
                     .accessibilityElement(children: .combine)
                 }
