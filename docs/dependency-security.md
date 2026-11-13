@@ -60,8 +60,8 @@ not use them. Dependabot alerts, security updates, and version updates remain
 available.
 [Advanced Security availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security).
 
-`Security` runs daily at 07:17 Asia/Tbilisi and on manual dispatch. All of its
-jobs use GitHub-hosted Linux runners. Pull requests get the secret scan and the
+`Security` runs daily at 05:07 Asia/Tbilisi, before the Apple CI nightly, and on
+manual dispatch. All of its jobs use the Mac runner. Pull requests get the secret scan and the
 workflow checks from `tools/check.sh` in Apple CI.
 
 npm audit checks the whole lock without installation or package scripts.

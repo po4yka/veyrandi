@@ -16,11 +16,11 @@ class CIPhaseBudgetTests(unittest.TestCase):
         phases = [
             ("source", "Check source, specifications, and tests", 60),
             ("source", "Verify that Release excludes development galleries", 15),
-            ("prepare", "Build all test targets and run Swift semantic analysis", 120),
+            ("prepare", "Build all test targets and run Swift semantic analysis", 240),
             ("prepare", "Sign and discover all eleven test targets", 30),
             ("native", "Run exact compiled native inventory", 50),
             ("finalize", "Verify every child and release current-attempt products", 10),
-            ("record", "Build all test targets and run Swift semantic analysis", 120),
+            ("record", "Build all test targets and run Swift semantic analysis", 240),
             ("record", "Record explicit screenshot candidates", 20),
         ]
         jobs = self.jobs()

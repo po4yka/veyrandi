@@ -1264,6 +1264,14 @@ class AdmittedPhaseTests(unittest.TestCase):
                 self.assertFalse(group_signal.called, "Completed zombie-only groups need reaping, not signaling.")
                 self.assertEqual(children[0].returncode, code)
 
+    def test_an_exiting_macos_process_is_a_known_live_state(self):
+        for state in ("Ss", "R+", "Z", "?E", "?Es"):
+            with self.subTest(state=state):
+                self.assertTrue(self.module.known_process_state(state))
+        for state in ("?", "?s", "Q", "E"):
+            with self.subTest(state=state):
+                self.assertFalse(self.module.known_process_state(state))
+
     def test_owned_metadata_queries_only_the_exact_group_and_keeps_child_status(self):
         original_spawn = self.module.subprocess.Popen
         original_run = self.module.subprocess.run
@@ -1618,7 +1626,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
             signal.signal(signal.SIGALRM, previous)
 
     def test_native_public_commands_install_their_cap_in_process_before_identity(self):
-        expected = {"source": 3600, "release": 900, "semantic": 7200, "prepare": 1800,
+        expected = {"source": 3600, "release": 900, "semantic": 14400, "prepare": 1800,
                     "native": 3000, "finalize": 600, "record": 1200}
         self.assertEqual(self.module.PHASE_SECONDS, expected)
         with tempfile.TemporaryDirectory() as directory:
@@ -1723,8 +1731,8 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh", jobs["source"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh", jobs["source"])
         self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 80", jobs["source"])
-        self.assertIn("timeout-minutes: 550", jobs["prepare"])
-        self.assertIn("timeout-minutes: 185", jobs["prepare"])
+        self.assertIn("timeout-minutes: 670", jobs["prepare"])
+        self.assertIn("timeout-minutes: 305", jobs["prepare"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py prepare", jobs["prepare"])
 

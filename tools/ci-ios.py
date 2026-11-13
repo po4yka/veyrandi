@@ -34,7 +34,7 @@ UI_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z_0-9]*/test[A-Za-z_0-9]+\(\)\Z")
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
 PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
-PHASE_SECONDS = {"source": 3600, "release": 900, "semantic": 7200, "prepare": 1800,
+PHASE_SECONDS = {"source": 3600, "release": 900, "semantic": 14400, "prepare": 1800,
                  "native": 3000, "finalize": 600, "record": 1200}
 _active_deadline = None
 
@@ -574,6 +574,11 @@ def execution_command(configuration, output, device, lane, expected, result):
     return command + ["test-without-building"]
 
 
+def known_process_state(state):
+    # macOS ps shows "?E" for a process that is still exiting; it is live until it becomes a zombie.
+    return state[0] in "ADILRSTUWXZ" or (state[0] == "?" and "E" in state[1:])
+
+
 def owned_direct_child_is_zombie(process):
     if process.returncode is not None:
         raise ValueError("Refuse late-exit proof after the owned child was reaped.")
@@ -585,7 +590,7 @@ def owned_direct_child_is_zombie(process):
         raise ValueError("Owned direct-child exit proof is malformed or not unique.")
     if list(map(int, fields[:4])) != [process.pid, os.getpid(), process.pid, os.geteuid()]:
         raise ValueError("Owned direct-child exit proof has a different identity.")
-    if fields[4][0] not in "ADILRSTUWXZ":
+    if not known_process_state(fields[4]):
         raise ValueError("Owned direct-child exit proof contains an unknown process state.")
     return process.returncode is None and fields[4].startswith("Z")
 
@@ -634,7 +639,7 @@ def owned_group_has_live_members(process):
         raise ValueError("Owned group metadata lacks its unreaped leader.")
     if any(uid != os.geteuid() for _pid, uid, _state in members):
         raise PermissionError("Owned group metadata contains a different effective user.")
-    unknown = [(pid, state[:16]) for pid, _uid, state in members if state[0] not in "ADILRSTUWXZ"]
+    unknown = [(pid, state[:16]) for pid, _uid, state in members if not known_process_state(state)]
     if unknown:
         raise ValueError("Owned group metadata contains an unknown process state: " + repr(unknown[:8]))
     return any(not state.startswith("Z") for _pid, _uid, state in members)
