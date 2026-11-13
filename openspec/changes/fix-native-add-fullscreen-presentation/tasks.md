@@ -67,3 +67,7 @@
 ## Dropped checks
 
 Owner decision (2026-11-13): the final check task 9.3 is removed and not run. The checks that `evidence.md` already records stay valid; this change makes no claim beyond them.
+
+Owner decision (2026-11-13): the one final check below is the only check this change still needs. The checks that `evidence.md` already records stay valid.
+
+- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.

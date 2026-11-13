@@ -21,12 +21,10 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Pass repository checks, fresh analysis, the full phone Simulator gate and complete iPad lane with comparison mode; inspect affected native renders.
 - [x] 4.2 Review scoped diffs, record evidence, validate specifications, commit and push intended changes, make PR 13 ready for review and merge it into main without hosted CI. Done: PR 13 merged into main as d6615e9c (see evidence.md).
 
 ## 5. Space menu delivery
 
-- [ ] 5.1 Qualify the original Menu label's 44-point target against the existing all-root center-tap oracle and actual touch recipient; reject the candidate if native delivery still fails.
 - [ ] 5.2 Preserve expanded and collapsed space context, remove temporary input diagnostics, and pass ordinary all-root menu and toolbar checks before final acceptance.
 
 ## 6. Populated Add presentation
@@ -61,3 +59,9 @@
 - [ ] 8.12 Correct confirmed Notifications, AX5 amount, clipped Note, retained M5 Cash release and Investment metadata fixture owners; bind Goal pixels to their actual amount leaf, preserve complete Investment Done captions, and qualify slow setup observations without late-pass credit, extra taps or changed10-second waits; run all original failed methods and retain their red SDK evidence.
 - [ ] 8.13 Use one complete twelve-case iPad registry, retain all original cases and exact inventory rejection, and resolve the original M5 Planning popup dismissal through actual native evidence without changing its single outside tap or closure assertions.
 - [ ] 8.14 Correct the observed empty-keyboard setup boundary, preserve invalid-geometry rejection and the original ten-second wait, correct DatePicker-owned reveal gestures with the same twelve-movement cap, and qualify the proven popup scalar boundary with the approved maximum0.000001-point comparison and all original owner/closure checks; integrate current Main and qualify the original affected methods and complete ordinary lanes.
+
+## Final check
+
+Owner decision (2026-11-13): the check tasks 4.1, 5.1 are replaced by the one final check below. The checks that `evidence.md` already records stay valid.
+
+- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.

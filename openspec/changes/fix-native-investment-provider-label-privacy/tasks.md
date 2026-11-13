@@ -8,5 +8,8 @@
 
 ## 2. Integration acceptance
 
-- [ ] 2.1 Run applicable lint, semantic and composed SDK checks; verify only Detail consumes the new projection.
-- [ ] 2.2 Root runs a relevant native hidden Detail fixture and inspects text/accessibility; record exact result without a live-provider claim.
+## Final check
+
+Owner decision (2026-11-13): the check tasks 2.1, 2.2 are replaced by the one final check below. The checks that `evidence.md` already records stay valid.
+
+- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.

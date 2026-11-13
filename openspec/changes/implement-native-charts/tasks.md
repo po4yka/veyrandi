@@ -34,5 +34,10 @@
 ## 7. Integration and validation
 
 - [x] 7.1 Merge the strings in both languages, the component crosswalk rows, and the dated handoff section; run `./tools/lint.sh`, `swift test`, and `./tools/check.sh`.
-- [ ] 7.2 Run `./tools/build.sh` and the relevant Simulator lanes on the dedicated device; inspect the new charts in light, dark, hidden, Russian, and one accessibility size; record the results and the unrun checks in `evidence.md`. The build, the lanes, and the light, English, and hidden renders are done; dark, Russian, and accessibility-size renders are not inspected (evidence.md, checks that did not run).
 - [x] 7.3 Validate the change strictly, commit the intended files, push the branch, and open the pull request. Done: PR 16 merged into main as de5f1c77 (see evidence.md).
+
+## Final check
+
+Owner decision (2026-11-13): the check task 7.2 is replaced by the one final check below. The checks that `evidence.md` already records stay valid.
+
+- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.

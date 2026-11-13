@@ -7,5 +7,9 @@
 ## 2. Correct and qualify the supported slice
 
 - [ ] 2.1 If the diagnostic supports the hypothesis, move only the existing status branch above unchanged Save in its existing native bottom inset.
-- [ ] 2.2 Qualify the complete original ordinary and shared largest English methods, preserving exact values, one retained review, reconfirmation, cash and relaunch assertions.
-- [ ] 2.3 Inspect original screenshots/AX and run applicable current-source check, full analysis/fresh build and relevant native checks before claiming integration; keep unobserved profiles open.
+
+## Final check
+
+Owner decision (2026-11-13): the check tasks 2.2, 2.3 are replaced by the one final check below. The checks that `evidence.md` already records stay valid.
+
+- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.

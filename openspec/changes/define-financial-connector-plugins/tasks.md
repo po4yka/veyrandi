@@ -70,5 +70,10 @@ red/green commands, test names and outcomes in evidence for each selected slice.
 ## 11. Final implementation integration
 
 - [ ] 11.1 Map all 35 spec scenarios to observed tests or justified manual checks and verify F-240–F-252 plus J-150–J-161 coverage without implementation placeholders or skipped acceptance.
-- [ ] 11.2 Run strict OpenSpec validation, ./tools/check.sh, applicable unsigned build, full dedicated Simulator layers and affected visual flows; record exact outcomes, environments and unrun checks.
 - [ ] 11.3 Inspect the final implementation diff for source rights, credentials, diagnostics, privacy and scope; mark tasks only after observed checks and archive only after actual implementation completion.
+
+## Final check
+
+Owner decision (2026-11-13): the check task 11.2 is replaced by the one final check below. The checks that `evidence.md` already records stay valid.
+
+- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.

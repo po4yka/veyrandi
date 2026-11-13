@@ -7,13 +7,11 @@
 
 - [x] 2.1 Replace the twelve client files' SDK writers and restoration paths, preserving all native and financial checks; list any current-route composition separately.
 - [x] 2.2 Review client composition and run relevant lint and diff checks.
-- [ ] 2.3 Observe applicable actual client native results and exact coverage, preserving every red and remaining iPad/Menu gap.
 
 ## 3. Enforce the authority boundary
 
 - [x] 3.1 Add the normal Shell Swift Testing source guard and its scanner boundary cases.
 - [x] 3.2 Run a deliberate forbidden-write compiler-backed red, restore the source, then observe green through the genuine gate.
-- [ ] 3.3 Observe applicable composed source, semantic, build and native checks before integration acceptance.
 
 ## 4. Refresh transient lock feedback after OS delivery
 
@@ -35,4 +33,8 @@
 
 The duplicate change verify-native-system-appearance was merged here. Its open tasks follow.
 
-- [ ] 2.3 Inspect native captures and complete applicable source/compiler and composed checks; retain each unverified boundary explicitly.
+## Final check
+
+Owner decision (2026-11-13): the check tasks 2.3, 3.3, 2.3 are replaced by the one final check below. The checks that `evidence.md` already records stay valid.
+
+- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.

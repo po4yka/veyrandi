@@ -11,11 +11,13 @@
 ## 3. Native status-area exclusion
 
 - [x] 3.1 Bound the measured surface by the exact native root bar, add the one-point narrow-band target and pass scoped checks.
-- [ ] 3.2 Qualify the original phone largest English/Russian menu methods and retained original iPad closure checks without extra taps or changed deadlines.
 
 ## Absorbed from correct-native-menu-audit-fixtures (2026-11-02)
 
 The duplicate change correct-native-menu-audit-fixtures was merged here. Its open tasks follow.
 
-- [ ] 2.2 Run the corrected five methods through the parent-owned native gate with zero failures or skips and inspect their original commands/audit results.
-- [ ] 2.3 Complete parent-owned composed source/compiler validation and record exact scope and remaining gaps.
+## Final check
+
+Owner decision (2026-11-13): the check tasks 3.2, 2.2, 2.3 are replaced by the one final check below. The checks that `evidence.md` already records stay valid.
+
+- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.
