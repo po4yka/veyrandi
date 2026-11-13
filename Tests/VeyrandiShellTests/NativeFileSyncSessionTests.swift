@@ -1,0 +1,212 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiUI
+
+@MainActor
+@Suite("File sync session")
+struct NativeFileSyncSessionTests {
+    private struct SealFailure: Error {}
+
+    private final class Scratch {
+        let folder: URL
+        let suite: String
+        let defaults: UserDefaults
+        init() throws {
+            folder = FileManager.default.temporaryDirectory.appending(path: "filesync-session-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            suite = "filesync-session-\(UUID().uuidString)"
+            defaults = try #require(UserDefaults(suiteName: suite))
+        }
+        var file: URL { folder.appending(path: NativeFileSync.fileName) }
+        deinit {
+            try? FileManager.default.removeItem(at: folder)
+            defaults.removePersistentDomain(forName: suite)
+        }
+    }
+
+    private static let code = try? NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
+
+    private func services(
+        sealed: Data = Data("sealed".utf8), failSeal: Bool = false, failCode: Bool = false
+    ) throws -> NativeFileSyncSession.Services {
+        let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
+        return .init(
+            seal: { _ in
+                if failSeal { throw SealFailure() }
+                return sealed
+            },
+            code: {
+                if failCode { throw SealFailure() }
+                return code
+            })
+    }
+
+    @Test("Without a folder nothing is uploaded and the status is never uploaded")
+    func noFolder() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        #expect(session.folder == nil)
+        #expect(session.fileURL == nil)
+        #expect(session.status == .neverUploaded)
+        await session.upload()
+        #expect(session.state == nil)
+        #expect(!session.failed)
+        #expect(!session.busy)
+    }
+
+    @Test("A chosen folder is remembered by a new session, with no file yet")
+    func chooseFolder() throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        session.choose(scratch.folder)
+        #expect(session.folder != nil)
+        #expect(session.fileURL?.lastPathComponent == NativeFileSync.fileName)
+        #expect(session.status == .neverUploaded)
+        let again = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        #expect(again.fileURL?.lastPathComponent == NativeFileSync.fileName)
+    }
+
+    @Test("Upload writes the sealed bytes, shows up to date, and survives a new session")
+    func upload() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        session.choose(scratch.folder)
+        await session.upload()
+        #expect(try Data(contentsOf: scratch.file) == Data("sealed".utf8))
+        #expect(session.status == .upToDate)
+        #expect(session.state != nil)
+        #expect(!session.failed)
+        #expect(!session.busy)
+        let again = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        #expect(again.state == session.state)
+        #expect(again.status == .upToDate)
+    }
+
+    @Test("A file changed elsewhere is not overwritten until Replace")
+    func changedElsewhere() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(
+            services: try services(sealed: Data("mine".utf8)), defaults: scratch.defaults)
+        session.choose(scratch.folder)
+        await session.upload()
+        try Data("other device".utf8).write(to: scratch.file)
+        session.refresh()
+        #expect(session.status == .changedElsewhere)
+        await session.upload()
+        #expect(try Data(contentsOf: scratch.file) == Data("other device".utf8))
+        #expect(session.status == .changedElsewhere)
+        #expect(!session.failed)
+        await session.upload(replacing: true)
+        #expect(try Data(contentsOf: scratch.file) == Data("mine".utf8))
+        #expect(session.status == .upToDate)
+        #expect(!session.failed)
+    }
+
+    @Test("A deleted file shows as missing")
+    func missing() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        session.choose(scratch.folder)
+        await session.upload()
+        try FileManager.default.removeItem(at: scratch.file)
+        session.refresh()
+        #expect(session.status == .missing)
+    }
+
+    @Test("A failed seal or code sets failed, writes nothing, and a later upload clears it")
+    func failures() async throws {
+        let scratch = try Scratch()
+        let sealFails = NativeFileSyncSession(services: try services(failSeal: true), defaults: scratch.defaults)
+        sealFails.choose(scratch.folder)
+        await sealFails.upload()
+        #expect(sealFails.failed)
+        #expect(!FileManager.default.fileExists(atPath: scratch.file.path))
+        #expect(sealFails.state == nil)
+        #expect(!sealFails.busy)
+        let codeFails = NativeFileSyncSession(services: try services(failCode: true), defaults: scratch.defaults)
+        await codeFails.upload()
+        #expect(codeFails.failed)
+        let works = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        await works.upload()
+        #expect(!works.failed)
+        #expect(works.status == .upToDate)
+    }
+
+    @Test("Forget drops the folder and the state but keeps the file")
+    func forget() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        session.choose(scratch.folder)
+        await session.upload()
+        session.forget()
+        #expect(session.folder == nil)
+        #expect(session.state == nil)
+        #expect(session.status == .neverUploaded)
+        #expect(FileManager.default.fileExists(atPath: scratch.file.path))
+        let again = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        #expect(again.folder == nil)
+    }
+
+    @Test("Choosing a folder again forgets what the earlier folder uploaded")
+    func chooseAgainResetsState() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        session.choose(scratch.folder)
+        await session.upload()
+        #expect(session.state != nil)
+        session.choose(scratch.folder)
+        #expect(session.state == nil)
+        #expect(session.status == .changedElsewhere)
+    }
+
+    @Test("The code is read on demand, and a failure gives none")
+    func code() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        #expect(await session.code() == Self.code)
+        let broken = NativeFileSyncSession(services: try services(failCode: true), defaults: scratch.defaults)
+        #expect(await broken.code() == nil)
+    }
+
+    @Test("A second upload while one runs is ignored")
+    func busyIgnoresSecondUpload() async throws {
+        let scratch = try Scratch()
+        let gate = UploadGate()
+        let counter = SealCounter()
+        let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
+        let session = NativeFileSyncSession(
+            services: .init(
+                seal: { _ in
+                    await counter.increment()
+                    await gate.wait()
+                    return Data("sealed".utf8)
+                },
+                code: { code }),
+            defaults: scratch.defaults)
+        session.choose(scratch.folder)
+        let first = Task { await session.upload() }
+        while !session.busy { await Task.yield() }
+        await session.upload()
+        await gate.open()
+        await first.value
+        #expect(await counter.value == 1)
+        #expect(!session.busy)
+        #expect(session.status == .upToDate)
+    }
+}
+
+private actor SealCounter {
+    private(set) var value = 0
+    func increment() { value += 1 }
+}
+
+private actor UploadGate {
+    private var opened = false
+    private var waiter: CheckedContinuation<Void, Never>?
+    func wait() async {
+        if opened { return }
+        await withCheckedContinuation { waiter = $0 }
+    }
+    func open() { opened = true; waiter?.resume(); waiter = nil }
+}

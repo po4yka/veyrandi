@@ -12,18 +12,14 @@ public protocol NativeBudgetWarningCenter: Sendable {
 public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
     private let center = UNUserNotificationCenter.current()
     private let namespace: UUID?
-    private let defaults: UserDefaults
-    private var key: String {
-        "dev.po4yka.veyrandi.budget-warning.sent" + (namespace.map { "." + $0.uuidString } ?? "")
-    }
+    private let sent: NativeSentBudgetWarnings
 
     public init(isolatedTestNamespace: UUID? = nil, defaults: UserDefaults = .standard) {
         namespace = isolatedTestNamespace
-        self.defaults = defaults
+        sent = NativeSentBudgetWarnings(namespace: isolatedTestNamespace, defaults: defaults)
     }
 
     public func send(_ warnings: [SystemSurfaceBudgetWarning], locale: Locale) async throws {
-        var sent = Set(defaults.stringArray(forKey: key) ?? [])
         let new = warnings.filter { !sent.contains($0.id) }
         guard !new.isEmpty else { return }
         let authorization = try await NativeNotificationRead.value { reply in
@@ -44,7 +40,6 @@ public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
             try Task.checkCancellation()
             try await center.add(request)
             sent.insert(warning.id)
-            defaults.set(Array(sent).sorted(), forKey: key)
         }
     }
 }

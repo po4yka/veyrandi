@@ -1,6 +1,6 @@
 #if canImport(CloudKit)
     import CloudKit
-    public import VeyrandiApplication
+    import VeyrandiApplication
 
     extension CloudKitSyncTransport {
         /// A record that iCloud refused for lack of space makes the whole upload a storage-full state: the waiting

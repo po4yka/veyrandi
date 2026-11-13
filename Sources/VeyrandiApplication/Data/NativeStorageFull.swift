@@ -1,4 +1,4 @@
-public import Foundation
+import Foundation
 
 /// Finds a save that failed because the device storage is full: the file system, or SQLite under SwiftData.
 public enum NativeStorageFull {

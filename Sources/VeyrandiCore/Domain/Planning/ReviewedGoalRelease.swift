@@ -1,4 +1,4 @@
-public import Foundation
+import Foundation
 
 /// A reviewed release of goal money: a withdrawal of part of one assignment, or the reversal of a whole assignment
 /// with its reason. The cash stays in its account; only the reservation for the goal ends.

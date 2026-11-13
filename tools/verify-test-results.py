@@ -14,7 +14,7 @@ IPAD_CASES = {
     "ShellAddInkTests/testEntryMethodInkInLightAppearance()",
     "ShellAddInkTests/testEntryMethodInkInDarkAppearance()",
     "ShellEmptyStateTests/testEnglishNoMatchingRecordsIsFullyRendered()",
-    "ShellEmptyStateTests/testRussianNoBudgetRecordsIsFullyRendered()",
+    "ShellEmptyStateTests/testRussianNoBudgetIsFullyRendered()",
     "ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
     "ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
     "ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose()",

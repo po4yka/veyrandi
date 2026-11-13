@@ -7,7 +7,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INPUTS = ("project.yml", "Package.swift", "App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests",
-          "Widgets", "config", "Veyrandi.xcodeproj")
+          "Widgets", "Share", "config", "Veyrandi.xcodeproj")
 PROJECT = pathlib.Path("Veyrandi.xcodeproj/project.pbxproj")
 
 

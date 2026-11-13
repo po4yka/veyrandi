@@ -391,7 +391,7 @@ class VerifyProjectTests(unittest.TestCase):
             shutil.copy2(ROOT / "tools/verify-project.py", checkout / "tools")
             (checkout / "project.yml").write_text("name: Veyrandi\ntargets:\n  App:\n    type: unknown-type\n")
             (checkout / "Package.swift").write_text("")
-            for name in ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets", "config"):
+            for name in ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets", "Share", "config"):
                 (checkout / name).mkdir()
             result = subprocess.run([sys.executable, str(checkout / "tools/verify-project.py")],
                                     capture_output=True, text=True, timeout=120, check=False)

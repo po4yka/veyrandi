@@ -1,6 +1,6 @@
 public import Foundation
 public import VeyrandiApplication
-public import VeyrandiCore
+import VeyrandiCore
 
 /// Why a statistics read failed. No case carries a URL, a header, or a body.
 public enum NativeStatisticsError: Error, Equatable, Sendable {

@@ -688,7 +688,8 @@ return { bg: cs.backgroundColor, deep, color: cs.color };"""
 
 
 class HiddenAndEmptySentenceTests(unittest.TestCase):
-    """CC-12: a hidden sentence is one whole sentence (subject, colon, what is hidden), not a fragment followed by "Amounts are hidden."; an empty
+    """CC-12: a hidden sentence is one whole sentence (subject, colon, what is hidden), not a fragment followed by "Amounts are hidden."
+    The Difference card says only "Amounts are hidden." because its caption already shows the scope and period; an empty
     card does not say its state word three times (hero, caption, sentence)."""
 
     HIDDEN = {'difference-card.html': ('hidden', 'hidden-incomplete', 'card-dark', 'stk-many-hidden', 'ru-hidden'),
@@ -706,7 +707,11 @@ class HiddenAndEmptySentenceTests(unittest.TestCase):
                 for case in ids:
                     text = self.sentence(data[case])
                     with self.subTest(name=name, lang=lang, case=case):
-                        self.assertRegex(text, r'^[^.!?]+: (?:amounts|суммы)[^.!?]*(?:are hidden|скрыты)[^.!?]*\.$', text)
+                        if name == 'difference-card.html':
+                            # The Difference caption already shows the period and the scope (c2bbea6e), so the sentence names neither.
+                            self.assertEqual(text, 'Суммы скрыты.' if lang == 'ru' or case == 'ru-hidden' else 'Amounts are hidden.')
+                        else:
+                            self.assertRegex(text, r'^[^.!?]+: (?:amounts|суммы)[^.!?]*(?:are hidden|скрыты)[^.!?]*\.$', text)
 
     def test_an_empty_card_does_not_repeat_its_state_word_in_its_sentence(self):
         found = 0

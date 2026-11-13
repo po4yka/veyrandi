@@ -412,8 +412,10 @@ class MotionBoardTests(unittest.TestCase):
         self.assertIn('role="region" tabindex="0" aria-label="Motion by interaction"', region)
         rows = re.findall(r'<tr><td class="k">(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', region)
         expected = design_table()
-        self.assertEqual(len(expected), 17)
-        self.assertEqual([list(r[:3]) for r in rows], [[c.replace("&", "&amp;") for c in e] for e in expected], "all rows of the section 10 table, word for word")
+        self.assertEqual(len(expected), 18)
+        # Markdown bold in DESIGN.md is <b> on the board.
+        expected = [[re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", c).replace("&", "&amp;") for c in e] for e in expected]
+        self.assertEqual([list(r[:3]) for r in rows], expected, "all rows of the section 10 table, word for word")
         self.assertIn("<th>Reduce Motion equivalent</th>", region)
         self.assertTrue(all(r[3].startswith(("Specimen", "Related", "Text only")) for r in rows))
         self.assertEqual(sorted(r[0] for r in rows if r[3].startswith("Specimen")), ["Amount update", "Card to detail", "Cash flow mode", "Context opening", "Goal reached", "Hide or show amounts"])

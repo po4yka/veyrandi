@@ -1,4 +1,4 @@
-public import Foundation
+import Foundation
 public import VeyrandiCore
 
 /// Readable lists of records for a statement PDF and a CSV of chosen records. Not a restore archive.

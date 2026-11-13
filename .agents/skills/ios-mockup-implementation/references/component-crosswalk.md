@@ -34,7 +34,6 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | Goal target and cash assignment input completion | `NativeGoalInputActions` | `Sources/VeyrandiUI/Planning/NativeGoalInputActions.swift` | Shared native Done and Save actions; adaptive layout retains each editor's existing save authority. |
 | Hidden amounts (`••••`) | `amountsHidden` | `Sources/VeyrandiUI/Privacy/AmountsHidden.swift` | The environment value; spoken text is hidden too. |
 | App cover when the scene is not active | `PrivacyCover` | `Sources/VeyrandiUI/Privacy/PrivacyCover.swift` | App name only (DESIGN.md section 12). |
-| Root with no data | `RootEmptyState` | `Sources/VeyrandiUI/Destinations/RootEmptyState.swift` | |
 | Overview lead sheet, region "lead sheet" | `DifferenceCard` | `Sources/VeyrandiUI/SummaryCard/DifferenceCard.swift` | Hero and sentence; `difference-card.html` is its catalog. |
 | Hero figure (Geist) | `HeroFigure` | `Sources/VeyrandiUI/SummaryCard/HeroFigure.swift` | |
 | Summary sentence card | `SummarySentence` | `Sources/VeyrandiUI/SummaryCard/SummarySentence.swift` | At most one chip. |
