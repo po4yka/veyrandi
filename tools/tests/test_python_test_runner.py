@@ -65,14 +65,20 @@ class PythonTestRunnerTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("No Python tests were discovered", result.stderr)
 
-    def test_high_core_host_never_exceeds_four_actual_workers(self):
+    def test_high_core_host_never_exceeds_eight_actual_workers(self):
+        self.assert_peak_workers(cpus=12, limit=8)
+
+    def test_two_core_host_never_exceeds_two_actual_workers(self):
+        self.assert_peak_workers(cpus=2, limit=2)
+
+    def assert_peak_workers(self, cpus, limit):
         with tempfile.TemporaryDirectory() as folder:
             root = pathlib.Path(folder)
             database = root / "workers.sqlite"
             with sqlite3.connect(database) as connection:
                 connection.execute("CREATE TABLE workers (active INTEGER, peak INTEGER)")
                 connection.execute("INSERT INTO workers VALUES (0, 0)")
-            (root / "sitecustomize.py").write_text("import os\nos.cpu_count = lambda: 12\n")
+            (root / "sitecustomize.py").write_text(f"import os\nos.cpu_count = lambda: {cpus}\n")
             barrier = """
 import os, pathlib, sqlite3, time
 
@@ -98,13 +104,17 @@ ManyTests.tearDownClass = classmethod(stop_worker)
                                RUNNER_WORKER_RELEASE=str(release))
             process = subprocess.Popen([sys.executable, str(RUNNER), folder], env=environment,
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            held = 0
             try:
-                deadline = time.monotonic() + 5
-                while time.monotonic() < deadline and process.poll() is None:
+                # Hold every worker at the barrier until the limit is reached, then wait a little for an extra one.
+                deadline = time.monotonic() + 20
+                while time.monotonic() < deadline and process.poll() is None and held < limit:
                     with sqlite3.connect(database) as connection:
-                        peak = connection.execute('SELECT peak FROM workers').fetchone()[0]
-                    if peak > 4: break
+                        held = connection.execute('SELECT peak FROM workers').fetchone()[0]
                     time.sleep(0.01)
+                time.sleep(0.5)
+                with sqlite3.connect(database) as connection:
+                    held = connection.execute('SELECT peak FROM workers').fetchone()[0]
             finally:
                 release.touch()
                 stdout, stderr = process.communicate(timeout=40)
@@ -113,8 +123,8 @@ ManyTests.tearDownClass = classmethod(stop_worker)
             self.assertEqual(process.returncode, 0, stderr)
             self.assertIn("Ran 160 tests", stdout)
             self.assertEqual(active, 0)
-            self.assertGreater(peak, 0)
-            self.assertLessEqual(peak, 4, f"Actual simultaneous test workers: {peak}")
+            self.assertEqual(held, limit, f"Simultaneous workers held at the barrier: {held}")
+            self.assertLessEqual(peak, limit, f"Actual simultaneous test workers: {peak}")
 
     def test_a_worker_that_stops_without_a_result_fails(self):
         result = self.run_suite({"test_a.py": "import os\nimport unittest\n\nclass ExitTests(unittest.TestCase):\n    def test_exit(self):\n        os._exit(0)\n"})

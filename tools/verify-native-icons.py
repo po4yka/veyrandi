@@ -280,10 +280,41 @@ def verify_index(repo, source_paths):
     print(f'Git index: {len(entries)} eligible icon artifacts match the validated working files.')
 
 
+def compare_layer(key, layer, path, images, rgba, used, size):
+    color, mask, mono = (images[field][2] for field in ('png', 'mask', 'mono'))
+    alpha = color[3::4]
+    require(alpha == mono[3::4], f'Mono alpha mismatch: {path(layer["mono"])}')
+    require(mono[::4] == mono[1::4] == mono[2::4], f'Mono must be grayscale: {path(layer["mono"])}')
+    support = bytes(255 if value else 0 for value in alpha)
+    require(mask[::4] == support and mask[1::4] == support and mask[2::4] == support
+            and mask[3::4] == bytes([255]) * size,
+            f'mask support mismatch: {path(layer["mask"])}')
+    active = 0
+    color_path = path(layer['png'])
+    for pixel, value in enumerate(alpha):
+        if value:
+            if used[pixel]:
+                raise InvalidArtifact(f'overlapping semantic layers: {key}: {layer["name"]}')
+            used[pixel] = 1
+            active += 1
+            offset = pixel * 4
+            if color[offset:offset + 4] != rgba[offset:offset + 4]:
+                raise InvalidArtifact(f'assembly pixel mismatch: {color_path}: pixel {pixel}')
+    require(active == layer['pixels'], f'layer pixel count mismatch: {path(layer["png"])}')
+
+
 def verify(repo):
     root = confined(repo, repo, 'artwork/ios-app-icons/semantic')
     manifest_path = root / 'manifest.json'
-    manifest = load_json(manifest_path)
+    manifest_bytes = read_file(manifest_path)
+    manifest = json.loads(manifest_bytes)
+    review = root / 'simulator-review'
+    captures_bytes = read_file(review / 'manifest.json')
+    # Every compared image is pinned by SHA-256 in these two manifests, so equal bytes give the same pixel result.
+    pixel_key = hashlib.sha256(b''.join(hashlib.sha256(part).digest() for part in
+                                        (Path(__file__).read_bytes(), manifest_bytes, captures_bytes))).hexdigest()
+    stamp = repo / '.local-output' / 'native-icon-pixels.sha256'
+    compare = not (stamp.is_file() and stamp.read_text() == pixel_key)
     items = manifest['items']
     require(items and len({item['key'] for item in items}) == len(items), 'empty or duplicate icon items')
     require(tuple(manifest['appearances']) == APPEARANCES, 'appearance contract mismatch')
@@ -292,7 +323,7 @@ def verify(repo):
     require(isinstance(canvas, list) and len(canvas) == 2
             and all(type(value) is int and value > 0 for value in canvas)
             and canvas[0] * canvas[1] <= MAX_PIXELS, 'invalid source_size_pixels collection contract')
-    combined = {'manifest.json': read_file(manifest_path)}
+    combined = {'manifest.json': manifest_bytes}
     parts = exports = 0
     primary = None
     source_paths = set()
@@ -301,7 +332,7 @@ def verify(repo):
         path = lambda name: confined(repo, root, name)
         source_path = path(item['source'])
         source_paths.add(source_path.relative_to(repo).as_posix())
-        source = decode_png(hashed(source_path, item['source_sha256']), source_path)
+        source = decode_png(hashed(source_path, item['source_sha256']), source_path, pixels=compare)
         width, height, rgba = source
         require((width, height) == tuple(canvas), f'source canvas mismatch: {source_path}: expected {canvas}')
         used = bytearray(width * height)
@@ -312,32 +343,14 @@ def verify(repo):
             images = {}
             for field in ('png', 'mask', 'mono'):
                 p = path(layer[field])
-                images[field] = decode_png(hashed(p, layer[field + '_sha256']), p)
+                images[field] = decode_png(hashed(p, layer[field + '_sha256']), p, pixels=compare)
                 require(images[field][:2] == (width, height), f'layer dimensions mismatch: {p}')
-            color, mask, mono = (images[field][2] for field in ('png', 'mask', 'mono'))
-            alpha = color[3::4]
-            require(alpha == mono[3::4], f'Mono alpha mismatch: {path(layer["mono"])}')
-            require(mono[::4] == mono[1::4] == mono[2::4], f'Mono must be grayscale: {path(layer["mono"])}')
-            support = bytes(255 if value else 0 for value in alpha)
-            require(mask[::4] == support and mask[1::4] == support and mask[2::4] == support
-                    and mask[3::4] == bytes([255]) * (width * height),
-                    f'mask support mismatch: {path(layer["mask"])}')
-            active = 0
-            color_path = path(layer['png'])
-            for pixel, value in enumerate(alpha):
-                if value:
-                    if used[pixel]:
-                        raise InvalidArtifact(f'overlapping semantic layers: {key}: {layer["name"]}')
-                    used[pixel] = 1
-                    active += 1
-                    offset = pixel * 4
-                    if color[offset:offset + 4] != rgba[offset:offset + 4]:
-                        raise InvalidArtifact(f'assembly pixel mismatch: {color_path}: pixel {pixel}')
-            require(active == layer['pixels'], f'layer pixel count mismatch: {path(layer["png"])}')
+            if compare:
+                compare_layer(key, layer, path, images, rgba, used, width * height)
             known_assets.update((layer['png_sha256'], layer['mono_sha256']))
             required_color_assets.add(layer['png_sha256'])
             parts += 1
-        require(used == bytearray(bool(a) for a in rgba[3::4]), f'assembly gap or extra pixels: {key}')
+        require(not compare or used == bytearray(bool(a) for a in rgba[3::4]), f'assembly gap or extra pixels: {key}')
         metadata = load_json(path(item['metadata']))
         require(all(metadata.get(field) == value for field, value in item.items()), f'stale materials metadata: {key}')
         document = path(item['native'])
@@ -392,22 +405,26 @@ def verify(repo):
     require(primary is not None, 'missing canonical norn-04 icon')
     app = confined(repo, repo, 'App/VeyrandiNorn04.icon')
     require(inventory(repo, app) == primary, f'primary App icon differs from canonical norn-04: {app}')
-    review = root / 'simulator-review'
-    captures = load_json(review / 'manifest.json')
+    captures = json.loads(captures_bytes)
     require(confined(repo, review, captures['primary_document']) == app, 'capture primary document mismatch')
     require(captures['cases'] and len(captures['cases']) == captures['verified_appearance_captures'],
             'capture count mismatch')
     for case in captures['cases']:
         screenshot_path = confined(repo, review, case['screenshot'])
         crop_path = confined(repo, review, case['crop'])
-        crop = decode_png(hashed(crop_path, case['crop_sha256']), crop_path)
+        crop = decode_png(hashed(crop_path, case['crop_sha256']), crop_path, pixels=compare)
         box = case['crop_box_pixels']
         require(len(box) == 4 and all(type(value) is int for value in box), f'invalid crop box: {crop_path}')
         require(case['crop_resampled'] is False, f'invalid raw crop: {crop_path}')
-        expected = decode_png(hashed(screenshot_path, case['screenshot_sha256']), screenshot_path, box=box)
-        require(crop == expected, f'raw screenshot crop mismatch: {crop_path}')
+        expected = decode_png(hashed(screenshot_path, case['screenshot_sha256']), screenshot_path,
+                              pixels=compare, box=box)
+        require(not compare or crop == expected, f'raw screenshot crop mismatch: {crop_path}')
+    if compare:
+        stamp.parent.mkdir(exist_ok=True)
+        stamp.write_text(pixel_key)
     print(f'Native icons: {len(items)} exact source assemblies, {parts} semantic parts, {exports} native exports, '
-          f'{len(items) + 1} archives, primary 04 copy, {len(captures["cases"])} raw captures verified.')
+          f'{len(items) + 1} archives, primary 04 copy, {len(captures["cases"])} raw captures verified'
+          + ('.' if compare else '; pixels match the last pass with the same manifests.'))
     return source_paths
 
 

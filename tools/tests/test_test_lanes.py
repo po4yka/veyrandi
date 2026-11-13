@@ -490,8 +490,14 @@ class PackageCheckCommandTests(unittest.TestCase):
     def test_coverage_failure_preserves_the_combined_report_before_verification(self):
         self.assert_check_command(coverage_status=9)
 
-    def test_token_failure_runs_once_and_stops_before_swift(self):
+    def test_token_failures_are_reported_apart_and_stop_before_swift(self):
         self.assert_check_command(token_status=1)
+
+    def test_one_failed_check_is_named_and_stops_before_swift(self):
+        self.assert_check_command(token_status=1, failing_pages=["widgets"])
+
+    def test_a_different_tool_version_stops_before_any_source_check(self):
+        self.assert_check_command(xcodegen_version="Version: 2.45.0")
 
     def test_ci_always_retains_the_exact_combined_coverage_report(self):
         workflow = (ROOT / ".github/actions/retain-ios-results/action.yml").read_text(encoding="utf-8")
@@ -502,7 +508,10 @@ class PackageCheckCommandTests(unittest.TestCase):
         self.assertIn("          .local-output/tests-*-summary.json\n", retention)
         self.assertIn("          .local-output/tests-*-tests.json\n", retention)
 
-    def assert_check_command(self, coverage_status=0, token_status=0):
+    def assert_check_command(self, coverage_status=0, token_status=0, failing_pages=None,
+                             xcodegen_version="Version: 2.46.0"):
+        pages = ["index", "root-screens", "upcoming-calendar", "widgets", "card-use-cases", "difference-card"]
+        failing_pages = failing_pages or (pages if token_status else [])
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
             (root / "tools").mkdir()
@@ -525,16 +534,25 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "name = pathlib.Path(sys.argv[0]).name\n"
                 "with open(os.environ['CHECK_CALLS'], 'a') as output:\n"
                 "    output.write(json.dumps([name, *sys.argv[1:]]) + '\\n')\n"
-                "if name == 'xcodegen': print('Version: 2.46.0')\n"
+                "if name == 'xcodegen': print(os.environ['CHECK_XCODEGEN_VERSION'])\n"
+                # actionlint starts before the token checks and waits for one, so a sequential script fails here.
+                "if name == 'actionlint':\n"
+                "    import time\n"
+                "    deadline = time.monotonic() + 10\n"
+                "    while 'token-matrix.py' not in pathlib.Path(os.environ['CHECK_CALLS']).read_text():\n"
+                "        if time.monotonic() > deadline: sys.exit(3)\n"
+                "        time.sleep(0.01)\n"
                 "if name == 'swift' and '--show-codecov-path' in sys.argv:\n"
                 "    print(os.environ['CHECK_REPORT'])\n"
                 "if name == 'xcrun': print('{}')\n"
                 "if name == 'python3' and any(argument.endswith('/token-matrix.py') for argument in sys.argv):\n"
-                "    if int(os.environ['CHECK_TOKEN_STATUS']):\n"
-                "        print('FAIL controlled token contrast')\n"
+                "    page = pathlib.Path(sys.argv[2]).stem\n"
+                "    if page in os.environ['CHECK_TOKEN_PAGES'].split(','):\n"
+                "        print('FAIL controlled token contrast ' + page)\n"
                 "        print('Gate: 1 failure(s), 0 warning(s).')\n"
-                "        print('controlled token stderr', file=sys.stderr)\n"
-                "    sys.exit(int(os.environ['CHECK_TOKEN_STATUS']))\n"
+                "        print('controlled token stderr ' + page, file=sys.stderr)\n"
+                "        sys.exit(int(os.environ['CHECK_TOKEN_STATUS']))\n"
+                "    sys.exit(0)\n"
                 "if name == 'python3' and 'tools/verify-coverage.py' in sys.argv:\n"
                 "    retained = pathlib.Path('.local-output/package-coverage.json')\n"
                 "    if retained.exists():\n"
@@ -552,23 +570,37 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "CHECK_SEEN_REPORT": str(root / "seen-report.json"),
                 "CHECK_COVERAGE_STATUS": str(coverage_status),
                 "CHECK_TOKEN_STATUS": str(token_status),
+                "CHECK_TOKEN_PAGES": ",".join(failing_pages),
+                "CHECK_XCODEGEN_VERSION": xcodegen_version,
             })
             result = subprocess.run(
                 ["bash", str(root / "tools/check.sh")], env=environment,
                 capture_output=True, text=True, check=False,
             )
-            self.assertEqual(result.returncode, token_status or coverage_status, result.stderr)
             invocations = [json.loads(line) for line in calls.read_text().splitlines()]
+            if xcodegen_version != "Version: 2.46.0":
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("Use XcodeGen 2.46.0.", result.stderr)
+                self.assertEqual(invocations, [["xcodegen", "--version"]])
+                return
+            self.assertEqual(result.returncode, token_status or coverage_status, result.stderr)
             swift_calls = [call for call in invocations if call[0] == "swift"]
             if token_status:
                 token_calls = [call for call in invocations if any(
                     argument.endswith("/token-matrix.py") for argument in call)]
-                self.assertEqual(len(token_calls), 1, token_calls)
-                self.assertEqual(invocations[-1], token_calls[0], invocations)
+                # Concurrent checks start in any order.
+                self.assertEqual(sorted(pathlib.Path(call[2]).stem for call in token_calls), sorted(pages), token_calls)
                 self.assertEqual(swift_calls, [])
-                self.assertIn("FAIL controlled token contrast", result.stderr)
-                self.assertIn("Gate: 1 failure(s), 0 warning(s).", result.stderr)
-                self.assertIn("controlled token stderr", result.stderr)
+                self.assertIn(["plutil", "-lint", "App/PrivacyInfo.xcprivacy", "Widgets/PrivacyInfo.xcprivacy",
+                               "Share/PrivacyInfo.xcprivacy"], invocations, "checks after the failed ones still run")
+                # Each failed check prints its own log in one block, apart from the other checks.
+                blocks = re.split(r"^(token-matrix-[\w-]+) failed:\n", result.stderr, flags=re.M)[1:]
+                reported = dict(zip(blocks[::2], blocks[1::2]))
+                self.assertEqual(sorted(reported), sorted(f"token-matrix-{page}" for page in failing_pages))
+                for page in failing_pages:
+                    self.assertEqual(sorted(reported[f"token-matrix-{page}"].splitlines()), sorted([
+                        f"FAIL controlled token contrast {page}", "Gate: 1 failure(s), 0 warning(s).",
+                        f"controlled token stderr {page}"]))
                 return
             self.assertEqual(swift_calls, [
                 ["swift", "test", "--jobs", "4", "--experimental-maximum-parallelization-width", "4",

@@ -158,6 +158,13 @@ class NativeIconVerificationTests(unittest.TestCase):
         self.save()
         self.reject('assembly pixel mismatch')
 
+    def test_a_passing_run_reuses_pixels_only_for_the_same_manifests(self):
+        self.assertEqual(self.run_cli().returncode, 0)
+        again = self.run_cli()
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertIn('pixels match the last pass', again.stdout)
+        self.test_refreshed_color_hash_cannot_hide_pixel_drift()
+
     def test_overlapping_layers_are_rejected_even_with_consistent_masks(self):
         second = self.item['layers'][1]
         pixels = self.source_pixels[:8] + bytes(16) + self.source_pixels[24:]

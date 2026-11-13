@@ -171,6 +171,14 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh ui
 ```
 
+`./tools/check.sh` runs in three phases. First it checks the pinned tool versions.
+Then it starts all source checks at the same time, each with its own log in
+`.local-output/check/`, and waits for all of them. If a check fails, it prints the
+name and the log of each failed check and stops before the package tests. Last, it
+runs the package tests and the coverage floor. The icon validator reuses its pixel
+result while its script and both icon manifests are unchanged, and the artwork check
+trusts Git's stat-based comparison of the working files with the index.
+
 `./tools/check.sh` uses four compilation jobs and a Swift Testing parallelization
 width of four. It retains concurrency within each test and runs every package test.
 It runs the package tests with code coverage and compares the line
@@ -190,7 +198,8 @@ The Simulator test action collects no code coverage; the package floor is the
 coverage gate.
 
 `./tools/check.sh` runs the Python tool tests with `tools/run-python-tests.py`.
-It runs batches of test IDs in parallel worker processes. A failed test, an
+It runs batches of test IDs in at most eight parallel worker processes, or fewer
+on a host with fewer CPUs. A failed test, an
 import error, or a worker without a result fails the command and names the test
 or module. For one module, run
 `python3 -m unittest discover -s tools/tests -p 'test_name.py'`.

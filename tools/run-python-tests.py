@@ -45,7 +45,8 @@ def run(batch):
     return result.stderr + result.stdout + ('' if ran else f"\nThe worker stopped without a result for: {' '.join(batch)}\n")
 
 
-with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+# Eight was faster than four and all 14 CPUs on the measured host (speed-up-source-check evidence.md).
+with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
     failures = [output for output in pool.map(run, batches) if output]
 for error in loader.errors:
     sys.stderr.write(error + '\n')

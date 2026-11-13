@@ -19,7 +19,8 @@ MOCKUPS = ROOT / 'docs/design/mockups'
 def css_rules(source, needle):
     """Return the (selector, body) pairs of the CSS rules whose selector contains the needle."""
     source = re.sub(r'/\*.*?\*/', '', source, flags=re.S)
-    return [(s.strip(), b) for s, b in re.findall(r'([^{}]*' + re.escape(needle) + r'[^{}]*)\{([^{}]*)\}', source) if '`' not in s and '$' not in s]
+    # The lookbehind starts each try only after a rule boundary; without it the scan is quadratic.
+    return [(s.strip(), b) for s, b in re.findall(r'((?<![^{}])[^{}]*' + re.escape(needle) + r'[^{}]*)\{([^{}]*)\}', source) if '`' not in s and '$' not in s]
 
 
 def rgb(hex_color):

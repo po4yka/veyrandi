@@ -7,5 +7,5 @@ if [ "$#" -ne 0 ]; then
 fi
 test "$(swiftlint version)" = '0.65.1' || { echo 'Use SwiftLint 0.65.1 from mise.' >&2; exit 1; }
 # An explicit --config suppresses nested test configs. Use root discovery.
-swiftlint lint --strict --quiet --no-cache
-xcrun swift-format lint --strict --recursive App Sources Tests UITests E2ETests SnapshotTests Widgets Share Package.swift
+swiftlint lint --strict --quiet
+xcrun swift-format lint --strict --parallel --recursive App Sources Tests UITests E2ETests SnapshotTests Widgets Share Package.swift

@@ -3,33 +3,77 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 test "$(xcodegen --version)" = 'Version: 2.46.0' || { echo 'Use XcodeGen 2.46.0.' >&2; exit 1; }
 test "$(node --version)" = 'v26.13.0' || { echo 'Use Node 26.13.0: mise exec -- ./tools/check.sh.' >&2; exit 1; }
-python3 tools/verify-artwork-lfs.py
-python3 tools/verify-native-icons.py --index
-./tools/check-specs.sh
-actionlint
-zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
-gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
-python3 tools/mockup_browser.py verify
-python3 tools/run-python-tests.py
-python3 tools/verify-project.py
-python3 tools/verify-skills.py
+
+# The source checks are independent and write no shared file, so they run at the same time.
+logs=.local-output/check
+mkdir -p "$logs"
+rm -f "$logs"/*.log
+names=()
+pids=()
+# An early exit or an interrupt stops each check that still runs, with its children (bash 3.2 has no setsid).
+# Each process stops before its children are listed, so no runner starts a child that the list misses.
+tree() {
+  local child
+  kill -STOP "$1" 2> /dev/null || return 0
+  echo "$1"
+  for child in $(pgrep -P "$1"); do
+    tree "$child"
+  done
+}
+stop_checks() {
+  local pid process all=()
+  # Only running checks: the PID of a finished check can belong to another process now.
+  for pid in $(jobs -pr); do
+    while read -r process; do all+=("$process"); done < <(tree "$pid")
+  done
+  # The guard keeps an empty list valid in bash 3.2. A stopped process ends when it continues.
+  kill ${all[@]+"${all[@]}"} 2> /dev/null || true
+  kill -CONT ${all[@]+"${all[@]}"} 2> /dev/null || true
+}
+trap stop_checks EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+start() {
+  local name="$1"
+  shift
+  "$@" > "$logs/$name.log" 2>&1 &
+  names+=("$name")
+  pids+=("$!")
+}
+start artwork-lfs python3 tools/verify-artwork-lfs.py
+start native-icons python3 tools/verify-native-icons.py --index
+start specs ./tools/check-specs.sh
+start actionlint actionlint
+start zizmor zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
+start gitleaks gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
+start mockup-browser python3 tools/mockup_browser.py verify
+start python-tests python3 tools/run-python-tests.py
+start project python3 tools/verify-project.py
+start skills python3 tools/verify-skills.py
 # Screen text: no app copy explains the layout (EN) or reads as generated copy (EN and RU) (DESIGN.md section 1).
-python3 tools/screen_text_lint.py --check
+start screen-text python3 tools/screen_text_lint.py --check
 # Visual tells: no gradient, glow, endless loop, or new off-scale spacing in the app layer (taste review).
-python3 tools/visual_tell_gate.py --check
+start visual-tells python3 tools/visual_tell_gate.py --check
 # Color tokens: every generated copy equals docs/design/color-tokens.json, and the values and rendered tokens meet the floors.
-python3 tools/color_tokens.py --check --gate
+start color-tokens python3 tools/color_tokens.py --check --gate
 # Motion tokens and the DTCG export: every generated copy equals its source.
-python3 tools/motion_tokens.py --check
-python3 tools/design_tokens_export.py --check
+start motion-tokens python3 tools/motion_tokens.py --check
+start token-export python3 tools/design_tokens_export.py --check
 for page in docs/design/index.html docs/design/mockups/{root-screens,upcoming-calendar,widgets,card-use-cases,difference-card}.html; do
-  if ! matrix_output="$(python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py "$page" --gate --fail-only)"; then
-    printf '%s\n' "$matrix_output" >&2
-    exit 1
+  start "token-matrix-$(basename "$page" .html)" python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py "$page" --gate --fail-only
+done
+start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy
+start lint ./tools/lint.sh
+failed=0
+for index in "${!pids[@]}"; do
+  if ! wait "${pids[$index]}"; then
+    failed=1
+    printf '%s failed:\n' "${names[$index]}" >&2
+    cat "$logs/${names[$index]}.log" >&2 || true
   fi
 done
-plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy
-./tools/lint.sh
+test "$failed" = 0 || exit 1
+
 # Concurrent cases must not lose increments in shared profile counters.
 swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \
     -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors

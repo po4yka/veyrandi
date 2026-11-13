@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Verify staged artwork pointers and hydrated working files before checks/builds."""
 import argparse
-import hashlib
 from pathlib import Path
 import re
 import subprocess
@@ -47,6 +46,18 @@ def verify(root):
             if int(size) > 1024:
                 errors.append(f'{name}: index contains raw media; stage it through Git LFS')
         contents = git(root, 'cat-file', '--batch', data=b''.join(oid.encode() + b'\n' for _, oid in small))
+        # Git checks stat data first and runs the LFS clean filter only on changed files, so no full rehash is needed.
+        # Git skips assume-unchanged and skip-worktree entries, so those flags are rejected.
+        paths = [name for name, _ in assets]
+        for entry in filter(None, git(root, '--literal-pathspecs', 'ls-files', '-v', '-z', '--', *paths).decode().split('\0')):
+            if entry[0].islower() or entry[0] == 'S':
+                errors.append(f'{entry[2:]}: artwork must not be marked assume-unchanged or skip-worktree')
+        # No optional locks: the check never writes the index of a checkout that other sessions share. The stat
+        # settings are fixed, so a user setting cannot weaken the comparison.
+        stat = ('-c', 'core.fileMode=false', '-c', 'core.checkStat=default', '-c', 'core.trustctime=true',
+                '-c', 'core.fsmonitor=false')
+        changed = set(git(root, '--no-optional-locks', *stat, '--literal-pathspecs', 'diff', '--no-renames',
+                          '--name-only', '-z', '--', *paths).decode().split('\0'))
         offset = 0
         for name, _ in small:
             end = contents.index(b'\n', offset)
@@ -61,15 +72,11 @@ def verify(root):
             if path.is_symlink() or not path.is_file():
                 errors.append(f'{name}: missing regular artwork file')
                 continue
-            digest = hashlib.sha256()
             with path.open('rb') as stream:
                 prefix = stream.read(128)
-                digest.update(prefix)
-                for block in iter(lambda: stream.read(1024 * 1024), b''):
-                    digest.update(block)
             if prefix.startswith(b'version https://git-lfs.github.com/spec/v1'):
                 errors.append(f'{name}: unresolved LFS pointer; run git lfs pull')
-            elif path.stat().st_size != int(match[2]) or digest.hexdigest() != match[1].decode():
+            elif path.stat().st_size != int(match[2]) or name in changed:
                 errors.append(f'{name}: working bytes differ from the staged LFS object; stage intentional edits')
     for name, oid in galleries:
         path = root / name

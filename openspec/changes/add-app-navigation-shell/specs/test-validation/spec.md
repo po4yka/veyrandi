@@ -502,26 +502,6 @@ console, retaining test identity and available message/file/line fields.
 - **THEN** partial original files and explicit errors remain available for the always-run upload
 - **AND** the full artifact upload still runs with its specified capacity and unchanged contents
 
-### Requirement: Bounded nonempty Python source-check runner
-
-The complete source-check Python runner SHALL execute every discovered test ID
-with at most four concurrent worker processes regardless of host CPU count. It
-SHALL reject zero discovered tests and continue to reject test failures, import
-errors, count mismatches and missing worker results. It SHALL retain parallel
-batching and SHALL NOT narrow test selection or change application behavior.
-
-#### Scenario: High-core host
-
-- **WHEN** the public runner starts on a host reporting more than four CPUs
-- **THEN** a bounded concurrency regression observes no more than four simultaneous test workers
-- **AND** all discovered test IDs still execute
-
-#### Scenario: Empty discovery
-
-- **WHEN** the selected source-test directory discovers zero tests
-- **THEN** the runner exits nonzero with an explicit diagnostic
-- **AND** it does not report a successful complete Source check
-
 ### Requirement: Python source-check runner keeps the caller directory
 
 The runner SHALL retain the caller working directory in parent discovery and

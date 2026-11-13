@@ -308,7 +308,8 @@ class AuditOct14OvertimeTests(unittest.TestCase):
     # OT-27 (iPhone part; the iPad part is IP-09, tested in test_root_mockup_audit_oct14_ip.py)
     def test_the_iphone_add_control_keeps_its_label_at_compact_width_and_larger_text(self):
         source = MOCKUP.read_text(encoding="utf-8")
-        hiding = re.findall(r"([^\n{}]*\.tb\.add span\{display:none\}[^\n]*)", source)
+        # The lookbehind starts each try only after a line or rule boundary; without it the scan is quadratic.
+        hiding = re.findall(r"((?<![^\n{}])[^\n{}]*\.tb\.add span\{display:none\}[^\n]*)", source)
         self.assertTrue(hiding)
         for line in hiding:
             for selector in re.findall(r"([^,{}]*\.tb\.add span)", line):

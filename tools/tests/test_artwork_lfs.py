@@ -1,4 +1,5 @@
 """Public Git storage and offline artwork gallery contracts."""
+import os
 from pathlib import Path
 import subprocess
 import unittest
@@ -106,6 +107,25 @@ class HydrationTests(unittest.TestCase):
         path.unlink()
         self.assertIn('missing regular artwork file', self.verify().stderr)
         path.write_bytes(self.original[:-1] + b'!')
+        self.assertIn('working bytes differ', self.verify().stderr)
+
+    def test_assume_unchanged_cannot_hide_changed_bytes(self):
+        self.git('update-index', '--assume-unchanged', 'image.png')
+        (self.repo / 'image.png').write_bytes(self.original[:-1] + b'!')
+        self.assertIn('must not be marked assume-unchanged', self.verify().stderr)
+
+    def test_skip_worktree_cannot_hide_changed_bytes(self):
+        self.git('update-index', '--skip-worktree', 'image.png')
+        (self.repo / 'image.png').write_bytes(self.original[:-1] + b'!')
+        self.assertIn('must not be marked assume-unchanged or skip-worktree', self.verify().stderr)
+
+    def test_user_stat_settings_cannot_hide_changed_bytes(self):
+        self.git('config', 'core.checkStat', 'minimal')
+        self.git('config', 'core.trustctime', 'false')
+        path = self.repo / 'image.png'
+        stat = path.stat()
+        path.write_bytes(self.original[:-1] + b'!')
+        os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
         self.assertIn('working bytes differ', self.verify().stderr)
 
     def test_raw_index_and_attribute_override_fail(self):
