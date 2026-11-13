@@ -198,9 +198,10 @@ struct NativeOverviewDemoBanner: View {
                 }
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 8)
+        .padding(.horizontal, 16).padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+        // A system fill shows on the page and on the Overview lead sheet.
+        .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 16))
     }
     private var label: some View {
         Group {
@@ -235,7 +236,7 @@ struct NativeOverviewDemoBanner: View {
             Text("Start with my data", bundle: VeyrandiTypography.localizationBundle)
                 .font(.subheadline).frame(minHeight: 44)
         }
-        .buttonStyle(.bordered).disabled(disabled)
+        .buttonStyle(.borderless).disabled(disabled)
         .accessibilityIdentifier("native.overview.demo.startOwn")
     }
 }
