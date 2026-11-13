@@ -117,8 +117,9 @@
             )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
-            .tabViewSidebarHeader { SidebarSpaceButton() }
-            .tabViewSidebarBottomBar { SidebarSettingsButton() }
+            // The system hosts the sidebar header and bottom bar outside the shell environment.
+            .tabViewSidebarHeader { SidebarSpaceButton().shellEnvironment(state) }
+            .tabViewSidebarBottomBar { SidebarSettingsButton().shellEnvironment(state) }
             .nativeAddSheet(
                 isPresented: addRequested,
                 onDismiss: state.sheetDidDismiss,
