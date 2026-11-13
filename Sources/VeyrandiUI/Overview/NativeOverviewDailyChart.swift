@@ -268,17 +268,28 @@
 
         func outlierLabel(_ day: NativeOverviewDay) -> some View {
             VStack(spacing: 1) {
-                Text(verbatim: amount(day))
+                Text(verbatim: peak(day))
                     .font(
                         textSize.isAccessibilitySize
                             ? .system(size: accessibleCalloutSize, weight: .semibold) : .body.weight(.semibold)
                     )
                     .monospacedDigit()
+                    .accessibilityLabel(Text(verbatim: amount(day)))
                 Text(verbatim: "//")
                     .font(
                         textSize.isAccessibilitySize
                             ? .system(size: accessibleCalloutSize, weight: .bold) : .caption.bold())
             }
+        }
+
+        /// The visible callout of a clipped column, in whole units as the axis. The readout keeps the exact value.
+        func peak(_ day: NativeOverviewDay) -> String {
+            guard day.complete, let amount = OverviewPresentation.money(day.netSpending) else {
+                return Localizer(locale: locale)("Unavailable")
+            }
+            let text = amount.amount.decimalValue.formatted(
+                .currency(code: amount.currency.code).locale(locale).precision(.fractionLength(0)))
+            return (day.isEstimated ? "≈\u{00A0}" : "") + text
         }
 
         func incomeDot(_ day: NativeOverviewDay) -> some View {
