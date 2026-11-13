@@ -34,6 +34,9 @@
 
         private var chartHeight: CGFloat {
             if kind == .assets { return 16 }
+            // The compact rings of the mockup: Top spending about 80 pt, the goal about 72 pt beside its caption.
+            if kind == .topSpending { return 80 }
+            if kind == .goals { return 72 }
             if kind == .liabilities {
                 let points = snapshot.capital.monthly
                 let values = points.compactMap(\.liabilities)
@@ -46,15 +49,18 @@
             Chart {
                 ForEach(snapshot.week.days, id: \.date) { day in
                     if let date = NativeFinancialDay.display(day.date) {
-                        BarMark(x: .value("Day", date, unit: .day), y: .value("Track", weekTop), stacking: .unstacked)
-                            .foregroundStyle(colors.ink.opacity(0.10)).cornerRadius(5)
+                        BarMark(
+                            x: .value("Day", date, unit: .day), y: .value("Track", weekTop), width: .fixed(6),
+                            stacking: .unstacked
+                        )
+                        .foregroundStyle(colors.ink.opacity(0.10)).cornerRadius(3)
                         if !hidden, day.canSelect, day.complete {
                             BarMark(
                                 x: .value("Day", date, unit: .day),
                                 y: .value("Expense", OverviewPresentation.geometry(day.netSpending)),
-                                stacking: .unstacked
+                                width: .fixed(6), stacking: .unstacked
                             )
-                            .foregroundStyle(colors.ink).cornerRadius(5)
+                            .foregroundStyle(colors.ink).cornerRadius(3)
                         }
                     }
                 }
@@ -121,6 +127,11 @@
                 })
         }
 
+        /// The neutral shade of the asset at this rank, in the strip and in the tile legend.
+        static func assetShade(_ index: Int) -> Double {
+            max(0.35, 1 - Double(index) * 0.18)
+        }
+
         private var assets: some View {
             GeometryReader { geometry in
                 HStack(spacing: 2) {
@@ -131,7 +142,7 @@
                             let share =
                                 asset.compactPercent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 }
                                 ?? 0
-                            Rectangle().fill(colors.ink.opacity(max(0.35, 1 - Double(index) * 0.18)))
+                            Rectangle().fill(colors.ink.opacity(Self.assetShade(index)))
                                 .frame(width: max(0, geometry.size.width * share - 2))
                         }
                     }
@@ -158,9 +169,7 @@
                         }
                         if !dynamicTypeSize.isAccessibilitySize {
                             Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
-                                .font(
-                                    .headline
-                                )
+                                .font(.subheadline.weight(.semibold))
                         }
                     }
                 }

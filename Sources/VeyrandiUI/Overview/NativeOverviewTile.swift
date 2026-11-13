@@ -11,6 +11,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+        @Environment(\.nativePalette) private var palette
         @ScaledMetric(relativeTo: .body) private var bodyLineHeight: CGFloat = 24
         private var goal: NativeOverviewGoal? {
             snapshot.firstGoal
@@ -39,19 +40,17 @@
                 if kind == .goals, let goalTarget {
                     targetReadout(goalTarget)
                 }
-                NativeOverviewTileChart(kind: kind, snapshot: snapshot)
-                if kind == .goals, !hidden, dynamicTypeSize.isAccessibilitySize {
-                    Text(
-                        verbatim: OverviewPresentation.percentage(
-                            snapshot.firstGoal?.compactPercent, locale: locale, compact: true)
-                    ).font(.headline)
+                // The change in words sits under the amount owed, above its line (mockup `ovDebtTile`).
+                if kind == .liabilities, !hidden, let change = snapshot.capital.liabilityChange {
+                    liabilityChange(change)
                 }
-                if !hidden, emptySentence == nil {
+                chartRow
+                if !hidden, emptySentence == nil, !goalBeside {
                     caption
                 }
             }
             .padding(16)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 26))
         }
 
@@ -86,22 +85,6 @@
                 return nil
             }
             return ledger.book?.planning.targets.first { $0.id == owner.target.id }?.definition.target
-        }
-
-        private var title: String {
-            kind == .goals && !hidden
-                ? goal?.name ?? Localizer(locale: locale)("Savings goals")
-                : Localizer(locale: locale)(String.LocalizationValue(kind.overviewKey))
-        }
-
-        private var estimated: Bool {
-            switch kind {
-            case .week: snapshot.week.isEstimated
-            case .topSpending: snapshot.week.categories.first?.isEstimated == true
-            case .netWorth, .assets, .liabilities: snapshot.capital.isEstimated
-            case .goals: goal?.isEstimated == true
-            default: false
-            }
         }
 
         private var amount: Money? {
@@ -155,8 +138,10 @@
                     .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             case .assets:
-                ForEach(Array(snapshot.capital.assets.prefix(3).enumerated()), id: \.element.id) { _, asset in
-                    HStack {
+                ForEach(Array(snapshot.capital.assets.prefix(3).enumerated()), id: \.element.id) { index, asset in
+                    HStack(alignment: .firstTextBaseline) {
+                        Circle().fill(colors.ink.opacity(NativeOverviewTileChart.assetShade(index)))
+                            .frame(width: 7, height: 7).accessibilityHidden(true)
                         Text(verbatim: asset.name)
                         Spacer(minLength: 0)
                         Text(
@@ -169,9 +154,6 @@
                 }
             case .liabilities:
                 VStack(alignment: .leading, spacing: 4) {
-                    if let change = snapshot.capital.liabilityChange {
-                        liabilityChange(change)
-                    }
                     if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
                         let amount = Localizer(locale: locale).money(next.amount)
                         let day = date.formatted(.dateTime.locale(locale).day().month())
@@ -223,6 +205,56 @@
             case .topSpending where snapshot.week.categories.isEmpty: "No spending yet"
             default: nil
             }
+        }
+
+        private var colors: OverviewColors {
+            .init(palette: palette)
+        }
+
+        /// The tile chart, and for the goal its caption beside the ring.
+        @ViewBuilder var chartRow: some View {
+            if goalBeside {
+                // The small ring with what is left beside it (mockup `ovGoalTile`), or under it.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        NativeOverviewTileChart(kind: kind, snapshot: snapshot).frame(width: 72)
+                        if !hidden { caption.fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        NativeOverviewTileChart(kind: kind, snapshot: snapshot).frame(width: 72)
+                        if !hidden { caption }
+                    }
+                }
+            } else {
+                NativeOverviewTileChart(kind: kind, snapshot: snapshot)
+            }
+            if kind == .goals, !hidden, dynamicTypeSize.isAccessibilitySize {
+                Text(
+                    verbatim: OverviewPresentation.percentage(
+                        snapshot.firstGoal?.compactPercent, locale: locale, compact: true)
+                ).font(.headline)
+            }
+        }
+
+        private var title: String {
+            kind == .goals && !hidden
+                ? goal?.name ?? Localizer(locale: locale)("Savings goals")
+                : Localizer(locale: locale)(String.LocalizationValue(kind.overviewKey))
+        }
+
+        private var estimated: Bool {
+            switch kind {
+            case .week: snapshot.week.isEstimated
+            case .topSpending: snapshot.week.categories.first?.isEstimated == true
+            case .netWorth, .assets, .liabilities: snapshot.capital.isEstimated
+            case .goals: goal?.isEstimated == true
+            default: false
+            }
+        }
+
+        /// The goal ring and its caption share a row, except at accessibility sizes, where the ring is wider.
+        private var goalBeside: Bool {
+            kind == .goals && !dynamicTypeSize.isAccessibilitySize
         }
 
         private var goalReached: Bool {
@@ -297,12 +329,13 @@
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
                     }
-                    Text(verbatim: title).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: title).font(.subheadline.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 HStack(spacing: 8) {
                     Image(systemName: kind.overviewSymbol)
-                    Text(verbatim: title).font(.headline)
+                    Text(verbatim: title).font(.subheadline.weight(.semibold))
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
                 }

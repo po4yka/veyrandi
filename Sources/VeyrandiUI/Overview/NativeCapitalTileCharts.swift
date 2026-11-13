@@ -27,7 +27,9 @@
         @Environment(\.dynamicTypeSize) private var textSize
 
         private static let spacing: CGFloat = 8
-        private static let radius: CGFloat = 4
+        /// A thin capsule track, as the mockup's `.tcol .trk`.
+        private static let width: CGFloat = 6
+        private static let radius: CGFloat = 3
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
@@ -80,7 +82,8 @@
                     mark(change, height: height, zero: zero)
                 }
             }
-            .frame(height: height)
+            .frame(width: Self.width, height: height)
+            .frame(maxWidth: .infinity)
         }
 
         /// The ink column from the zero line up for a gain and down for a loss.

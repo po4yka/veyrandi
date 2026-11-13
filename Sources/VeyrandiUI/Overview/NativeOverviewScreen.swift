@@ -356,7 +356,7 @@
                     frames.append(
                         CGRect(
                             x: CGFloat(index - start) * (cellWidth + spacing), y: rowY,
-                            width: cellWidth, height: sizes[index].height))
+                            width: cellWidth, height: height))
                 }
                 rowY += height + spacing
             }
