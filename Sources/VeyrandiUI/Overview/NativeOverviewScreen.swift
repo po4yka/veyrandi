@@ -67,27 +67,10 @@
 
         var body: some View {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    NativeRootHeader(placement: .scroll, trailing: AnyView(monthPicker))
-                    if content?.failed == true {
-                        recovery
-                    }
-                    calculatedContent
-                    Button {
-                        customize = true
-                    } label: {
-                        Label {
-                            Text.shell("Customize Overview")
-                        } icon: {
-                            Image(systemName: "slider.horizontal.3")
-                        }
-                    }
-                    .buttonStyle(.actionCapsule).frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("native.overview.customize.bottom")
+                VStack(alignment: .leading, spacing: 0) {
+                    leadSheet
+                    page
                 }
-                .padding(.horizontal, 20).padding(.bottom, 32)
-                .frame(maxWidth: 1100)
-                .frame(maxWidth: .infinity)
             }
             .accessibilityIdentifier("native.accounts")
             .rootChrome(for: .overview)
@@ -151,12 +134,12 @@
         }
 
         @ViewBuilder private func dashboard(_ snapshot: NativeOverviewSnapshot) -> some View {
-            let visible = blocks.filter { !$0.hidden }
+            let visible = Array(visibleBlocks.dropFirst(leadBlock == nil ? 0 : 1))
             let sectionStarts = Array(
                 visible.enumerated().filter { index, block in
                     !block.kind.isOverviewTile || index == 0 || !visible[index - 1].kind.isOverviewTile
                 })
-            if visible.isEmpty {
+            if visibleBlocks.isEmpty {
                 Text.shell("All blocks are hidden. Add a block in Customize Overview.")
             }
             NativeOverviewBlockLayout(
@@ -173,7 +156,7 @@
                         }
                         .layoutValue(key: NativeOverviewBlockSpans.self, value: true)
                     } else {
-                        blockCell(block.kind, snapshot: snapshot, lead: index == 0)
+                        blockCell(block.kind, snapshot: snapshot, lead: false)
                     }
                 }
             }
@@ -229,6 +212,55 @@
     }
 
     extension NativeOverviewScreen {
+        /// The lead sheet (DESIGN.md section 9, Paper): the space row with the month, and the first block.
+        fileprivate var leadSheet: some View {
+            VStack(alignment: .leading, spacing: 28) {
+                NativeRootHeader(placement: .scroll, trailing: AnyView(monthPicker))
+                if content?.failed == true {
+                    recovery
+                }
+                if let snapshot = current, let lead = leadBlock {
+                    blockCell(lead.kind, snapshot: snapshot, lead: true)
+                        .environment(\.nativeOverviewReferenceDate, referenceDate ?? now)
+                }
+            }
+            .padding(.horizontal, 20).padding(.bottom, 24)
+            .frame(maxWidth: 1100)
+            .frame(maxWidth: .infinity)
+            .background {
+                // The sheet runs up behind the large title and the top overscroll.
+                UnevenRoundedRectangle(bottomLeadingRadius: 38, bottomTrailingRadius: 38)
+                    .fill(.background.secondary).padding(.top, -1000)
+            }
+        }
+
+        fileprivate var page: some View {
+            VStack(alignment: .leading, spacing: 28) {
+                calculatedContent
+                Button {
+                    customize = true
+                } label: {
+                    Label {
+                        Text.shell("Customize Overview")
+                    } icon: {
+                        Image(systemName: "slider.horizontal.3")
+                    }
+                }
+                .buttonStyle(.actionCapsule).frame(maxWidth: .infinity)
+                .accessibilityIdentifier("native.overview.customize.bottom")
+            }
+            .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 32)
+            .frame(maxWidth: 1100)
+            .frame(maxWidth: .infinity)
+        }
+
+        fileprivate var visibleBlocks: [DashboardBlock] { blocks.filter { !$0.hidden } }
+
+        /// The first visible block leads in the sheet unless it is a tile.
+        fileprivate var leadBlock: DashboardBlock? {
+            visibleBlocks.first.flatMap { $0.kind.isOverviewTile ? nil : $0 }
+        }
+
         fileprivate var isRegularWidth: Bool { widthClass == .regular }
         fileprivate var isExtraLargeText: Bool { textSize >= .xxLarge }
         /// A phone keeps its tiles as they fit. A regular width shows one strip of three by two, or wider tiles at xxL.

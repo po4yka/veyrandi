@@ -43,8 +43,10 @@
                     .transition(.opacity)
                     .animation(reduceMotion ? nil : Motion.fade, value: mode)
             }
-            .padding(20)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 30))
+            // The lead sits on the sheet of the screen; elsewhere the block is its own card.
+            .padding(lead ? 0 : 20)
+            .background(
+                lead ? AnyShapeStyle(.clear) : AnyShapeStyle(.background.secondary), in: .rect(cornerRadius: 30))
             .sheet(isPresented: $conversion) { NativeOverviewCurrencySheet(addRate: addRate) }
             .onChange(of: snapshots?.selectedDay) { _, day in
                 guard let day else { return }

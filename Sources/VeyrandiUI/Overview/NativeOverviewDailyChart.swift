@@ -96,7 +96,7 @@
                             if !textSize.isAccessibilitySize {
                                 Text.shell("avg").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                                     .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(.background.secondary, in: Capsule()).padding(.trailing, 4)
+                                    .background(.fill.tertiary, in: Capsule()).padding(.trailing, 4)
                             }
                         }
                 }
