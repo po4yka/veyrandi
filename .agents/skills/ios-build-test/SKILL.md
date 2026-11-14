@@ -1,6 +1,6 @@
 ---
 name: ios-build-test
-description: Select and run Veyrandi validation lanes, regenerate the XcodeGen project, and diagnose local build or Simulator test failures. Use for project graph changes, Swift checks, iOS tests, and unsigned Simulator builds.
+description: Select and run Veyrandi validation lanes, regenerate the XcodeGen project, and diagnose local build or Simulator test failures. Use for project graph changes, Swift checks, iOS tests, and Simulator builds.
 ---
 
 # Veyrandi build and test
@@ -21,7 +21,7 @@ For launch, memory, networking, or code speed measurements, use
 | `./tools/check.sh` | Static checks, skill and project verification, and portable Swift package tests |
 | `./tools/lint.sh` | SwiftLint and swift-format only (also part of `check.sh`) |
 | `./tools/analyze.sh` | Fresh compiler logs and semantic checks; select through [local acceptance](../../../docs/testing.md#select-local-checks) and [code quality](../../../docs/code-quality.md#semantic-analysis) |
-| `./tools/build.sh` | Unsigned iOS Simulator app build |
+| `./tools/build.sh` | Ad-hoc signed iOS Simulator app build that can launch |
 | `./tools/test-ios.sh <lane>` | Simulator tests: `all` (the default and the full Simulator gate), `unit`, `ui`, `ipad`, `e2e`, or `snapshot` |
 | `./tools/record-snapshots.sh` | Explicit screenshot recording; creates review candidates, never a test pass |
 
@@ -48,10 +48,10 @@ The aggregate lane includes screenshot comparisons and needs an exact rendering
 profile. Select focused or full acceptance through `docs/testing.md`; a bounded
 change can complete with the relevant lane. Explicit recording produces
 review candidates; verify comparison mode after image review.
-A SwiftPM test pass proves portable behavior; an unsigned build proves compilation;
+A SwiftPM test pass proves portable behavior; a Simulator build proves compilation;
 a Simulator test proves only the flows and assertions that ran on that runtime.
 State the command, destination, result, and any missing lane in the handoff.
 
-This repository has no paid Apple Developer account. Use the unsigned Simulator
-lanes for normal development. Device signing, account changes, archive uploads,
+This repository has no paid Apple Developer account. Use the Simulator lanes, which sign
+ad hoc without an account, for normal development. Device signing, account changes, archive uploads,
 and distribution require a separate authorized task and release setup.

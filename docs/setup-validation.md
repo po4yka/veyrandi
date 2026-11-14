@@ -29,7 +29,7 @@ It is not acceptance evidence for future finance or AI features.
 | `xcodegen generate` | Project and shared scheme generated |
 | `./tools/check.sh` | Passed: project freshness, six skill hashes and resources, privacy plist, strict SwiftLint, strict swift-format, SwiftPM test |
 | `swift test` | One Swift Testing test passed; shared UI module compiled on macOS |
-| `./tools/build.sh` | Unsigned generic iOS Simulator build passed |
+| `./tools/build.sh` | Ad-hoc signed generic iOS Simulator build passed |
 | `VEYRANDI_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE ./tools/test-ios.sh` | All scheme tests passed: one Swift Testing unit test and one XCTest UI launch test |
 | Skill frontmatter validation | Six of six passed the skill-creator validator |
 | Integrity failure smoke | In a temporary copy, an altered skill and an external Claude discovery link were both rejected |
