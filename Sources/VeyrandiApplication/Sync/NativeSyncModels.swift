@@ -93,6 +93,9 @@ public struct NativeSyncHeader: Hashable, Sendable {
     public static let format = "veyrandi-sync-command-1"
     /// A device record: the name and the last sync of one device, encrypted like a command.
     public static let deviceFormat = "veyrandi-sync-device-1"
+    /// A removal record: whether one device is removed. Only Remove device and Join write it, so the device record
+    /// that each sync writes never undoes a removal.
+    public static let removalFormat = "veyrandi-sync-removal-1"
     public let spaceID: SpaceID
     public let objectID: UUID
     public let epoch: Int
@@ -116,16 +119,24 @@ public struct NativeSyncEnvelope: Hashable, Sendable {
     public static let maximumSize = 700_000
     public let header: NativeSyncHeader
     public let sealed: Data
+    /// The iCloud accounts that created the record and that last wrote it, as iCloud reports them on a fetch. They
+    /// are not sealed, and no device can set them for another account; nil on upload.
+    public let creator: String?
+    public let writer: String?
 
-    public init(header: NativeSyncHeader, sealed: Data) throws {
+    public init(header: NativeSyncHeader, sealed: Data, creator: String? = nil, writer: String? = nil) throws {
         guard sealed.count <= Self.maximumSize else { throw NativeSyncError.damaged }
         self.header = header
         self.sealed = sealed
+        self.creator = creator
+        self.writer = writer
     }
 
     private init(unchecked header: NativeSyncHeader) {
         self.header = header
         sealed = Data()
+        creator = nil
+        writer = nil
     }
 
     /// A record that the transport could not read. It has no body, so it never opens and is counted.
@@ -244,12 +255,17 @@ public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
     public let id: UUID
     public let name: String
     public let lastSync: Date
-    public let removed: Bool
+    /// From the removal record of the device, not from its device record.
+    public var removed: Bool
     public let account: String
     /// The share participant of the person on this device, in a shared book. It names the author of a record.
     public let participant: String?
+    /// The iCloud account that created the device record, as iCloud reports it. Another account that writes over the
+    /// record does not change it, and only this account can remove the device.
+    public var owner: String?
     public init(
-        id: UUID, name: String, lastSync: Date, removed: Bool = false, account: String, participant: String? = nil
+        id: UUID, name: String, lastSync: Date, removed: Bool = false, account: String, participant: String? = nil,
+        owner: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -257,6 +273,7 @@ public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
         self.removed = removed
         self.account = account
         self.participant = participant
+        self.owner = owner
     }
 }
 
@@ -295,12 +312,16 @@ public struct NativeSyncState: Hashable, Sendable {
     public var deviceID: UUID
     /// The devices that announced themselves, this one included.
     public var devices: [NativeSyncDevice]
+    /// True once this device cleared its removal record. The first sync of each turn-on or join clears it, before
+    /// its first download, so a device that was removed earlier can come back.
+    public var clearedRemoval: Bool
 
     public init(
         uploaded: Set<UUID> = [], received: Set<UUID> = [], unreadable: Set<UUID> = [], token: Data? = nil,
         held: [NativeSyncCommand] = [], conflicts: [NativeSyncConflict] = [], dismissed: Set<UUID> = [],
-        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = []
+        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [], clearedRemoval: Bool = false
     ) {
+        self.clearedRemoval = clearedRemoval
         self.deviceID = deviceID
         self.devices = devices
         self.uploaded = uploaded

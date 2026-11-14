@@ -66,7 +66,12 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         guard hasZone else { return [] }
         for value in values {
             change += 1
-            envelopes[value.header.objectID] = (value, change)
+            // As iCloud does: the account signed in now writes the record; the first writer stays its creator.
+            let creator = envelopes[value.header.objectID]?.envelope.creator ?? account
+            let written =
+                (try? NativeSyncEnvelope(header: value.header, sealed: value.sealed, creator: creator, writer: account))
+                ?? value
+            envelopes[value.header.objectID] = (written, change)
         }
         return Set(values.map(\.header.objectID))
     }
@@ -84,7 +89,10 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         var bytes = stored.envelope.sealed
         bytes[bytes.count - 1] ^= 0xFF
         change += 1
-        envelopes[object] = (try NativeSyncEnvelope(header: stored.envelope.header, sealed: bytes), change)
+        envelopes[object] = (
+            try NativeSyncEnvelope(header: stored.envelope.header, sealed: bytes, writer: stored.envelope.writer),
+            change
+        )
     }
 }
 
@@ -109,6 +117,9 @@ struct NativeSyncTestDevice {
     let space: SpaceID
     let deviceID = UUID()
     let directory: URL
+    let keys = NativeSyncTestKeys()
+    /// The sync state of this device on disk, as the sharing service writes it on a share-link join.
+    var state: NativeSyncStateDisk { NativeSyncStateDisk(root: directory) }
 
     init(
         space: SpaceID, cloud: NativeSyncTestCloud, name: String = "Synthetic device", participant: String? = nil
@@ -122,7 +133,7 @@ struct NativeSyncTestDevice {
         engine = NativeSyncEngine(
             spaceID: space,
             services: .init(
-                ledger: ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: NativeSyncTestKeys(),
+                ledger: ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: keys,
                 state: NativeSyncStateDisk(root: directory),
                 device: .init(id: deviceID, name: name, participant: { participant })))
     }

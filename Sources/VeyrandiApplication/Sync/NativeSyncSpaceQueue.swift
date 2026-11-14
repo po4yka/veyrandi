@@ -1,17 +1,25 @@
+import Foundation
 import Synchronization
 import VeyrandiCore
 
-/// One queue for each book in this process. The engine of the app session and the engine of a background push read
-/// the sync state, wait on iCloud, and write the whole state back, so their runs must not interleave.
+/// One queue for each book and device in this process. The engine of the app session and the engine of a background
+/// push of one device read the sync state, wait on iCloud, and write the whole state back, so their runs must not
+/// interleave. Both use the ledger device ID of this device.
 actor NativeSyncSpaceQueue {
-    private static let registry = Mutex<[SpaceID: NativeSyncSpaceQueue]>([:])
+    private struct Key: Hashable {
+        let spaceID: SpaceID
+        let device: UUID?
+    }
+
+    private static let registry = Mutex<[Key: NativeSyncSpaceQueue]>([:])
     private var tail: Task<Void, Never>?
 
-    static func forSpace(_ spaceID: SpaceID) -> NativeSyncSpaceQueue {
-        registry.withLock { values in
-            if let existing = values[spaceID] { return existing }
+    static func forSpace(_ spaceID: SpaceID, device: UUID?) -> NativeSyncSpaceQueue {
+        let key = Key(spaceID: spaceID, device: device)
+        return registry.withLock { values in
+            if let existing = values[key] { return existing }
             let created = NativeSyncSpaceQueue()
-            values[spaceID] = created
+            values[key] = created
             return created
         }
     }

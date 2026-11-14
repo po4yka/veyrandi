@@ -84,6 +84,83 @@ struct NativeSyncDevicesTests {
         #expect(try await first.engine.status().devices.map(\.name).contains("Synthetic iPad"))
     }
 
+    /// The removal lands while the removed device syncs, after its download and before its own device record.
+    @Test func aRemovalDuringASyncOfTheRemovedDeviceStillStopsIt() async throws {
+        let (first, second) = try await pair()
+        defer { first.remove(); second.remove() }
+        let once = NativeSyncOnce()
+        await cloud.observeUpload {
+            guard await once.first() else { return }
+            try? await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(170))
+        }
+        _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
+        #expect(await once.used)
+        await #expect(throws: NativeSyncError.deviceRemoved) {
+            _ = try await second.engine.sync(at: records.start.addingTimeInterval(240))
+        }
+        #expect(try await second.engine.status() == .off)
+        #expect(try await second.book().accounts.count == 1)
+    }
+
+    /// In a shared book another person holds the book key, but iCloud reports that a different account wrote it.
+    @Test func aRemovalFromAnotherAccountChangesNothing() async throws {
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPhone")
+        try await first.commit(records.setup, at: records.start)
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync(at: records.start)
+        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPad")
+        defer { first.remove(); second.remove() }
+        await cloud.signIn("account-b")
+        try await second.engine.join(kit)
+        _ = try await second.engine.sync(at: records.start.addingTimeInterval(60))
+        await cloud.signIn("account-a")
+        _ = try await first.engine.sync(at: records.start.addingTimeInterval(120))
+        try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(150))
+        await cloud.signIn("account-b")
+        let status = try await second.engine.sync(at: records.start.addingTimeInterval(180))
+        #expect(status.enabled)
+        #expect(status.damaged == 1)
+    }
+
+    /// Another account first writes over the device record of the victim, so that it is the last writer of both.
+    @Test func writingOverADeviceRecordDoesNotLetAnotherAccountRemoveIt() async throws {
+        let (first, second) = try await pair()
+        let third = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Other person")
+        defer { first.remove(); second.remove(); third.remove() }
+        let kit = try #require(try await first.engine.recoveryKit())
+        await cloud.signIn("account-b")
+        try await third.engine.join(kit)
+        _ = try await third.engine.sync(at: records.start.addingTimeInterval(150))
+        let victim = try #require(
+            try await cloud.fetch(spaceID: records.space, after: nil).envelopes.first {
+                $0.header.objectID == second.deviceID
+            })
+        _ = await cloud.upload([victim], spaceID: records.space)
+        try await third.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(160))
+        await cloud.signIn("account-a")
+        let status = try await second.engine.sync(at: records.start.addingTimeInterval(180))
+        #expect(status.enabled)
+        #expect(status.damaged == 1)
+    }
+
+    /// A share link starts a fresh state without the kit; its first sync still clears the earlier removal.
+    @Test func aFreshStateClearsTheRemovalOnItsFirstSync() async throws {
+        let (first, second) = try await pair()
+        defer { first.remove(); second.remove() }
+        try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(150))
+        await #expect(throws: NativeSyncError.deviceRemoved) {
+            _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
+        }
+        // As the share-link join does: the key arrives and a fresh state is saved, with no other write.
+        let kit = try #require(try await first.engine.recoveryKit())
+        let key = try CryptoKitSyncCrypto().open(try #require(await cloud.key), with: kit)
+        try await second.keys.save(key, kit: kit)
+        try await second.state.save(.init(deviceID: second.deviceID), spaceID: records.space)
+        #expect(try await second.engine.sync(at: records.start.addingTimeInterval(240)).enabled)
+        _ = try await first.engine.sync(at: records.start.addingTimeInterval(300))
+        #expect(try await first.engine.status().devices.map(\.name).contains("Synthetic iPad"))
+    }
+
     @Test func thisDeviceCannotRemoveItself() async throws {
         let (first, second) = try await pair()
         defer { first.remove(); second.remove() }
@@ -102,5 +179,14 @@ extension NativeSyncDevicesTests {
         let book = try await device.book()
         #expect(NativeRecordAuthor.deviceID(of: event.id, in: book) == device.deviceID)
         #expect(NativeRecordAuthor.deviceID(of: .init(), in: book) == nil)
+    }
+}
+
+/// Runs a test hook one time: the hook itself uploads, and the cloud calls it on every upload.
+actor NativeSyncOnce {
+    private(set) var used = false
+    func first() -> Bool {
+        defer { used = true }
+        return !used
     }
 }

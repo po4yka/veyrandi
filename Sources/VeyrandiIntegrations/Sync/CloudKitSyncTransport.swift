@@ -156,6 +156,80 @@
             return configuration
         }
 
+        private func changes(
+            spaceID: SpaceID, after token: CKServerChangeToken?
+        ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+            var envelopes: [NativeSyncEnvelope] = []
+            var current = token
+            var own: String?
+            do {
+                while true {
+                    let changes = try await database.recordZoneChanges(inZoneWith: zone(spaceID), since: current)
+                    for (id, outcome) in changes.modificationResultsByID {
+                        guard let object = UUID(uuidString: id.recordName),
+                            let record = try? outcome.get().record, record.recordType == Self.envelopeType
+                        else { continue }
+                        // iCloud names the current user with a placeholder; the engine compares real account names.
+                        let names = [record.creatorUserRecordID, record.lastModifiedUserRecordID].map { $0?.recordName }
+                        if own == nil, names.contains(CKCurrentUserDefaultName) {
+                            own = try await container.userRecordID().recordName
+                        }
+                        let accounts = names.map { $0 == CKCurrentUserDefaultName ? own : $0 }
+                        envelopes.append(
+                            Self.envelope(
+                                record, object: object, spaceID: spaceID, creator: accounts[0], writer: accounts[1]))
+                    }
+                    current = changes.changeToken
+                    guard changes.moreComing else { break }
+                }
+            } catch let error as CKError where error.code == .changeTokenExpired {
+                throw error
+            } catch  where Self.isAbsent(error) {
+                throw NativeSyncError.cloudCopyRemoved
+            } catch { throw NativeSyncError.transport }
+            return (envelopes, try current.map(Self.encodeToken))
+        }
+
+        /// A record with missing or oversized fields becomes an empty envelope, so the engine counts it as
+        /// unreadable instead of skipping it without a trace.
+        private static func envelope(
+            _ record: CKRecord, object: UUID, spaceID: SpaceID, creator: String?, writer: String?
+        ) -> NativeSyncEnvelope {
+            let format = record["format"] as? String ?? ""
+            let epoch = record["epoch"] as? Int ?? 0
+            let header = NativeSyncHeader(spaceID: spaceID, objectID: object, epoch: epoch, format: format)
+            guard let sealed = record["sealed"] as? Data,
+                let envelope = try? NativeSyncEnvelope(header: header, sealed: sealed, creator: creator, writer: writer)
+            else { return .unreadable(header: header) }
+            return envelope
+        }
+
+        private func zone(_ spaceID: SpaceID) -> CKRecordZone.ID {
+            .init(zoneName: "book-" + spaceID.rawValue.uuidString, ownerName: zoneOwner ?? CKCurrentUserDefaultName)
+        }
+
+        private func keyID(_ spaceID: SpaceID) -> CKRecord.ID { .init(recordName: Self.keyName, zoneID: zone(spaceID)) }
+
+        private static func encodeToken(_ token: CKServerChangeToken) throws -> Data {
+            try NSKeyedArchiver.archivedData(withRootObject: token, requiringSecureCoding: true)
+        }
+
+        private static func decodeToken(_ data: Data) throws -> CKServerChangeToken {
+            guard
+                let token = try NSKeyedUnarchiver.unarchivedObject(ofClass: CKServerChangeToken.self, from: data)
+            else { throw NativeSyncError.damaged }
+            return token
+        }
+    }
+
+    extension Result where Failure == any Error {
+        fileprivate var failureCode: CKError.Code? {
+            if case .failure(let error) = self { return (error as? CKError)?.code }
+            return nil
+        }
+    }
+
+    extension CloudKitSyncTransport {
         /// The error of the zone itself when CloudKit reports a partial failure.
         static func zoneError(_ error: any Error) -> CKError? {
             guard let error = error as? CKError else { return nil }
@@ -183,67 +257,6 @@
             case nil, .networkFailure, .serverResponseLost, .operationCancelled, .internalError: return .unknown
             default: return .failed
             }
-        }
-
-        private func changes(
-            spaceID: SpaceID, after token: CKServerChangeToken?
-        ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
-            var envelopes: [NativeSyncEnvelope] = []
-            var current = token
-            do {
-                while true {
-                    let changes = try await database.recordZoneChanges(inZoneWith: zone(spaceID), since: current)
-                    for (id, outcome) in changes.modificationResultsByID {
-                        guard let object = UUID(uuidString: id.recordName),
-                            let record = try? outcome.get().record, record.recordType == Self.envelopeType
-                        else { continue }
-                        envelopes.append(Self.envelope(record, object: object, spaceID: spaceID))
-                    }
-                    current = changes.changeToken
-                    guard changes.moreComing else { break }
-                }
-            } catch let error as CKError where error.code == .changeTokenExpired {
-                throw error
-            } catch  where Self.isAbsent(error) {
-                throw NativeSyncError.cloudCopyRemoved
-            } catch { throw NativeSyncError.transport }
-            return (envelopes, try current.map(Self.encodeToken))
-        }
-
-        /// A record with missing or oversized fields becomes an empty envelope, so the engine counts it as
-        /// unreadable instead of skipping it without a trace.
-        private static func envelope(_ record: CKRecord, object: UUID, spaceID: SpaceID) -> NativeSyncEnvelope {
-            let format = record["format"] as? String ?? ""
-            let epoch = record["epoch"] as? Int ?? 0
-            let header = NativeSyncHeader(spaceID: spaceID, objectID: object, epoch: epoch, format: format)
-            guard let sealed = record["sealed"] as? Data,
-                let envelope = try? NativeSyncEnvelope(header: header, sealed: sealed)
-            else { return .unreadable(header: header) }
-            return envelope
-        }
-
-        private func zone(_ spaceID: SpaceID) -> CKRecordZone.ID {
-            .init(zoneName: "book-" + spaceID.rawValue.uuidString, ownerName: zoneOwner ?? CKCurrentUserDefaultName)
-        }
-
-        private func keyID(_ spaceID: SpaceID) -> CKRecord.ID { .init(recordName: Self.keyName, zoneID: zone(spaceID)) }
-
-        private static func encodeToken(_ token: CKServerChangeToken) throws -> Data {
-            try NSKeyedArchiver.archivedData(withRootObject: token, requiringSecureCoding: true)
-        }
-
-        private static func decodeToken(_ data: Data) throws -> CKServerChangeToken {
-            guard
-                let token = try NSKeyedUnarchiver.unarchivedObject(ofClass: CKServerChangeToken.self, from: data)
-            else { throw NativeSyncError.damaged }
-            return token
-        }
-    }
-
-    extension Result where Failure == any Error {
-        fileprivate var failureCode: CKError.Code? {
-            if case .failure(let error) = self { return (error as? CKError)?.code }
-            return nil
         }
     }
 #endif

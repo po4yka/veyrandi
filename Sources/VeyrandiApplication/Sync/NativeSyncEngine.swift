@@ -35,7 +35,7 @@ public actor NativeSyncEngine {
     }
 
     public nonisolated let spaceID: SpaceID
-    private let services: Services
+    let services: Services
     private static let batchSize = 100
     private static let batchBytes = 1_000_000
 
@@ -45,7 +45,7 @@ public actor NativeSyncEngine {
     public init(spaceID: SpaceID, services: Services) {
         self.spaceID = spaceID
         self.services = services
-        queue = .forSpace(spaceID)
+        queue = .forSpace(spaceID, device: services.device.id)
     }
 
     /// Turns sync on for a book that iCloud does not hold yet, and returns the kit that the person must keep. The
@@ -106,7 +106,7 @@ public actor NativeSyncEngine {
     /// in the queue: Turn off acts at once, and a sync that is running finds no key at its next save and stops.
     public func disable() async throws { try await stopped() }
 
-    private func stopped() async throws {
+    func stopped() async throws {
         try await services.keys.remove(spaceID: spaceID)
         try await services.state.remove(spaceID: spaceID)
     }
@@ -148,6 +148,13 @@ public actor NativeSyncEngine {
         let canUpload = try await services.access?.prepareSync(spaceID: spaceID, at: instant) ?? true
         let ring = try await keyRing()
         if canUpload { state = try await upload(state, ring: ring) }
+        // Every way in (Turn on, Join with the kit, a share link) starts a fresh state, so the first sync clears a
+        // removal of this device before its first download reads it.
+        if canUpload, !state.clearedRemoval {
+            try await writeRemoval(of: state.deviceID, removed: false)
+            state.clearedRemoval = true
+            try await saveWhileEnabled(state)
+        }
         state = try await download(state, ring: ring)
         if state.devices.contains(where: { $0.id == state.deviceID && $0.removed }) {
             try await stopped()
@@ -170,12 +177,9 @@ public actor NativeSyncEngine {
             throw DomainValidationError.invalidValue("sync device")
         }
         try await requireAccount()
-        let removed = NativeSyncDevice(
-            id: id, name: device.name, lastSync: device.lastSync, removed: true, account: device.account,
-            participant: device.participant)
-        let ring = try await keyRing()
-        guard let epoch = ring.keys.max(), let key = ring[epoch] else { throw NativeSyncError.missingKey }
-        _ = try await services.transport.upload([try sealDevice(removed, key: key, epoch: epoch)], spaceID: spaceID)
+        try await writeRemoval(of: id, removed: true)
+        var removed = device
+        removed.removed = true
         state.devices = state.devices.filter { $0.id != id } + [removed]
         try await saveWhileEnabled(state)
     }
@@ -186,7 +190,7 @@ public actor NativeSyncEngine {
     }
 
     /// The keys of every epoch that this device holds. New records use the newest key.
-    private func keyRing() async throws -> [Int: NativeSyncKey] {
+    func keyRing() async throws -> [Int: NativeSyncKey] {
         guard let key = try await services.keys.key(spaceID: spaceID) else { throw NativeSyncError.missingKey }
         return try await services.keys.epochKeys(spaceID: spaceID).merging([1: key]) { current, _ in current }
     }
@@ -230,7 +234,7 @@ public actor NativeSyncEngine {
 
     /// Sync can stop while a request runs: the person turned it off, or the book was deleted. A late save must not
     /// bring back its state, which can hold plaintext commands.
-    private func saveWhileEnabled(_ state: NativeSyncState) async throws {
+    func saveWhileEnabled(_ state: NativeSyncState) async throws {
         // The check follows the save: retirement removes the key first and the state last, so one of the two sees it.
         try await services.state.save(state, spaceID: spaceID)
         guard try await services.keys.key(spaceID: spaceID) != nil else {
@@ -246,6 +250,7 @@ extension NativeSyncEngine {
         var state = current
         let fetched = try await services.transport.fetch(spaceID: spaceID, after: state.token)
         var incoming: [NativeSyncCommand] = []
+        var deviceRecords: [NativeSyncEnvelope] = []
         // A record of an epoch without a key stays listed and the token stays, so a later sync fetches it again.
         var waitsForKey = false
         for envelope in fetched.envelopes {
@@ -254,13 +259,10 @@ extension NativeSyncEngine {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }
-            if envelope.header.format == NativeSyncHeader.deviceFormat {
-                if let device = openDevice(envelope, ring: ring) {
-                    state.unreadable.remove(envelope.header.objectID)
-                    state.devices = state.devices.filter { $0.id != device.id } + [device]
-                } else {
-                    state.unreadable.insert(envelope.header.objectID)
-                }
+            if envelope.header.format == NativeSyncHeader.deviceFormat
+                || envelope.header.format == NativeSyncHeader.removalFormat
+            {
+                deviceRecords.append(envelope)
                 continue
             }
             guard let command = open(envelope, ring: ring) else {
@@ -270,6 +272,7 @@ extension NativeSyncEngine {
             state.unreadable.remove(envelope.header.objectID)
             incoming.append(command)
         }
+        state = applyDeviceRecords(deviceRecords, to: state, ring: ring)
         let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
         let known = Set(local.map(\.operationID))
         let fresh = incoming.filter { !known.contains($0.operationID) }
@@ -316,46 +319,6 @@ extension NativeSyncEngine {
     }
 
     private func freshState() -> NativeSyncState { .init(deviceID: services.device.id ?? UUID()) }
-
-    /// Best effort: a failure leaves the announcement to the next sync.
-    private func announceNow() async {
-        guard let state = try? await services.state.read(spaceID: spaceID), let ring = try? await keyRing(),
-            let announced = try? await announce(state, ring: ring, at: Date())
-        else { return }
-        try? await saveWhileEnabled(announced)
-    }
-
-    /// Writes the device record of this device with the time of this sync.
-    private func announce(
-        _ current: NativeSyncState, ring: [Int: NativeSyncKey], at instant: Date
-    ) async throws -> NativeSyncState {
-        var state = current
-        guard let epoch = ring.keys.max(), let key = ring[epoch] else { throw NativeSyncError.missingKey }
-        let identity = try await services.transport.accountIdentity() ?? ""
-        let account = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
-        let device = NativeSyncDevice(
-            id: state.deviceID, name: services.device.name, lastSync: instant, account: account,
-            participant: await services.device.participant())
-        let acknowledged = try await services.transport.upload(
-            [try sealDevice(device, key: key, epoch: epoch)], spaceID: spaceID)
-        if acknowledged.contains(device.id) { state.devices = state.devices.filter { $0.id != device.id } + [device] }
-        return state
-    }
-
-    private func sealDevice(_ device: NativeSyncDevice, key: NativeSyncKey, epoch: Int) throws -> NativeSyncEnvelope {
-        let header = NativeSyncHeader(
-            spaceID: spaceID, objectID: device.id, epoch: epoch, format: NativeSyncHeader.deviceFormat)
-        return try services.crypto.seal(try JSONEncoder().encode(device), header: header, key: key)
-    }
-
-    private func openDevice(_ envelope: NativeSyncEnvelope, ring: [Int: NativeSyncKey]) -> NativeSyncDevice? {
-        guard envelope.header.spaceID == spaceID, let key = ring[envelope.header.epoch],
-            let plaintext = try? services.crypto.open(envelope, key: key),
-            let device = try? JSONDecoder().decode(NativeSyncDevice.self, from: plaintext),
-            device.id == envelope.header.objectID
-        else { return nil }
-        return device
-    }
 
     /// Nil for a record of another book, an unknown format, or failed authentication. It never becomes a record.
     private func open(_ envelope: NativeSyncEnvelope, ring: [Int: NativeSyncKey]) -> NativeSyncCommand? {

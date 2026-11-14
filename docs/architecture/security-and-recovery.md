@@ -72,11 +72,18 @@ the per-person side stores (Overview, purchase decisions, preferences).
 Device records, conflict choice, and background sync (2026-11-11): each device
 that syncs writes one device record in the zone, sealed under the book key like
 a command (format `veyrandi-sync-device-1`). It holds the model name, the last
-sync time, a removed flag, the SHA-256 digest of the iCloud account identity,
-and, in a shared book, the share participant. The list shows only the devices
-whose account digest matches this device. Remove device is cooperative: the
-removed device stops sync, deletes its book key and kit, and keeps its records
-when it next downloads; it rejoins only with the kit. It is not a key
+sync time, the SHA-256 digest of the iCloud account identity, and, in a shared
+book, the share participant. The list shows only the devices whose account
+digest matches this device. A removal is its own sealed record for each device
+(format `veyrandi-sync-removal-1`); only Remove device and the first sync after
+a turn-on or join write it, so the device record of a sync never undoes a
+removal. A device follows a removal only when iCloud reports that the account
+that wrote the removal created the device record; a removal from another
+account counts as unreadable, and writing over a device record does not change
+its creator. Remove device is cooperative: the removed device stops sync,
+deletes its book key and kit, and keeps its records when it next downloads; it
+rejoins only with the kit or a share link, and its first sync clears its
+removal. It is not a key
 rotation, so a device that ignores the flag can still read records sealed under
 the current key. A conflict choice applies the rejected operations again as a
 new command against the current revisions; the book refuses them when they no
