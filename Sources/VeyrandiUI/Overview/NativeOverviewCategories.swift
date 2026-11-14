@@ -66,6 +66,8 @@
                             categoryRow(category)
                         }
                         .buttonStyle(.plain)
+                        // The row draws its own chevron; a List would add a second one.
+                        .navigationLinkIndicatorVisibility(.hidden)
                         Divider()
                     }
                 }

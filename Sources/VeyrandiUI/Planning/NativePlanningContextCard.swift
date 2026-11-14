@@ -16,6 +16,7 @@
                         NativeOverviewTripCard(trip: trip)
                     }
                     .buttonStyle(.plain)
+                    .navigationLinkIndicatorVisibility(.hidden)
                     .nativeTripZoomSource(trip.id, in: zoom)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)

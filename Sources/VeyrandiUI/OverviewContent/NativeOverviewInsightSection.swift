@@ -61,6 +61,8 @@
                 .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
+            // The card is the link; a List would add a second chevron outside it.
+            .navigationLinkIndicatorVisibility(.hidden)
             .accessibilityIdentifier("native.overview.insight.open")
             Button {
                 shell.askAbout(start: nil)
