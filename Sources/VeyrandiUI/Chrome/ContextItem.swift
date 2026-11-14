@@ -12,16 +12,25 @@
 
         var body: some View {
             Button(action: perform) {
-                Label {
-                    Text.shell(LocalizedStringKey(command.titleKey(amountsHidden: amountsHidden)))
-                } icon: {
-                    switch command.mark(amountsHidden: amountsHidden) {
-                    case .symbol(let name): Image(systemName: name).contentTransition(.symbolEffect(.replace))
-                    case .orb: ThinkingOrbMark()
+                switch command.mark(amountsHidden: amountsHidden) {
+                case .symbol(let name):
+                    Label {
+                        title
+                    } icon: {
+                        Image(systemName: name).contentTransition(.symbolEffect(.replace))
                     }
+                case .orb:
+                    // A toolbar shows the title of a Label whose icon is a custom view. The wide title pushed the
+                    // labeled Add into the system overflow, so the orb stands alone.
+                    ThinkingOrbMark()
                 }
             }
+            .accessibilityLabel(title)
             .accessibilityIdentifier(command.accessibilityIdentifier)
+        }
+
+        private var title: Text {
+            Text.shell(LocalizedStringKey(command.titleKey(amountsHidden: amountsHidden)))
         }
 
         private func perform() {
