@@ -88,21 +88,22 @@ public enum NativeChallenges {
         return result
     }
 
-    /// Active expense actuals in scope inside the period, in the allowance currency.
+    /// Active expense actuals in scope inside the period, in the allowance currency. A part paid to a payee in scope
+    /// counts whole; otherwise only its splits of a challenge category or a subcategory of one count.
     public static func expenses(
         _ challenge: NativeSpendingChallenge, ledger: LedgerBook
     ) throws -> [NativeChallengeExpense] {
+        let records = Dictionary(uniqueKeysWithValues: ledger.catalog.categories.map { ($0.id, $0) })
         var result: [NativeChallengeExpense] = []
         for event in ledger.events
         where event.metadata.state.isActive && challenge.period.contains(event.dates.financialDate) {
             var amount = Money(.zero, currency: challenge.allowance.currency)
-            for component in event.components where component.amount.currency == challenge.allowance.currency {
-                guard inScope(component, event: event, challenge: challenge) else { continue }
-                switch component.purpose {
-                case .expense: amount = try amount.adding(component.amount)
-                case .refund: amount = try amount.subtracting(component.amount)
-                default: break
-                }
+            for component in event.components
+            where component.amount.currency == challenge.allowance.currency
+                && [.expense, .refund].contains(component.purpose)
+            {
+                let scoped = try scopedAmount(component, event: event, challenge: challenge, records: records)
+                amount = try component.purpose == .refund ? amount.subtracting(scoped) : amount.adding(scoped)
             }
             if !amount.isZero {
                 result.append(.init(event: event.id, day: event.dates.financialDate, amount: amount))
@@ -111,11 +112,22 @@ public enum NativeChallenges {
         return result.sorted { $0.day < $1.day }
     }
 
-    static func inScope(_ component: EventComponent, event: LedgerEvent, challenge: NativeSpendingChallenge) -> Bool {
-        if let payee = component.counterparty?.id, challenge.payees.contains(payee) { return true }
-        return event.content.classifications.contains { split in
-            split.component.id == component.id && split.category.map { challenge.categories.contains($0.id) } == true
+    static func scopedAmount(
+        _ component: EventComponent, event: LedgerEvent, challenge: NativeSpendingChallenge,
+        records: [EntityID<VeyrandiCore.Category>: VeyrandiCore.Category]
+    ) throws -> Money {
+        if let payee = component.counterparty?.id, challenge.payees.contains(payee) { return component.amount }
+        var sum = Money(.zero, currency: component.amount.currency)
+        for split in event.content.classifications
+        where split.component.id == component.id && split.metadata.state.hasFinancialEffect {
+            guard let category = split.category,
+                BudgetEngine.lineage(of: category, records: records).contains(where: {
+                    challenge.categories.contains($0.id)
+                })
+            else { continue }
+            sum = try sum.adding(split.amount)
         }
+        return sum
     }
 
     /// Pending Wallet drafts in the period. A draft has no category yet, so it is in scope for a category

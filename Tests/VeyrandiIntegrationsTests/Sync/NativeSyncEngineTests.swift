@@ -126,19 +126,34 @@ struct NativeSyncEngineTests {
         #expect(try await second.engine.status().conflicts.isEmpty)
     }
 
-    @Test func failedTurnOnKeepsNoKeyAndCanBeRetried() async throws {
+    @Test func failedTurnOnStaysOffAndCanBeRetried() async throws {
         let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
         defer { first.remove() }
         try await first.commit(records.setup, at: records.start)
         await cloud.setFailCreate(true)
         await #expect(throws: NativeSyncError.transport) { _ = try await first.engine.enable() }
-        #expect(try await first.engine.recoveryKit() == nil)
         #expect(try await first.engine.status() == .off)
+        #expect(try await first.engine.recoveryKit() == nil, "No kit shows while sync is off.")
         await cloud.setFailCreate(false)
         let kit = try await first.engine.enable()
         #expect(try await first.engine.recoveryKit() == kit)
         // A repeated Turn on with the kit on this device resumes instead of failing.
         #expect(try await first.engine.enable() == kit)
+    }
+
+    @Test func turnOnWhoseReplyIsLostResumesWithTheSameKit() async throws {
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { first.remove() }
+        try await first.commit(records.setup, at: records.start)
+        await cloud.setFailCreate(true, landing: true)
+        await #expect(throws: NativeSyncError.transport) { _ = try await first.engine.enable() }
+        let stored = try #require(await cloud.key)
+        await cloud.setFailCreate(false)
+        let kit = try await first.engine.enable()
+        // The retry opens the record that iCloud already holds; it makes no new key.
+        #expect(await cloud.key == stored)
+        #expect(try await first.engine.recoveryKit() == kit)
+        #expect(try await first.engine.status() != .off)
     }
 
     @Test func tamperedRecordIsCountedAndNeverApplied() async throws {

@@ -102,8 +102,9 @@ public struct NativeAIMeteredService: NativeAIService {
         guard let usage = response.usage else { return response }
         let priced = usage.priced(pricing)
         response.usage = priced
-        // The answer is already paid for, so a failed record does not fail the request.
-        try? await store.recordUsage(priced, provider: provider, month: month)
+        // The answer is already paid for, so a failed record does not fail the request. The hold is released only
+        // after the record, so a failed record keeps the estimate against the limit.
+        guard (try? await store.recordUsage(priced, provider: provider, month: month)) != nil else { return response }
         if let held, priced.chargeUSD != nil { try? await store.release(held, provider: provider, month: month) }
         return response
     }

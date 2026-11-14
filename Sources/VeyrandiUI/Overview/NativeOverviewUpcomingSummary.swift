@@ -10,7 +10,7 @@
         }
 
         var body: some View {
-            if items.contains(where: { $0.kind == .subscription }) {
+            if items.contains(where: { $0.kind != .recorded }) {
                 LazyVStack(alignment: .leading, spacing: 4) {
                     Text.shell("Scheduled payments").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     if let totals {

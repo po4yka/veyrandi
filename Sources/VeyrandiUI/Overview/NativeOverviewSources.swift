@@ -179,7 +179,7 @@
                 NativeOverviewUpcomingSummary(items: snapshot.upcoming)
                 Text.shell("Schedule estimates do not confirm payment.")
                 Section {
-                    ForEach(snapshot.upcoming.filter { $0.kind == .subscription }, id: \.id) {
+                    ForEach(snapshot.upcoming.filter { $0.kind != .recorded }, id: \.id) {
                         NativeOverviewUpcomingRow(item: $0)
                     }
                 } header: {

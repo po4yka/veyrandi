@@ -55,7 +55,9 @@ public struct NativeMessageCaptureStore: Sendable {
             return
         }
         try files.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(requests).write(to: url, options: [.atomic, .completeFileProtection])
+        // Until first unlock: the capture intent runs on a locked device, as the Wallet inbox does.
+        try JSONEncoder().encode(requests).write(
+            to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 }
 

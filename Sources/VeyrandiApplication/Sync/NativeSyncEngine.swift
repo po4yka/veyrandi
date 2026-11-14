@@ -39,15 +39,21 @@ public actor NativeSyncEngine {
     private static let batchSize = 100
     private static let batchBytes = 1_000_000
 
+    /// Every engine of this book in this process shares it, so state changes of two engines never interleave.
+    private let queue: NativeSyncSpaceQueue
+
     public init(spaceID: SpaceID, services: Services) {
         self.spaceID = spaceID
         self.services = services
+        queue = .forSpace(spaceID)
     }
 
     /// Turns sync on for a book that iCloud does not hold yet, and returns the kit that the person must keep. The
     /// key and kit are saved on this device before iCloud gets the key record, so an interruption never leaves a
     /// key record that nobody can open; a second call resumes it.
-    public func enable() async throws -> NativeSyncRecoveryKit {
+    public func enable() async throws -> NativeSyncRecoveryKit { try await queue.run { try await self.enabled() } }
+
+    private func enabled() async throws -> NativeSyncRecoveryKit {
         try await requireAccount()
         try await ledger().requireRebuildable(spaceID: spaceID)
         if let existing = try await services.transport.keyRecord(spaceID: spaceID) {
@@ -57,6 +63,7 @@ public actor NativeSyncEngine {
             else { throw NativeSyncError.alreadyEnabled }
             let state = try await services.state.read(spaceID: spaceID) ?? freshState()
             try await services.state.save(state, spaceID: spaceID)
+            await announceNow()
             return kit
         }
         let key = try services.crypto.newKey()
@@ -64,10 +71,12 @@ public actor NativeSyncEngine {
         try await services.keys.save(key, kit: kit)
         do {
             try await services.transport.createKeyRecord(try services.crypto.seal(key, with: kit), spaceID: spaceID)
-        } catch {
+        } catch NativeSyncError.alreadyEnabled {
             try? await services.keys.remove(spaceID: spaceID)
-            throw error
+            throw NativeSyncError.alreadyEnabled
         }
+        // Any other failure keeps the key and kit: iCloud can hold the record although the reply was lost, and the
+        // next call resumes with this kit.
         try await services.state.save(freshState(), spaceID: spaceID)
         await announceNow()
         return kit
@@ -76,6 +85,10 @@ public actor NativeSyncEngine {
     /// Lets this device read a book that another device put in iCloud. A wrong kit changes nothing. A book that
     /// joins as a new local book is empty, so it needs no rebuild check.
     public func join(_ kit: NativeSyncRecoveryKit, newBook: Bool = false) async throws {
+        try await queue.run { try await self.joined(kit, newBook: newBook) }
+    }
+
+    private func joined(_ kit: NativeSyncRecoveryKit, newBook: Bool) async throws {
         guard kit.spaceID == spaceID else { throw NativeSyncError.otherBook }
         try await requireAccount()
         if !newBook { try await ledger().requireRebuildable(spaceID: spaceID) }
@@ -89,14 +102,19 @@ public actor NativeSyncEngine {
         await announceNow()
     }
 
-    /// Stops sync on this device. iCloud keeps its copy; the book on other devices is not changed.
-    public func disable() async throws {
+    /// Stops sync on this device. iCloud keeps its copy; the book on other devices is not changed. It does not wait
+    /// in the queue: Turn off acts at once, and a sync that is running finds no key at its next save and stops.
+    public func disable() async throws { try await stopped() }
+
+    private func stopped() async throws {
         try await services.keys.remove(spaceID: spaceID)
         try await services.state.remove(spaceID: spaceID)
     }
 
+    /// Nil while sync is off: a kit kept after a failed Turn on is shown only once the book syncs with it.
     public func recoveryKit() async throws -> NativeSyncRecoveryKit? {
-        try await services.keys.kit(spaceID: spaceID)
+        guard try await services.state.read(spaceID: spaceID) != nil else { return nil }
+        return try await services.keys.kit(spaceID: spaceID)
     }
 
     public func status() async throws -> NativeSyncStatus {
@@ -119,6 +137,10 @@ public actor NativeSyncEngine {
 
     /// Uploads waiting commands, then fetches and merges the commands of other devices.
     public func sync(at instant: Date = Date()) async throws -> NativeSyncStatus {
+        try await queue.run { try await self.synced(at: instant) }
+    }
+
+    private func synced(at instant: Date) async throws -> NativeSyncStatus {
         guard var state = try await services.state.read(spaceID: spaceID) else { return .off }
         // A state that another service created, such as a join of a shared book, takes the ledger device ID.
         if let id = services.device.id { state.deviceID = id }
@@ -128,7 +150,7 @@ public actor NativeSyncEngine {
         if canUpload { state = try await upload(state, ring: ring) }
         state = try await download(state, ring: ring)
         if state.devices.contains(where: { $0.id == state.deviceID && $0.removed }) {
-            try await disable()
+            try await stopped()
             throw NativeSyncError.deviceRemoved
         }
         state.lastSync = instant
@@ -139,6 +161,10 @@ public actor NativeSyncEngine {
 
     /// Marks another device of this person as removed. It stops sync and keeps its records when it next connects.
     public func removeDevice(_ id: UUID, at instant: Date = Date()) async throws {
+        try await queue.run { try await self.removed(id) }
+    }
+
+    private func removed(_ id: UUID) async throws {
         guard var state = try await services.state.read(spaceID: spaceID) else { return }
         guard id != state.deviceID, let device = state.devices.first(where: { $0.id == id && !$0.removed }) else {
             throw DomainValidationError.invalidValue("sync device")
@@ -152,28 +178,6 @@ public actor NativeSyncEngine {
         _ = try await services.transport.upload([try sealDevice(removed, key: key, epoch: epoch)], spaceID: spaceID)
         state.devices = state.devices.filter { $0.id != id } + [removed]
         try await saveWhileEnabled(state)
-    }
-
-    public func dismiss(_ conflict: NativeSyncConflict) async throws {
-        guard var state = try await services.state.read(spaceID: spaceID) else { return }
-        state.dismissed.insert(conflict.operationID)
-        try await services.state.save(state, spaceID: spaceID)
-    }
-
-    public func versions(of conflict: NativeSyncConflict) async throws -> NativeSyncConflictVersions {
-        guard let command = try await held(conflict) else { return .init(records: []) }
-        return try await ledger().versions(of: command, spaceID: spaceID)
-    }
-
-    /// Keeps the version of the rejected command: it becomes a new command that every device applies.
-    public func keepRejected(_ conflict: NativeSyncConflict, at instant: Date = Date()) async throws {
-        guard let command = try await held(conflict) else { return }
-        try await ledger().reapply(command, spaceID: spaceID, at: instant)
-        try await dismiss(conflict)
-    }
-
-    private func held(_ conflict: NativeSyncConflict) async throws -> NativeSyncCommand? {
-        try await services.state.read(spaceID: spaceID)?.held.first { $0.operationID == conflict.operationID }
     }
 
     private func ledger() throws -> any NativeSyncLedger {
@@ -365,5 +369,36 @@ extension NativeSyncEngine {
         return .init(
             operationID: envelope.header.objectID, committedAt: Date(timeIntervalSince1970: seconds),
             payload: Data(plaintext.dropFirst(8)))
+    }
+}
+
+/// Conflicts: a rejected command stays held until the person dismisses it or keeps its version.
+extension NativeSyncEngine {
+    public func dismiss(_ conflict: NativeSyncConflict) async throws {
+        try await queue.run { try await self.dismissed(conflict) }
+    }
+
+    private func dismissed(_ conflict: NativeSyncConflict) async throws {
+        guard var state = try await services.state.read(spaceID: spaceID) else { return }
+        state.dismissed.insert(conflict.operationID)
+        try await services.state.save(state, spaceID: spaceID)
+    }
+
+    public func versions(of conflict: NativeSyncConflict) async throws -> NativeSyncConflictVersions {
+        guard let command = try await held(conflict) else { return .init(records: []) }
+        return try await ledger().versions(of: command, spaceID: spaceID)
+    }
+
+    /// Keeps the version of the rejected command: it becomes a new command that every device applies.
+    public func keepRejected(_ conflict: NativeSyncConflict, at instant: Date = Date()) async throws {
+        try await queue.run {
+            guard let command = try await self.held(conflict) else { return }
+            try await self.ledger().reapply(command, spaceID: self.spaceID, at: instant)
+            try await self.dismissed(conflict)
+        }
+    }
+
+    private func held(_ conflict: NativeSyncConflict) async throws -> NativeSyncCommand? {
+        try await services.state.read(spaceID: spaceID)?.held.first { $0.operationID == conflict.operationID }
     }
 }

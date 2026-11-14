@@ -86,8 +86,9 @@ public actor NativeDataOperationalKeychain: NativeDataOperationalKeyStore {
         guard let data, data.count == 32 else { throw NativeDataOperationalProtectionError.unavailable }
         return data
     }
+    /// After first unlock, as the data files: the nightly backup reads the delivery history on a locked device.
     static func attributes(for bytes: Data) -> [CFString: Any] {
-        [kSecValueData: bytes, kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
+        [kSecValueData: bytes, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
     }
     /// `kSecUseDataProtectionKeychain` makes macOS use the same Keychain as iOS. The legacy macOS Keychain ignores
     /// `kSecAttrAccessible` and would store the item with different semantics. A test store names its file Keychain

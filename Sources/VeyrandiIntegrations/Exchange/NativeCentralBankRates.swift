@@ -20,11 +20,24 @@ public struct NativeCentralBankRates: NativeRateFeedReader {
     }
 
     /// The latest official table of the bank, each row as the rate of one unit against the bank currency. A row
-    /// whose nominal is not a power of ten has no exact decimal rate and is left out.
+    /// whose nominal is not a power of ten has no exact decimal rate and is left out. A latest table dated after the
+    /// local `day` (the bank day started in UTC, not yet here) is followed by a read of `day`; no rows is a failure.
     public func latest(_ feed: NativeRateFeed, asOf day: FinancialDate) async throws -> [ExchangeRateBasis] {
         guard let client = clients[feed] else { throw FXError.sourceDisabled }
-        let table = try await client.fetch(FXQuery(source: feed.source, period: .latest))
-        return try table.observations.compactMap { row -> ExchangeRateBasis? in
+        var rates = try Self.rates(
+            feed, asOf: day, from: try await client.fetch(FXQuery(source: feed.source, period: .latest)))
+        if rates.isEmpty {
+            rates = try Self.rates(
+                feed, asOf: day, from: try await client.fetch(FXQuery(source: feed.source, period: .date(day))))
+        }
+        guard !rates.isEmpty else { throw FXError.unavailable }
+        return rates
+    }
+
+    private static func rates(
+        _ feed: NativeRateFeed, asOf day: FinancialDate, from table: FXTable
+    ) throws -> [ExchangeRateBasis] {
+        try table.observations.compactMap { row -> ExchangeRateBasis? in
             let quote = row.quote
             guard row.evidence.kind == .officialReference, row.evidence.referenceDate <= day,
                 quote.base == feed.currency.code || quote.quote == feed.currency.code,

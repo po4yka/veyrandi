@@ -96,15 +96,15 @@ public enum ExchangeSelection {
             && (policy.maximumAgeDays.map { rate.provenance.date.days(to: asOf) <= $0 } ?? true)
     }
 
-    /// The selection order: manual first when preferred, then the latest date, then a direct quote before an
-    /// inverted one, then the lower observation ID.
+    /// The selection order: the latest date, then manual first when preferred, then a direct quote before an
+    /// inverted one, then the lower observation ID. An older manual rate never beats a newer feed rate.
     private static func precedes(
         _ lhs: ExchangeRateBasis, _ rhs: ExchangeRateBasis, pair: CurrencyPair, policy: ExchangeSelectionPolicy
     ) -> Bool {
+        if lhs.provenance.date != rhs.provenance.date { return lhs.provenance.date > rhs.provenance.date }
         if policy.preferManual, lhs.provenance.manualOverride != rhs.provenance.manualOverride {
             return lhs.provenance.manualOverride
         }
-        if lhs.provenance.date != rhs.provenance.date { return lhs.provenance.date > rhs.provenance.date }
         if (lhs.pair == pair) != (rhs.pair == pair) { return lhs.pair == pair }
         return lhs.id.rawValue.uuidString < rhs.id.rawValue.uuidString
     }

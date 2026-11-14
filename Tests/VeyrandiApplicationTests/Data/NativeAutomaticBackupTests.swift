@@ -58,6 +58,21 @@ struct NativeAutomaticBackupTests {
         #expect(try await service.settings().lastFailure == date(11, 11))
         #expect(try await service.settings().lastBackup == date(11, 10))
     }
+
+    @Test("A switch turned off during a backup stays off")
+    func switchChangedDuringBackupStays() async throws {
+        let store = AutomaticBackupTestStore()
+        let other = NativeAutomaticBackupService(store: store, seal: AutomaticBackupTestSeal.seal)
+        try await other.setEnabled(true)
+        let running = NativeAutomaticBackupService(store: store) { instant in
+            try await other.setEnabled(false)
+            return try await AutomaticBackupTestSeal.seal(instant)
+        }
+        #expect(try await running.runIfDue(at: date(11, 4), calendar: calendar))
+        let settings = try await store.settings()
+        #expect(settings.enabled == false)
+        #expect(settings.lastBackup == date(11, 4))
+    }
 }
 
 enum AutomaticBackupTestSeal {

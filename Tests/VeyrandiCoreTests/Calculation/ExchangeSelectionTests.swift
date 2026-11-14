@@ -41,14 +41,24 @@ struct ExchangeSelectionTests {
         #expect(try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [future]) == nil)
     }
 
-    @Test(arguments: [true, false])
-    func aManualOverrideBeatsANewerAutomaticQuoteOnlyWhenManualPreferenceIsOn(preferManual: Bool) throws {
+    @Test func aManualOverrideBeatsAnAutomaticQuoteOfTheSameDayOnlyWhenManualPreferenceIsOn() throws {
+        let manual = try rate(.usd, .eur, "0.8", on: try Self.date(10, 4), origin: "Manual", manual: true)
+        let automatic = try rate(.usd, .eur, "0.9", on: try Self.date(10, 4))
+        let selected = try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [automatic, manual])
+        #expect(selected?.observation == manual)
+        // Without the preference, two unequal quotes of one day and orientation are a conflict.
+        #expect(throws: DomainValidationError.conflict) {
+            try ExchangeSelection.select(
+                pair: usdToEur, asOf: asOf, rates: [automatic, manual],
+                policy: try ExchangeSelectionPolicy(preferManual: false))
+        }
+    }
+
+    @Test func aNewerAutomaticQuoteBeatsAnOlderManualOverride() throws {
         let manual = try rate(.usd, .eur, "0.8", on: try Self.date(9, 1), origin: "Manual", manual: true)
         let automatic = try rate(.usd, .eur, "0.9", on: try Self.date(10, 4))
-        let policy = try ExchangeSelectionPolicy(preferManual: preferManual)
-        let selected = try ExchangeSelection.select(
-            pair: usdToEur, asOf: asOf, rates: [automatic, manual], policy: policy)
-        #expect(selected?.observation == (preferManual ? manual : automatic))
+        let selected = try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [manual, automatic])
+        #expect(selected?.observation == automatic)
     }
 
     @Test func equalQuotesSelectTheLowerObservationID() throws {
@@ -95,7 +105,7 @@ struct ExchangeSelectionTests {
         let policy = try ExchangeSelectionPolicy(allowedSource: "ECB")
         let manualOther = try rate(.usd, .eur, "0.8", on: asOf, origin: "Manual", manual: true)
         let automatic = try rate(.usd, .eur, "0.9", on: try Self.date(10, 3))
-        let manualAllowed = try rate(.usd, .eur, "0.7", on: try Self.date(10, 2), origin: "ECB", manual: true)
+        let manualAllowed = try rate(.usd, .eur, "0.7", on: try Self.date(10, 3), origin: "ECB", manual: true)
         #expect(
             try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [manualOther], policy: policy) == nil)
         #expect(

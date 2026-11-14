@@ -23,7 +23,8 @@
                     let last = NativeFinancialDay.display(day)
                 {
                     DatePicker(
-                        selection: .init(get: { date ?? last }, set: { date = $0 }), in: first...last,
+                        // A valuation synced from a time zone ahead can be dated after today here.
+                        selection: .init(get: { date ?? last }, set: { date = $0 }), in: min(first, last)...last,
                         displayedComponents: .date
                     ) {
                         Text.shell("Archive date")

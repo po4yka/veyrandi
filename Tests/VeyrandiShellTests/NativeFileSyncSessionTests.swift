@@ -114,6 +114,22 @@ struct NativeFileSyncSessionTests {
         #expect(session.status == .missing)
     }
 
+    @Test("A file that exists but cannot be read is never replaced without Replace")
+    func unreadable() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        session.choose(scratch.folder)
+        await session.upload()
+        // An item that is there but gives no data, as a file that the provider cannot read now.
+        try FileManager.default.removeItem(at: scratch.file)
+        try FileManager.default.createDirectory(at: scratch.file, withIntermediateDirectories: false)
+        session.refresh()
+        #expect(session.status == .changedElsewhere)
+        await session.upload()
+        var isFolder: ObjCBool = false
+        #expect(FileManager.default.fileExists(atPath: scratch.file.path, isDirectory: &isFolder) && isFolder.boolValue)
+    }
+
     @Test("A failed seal or code sets failed, writes nothing, and a later upload clears it")
     func failures() async throws {
         let scratch = try Scratch()

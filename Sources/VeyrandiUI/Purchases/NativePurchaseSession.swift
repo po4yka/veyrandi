@@ -74,9 +74,14 @@ public final class NativePurchaseSession {
         let mine = entries.filter { NativeWalletInbox.belongs($0, to: spaceID) }
         guard !mine.isEmpty else { return }
         var added = 0
-        let saved = await update { book in added = NativeWalletInbox.merge(mine, into: &book) }
+        var merged = false
+        let saved = await update { book in
+            added = NativeWalletInbox.merge(mine, into: &book)
+            merged = true
+        }
+        // An update that did not run (another save was in progress) keeps the payments in the inbox.
         // Read again before writing back, so a payment that arrived meanwhile stays.
-        guard saved || added == 0, let current = try? inbox.read() else { return }
+        guard saved || (merged && added == 0), let current = try? inbox.read() else { return }
         try? inbox.keep(current.filter { !mine.contains($0) })
     }
 }

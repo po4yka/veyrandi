@@ -19,7 +19,11 @@ private actor MemoryPurchaseStore: NativePurchaseDecisionStore {
         return stored
     }
 
-    func save(_ book: NativePurchaseBook, expectedRevision: Revision) throws -> NativePurchaseBook {
+    private var pauses = false
+    private var paused: [CheckedContinuation<Void, Never>] = []
+
+    func save(_ book: NativePurchaseBook, expectedRevision: Revision) async throws -> NativePurchaseBook {
+        if pauses { await withCheckedContinuation { paused.append($0) } }
         try duringSave?()
         guard stored.revision == expectedRevision else {
             if readFailsAfterConflict { readFails = true }
@@ -38,6 +42,14 @@ private actor MemoryPurchaseStore: NativePurchaseDecisionStore {
     func failReads(_ value: Bool) { readFails = value }
     func failReadsAfterConflict() { readFailsAfterConflict = true }
     func onSave(_ action: @escaping @Sendable () throws -> Void) { duringSave = action }
+    /// Saves wait until `resumeSaves`, so a test can act while a save runs.
+    func pauseSaves() { pauses = true }
+    var hasPausedSave: Bool { !paused.isEmpty }
+    func resumeSaves() {
+        pauses = false
+        paused.forEach { $0.resume() }
+        paused = []
+    }
 }
 
 private actor RecordingReminders: NativePurchaseReminderScheduler {
@@ -243,6 +255,27 @@ struct NativePurchaseSessionTests {
         await session.receiveWalletPayments()
         #expect(session.book.captures.map(\.amount) == [try eur("5.00")])
         #expect(try files.inbox.read() == [late])
+    }
+
+    @Test("A payment stays in the inbox while another purchase save runs")
+    func walletWaitsForARunningSave() async throws {
+        let files = TemporaryInbox()
+        defer { files.dispose() }
+        let first = entry("5.00", space: space)
+        try files.inbox.append(first)
+        let store = MemoryPurchaseStore()
+        let session = NativePurchaseSession(store: store, inbox: files.inbox, spaceID: space)
+        await session.load()
+        await store.pauseSaves()
+        let running = Task { await session.update { _ in } }
+        while !(await store.hasPausedSave) { await Task.yield() }
+        await session.receiveWalletPayments()
+        #expect(try files.inbox.read() == [first])
+        await store.resumeSaves()
+        _ = await running.value
+        await session.receiveWalletPayments()
+        #expect(session.book.captures.map(\.amount) == [try eur("5.00")])
+        #expect(try files.inbox.read().isEmpty)
     }
 
     @Test("A payment that the book already holds leaves the inbox without a second draft")

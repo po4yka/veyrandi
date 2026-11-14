@@ -48,6 +48,18 @@ struct NativePurchaseEquivalentTests {
         #expect(try check("900.00", rows: []).savingTime == .unavailable(.noSaving))
     }
 
+    @Test("Fees count as spending, as in the reports: 3000 income, 2900 spent, and 150 fees save nothing")
+    func feesAreSpending() throws {
+        var rows: [NativePurchaseFixture.Row] = []
+        for month in 7...9 {
+            rows.append(
+                .init(amount: "3000.00", day: try fixture.day(month, 1), category: fixture.salary, purpose: .income))
+            rows.append(.init(amount: "2900.00", day: try fixture.day(month, 10), category: fixture.shopping))
+            rows.append(.init(amount: "150.00", day: try fixture.day(month, 12), purpose: .fee))
+        }
+        #expect(try check("900.00", rows: rows).savingTime == .unavailable(.noSaving))
+    }
+
     @Test("A repeated cost adds up over 1, 5, and 10 years at a constant price")
     func repeatedCost() throws {
         let costs = try check("9.99", rows: [], repeats: .monthly).repeatedCosts

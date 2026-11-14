@@ -109,6 +109,27 @@ struct NativePurchaseFixture {
             content: .init(components: [component], movements: [movement], classifications: split.map { [$0] } ?? []))
     }
 
+    /// One EUR expense part of `first + second`, split into `first` of `one` and `second` of `other`.
+    func splitExpense(
+        _ first: String, of one: VeyrandiCore.Category, _ second: String, of other: VeyrandiCore.Category,
+        day: FinancialDate
+    ) throws -> LedgerEvent {
+        let metadata = try RecordMetadata(spaceID: space, createdAt: entry.instant)
+        let total = try money(first).adding(money(second))
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: total)
+        let reference = ScopedReference<EventComponent>(spaceID: space, id: component.id)
+        let movement = try AccountMovement(
+            metadata: metadata, component: reference, unit: entry.sourceUnit, amount: total.negated())
+        let splits = try [(first, one), (second, other)].map { amount, category in
+            try ClassificationSplit(
+                metadata: metadata, component: reference, amount: money(amount),
+                category: .init(spaceID: space, id: category.id))
+        }
+        return try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: day, event: nil, recordedAt: entry.instant),
+            content: .init(components: [component], movements: [movement], classifications: splits))
+    }
+
     /// One EUR expense record with two expense parts, each in `category`.
     func twoParts(
         _ first: String, _ second: String, day: FinancialDate, category: VeyrandiCore.Category

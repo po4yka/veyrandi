@@ -49,6 +49,25 @@ struct NativeCentralBankRatesTests {
         #expect(result.requests.map(\.url.host) == ["www.cbr.ru"])
     }
 
+    /// West of UTC the bank day can start before the local day: the latest table is dated tomorrow here.
+    @Test func aLatestTableAfterTheLocalDayIsFollowedByARead() async throws {
+        @Sendable func table(_ date: String, _ value: String) -> String {
+            """
+            <ValCurs Date="\(date)"><Valute><CharCode>USD</CharCode><Nominal>1</Nominal>\
+            <Value>\(value)</Value></Valute></ValCurs>
+            """
+        }
+        let transport = FXScriptedTransport { request in
+            let asked = request.url.query?.contains("date_req") == true
+            return SecureHTTPResponse(
+                status: 200, data: Data((asked ? table("03.10.2026", "90,5") : table("04.10.2026", "91,5")).utf8))
+        }
+        let reader = NativeCentralBankRates(clients: [.cbr: try fxClient(.cbr, transport: transport)])
+        let rates = try await reader.latest(.cbr, asOf: fxDay(2026, 10, 3))
+        #expect(rates.map(line) == ["USD/RUB 90.5 Bank of Russia \(try fxDay(2026, 10, 3)) manual=false"])
+        #expect(await transport.recorded().count == 2)
+    }
+
     @Test func ecbGivesForeignUnitsPerEuro() async throws {
         let payload = """
             <Envelope><Cube><Cube time="2026-10-03"><Cube currency="USD" rate="1.1"/></Cube></Cube></Envelope>

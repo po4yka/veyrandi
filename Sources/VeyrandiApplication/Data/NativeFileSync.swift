@@ -17,12 +17,15 @@ public enum NativeFileSyncStatus: Hashable, Sendable { case upToDate, changedEls
 public enum NativeFileSync {
     public static let fileName = "Veyrandi.veyrandisync"
 
+    /// A file that exists but cannot be read counts as changed elsewhere, so no upload replaces it unasked.
     public static func status(in folder: URL, after state: NativeFileSyncState?) -> NativeFileSyncStatus {
-        guard let data = try? Data(contentsOf: folder.appending(path: fileName)) else {
-            return state == nil ? .neverUploaded : .missing
+        switch read(folder.appending(path: fileName)) {
+        case .missing: return state == nil ? .neverUploaded : .missing
+        case .unreadable: return .changedElsewhere
+        case .data(let data):
+            guard let state else { return .changedElsewhere }
+            return digest(data) == state.digest ? .upToDate : .changedElsewhere
         }
-        guard let state else { return .changedElsewhere }
-        return digest(data) == state.digest ? .upToDate : .changedElsewhere
     }
 
     /// Writes the file, reads it back, and returns the new state. `replacing` is the person's choice after a conflict.
@@ -33,9 +36,33 @@ public enum NativeFileSync {
         if !replacing, status(in: folder, after: state) == .changedElsewhere {
             throw NativeFileSyncError.changedElsewhere
         }
-        try sealed.write(to: url, options: .atomic)
-        guard let written = try? Data(contentsOf: url), written == sealed else { throw NativeFileSyncError.unreadable }
-        return .init(digest: digest(written), uploadedAt: instant)
+        var failure: NSError?
+        var written: (any Error)?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &failure) { url in
+            do { try sealed.write(to: url, options: .atomic) } catch { written = error }
+        }
+        if let error = failure ?? written { throw error }
+        guard case .data(let read) = read(url), read == sealed else { throw NativeFileSyncError.unreadable }
+        return .init(digest: digest(read), uploadedAt: instant)
+    }
+
+    private enum Read { case missing, unreadable, data(Data) }
+
+    /// A coordinated read, so a file provider downloads a file that is not on this device yet.
+    private static func read(_ url: URL) -> Read {
+        var result = Read.unreadable
+        var failure: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &failure) { url in
+            if let data = try? Data(contentsOf: url) {
+                result = .data(data)
+            } else if !FileManager.default.fileExists(atPath: url.path) {
+                result = .missing
+            }
+        }
+        if let failure, failure.domain == NSCocoaErrorDomain, failure.code == NSFileReadNoSuchFileError {
+            return .missing
+        }
+        return result
     }
 
     static func digest(_ data: Data) -> String {

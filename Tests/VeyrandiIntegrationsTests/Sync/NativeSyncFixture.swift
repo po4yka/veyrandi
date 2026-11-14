@@ -46,14 +46,20 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     func signIn(_ value: String) { account = value }
     func accountIdentity() -> String? { available ? account : nil }
     func setAvailable(_ value: Bool) { available = value }
-    func setFailCreate(_ value: Bool) { failCreate = value }
+    /// The create failure lands after iCloud saved the key record, as a lost response does.
+    var createLandsBeforeFailure = false
+    func setFailCreate(_ value: Bool, landing: Bool = false) {
+        failCreate = value
+        createLandsBeforeFailure = landing
+    }
     func accountAvailable() -> Bool { available }
     func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? { key }
     func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) throws {
-        guard !failCreate else { throw NativeSyncError.transport }
+        guard !failCreate || createLandsBeforeFailure else { throw NativeSyncError.transport }
         guard key == nil else { throw NativeSyncError.alreadyEnabled }
         key = record
         hasZone = true
+        if failCreate { throw NativeSyncError.transport }
     }
     func upload(_ values: [NativeSyncEnvelope], spaceID: SpaceID) async -> Set<UUID> {
         await onUpload?()

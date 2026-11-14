@@ -238,6 +238,19 @@ struct NativePurchaseDecisionTests {
         #expect(days.prefix(5).map(\.state) == [.avoided, .avoided, .consumed, .avoided, .upcoming])
     }
 
+    @Test("A challenge counts only the split of a receipt that is in its category")
+    func challengeCountsTheSplitInScope() throws {
+        let october = try FinancialDateRange(start: fixture.day(10, 1), end: fixture.day(10, 31))
+        let capped = try NativeSpendingChallenge(
+            name: "Cafe cap", period: october, categories: [fixture.eatingOut.id], allowance: fixture.money("50.00"))
+        let receipt = try fixture.splitExpense(
+            "80.00", of: fixture.shopping, "20.00", of: fixture.eatingOut, day: fixture.day(10, 3))
+        let (book, _) = try fixture.book([], extra: [receipt])
+        #expect(
+            try NativeChallenges.status(capped, ledger: book, captures: [], today: fixture.day(10, 20))
+                == .onTrack(left: fixture.money("30.00")))
+    }
+
     @Test("A repeated Wallet event is one draft; a confirmed draft becomes one expense")
     func wallet() throws {
         let entry = NativeWalletInboxEntry(

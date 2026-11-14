@@ -65,7 +65,8 @@ public struct NativeOverviewWeek: Hashable, Sendable {
 }
 
 public struct NativeOverviewUpcoming: Hashable, Sendable {
-    public enum Kind: Hashable, Sendable { case subscription, recorded }
+    /// `planned` is an open payment of a repeating rule, which has no record yet.
+    public enum Kind: Hashable, Sendable { case subscription, planned, recorded }
     public let id: String
     public let date: FinancialDate
     public let title: String

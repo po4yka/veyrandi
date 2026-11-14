@@ -227,7 +227,8 @@ public enum NativePurchaseChecks {
     }
 
     /// Income less net spending in the three whole calendar months before the month of today, over three, in the
-    /// reporting currency at the rates of today. Transfers are not counted.
+    /// reporting currency at the rates of today. Transfers are not counted. Each part is classified as the reports
+    /// do, so fees, retained deposits, and paid interest are spending and earned interest is income.
     static func savingTime(
         _ price: Money, read: FinancialEngineRead, rates: NativeRatesToday, today: FinancialDate
     ) throws -> NativeCheckLine<NativeSavingTime> {
@@ -244,12 +245,14 @@ public enum NativePurchaseChecks {
         var missing: Set<Currency> = []
         for event in read.ledger.events
         where event.metadata.state.hasFinancialEffect && window.contains(event.dates.financialDate) {
-            for component in event.components where [.income, .expense, .refund].contains(component.purpose) {
+            for component in event.components {
+                let flow = try ReportFlow.kind(component: component, movements: event.movements)
+                guard flow.income || flow.expense || flow.refund else { continue }
                 guard let value = try rates.exact(component.amount, in: target) else {
                     missing.insert(component.amount.currency)
                     continue
                 }
-                sum = try component.purpose == .expense ? sum.subtracting(value) : sum.adding(value)
+                sum = try flow.expense ? sum.subtracting(value) : sum.adding(value)
             }
         }
         guard missing.isEmpty else { return .unavailable(rates.gap(Array(missing), to: target)) }

@@ -26,6 +26,7 @@ enum NativeOverviewUpcomingProjection {
                             } == true))
             }
         }
+        result += try planned(read: read, horizon: horizon, today: query.today)
         for event in read.ledger.events where event.metadata.state.hasFinancialEffect {
             guard event.dates.financialDate > query.today, horizon.contains(event.dates.financialDate) else { continue }
             let purposes = Set(event.components.map(\.purpose))
@@ -47,5 +48,19 @@ enum NativeOverviewUpcomingProjection {
                     subscriptionID: nil, eventID: event.id, recordPurpose: purpose, isEstimated: false))
         }
         return result.sorted { $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date }
+    }
+
+    /// The same open payments as the Planning agenda; a payment with a record appears as that record.
+    private static func planned(
+        read: FinancialEngineRead, horizon: FinancialDateRange, today: FinancialDate
+    ) throws -> [NativeOverviewUpcoming] {
+        try NativeOccurrenceAgenda.occurrences(in: read.ledger, window: horizon, asOf: today)
+            .filter { $0.isOpen && horizon.contains($0.dueDate) }
+            .map { occurrence in
+                .init(
+                    id: "planned:\(occurrence.id)", date: occurrence.dueDate, title: occurrence.name,
+                    amount: occurrence.remaining, kind: .planned, subscriptionID: nil, eventID: nil,
+                    recordPurpose: nil, isEstimated: occurrence.isEstimate)
+            }
     }
 }

@@ -91,16 +91,19 @@ public actor NativeAutomaticBackupService {
     }
 
     /// A failure keeps every earlier backup and records the time of the failure.
+    /// The settings are read after the capture, so a switch change made during the capture stays.
     public func backUpNow(at instant: Date) async throws -> NativeAutomaticBackup {
-        var value = try await store.settings()
         let made: NativeAutomaticBackup
         do {
             made = try await store.keep(try await seal(instant), at: instant)
         } catch {
-            value.lastFailure = instant
-            try? await store.save(value)
+            if var value = try? await store.settings() {
+                value.lastFailure = instant
+                try? await store.save(value)
+            }
             throw error
         }
+        var value = try await store.settings()
         value.lastBackup = instant
         value.lastFailure = nil
         try await store.save(value)
