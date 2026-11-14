@@ -148,6 +148,7 @@
                         + snapshot.query.reportingCurrency.code
                 )
                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .accessibilityIdentifier("native.overview.scope")
                 readoutParts
             }
         }

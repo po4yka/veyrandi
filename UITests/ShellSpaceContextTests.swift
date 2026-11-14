@@ -237,12 +237,13 @@ final class ShellSpaceContextTests: XCTestCase {
         let visible = viewport(scroll, in: app)
         let start: XCUICoordinate
         if root == .overview {
-            let period = app.staticTexts["native.overview.period"]
-            guard period.exists, visible.contains(period.frame) else {
-                XCTFail("Start the native ScrollView drag on its visible noninteractive period label.")
+            // The period label shares the row of the space Menu, which these drags move under the bar.
+            let scope = app.staticTexts["native.overview.scope"]
+            guard scope.exists, visible.contains(scope.frame) else {
+                XCTFail("Start the native ScrollView drag on its visible noninteractive scope label.")
                 return false
             }
-            start = period.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start = scope.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         } else {
             start = app.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: visible.midX - app.frame.minX, dy: visible.midY - app.frame.minY))
