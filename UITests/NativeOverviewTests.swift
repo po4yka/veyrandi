@@ -397,7 +397,8 @@ extension NativeOverviewTests {
     private func replaceInitialExampleBook(in app: XCUIApplication) async -> Bool {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let deletion = app.buttons["native.data.delete.open"]
-        for _ in 0..<10 where !deletion.isHittable { app.swipeUp() }
+        // A row cut by the window edge is already hittable, so scroll until the whole row is in the viewport.
+        showCoreControl(deletion, in: app)
         guard await waitForNativeAction(deletion, in: app) else {
             XCTFail("Deletion route must be ready"); return false
         }
