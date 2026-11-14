@@ -1,6 +1,6 @@
 ## 1. Toolbar
 
-- [ ] 1.1 Show the amounts state with the symbol: `eye` while shown, `eye.slash` while hidden. Verify: `RootDestinationTests` pass; `ShellPrivacyTests` reads the new symbols.
+- [x] 1.1 Show the amounts state with the symbol: `eye` while shown, `eye.slash` while hidden. Verify: `RootDestinationTests` pass; `ShellPrivacyTests` reads the new symbols.
 - [ ] 1.2 Remove the avatar from the navigation bar while the space Menu is out of view. Verify: a Simulator screenshot of scrolled Transactions shows the full inline title.
 
 ## 2. Period stepper

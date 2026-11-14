@@ -64,11 +64,11 @@ public enum ContextCommand: Hashable, Sendable {
         }
     }
 
-    /// The mark of the command. A symbol shows the action that the next activation performs; Ask AI carries the
-    /// Thinking Orb, the AI mark.
+    /// The mark of the command. The amounts symbol shows the current state (an open eye while amounts show); the
+    /// title stays the action. Ask AI carries the Thinking Orb, the AI mark.
     func mark(amountsHidden: Bool) -> ContextCommandMark {
         switch self {
-        case .amounts: .symbol(amountsHidden ? "eye" : "eye.slash")
+        case .amounts: .symbol(amountsHidden ? "eye.slash" : "eye")
         case .search: .symbol("magnifyingglass")
         case .askAI: .orb
         }

@@ -1,8 +1,8 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The context item of a root toolbar. The label and the symbol state the action that the next activation
-    /// performs.
+    /// The context item of a root toolbar. The label states the action that the next activation performs; the
+    /// amounts symbol shows the current state.
     struct ContextItem: View {
         let command: ContextCommand
         /// The presentation state of the search field. Search sets it, and the other commands ignore it.

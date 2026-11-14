@@ -94,16 +94,16 @@ final class ShellPrivacyTests: XCTestCase {
     func testChoosingHideAmountsInMoreClosesTheMenuAndFlipsTheItemOnEveryRoot() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
-        // The roots alternate between hiding and showing. So each choice is read on the next root, the symbol follows
-        // the label, and every choice closes the menu. The last choice (Analytics) hides amounts.
+        // The roots alternate between hiding and showing. So each choice is read on the next root, the symbol shows
+        // the state, and every choice closes the menu. The last choice (Analytics) hides amounts.
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
             let hiding = root.rawValue.isMultiple(of: 2)
             let item = openShellMoreMenu(root: root, in: app)
             XCTAssertEqual(item.label, hiding ? "Hide amounts" : "Show amounts", "Wrong label on \(root).")
             XCTAssertEqual(
-                item.images.firstMatch.identifier, hiding ? "eye.slash" : "eye",
-                "The symbol must show the next action on \(root).")
+                item.images.firstMatch.identifier, hiding ? "eye" : "eye.slash",
+                "The symbol must show the amounts state on \(root).")
             assertMoreMenuItems(root: root, in: app)
             chooseShellMenuItem(item, root: root)
         }

@@ -89,10 +89,10 @@ struct RootDestinationTests {
     }
 
     @Test(
-        "Each command has the symbol of the action that its next activation performs",
+        "The amounts symbol shows the state; the other symbols name the action",
         arguments: [
-            (ContextCommand.amounts, false, "eye.slash"),
-            (.amounts, true, "eye"),
+            (ContextCommand.amounts, false, "eye"),
+            (.amounts, true, "eye.slash"),
             (.search, false, "magnifyingglass"),
             (.search, true, "magnifyingglass"),
         ]
