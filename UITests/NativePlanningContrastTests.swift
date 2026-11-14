@@ -13,8 +13,7 @@ final class NativePlanningContrastTests: XCTestCase {
         try systemAppearance.set(.light)
         let app = await createBackingAccount()
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.goal.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.goal.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         guard create.exists else { return }
         create.tap()
@@ -68,7 +67,7 @@ final class NativePlanningContrastTests: XCTestCase {
         let observation = try NativeObservationRequestSupport()
         let app = await createBackingAccount(arguments: observation.launchArguments)
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.budget.new"]
+        let create = revealRootMoreItem("native.budget.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         guard create.exists else { return }
         create.tap()
@@ -190,7 +189,7 @@ final class NativePlanningContrastTests: XCTestCase {
     private func createBudgetDetail() async -> XCUIApplication {
         let app = await createBackingAccount()
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.budget.new"]
+        let create = revealRootMoreItem("native.budget.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         guard create.exists else { return app }
         create.tap()

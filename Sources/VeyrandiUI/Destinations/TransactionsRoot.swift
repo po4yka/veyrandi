@@ -48,7 +48,8 @@
         private var resultsKey: ResultsKey? {
             guard let book = ledger.book, let today else { return nil }
             return ResultsKey(
-                query: query.scoped(to: month, searching: isSearchPresented), spaceID: book.spaceID, generation: book.generation, locale: locale, hidden: hidden,
+                query: query.scoped(to: month, searching: isSearchPresented), spaceID: book.spaceID,
+                generation: book.generation, locale: locale, hidden: hidden,
                 today: today)
         }
 
@@ -57,7 +58,7 @@
         }
 
         private var query: NativeTransactionQuery { shell.transactions.query }
-        private var monthDate: Date { shell.transactions.month ?? referenceDate ?? Date() }
+        private var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate) }
         private var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
         /// True when the month, not a filter or Search, sets the dates of the list.
         private var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
@@ -68,17 +69,17 @@
         var body: some View {
             @Bindable var shell = shell
             List(selection: besideRecordPane ? openRecord : nil) {
-                NativeRootHeader(isSearchPresented: isSearchPresented, trailing: AnyView(monthStepper))
+                NativeRootHeader(
+                    isSearchPresented: isSearchPresented, trailing: AnyView(NativeTransactionsMonthStepper()))
                 Section {
-                    if writable { selectionActions }
+                    if writable, selecting { selectionActions }
                     if hidden && isSearchPresented {
                         Text.shell("Amounts are hidden. Search does not match amounts.")
                             .font(.footnote).foregroundStyle(Color.primary)
                             .accessibilityIdentifier("native.transactions.hiddenSearch")
                     }
-                    NativeTransactionsActions(
-                        isSearching: isSearchPresented, openFilters: { filtersPresented = true },
-                        openImport: { importPresented = true })
+                    // Search hides the root toolbar and its More menu, so Filters stays here while it is on.
+                    if isSearchPresented { NativeTransactionsFiltersButton { filtersPresented = true } }
                     if query != NativeTransactionQuery(), let book = ledger.book {
                         NativeTransactionFilterTokens(
                             query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
@@ -94,6 +95,8 @@
             }
             .accessibilityIdentifier("native.transactions.results")
             .rootChrome(for: .transactions, search: $shell.transactions.isSearchPresented)
+            // After rootChrome, so the toolbar's More menu reads the Transactions items.
+            .environment(\.transactionsMenu, menu)
             .searchable(
                 text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
                 placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search"),
@@ -156,6 +159,17 @@
             }
         }
 
+        /// The Transactions items of More. Export takes the shown records, so it leaves while amounts are hidden.
+        private var menu: NativeTransactionsMenu {
+            let records = shownResults?.days.flatMap(\.records) ?? []
+            return NativeTransactionsMenu(
+                selecting: selecting,
+                select: { shell.transactions.selecting = true },
+                filters: { filtersPresented = true },
+                importStatement: { importPresented = true },
+                export: hidden || records.isEmpty ? nil : ledger.book.map { (records, $0) })
+        }
+
         /// The row of the record that the detail pane shows, and the arrow keys that move it. Select mode has its own
         /// choice of rows.
         private var openRecord: Binding<EntityID<LedgerEvent>?> {
@@ -200,7 +214,6 @@
                         noResults
                     } else {
                         NativeTransactionSummary(count: results.count, totals: results.totals)
-                        if !hidden { NativeRecordsExportSection(records: results.days.flatMap(\.records), book: book) }
                         ForEach(results.days) { day in
                             Section {
                                 ForEach(day.records, id: \.id) { recordRow($0, book: book) }
@@ -233,34 +246,6 @@
                 },
                 remove: { shell.transactions.removeRecentSearch($0, space: ledger.spaceID) },
                 clear: { shell.transactions.clearRecentSearches(space: ledger.spaceID) })
-        }
-
-        fileprivate var monthStepper: some View {
-            NativeRootPeriodStepper(
-                identifier: "native.transactions.month", canStepBack: canMoveMonth(-1),
-                canStepForward: canMoveMonth(1), step: moveMonth
-            ) {
-                Text(monthDate, format: .dateTime.year().month(.abbreviated))
-                    .accessibilityIdentifier("native.transactions.month")
-            }
-        }
-
-        fileprivate func moveMonth(_ delta: Int) {
-            guard canMoveMonth(delta) else { return }
-            shell.transactions.month = Calendar.current.date(byAdding: .month, value: delta, to: monthDate)
-        }
-
-        /// The data bounds of DESIGN.md section 5: the earliest record or opening, and the later of today and the
-        /// latest record.
-        fileprivate func canMoveMonth(_ delta: Int) -> Bool {
-            guard let next = Calendar.current.date(byAdding: .month, value: delta, to: monthDate),
-                let period = OverviewPresentation.month(containing: next), let today
-            else { return false }
-            let earliest = min(
-                ledger.book?.events.map(\.dates.financialDate).min() ?? today,
-                ledger.book?.openings.map(\.date).min() ?? today)
-            let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
-            return period.end >= earliest && period.start <= latest
         }
 
         /// One day with no other filter offers a record on that day.
@@ -446,22 +431,6 @@
                 }
             }
             .accessibilityIdentifier("native.transaction.row.trash")
-        }
-    }
-
-    private struct NativeTransactionSelectionValue: ViewModifier {
-        let selecting: Bool
-        let selected: Bool
-        /// The record that the detail pane shows. The row is a button, so it states the list selection itself.
-        let open: Bool
-        @ViewBuilder func body(content: Content) -> some View {
-            if selecting {
-                content.accessibilityValue(Text.shell(selected ? "Selected" : "Not selected"))
-            } else if open {
-                content.accessibilityAddTraits(.isSelected)
-            } else {
-                content
-            }
         }
     }
 #endif

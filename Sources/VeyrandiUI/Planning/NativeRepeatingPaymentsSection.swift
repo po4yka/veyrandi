@@ -8,14 +8,13 @@
         let id: EntityID<RepeatingPayment>
     }
 
-    /// The `Repeating payments` block of Planning. A row opens the rule sheet.
+    /// The `Repeating payments` block of Planning. A row opens the rule sheet; the block is absent without a rule.
     struct NativeRepeatingPaymentsSection: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Binding var selected: NativeRepeatingPaymentRoute?
-        @Binding var isCreating: Bool
 
         private var rows: [NativeRepeatingPaymentRow] {
             guard let book = ledger.book, let day = NativeFinancialDay.current(referenceDate) else { return [] }
@@ -23,26 +22,21 @@
         }
 
         var body: some View {
-            Section {
-                Button {
-                    isCreating = true
-                } label: {
-                    Text.shell("New repeating payment")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil)
-                .accessibilityIdentifier("native.repeating.new").nativeWriteControl()
-                ForEach(rows) { row in
-                    Button {
-                        selected = .init(id: row.id)
-                    } label: {
-                        NativeRepeatingPaymentRowLabel(row: row, text: .init(locale: locale, hidden: hidden))
+            let found = rows
+            if !found.isEmpty {
+                Section {
+                    ForEach(found) { row in
+                        Button {
+                            selected = .init(id: row.id)
+                        } label: {
+                            NativeRepeatingPaymentRowLabel(row: row, text: .init(locale: locale, hidden: hidden))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("native.repeating.row.\(row.id.rawValue.uuidString)")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("native.repeating.row.\(row.id.rawValue.uuidString)")
+                } header: {
+                    Text.shell("Repeating payments")
                 }
-            } header: {
-                Text.shell("Repeating payments")
             }
         }
     }

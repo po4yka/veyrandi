@@ -285,7 +285,7 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertTrue(apply.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["2 will change"].exists)
         apply.tap()
-        XCTAssertTrue(app.buttons["native.transactions.select"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(rootMoreItemExists("native.transactions.select", root: .transactions, in: app))
         XCTAssertFalse(app.buttons["native.transactions.editSelection"].exists)
 
         app.terminate()

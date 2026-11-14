@@ -51,19 +51,24 @@
                     NativeBalanceDate(cutoff: cutoff)
                 }
                 supplementary
-                Section {
-                    Button {
-                        addingAccount = true
-                    } label: {
-                        Text.shell("Add account")
-                    }
-                    .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
-                    if (ledger.book?.accounts.count ?? 0) > 1 { NativeAccountReorderButton() }
-                }
+                // Capital holds these commands in its More menu.
+                if root != .capital { accountCommands }
             }
             .accessibilityIdentifier("native.accounts")
             .sheet(isPresented: $addingAccount) {
                 NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+            }
+        }
+
+        private var accountCommands: some View {
+            Section {
+                Button {
+                    addingAccount = true
+                } label: {
+                    Text.shell("Add account")
+                }
+                .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
+                if (ledger.book?.accounts.count ?? 0) > 1 { NativeAccountReorderButton() }
             }
         }
     }

@@ -300,23 +300,7 @@ final class NativeGoalFundingTests: XCTestCase {
         let planningAppeared = planning.waitForExistence(timeout: shellTimeout)
         XCTAssertTrue(planningAppeared)
         guard planningAppeared else { return false }
-        let creates = app.buttons.matching(identifier: "native.goal.new")
-        let create = creates.firstMatch
-        let arranged = positionNativeRootControl(create, root: .planning, in: app, towardEndWhenAbsent: true)
-        let geometry = XCTAttachment(
-            string: "New goal count: \(creates.count); arranged: \(arranged); "
-                + "target: \(create.exists ? String(describing: create.frame) : "absent"); "
-                + "viewport: \(String(describing: nativeHeaderViewport(.planning, in: app)))\n"
-                + app.debugDescription)
-        geometry.name = "Planning New goal before activation full AX"
-        geometry.lifetime = .keepAlways; add(geometry)
-        let image = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
-        image.name = "Planning New goal before activation original window"
-        image.lifetime = .keepAlways; add(image)
-        XCTAssertEqual(creates.count, 1)
-        XCTAssertTrue(arranged)
-        guard arranged && creates.count == 1 else { return false }
-        create.tap()
+        chooseRootMoreItem("native.goal.new", in: app)
         let name = app.textFields["native.goal.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         guard NativeGoalInputArrangement.prepareName(aligningName: aligningName, in: app, test: self) else {

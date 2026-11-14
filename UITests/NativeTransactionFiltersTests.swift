@@ -107,9 +107,7 @@ final class NativeTransactionFiltersTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
 
         // A calendar day becomes one removable Day token.
-        let calendar = app.buttons["native.transactions.calendar"]
-        reveal(calendar, in: app)
-        calendar.tap()
+        chooseRootMoreItem("shell.more.calendar", in: app)
         let today = Calendar(identifier: .gregorian).component(.day, from: Date())
         let cell = app.buttons["native.calendar.day.\(today)"]
         XCTAssertTrue(cell.waitForExistence(timeout: shellTimeout))
@@ -126,8 +124,7 @@ final class NativeTransactionFiltersTests: XCTestCase {
 
         // The Planned state lists an open payment, which opens its own page.
         shellTabButton(.planning, in: app).tap()
-        let new = app.buttons["native.repeating.new"]
-        reveal(new, in: app)
+        let new = revealRootMoreItem("native.repeating.new", in: app)
         new.tap()
         let name = app.textFields["native.repeating.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
@@ -201,8 +198,13 @@ final class NativeTransactionFiltersTests: XCTestCase {
     }
 
     private func openFilters(in app: XCUIApplication) {
-        let filters = app.buttons["native.transactions.filters"]
-        reveal(filters, in: app, downward: true)
+        // Filters stays inline in the list while Search is active; otherwise it lives in More.
+        let filters = app.buttons["native.transactions.filters"].firstMatch
+        if filters.exists {
+            reveal(filters, in: app, downward: true)
+        } else {
+            _ = revealRootMoreItem("native.transactions.filters", in: app)
+        }
         filters.tap()
         XCTAssertTrue(app.buttons["native.transactions.applyFilters"].waitForExistence(timeout: shellTimeout))
     }

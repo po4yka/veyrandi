@@ -16,8 +16,7 @@ final class NativeSubscriptionTests: XCTestCase {
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.subscription.new"]
-        for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
+        let create = revealRootMoreItem("native.subscription.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         let hierarchy = XCTAttachment(string: app.debugDescription)
         hierarchy.name = "Subscription owner route after accepted original cash500"
@@ -187,8 +186,7 @@ final class NativeSubscriptionTests: XCTestCase {
         _ app: XCUIApplication, years: String = "Years", done: String = "Done"
     ) async throws -> (XCUIElement, XCUIElement) {
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.subscription.new"]
-        for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
+        let create = revealRootMoreItem("native.subscription.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         guard create.exists else { throw NativeSubscriptionFixtureFailure.annualOwnerUnavailable }; create.tap()
         chooseCustomSubscription(app)

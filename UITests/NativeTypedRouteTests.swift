@@ -53,8 +53,7 @@ final class NativeTypedRouteTests: XCTestCase {
     func testBudgetDetailSurvivesATabChange() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         shellTabButton(.planning, in: app).tap()
-        let newBudget = app.buttons["native.budget.new"]
-        lifeReveal(newBudget, in: app)
+        let newBudget = revealRootMoreItem("native.budget.new", in: app)
         XCTAssertTrue(newBudget.waitForExistence(timeout: shellTimeout))
         newBudget.tap()
         let name = app.textFields["native.budget.name"]
@@ -106,8 +105,8 @@ final class NativeTypedRouteTests: XCTestCase {
 
         selectShellRoot(.capital, in: app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-        lifeReveal(app.buttons["native.debt.new"], in: app)
-        XCTAssertTrue(app.buttons["native.debt.new"].waitForExistence(timeout: shellTimeout), "Capital shows its root.")
+        XCTAssertTrue(
+            rootMoreItemExists("native.debt.new", root: .capital, in: app), "Capital shows its root.")
         XCTAssertFalse(back.exists, "Capital holds no pushed page.")
         selectShellRoot(.overview, in: app)
         XCTAssertTrue(back.waitForExistence(timeout: shellTimeout), "Overview keeps the account detail on top.")
@@ -124,7 +123,7 @@ final class NativeTypedRouteTests: XCTestCase {
         field.typeText("coffee")
         XCTAssertEqual(field.value as? String, "coffee")
         app.buttons["Search"].firstMatch.tap()
-        let select = app.buttons["native.transactions.select"]
+        let select = revealRootMoreItem("native.transactions.select", in: app)
         XCTAssertTrue(select.waitForExistence(timeout: shellTimeout))
         select.tap()
         XCTAssertTrue(app.buttons["native.transactions.trashSelection"].waitForExistence(timeout: shellTimeout))

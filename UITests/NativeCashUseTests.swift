@@ -7,7 +7,7 @@ final class NativeCashUseTests: XCTestCase {
         let app = launchShell(args)
         guard await prepareCashAccount(in: app) else { return }
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.budget.cash.new"]
+        let create = revealRootMoreItem("native.budget.cash.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         let name = app.textFields["native.budget.cash.name"]
@@ -122,7 +122,7 @@ final class NativeCashUseTests: XCTestCase {
         let backReady = await waitForNativeAction(back, in: app)
         XCTAssertTrue(backReady); guard backReady else { return false }
         back.tap()
-        XCTAssertTrue(app.buttons["native.budget.cash.new"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(rootMoreItemExists("native.budget.cash.new", root: .planning, in: app))
         shellTabButton(.overview, in: app).tap()
         let add = app.shellElement("shell.toolbar.add")
         let addReady = await waitForNativeAction(add, in: app)

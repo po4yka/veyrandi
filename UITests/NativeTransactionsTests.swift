@@ -148,22 +148,14 @@ final class NativeTransactionsTests: XCTestCase {
     }
 
     private func verifyCompactCommands(in app: XCUIApplication) {
-        let filters = app.buttons.matching(identifier: "native.transactions.filters")
-        let trash = app.buttons.matching(identifier: "native.transactions.trash")
-        for (buttons, title) in [(filters, "Фильтры"), (trash, "Корзина")] {
-            guard
-                positionNativeRootControl(
-                    buttons.firstMatch, root: .transactions, in: app, towardEndWhenAbsent: true)
-            else { return }
-            XCTAssertEqual(buttons.count, 1)
-            XCTAssertEqual(buttons.firstMatch.label, title)
-            XCTAssertTrue(buttons.firstMatch.isEnabled)
-            XCTAssertGreaterThanOrEqual(buttons.firstMatch.frame.width, 44)
-            XCTAssertGreaterThanOrEqual(buttons.firstMatch.frame.height, 44)
+        for (identifier, title) in [("native.transactions.filters", "Фильтры"), ("shell.more.trash", "Корзина")] {
+            let item = revealRootMoreItem(identifier, in: app)
+            XCTAssertTrue(item.exists, "The More menu must have \(identifier).")
+            XCTAssertEqual(item.label, title)
+            XCTAssertTrue(item.isEnabled)
+            closeRootMoreMenu(root: .transactions, in: app)
         }
-        guard positionNativeRootControl(filters.firstMatch, root: .transactions, in: app, towardEndWhenAbsent: true)
-        else { return }
-        filters.firstMatch.tap()
+        chooseRootMoreItem("native.transactions.filters", in: app)
         let apply = app.buttons["native.transactions.applyFilters"]
         XCTAssertTrue(app.navigationBars["Фильтры"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(apply.waitForExistence(timeout: shellTimeout))
@@ -171,10 +163,7 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(apply.isHittable)
         apply.tap()
         XCTAssertTrue(apply.waitForNonExistence(timeout: shellTimeout))
-        guard positionNativeRootControl(trash.firstMatch, root: .transactions, in: app, towardEndWhenAbsent: true)
-        else { return }
-        XCTAssertEqual(trash.count, 1)
-        trash.firstMatch.tap()
+        chooseRootMoreItem("shell.more.trash", in: app)
         XCTAssertTrue(app.navigationBars["Корзина"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Корзина пуста"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(apply.exists, "Trash must not also open the Filters sheet.")
@@ -335,9 +324,7 @@ extension NativeTransactionsTests {
         try scrollExtremeIncome("999.99", left: true, original: original, in: app)
         try scrollExtremeIncome("€499,999", left: false, original: original, in: app)
         app.navigationBars["Record"].buttons.firstMatch.tap()
-        // The row and the Select action do not fit in one window at this text size.
-        let select = app.buttons["native.transactions.select"]
-        guard positionNativeRootControl(select, root: .transactions, in: app) else { return }
+        let select = revealRootMoreItem("native.transactions.select", in: app)
         let selectReady = await waitForNativeAction(select, in: app)
         XCTAssertTrue(selectReady); select.tap()
         let retained = app.buttons[identity]

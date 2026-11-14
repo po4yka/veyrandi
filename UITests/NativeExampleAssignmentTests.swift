@@ -31,9 +31,8 @@ final class NativeExampleAssignmentTests: XCTestCase {
     func testBudgetAssignmentSavesOnTheFixedDay() async {
         let app = launchLifeExample()
         selectShellRoot(.planning, in: app)
-        let new = app.buttons["native.budget.cash.new"]
-        lifeReveal(new, in: app)
-        lifeTap(new, in: app)
+        let new = revealRootMoreItem("native.budget.cash.new", in: app)
+        new.tap()
         lifeType("Food envelope", into: app.textFields["native.budget.cash.name"], in: app)
         app.shellElement("native.budget.cash.currency").tap()
         app.buttons["EUR"].firstMatch.tap()

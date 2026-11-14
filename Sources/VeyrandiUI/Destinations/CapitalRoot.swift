@@ -19,6 +19,11 @@
         @State private var failed = false
         @State private var now = Date()
         @State private var debtTimelines: [EntityID<Debt>: NativeDebtPaymentTimeline] = [:]
+        @State private var growth = false
+        @State private var addingAccount = false
+        @State private var reordering = false
+        @State private var snapshotRequest = 0
+        @State private var snapshotFailed = false
         private struct InvestmentRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentInput
@@ -47,11 +52,24 @@
                 noncashSection(.asset)
                 debtSection
                 noncashSection(.liability)
-                NativeCapitalSnapshots(snapshot: snapshot)
-                NativeCapitalGrowthLink(netWorth: snapshot?.capital.netWorth)
+                NativeCapitalSnapshots(snapshot: snapshot, failed: snapshotFailed)
                 NativeLifeToolsLink(root: .capital)
             }
+            .modifier(
+                NativeCapitalSnapshotSaving(snapshot: snapshot, saveRequest: snapshotRequest, failed: $snapshotFailed)
+            )
             .rootChrome(for: .capital)
+            // After rootChrome, so the toolbar's More menu reads the Capital items.
+            .environment(\.capitalMenu, menu)
+            .sheet(isPresented: $growth) {
+                if let reporting = currency?.value?.reportingCurrency {
+                    NativeCapitalGrowthView(start: snapshot?.capital.netWorth, currency: reporting, locale: locale)
+                }
+            }
+            .sheet(isPresented: $addingAccount) {
+                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+            }
+            .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
             .task(id: input) { await reload() }
             .sheet(item: $investmentRoute) { route in NativeInvestmentForm(input: route.input, locale: locale) }
             .sheet(item: $noncashRoute) { route in NativeNoncashForm(route: route, locale: locale) }
@@ -87,21 +105,15 @@
             return (capital.assets + capital.liabilities).first(where: matching)
         }
 
-        private func noncashSection(_ direction: NoncashDirection) -> some View {
+        /// A block is absent while it has no row; More holds the commands that add one.
+        @ViewBuilder private func noncashSection(_ direction: NoncashDirection) -> some View {
+            let items = (ledger.book?.capital.noncash ?? []).filter { $0.definition.direction == direction }
+            if !items.isEmpty { noncashBlock(direction, items: items) }
+        }
+
+        private func noncashBlock(_ direction: NoncashDirection, items: [NoncashPosition]) -> some View {
             Section {
-                Button {
-                    guard let cutoff = NativeFinancialDay.current(referenceDate) else { return }
-                    noncashRoute = .init(
-                        input: .init(spaceID: ledger.spaceID, cutoff: cutoff, direction: direction), addsValue: true)
-                } label: {
-                    Text.shell(direction == .asset ? "New asset" : "New liability")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil)
-                .accessibilityIdentifier("native.noncash.new.\(direction.rawValue)").nativeWriteControl()
-                ForEach(
-                    (ledger.book?.capital.noncash ?? []).filter { $0.definition.direction == direction }, id: \.id
-                ) { item in
+                ForEach(items, id: \.id) { item in
                     NavigationLink(
                         value: ShellRoute.noncash(
                             root: .capital, spaceID: ledger.spaceID.rawValue, positionID: item.id.rawValue)
@@ -120,15 +132,12 @@
             }
         }
 
-        private var debtSection: some View {
+        @ViewBuilder private var debtSection: some View {
+            if ledger.book?.capital.debts.isEmpty == false { debtBlock }
+        }
+
+        private var debtBlock: some View {
             Section {
-                Button {
-                    creating = true
-                } label: {
-                    Text.shell("New debt")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.debt.new").nativeWriteControl()
                 ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
                     NavigationLink(
                         value: ShellRoute.debt(
@@ -179,18 +188,12 @@
             }
         }
 
-        private var investmentSection: some View {
+        @ViewBuilder private var investmentSection: some View {
+            if ledger.book?.capital.holdings.isEmpty == false { investmentBlock }
+        }
+
+        private var investmentBlock: some View {
             Section {
-                Button {
-                    if let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) {
-                        investmentRoute = .init(input: .init(spaceID: read.basis.spaceID, cutoff: cutoff))
-                    }
-                } label: {
-                    Text.shell("New investment holding")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.investment.new")
-                .nativeWriteControl()
                 ForEach(ledger.book?.capital.holdings ?? [], id: \.position.id) { holding in
                     NavigationLink(
                         value: ShellRoute.investment(
@@ -217,6 +220,30 @@
             } header: {
                 Text.shell("Investments")
             }
+        }
+    }
+    extension CapitalRoot {
+        /// The Capital items of More. Each opens its form on Capital.
+        fileprivate var menu: NativeCapitalMenu {
+            NativeCapitalMenu(
+                canCreate: ledger.financialRead != nil,
+                canSaveSnapshot: snapshot != nil && !ledger.isSaving && !ledger.isLoading,
+                canReorder: (ledger.book?.accounts.count ?? 0) > 1,
+                investment: {
+                    if let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) {
+                        investmentRoute = .init(input: .init(spaceID: read.basis.spaceID, cutoff: cutoff))
+                    }
+                },
+                noncash: { direction in
+                    guard let cutoff = NativeFinancialDay.current(referenceDate) else { return }
+                    noncashRoute = .init(
+                        input: .init(spaceID: ledger.spaceID, cutoff: cutoff, direction: direction), addsValue: true)
+                },
+                debt: { creating = true },
+                snapshot: { snapshotRequest += 1 },
+                growth: { if currency?.value?.reportingCurrency != nil { growth = true } },
+                addAccount: { addingAccount = true },
+                reorder: { reordering = true })
         }
     }
 #endif

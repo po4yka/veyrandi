@@ -25,8 +25,6 @@
         @State private var agenda = NativePlanningAgendaRoutes()
         @State private var planForm: NativePlanFormRoute?
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
-        /// After a restore the Undo button leaves with its notice, so VoiceOver lands on New budget.
-        @AccessibilityFocusState private var newBudgetFocused: Bool
 
         /// Removed budgets are archived; Planning lists only the active ones.
         private var budgets: [BudgetPlan] {
@@ -49,8 +47,7 @@
                 NativePlanningContextCard()
                 budgetsSection
                 subscriptionsSection
-                NativeRepeatingPaymentsSection(
-                    selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
+                NativeRepeatingPaymentsSection(selected: $repeatingPayment)
                 NativePurchaseDecisionsLink()
                 NativeWorkComparisonLink()
                 NativePlansLink()
@@ -67,7 +64,6 @@
             .environment(\.planningMenu, menu)
             .sheet(item: $planForm) { NativePlanForm(route: $0, locale: locale) }
             .onChange(of: ledger.spaceID) { _, _ in notice?.clear() }
-            .onChange(of: notice?.restoredCount) { _, _ in newBudgetFocused = true }
             .task(id: ledger.spaceID) { await reloadDrafts() }
             .budgetBars($bars, today: NativeFinancialDay.current(referenceDate))
             .task(id: LeadKey(basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate))) {
@@ -99,20 +95,24 @@
         }
         private func refreshDrafts() { Task { await reloadDrafts() } }
 
-        /// The Planning items of More open the same forms as the capsules here.
+        /// The Planning items of More. Each opens its form on Planning.
         private var menu: NativePlanningMenu {
             NativePlanningMenu(
                 hasBudget: !budgets.isEmpty,
+                canCreate: ledger.financialRead != nil,
                 budget: {
                     notice?.clear()
                     if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
                         editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
                     }
                 },
+                cashBudget: newCashBudget,
                 subscription: {
                     subscriptionStart = nil
                     subscriptionPicker = true
                 },
+                repeating: { isCreatingRepeatingPayment = true },
+                goal: { goalEditor = .init(input: .init(spaceID: ledger.spaceID)) },
                 purchase: { planForm = .init(original: nil, purchase: true) },
                 expense: { planForm = .init(original: nil, purchase: false) })
         }
@@ -163,7 +163,14 @@
             if !Task.isCancelled, ledger.financialRead?.basis == read.basis { lead = result }
         }
 
-        fileprivate var budgetsSection: some View {
+        /// The block is absent until the book has a budget.
+        @ViewBuilder fileprivate var budgetsSection: some View {
+            if lead != nil || !budgets.isEmpty {
+                budgetsBlock
+            }
+        }
+
+        private var budgetsBlock: some View {
             Section {
                 if let lead {
                     NativePlanningLeadBlock(
@@ -179,19 +186,6 @@
                 } else if ledger.book != nil, !budgets.contains(where: { $0.budget.definition.mode == .expenseLimit }) {
                     NativePlanningNoBudget()
                 }
-                Button {
-                    notice?.clear()
-                    if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
-                        editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
-                    }
-                } label: {
-                    Text.shell(budgets.isEmpty ? "Set a budget" : "New budget")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil)
-                .accessibilityFocused($newBudgetFocused)
-                .accessibilityIdentifier("native.budget.new").nativeWriteControl()
-                newCashBudgetButton
                 ForEach(budgets, id: \.budget.id) { plan in
                     NavigationLink(
                         value: ShellRoute.budget(
@@ -209,33 +203,24 @@
             }
         }
 
-        private var newCashBudgetButton: some View {
-            Button {
-                notice?.clear()
-                if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 13) {
-                    var input = NativeCashBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: end)
-                    input.cycle = .weeks(1)
-                    cashEditor = .init(input: input)
-                }
-            } label: {
-                Text.shell("New cash budget")
+        private func newCashBudget() {
+            notice?.clear()
+            if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 13) {
+                var input = NativeCashBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: end)
+                input.cycle = .weeks(1)
+                cashEditor = .init(input: input)
             }
-            .buttonStyle(.actionCapsule)
-            .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.budget.cash.new")
-            .nativeWriteControl()
         }
 
-        private var subscriptionsSection: some View {
+        /// The block is absent until the book has a subscription.
+        @ViewBuilder private var subscriptionsSection: some View {
+            if ledger.book?.planning.subscriptions.isEmpty == false {
+                subscriptionsBlock
+            }
+        }
+
+        private var subscriptionsBlock: some View {
             Section {
-                Button {
-                    subscriptionStart = nil
-                    subscriptionPicker = true
-                } label: {
-                    Text.shell("New subscription")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.subscription.new")
-                .nativeWriteControl()
                 subscriptionLinks
                 ForEach(activeSubscriptions, id: \.subscription.id) { owner in
                     NavigationLink(
@@ -317,16 +302,16 @@
             subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: start)
         }
 
-        private var goalsSection: some View {
+        /// The block is absent until the book has a goal.
+        @ViewBuilder private var goalsSection: some View {
+            if let goals = ledger.book?.planning.goals, !goals.isEmpty {
+                goalsBlock(goals)
+            }
+        }
+
+        private func goalsBlock(_ goals: [SavingsGoal]) -> some View {
             Section {
-                Button {
-                    goalEditor = .init(input: .init(spaceID: ledger.spaceID))
-                } label: {
-                    Text.shell("New goal")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.goal.new").nativeWriteControl()
-                ForEach(ledger.book?.planning.goals ?? [], id: \.id) { goal in
+                ForEach(goals, id: \.id) { goal in
                     NavigationLink(
                         value: ShellRoute.goal(
                             root: .planning, spaceID: ledger.spaceID.rawValue, goalID: goal.id.rawValue)

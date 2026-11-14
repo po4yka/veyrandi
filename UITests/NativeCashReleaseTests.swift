@@ -17,7 +17,7 @@ final class NativeCashReleaseTests: XCTestCase {
         let backReady = await waitForNativeAction(back, in: app)
         XCTAssertTrue(backReady); guard backReady else { return }
         back.tap()
-        XCTAssertTrue(app.buttons["native.budget.cash.new"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(rootMoreItemExists("native.budget.cash.new", root: .planning, in: app))
         shellTabButton(.overview, in: app).tap()
         guard await addUnclassifiedExpense(in: app) else { return }
         shellTabButton(.planning, in: app).tap()
@@ -153,7 +153,7 @@ final class NativeCashReleaseTests: XCTestCase {
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.budget.cash.new"]
+        let create = revealRootMoreItem("native.budget.cash.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return (app, args) }
         create.tap()
         let name = app.textFields["native.budget.cash.name"]

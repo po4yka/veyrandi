@@ -7,8 +7,8 @@ final class NativeCapitalGrowthTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         selectShellRoot(.capital, in: app)
-        let open = app.buttons["native.growth.open"]
-        lifeReveal(open, in: app); open.tap()
+        let open = revealRootMoreItem("native.growth.open", in: app)
+        open.tap()
         let start = app.textFields["native.growth.start"]
         XCTAssertTrue(start.waitForExistence(timeout: shellTimeout), "The scenario opens.")
         XCTAssertFalse((start.value as? String ?? "").isEmpty, "The start is today's net worth.")

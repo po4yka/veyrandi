@@ -256,8 +256,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
     }
 
     private func addCar(currency code: String = "EUR", in app: XCUIApplication) async {
-        let create = app.buttons["native.noncash.new.asset"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.noncash.new.asset", in: app)
         create.tap()
         lifeType("Car", into: app.textFields["native.noncash.name"], in: app, inSheet: true)
         let currency = app.shellElement("native.noncash.currency")
@@ -294,8 +293,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
 
     /// Creates a holding of 10 shares dated yesterday, so a split today is after its opening, and opens it.
     private func createHolding(in app: XCUIApplication, linked: Bool = false) async -> Bool {
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         create.tap()
         let done = "native.investment.inputDone"
         await enter("Split holding", field: "native.investment.name", done: done, in: app)

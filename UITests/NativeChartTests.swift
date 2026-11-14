@@ -112,7 +112,7 @@ final class NativeChartTests: XCTestCase {
 extension NativeChartTests {
     private func createBudget(in app: XCUIApplication) async {
         shellTabButton(.planning, in: app).tap()
-        let new = app.buttons["native.budget.new"]
+        let new = revealRootMoreItem("native.budget.new", in: app)
         XCTAssertTrue(new.waitForExistence(timeout: shellTimeout))
         new.tap()
         let name = app.textFields["native.budget.name"]
@@ -189,8 +189,7 @@ extension NativeChartTests {
 extension NativeChartTests {
     private func createSubscription(_ name: String, amount: String, in app: XCUIApplication) async {
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.subscription.new"]
-        for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
+        let create = revealRootMoreItem("native.subscription.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         create.tap()
         let custom = app.buttons["native.subscription.custom"]

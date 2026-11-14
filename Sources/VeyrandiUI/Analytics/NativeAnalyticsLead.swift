@@ -145,21 +145,21 @@
                     forwardLabel: forward ? Text.shell("Next period") : Text.shell("No later records"),
                     step: { delta in
                         if let next = try? scope.stepped(by: delta) { session.anchor = next.period.start }
-                    }
-                ) {
-                    Menu {
-                        ForEach(menuScopes, id: \.self) { item in
-                            Button {
-                                session.anchor = item.period.start
-                            } label: {
-                                Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
+                    },
+                    name: {
+                        Menu {
+                            ForEach(menuScopes, id: \.self) { item in
+                                Button {
+                                    session.anchor = item.period.start
+                                } label: {
+                                    Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
+                                }
                             }
+                        } label: {
+                            Text(verbatim: NativeAnalyticsText.name(of: scope, locale: locale))
                         }
-                    } label: {
-                        Text(verbatim: NativeAnalyticsText.name(of: scope, locale: locale))
-                    }
-                    .accessibilityIdentifier("native.analytics.period")
-                }
+                        .accessibilityIdentifier("native.analytics.period")
+                    })
             }
         }
 
@@ -179,7 +179,8 @@
         func scope(today: FinancialDate?, referenceDate: Date?) -> NativeAnalyticsScope? {
             guard let today else { return nil }
             return try? .init(
-                range: range, containing: anchor ?? today, firstWeekday: Self.firstWeekday(referenceDate: referenceDate))
+                range: range, containing: anchor ?? today, firstWeekday: Self.firstWeekday(referenceDate: referenceDate)
+            )
         }
     }
 #endif

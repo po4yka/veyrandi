@@ -146,8 +146,7 @@ final class NativePlannedCalendarTests: XCTestCase {
     }
 
     private func createRule(in app: XCUIApplication) {
-        let new = app.buttons["native.repeating.new"]
-        for _ in 0..<6 where !new.exists || !new.isHittable { app.swipeUp() }
+        let new = revealRootMoreItem("native.repeating.new", in: app)
         new.tap()
         let name = app.textFields["native.repeating.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))

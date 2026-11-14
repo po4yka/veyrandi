@@ -21,8 +21,7 @@ final class NativePendingReviewTests: XCTestCase {
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
-        lifeReveal(app.buttons["native.goal.new"], in: app)
-        app.buttons["native.goal.new"].tap()
+        chooseRootMoreItem("native.goal.new", in: app)
         let goal = app.textFields["native.goal.name"]
         XCTAssertTrue(goal.waitForExistence(timeout: shellTimeout)); goal.tap(); goal.typeText("Retained review")
         app.shellElement("native.goal.currency").tap(); app.buttons["EUR"].firstMatch.tap()

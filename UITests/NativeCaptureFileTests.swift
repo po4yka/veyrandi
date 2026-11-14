@@ -44,9 +44,7 @@ extension NativeEntryTests {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)
         selectShellRoot(.transactions, in: app)
-        let open = app.buttons["native.transactions.import"].firstMatch
-        XCTAssertTrue(positionNativeRootControl(open, root: .transactions, in: app, towardEndWhenAbsent: true))
-        open.tap()
+        chooseRootMoreItem("native.transactions.import", in: app)
         let choose = app.buttons["native.import.choose"]
         XCTAssertTrue(choose.waitForExistence(timeout: shellTimeout))
         choose.tap()

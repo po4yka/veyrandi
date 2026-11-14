@@ -93,7 +93,7 @@ final class NativeCashFundingTests: XCTestCase {
 
     private func createRuledEnvelope(in app: XCUIApplication) async -> Bool {
         shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.budget.cash.new"]
+        let create = revealRootMoreItem("native.budget.cash.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
         create.tap()
         let name = app.textFields["native.budget.cash.name"]

@@ -4,8 +4,13 @@
     /// The Planning items of the More menu. Planning sets them, so each item opens its form on Planning.
     struct NativePlanningMenu {
         let hasBudget: Bool
+        /// False until the accepted financial read loads.
+        let canCreate: Bool
         let budget: () -> Void
+        let cashBudget: () -> Void
         let subscription: () -> Void
+        let repeating: () -> Void
+        let goal: () -> Void
         let purchase: () -> Void
         let expense: () -> Void
     }
@@ -14,29 +19,27 @@
         @Entry var planningMenu: NativePlanningMenu?
     }
 
-    /// The Planning items of the More menu: Set a budget or New budget, then the Plan ahead forms.
+    /// The Planning items of the More menu: the budgets, the repeating money, the goals, and the Plan ahead forms.
     struct NativePlanningMenuItems: View {
         let menu: NativePlanningMenu
 
         var body: some View {
-            item(menu.hasBudget ? "New budget" : "Set a budget", symbol: "chart.bar", id: "budget", menu.budget)
-            item("Add subscription", symbol: "repeat", id: "subscription", menu.subscription)
-            item("New purchase", symbol: "bag", id: "purchase", menu.purchase)
-            item("New expense or event", symbol: "calendar", id: "expense", menu.expense)
+            item(
+                menu.hasBudget ? "New budget" : "Set a budget", symbol: "chart.bar", id: "native.budget.new",
+                menu.budget)
+            item("New cash budget", symbol: "banknote", id: "native.budget.cash.new", menu.cashBudget)
+            item("Add subscription", symbol: "repeat", id: "native.subscription.new", menu.subscription)
+            item("New repeating payment", symbol: "arrow.clockwise", id: "native.repeating.new", menu.repeating)
+            item("New goal", symbol: "flag", id: "native.goal.new", menu.goal)
+            item("New purchase", symbol: "bag", id: "native.planning.more.purchase", menu.purchase)
+            item("New expense or event", symbol: "calendar", id: "native.planning.more.expense", menu.expense)
         }
 
         private func item(
             _ title: LocalizedStringKey, symbol: String, id: String, _ action: @escaping () -> Void
         ) -> some View {
-            Button(action: action) {
-                Label {
-                    Text.shell(title)
-                } icon: {
-                    Image(systemName: symbol)
-                }
-            }
-            .accessibilityIdentifier("native.planning.more.\(id)")
-            .nativeWriteControl()
+            rootMenuItem(title, symbol: symbol, id: id, action)
+                .disabled(!menu.canCreate).nativeWriteControl()
         }
     }
 

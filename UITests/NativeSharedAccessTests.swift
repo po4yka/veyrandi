@@ -76,10 +76,10 @@ final class NativeSharedAccessTests: XCTestCase {
         }
         app.shellRootControl(.planning).tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.buttons["native.budget.new"].exists)
+        XCTAssertFalse(rootMoreItemExists("native.budget.new", root: .planning, in: app))
         app.shellRootControl(.capital).tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.buttons["native.debt.new"].exists)
+        XCTAssertFalse(rootMoreItemExists("native.debt.new", root: .capital, in: app))
 
         openFirstRecord(app)
         XCTAssertTrue(

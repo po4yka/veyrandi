@@ -31,8 +31,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         let app = launchShell(args)
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Sub-cent opening", field: "native.investment.name", in: app)
@@ -284,8 +283,7 @@ extension NativeInvestmentOpeningTests {
 
     private func createHolding(in app: XCUIApplication, inspectInput: Bool = false) async -> Bool {
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        reach(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
         create.tap()
         await enter("Correctable holding", field: "native.investment.name", in: app)

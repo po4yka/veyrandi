@@ -62,8 +62,7 @@ final class NativeDebtInterestTests: XCTestCase {
 
     private func createDebt(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.debt.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.debt.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
         create.tap()
         let name = app.textFields["native.debt.name"]

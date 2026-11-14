@@ -21,8 +21,8 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         try audit("Noncash detail", in: app)
         app.navigationBars.buttons.firstMatch.tap()
 
-        let create = app.buttons["native.noncash.new.asset"]
-        lifeReveal(create, in: app); create.tap()
+        let create = revealRootMoreItem("native.noncash.new.asset", in: app)
+        create.tap()
         XCTAssertTrue(app.textFields["native.noncash.name"].waitForExistence(timeout: shellTimeout))
         try audit("Noncash form", in: app)
     }
@@ -61,8 +61,8 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.noncash.new.asset"]
-        lifeReveal(create, in: app); create.tap()
+        let create = revealRootMoreItem("native.noncash.new.asset", in: app)
+        create.tap()
         lifeType("Car", into: app.textFields["native.noncash.name"], in: app, inSheet: true)
         let currency = app.shellElement("native.noncash.currency")
         lifeReveal(currency, in: app, inSheet: true)

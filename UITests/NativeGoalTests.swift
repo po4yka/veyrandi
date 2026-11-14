@@ -18,8 +18,7 @@ final class NativeGoalTests: XCTestCase {
         XCTAssertTrue(setupReady); guard setupReady else { return }; setupSave.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
-        let newGoal = app.buttons["native.goal.new"]
-        lifeReveal(newGoal, in: app)
+        let newGoal = revealRootMoreItem("native.goal.new", in: app)
         XCTAssertTrue(newGoal.waitForExistence(timeout: shellTimeout))
         guard newGoal.exists else { return }
         newGoal.tap()

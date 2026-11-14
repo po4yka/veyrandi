@@ -12,8 +12,8 @@ final class NativeCapitalSnapshotUITests: XCTestCase {
         let monthEnd = app.shellElement("native.capital.snapshot.monthEnd")
         lifeReveal(monthEnd, in: app)
         XCTAssertTrue(monthEnd.waitForExistence(timeout: shellTimeout), "Capital saves the last month end.")
-        let save = app.buttons["native.capital.snapshot.save"]
-        lifeReveal(save, in: app); save.tap()
+        let save = revealRootMoreItem("native.capital.snapshot.save", in: app)
+        save.tap()
         let saved = app.shellElement("native.capital.snapshot.saved")
         lifeReveal(saved, in: app)
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout), "The person saves a snapshot.")

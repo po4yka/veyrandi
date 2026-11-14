@@ -10,10 +10,12 @@
 
 ## 3. Root lists
 
-- [ ] 3.1 Move the Transactions commands into More. Verify: Simulator screenshot; the affected UI tests use the More helper.
-- [ ] 3.2 Move the Planning commands into More and leave empty blocks out. Verify: Simulator screenshot.
-- [ ] 3.3 Move the Capital commands into More and leave empty blocks out. Verify: Simulator screenshot.
+- [x] 3.1 Move the Transactions commands into More. Verify: Simulator screenshot; the affected UI tests use the More helper.
+- [x] 3.2 Move the Planning commands into More and leave empty blocks out. Verify: Simulator screenshot.
+- [x] 3.3 Move the Capital commands into More and leave empty blocks out. Verify: Simulator screenshot.
 
 ## 4. Check
 
-- [ ] 4.1 Run the iOS Simulator build, `swift test` for the shell tests, and a selected set of UI tests. Verify: record the commands and results.
+- [x] 4.1 Run the iOS Simulator build, `swift test` for the shell tests, and a selected set of UI tests. Verify: record the commands and results.
+
+Evidence for 4.1: the iOS Simulator build and UI tests ran with `xcodebuild ... test` on a dedicated iPhone Simulator, with `SWIFT_TREAT_WARNINGS_AS_ERRORS=NO` because `VeyrandiApplicationTests` has old warnings. The run covered 12 UI test classes: ShellPrivacy, Goal, Debt, Selection, CapitalSnapshot, Budget, Subscription, RepeatingPayment, TransactionFilters, CapitalGrowth, Overview, and CashBudget. The More menu tests pass. Shell symbol tests: 14 passed. Query and presentation tests: 24 passed.

@@ -21,8 +21,7 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         selectShellRoot(.planning, in: app)
-        let create = app.buttons["native.budget.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.budget.new", in: app)
         let ready = await waitForNativeAction(create, in: app)
         _ = try XCTUnwrap(ready ? create : nil, "The actual native New budget action must be ready.")
         create.tap()

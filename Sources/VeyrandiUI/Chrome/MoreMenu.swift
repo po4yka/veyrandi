@@ -10,6 +10,8 @@
         @Environment(\.overviewCustomizePresentation) private var customize
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(\.planningMenu) private var planning
+        @Environment(\.transactionsMenu) private var transactions
+        @Environment(\.capitalMenu) private var capital
 
         private var placesReport: some View {
             Button {
@@ -45,6 +47,7 @@
         @ViewBuilder private func rootCommands(_ space: UUID) -> some View {
             switch state.selection {
             case .transactions:
+                if let transactions { NativeTransactionsMenuItems(menu: transactions) }
                 command("Calendar", symbol: "calendar", id: "shell.more.calendar") {
                     state.open(.calendar(root: .transactions, spaceID: space))
                 }
@@ -68,6 +71,7 @@
                 command("Portfolio", symbol: "chart.line.uptrend.xyaxis", id: "shell.more.portfolio") {
                     state.open(.portfolio(root: .capital, spaceID: space))
                 }
+                if let capital { NativeCapitalMenuItems(menu: capital) }
             case .overview, .analytics:
                 EmptyView()
             }

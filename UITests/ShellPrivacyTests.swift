@@ -55,20 +55,34 @@ final class ShellPrivacyTests: XCTestCase {
         XCTAssertTrue(["Hide amounts", "Show amounts"].contains(privacy))
         var expected = [("shell.more.amounts", privacy)]
         if root == .overview { expected.append(("native.overview.customize", "Customize Overview")) }
+        // The accepted shell has one account and no record, so Export these records and Reorder accounts are absent.
         if root == .transactions {
+            expected.append(("native.transactions.select", "Select"))
+            expected.append(("native.transactions.filters", "Filters"))
+            expected.append(("native.transactions.import", "Import statement"))
             expected.append(("shell.more.calendar", "Calendar"))
             expected.append(("shell.more.trash", "Trash"))
         }
         if root == .capital {
             expected.append(("shell.more.accounts", "Accounts"))
             expected.append(("shell.more.portfolio", "Portfolio"))
+            expected.append(("native.investment.new", "New investment holding"))
+            expected.append(("native.noncash.new.asset", "New asset"))
+            expected.append(("native.debt.new", "New debt"))
+            expected.append(("native.noncash.new.liability", "New liability"))
+            expected.append(("native.capital.snapshot.save", "Save snapshot"))
+            expected.append(("native.growth.open", "Growth scenario"))
+            expected.append(("native.accounts.add", "Add account"))
         }
         if root == .planning {
             expected.append(("shell.more.calendar", "Month calendar"))
             expected.append(("shell.more.plans", "Plans"))
             expected.append(("shell.more.purchases", "Purchase decisions"))
-            expected.append(("native.planning.more.budget", "Set a budget"))
-            expected.append(("native.planning.more.subscription", "Add subscription"))
+            expected.append(("native.budget.new", "Set a budget"))
+            expected.append(("native.budget.cash.new", "New cash budget"))
+            expected.append(("native.subscription.new", "Add subscription"))
+            expected.append(("native.repeating.new", "New repeating payment"))
+            expected.append(("native.goal.new", "New goal"))
             expected.append(("native.planning.more.purchase", "New purchase"))
             expected.append(("native.planning.more.expense", "New expense or event"))
         }

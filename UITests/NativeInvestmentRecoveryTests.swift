@@ -236,8 +236,7 @@ extension NativeInvestmentRecoveryTests {
     /// Creates 10 shares with a known €100 cost, dated yesterday, so that a trade today follows the opening.
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
         let done = "native.investment.inputDone"
         await type("Editable asset", into: "native.investment.name", done: done, in: app)

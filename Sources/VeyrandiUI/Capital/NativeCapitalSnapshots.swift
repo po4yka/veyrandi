@@ -4,13 +4,12 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The retained Capital snapshots: the month ends that Veyrandi saves and the ones the person saves. Opening
-    /// Capital saves every month end that is due, so none is lost while the app is closed.
+    /// The retained Capital snapshots: the month ends that Veyrandi saves and the ones the person saves. The block
+    /// is absent without a snapshot or a failed save.
     struct NativeCapitalSnapshots: View {
         let snapshot: NativeOverviewSnapshot?
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        let failed: Bool
         @Environment(NativeLedgerSession.self) private var ledger
-        @State private var failed = false
 
         private var saved: [CapitalSnapshot] {
             (ledger.book?.capital.snapshots ?? []).sorted {
@@ -19,24 +18,18 @@
         }
 
         var body: some View {
-            Section {
-                Button {
-                    Task { await save() }
-                } label: {
-                    Text.shell("Save snapshot")
+            if !saved.isEmpty || failed {
+                Section {
+                    ForEach(saved, id: \.id) { value in
+                        NativeCapitalSnapshotRow(snapshot: value, stale: stale(value))
+                    }
+                    if failed {
+                        Text.shell("Changes were not saved").accessibilityIdentifier("native.capital.snapshot.failure")
+                    }
+                } header: {
+                    Text.shell("Snapshots")
                 }
-                .disabled(snapshot == nil || ledger.isSaving || ledger.isLoading)
-                .accessibilityIdentifier("native.capital.snapshot.save").nativeWriteControl()
-                ForEach(saved, id: \.id) { value in
-                    NativeCapitalSnapshotRow(snapshot: value, stale: stale(value))
-                }
-                if failed {
-                    Text.shell("Changes were not saved").accessibilityIdentifier("native.capital.snapshot.failure")
-                }
-            } header: {
-                Text.shell("Snapshots")
             }
-            .task(id: snapshot?.basis) { await saveMonthEnds() }
         }
 
         /// True when the projection has a current figure for the snapshot's day and it differs.
@@ -48,9 +41,26 @@
             guard let point = snapshot.capital.monthly.first(where: { $0.date == value.date }) else { return false }
             return NativeCapitalSnapshotPreparation.isStale(value, current: point.netWorth)
         }
+    }
+
+    /// Saves the Capital snapshots. Opening Capital saves every month end that is due, so none is lost while the
+    /// app is closed; a new `saveRequest` saves a snapshot of today. Capital applies it to its list, which is always
+    /// on screen, because an empty block would not run a task.
+    struct NativeCapitalSnapshotSaving: ViewModifier {
+        let snapshot: NativeOverviewSnapshot?
+        let saveRequest: Int
+        @Binding var failed: Bool
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(NativeLedgerSession.self) private var ledger
+
+        func body(content: Content) -> some View {
+            content
+                .task(id: snapshot?.basis) { await saveMonthEnds() }
+                .onChange(of: saveRequest) { _, _ in Task { await save() } }
+        }
 
         private func save() async {
-            // A second tap while the first save runs does nothing; it is not a failed save.
+            // A second request while the first save runs does nothing; it is not a failed save.
             guard !ledger.isSaving else { return }
             guard let snapshot, let read = ledger.financialRead else { failed = true; return }
             let instant = NativeFinancialDay.instant(referenceDate)

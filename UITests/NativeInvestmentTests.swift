@@ -17,8 +17,7 @@ final class NativeInvestmentTests: XCTestCase {
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         guard create.exists else {
             let hierarchy = XCTAttachment(string: app.debugDescription)
@@ -37,8 +36,7 @@ final class NativeInvestmentTests: XCTestCase {
         let app = launchShell(args)
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Synthetic shares", field: "native.investment.name", in: app)
@@ -107,8 +105,7 @@ final class NativeInvestmentTests: XCTestCase {
         let app = launchShell(args)
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Trade holding", field: "native.investment.name", in: app)
@@ -147,8 +144,7 @@ final class NativeInvestmentTests: XCTestCase {
         let app = launchShell(args)
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
         await enter("Trade holding", field: "native.investment.name", in: app)
         await enter("shares", field: "native.investment.unitName", in: app)
@@ -340,8 +336,7 @@ extension NativeInvestmentTests {
         let app = launchShell(args)
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Synthetic shares", field: "native.investment.name", in: app)

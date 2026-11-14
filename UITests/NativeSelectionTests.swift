@@ -34,7 +34,7 @@ final class NativeSelectionTests: XCTestCase {
             XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
         }
         app.shellRootControl(.transactions).tap()
-        let select = app.buttons["native.transactions.select"]
+        let select = revealRootMoreItem("native.transactions.select", in: app)
         XCTAssertTrue(select.waitForExistence(timeout: shellTimeout))
         guard select.exists else { return }
         select.tap()
@@ -53,8 +53,10 @@ final class NativeSelectionTests: XCTestCase {
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = "Selected records retained review EN"; capture.lifetime = .keepAlways; add(capture)
         confirmation.tap()
-        XCTAssertTrue(app.shellElement("No matching records").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.transactions.trash"].tap()
+        // The shown month has no records left.
+        let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in")).firstMatch
+        XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout))
+        chooseRootMoreItem("shell.more.trash", in: app)
         let groups = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.trash.group."))
         XCTAssertEqual(groups.count, 1)
     }

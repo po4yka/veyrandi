@@ -90,8 +90,7 @@ final class NativeTradeReversalTests: XCTestCase {
     /// Creates a holding of 10 shares with a known €100 cost, dated yesterday, and opens it.
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.investment.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
         let done = "native.investment.inputDone"
         await enter("Reversal holding", field: "native.investment.name", done: done, in: app)

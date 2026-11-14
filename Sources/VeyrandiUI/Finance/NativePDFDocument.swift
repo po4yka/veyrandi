@@ -173,28 +173,4 @@
             }
         }
     }
-
-    /// Shares the records that the filters show as one CSV file.
-    struct NativeRecordsExportSection: View {
-        @Environment(\.locale) private var locale
-        let records: [LedgerEvent]
-        let book: LedgerBook
-
-        var body: some View {
-            Section {
-                ShareLink(
-                    item: NativeCSVDocument(
-                        fileName: Localizer(locale: locale)("Records"), records: records, book: book),
-                    preview: SharePreview(Localizer(locale: locale)("Records"))
-                ) {
-                    Label {
-                        Text.shell("Export these records")
-                    } icon: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                }
-                .accessibilityIdentifier("native.transactions.export")
-            }
-        }
-    }
 #endif

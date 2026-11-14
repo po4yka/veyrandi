@@ -43,9 +43,8 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
         app.shellRootControl(.capital).tap()
-        let create = app.buttons["native.debt.new"]
-        lifeReveal(create, in: app)
-        show(create, in: app); create.tap()
+        let create = revealRootMoreItem("native.debt.new", in: app)
+        create.tap()
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Contrast loan")

@@ -117,7 +117,7 @@ final class NativePurchaseSheetTests: XCTestCase {
     }
 
     private func createGoal(in app: XCUIApplication) async {
-        tap(app.buttons["native.goal.new"], in: app)
+        chooseRootMoreItem("native.goal.new", in: app)
         let name = app.textFields["native.goal.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Trip")

@@ -4,31 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Opens the growth scenario from today's net worth in the reporting currency.
-    struct NativeCapitalGrowthLink: View {
-        let netWorth: Money?
-        @Environment(\.nativeCurrencySession) private var currency
-        @Environment(\.locale) private var locale
-        @State private var open = false
-
-        var body: some View {
-            Section {
-                Button {
-                    open = true
-                } label: {
-                    Text.shell("Growth scenario")
-                }
-                .disabled(currency?.value?.reportingCurrency == nil)
-                .accessibilityIdentifier("native.growth.open")
-            }
-            .sheet(isPresented: $open) {
-                if let reporting = currency?.value?.reportingCurrency {
-                    NativeCapitalGrowthView(start: netWorth, currency: reporting, locale: locale)
-                }
-            }
-        }
-    }
-
     /// Possible future capital from the person's assumptions. The estimate changes no records.
     struct NativeCapitalGrowthView: View {
         let currency: Currency

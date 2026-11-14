@@ -7,8 +7,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         let app = launchShell(args)
         await setup(app)
         shellTabButton(.planning, in: app).tap()
-        lifeReveal(app.buttons["native.goal.new"], in: app)
-        app.buttons["native.goal.new"].tap()
+        chooseRootMoreItem("native.goal.new", in: app)
         let original = "Goal EUR 900 spent"
         let name = app.textFields["native.goal.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
@@ -47,7 +46,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         let app = launchShell(args)
         await setup(app)
         shellTabButton(.planning, in: app).tap()
-        app.buttons["native.budget.cash.new"].tap()
+        chooseRootMoreItem("native.budget.cash.new", in: app)
         let original = "Budget EUR 1200 left"
         let name = app.textFields["native.budget.cash.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))

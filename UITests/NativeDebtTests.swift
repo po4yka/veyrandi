@@ -19,8 +19,7 @@ final class NativeDebtTests: XCTestCase {
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.capital, in: app).tap()
-        let create = app.buttons["native.debt.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.debt.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         let name = app.textFields["native.debt.name"]

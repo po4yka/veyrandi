@@ -83,7 +83,7 @@ final class NativePlanningDraftTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.form").waitForNonExistence(timeout: shellTimeout))
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
-        XCTAssertTrue(app.buttons["native.budget.new"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
         let prefix = NSPredicate(
             format: "identifier BEGINSWITH %@ OR identifier BEGINSWITH %@",
             "native.planning.draft.", "native.budget.row.")
@@ -122,7 +122,7 @@ final class NativePlanningDraftTests: XCTestCase {
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
-        let newBudget = app.buttons["native.budget.new"]
+        let newBudget = revealRootMoreItem("native.budget.new", in: app)
         XCTAssertTrue(newBudget.waitForExistence(timeout: shellTimeout)); guard newBudget.exists else { return false }
         newBudget.tap()
         let name = app.textFields["native.budget.name"]

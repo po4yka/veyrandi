@@ -577,3 +577,44 @@ extension XCTestCase {
         return false
     }
 }
+
+@MainActor
+extension XCTestCase {
+    /// Opens the More menu of the selected root, unless the item is already shown, and returns the
+    /// element for `identifier`. It does not fail when the item is absent, so a test can assert absence.
+    func revealRootMoreItem(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        let item = app.buttons[identifier].firstMatch
+        if item.exists { return item }
+        let more = app.shellElement("shell.toolbar.more")
+        XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on the root.")
+        more.tap()
+        _ = item.waitForExistence(timeout: shellTimeout)
+        return item
+    }
+
+    /// Opens the More menu and taps the item. It fails when the menu has no such item.
+    func chooseRootMoreItem(
+        _ identifier: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let item = revealRootMoreItem(identifier, in: app)
+        XCTAssertTrue(item.exists, "The More menu must have \(identifier).", file: file, line: line)
+        guard item.exists else { return }
+        item.tap()
+    }
+
+    /// Opens the More menu, reports whether it has the item, and closes the menu again.
+    func rootMoreItemExists(
+        _ identifier: String, root: ShellRoot, in app: XCUIApplication
+    ) -> Bool {
+        let exists = revealRootMoreItem(identifier, in: app).exists
+        closeRootMoreMenu(root: root, in: app)
+        return exists
+    }
+
+    /// Closes the open root More menu without choosing an item.
+    func closeRootMoreMenu(root: ShellRoot, in app: XCUIApplication) {
+        let amounts = app.shellElement("shell.more.amounts")
+        guard amounts.exists else { return }
+        dismissShellMenu(amounts, root: root, in: app)
+    }
+}

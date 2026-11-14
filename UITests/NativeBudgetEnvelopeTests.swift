@@ -189,8 +189,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         named name: String, envelopes: [(String, String)] = [("Groceries", "250"), ("Eating out", "120")],
         total expectedTotal: String = "€370.00", in app: XCUIApplication
     ) async -> Bool {
-        let create = app.buttons["native.budget.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.budget.new", in: app)
         guard await waitForNativeAction(create, in: app) else {
             XCTFail("The New budget action must be ready.")
             return false
@@ -243,7 +242,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.done"].tap()
-        return app.buttons["native.budget.new"].waitForExistence(timeout: shellTimeout)
+        return rootMoreItemExists("native.budget.new", root: .planning, in: app)
     }
 
     /// Ends text input with the editor Done action. Keyboard geometry has its own tests in NativeBudgetInputTests.
@@ -287,7 +286,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
     private func goBack(in app: XCUIApplication) {
         let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
         XCTAssertTrue(back.waitForExistence(timeout: shellTimeout)); back.tap()
-        XCTAssertTrue(app.buttons["native.budget.new"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
     }
 
     /// The destructive button of the confirmation, not the Remove budget row that opened it.

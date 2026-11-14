@@ -24,7 +24,7 @@ final class NativeRecordRecoveryTests: XCTestCase {
         app.terminate()
         _ = launchShell(args)
         app.shellRootControl(.transactions).tap()
-        app.buttons["native.transactions.trash"].tap()
+        chooseRootMoreItem("shell.more.trash", in: app)
         let removed = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.trash.group."))
             .firstMatch
         XCTAssertTrue(removed.waitForExistence(timeout: shellTimeout))

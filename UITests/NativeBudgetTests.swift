@@ -20,7 +20,7 @@ final class NativeBudgetTests: XCTestCase {
         XCTAssertTrue(setupReady); setupSave.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
-        let newBudget = app.buttons["native.budget.new"]
+        let newBudget = revealRootMoreItem("native.budget.new", in: app)
         XCTAssertTrue(newBudget.waitForExistence(timeout: shellTimeout))
         guard newBudget.exists else { return }
         newBudget.tap()

@@ -168,8 +168,7 @@ final class NativePurchaseRateTests: XCTestCase {
     }
 
     private func createBudget(in app: XCUIApplication) async {
-        let create = app.buttons["native.budget.new"]
-        lifeReveal(create, in: app)
+        let create = revealRootMoreItem("native.budget.new", in: app)
         let ready = await waitForNativeAction(create, in: app)
         XCTAssertTrue(ready)
         create.tap()

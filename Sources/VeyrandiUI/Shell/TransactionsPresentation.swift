@@ -7,6 +7,9 @@ public struct TransactionsPresentation: Hashable, Sendable {
     public var query = NativeTransactionQuery()
     /// The month of the record list; nil is the current month.
     var month: Date?
+
+    /// The month of the record list, or the month of today; the example book sets today.
+    func monthDate(referenceDate: Date?) -> Date { month ?? referenceDate ?? Date() }
     public var isSearchPresented = false
     public var selecting = false
     public var selected: Set<EntityID<LedgerEvent>> = []

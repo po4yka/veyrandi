@@ -71,7 +71,9 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertTrue(shellTabButton(.planning, in: app).isSelected, "Planning must stay selected.")
         let planning = app.shellElement("shell.root.planning")
         XCTAssertTrue(planning.waitForExistence(timeout: shellTimeout), "Planning must show its root.")
-        XCTAssertTrue(app.buttons["native.budget.new"].exists, "Planning must retain its real budget command.")
+        XCTAssertTrue(
+            rootMoreItemExists("native.budget.new", root: .planning, in: app),
+            "Planning must retain its real budget command.")
 
         selectShellRoot(.analytics, in: app)
         XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "The page must stay open.")

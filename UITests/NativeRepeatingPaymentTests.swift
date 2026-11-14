@@ -9,8 +9,7 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         await createAccount(app)
         shellTabButton(.planning, in: app).tap()
 
-        let new = app.buttons["native.repeating.new"]
-        scrollTo(new, in: app)
+        let new = revealRootMoreItem("native.repeating.new", in: app)
         new.tap()
         let name = app.textFields["native.repeating.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
@@ -83,8 +82,7 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         let app = launchShell(args)
         await createAccount(app)
         shellTabButton(.planning, in: app).tap()
-        let new = app.buttons["native.repeating.new"]
-        scrollTo(new, in: app)
+        let new = revealRootMoreItem("native.repeating.new", in: app)
         new.tap()
         let name = app.textFields["native.repeating.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
