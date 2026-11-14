@@ -51,8 +51,6 @@
                 subscriptionsSection
                 NativeRepeatingPaymentsSection(
                     selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
-                Section { NativeOverviewTripsSection() }
-                    .environment(\.nativeOverviewRouteRoot, .planning)
                 NativePurchaseDecisionsLink()
                 NativeWorkComparisonLink()
                 NativePlansLink()
