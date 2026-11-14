@@ -62,7 +62,7 @@
             } else if let worth = capital.netWorth {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     if capital.isEstimated { Text(verbatim: "≈").font(.title).accessibilityHidden(true) }
-                    HeroFigure(.amount(worth))
+                    HeroFigure(.amount(worth), signed: false)
                 }
                 // VoiceOver reads the amount in words, as the net worth history does, not the symbol and the digits.
                 .accessibilityElement(children: .ignore)

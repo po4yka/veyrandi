@@ -32,19 +32,22 @@ public struct HeroFigure: View {
 
     let value: Value
     let size: Size
+    /// True for a change, such as a difference, that shows a plus sign; false for a level, such as a balance.
+    let signed: Bool
     @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(_ value: Value, size: Size = .lead) {
+    public init(_ value: Value, size: Size = .lead, signed: Bool = true) {
         self.value = value
         self.size = size
+        self.signed = signed
     }
 
     /// The figure as the system currency format writes it, with a role on every run. The currency symbol and the
     /// unattributed space next to it are `.symbol`; digits, separators, and the sign are `.figure`. A hyphen-minus
     /// sign becomes U+2212. Hidden mode keeps the symbol in locale order and puts four dots in place of the number.
-    public nonisolated static func parts(for value: Value, locale: Locale) -> AttributedString {
+    public nonisolated static func parts(for value: Value, locale: Locale, signed: Bool = true) -> AttributedString {
         let (amount, currency, hidden): (Decimal, Currency, Bool) =
             switch value {
             case .amount(let money): (money.amount.decimalValue, money.currency, false)
@@ -52,7 +55,7 @@ public struct HeroFigure: View {
             }
         let style = Decimal.FormatStyle.Currency(code: currency.code, locale: locale)
             .precision(.fractionLength(currency.minorUnits))
-            .sign(strategy: .always(showZero: false))
+            .sign(strategy: signed ? .always(showZero: false) : .automatic)
         let formatted = amount.formatted(style.attributed)
         var parts = AttributedString()
         var placedDots = false
@@ -85,7 +88,7 @@ public struct HeroFigure: View {
     public var body: some View {
         // A 0.3 floor: a higher floor, such as 0.9, truncates the figure instead of shrinking it.
         // The full height keeps the scale a response to width only; a short height proposal must not shrink it.
-        Text(Self.styled(Self.parts(for: value, locale: locale), size: size, scale: scale))
+        Text(Self.styled(Self.parts(for: value, locale: locale, signed: signed), size: size, scale: scale))
             .lineLimit(1)
             .minimumScaleFactor(0.3)
             .fixedSize(horizontal: false, vertical: true)

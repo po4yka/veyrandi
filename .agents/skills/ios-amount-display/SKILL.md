@@ -50,11 +50,10 @@ Use the formatter of the target that you edit:
 
 - `VeyrandiUI`: `Localizer.money(_:signed:)` makes the strings for sentences
   and labels; it adds a sign only when `signed` is true. `HeroFigure.parts(for:locale:)`
-  makes attributed runs with a role for each run and the hidden variant. It always
-  applies `.sign(strategy: .always(showZero: false))`, because its one user is
-  the signed Overview Difference. A positive value in another hero, such as a budget
-  Remaining or a net worth, would show `+€…`. Before a hero other than the Difference
-  uses `HeroFigure`, add a sign option to it and test both modes.
+  makes attributed runs with a role for each run and the hidden variant. By default
+  it shows the sign of a change, such as the Overview Difference, with a plus sign.
+  A level, such as a net worth, passes `signed: false`, so only a negative value
+  shows a sign.
 - Widgets: `SystemSurfaceText.money(_:precision:signed:)` in `Widgets/Shared`. It also makes
   the hidden mask and the spoken amount.
 - Intents and Wallet payment (`App/SystemSurfaces/Intents`, `App/Purchases`): a
