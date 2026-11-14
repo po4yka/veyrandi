@@ -10,8 +10,10 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
     public let text: String
     public let receivedAt: Date
 
+    /// Text past the capture limit is never read, so it is not kept.
     public init(spaceID: UUID?, text: String, receivedAt: Date, id: UUID = UUID()) {
-        self.id = id; self.spaceID = spaceID; self.text = text; self.receivedAt = receivedAt
+        self.id = id; self.spaceID = spaceID; self.text = String(text.prefix(NativeCaptureInput.textLimit))
+        self.receivedAt = receivedAt
     }
 
     /// The on-device reader finds the amounts. A message with no amount gives no draft, so nothing waits empty.
@@ -41,11 +43,22 @@ public struct NativeMessageCaptureStore: Sendable {
         return (try? JSONDecoder().decode([NativeMessageCaptureRequest].self, from: data)) ?? []
     }
 
-    public func add(_ request: NativeMessageCaptureRequest) throws { try write(pending() + [request]) }
+    public func add(_ request: NativeMessageCaptureRequest) throws { try change { $0 + [request] } }
 
     public func remove(_ done: [NativeMessageCaptureRequest]) throws {
         let removed = Set(done.map(\.id))
-        try write(pending().filter { !removed.contains($0.id) })
+        try change { $0.filter { !removed.contains($0.id) } }
+    }
+
+    /// The app and the share extension both change the file, so each read and write is one coordinated step and
+    /// a message that one of them adds meanwhile is not lost.
+    private func change(_ edit: ([NativeMessageCaptureRequest]) -> [NativeMessageCaptureRequest]) throws {
+        var failure: NSError?
+        var written: (any Error)?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &failure) { _ in
+            do { try write(edit(pending())) } catch { written = error }
+        }
+        if let error = failure ?? written { throw error }
     }
 
     private func write(_ requests: [NativeMessageCaptureRequest]) throws {

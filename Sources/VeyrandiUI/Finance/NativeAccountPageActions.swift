@@ -146,6 +146,7 @@
 
         private func run(_ make: @escaping (LedgerBook, Date) throws -> LedgerCommand) {
             Task {
+                guard !ledger.isSaving else { return }
                 guard let read = ledger.financialRead else { failed = true; return }
                 let instant = NativeFinancialDay.instant(referenceDate)
                 do {
@@ -247,6 +248,7 @@
         }
 
         private func save() async {
+            guard !ledger.isSaving else { return }
             guard let check else { return }
             guard let command = check.command else { dismiss(); return }
             guard let read = ledger.financialRead else { failed = true; return }
@@ -306,6 +308,7 @@
         }
 
         private func add(_ code: String) async {
+            guard !ledger.isSaving else { return }
             guard let read = ledger.financialRead, let currency = try? Currency(code: code),
                 let today = NativeFinancialDay.current(referenceDate)
             else { failed = true; return }

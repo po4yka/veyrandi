@@ -131,12 +131,13 @@ public struct NativeCaptureRecipient: Hashable, Sendable {
     public let payer: String
     public let provider: NativeAIProvider?
     public let model: String?
-    /// The model keeps request data for a period, as its provider reports.
-    public let retainsData: Bool
+    /// The model keeps request data for a period, as its provider reports; nil when the model list does not say.
+    public let retainsData: Bool?
     /// Dated prices of the model, from the provider's model list or from the price table of this app.
     public let pricing: NativeAIPricing?
     public init(
-        name: String, payer: String, provider: NativeAIProvider? = nil, model: String? = nil, retainsData: Bool = false,
+        name: String, payer: String, provider: NativeAIProvider? = nil, model: String? = nil,
+        retainsData: Bool? = false,
         pricing: NativeAIPricing? = nil
     ) {
         self.name = name; self.payer = payer; self.provider = provider; self.model = model

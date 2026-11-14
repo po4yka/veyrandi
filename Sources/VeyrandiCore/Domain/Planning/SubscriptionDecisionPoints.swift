@@ -109,7 +109,9 @@ public enum SubscriptionDecisionPoints {
         var result: [(kind: SubscriptionDecisionKind, day: FinancialDate)] = []
         for date in try plan.chargeDates(in: .init(start: try horizon.start.adding(days: 1), end: horizon.end)) {
             guard let recurrence = plan.recurrence(on: date),
-                try SubscriptionNormalization.yearlyFactor(recurrence.terms.settings.schedule).compared(to: limit)
+                try SubscriptionNormalization.yearlyFactor(
+                    recurrence.terms.settings.schedule, missingDay: recurrence.terms.settings.missingDay
+                ).compared(to: limit)
                     != .orderedDescending,
                 plan.access(.trial, on: date) == nil
             else { continue }

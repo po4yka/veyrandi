@@ -126,6 +126,7 @@
                     .onChange(of: error) { _, new in errorFocused = new != nil }
                     .onChange(of: template) { _, id in apply(templates.first { $0.id == id }) }
             }
+            .interactiveDismissDisabled()
         }
 
         private var form: some View {

@@ -103,10 +103,12 @@ public actor NativeAutomaticBackupService {
             }
             throw error
         }
-        var value = try await store.settings()
-        value.lastBackup = instant
-        value.lastFailure = nil
-        try await store.save(value)
+        // The backup is kept, so a settings file that cannot be read now does not turn it into a failure.
+        if var value = try? await store.settings() {
+            value.lastBackup = instant
+            value.lastFailure = nil
+            try await store.save(value)
+        }
         for old in try await store.backups().dropFirst(Self.kept) { try await store.remove(old.id) }
         return made
     }

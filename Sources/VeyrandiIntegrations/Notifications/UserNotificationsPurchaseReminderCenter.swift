@@ -18,8 +18,21 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
         self.timeZone = timeZone
     }
 
+    private var last: Task<Bool, Never>?
+
+    /// Calls run one after another: two replacements that interleave across their waits could leave a stale request.
     @discardableResult
     public func replace(_ requests: [NativePurchaseReminderRequest]) async -> Bool {
+        let previous = last
+        let task = Task {
+            _ = await previous?.value
+            return await self.replaceNow(requests)
+        }
+        last = task
+        return await task.value
+    }
+
+    private func replaceNow(_ requests: [NativePurchaseReminderRequest]) async -> Bool {
         await removeOwned()
         let settings = await center.notificationSettings()
         guard Self.permits(settings.authorizationStatus) else { return false }

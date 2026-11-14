@@ -61,6 +61,7 @@
                 }
                 .onAppear { currency = currency ?? currencies.first }
             }
+            .interactiveDismissDisabled()
             .sheet(item: $rateEditor) { selection in
                 if let currencySession {
                     NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)

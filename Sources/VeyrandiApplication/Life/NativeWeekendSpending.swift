@@ -26,7 +26,11 @@ public struct NativeWeekendSpending: Hashable, Sendable {
                 read: read, query: .init(period: period, selection: selection), cutoff: today,
                 reportingCurrency: unit, rates: rates)
             guard let report = calculated.value, report.flowTotalsComplete else { return nil }
-            recorded = try NativeBudgetAnalysis.displayAmount(report.totals.expenses).money
+            // Refunds count against spending, as in budgets; more refunds than spending is no spending.
+            let net = report.totals.netSpending
+            recorded = try NativeBudgetAnalysis.displayAmount(
+                net.value.isNegative ? ExactQuantity(value: .zero, unit: net.unit) : net
+            ).money
         }
         let remaining = try window.budget.map { try $0.subtracting(recorded) }
         return Self(recorded: recorded, budget: window.budget, remaining: remaining)

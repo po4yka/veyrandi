@@ -47,6 +47,8 @@
         }
 
         var body: some View {
+            // One pass over the ledger for each render.
+            let records = records
             Section {
                 addButtons
                 ForEach(showsAll ? records : Array(records.prefix(10)), id: \.id) { event in
@@ -131,6 +133,7 @@
         }
 
         private func save() async {
+            guard !ledger.isSaving else { return }
             guard let read = ledger.financialRead else { failed = true; return }
             let instant = NativeFinancialDay.instant(referenceDate)
             do {

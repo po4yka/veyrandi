@@ -56,14 +56,14 @@ struct SubscriptionCostState {
             return
         }
         let amount = try convert(current.charge)
-        let factor = try monthlyFactor(recurrence.terms.settings.schedule)
+        let factor = try monthlyFactor(recurrence.terms.settings)
         normalized.append(
             try ExactEstimateRange(
                 low: amount.low?.scaled(by: factor),
                 target: amount.target?.scaled(by: factor), high: amount.high?.scaled(by: factor)))
     }
-    func monthlyFactor(_ schedule: RecurrenceSchedule) throws -> ExactRational {
-        try SubscriptionNormalization.monthlyFactor(schedule)
+    func monthlyFactor(_ settings: RecurrenceSettings) throws -> ExactRational {
+        try SubscriptionNormalization.monthlyFactor(settings.schedule, missingDay: settings.missingDay)
     }
     func result(days: (active: Int, trial: Int)) throws -> SubscriptionCostCalculation {
         let costState = PlanCostState(context: context)

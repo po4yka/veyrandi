@@ -18,7 +18,8 @@ final class ShareViewController: UIViewController {
             if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
                 let text = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String
             {
-                texts.append(text)
+                // The app reads no more than the capture limit, so a very long note is cut here.
+                texts.append(String(text.prefix(NativeCaptureInput.textLimit)))
             } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
                 let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL
             {

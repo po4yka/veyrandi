@@ -280,7 +280,9 @@ struct NativeAIReviewFixTests {
         let other: [String: Any] = ["model": "openai/gpt-6-luna", "choices": [choice]]
         let dated: [String: Any] = ["model": "anthropic/claude-haiku-5-5-20261001", "choices": [choice]]
         let adapter = OpenRouterChatAdapter(requested: "anthropic/claude-haiku-5-5")
+        let longer: [String: Any] = ["model": "anthropic/claude-haiku-5-5-mini", "choices": [choice]]
         #expect(throws: NativeAIFailure.routeChanged) { try adapter.parseGeneration(json(other)) }
+        #expect(throws: NativeAIFailure.routeChanged) { try adapter.parseGeneration(json(longer)) }
         #expect(throws: Never.self) { try adapter.parseGeneration(json(dated)) }
     }
 

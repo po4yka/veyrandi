@@ -36,20 +36,24 @@ public enum SubscriptionPortfolio {
                 plan.terms.first { $0.metadata.state.hasFinancialEffect && $0.effective.end >= today }
                 .map { max($0.effective.start, today) } ?? today
             let charge = plan.terms(on: day)?.charge.target
-            let schedule = plan.recurrence(on: day)?.terms.settings.schedule
+            let settings = plan.recurrence(on: day)?.terms.settings
             return .init(
                 subscription: plan.subscription.id, name: plan.subscription.name, kind: plan.subscription.profile.kind,
-                monthly: try normalized(charge, schedule, SubscriptionNormalization.monthly),
-                yearly: try normalized(charge, schedule, SubscriptionNormalization.yearly))
+                monthly: try normalized(charge, settings) {
+                    try SubscriptionNormalization.monthly($0, schedule: $1.schedule, missingDay: $1.missingDay)
+                },
+                yearly: try normalized(charge, settings) {
+                    try SubscriptionNormalization.yearly($0, schedule: $1.schedule, missingDay: $1.missingDay)
+                })
         }
     }
 
     private static func normalized(
-        _ charge: Money?, _ schedule: RecurrenceSchedule?,
-        _ scale: (Money, RecurrenceSchedule) throws -> Money
+        _ charge: Money?, _ settings: RecurrenceSettings?,
+        _ scale: (Money, RecurrenceSettings) throws -> Money
     ) throws -> Money? {
-        guard let charge, let schedule else { return nil }
-        return try scale(charge, schedule)
+        guard let charge, let settings else { return nil }
+        return try scale(charge, settings)
     }
 
     /// Live subscriptions without an answer, or with a yes older than the usage interval.

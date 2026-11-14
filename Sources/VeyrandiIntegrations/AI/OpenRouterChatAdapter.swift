@@ -53,7 +53,7 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
         let usage = body["usage"] as? [String: Any]
         let returned = body["model"] as? String
         // The reviewed model must answer. A dated variant of the same slug is the same model.
-        if let returned, let requested, returned != requested, !returned.hasPrefix(requested) {
+        if let returned, let requested, !Self.isSameModel(returned, requested: requested) {
             throw NativeAIFailure.routeChanged
         }
         return .init(
@@ -124,5 +124,14 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
         case 400..<500: .requestRejected
         default: .serverError
         }
+    }
+
+    /// The same slug, or the slug and a date such as `-20261001` or `-2026-10-01`. Another model with the same start,
+    /// such as `-mini`, is not the same model.
+    static func isSameModel(_ returned: String, requested: String) -> Bool {
+        guard returned != requested else { return true }
+        guard returned.hasPrefix(requested + "-") else { return false }
+        let suffix = returned.dropFirst(requested.count + 1)
+        return suffix.allSatisfy { $0.isASCII && ($0.isNumber || $0 == "-") } && suffix.filter(\.isNumber).count >= 4
     }
 }

@@ -47,6 +47,7 @@
                 }
                 .onChange(of: error) { _, new in errorFocused = new != nil }
             }
+            .interactiveDismissDisabled()
         }
     }
 

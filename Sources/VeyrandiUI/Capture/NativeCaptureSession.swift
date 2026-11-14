@@ -235,7 +235,10 @@ public final class NativeCaptureSession {
         refreshDuplicates()
     }
 
-    public func ignore(_ passage: String) { notUnderstood.removeAll { $0 == passage } }
+    /// Removes one copy: the same text can be in the input twice, and each copy is its own passage.
+    public func ignore(_ passage: String) {
+        if let index = notUnderstood.firstIndex(of: passage) { notUnderstood.remove(at: index) }
+    }
 
     public func setCategory(_ category: VeyrandiCore.Category?, for card: NativeCaptureCard) {
         guard reviewed[card.id] == nil, let index = cards.firstIndex(where: { $0.id == card.id }) else { return }

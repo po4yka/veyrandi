@@ -3,6 +3,20 @@ import VeyrandiCore
 
 /// Subscription cost review F804: monthly normalization for every schedule case and paid actuals with refunds.
 struct SubscriptionNormalizationTests {
+    /// A day-31 charge with Skip falls in the 7 long months; a Feb-29 yearly charge with Skip in 97 of 400 years.
+    @Test func skippedSlotsAreNotCharges() throws {
+        let ten = try Money("10.00", currency: .eur)
+        let day31 = RecurrenceSchedule.monthly(every: 1, day: 31)
+        #expect(
+            try SubscriptionNormalization.yearly(ten, schedule: day31, missingDay: .skip)
+                == Money("70.00", currency: .eur))
+        #expect(try SubscriptionNormalization.yearly(ten, schedule: day31) == Money("120.00", currency: .eur))
+        let leapDay = RecurrenceSchedule.yearly(every: 1, month: 2, day: 29)
+        #expect(
+            try SubscriptionNormalization.yearly(Money("400.00", currency: .eur), schedule: leapDay, missingDay: .skip)
+                == Money("97.00", currency: .eur))
+    }
+
     struct Row: Sendable, CustomTestStringConvertible {
         let name: String
         let schedule: RecurrenceSchedule

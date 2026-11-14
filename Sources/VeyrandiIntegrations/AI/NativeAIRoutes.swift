@@ -242,7 +242,8 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         let listed = catalog?.models.first { $0.id == model }
         let recipient = NativeCaptureRecipient(
             name: provider.name, payer: provider.name, provider: provider, model: model,
-            retainsData: listed?.requiresRetention ?? false,
+            // An unknown model gives no answer, so the review shows every retention line of the provider.
+            retainsData: listed?.requiresRetention,
             pricing: NativeAIPriceList.pricing(provider: provider, model: model, catalog: catalog))
         let extractor = CloudCaptureExtractor(service: service, provider: provider, model: model)
         let count: (@Sendable (NativeCaptureInput) async throws -> Int?)? =

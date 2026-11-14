@@ -71,6 +71,19 @@ struct SystemSurfaceSnapshotBuilderTests {
         #expect(other.total == nil)
     }
 
+    @Test func upcomingListsOnlyRecordsWithSpendingAndKeepsTheirTotal() throws {
+        let fixture = try SystemSurfaceFixture()
+        let events =
+            try fixture.monthEvents() + [
+                try fixture.event("25", 9, 30, note: "Rent"),
+                try fixture.event("500", 10, 1, purpose: .income, note: "Salary"),
+                try fixture.event("3", 10, 2, purpose: .fee, note: "Card fee"),
+            ]
+        let upcoming = try #require(try fixture.content(fixture.input(events: events))?.upcoming)
+        #expect(upcoming.items.map(\.title) == ["Rent", "Card fee"])
+        #expect(upcoming.total?.money == (try fixture.eur("28")))
+    }
+
     @Test func tripIsTheOneInProgressElseTheNextOpenOne() throws {
         let fixture = try SystemSurfaceFixture()
         let ended = try fixture.trip("Ended", from: fixture.day(9, 1), to: fixture.day(9, 3))

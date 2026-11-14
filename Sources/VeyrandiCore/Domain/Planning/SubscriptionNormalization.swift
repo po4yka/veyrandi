@@ -1,13 +1,20 @@
 /// Normalized subscription cost: a charge times the number of charges in an average month. The month is the mean
-/// Gregorian month of 146097 / 4800 days.
+/// Gregorian month of 146097 / 4800 days. With `.skip`, a month or year too short for the day has no charge, so the
+/// average counts only the slots that the 400-year Gregorian cycle keeps.
 public enum SubscriptionNormalization {
-    public static func monthlyFactor(_ schedule: RecurrenceSchedule) throws -> ExactRational {
+    public static func monthlyFactor(
+        _ schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay
+    ) throws -> ExactRational {
         let interval: Int
         let daysPerMonth = try ExactRational(numerator: ExactDecimal("146097"), denominator: ExactDecimal("4800"))
         switch schedule {
-        case .monthly(let every, _): return try .one.divided(by: ExactRational(ExactDecimal(String(every))))
-        case .yearly(let every, _, _):
-            return try .one.divided(
+        case .monthly(let every, let day):
+            return try kept(monthlySlots(day: day, missingDay: missingDay), of: 4800)
+                .divided(by: ExactRational(ExactDecimal(String(every))))
+        case .yearly(let every, let month, let day):
+            // shortcut: the 400-year mean; a multiple of 4 years from a leap year keeps Feb 29 more often.
+            let years = missingDay == .skip && month == 2 && day == 29 ? 97 : 400
+            return try kept(years, of: 400).divided(
                 by: ExactRational(ExactDecimal(String(every))).multiplied(by: ExactRational(ExactDecimal("12"))))
         case .daily(let every), .interval(let every): interval = every
         case .weekly(let every, let weekdays):
@@ -19,18 +26,40 @@ public enum SubscriptionNormalization {
     }
 
     /// The charges in an average year.
-    public static func yearlyFactor(_ schedule: RecurrenceSchedule) throws -> ExactRational {
-        try monthlyFactor(schedule).multiplied(by: ExactRational(ExactDecimal("12")))
+    public static func yearlyFactor(
+        _ schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay
+    ) throws -> ExactRational {
+        try monthlyFactor(schedule, missingDay: missingDay).multiplied(by: ExactRational(ExactDecimal("12")))
     }
 
     /// A charge as a monthly amount, rounded half-even to the minor units of its currency.
-    public static func monthly(_ charge: Money, schedule: RecurrenceSchedule) throws -> Money {
-        try scaled(charge, by: monthlyFactor(schedule))
+    public static func monthly(
+        _ charge: Money, schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay
+    ) throws -> Money {
+        try scaled(charge, by: monthlyFactor(schedule, missingDay: missingDay))
     }
 
     /// A charge as a yearly amount, rounded half-even to the minor units of its currency.
-    public static func yearly(_ charge: Money, schedule: RecurrenceSchedule) throws -> Money {
-        try scaled(charge, by: yearlyFactor(schedule))
+    public static func yearly(
+        _ charge: Money, schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay
+    ) throws -> Money {
+        try scaled(charge, by: yearlyFactor(schedule, missingDay: missingDay))
+    }
+
+    /// The months of the 4800 in a 400-year cycle that have a charge on `day`: all of them unless short months skip.
+    static func monthlySlots(day: Int, missingDay: MissingDayPolicy) -> Int {
+        guard missingDay == .skip else { return 4800 }
+        switch day {
+        case ...28: return 4800
+        case 29: return 4800 - 303  // Every February except the 97 leap ones.
+        case 30: return 4800 - 400  // Every February.
+        default: return 400 * 7  // Only the seven months of 31 days.
+        }
+    }
+
+    private static func kept(_ slots: Int, of total: Int) throws -> ExactRational {
+        try ExactRational(
+            numerator: ExactDecimal(integer: Int64(slots)), denominator: ExactDecimal(integer: Int64(total)))
     }
 
     static func scaled(_ money: Money, by factor: ExactRational) throws -> Money {

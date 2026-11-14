@@ -30,11 +30,18 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
         try read(account(spaceID, "kit")).map { try NativeSyncRecoveryKit(spaceID: spaceID, code: $0) }
     }
 
-    /// Saves both items or neither, so the device never keeps a key without its kit.
+    /// Saves both items or neither, so the device never keeps a key without its kit. A failed key write puts back the
+    /// kit that was there before, so an existing key keeps its kit.
     public func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) throws {
-        try write(kit.code, account: account(kit.spaceID, "kit"))
+        let kitAccount = account(kit.spaceID, "kit")
+        let previous = try read(kitAccount)
+        try write(kit.code, account: kitAccount)
         do { try write(key.bytes, account: account(kit.spaceID, "key")) } catch {
-            _ = SecItemDelete(identity(account(kit.spaceID, "kit")) as CFDictionary)
+            if let previous {
+                try? write(previous, account: kitAccount)
+            } else {
+                _ = SecItemDelete(identity(kitAccount) as CFDictionary)
+            }
             throw error
         }
     }

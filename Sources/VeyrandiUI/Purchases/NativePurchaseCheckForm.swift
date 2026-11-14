@@ -99,6 +99,7 @@
                 .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
                 .navigationDestination(isPresented: $payBasis) { NativePurchasePatternsPage(session: session) }
             }
+            .interactiveDismissDisabled()
             .sheet(item: $budgetEditor) { input in
                 NativeBudgetForm(input: input.value, locale: locale, draft: nil)
             }

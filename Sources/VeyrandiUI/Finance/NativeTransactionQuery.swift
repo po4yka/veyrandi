@@ -1,4 +1,5 @@
 public import Foundation
+import Synchronization
 public import VeyrandiCore
 
 /// The investigation context is separate from the accepted ledger and survives detail navigation.
@@ -147,11 +148,8 @@ public struct NativeTransactionQuery: Hashable, Sendable {
 
     func matchesAmount(_ term: String, money: Money, locale: Locale) -> Bool {
         var value = term
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .currency
-        formatter.currencyCode = money.currency.code
-        for marker in [money.currency.code, formatter.currencySymbol ?? ""] where !marker.isEmpty {
+        for marker in [money.currency.code, Self.currencySymbol(money.currency, locale: locale)]
+        where !marker.isEmpty {
             if value.hasPrefix(marker) { value.removeFirst(marker.count) }
             if value.hasSuffix(marker) { value.removeLast(marker.count) }
             value = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -162,6 +160,21 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         // Unsigned lookup finds either original side; a signed lookup preserves the movement direction.
         if parsed == money { return true }
         return parsed.isPositive && money.isNegative && (try? money.negated()) == parsed
+    }
+
+    private static let symbols = Mutex<[String: String]>([:])
+
+    /// The currency symbol of the locale, made once: a search checks every part of every record on each key press.
+    static func currencySymbol(_ currency: Currency, locale: Locale) -> String {
+        let key = locale.identifier + "|" + currency.code
+        if let known = symbols.withLock({ $0[key] }) { return known }
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currency.code
+        let symbol = formatter.currencySymbol ?? ""
+        symbols.withLock { $0[key] = symbol }
+        return symbol
     }
 
     static func isAmountText(_ text: String) -> Bool {

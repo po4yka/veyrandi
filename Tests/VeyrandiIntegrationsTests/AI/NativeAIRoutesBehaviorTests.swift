@@ -319,10 +319,16 @@ struct NativeAIRouterCaptureRouteTests {
         let route = try #require(await router(value, catalogs: [openRouterCatalog]).current())
         #expect(route.recipient.provider == .openRouter && route.recipient.name == "OpenRouter")
         #expect(route.recipient.model == "anthropic/claude-fable-5-1")
-        #expect(route.recipient.retainsData)
+        #expect(route.recipient.retainsData == true)
         #expect(route.recipient.pricing?.source == .modelList)
         #expect(route.isDefault && route.reviewsBeforeSending)
         #expect(route.countTokens == nil)
+    }
+
+    @Test func aModelOutsideTheModelListHasUnknownRetention() async throws {
+        let value = preferences(route: .cloud(.openRouter), ready: [.openRouter: "anthropic/claude-fable-5-1"])
+        let route = try #require(await router(value).current())
+        #expect(route.recipient.retainsData == nil)
     }
 
     @Test func chosenProviderThatIsNotReadyOffersTheReadyOne() async throws {

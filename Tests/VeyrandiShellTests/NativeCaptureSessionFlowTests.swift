@@ -512,6 +512,17 @@ struct NativeCaptureSessionFlowTests {
         #expect(harness.session.selected.isEmpty)
         #expect(harness.session.notUnderstood.isEmpty)
     }
+
+    @Test func ignoringARepeatedPassageRemovesOneCopy() async throws {
+        let harness = try harness(
+            onDevice: [
+                .result(.init(items: items([("Coffee", "4.50", nil)]).items, notUnderstood: ["see you", "see you"]))
+            ])
+        await harness.session.loadDefaults()
+        await review(harness.session)
+        harness.session.ignore("see you")
+        #expect(harness.session.notUnderstood == ["see you"])
+    }
 }
 
 // MARK: Review edits and save

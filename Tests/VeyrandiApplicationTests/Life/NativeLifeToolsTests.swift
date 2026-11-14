@@ -169,5 +169,18 @@ struct NativeLifeToolsTests {
         let later = try #require(
             try NativeWeekendSpending.read(any, read: read, today: try fixture.day(9, 25), currency: .eur))
         #expect(later.recorded == (try fixture.money("0")))
+
+        // A refund in the window counts against its spending, as in budgets.
+        let (refunded, _) = try fixture.book([
+            .init(amount: "80.00", day: saturday, category: fixture.shopping),
+            .init(amount: "30.00", day: sunday, category: fixture.shopping, purpose: .refund),
+        ])
+        let budget = NativeWeekendWindow(
+            name: "Weekend", dates: dates, budget: try fixture.money("100.00"), category: fixture.shopping.id)
+        let net = try #require(
+            try NativeWeekendSpending.read(
+                budget, read: fixture.entry.read(refunded), today: try fixture.day(10, 1), currency: .eur))
+        #expect(net.recorded == (try fixture.money("50.00")))
+        #expect(net.remaining == (try fixture.money("50.00")))
     }
 }

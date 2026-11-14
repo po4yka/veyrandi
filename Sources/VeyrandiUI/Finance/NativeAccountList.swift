@@ -344,14 +344,11 @@
             return try? value.negated()
         }
 
-        /// Hidden amounts share no statement.
+        /// Hidden amounts share no statement. The statement is built only when the person shares it.
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
-            guard !hidden, let today = NativeFinancialDay.current(referenceDate),
-                let statement = try? NativeRecordListing.statement(
-                    .init(spaceID: book.spaceID, id: unit.id), book: book, through: today)
-            else { return nil }
+            guard !hidden, let today = NativeFinancialDay.current(referenceDate) else { return nil }
             return .statement(
-                statement, accountName: accountName(book: book, unit: unit), through: today, locale: locale)
+                unit, book: book, accountName: accountName(book: book, unit: unit), through: today, locale: locale)
         }
 
         private func openingSection(_ opening: AccountOpening, unit: AccountUnit) -> some View {

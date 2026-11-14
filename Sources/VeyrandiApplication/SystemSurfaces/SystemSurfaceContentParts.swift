@@ -119,17 +119,26 @@ struct SystemSurfaceContentParts {
 
     func upcoming() throws -> SystemSurfaceUpcoming {
         let book = read.ledger
-        // Upcoming lists planned payments; a future income, refund, interest, or returned deposit is not one.
-        let inflows: Set<ComponentPurpose> = [.income, .refund, .interest, .depositReturn]
-        let items = overview.upcoming.filter { item in
-            item.recordPurpose.map { !inflows.contains($0) } ?? true
-        }.map { item in
-            let units = Set(
-                book.events.first { $0.id == item.eventID }?.movements.map(\.accountUnit.id) ?? [])
+        let items = overview.upcoming.compactMap { item -> SystemSurfaceUpcoming.Item? in
+            var amount = item.amount
+            var units: Set<EntityID<AccountUnit>> = []
+            if let id = item.eventID {
+                // Upcoming lists payments: a future record counts only with a spending part, as the reports classify
+                // it, so income, refunds, and transfers between own accounts are not listed. Its amount is that part.
+                guard let event = book.events.first(where: { $0.id == id }) else { return nil }
+                let spending = event.components.filter {
+                    (try? ReportFlow.kind(component: $0, movements: event.movements))?.expense == true
+                }
+                guard let first = spending.first else { return nil }
+                amount =
+                    spending.allSatisfy { $0.amount.currency == first.amount.currency }
+                    ? try? spending.dropFirst().reduce(first.amount) { try $0.adding($1.amount) } : nil
+                units = Set(event.movements.map(\.accountUnit.id))
+            }
             let accountName = units.count == 1 ? units.first.flatMap(accountName(unit:)) : nil
             return SystemSurfaceUpcoming.Item(
                 id: item.id, date: item.date, title: item.title,
-                amount: item.amount.map { .init($0, isEstimated: item.isEstimated) },
+                amount: amount.map { .init($0, isEstimated: item.isEstimated) },
                 kind: item.kind == .subscription ? .subscription : .recorded, eventID: item.eventID?.rawValue,
                 subscriptionID: item.subscriptionID?.rawValue, accountName: accountName)
         }.sorted { ($0.date, $0.title, $0.id) < ($1.date, $1.title, $1.id) }

@@ -114,7 +114,7 @@
 
         private var notUnderstood: some View {
             Section {
-                ForEach(session.notUnderstood, id: \.self) { passage in
+                ForEach(Array(session.notUnderstood.enumerated()), id: \.offset) { _, passage in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(passage) : passage)
                         HStack {

@@ -47,6 +47,7 @@
                 }
                 .onAppear(perform: fill)
             }
+            .interactiveDismissDisabled()
         }
 
         @ViewBuilder private var ruleSection: some View {

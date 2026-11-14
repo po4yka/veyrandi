@@ -20,8 +20,21 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
         (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    private var last: Task<Bool, Never>?
+
+    /// Calls run one after another: two replacements that interleave across their waits could leave a stale request.
     @discardableResult
     public func replace(_ requests: [NativeWarrantyReminderRequest]) async -> Bool {
+        let previous = last
+        let task = Task {
+            _ = await previous?.value
+            return await self.replaceNow(requests)
+        }
+        last = task
+        return await task.value
+    }
+
+    private func replaceNow(_ requests: [NativeWarrantyReminderRequest]) async -> Bool {
         let owned = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefix) }
         center.removePendingNotificationRequests(withIdentifiers: owned)
         let settings = await center.notificationSettings()

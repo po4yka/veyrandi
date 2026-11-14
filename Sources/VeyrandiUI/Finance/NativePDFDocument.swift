@@ -7,27 +7,44 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    /// A file in the temporary folder for a share. A note or an account name can hold "/" or ":", or be too long
+    /// for a file name, so the name keeps only safe characters.
+    enum NativeExportFile {
+        static func url(_ name: String, extension type: String) -> URL {
+            let safe = String(
+                name.unicodeScalars.map { scalar in
+                    "/:\\".unicodeScalars.contains(scalar) || scalar.properties.generalCategory == .control
+                        ? "-" : Character(scalar)
+                }
+            ).trimmingCharacters(in: .whitespaces)
+            let short = String(safe.prefix(80))
+            return FileManager.default.temporaryDirectory.appending(
+                path: (short.isEmpty ? "Export" : short) + "." + type)
+        }
+    }
+
     /// A plain A4 PDF of rows: a title, then label and value pairs. It is built only when the person shares it.
     struct NativePDFDocument: Transferable {
-        struct Row: Hashable {
+        struct Row: Hashable, Sendable {
             let label: String
             let value: String
         }
 
         let fileName: String
         let title: String
-        let subtitle: String
-        let rows: [Row]
+        /// The subtitle and rows, built only when the person shares the file.
+        let content: @Sendable () throws -> (subtitle: String, rows: [Row])
 
         static var transferRepresentation: some TransferRepresentation {
             FileRepresentation(exportedContentType: .pdf) { document in
-                let url = FileManager.default.temporaryDirectory.appending(path: document.fileName + ".pdf")
+                let url = NativeExportFile.url(document.fileName, extension: "pdf")
                 try document.data().write(to: url, options: .atomic)
                 return SentTransferredFile(url)
             }
         }
 
-        func data() -> Data {
+        func data() throws -> Data {
+            let (subtitle, rows) = try content()
             let page = CGRect(x: 0, y: 0, width: 595, height: 842)
             let margin: CGFloat = 48
             let width = page.width - margin * 2
@@ -74,8 +91,18 @@
     extension NativePDFDocument {
         /// The statement of one account unit, from its opening to today.
         static func statement(
-            _ statement: NativeRecordListing.Statement, accountName: String, through: FinancialDate, locale: Locale
+            _ unit: AccountUnit, book: LedgerBook, accountName: String, through: FinancialDate, locale: Locale
         ) -> Self {
+            .init(fileName: accountName + " " + unit.currency.code, title: accountName + " · " + unit.currency.code) {
+                let statement = try NativeRecordListing.statement(
+                    .init(spaceID: book.spaceID, id: unit.id), book: book, through: through)
+                return statementContent(statement, through: through, locale: locale)
+            }
+        }
+
+        private static func statementContent(
+            _ statement: NativeRecordListing.Statement, through: FinancialDate, locale: Locale
+        ) -> (subtitle: String, rows: [Row]) {
             let text = Localizer(locale: locale)
             func day(_ date: FinancialDate) -> String {
                 NativeFinancialDay.display(date).map { $0.formatted(.dateTime.locale(locale).day().month().year()) }
@@ -92,10 +119,7 @@
                     value: text.money(line.amount) + "\n" + text.money(line.balance))
             }
             rows.append(Row(label: text("Balance"), value: text.money(statement.closing)))
-            return .init(
-                fileName: accountName + " " + statement.unit.currency.code,
-                title: accountName + " · " + statement.unit.currency.code,
-                subtitle: day(statement.openingDate) + " – " + day(through), rows: rows)
+            return (day(statement.openingDate) + " – " + day(through), rows)
         }
     }
 
@@ -129,19 +153,22 @@
             if !tags.isEmpty { rows.append(.init(label: text("Tags"), value: tags.joined(separator: ", "))) }
             if let note = event.content.note, !note.isEmpty { rows.append(.init(label: text("Note"), value: note)) }
             let title = event.content.note.flatMap { $0.isEmpty ? nil : $0 } ?? text("Record")
-            return .init(fileName: title + " " + day, title: title, subtitle: day, rows: rows)
+            let lines = rows
+            return .init(fileName: title + " " + day, title: title) { (day, lines) }
         }
     }
 
-    /// A CSV file that is written only when the person shares it.
+    /// A CSV file of records that is built and written only when the person shares it.
     struct NativeCSVDocument: Transferable {
         let fileName: String
-        let text: String
+        let records: [LedgerEvent]
+        let book: LedgerBook
 
         static var transferRepresentation: some TransferRepresentation {
             FileRepresentation(exportedContentType: .commaSeparatedText) { document in
-                let url = FileManager.default.temporaryDirectory.appending(path: document.fileName + ".csv")
-                try Data(document.text.utf8).write(to: url, options: .atomic)
+                let url = NativeExportFile.url(document.fileName, extension: "csv")
+                let text = try NativeRecordListing.csv(document.records, book: document.book)
+                try Data(text.utf8).write(to: url, options: .atomic)
                 return SentTransferredFile(url)
             }
         }
@@ -154,20 +181,19 @@
         let book: LedgerBook
 
         var body: some View {
-            if let csv = try? NativeRecordListing.csv(records, book: book) {
-                Section {
-                    ShareLink(
-                        item: NativeCSVDocument(fileName: Localizer(locale: locale)("Records"), text: csv),
-                        preview: SharePreview(Localizer(locale: locale)("Records"))
-                    ) {
-                        Label {
-                            Text.shell("Export these records")
-                        } icon: {
-                            Image(systemName: "square.and.arrow.up")
-                        }
+            Section {
+                ShareLink(
+                    item: NativeCSVDocument(
+                        fileName: Localizer(locale: locale)("Records"), records: records, book: book),
+                    preview: SharePreview(Localizer(locale: locale)("Records"))
+                ) {
+                    Label {
+                        Text.shell("Export these records")
+                    } icon: {
+                        Image(systemName: "square.and.arrow.up")
                     }
-                    .accessibilityIdentifier("native.transactions.export")
                 }
+                .accessibilityIdentifier("native.transactions.export")
             }
         }
     }

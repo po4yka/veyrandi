@@ -206,6 +206,7 @@
         }
 
         private func save() async {
+            guard !ledger.isSaving else { return }
             guard let read = ledger.financialRead else { failure = "Unavailable"; return }
             var input = route.input
             input.reason = route.reversal ? NativeLifeFormat.optionalText(reason) : nil

@@ -50,6 +50,8 @@
         }
 
         private func save() async {
+            // A second tap while the first save runs does nothing; it is not a failed save.
+            guard !ledger.isSaving else { return }
             guard let snapshot, let read = ledger.financialRead else { failed = true; return }
             let instant = NativeFinancialDay.instant(referenceDate)
             do {

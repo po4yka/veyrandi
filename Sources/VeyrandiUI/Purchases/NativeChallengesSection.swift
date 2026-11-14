@@ -148,6 +148,7 @@
                 }
                 .onAppear(perform: fill)
             }
+            .interactiveDismissDisabled()
         }
 
         @ViewBuilder private var periodSection: some View {
