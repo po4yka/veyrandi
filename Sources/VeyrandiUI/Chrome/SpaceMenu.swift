@@ -73,6 +73,7 @@
     /// The sidebar header: the space button opens the same space menu (DESIGN.md section 11, iPad sidebar).
     struct SidebarSpaceButton: View {
         @Environment(ShellState.self) private var state
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             Menu {
@@ -84,7 +85,11 @@
                 .pickerStyle(.inline)
             } label: {
                 HStack {
-                    SpaceMonogram(space: state.space, fill: .neutral)
+                    // At accessibility sizes the monogram took the narrow sidebar width, the name wrapped one letter
+                    // per line, and the header pushed the tab rows out of the sidebar. The name alone states the space.
+                    if !textSize.isAccessibilitySize {
+                        SpaceMonogram(space: state.space, fill: .neutral)
+                    }
                     Text(verbatim: state.space.name).foregroundStyle(.primary)
                     Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(.secondary)
                         .accessibilityHidden(true)
