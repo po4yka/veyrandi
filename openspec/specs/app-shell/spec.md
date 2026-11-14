@@ -184,7 +184,14 @@ The toolbar item and the More menu item for Hide amounts SHALL change their labe
 
 ### Requirement: More menu
 
-The More menu of every root SHALL list Hide amounts or Show amounts as its first item. The other items SHALL be the commands of that root that create or manage content. Transactions SHALL have Select, Filters, Import statement, Export records, Calendar, and Trash. Planning SHALL have its budget, cash budget, subscription, repeating payment, goal, purchase, and expense commands. Capital SHALL have New investment holding, New asset, New debt, New liability, Save snapshot, Growth scenario, Add account, and Reorder accounts. A read-only space SHALL show no command that changes the book. Choosing an item SHALL close the menu and act at once.
+The More menu of every root SHALL list Hide amounts or Show amounts as its first item. The other items SHALL be the commands of that root that create or manage content. A read-only space SHALL show no command that changes the book. Choosing an item SHALL close the menu and act at once.
+
+#### Scenario: Commands of each root
+
+- **WHEN** the More menu opens on Transactions, Planning, or Capital in a writable space
+- **THEN** Transactions lists Select, Filters, Import statement, Export records, Calendar, and Trash
+- **AND** Planning lists its budget, cash budget, subscription, repeating payment, goal, purchase, and expense commands
+- **AND** Capital lists New investment holding, New asset, New debt, New liability, Save snapshot, Growth scenario, Add account, and Reorder accounts
 
 #### Scenario: First item on every root
 
