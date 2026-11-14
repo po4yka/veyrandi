@@ -2,7 +2,7 @@
     import SwiftUI
 
     /// The toolbar of every root: the space avatar, the context item, the More menu, and Add. The space menu sits
-    /// under the large title.
+    /// under the large title. While the menu is out of view, the avatar leaves, so the inline title has its room.
     struct RootToolbar: ToolbarContent {
         @Environment(ShellState.self) private var state
         @Environment(\.nativeBookWritable) private var writable
@@ -13,8 +13,10 @@
         let isSpaceMenuVisible: Bool
 
         var body: some ToolbarContent {
-            ToolbarItem(placement: .topBarLeading) {
-                SpaceAvatarButton(destination: destination)
+            if isSpaceMenuVisible {
+                ToolbarItem(placement: .topBarLeading) {
+                    SpaceAvatarButton(destination: destination)
+                }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 ContextItem(command: destination.contextCommand, isSearchPresented: isSearchPresented)
