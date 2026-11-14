@@ -58,7 +58,7 @@ final class NativePlacesTests: XCTestCase {
         app.staticTexts["Central Market"].tap()
         XCTAssertTrue(app.shellElement("native.places.card.total").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.places.card.records").tap()
-        XCTAssertTrue(app.staticTexts["Expense"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Groceries"].firstMatch.waitForExistence(timeout: shellTimeout))
     }
 
     func testMapAndListPassTheAudit() throws {

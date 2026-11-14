@@ -110,7 +110,7 @@
                                     eventID: event.id.rawValue))
                         }
                     } label: {
-                        NativeTransactionRow(event: event).contentShape(Rectangle())
+                        NativeTransactionRow(event: event, showsDate: false).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.calendar.record.\(event.id.rawValue.uuidString)")

@@ -81,7 +81,7 @@ final class NativeTransactionsTests: XCTestCase {
         correctionSave.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
-        XCTAssertTrue(app.staticTexts["€20.00"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["\u{2212}€20.00"].firstMatch.waitForExistence(timeout: shellTimeout))
         // An iPad shows the record beside the list, so only a phone goes back to the results.
         if UIDevice.current.userInterfaceIdiom != .pad { app.navigationBars.buttons.firstMatch.tap() }
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "Synthetic cafe")
@@ -120,8 +120,8 @@ final class NativeTransactionsTests: XCTestCase {
         guard positionNativeRootControl(row, root: .transactions, in: app, towardEndWhenAbsent: true) else { return }
         retainCompactRecord(row, name: "Original complete compact example record")
         XCTAssertEqual(rows.count, 1)
-        XCTAssertEqual(row.label, "Расход, 30,80\u{00A0}€, 24 сент. 2026\u{202F}г.")
-        for text in ["Расход", "30,80\u{00A0}€", "24 сент. 2026\u{202F}г."] {
+        XCTAssertEqual(row.label, "Groceries, \u{2212}30,80\u{00A0}€, Everyday")
+        for text in ["Groceries", "\u{2212}30,80\u{00A0}€", "Everyday"] {
             let leaves = row.staticTexts.matching(NSPredicate(format: "label == %@", text))
             XCTAssertEqual(leaves.count, 1, "Retain every complete original record component.")
             XCTAssertTrue(row.frame.contains(leaves.firstMatch.frame))
@@ -143,10 +143,7 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label == %@", "Суммы скрыты")).count, 1)
         XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label == %@", "Операция")).count, 1)
-        XCTAssertEqual(
-            row.staticTexts.matching(NSPredicate(format: "label == %@", "24 сент. 2026\u{202F}г.")).count, 1)
-        XCTAssertFalse(row.label.contains("30,80"))
-        XCTAssertFalse(row.label.contains("Расход"))
+        for privateText in ["30,80", "Groceries", "Everyday"] { XCTAssertFalse(row.label.contains(privateText)) }
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
     }
 
@@ -243,10 +240,10 @@ final class NativeTransactionsTests: XCTestCase {
         submitFallbackQuery("30,80", in: app)
         guard
             retainEveryFallbackLeaf(
-                [note, "Расход", "30,80\u{00A0}€", "24 сент. 2026\u{202F}г."], row: row, in: app)
+                [note, "\u{2212}30,80\u{00A0}€", "Groceries · Everyday"], row: row, in: app)
         else { return }
         XCTAssertEqual(rows.count, 1)
-        XCTAssertEqual(row.label, note + ", Расход, 30,80\u{00A0}€, 24 сент. 2026\u{202F}г.")
+        XCTAssertEqual(row.label, note + ", \u{2212}30,80\u{00A0}€, Groceries · Everyday")
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "30,80")
         XCTAssertFalse(app.shellElement("shell.space.menu").exists)
         let close = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Закрыть"))
@@ -259,10 +256,10 @@ final class NativeTransactionsTests: XCTestCase {
         chooseShellMenuItem(hide, root: .transactions)
         guard
             retainEveryFallbackLeaf(
-                ["Операция", "Суммы скрыты", "24 сент. 2026\u{202F}г."], row: row, in: app)
+                ["Операция", "Суммы скрыты"], row: row, in: app)
         else { return }
         XCTAssertEqual(rows.count, 1)
-        for privateText in [note, "30,80", "Расход"] {
+        for privateText in [note, "30,80", "Groceries", "Everyday"] {
             XCTAssertFalse(row.label.contains(privateText))
             XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", privateText)).count, 0)
         }

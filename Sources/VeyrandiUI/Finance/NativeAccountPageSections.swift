@@ -57,7 +57,7 @@
                             .transactionEvent(
                                 root: shell.selection, spaceID: book.spaceID.rawValue, eventID: event.id.rawValue))
                     } label: {
-                        NativeTransactionRow(event: event).contentShape(Rectangle())
+                        NativeTransactionRow(event: event, showsAccount: false).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.account.record.\(event.id.rawValue.uuidString)")

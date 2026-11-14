@@ -202,7 +202,7 @@ extension NativeOverviewTests {
         let source = app.switches.matching(
             NSPredicate(
                 format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
-                "native.overview.trip.link.", "Expense", "702.00")
+                "native.overview.trip.link.", "Housing", "702.00")
         ).firstMatch
         XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(source.value as? String, "0")

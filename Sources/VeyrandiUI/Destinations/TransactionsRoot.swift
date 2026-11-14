@@ -272,7 +272,7 @@
                         Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
                             .accessibilityHidden(true)
                     }
-                    NativeTransactionRow(event: event)
+                    NativeTransactionRow(event: event, showsDate: false)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
