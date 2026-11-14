@@ -48,7 +48,7 @@
         private var resultsKey: ResultsKey? {
             guard let book = ledger.book, let today else { return nil }
             return ResultsKey(
-                query: query, spaceID: book.spaceID, generation: book.generation, locale: locale, hidden: hidden,
+                query: query.scoped(to: month, searching: isSearchPresented), spaceID: book.spaceID, generation: book.generation, locale: locale, hidden: hidden,
                 today: today)
         }
 
@@ -57,6 +57,10 @@
         }
 
         private var query: NativeTransactionQuery { shell.transactions.query }
+        private var monthDate: Date { shell.transactions.month ?? referenceDate ?? Date() }
+        private var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
+        /// True when the month, not a filter or Search, sets the dates of the list.
+        private var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
         private var isSearchPresented: Bool { shell.transactions.isSearchPresented }
         private var selecting: Bool { shell.transactions.selecting }
         private var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
@@ -64,7 +68,7 @@
         var body: some View {
             @Bindable var shell = shell
             List(selection: besideRecordPane ? openRecord : nil) {
-                NativeRootHeader(isSearchPresented: isSearchPresented)
+                NativeRootHeader(isSearchPresented: isSearchPresented, trailing: AnyView(monthStepper))
                 Section {
                     if writable { selectionActions }
                     if hidden && isSearchPresented {
@@ -231,9 +235,42 @@
                 clear: { shell.transactions.clearRecentSearches(space: ledger.spaceID) })
         }
 
+        fileprivate var monthStepper: some View {
+            NativeRootPeriodStepper(
+                identifier: "native.transactions.month", canStepBack: canMoveMonth(-1),
+                canStepForward: canMoveMonth(1), step: moveMonth
+            ) {
+                Text(monthDate, format: .dateTime.year().month(.abbreviated))
+                    .accessibilityIdentifier("native.transactions.month")
+            }
+        }
+
+        fileprivate func moveMonth(_ delta: Int) {
+            guard canMoveMonth(delta) else { return }
+            shell.transactions.month = Calendar.current.date(byAdding: .month, value: delta, to: monthDate)
+        }
+
+        /// The data bounds of DESIGN.md section 5: the earliest record or opening, and the later of today and the
+        /// latest record.
+        fileprivate func canMoveMonth(_ delta: Int) -> Bool {
+            guard let next = Calendar.current.date(byAdding: .month, value: delta, to: monthDate),
+                let period = OverviewPresentation.month(containing: next), let today
+            else { return false }
+            let earliest = min(
+                ledger.book?.events.map(\.dates.financialDate).min() ?? today,
+                ledger.book?.openings.map(\.date).min() ?? today)
+            let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
+            return period.end >= earliest && period.start <= latest
+        }
+
         /// One day with no other filter offers a record on that day.
         @ViewBuilder fileprivate var noResults: some View {
-            if let day = query.day, query.appliedFilters(amountsHidden: hidden) == [.day], query.text.isEmpty {
+            if monthScoped, query.appliedFilters(amountsHidden: hidden).isEmpty, query.text.isEmpty {
+                let name = monthDate.formatted(.dateTime.year().month(.abbreviated))
+                ContentUnavailableView {
+                    Text.shell("No records in \(name)")
+                }
+            } else if let day = query.day, query.appliedFilters(amountsHidden: hidden) == [.day], query.text.isEmpty {
                 Text.shell("No records on this day")
                 Button {
                     shell.presentAdd(on: day, from: "native.transactions.dayAdd")

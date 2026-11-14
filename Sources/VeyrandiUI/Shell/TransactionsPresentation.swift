@@ -5,6 +5,8 @@ public import VeyrandiCore
 /// A relaunch starts with an empty query, no selection and no recent searches: search words stay out of storage.
 public struct TransactionsPresentation: Hashable, Sendable {
     public var query = NativeTransactionQuery()
+    /// The month of the record list; nil is the current month.
+    var month: Date?
     public var isSearchPresented = false
     public var selecting = false
     public var selected: Set<EntityID<LedgerEvent>> = []

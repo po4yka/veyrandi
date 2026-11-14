@@ -59,6 +59,18 @@ public struct NativeTransactionQuery: Hashable, Sendable {
 
     public var isAmountLookup: Bool { Self.isAmountText(text) }
 
+    /// The query of the record list: the month is its date range while Search is off and no date or day filter
+    /// is set. Search, a date filter, and the planned and draft lists keep every date.
+    public func scoped(to month: FinancialDateRange?, searching: Bool) -> NativeTransactionQuery {
+        guard let month, !searching, start == nil, end == nil, day == nil, state != .planned, state != .draft else {
+            return self
+        }
+        var query = self
+        query.start = month.start
+        query.end = month.end
+        return query
+    }
+
     public func results(
         in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate
     ) throws -> [LedgerEvent] {

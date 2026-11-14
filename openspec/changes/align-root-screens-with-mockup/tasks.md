@@ -5,8 +5,8 @@
 
 ## 2. Period stepper
 
-- [ ] 2.1 Read a month as "Sep 2026" on Overview and Analytics, and move the Analytics stepper beside the space Menu. Verify: the iOS Simulator build passes; Simulator screenshots of Overview and Analytics.
-- [ ] 2.2 Add the Transactions month: state, stepper with data bounds, scoped results, and the empty month. Verify: `NativeTransactionQuery` tests for the month scope pass; a Simulator screenshot of Transactions.
+- [x] 2.1 Read a month as "Sep 2026" on Overview and Analytics, and move the Analytics stepper beside the space Menu. Verify: the iOS Simulator build passes; Simulator screenshots of Overview and Analytics.
+- [x] 2.2 Add the Transactions month: state, stepper with data bounds, scoped results, and the empty month. Verify: `NativeTransactionQuery` tests for the month scope pass; a Simulator screenshot of Transactions.
 
 ## 3. Root lists
 

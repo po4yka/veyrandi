@@ -83,7 +83,8 @@ final class NativeOverviewTests: XCTestCase {
             XCTFail("Account review must be ready"); return
         }; save.tap()
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
-        let currentMonth = Date().formatted(.dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
+        let currentMonth = Date().formatted(
+            .dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.abbreviated))
         let period = app.staticTexts["native.overview.period"]
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForShell(period, property: "label", equals: currentMonth))
@@ -122,7 +123,8 @@ final class NativeOverviewTests: XCTestCase {
     }
 
     private func assertReplacementOverview(in app: XCUIApplication) async {
-        let currentMonth = Date().formatted(.dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
+        let currentMonth = Date().formatted(
+            .dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.abbreviated))
         let period = app.staticTexts["native.overview.period"]
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForShell(period, property: "label", equals: currentMonth))

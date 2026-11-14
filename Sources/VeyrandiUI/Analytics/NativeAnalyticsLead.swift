@@ -4,7 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The lead of Analytics: the named period stepper, the Week, Month, and Year control, the expense, and its scope.
+    /// The lead of Analytics: the Week, Month, and Year control, the expense, and its scope. The named period
+    /// stepper sits beside the space Menu.
     struct NativeAnalyticsLead: View {
         let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -14,22 +15,11 @@
         @Environment(ShellState.self) private var shell
 
         private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
-        private var firstWeekday: Int { referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1 }
-
-        private var scope: NativeAnalyticsScope? {
-            guard let today else { return nil }
-            return try? .init(range: session.range, containing: session.anchor ?? today, firstWeekday: firstWeekday)
-        }
-
-        private var bounds: NativeAnalyticsBounds? {
-            guard let read = ledger.financialRead, let today else { return nil }
-            return try? .init(read: read, today: today)
-        }
+        private var scope: NativeAnalyticsScope? { session.scope(today: today, referenceDate: referenceDate) }
 
         var body: some View {
             Section {
                 if let scope, let today {
-                    stepper(scope)
                     Picker(selection: rangeBinding) {
                         Text.shell("Week").tag(NativeAnalyticsRange.week)
                         Text.shell("Month").tag(NativeAnalyticsRange.month)
@@ -46,49 +36,6 @@
 
         private var rangeBinding: Binding<NativeAnalyticsRange> {
             Binding(get: { session.range }, set: { session.range = $0 })
-        }
-
-        private func stepper(_ scope: NativeAnalyticsScope) -> some View {
-            HStack {
-                step(scope, by: -1, enabled: bounds?.canStepBack(from: scope) ?? false)
-                Spacer()
-                Menu {
-                    ForEach(menuScopes, id: \.self) { item in
-                        Button {
-                            session.anchor = item.period.start
-                        } label: {
-                            Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
-                        }
-                    }
-                } label: {
-                    Text(verbatim: NativeAnalyticsText.name(of: scope, locale: locale))
-                        .font(.headline).monospacedDigit()
-                }
-                .accessibilityIdentifier("native.analytics.period")
-                Spacer()
-                step(scope, by: 1, enabled: bounds?.canStepForward(from: scope) ?? false)
-            }
-            .buttonStyle(.borderless)
-        }
-
-        private var menuScopes: [NativeAnalyticsScope] {
-            (try? bounds?.scopes(range: session.range, firstWeekday: firstWeekday)) ?? []
-        }
-
-        private func step(_ scope: NativeAnalyticsScope, by delta: Int, enabled: Bool) -> some View {
-            Button {
-                if let next = try? scope.stepped(by: delta) { session.anchor = next.period.start }
-            } label: {
-                Image(systemName: delta < 0 ? "chevron.backward" : "chevron.forward").frame(minWidth: 44, minHeight: 44)
-            }
-            .disabled(!enabled)
-            .accessibilityLabel(stepLabel(delta: delta, enabled: enabled))
-            .accessibilityIdentifier(delta < 0 ? "native.analytics.previous" : "native.analytics.next")
-        }
-
-        private func stepLabel(delta: Int, enabled: Bool) -> Text {
-            if enabled { return delta < 0 ? Text.shell("Previous period") : Text.shell("Next period") }
-            return delta < 0 ? Text.shell("No earlier records") : Text.shell("No later records")
         }
 
         @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
@@ -129,7 +76,7 @@
             guard let first = NativeFinancialDay.display(scope.period.start) else { return "" }
             switch scope.range {
             case .week: return OverviewPresentation.period(scope.period, locale: locale)
-            case .month: return first.formatted(Date.FormatStyle(locale: locale).year().month(.wide))
+            case .month: return first.formatted(Date.FormatStyle(locale: locale).year().month(.abbreviated))
             case .year: return first.formatted(Date.FormatStyle(locale: locale).year())
             }
         }
@@ -170,6 +117,69 @@
             return rose
                 ? localizer("Expense rose \(amount) from \(first) to \(second).")
                 : localizer("Expense fell \(amount) from \(first) to \(second).")
+        }
+    }
+
+    /// The named period stepper of Analytics beside the space Menu. The name opens a menu of every period with
+    /// records.
+    struct NativeAnalyticsPeriodStepper: View {
+        let session: NativeAnalyticsSession
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.locale) private var locale
+
+        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
+
+        private var bounds: NativeAnalyticsBounds? {
+            guard let read = ledger.financialRead, let today else { return nil }
+            return try? .init(read: read, today: today)
+        }
+
+        var body: some View {
+            if let scope = session.scope(today: today, referenceDate: referenceDate) {
+                let back = bounds?.canStepBack(from: scope) ?? false
+                let forward = bounds?.canStepForward(from: scope) ?? false
+                NativeRootPeriodStepper(
+                    identifier: "native.analytics", canStepBack: back, canStepForward: forward,
+                    backLabel: back ? Text.shell("Previous period") : Text.shell("No earlier records"),
+                    forwardLabel: forward ? Text.shell("Next period") : Text.shell("No later records"),
+                    step: { delta in
+                        if let next = try? scope.stepped(by: delta) { session.anchor = next.period.start }
+                    }
+                ) {
+                    Menu {
+                        ForEach(menuScopes, id: \.self) { item in
+                            Button {
+                                session.anchor = item.period.start
+                            } label: {
+                                Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
+                            }
+                        }
+                    } label: {
+                        Text(verbatim: NativeAnalyticsText.name(of: scope, locale: locale))
+                    }
+                    .accessibilityIdentifier("native.analytics.period")
+                }
+            }
+        }
+
+        private var menuScopes: [NativeAnalyticsScope] {
+            let firstWeekday = NativeAnalyticsSession.firstWeekday(referenceDate: referenceDate)
+            return (try? bounds?.scopes(range: session.range, firstWeekday: firstWeekday)) ?? []
+        }
+    }
+
+    extension NativeAnalyticsSession {
+        /// The week start of the example book is Monday; otherwise the person's calendar sets it.
+        static func firstWeekday(referenceDate: Date?) -> Int {
+            referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1
+        }
+
+        /// The selected period on the day `today`.
+        func scope(today: FinancialDate?, referenceDate: Date?) -> NativeAnalyticsScope? {
+            guard let today else { return nil }
+            return try? .init(
+                range: range, containing: anchor ?? today, firstWeekday: Self.firstWeekday(referenceDate: referenceDate))
         }
     }
 #endif

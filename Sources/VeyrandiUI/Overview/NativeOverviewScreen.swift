@@ -366,25 +366,11 @@
 
     private extension NativeOverviewScreen {
         var monthPicker: some View {
-            HStack(spacing: 0) {
-                Button {
-                    moveMonth(-1)
-                } label: {
-                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(Text.shell("Previous month"))
-                .accessibilityIdentifier("native.overview.previous")
-                .disabled(!canMove(-1))
-                Text(shell.overviewMonth, format: .dateTime.year().month(.wide)).font(.subheadline.weight(.semibold))
+            NativeRootPeriodStepper(
+                identifier: "native.overview", canStepBack: canMove(-1), canStepForward: canMove(1), step: moveMonth
+            ) {
+                Text(shell.overviewMonth, format: .dateTime.year().month(.abbreviated))
                     .accessibilityIdentifier("native.overview.period")
-                Button {
-                    moveMonth(1)
-                } label: {
-                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(Text.shell("Next month"))
-                .accessibilityIdentifier("native.overview.next")
-                .disabled(!canMove(1))
             }
         }
 

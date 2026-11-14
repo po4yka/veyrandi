@@ -11,7 +11,7 @@
 
         var body: some View {
             List {
-                NativeRootHeader()
+                NativeRootHeader(trailing: analytics.map { AnyView(NativeAnalyticsPeriodStepper(session: $0)) })
                 if let analytics {
                     NativeAnalyticsLead(session: analytics)
                     if let report = analytics.report {

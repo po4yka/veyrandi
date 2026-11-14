@@ -18,6 +18,21 @@ struct NativeTransactionQueryTests {
         #expect(book.events.count == 3)
     }
 
+    @Test("The month scopes the list until Search or a date filter takes over")
+    func monthScope() throws {
+        let month = try FinancialDateRange(
+            start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 30))
+        let scoped = NativeTransactionQuery().scoped(to: month, searching: false)
+        #expect(scoped.start == month.start && scoped.end == month.end)
+        #expect(NativeTransactionQuery().scoped(to: month, searching: true) == NativeTransactionQuery())
+        var dated = NativeTransactionQuery()
+        dated.start = try FinancialDate(year: 2026, month: 8, day: 3)
+        #expect(dated.scoped(to: month, searching: false) == dated)
+        var planned = NativeTransactionQuery()
+        planned.state = .planned
+        #expect(planned.scoped(to: month, searching: false) == planned)
+    }
+
     @Test("Mixed text remains searchable with amounts hidden")
     func mixedText() throws {
         let fixture = try TransactionQueryFixture()
