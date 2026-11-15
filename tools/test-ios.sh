@@ -78,6 +78,20 @@ if [ "${#filters[@]}" -gt 0 ]; then
     selection=(-parallel-testing-enabled NO)
     for filter in "${filters[@]}"; do selection+=("-only-testing:$filter"); done
 fi
+# Local opt-in: UI test classes run on this many clones of the dedicated Simulator. CI keeps one worker.
+workers="${VEYRANDI_TEST_WORKERS:-1}"
+case "$workers" in
+    [1-8]) ;;
+    *) echo "VEYRANDI_TEST_WORKERS must be a number from 1 to 8." >&2; exit 1 ;;
+esac
+if [ "$workers" -gt 1 ]; then
+    if [ "$lane" != ui ]; then
+        echo "VEYRANDI_TEST_WORKERS applies only to the ui lane." >&2
+        exit 1
+    fi
+    selection[1]=YES
+    selection+=(-parallel-testing-worker-count "$workers")
+fi
 if [ "$lane" = all ] || [ "$lane" = snapshot ]; then
     VEYRANDI_SNAPSHOT_PROFILE="$(python3 tools/snapshot_environment.py "$VEYRANDI_SIMULATOR_ID" --require-baselines)"
     export VEYRANDI_SNAPSHOT_PROFILE

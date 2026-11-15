@@ -171,6 +171,11 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh ui
 ```
 
+For a faster local `ui` run, set `VEYRANDI_TEST_WORKERS` to a number from 2 to 8.
+Xcode then runs the UI test classes on that many clones of the dedicated
+Simulator. Each clone is a separate booted device, so use only as many workers
+as memory and CPU allow. The default is one worker, and CI keeps one worker.
+
 ### Inspect the running app
 
 AXe (pinned in `.mise.toml`, guided by the
