@@ -47,7 +47,7 @@ Use the rubric lines relevant to the changed boundary. Select environments throu
 | 5 | Color roles | The tint marks controls; category and status colors have text or symbol equivalents; both appearances are designed | Tint on content, confetti colors, a dark mode that is an inversion |
 | 6 | Rhythm and space | Small gaps inside groups, larger gaps between groups, a few shared verticals | Equal gaps everywhere, or crowding and dead space |
 | 7 | Craft | Concentric corners, aligned edges, one symbol per command, no placeholder, no element that a stranger cannot read | Misalignment, mixed symbol weights, ornaments with no meaning |
-| 8 | Native fluency | iOS 27 chrome as the visual system measures it; glass on chrome only; native controls used with confidence | A web page in a phone frame, or custom controls where native ones exist |
+| 8 | Native fluency | iOS 27 chrome as DESIGN.md section 9 states it; glass on chrome only; native controls used with confidence | A web page in a phone frame, or custom controls where native ones exist |
 | 9 | Copy | Each string is specific to this screen and passes the taste review section C tests; buttons name the result | Marketing words, generated sentence shapes, "Continue" on a data change |
 | 10 | Financial clarity | Exact amounts, the U+2212 minus sign, clear periods and units, hidden mode that hides all derived facts, no invented precision | A figure with no source, a sign that the color alone shows, a mixed period |
 | 11 | Motion | The motion plan or the frozen frames show one moving element per beat, motion only on a state change, and a Reduce Motion equivalent | Everything moves, or motion decorates |

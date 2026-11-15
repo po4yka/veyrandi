@@ -113,7 +113,7 @@ The deployment target is iOS 26.0 with the iOS 27 SDK. Gate newer APIs with
 `#available` or `@available`; do not add gates or fallbacks for iOS 26.0 APIs.
 For UI edits, inspect affected layout, actions, and values; use
 `.agents/skills/ios-accessibility/SKILL.md` when labels, colors, input, privacy,
-or motion change. HTML evidence does not prove native behavior.
+or motion change.
 
 Change unreleased schemas and stored formats directly. Do not add migrations,
 legacy decoders, compatibility adapters, or fallback paths for old unreleased

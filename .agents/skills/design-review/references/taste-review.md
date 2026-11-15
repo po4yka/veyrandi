@@ -203,7 +203,7 @@ Run these on each changed screen after sections A to C. Record each result in on
 | Generated reference images | [Design research](design-research.md) | References come from the Mobbin and 60fps research. |
 | Lit gradients, "aura" cards, soft pillow shadows on cards, glossy badges | DESIGN.md sections 1 and 9 | No gradient. The only extra depth is the restrained sticker tile. |
 | A photo, character, or illustration on each core screen | DESIGN.md section 9 | Veyrandi is neutral first. Color marks categories, statuses, controls, and covers. |
-| Three directions that differ in ground, type family, and accent hue | DESIGN.md sections 2 and 9; skill procedure step 5 | The visual system is decided. Directions differ in structure only, where DESIGN.md leaves it open. |
+| Three directions that differ in ground, type family, and accent hue | DESIGN.md sections 2 and 9 | The visual system is decided. Directions differ in structure only, where DESIGN.md leaves it open. |
 | Android, Material, and cross-platform pairs | `AGENTS.md` | The first release is iPhone and iPad. |
 | A history of looks used by earlier apps | Scope | Veyrandi is one product with one visual system. |
 | Recorded reels of web prototypes and launch stages | [Motion design](../../ios-motion-design/SKILL.md) | Record native motion in the Simulator. |

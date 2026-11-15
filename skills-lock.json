@@ -9,7 +9,7 @@
   "skills": {
     "ios-accessibility": {
       "files_sha256": {
-        "SKILL.md": "66abade098c27bd86fbab9579b9b6242d092a6c918156e771525415b34c8b89b",
+        "SKILL.md": "f7ef927622fa67204da666c64f1d8607a5d0628eae54b3a95d22acd3cbf0e3d0",
         "references/swiftui-patterns.md": "38a3ea99c8548d604e3b1d9ddabdde9f1f4026531e78c7c53bae04e66741ee53"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -17,7 +17,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "217b2a0359954a37945f95f9ed2f633f09d5b76bee6ef495932fc175baff2c46"
+      "tree_sha256": "005439f3c243926a682234a33f7071dfba4d78b1b72edabbdda6512b61188fdf"
     },
     "ios-build-test": {
       "files_sha256": {
@@ -721,12 +721,12 @@
       },
       "files_sha256": {
         "SKILL.md": "37d3f2ede6ae351229aef40b83c717552ef4defe1ebe5d86ef6b2716e8c71bb5",
-        "references/critique.md": "a86c0095a05932f9ca9dcdcc529872d538c68de1036b3a79727ba1098d15fd9f",
+        "references/critique.md": "2f729be9dbd215d7c9d5ad94e4df4b890b5310030567f92639429eb0da22d455",
         "references/design-research.md": "c399ccc043fa212cf2c4f3163d493e0110c3b47e121172ab957b7dfcc879a8c8",
         "references/selling-screens.md": "737fa9118dee64a072167a9e0473e1c5bd5ddd1256c928a2afcf4312a24992fd",
-        "references/taste-review.md": "68ec73bccfc40472438ecaf9d2c9ccb142d324f430b1d983187d9c2ca3f976d6"
+        "references/taste-review.md": "9733283de2a604737324726b04c1be8fbb3158ad4b8fd24b99515914232ab46a"
       },
-      "tree_sha256": "a8867cd0fc769e1520f35305131e60c0c864a9f04d7361c1e05789a72fa3d5ee"
+      "tree_sha256": "38c8b8453290177267d185b858042545dc013800bea1b618c389c0d429ebf412"
     },
     "veyrandi-cli": {
       "files_sha256": {
