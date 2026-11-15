@@ -307,9 +307,9 @@ final class NativePlansTests: XCTestCase {
 
     /// The example book, the undated stage and the receipt of 500 give this path on the example day.
     private func assertScenarioFigures(in app: XCUIApplication) {
-        scenarioFigure("start", "€11,855.00", in: app)
-        scenarioFigure("minimum", "€11,855.00", in: app)
-        scenarioFigure("end", "€12,175.33", in: app)
+        scenarioFigure("start", "€12,677.50", in: app)
+        scenarioFigure("minimum", "€12,677.50", in: app)
+        scenarioFigure("end", "€12,997.83", in: app)
     }
 
     private func scenarioFigure(_ id: String, _ value: String, in app: XCUIApplication) {

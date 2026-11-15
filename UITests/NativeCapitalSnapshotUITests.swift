@@ -25,7 +25,7 @@ final class NativeCapitalSnapshotUITests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout), "The saved snapshot stays.")
         XCTAssertTrue(monthEnd.exists, "The month end snapshot stays.")
         XCTAssertEqual(
-            app.descendants(matching: .any).matching(identifier: "native.capital.snapshot.monthEnd").count, 1,
-            "A month end has one automatic snapshot.")
+            app.descendants(matching: .any).matching(identifier: "native.capital.snapshot.monthEnd").count, 6,
+            "Each of the six month ends of the example book, March to August, has one automatic snapshot.")
     }
 }

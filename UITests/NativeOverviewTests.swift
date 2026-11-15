@@ -354,9 +354,12 @@ extension NativeOverviewTests {
         }
         app.buttons["native.overview.customize.done"].tap()
         XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
+        // The example book has a budget, so its block shows that budget and offers no creation.
+        let budget = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Monthly budget")).firstMatch
+        reveal(budget, in: app)
+        XCTAssertFalse(app.buttons["native.overview.new.budget"].exists, "A block with a budget offers no creation.")
         for (kind, form, title) in [
-            ("budget", "budget", "New budget"), ("subscriptions", "subscription", "New subscription"),
-            ("debt", "debt", "New debt"),
+            ("subscriptions", "subscription", "New subscription"), ("debt", "debt", "New debt"),
         ] {
             let create = app.buttons["native.overview.new." + kind]
             reveal(create, in: app); create.tap()
