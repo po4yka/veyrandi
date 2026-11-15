@@ -18,7 +18,7 @@ Remove device SHALL revoke the device in the book's signed rotation chain and SH
 ## ADDED Requirements
 
 ### Requirement: Device removal rotates the book key and the kit
-Remove device SHALL create a new key epoch and a new recovery kit and SHALL show the new kit once. Records sealed after the rotation SHALL use the new epoch. The new kit SHALL open every epoch; the old kit SHALL open no epoch of the stored chain and SHALL not join it. The person SHALL confirm the new kit before any cloud write; the pending key SHALL not seal records before the commit.
+Remove device SHALL list every other device with its join date, SHALL revoke the devices that the person selects, and SHALL create a new key epoch and a new recovery kit. Records sealed after the rotation SHALL use the new epoch. The new kit SHALL open every epoch; the old kit SHALL open no epoch of the stored chain and SHALL not join it. The person SHALL confirm the new kit before any cloud write; the pending key SHALL not seal records before the commit.
 
 #### Scenario: Removed device keeps its keys
 - **WHEN** device A removes device B, B keeps its book keys and the old kit, and A then saves a record
@@ -36,8 +36,24 @@ Remove device SHALL create a new key epoch and a new recovery kit and SHALL show
 - **WHEN** the directory write of a removal fails after the pending key and kit were saved
 - **THEN** no record uses the pending key, and the next sync of that device completes the rotation with the same kit
 
+#### Scenario: Lost reply, then another rotation
+- **WHEN** device A's removal save succeeds but A loses the reply, and device C saves a later removal before A syncs
+- **THEN** A finds its own manifest in the chain, finishes that removal, accepts C's, and never uses its pending key again
+
+#### Scenario: Lost reply, then a rollback
+- **WHEN** A's removal save succeeds but A loses the reply, and B then restores the directory from before it
+- **THEN** A saves the same manifest bytes again, and no device sees two different removals at that position
+
+#### Scenario: Devices that the removed device added
+- **WHEN** device B, while still authorized, joins new device IDs of its own, and the person then removes B
+- **THEN** the removal list shows each of them with its join date, and every device that the person selects with B gets no key of the new epoch
+
+#### Scenario: Remover that joined with the kit
+- **WHEN** a new phone joins with the kit and then removes the lost phone
+- **THEN** the new phone is in the roster of the new epoch and can remove another device later
+
 ### Requirement: The rotation chain is signed and only grows
-Each rotation SHALL be a manifest that names its epoch, the previous manifest's hash, a commitment to the epoch key, the authorized devices, and the cumulative revoked devices, signed by an authorized device that it does not revoke. A device SHALL accept only a chain that holds its last accepted manifest, and SHALL use an epoch key only when it matches the commitment of an accepted manifest.
+Each join and rotation SHALL be a manifest that names its position, the previous manifest's hash, the key commitments, the authorized devices, and the cumulative revoked devices, signed by a device that it does not revoke; a removal's signer SHALL be authorized before it. A device SHALL accept only a chain that holds its last accepted manifest, and SHALL use an epoch key only when it matches the commitment of an accepted manifest.
 
 #### Scenario: Removed device writes its own rotation
 - **WHEN** removed device B writes a manifest after the manifest that revokes it
@@ -51,9 +67,33 @@ Each rotation SHALL be a manifest that names its epoch, the previous manifest's 
 - **WHEN** B restores a directory from before the rotation
 - **THEN** a device that accepted the rotation keeps its head, rejects the older chain, and counts one unreadable record
 
+#### Scenario: Member removal keeps the chain
+- **WHEN** the owner removes a member of a shared book and later removes a device
+- **THEN** both rotations are manifests of the chain, and every remaining member and device opens the newest epoch
+
+#### Scenario: Removal of a full directory
+- **WHEN** the directory is near its size limit
+- **THEN** a device removal prunes the chain and succeeds, and a join or member removal over the limit is refused
+
+#### Scenario: Pruned head
+- **WHEN** a device that was offline finds a chain that no longer holds its head and that is newer
+- **THEN** it uploads nothing and asks for the current kit
+
+#### Scenario: Device record replayed or unsigned
+- **WHEN** a device record has no valid signature from its device, or repeats an older counter
+- **THEN** the device list ignores it
+
 #### Scenario: Two removals at once
 - **WHEN** device A removes B while device C removes D
-- **THEN** the second rotation builds on the first, and neither B nor D gets a key of either new epoch
+- **THEN** the second removal builds on the first; B gets no key of either new epoch, and D gets no key of the epoch of the removal that revokes it
+
+#### Scenario: Invalid manifest after the removal
+- **WHEN** B appends an invalid manifest after the manifest that revokes it
+- **THEN** every other device still accepts the removal and every valid manifest before the invalid one
+
+#### Scenario: Wiped or rolled-back chain
+- **WHEN** B deletes the directory or restores an older one after its removal
+- **THEN** no device writes a new genesis, and a device that accepted the removal writes its accepted manifests back
 
 ### Requirement: Remaining devices get the new key without input
 After a rotation, each authorized device SHALL get the new kit in a grant that only its private key opens and that the rotating device authenticated. A device SHALL apply a grant only with its accepted manifest. When the chain names an epoch whose key a device does not hold, the device SHALL upload nothing and SHALL show that it waits for the new key.
