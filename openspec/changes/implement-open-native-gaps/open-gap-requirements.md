@@ -1,11 +1,11 @@
 # Open gap requirements (2026-11-15)
 
 This file keeps the requirements of the 64 open rows of
-[mockup-gap-audit-2026-11-05.md](mockup-gap-audit-2026-11-05.md) (refresh of
+[mockup-gap-audit-2026-11-05.md](../archive/2026-11-15-complete-native-ui-inventory/mockup-gap-audit-2026-11-05.md) (refresh of
 2026-11-10). Before this file, most of those rows had only one source: a line in
-a file under `docs/design/mockups/`. Those files will be removed
-(`plans/retire-web-design-2026-11-15.md`), so this file states each requirement
-without the mockup.
+a file under `docs/design/mockups/`. Those files were removed on 2026-11-15
+(`retire-html-mockups`), so this file states each requirement without the mockup.
+The file moved here from `complete-native-ui-inventory` when that change was archived.
 
 Rules for this file:
 

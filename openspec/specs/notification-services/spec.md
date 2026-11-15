@@ -1,0 +1,63 @@
+# notification-services Specification
+
+## Purpose
+Define the native local notifications: the explicit daily logging control, actual system authorization and protected scheduling, the owned notification request, and the reminder kinds and timing that the person chooses.
+
+## Requirements
+
+### Requirement: Explicit native daily logging notification control
+Native Settings SHALL expose a person-owned daily logging opt-in, local wall-clock time and canonical time zone. The default SHALL be off. Daily logging SHALL remain separate from financial event reminders and SHALL NOT invent a financial reminder target. Local preferences SHALL use durable checked acceptance and retain the prior accepted values after storage failure. Loading Settings SHALL NOT request notification permission or schedule a request.
+
+#### Scenario: Persist the person's schedule
+- **WHEN** the person enables daily logging at an explicit time and canonical time zone
+- **THEN** the local preference is durably accepted before the app requests its corresponding local schedule, and reopening the store retains that preference
+
+#### Scenario: Invalid or failed preference
+- **WHEN** a time or time zone is invalid or local storage fails
+- **THEN** no schedule is changed and the prior accepted preference remains available
+
+### Requirement: Actual local authorization and protected scheduling
+
+Authorization SHALL use the real UserNotifications service only after an
+explicit permission button. Application permission, daily logging opt-in and
+pending schedule SHALL remain distinct.
+
+#### Scenario: Real permission and pending request
+- **WHEN** the person explicitly grants notification authorization and enables daily logging
+- **THEN** the real service accepts the generic repeating request and the page reports its exact pending time and zone after readback
+
+#### Scenario: Denied or changed permission
+- **WHEN** notification permission is denied or changed outside the app
+- **THEN** rechecking reports the actual authorization and blocked schedule without claiming delivery or losing the person's saved opt-in
+
+### Requirement: Owned daily notification request
+
+The app SHALL schedule only its stable owned daily request with generic
+lock-safe text and an explicit repeating calendar time and zone. It SHALL read
+back the exact request before reporting it as pending. A pending request SHALL
+NOT be described as delivered, seen or acknowledged. The app SHALL NOT change
+ledger data, source permissions or financial execution authority.
+
+#### Scenario: Turn off and reconcile an unknown outcome
+- **WHEN** the person disables daily logging or retries after an interrupted scheduling acknowledgement
+- **THEN** only the original owned request is removed or replaced, current accepted preferences determine the schedule, and exact readback distinguishes absence, pending and unknown outcome
+
+#### Scenario: Protected external text
+- **WHEN** a daily logging notification is pending or presented on a locked device
+- **THEN** its content contains no account, space, amount, direction, note, location or other financial context
+
+### Requirement: Person-chosen reminder kinds and timing
+
+Native Settings SHALL expose separate person-wide switches for upcoming payments, subscription renewals and the monthly review, all off by default. Upcoming payments SHALL fire 1 to 3 days before the due date at the chosen lead time. Renewals SHALL fire three days before the renewal. The monthly review SHALL fire on the first day of each month and SHALL contain no name and no amount. All of them SHALL use the chosen local hour of 08:00, 09:00, 12:00 or 18:00, and the default SHALL be one day before at 09:00.
+
+#### Scenario: A kind stays off
+- **WHEN** the person turns on only one reminder kind
+- **THEN** the app schedules no request of the other kinds
+
+#### Scenario: Lead time and hour
+- **WHEN** the person chooses three days before at 18:00
+- **THEN** an upcoming payment fires at 18:00 three days before its due date and its text names that distance
+
+#### Scenario: Restart
+- **WHEN** the person restarts the app after a change of kind, lead time or hour
+- **THEN** Settings shows the same choices and the next publication uses them

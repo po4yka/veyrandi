@@ -75,4 +75,4 @@ The owner decided that the settle motion token stays a timing curve (section 10)
 
 ## 2026-11-15
 
-The owner decided that SwiftUI code is the only design source (section 1, the paragraph after the root-screen lead sheet). The HTML, CSS, and JavaScript screen mockups, the design documentation index, and their tools are retired (`openspec/changes/retire-html-mockups`). The image review pages under `artwork/` and `docs/brand-research/` stay. The motion tokens stay as the table of section 10, without a token file. The requirements of the open native gaps moved to `openspec/changes/complete-native-ui-inventory/open-gap-requirements.md`.
+The owner decided that SwiftUI code is the only design source (section 1, the paragraph after the root-screen lead sheet). The HTML, CSS, and JavaScript screen mockups, the design documentation index, and their tools are retired (`openspec/changes/retire-html-mockups`). The image review pages under `artwork/` and `docs/brand-research/` stay. The motion tokens stay as the table of section 10, without a token file. The requirements of the open native gaps moved to `openspec/changes/implement-open-native-gaps/open-gap-requirements.md`.

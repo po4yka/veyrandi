@@ -19,7 +19,7 @@ application authority. Attachments, private notes, shared books, and external
 processing have separate access controls.
 
 Native Ask AI is this conversation (owner decision 2026-11-05). The
-[prose and validation contract](../../openspec/changes/complete-native-ui-inventory/design.md)
+[prose and validation contract](../../openspec/changes/archive/2026-11-15-complete-native-ui-inventory/design.md)
 defines how a reply writes amounts as tokens, how the app checks them against the
 ledger before any sentence shows, and how a change applies only after review.
 

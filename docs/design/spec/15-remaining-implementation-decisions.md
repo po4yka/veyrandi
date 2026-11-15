@@ -32,7 +32,7 @@ Open decisions that sections above mention in passing:
 
 The retired HTML mockups showed these surfaces, but the owner has not accepted
 them. Each is a proposal, and a native build needs an owner decision first.
-[open-gap-requirements.md](../../../openspec/changes/complete-native-ui-inventory/open-gap-requirements.md)
+[open-gap-requirements.md](../../../openspec/changes/implement-open-native-gaps/open-gap-requirements.md)
 keeps their details.
 
 | Proposal | Details |

@@ -28,4 +28,4 @@ HTML, CSS, or JavaScript screen mockups.
 The HTML mockups and their handoffs before 2026-11-15 stay readable in Git
 history (`git show 7506a713:docs/design/mockups/<file>`). The requirements of
 the open native gaps are in
-[open-gap-requirements.md](../../openspec/changes/complete-native-ui-inventory/open-gap-requirements.md).
+[open-gap-requirements.md](../../openspec/changes/implement-open-native-gaps/open-gap-requirements.md).

@@ -354,32 +354,17 @@ The Search item on Transactions SHALL activate the native search field. The fiel
 
 ### Requirement: Ask AI page
 
-The Ask AI item on Analytics SHALL push a page in the Analytics stack. The page SHALL state that analysis is not available yet. It SHALL NOT ask for consent, request a permission, or use the network. The system back control SHALL return to the Analytics root. Ask AI SHALL NOT open as a sheet. This page is a refusal only and provides no analysis.
+The Ask AI item on Analytics SHALL push a page in the Analytics stack. The page SHALL offer the free conversation of `DESIGN.md` section 7: a composer, a data scope, a message list, evidence chips and a change preview as a large sheet. It SHALL state the route, and it SHALL NOT use the network until the person sends a reviewed question on a cloud route.
 
 #### Scenario: Open Ask AI
 
 - **WHEN** the user activates Ask AI on Analytics
-- **THEN** a page is pushed with a back control and a message that analysis is not available yet
-- **AND** no consent prompt and no permission prompt appears
+- **THEN** a page is pushed with a back control, the data scope and the composer, and nothing is sent
 
 #### Scenario: Return
 
 - **WHEN** the user activates the back control
 - **THEN** the Analytics root is shown
-
-### Requirement: Honest empty roots
-
-Every root SHALL show a not-available-yet state that names its section. A root SHALL NOT show an amount, a zero, a currency figure, a chart, or a sample record.
-
-#### Scenario: Each root
-
-- **WHEN** each of the five roots is shown
-- **THEN** it shows a state that says its section is not available yet
-
-#### Scenario: No figure
-
-- **WHEN** any root is shown
-- **THEN** no text that the shell shows contains a digit or a currency symbol
 
 ### Requirement: App-wide Hide amounts
 
