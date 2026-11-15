@@ -1,5 +1,7 @@
 # Tasks
 
+Row states on 2026-11-15 are in [status-2026-11-15.md](status-2026-11-15.md).
+
 For each row: check the current code first. Then implement the row in a bounded
 change with its spec deltas and tests, or record the owner deferral and its date
 next to the row key. Tick a task when every row in it is implemented or deferred.
@@ -10,7 +12,7 @@ next to the row key. Tick a task when every row in it is implemented or deferred
 
 ## 2. Capital and life tools
 
-- [ ] 2.1 CA-7.
+- [x] 2.1 CA-7. Done before this change: see status-2026-11-15.md.
 
 ## 3. Analytics and purchase decisions
 
