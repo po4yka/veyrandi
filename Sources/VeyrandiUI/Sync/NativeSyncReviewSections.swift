@@ -54,7 +54,8 @@
                     Text.shell("Remove \(device.name)")
                 }
             } message: { _ in
-                Text.shell("It stops sync when it next connects. Its records stay on it until they are erased.")
+                Text.shell("It stops sync and deletes its keys when it next connects.") + Text(verbatim: " ")
+                    + Text.shell("Someone who has it can ignore this and keep reading and changing this space.")
             }
         }
 
