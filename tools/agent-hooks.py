@@ -34,7 +34,6 @@ TEST_PATTERNS = (
     (re.compile(r"@(Test|Suite)\b.*\.disabled\(|\bXCTSkip\b"), "skipped test"),
 )
 OWNER_PATTERN = (re.compile(r"\b(TODO|FIXME)\b(?!\()"), "TODO or FIXME without an owner, such as TODO(name)")
-SCREEN_TEXT_ROOT = "docs/design/mockups/"
 STATE_DAYS = 7
 OUTPUT_LIMIT = 3000
 LINE_LIMIT = 200
@@ -202,8 +201,7 @@ def post_edit(root, data):
 
 def screen_text_notes(root, edits):
     """Report screen text that this edit adds and that breaks a screen text rule (DESIGN.md section 1)."""
-    pages = [(relative, added) for relative, added, _ in edits if added and (
-        relative.endswith(".xcstrings") or (relative.startswith(SCREEN_TEXT_ROOT) and relative.endswith(".html")))]
+    pages = [(relative, added) for relative, added, _ in edits if added and relative.endswith(".xcstrings")]
     if not pages:
         return []
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -244,27 +242,6 @@ def patterns_for(relative):
     return patterns
 
 
-def changed(root, relative):
-    """True when the path differs from HEAD or is new."""
-    if not tracked(root, relative):
-        return (root / relative).is_file()
-    status, _ = run(["git", "diff", "HEAD", "--quiet", "--", relative], root)
-    return status == 1
-
-
-def stale_handoffs(root, paths):
-    """Report a changed mockup whose handoff did not change (docs/design/AGENTS.md, change checklist step 3)."""
-    findings = []
-    for relative in paths:
-        if not (relative.startswith(SCREEN_TEXT_ROOT) and relative.endswith(".html")):
-            continue
-        handoff = relative[:-len(".html")] + ".handoff.md"
-        if (root / handoff).is_file() and changed(root, relative) and not changed(root, handoff):
-            findings.append(f"{relative}: changed without {handoff}. Add or update its dated section with the "
-                            "sources, states, simulated outcomes, and unrun checks.")
-    return findings
-
-
 def stop(root, data):
     if data.get("stop_hook_active"):
         return
@@ -294,7 +271,6 @@ def stop(root, data):
             code, output = run(["git", "diff", "HEAD", "--check", "--", *tracked_paths], root)
             if code and output:
                 findings.append(f"git diff --check:\n{output}")
-        findings.extend(stale_handoffs(root, paths))
         if not findings:
             return
         digest = hashlib.sha256("\n".join(findings).encode()).hexdigest()

@@ -122,6 +122,7 @@ class NativeDesignRuleTests(unittest.TestCase):
             "let ink = #colorLiteral(red: 0.1, green: 0.2, blue: 0.3, alpha: 1)",
         ],
         "native_shadow": ["let card = Rectangle().shadow(radius: 4)"],
+        "native_repeat_forever": ["let pulse = Motion.short.repeatForever(autoreverses: true)"],
         "native_spacing_scale": [
             "let row = Text(name).padding(6)",
             "let row = Text(name).padding(.horizontal, 14)",
@@ -206,7 +207,7 @@ class NativeDesignRuleTests(unittest.TestCase):
         "let error = Text(name).foregroundStyle(Color(\"OverviewNegative\", bundle: .module))",
         "let swatches: [ColorRole] = [.red, .blue]",
         "let run = ShaderRun(trigger: hidden, duration: NativeShaderPlan.frostDuration)",
-        "// .shadow(radius: 4) LinearGradient Color(red: 1) .transition(.scale) .easeIn .animation(nil) .easeOut",
+        "// .shadow(radius: 4) LinearGradient Color(red: 1) .transition(.scale) .easeIn .animation(nil) .easeOut .repeatForever(",
         "/// .spring(duration: 0.4) and #colorLiteral",
         "let note = \".shadow(radius: 4) LinearGradient .transition(.scale) .easeIn .animation(nil) .easeOut\"",
     ]

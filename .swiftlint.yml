@@ -127,6 +127,12 @@ custom_rules:
     included: '/(App|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9, Hierarchy, shape, and artwork: only the sticker tile has a shadow.'
+  native_repeat_forever:
+    name: Native endless animation
+    regex: '\.repeatForever\('
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 10: a loop runs only while its workflow is active. Tie the animation to the workflow state instead of repeatForever.'
   native_bare_scale_transition:
     name: Native bare scale transition
     regex: '(?:\.transition\((?:(?:[^()\n]|\([^()\n]*\))*[?:])?\s*|combined\(with:\s*|(?:insertion|removal):\s*|\bAnyTransition(?:\s*=\s*)?)\.scale\b(?!\s*\(\s*(?:scale:\s*)?Motion\.)|\bScaleTransition\((?!\s*(?:scale:\s*)?Motion\.)'

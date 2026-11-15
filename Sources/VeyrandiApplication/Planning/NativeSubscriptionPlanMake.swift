@@ -2,7 +2,7 @@ import Foundation
 public import VeyrandiCore
 
 extension NativeSubscriptionPlan {
-    /// The 12 calendar months after the month of today (both mockups: `SC_MONTHS`, `fcMonths`).
+    /// The 12 calendar months after the month of today.
     public static func window(after today: FinancialDate) throws -> FinancialDateRange {
         let first = try firstDay(ofMonthAt: 1, from: today)
         let last = try firstDay(ofMonthAt: 13, from: today).adding(days: -1)

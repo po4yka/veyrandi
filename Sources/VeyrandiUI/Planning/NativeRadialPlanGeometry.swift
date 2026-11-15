@@ -7,7 +7,7 @@ struct NativeRadialCurveSegment: Hashable {
     let end: CGPoint
 }
 
-/// The geometry of the radial plan (DESIGN.md section 5, subscription plan; root mockup `scRadar`): one spoke per
+/// The geometry of the radial plan (DESIGN.md section 5, subscription plan): one spoke per
 /// item, clockwise from 12 o'clock, three hairline rings at round amounts, and a closed area through the values.
 /// These are renderer numbers: a `Double` here never becomes a shown or spoken amount.
 enum NativeRadialPlanGeometry {

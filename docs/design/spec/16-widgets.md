@@ -7,8 +7,7 @@ StandBy, and in Control Center. It shows the block name, one figure, one caption
 one chart or list on the system widget background, neutral first. It is not a second
 dashboard. It repeats a block of section 4 or section 5 with the same defined
 figure, and it opens that block.
-The [widget mockup](../mockups/widgets.html) of 2026-10-07 shows the set in the full-color, tinted, and clear Home Screen looks. It also shows the Lock Screen, Control Center, hidden mode, a stale snapshot, and a
-larger text size. The [widgets feature](../../features/experience/f-084-home-lock-widgets.md)
+Check the set in the full-color, tinted, and clear Home Screen looks, on the Lock Screen and in Control Center, in hidden mode, with a stale snapshot, and at a larger text size. The [widgets feature](../../features/experience/f-084-home-lock-widgets.md)
 owns the scope and the platform gates.
 
 **Design defaults for the set:**

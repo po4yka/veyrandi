@@ -11,7 +11,7 @@
         let change: Money?
     }
 
-    /// The columns of the Net worth tile (DESIGN.md section 5, the zero-line rule; root mockup `ovColumns`). One
+    /// The columns of the Net worth tile (DESIGN.md section 5, the zero-line rule). One
     /// scale includes zero. Each column has its own track over the whole scale: gains rise from the zero line and
     /// losses hang below it, and one zero line crosses the row when a month is negative. A valid zero draws its
     /// track only. A month with an unavailable change draws a dashed empty track, the track capsule stroked with
@@ -27,7 +27,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
 
         private static let spacing: CGFloat = 8
-        /// A thin capsule track, as the mockup's `.tcol .trk`.
+        /// A thin capsule track.
         private static let width: CGFloat = 6
         private static let radius: CGFloat = 3
 

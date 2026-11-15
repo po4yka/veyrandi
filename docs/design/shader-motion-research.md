@@ -1,6 +1,6 @@
 # Shader motion research
 
-Date: 2026-10-17. Status: research and motion plan; the owner decided on the same day (the decisions section at the end, DESIGN.md sections 5, 9, and 10, and the decision log). The companion catalog is [motion-effects.html](mockups/motion-effects.html); the native target is VeyrandiUI.
+Date: 2026-10-17. Status: research and motion plan; the owner decided on the same day (the decisions section at the end, DESIGN.md sections 5, 9, and 10, and the decision log). The companion HTML catalog `motion-effects.html` was retired on 2026-11-15; the native target is VeyrandiUI.
 
 ## Question
 

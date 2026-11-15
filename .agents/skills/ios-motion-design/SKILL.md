@@ -39,7 +39,7 @@ velocity-seeded spring needs a new motion token, which is an owner question.
 Use [vocabulary.md](references/vocabulary.md) when describing custom behavior
 or comparing alternatives. For custom motion, a gesture, or a unique element,
 first study interaction references on the 60fps MCP server (and related screens
-on Mobbin). Follow [design reference research](../ios-html-mockup/references/design-research.md);
+on Mobbin). Follow [design reference research](../design-review/references/design-research.md);
 a reference informs the plan and does not replace the purpose test above.
 
 For each selected effect, specify:
@@ -76,8 +76,7 @@ restage it. Plan a new signature moment as a storyboard:
 - The final state, which the person can read without the motion.
 - The Reduce Motion equivalent and the meaning without haptics.
 
-In an HTML mockup, show the beats as two or three full frozen frames; a browser
-recording needs a dependency that is not approved. Record native motion on the
+Record native motion on the
 dedicated Simulator with `xcrun simctl io <device> recordVideo <file>`, which Xcode
 supplies, into `.local-output/`. Stop it with SIGINT (Control-C or `kill -INT` on
 that process); a hard kill damages the file. To get frames, run the project tool:

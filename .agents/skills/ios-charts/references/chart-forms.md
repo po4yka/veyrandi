@@ -117,7 +117,7 @@ Notes:
   projection with exact values.
 - **Selection split.** Stacked `BarMark`s at one x value stack by default. The
   small surface gaps between parts and the dimming value need a render check
-  against the mockup.
+  in a preview or the Simulator.
 - **Income dots** sit under the baseline with an offset. Check in a render that
   the plot area does not clip them.
 - **Future days** cannot be selected: the binding setter ignores them.
@@ -263,7 +263,7 @@ build them from SwiftUI shapes, not Swift Charts.
   on a neutral track, with the even-pace tick in the label color at the passed
   share of the period. An over envelope uses the negative color with its symbol
   and the word Over, and shows no tick. Hidden mode hides the tick and the pace
-  words. The root mockup `mini()` draws the overflow segment and its gap.
+  words. `NativeBudgetBar` draws the overflow segment and its gap.
 
 ## Custom charts
 
@@ -309,22 +309,22 @@ bars and areas, and a dashed line after a today divider (DESIGN.md section 5). U
 put it in an overlay and clip it with the shape of the part. For a Swift Charts mark, use
 `NativePlannedStripes.paint(color:colorScheme:displayScale:)`, which returns a cached
 `ImagePaint` for the appearance of the chart. `NativeChargeStream` is a user of it. Do
-not add a second stripe implementation. Compare the angle and spacing with the mockup
-in a render.
+not add a second stripe implementation. Check the angle and spacing in a render.
 
 Each planned value keeps the word Planned or Estimate in its text.
 
-## Mockup references
+## Native references
 
-Find these with `mockup-map.py --find NAME` (see
-[render check](../../ios-html-mockup/references/render-check.md#read-a-large-mockup)):
+These views in `Sources/VeyrandiUI/` draw the decided forms. Read one before you add a
+similar chart:
 
-- `docs/design/mockups/root-screens.html`: `cashChart` (Over time), `flowChart`,
-  `paceChart`, `mini` (envelope bar), `categoryBreakdown` (strip and rows),
-  `netWorthChart`, the Overview tile functions `ovWeekTile`, `ovSpendingTile`,
-  `ovAssetsTile`, `ovGoalTile`, `ovLiabilitiesTile`, `ovGrowthTile`, and the
-  subscription views `scChart`, `scRadar`, `svCalendar`, `svStream`, `svByType`,
-  `svCompare`, `svWhatIf`.
-- `docs/design/index.html`: the chart gallery (`GAL_FIXTURE` and the gallery
-  tiles). `tools/tests/test_design_index_charts.py` keeps its facts equal to the
-  root fixture.
+- Over time and Flow: `Overview/NativeOverviewDailyChart.swift`,
+  `Overview/NativeOverviewFlowChart.swift`.
+- Budget pace and envelope bars: `Planning/NativeBudgetPaceChart.swift`,
+  `Planning/NativeBudgetPacePlot.swift`, `Planning/NativeBudgetBar.swift`.
+- Net worth and the capital bar: `Overview/NativeNetWorthHistoryChart.swift`,
+  `Overview/NativeCapitalBalanceBar.swift`, `Overview/NativeCapitalTileCharts.swift`.
+- Overview tiles: `Overview/NativeOverviewTile.swift`, `Overview/NativeOverviewTileChart.swift`.
+- Subscriptions: `Planning/NativeRadialPlanChart.swift`, `Planning/NativeChargeStream.swift`,
+  `Planning/NativeRenewalCalendar.swift`, `Planning/NativeSubscriptionWhatIf.swift`.
+- Trend lines: `Charts/NativeTrendLineChart.swift`.

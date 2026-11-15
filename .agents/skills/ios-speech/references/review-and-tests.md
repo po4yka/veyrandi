@@ -21,8 +21,8 @@ step, and the Text card and the form stay available (DESIGN.md section 6).
 | Review | The AI draft review, the same as the Text card | Save selected |
 
 Cancel in any state saves nothing (F-014 acceptance). Dismiss with text asks Keep
-editing or Discard (DESIGN.md section 6); the root handoff adds Save as draft as
-the middle answer.
+editing or Discard (DESIGN.md section 6). The retired root handoff proposed Save as
+draft as a middle answer; DESIGN.md does not decide it yet.
 
 ## Accessibility
 

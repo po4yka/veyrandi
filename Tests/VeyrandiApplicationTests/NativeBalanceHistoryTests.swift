@@ -4,7 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 
 /// The balance history of an account unit is the balance on each day from its opening date to today. Every
-/// expected value below is calculated by hand from the amounts of the test, not taken from the mockup fixture.
+/// expected value below is calculated by hand from the amounts of the test, not taken from the example book.
 struct NativeBalanceHistoryTests {
     @Test func oneMonthOfBalancesHasADailyPointAndTheOpeningLowestAndLatestRows() throws {
         let fixture = try BalanceHistoryFixture()

@@ -139,7 +139,7 @@ func currentLocation() async throws -> CLLocation? {
 
 The loop ends at the first position, so updates stop when the task ends. Cancel the
 task when the Location level closes. Map `CLLocationManager.authorizationStatus`
-to the three states of the handoff: Not asked, Allowed, and Denied (`.restricted`
+to the three states of the [Places report design](places-report.md): Not asked, Allowed, and Denied (`.restricted`
 counts as Denied).
 
 ## Deprecated in iOS 26

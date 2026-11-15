@@ -46,22 +46,13 @@ start specs ./tools/check-specs.sh
 start actionlint actionlint
 start zizmor zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
 start gitleaks gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
-start mockup-browser python3 tools/mockup_browser.py verify
 start python-tests python3 tools/run-python-tests.py
 start project python3 tools/verify-project.py
 start skills python3 tools/verify-skills.py
 # Screen text: no app copy explains the layout (EN) or reads as generated copy (EN and RU) (DESIGN.md section 1).
 start screen-text python3 tools/screen_text_lint.py --check
-# Visual tells: no gradient, glow, endless loop, or new off-scale spacing in the app layer (taste review).
-start visual-tells python3 tools/visual_tell_gate.py --check
-# Color tokens: every generated copy equals docs/design/color-tokens.json, and the values and rendered tokens meet the floors.
+# Color tokens: every color set equals docs/design/color-tokens.json, and the stored values meet the floors.
 start color-tokens python3 tools/color_tokens.py --check --gate
-# Motion tokens and the DTCG export: every generated copy equals its source.
-start motion-tokens python3 tools/motion_tokens.py --check
-start token-export python3 tools/design_tokens_export.py --check
-for page in docs/design/index.html docs/design/mockups/{root-screens,upcoming-calendar,widgets,card-use-cases,difference-card}.html; do
-  start "token-matrix-$(basename "$page" .html)" python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py "$page" --gate --fail-only
-done
 start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy
 start lint ./tools/lint.sh
 failed=0

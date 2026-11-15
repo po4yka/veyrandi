@@ -6,7 +6,7 @@ import Darwin
 /// Renderer-only numbers for the shared chart views. Financial text keeps its own exact formatting
 /// (`OverviewPresentation`, `Localizer`); a `Double` here never becomes a shown or spoken amount.
 enum NativeChartGeometry {
-    /// The 1-2-2.5-5 step that gives a plot two to four even intervals (root mockup `netWorthChart`). The
+    /// The 1-2-2.5-5 step that gives a plot two to four even intervals. The
     /// step is at least `minimum`, one whole unit by default, so amount labels stay whole units.
     static func axisStep(span: Double, targetIntervals: Double = 3.2, minimum: Double = 1) -> Double {
         guard span.isFinite, span > 0, targetIntervals > 0 else { return max(minimum, 1) }

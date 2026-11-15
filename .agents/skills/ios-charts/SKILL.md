@@ -20,11 +20,9 @@ List the chart types with
 line runs), `NativeChartStyle` with `NativeShareTrack`, the line widths, and `NativePlannedStripes`,
 `NativeChartReadout`, and `NativeTrendLineChart` (the trend-line rule). `Colors.xcassets`
 holds the chart ink and neutral per palette, the status colors, and the category colors.
-Reuse the kit and `OverviewColors` before you add a helper. The HTML mockups show the
-decided forms: use the chart gallery in `docs/design/index.html` and the chart functions
-of `docs/design/mockups/root-screens.html` as references (see
-[chart forms](references/chart-forms.md#mockup-references)). A mockup is not
-acceptance ([ios-mockup-implementation](../ios-mockup-implementation/SKILL.md)).
+Reuse the kit and `OverviewColors` before you add a helper. The native views that already
+draw each decided form are listed in
+[chart forms](references/chart-forms.md#native-references).
 Add a chart, a color set, or a helper only in the change that uses it.
 
 ## Choose the native form
@@ -69,7 +67,7 @@ other form in the table, no type is confirmed: run the command above before you 
 - **Colors are roles.** Ink, neutral, track, positive, negative, warning, and category
   colors are asset colors. Their values come from the token source,
   `docs/design/color-tokens.json` (light, dark, and both Increase Contrast columns);
-  never copy a hex value from a mockup. Ink and neutral are palette-tinted, and the
+  never copy a hex value into a view. Ink and neutral are palette-tinted, and the
   track is ink at low alpha (8 % light, 14 % dark). Add each color
   set with a `SOURCES` row in `tools/tests/test_color_asset_parity.py`. Do not use
   `.primary`, `.secondary`, or a system fill as a stand-in for a token. The palette
@@ -106,21 +104,21 @@ Interaction, axes, performance, and tests are in
 
 ## Procedure
 
-1. Read the DESIGN.md text for the form, the feature document, and the handoff of
-   the mockup. List the states, the selection behavior, and the hidden mode.
+1. Read the DESIGN.md text for the form, the feature document, and the OpenSpec
+   requirement. List the states, the selection behavior, and the hidden mode.
 2. Write the projection. Select its coverage under
    [docs/testing.md](../../../docs/testing.md#test-value): plotted values, the scale
    cap, averages, shares, selection parts, and the text of each row. Check the
-   expected values by hand, not from the mockup fixture.
+   expected values by hand, not from a preview fixture.
 3. Build the view from the projection. Keep the domain out of the view body.
 4. Add accessibility, hidden mode, and motion. Inspect the chart in a preview at
-   the states of the handoff, then in the Simulator.
+   the states of step 1, then in the Simulator.
 5. Run the checks that [docs/testing.md](../../../docs/testing.md) selects for the
    boundary. Record snapshot candidates only for stable charts, and inspect them.
 
 ## Sources
 
-DESIGN.md sections 4, 5, 9, 10, and 11; the design index chart gallery; and the
+DESIGN.md sections 4, 5, 9, 10, and 11, [chart recipes](../../../docs/design/chart-recipes.md), and the
 Swift Charts interface of the iOS 27.0 SDK in Xcode 27.0. The snippets in the
 references typecheck for iOS 26.0 and iOS 27.0 Simulator targets with the project
 Swift settings. Only the touch-only scrub uses an iOS 27 API, behind `#available`.

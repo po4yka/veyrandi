@@ -72,8 +72,7 @@ baseline sets the experience across that scope; it does not declare every catalo
 feature ready for release. The [development workflow](docs/development-workflow.md)
 requires bounded implementation specifications and observed tests.
 
-The [root-screen mockup](docs/design/mockups/root-screens.html) of 2026-10-07 shows
-the five root screens on iPhone. Each has one grouped-background lead sheet. The
+Each of the five root screens on iPhone has one grouped-background lead sheet. The
 sheet holds the large title, the period control, the hero figure, the summary
 sentence where section 4 allows one, and the chart. Plain sections with inset
 hairlines follow. The sheet is the surface of the
@@ -81,12 +80,13 @@ first block in the Customize order. The owner accepted restrained sticker accent
 on 2026-10-08; Slate is the default palette since 2026-10-13. Paper remains the default lead surface;
 the Ink variant remains a proposal. The daily Over time chart with income dots
 replaced the income marker proposal on 2026-10-11 (section 5). The owner accepted
-the 48 pt hero of the lead sheet on 2026-10-07 (section 2). The mockup is a review aid;
-this document and the linked contracts keep ownership of the decisions.
-The [design documentation index](docs/design/index.html) collects the rules of this
-document with specimens. It also collects every mockup under one shared review
-state, the open proposals, and the evidence. Its map is
-[docs/design/README.md](docs/design/README.md).
+the 48 pt hero of the lead sheet on 2026-10-07 (section 2).
+
+**Owner decision (2026-11-15):** SwiftUI code is the only design source. Design
+and review a screen in SwiftUI previews, snapshot tests, and the Simulator. The
+repository keeps no HTML, CSS, or JavaScript screen mockups. This document and
+the linked contracts own the decisions;
+[docs/design/README.md](docs/design/README.md) maps the design documents.
 
 ### Simplicity standard
 

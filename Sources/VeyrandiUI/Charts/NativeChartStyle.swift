@@ -69,7 +69,7 @@
     }
 
     /// One striped pattern at 135 degrees in the series color for planned and estimated parts (DESIGN.md
-    /// section 5): the stripes run from the top left to the bottom right, as the mockup pattern does, with a
+    /// section 5): the stripes run from the top left to the bottom right, with a
     /// perpendicular period of about 5 pt (a horizontal step of 7 pt). Place it in an overlay and clip it with
     /// the shape of the part; it takes no touches.
     struct NativePlannedStripes: View {

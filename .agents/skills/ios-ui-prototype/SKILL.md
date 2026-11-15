@@ -13,9 +13,8 @@ trade-offs, and interaction/validation plan. Stop before constructing the harnes
 label proposed variants and unverified behavior. Working-comparison completion
 criteria apply only when construction and inspection are in scope.
 
-For a static or clickable HTML view of a screen, use
-[iOS HTML mockup](../ios-html-mockup/SKILL.md). It keeps the Veyrandi devices, palettes,
-fonts, and icons; a SwiftUI comparison stays in this procedure.
+SwiftUI is the only design source: compare design options here as SwiftUI variants,
+not as HTML mockups.
 
 ## Define the comparison
 
@@ -24,7 +23,7 @@ surrounding view. Name the unresolved question and its fixed constraints. Existi
 owner decisions stay fixed unless the user asks to revise them.
 
 Before you name the variants, research references with the Mobbin and 60fps MCP
-servers. Follow [design reference research](../ios-html-mockup/references/design-research.md).
+servers. Follow [design reference research](../design-review/references/design-research.md).
 
 Use two or three variants when they can give useful, different answers. Name each
 direction and its axis, such as hierarchy, density, or interaction. Color changes

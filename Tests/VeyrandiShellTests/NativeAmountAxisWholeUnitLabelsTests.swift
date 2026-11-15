@@ -4,7 +4,7 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The whole-unit labels of an amount axis, as the balance history draws them (the mockup `recAcctHistoryTick`):
+/// The whole-unit labels of an amount axis, as the balance history draws them:
 /// whole units of the currency, with the currency sign in the order of the locale and the minus sign U+2212 for a
 /// negative value. The gridlines come from the even step of `NativeChartGeometry.axis`; the expected gridlines below
 /// are calculated by hand from that rule (a span divided by 3.2, then the next of 1, 2, 2.5, and 5 times a power of

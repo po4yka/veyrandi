@@ -10,21 +10,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMMAND = ROOT / "tools/color_tokens.py"
 SOURCE = ROOT / "docs/design/color-tokens.json"
 
-PAGE = """<!doctype html><html><head><style>
-body{margin:0}
-/* color-tokens:begin css scope=".app" */
-.app{--old:#123456}
-/* color-tokens:end css */
-.app .row{color:var(--label)}
-</style></head><body><div class="app"></div><script>
-const KEEP = 1;
-/* color-tokens:begin js */
-const COLOR_TOKENS = {};
-/* color-tokens:end js */
-</script></body></html>
-"""
-
-
 def run(*args):
     return subprocess.run([sys.executable, str(COMMAND), *map(str, args)], capture_output=True, text=True, check=False)
 
@@ -34,15 +19,13 @@ def tokens():
 
 
 class Workspace:
-    """A temporary token source, page, and color set directory."""
+    """A temporary token source and color set directory."""
 
     def __init__(self, data=None):
         self._dir = tempfile.TemporaryDirectory()
         self.path = pathlib.Path(self._dir.name)
         self.source = self.path / "color-tokens.json"
         self.source.write_text(json.dumps(data or tokens()))
-        self.page = self.path / "page.html"
-        self.page.write_text(PAGE)
         self.colorsets = self.path / "Colors.xcassets"
 
     def run(self, *args):
@@ -57,59 +40,6 @@ class WriteAndCheckTests(unittest.TestCase):
         self.ws = Workspace()
         self.addCleanup(self.ws.close)
 
-    def test_write_replaces_only_the_marked_regions(self):
-        result = self.ws.run("--write", "--target", self.ws.page)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        page = self.ws.page.read_text()
-        self.assertIn("body{margin:0}", page)
-        self.assertIn(".app .row{color:var(--label)}", page)
-        self.assertIn("const KEEP = 1;", page)
-        self.assertNotIn("--old:#123456", page)
-        self.assertIn(".app[data-pal=slate]{", page)
-        self.assertIn("--tint:#3D5E7A", page)
-        self.assertIn(".app.dark[data-pal=slate]{", page)
-        self.assertIn("@media (prefers-contrast: more)", page)
-        self.assertIn("--c-housing:#86323E", page)
-        self.assertIn('"defaultPalette":"slate"', page)
-
-    def test_index_scope_writes_every_selector_and_the_ic_class(self):
-        self.ws.page.write_text(PAGE.replace('scope=".app"', 'scope=".spec,.stage" ic-class'))
-        result = self.ws.run("--write", "--target", self.ws.page)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        page = self.ws.page.read_text()
-        self.assertIn(".spec[data-pal=slate],.stage[data-pal=slate]{", page)
-        self.assertIn(".spec.dark,.stage.dark{", page)
-        self.assertIn(".spec.ic[data-pal=slate],.stage.ic[data-pal=slate]{--tint:#213E56", page)
-        self.assertIn(".spec.ic.dark[data-pal=slate],.stage.ic.dark[data-pal=slate]{--tint:#D4EBFF", page)
-
-    def test_ink_lead_selectors_take_the_dark_values(self):
-        lead = 'ink-lead=".app.ink:not(.dark){pal} .lead|.app:not(.dark){pal} .lead.cs-inkcard"'
-        self.ws.page.write_text(PAGE.replace('scope=".app"', 'scope=".app" ' + lead))
-        result = self.ws.run("--write", "--target", self.ws.page)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        page = self.ws.page.read_text()
-        self.assertIn(".app.ink:not(.dark) .lead,.app:not(.dark) .lead.cs-inkcard{--label:#FFFFFF;", page)
-        self.assertIn(".app.ink:not(.dark)[data-pal=slate] .lead,.app:not(.dark)[data-pal=slate] .lead.cs-inkcard{--tint:#92B6D5;--on-tint:#0A1723", page)
-        self.assertIn("--c-housing:#D57981", page.split(".app.ink:not(.dark) .lead,")[1].split("}")[0])
-        self.assertNotIn("--bg:", page.split(".app.ink:not(.dark) .lead,")[1].split("}")[0])
-        media = page.split("@media (prefers-contrast: more){")[1]
-        self.assertIn(".app.ink:not(.dark)[data-pal=slate] .lead,.app:not(.dark)[data-pal=slate] .lead.cs-inkcard{--tint:#D4EBFF", media)
-
-    def test_ink_lead_keep_resets_every_generated_token(self):
-        opts = 'ink-lead=".app.ink:not(.dark){pal} .lead" ink-lead-keep=".app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard)"'
-        self.ws.page.write_text(PAGE.replace('scope=".app"', 'scope=".app" ' + opts))
-        result = self.ws.run("--write", "--target", self.ws.page)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        region = self.ws.page.read_text().split("/* color-tokens:end css */")[0]
-        keep = region.split(".app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard){")[1].split("}")[0]
-        names = {k for k, v in (d.split(":") for d in keep.split(";"))}
-        self.assertTrue(all(v == "inherit" for _, v in (d.split(":") for d in keep.split(";"))))
-        for token in ("--label", "--label2", "--cap", "--pos", "--c-housing", "--on-identity", "--tint", "--on-tint", "--ink", "--track"):
-            self.assertIn(token, names)
-        self.assertNotIn("--bg", names)
-        self.assertTrue(region.rstrip().endswith("}"), "the keep rule closes the region after the media block")
-        self.assertGreater(region.index(".pagebg .lead:not(.cs-inkcard){"), region.index("@media (prefers-contrast: more){"))
-
     def test_write_colorsets_has_light_dark_and_high_contrast_appearances(self):
         result = self.ws.run("--write", "--target", "colorsets")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -122,15 +52,6 @@ class WriteAndCheckTests(unittest.TestCase):
         self.assertEqual(found, {(): "#3D5E7A", ("dark",): "#92B6D5", ("high",): "#213E56", ("dark", "high"): "#D4EBFF"})
         ink = json.loads((self.ws.colorsets / "ShellTintInk.colorset/Contents.json").read_text())
         self.assertEqual(len(ink["colors"]), 4)
-
-    def test_check_passes_after_write_and_names_a_drifted_token(self):
-        self.ws.run("--write", "--target", self.ws.page)
-        self.assertEqual(self.ws.run("--check", "--target", self.ws.page).returncode, 0)
-        self.ws.page.write_text(self.ws.page.read_text().replace("--tint:#3D5E7A", "--tint:#3D5E7B", 1))
-        result = self.ws.run("--check", "--target", self.ws.page)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("page.html", result.stdout)
-        self.assertIn("--tint", result.stdout)
 
     def test_colorsets_cover_every_palette_and_remove_stale_palette_sets(self):
         stale = self.ws.colorsets / "ShellLagoonTint.colorset"
@@ -181,6 +102,14 @@ class WriteAndCheckTests(unittest.TestCase):
             ("dark", "high"): (system["labelBase"]["dark"], system["label2Alpha"]["icd"]),
         })
 
+    def test_check_without_a_target_checks_the_color_sets(self):
+        self.assertEqual(self.ws.run("--write", "--target", "colorsets").returncode, 0)
+        self.assertEqual(self.ws.run("--check").returncode, 0)
+        (self.ws.colorsets / "ShellTint.colorset/Contents.json").unlink()
+        result = self.ws.run("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("ShellTint", result.stdout)
+
     def test_check_rejects_missing_secondary_label_and_each_appearance_alpha_drift(self):
         self.assertEqual(self.ws.run("--write", "--target", "colorsets").returncode, 0)
         asset = self.ws.colorsets / "ShellSecondaryLabel.colorset/Contents.json"
@@ -218,15 +147,12 @@ class GateTests(unittest.TestCase):
         result = run("--source", SOURCE, "--gate")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_increase_contrast_fill_is_written_and_every_text_token_is_gated_on_it(self):
+    def test_increase_contrast_fill_gates_every_text_token(self):
         # R2S-09: under Increase Contrast the system fill is darker, so label, secondary, caption, and tint text are gated on it.
         data = tokens()
         data["system"]["fill"]["icd"] = ["#787880", 0.40]
         ws = Workspace(data)
         self.addCleanup(ws.close)
-        self.assertEqual(ws.run("--write", "--target", ws.page).returncode, 0)
-        media = ws.page.read_text().split("@media (prefers-contrast: more){")[1]
-        self.assertIn("--fill:rgba(120,120,128,.4)", media.split(".app.dark{")[1].split("}")[0])
         self.assertEqual(ws.run("--gate").returncode, 0)
         data["system"]["fill"]["icd"] = ["#787880", 0.95]
         dark = Workspace(data)
@@ -252,15 +178,6 @@ class GateTests(unittest.TestCase):
             d["system"]["segThumb"]["icd"] = ["#FFFFFF", 0.3]
             d["system"]["segOn"]["icd"] = "#FFFFFF"
         self.assert_fails(mutate, "--seg-on on --seg-thumb over fill [icd]")
-
-    def test_segment_tokens_are_written_for_every_mode(self):
-        ws = Workspace()
-        self.addCleanup(ws.close)
-        self.assertEqual(ws.run("--write", "--target", ws.page).returncode, 0)
-        page = ws.page.read_text()
-        self.assertEqual(page.count("--seg-thumb:"), 4)
-        media = page.split("@media (prefers-contrast: more){")[1]
-        self.assertIn("--seg-thumb:rgba(255,255,255,1);--seg-on:#000000", media.split(".app.dark{")[1].split("}")[0])
 
     def test_increase_contrast_surfaces_are_gated(self):
         data = tokens()
@@ -322,13 +239,13 @@ class InputTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("floors", result.stderr)
 
-    def test_page_without_markers(self):
+    def test_a_page_target_is_rejected(self):
         ws = Workspace()
         self.addCleanup(ws.close)
-        ws.page.write_text("<html></html>")
-        result = ws.run("--write", "--target", ws.page)
+        result = ws.run("--check", "--target", "page.html")
         self.assertEqual(result.returncode, 2)
-        self.assertIn("color-tokens:begin", result.stderr)
+        self.assertIn("the only target is colorsets", result.stderr)
+        self.assertEqual(ws.run("--write", "--target", "page.html").returncode, 2)
 
 
 if __name__ == "__main__":

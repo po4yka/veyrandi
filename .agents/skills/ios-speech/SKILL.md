@@ -19,9 +19,7 @@ change `openspec/changes/archive/2026-11-03-add-native-assisted-entry/` (`design
 says that voice capture needs a device and that the Simulator tests do not cover it;
 the active change `openspec/changes/verify-ai-entry-and-providers/` owns that device
 run. The requirement "Native assisted entry methods" in
-`openspec/specs/ledger-models/spec.md` owns the behavior. The
-HTML mockup (`root-screens.handoff.md`, section Entry methods) proves no native
-behavior.
+`openspec/specs/ledger-models/spec.md` owns the behavior.
 
 ## Owners
 

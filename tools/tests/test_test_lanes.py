@@ -137,10 +137,9 @@ fi
         path.write_text("#!/bin/bash\nset -euo pipefail\n" + body, encoding="utf-8")
         path.chmod(0o755)
 
-    def assert_only_parity_export_skipped(self, arguments):
+    def assert_whole_lane_selected(self, arguments):
         self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")], [])
-        self.assertEqual([argument for argument in arguments if argument.startswith("-skip-testing:")],
-                         ["-skip-testing:VeyrandiUITests/ParityTreeExportTests"])
+        self.assertEqual([argument for argument in arguments if argument.startswith("-skip-testing:")], [])
 
     def run_lane(self, lane, device_type="iPad-Pro-13-inch-M5-12GB", available=True, summary=None, tests=None,
                  environment=None, filters=()):
@@ -235,7 +234,7 @@ done
         result = self.run_lane("all", "iPhone-17")
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = self.arguments.read_text().splitlines()
-        self.assert_only_parity_export_skipped(arguments)
+        self.assert_whole_lane_selected(arguments)
         for option, value in (("-jobs", "4"), ("-parallel-testing-enabled", "NO"),
                               ("-destination", "platform=iOS Simulator,id=dedicated-device"),
                               ("-derivedDataPath", ".local-output/DerivedData")):
@@ -261,7 +260,7 @@ done
                 self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")],
                                  ["-only-testing:" + bundle for bundle in bundles])
                 skips = [argument for argument in arguments if argument.startswith("-skip-testing:")]
-                self.assertEqual(skips, ["-skip-testing:VeyrandiUITests/ParityTreeExportTests"] if lane == "ui" else [])
+                self.assertEqual(skips, [])
     def test_external_output_root_routes_all_artifacts_with_spaces(self):
         output = self.root / "external artifact volume" / "native results"
         self.environment.pop("VEYRANDI_DERIVED_DATA", None)
@@ -447,14 +446,6 @@ done
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests/NativeTransactionsTests",
                                       "-only-testing:VeyrandiUITests/ShellPrivacyTests/testHidden"])
 
-    def test_parity_export_filter_selects_only_that_class_without_a_skip(self):
-        result = self.run_lane("ui", "iPhone-17", filters=("VeyrandiUITests/ParityTreeExportTests",))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        arguments = self.arguments.read_text().splitlines()
-        self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")],
-                         ["-only-testing:VeyrandiUITests/ParityTreeExportTests"])
-        self.assertFalse(any(argument.startswith("-skip-testing:") for argument in arguments))
-
     def test_unit_filters_accept_swift_testing_names_in_nested_suites(self):
         result = self.run_lane("unit", "iPhone-17", filters=(
             "VeyrandiShellTests/ShellRootPanGeometryTests/startTargetAvoidsControls()",
@@ -478,7 +469,7 @@ done
         result = self.run_lane("all", "iPhone-17")
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = self.arguments.read_text().splitlines()
-        self.assert_only_parity_export_skipped(arguments)
+        self.assert_whole_lane_selected(arguments)
 
 
 class PackageCheckCommandTests(unittest.TestCase):
@@ -490,11 +481,11 @@ class PackageCheckCommandTests(unittest.TestCase):
     def test_coverage_failure_preserves_the_combined_report_before_verification(self):
         self.assert_check_command(coverage_status=9)
 
-    def test_token_failures_are_reported_apart_and_stop_before_swift(self):
-        self.assert_check_command(token_status=1)
+    def test_failed_checks_are_reported_apart_and_stop_before_swift(self):
+        self.assert_check_command(probe_status=1)
 
     def test_one_failed_check_is_named_and_stops_before_swift(self):
-        self.assert_check_command(token_status=1, failing_pages=["widgets"])
+        self.assert_check_command(probe_status=1, failing_probes=["project"])
 
     def test_a_different_tool_version_stops_before_any_source_check(self):
         self.assert_check_command(xcodegen_version="Version: 2.45.0")
@@ -508,10 +499,11 @@ class PackageCheckCommandTests(unittest.TestCase):
         self.assertIn("          .local-output/tests-*-summary.json\n", retention)
         self.assertIn("          .local-output/tests-*-tests.json\n", retention)
 
-    def assert_check_command(self, coverage_status=0, token_status=0, failing_pages=None,
+    def assert_check_command(self, coverage_status=0, probe_status=0, failing_probes=None,
                              xcodegen_version="Version: 2.46.0"):
-        pages = ["index", "root-screens", "upcoming-calendar", "widgets", "card-use-cases", "difference-card"]
-        failing_pages = failing_pages or (pages if token_status else [])
+        probes = {"screen-text": "tools/screen_text_lint.py", "project": "tools/verify-project.py",
+                  "color-tokens": "tools/color_tokens.py"}
+        failing_probes = failing_probes or (list(probes) if probe_status else [])
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
             (root / "tools").mkdir()
@@ -535,23 +527,24 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "with open(os.environ['CHECK_CALLS'], 'a') as output:\n"
                 "    output.write(json.dumps([name, *sys.argv[1:]]) + '\\n')\n"
                 "if name == 'xcodegen': print(os.environ['CHECK_XCODEGEN_VERSION'])\n"
-                # actionlint starts before the token checks and waits for one, so a sequential script fails here.
+                # actionlint starts before the probe checks and waits for one, so a sequential script fails here.
                 "if name == 'actionlint':\n"
                 "    import time\n"
                 "    deadline = time.monotonic() + 10\n"
-                "    while 'token-matrix.py' not in pathlib.Path(os.environ['CHECK_CALLS']).read_text():\n"
+                "    while 'color_tokens.py' not in pathlib.Path(os.environ['CHECK_CALLS']).read_text():\n"
                 "        if time.monotonic() > deadline: sys.exit(3)\n"
                 "        time.sleep(0.01)\n"
                 "if name == 'swift' and '--show-codecov-path' in sys.argv:\n"
                 "    print(os.environ['CHECK_REPORT'])\n"
                 "if name == 'xcrun': print('{}')\n"
-                "if name == 'python3' and any(argument.endswith('/token-matrix.py') for argument in sys.argv):\n"
-                "    page = pathlib.Path(sys.argv[2]).stem\n"
-                "    if page in os.environ['CHECK_TOKEN_PAGES'].split(','):\n"
-                "        print('FAIL controlled token contrast ' + page)\n"
+                "probes = json.loads(os.environ['CHECK_PROBES'])\n"
+                "if name == 'python3' and len(sys.argv) > 1 and sys.argv[1] in probes.values():\n"
+                "    probe = next(key for key, path in probes.items() if path == sys.argv[1])\n"
+                "    if probe in os.environ['CHECK_FAILING_PROBES'].split(','):\n"
+                "        print('FAIL controlled check ' + probe)\n"
                 "        print('Gate: 1 failure(s), 0 warning(s).')\n"
-                "        print('controlled token stderr ' + page, file=sys.stderr)\n"
-                "        sys.exit(int(os.environ['CHECK_TOKEN_STATUS']))\n"
+                "        print('controlled check stderr ' + probe, file=sys.stderr)\n"
+                "        sys.exit(int(os.environ['CHECK_PROBE_STATUS']))\n"
                 "    sys.exit(0)\n"
                 "if name == 'python3' and 'tools/verify-coverage.py' in sys.argv:\n"
                 "    retained = pathlib.Path('.local-output/package-coverage.json')\n"
@@ -569,8 +562,9 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "CHECK_REPORT": str(codecov / "Module6Tests.json"),
                 "CHECK_SEEN_REPORT": str(root / "seen-report.json"),
                 "CHECK_COVERAGE_STATUS": str(coverage_status),
-                "CHECK_TOKEN_STATUS": str(token_status),
-                "CHECK_TOKEN_PAGES": ",".join(failing_pages),
+                "CHECK_PROBES": json.dumps(probes),
+                "CHECK_PROBE_STATUS": str(probe_status),
+                "CHECK_FAILING_PROBES": ",".join(failing_probes),
                 "CHECK_XCODEGEN_VERSION": xcodegen_version,
             })
             result = subprocess.run(
@@ -583,24 +577,24 @@ class PackageCheckCommandTests(unittest.TestCase):
                 self.assertIn("Use XcodeGen 2.46.0.", result.stderr)
                 self.assertEqual(invocations, [["xcodegen", "--version"]])
                 return
-            self.assertEqual(result.returncode, token_status or coverage_status, result.stderr)
+            self.assertEqual(result.returncode, probe_status or coverage_status, result.stderr)
             swift_calls = [call for call in invocations if call[0] == "swift"]
-            if token_status:
-                token_calls = [call for call in invocations if any(
-                    argument.endswith("/token-matrix.py") for argument in call)]
+            if probe_status:
+                probe_calls = [call for call in invocations
+                               if call[0] == "python3" and len(call) > 1 and call[1] in probes.values()]
                 # Concurrent checks start in any order.
-                self.assertEqual(sorted(pathlib.Path(call[2]).stem for call in token_calls), sorted(pages), token_calls)
+                self.assertEqual(sorted(call[1] for call in probe_calls), sorted(probes.values()), probe_calls)
                 self.assertEqual(swift_calls, [])
                 self.assertIn(["plutil", "-lint", "App/PrivacyInfo.xcprivacy", "Widgets/PrivacyInfo.xcprivacy",
                                "Share/PrivacyInfo.xcprivacy"], invocations, "checks after the failed ones still run")
                 # Each failed check prints its own log in one block, apart from the other checks.
-                blocks = re.split(r"^(token-matrix-[\w-]+) failed:\n", result.stderr, flags=re.M)[1:]
+                blocks = re.split(r"^(" + "|".join(probes) + r") failed:\n", result.stderr, flags=re.M)[1:]
                 reported = dict(zip(blocks[::2], blocks[1::2]))
-                self.assertEqual(sorted(reported), sorted(f"token-matrix-{page}" for page in failing_pages))
-                for page in failing_pages:
-                    self.assertEqual(sorted(reported[f"token-matrix-{page}"].splitlines()), sorted([
-                        f"FAIL controlled token contrast {page}", "Gate: 1 failure(s), 0 warning(s).",
-                        f"controlled token stderr {page}"]))
+                self.assertEqual(sorted(reported), sorted(failing_probes))
+                for probe in failing_probes:
+                    self.assertEqual(sorted(reported[probe].splitlines()), sorted([
+                        f"FAIL controlled check {probe}", "Gate: 1 failure(s), 0 warning(s).",
+                        f"controlled check stderr {probe}"]))
                 return
             self.assertEqual(swift_calls, [
                 ["swift", "test", "--jobs", "4", "--experimental-maximum-parallelization-width", "4",

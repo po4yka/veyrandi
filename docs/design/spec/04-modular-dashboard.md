@@ -112,8 +112,8 @@ hidden shows its own state with a route to Customize.
 
 **Owner decision (2026-10-15):** the row menu is the native SwiftUI Menu, and iOS
 sets the height of its rows. This document fixes no value. The iOS 27.0 probe
-measured 42 pt rows, and the mockup draws that height. The render audit
-small-target report on those rows is accepted as native.
+measured 42 pt rows. The small-target report on those rows is accepted as
+native.
 
 **Design default:** layout preferences belong to the person and selected space.
 A participant's rearrangement does not rearrange another person's dashboard.
@@ -131,15 +131,10 @@ and connective words use the secondary label color. Brightness, not hue, sets th
 hierarchy. A sentence can contain an inline chip that names an entity, such as a
 category, an account, or a trip. A screen shows at most one summary sentence card;
 a story page (section 7) is its own form.
-Rows or a chart follow it. The
-[Difference card mockup](../mockups/difference-card.html) of 2026-10-07
-shows the Overview hero and its sentence in every value, period, state, locale,
-text size, and surface case. It also adds proposals for sticker styles and kinds,
-sentences with several stickers, and card surface styles.
-The [card use cases mockup](../mockups/card-use-cases.html) of 2026-10-07
-shows the same card on Planning, Capital, a trip, and an insight. It also shows
-stickers outside a sentence, system surfaces, and proposals for count, percent,
-days, and pace heroes.
+Rows or a chart follow it. The `DifferenceCard` snapshot tests show the
+Overview hero and its sentence in the value, state, text size, and hidden cases.
+Sticker styles and kinds, sentences with several stickers, card surface styles,
+and count, percent, days, and pace heroes stay proposals (section 15).
 
 **Design defaults:**
 

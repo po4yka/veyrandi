@@ -32,7 +32,7 @@ unit for this person in this space; it includes the currency. Selecting it requi
 an active unit and account. If it later becomes unavailable, entry asks for a new
 choice. Saving either preference preserves the other scopes.
 
-**Owner decision (2026-11-11), mockup gaps in the first release:** Settings starts with the
+**Owner decision (2026-11-11), open native gaps in the first release:** Settings starts with the
 spaces of this device and New space; a space other than Personal has Rename space. Then come
 Hide amounts, This space (Members and sharing, Categories and tags, Payees and rules, Spending
 commitments, Templates, Trash, Import and export), You in this space (Customize Overview, Default

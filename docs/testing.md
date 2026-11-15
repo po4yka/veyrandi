@@ -42,23 +42,6 @@ new tests, temporary assertions, or an artificial red/green cycle.
   solely to test trivial wiring. Before removing a test or assertion, identify
   retained coverage for its useful behavior, including failure and boundary cases.
 
-## Mockup renderer setup
-
-The layout tests use official Chrome headless-shell 157.0.8103.78 on macOS
-ARM64. Run `python3 tools/mockup_browser.py install` explicitly after tool setup.
-It downloads about 100 MB, verifies the fixed archive size and SHA-256, checks
-all sixteen installed files, and keeps the upstream notices in the local cache.
-`check.sh` verifies this cache offline. Missing or altered files fail validation;
-the check does not download, skip geometry tests, or use an installed browser.
-
-The reviewed pin is `tools/mockup-browser.json`. To update it, review the exact
-official artifact and notices, update its version, size, archive digest and full
-file manifest, then pass the existing layout suite. Do not overwrite a changed
-cache or change browser security settings to pass verification. The initial
-pin's digest was observed from the official HTTPS artifact; it is not a Google
-publisher-certificate attestation. A pinned renderer controls test inputs; it
-does not prove the cause of earlier full-Chrome shutdown failures.
-
 ## Simulator signing
 
 Installed-app test lanes use local ad hoc signing (`CODE_SIGN_IDENTITY=-`) and
@@ -230,7 +213,7 @@ or module. For one module, run
 
 `test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `ipad`, `e2e`, or
 `snapshot`. After `unit`, `ui`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
-filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ui` and `all` lanes skip the opt-in parity export; `tools/test-ios.sh ui VeyrandiUITests/ParityTreeExportTests` runs it. The `ipad` lane rejects a phone before building and runs the sixteen adaptive, workspace, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
+filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the sixteen adaptive, workspace, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary. Release
 acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build

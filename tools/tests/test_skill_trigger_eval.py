@@ -212,8 +212,8 @@ class CaseFileTests(unittest.TestCase):
                 self.assertNotEqual(case.get("neighbor"), case["skill"])
 
     def test_a_should_not_case_without_a_neighbor_is_rejected(self):
-        for case in ({"skill": "html", "should_trigger": False, "query": "q"},
-                     {"skill": "html", "should_trigger": True, "neighbor": "ios-html-mockup", "query": "q"}):
+        for case in ({"skill": "design-review", "should_trigger": False, "query": "q"},
+                     {"skill": "design-review", "should_trigger": True, "neighbor": "ios-motion-review", "query": "q"}):
             with self.subTest(case=case), tempfile.NamedTemporaryFile("w", suffix=".json") as file:
                 json.dump({"cases": [case]}, file)
                 file.flush()

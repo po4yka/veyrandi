@@ -1,6 +1,6 @@
 # Purchase decisions screen contract
 
-Status: Planned. F-260–F-269 own these surfaces. This contract states content, states, and actions. [DESIGN.md](../../DESIGN.md) decides presentation. The HTML mockups in `docs/design/mockups/` are references, not acceptance. The family has no separate tab; its surfaces attach to Add, Plans, Planning, Analytics, Settings, and system surfaces.
+Status: Planned. F-260–F-269 own these surfaces. This contract states content, states, and actions. [DESIGN.md](../../DESIGN.md) decides presentation. The family has no separate tab; its surfaces attach to Add, Plans, Planning, Analytics, Settings, and system surfaces.
 
 ## Entry points
 

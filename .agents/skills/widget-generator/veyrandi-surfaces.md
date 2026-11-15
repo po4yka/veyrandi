@@ -14,7 +14,7 @@ Each surface reads the snapshot that the app wrote. None of them writes financia
 | Accessory widget (inline, circular, rectangular) | Section 16: Lock Screen | `BudgetAccessoryView` (`Widgets/BudgetAccessories.swift`) | Show an amount, a name, or a share mark when `page.disclosure` is not `.shown`. |
 | StandBy | Section 16: StandBy | `SurfaceWidgetView.audience` (`Widgets/SurfaceChrome.swift`): a small widget with no container background is `.standBy` | Draw a widget background. Skip the Lock Screen privacy rule. |
 | Control | Section 16: Add entry row | `AddEntryControl` (`Widgets/AddEntryControl.swift`) | Write data. Add a second interactive surface: the first release has only the Add control. |
-| Live Activity (trip) | Sections 12 and 16 for the output boundary. Section 16 has no Live Activity table; `docs/design/mockups/widgets.handoff.md` "System surfaces" and "Generic Live Activity privacy" record the proposal. | `TripLiveActivity` (`Widgets/TripLiveActivity.swift`), `TripActivityAttributes` (`Widgets/Shared/TripActivityAttributes.swift`), the host code in `App/SystemSurfaces/SystemSurfaceLiveActivity.swift` | Compute or project privacy in the extension: the app projects the content first. Request a push token. |
+| Live Activity (trip) | Sections 12 and 16 for the output boundary. Section 16 has no Live Activity table; [the Live Activity proposal](veyrandi-live-activity.md) records it. | `TripLiveActivity` (`Widgets/TripLiveActivity.swift`), `TripActivityAttributes` (`Widgets/Shared/TripActivityAttributes.swift`), the host code in `App/SystemSurfaces/SystemSurfaceLiveActivity.swift` | Compute or project privacy in the extension: the app projects the content first. Request a push token. |
 
 ## Privacy on the Lock Screen and in StandBy
 

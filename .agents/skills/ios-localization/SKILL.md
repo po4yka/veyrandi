@@ -1,6 +1,6 @@
 ---
 name: ios-localization
-description: Add, change, review, and test interface strings in Veyrandi with String Catalogs, for the English and Russian interfaces. Use when a change adds or edits visible text, a plural or count phrase, a sentence with styled spans, an Info.plist usage description, mockup copy that moves to SwiftUI, or a locale test.
+description: Add, change, review, and test interface strings in Veyrandi with String Catalogs, for the English and Russian interfaces. Use when a change adds or edits visible text, a plural or count phrase, a sentence with styled spans, an Info.plist usage description, or a locale test.
 ---
 
 # Veyrandi localization
@@ -91,20 +91,6 @@ For Info.plist text (usage descriptions, the display name), declare the key in
 `ru` values under the same key in `App/InfoPlist.xcstrings`. A new protected
 resource also needs [ios-privacy](../ios-privacy/SKILL.md).
 
-## From a mockup
-
-The mockups keep draft copy in `L10N` (tab names), `RU_COPY` with `tr()`
-(English text to Russian), `L2` pairs, and `MESSAGES` with `msg()` (whole
-sentences with `{name}` placeholders). Use
-[ios-mockup-implementation](../ios-mockup-implementation/SKILL.md) for the
-screen. For its strings:
-
-- Take a `MESSAGES` sentence as one entry. Change each `{name}` to an
-  interpolated value. Check the Russian order and use positional placeholders.
-- The mockup Russian is a draft. Check it against the DESIGN.md copy rules
-  before you add it.
-- Do not copy JavaScript that joins text, for example a date range built from a
-  day and a translated month. Use a format style.
 
 ## Review
 

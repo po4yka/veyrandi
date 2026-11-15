@@ -654,20 +654,6 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(list(results.glob("*.json"))), 12)
 
-    def test_opt_in_parity_export_is_excluded_from_shards_and_accounted(self):
-        opt_in = inventory("ParityTreeExportTests/testExportsTree()")
-        kept = inventory("ParityTreeExportTestsLike/testKept()")
-        self.path.write_text(json.dumps(self.entries + opt_in + kept))
-        results = self.make_results()
-        plan = json.loads((self.output / "plan.json").read_text())
-        self.assertEqual(plan["optInExcluded"], opt_in)
-        self.assertNotIn(opt_in[0], plan["uiInventory"])
-        self.assertIn(opt_in[0], plan["inventory"])
-        self.assertIn(kept[0], plan["uiInventory"])
-        self.assertFalse(any(opt_in[0] in batch["inventory"] for batch in plan["batches"]))
-        result = self.invoke("aggregate", self.output / "plan.json", results)
-        self.assertEqual(result.returncode, 0, result.stderr)
-
     def test_missing_shard_cannot_pass(self):
         results = self.make_results()
         (results / "ui-0.json").unlink()

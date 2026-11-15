@@ -1,6 +1,6 @@
 import XCTest
 
-/// The Settings rows of the 2026-11-11 mockup gaps: spaces, Help, Connections, and the setup reason.
+/// The Settings rows of the 2026-11-11 native gaps: spaces, Help, Connections, and the setup reason.
 @MainActor
 final class NativeSettingsGapsTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }

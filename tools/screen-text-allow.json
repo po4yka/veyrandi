@@ -1,8 +1,6 @@
 {
   "about": "Screen text that tools/screen_text_lint.py accepts. kind accepted: the text is content under DESIGN.md section 1. kind debt: native copy from before the 2026-11-03 simplicity standard; fix it in the next change to its screen, then remove the entry. The lint reports an entry that no longer matches any copy.",
   "allow": [
-    {"text": "Calculator adds + − × ÷ buttons above the amount and turns on Amount arithmetic.", "kind": "accepted", "reason": "Names the effect of a setting on another screen."},
-    {"text": "Your check is ready. Open Veyrandi to see it.", "kind": "accepted", "reason": "Notification body; opening the app is the action."},
     {"text": "Open Veyrandi to see this.", "kind": "accepted", "reason": "Siri and Shortcuts result; opening the app is the action."},
     {"text": "The total is incomplete. Open Veyrandi to see it.", "kind": "accepted", "reason": "Siri and Shortcuts result; the state comes first and opening the app is the action."},
     {"text": "Add source data to see this block.", "kind": "debt", "reason": "Native empty block; state the missing input."},

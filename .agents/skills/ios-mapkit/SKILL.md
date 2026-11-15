@@ -18,8 +18,7 @@ Each source owns its part. Report a conflict; do not resolve it in code.
 | Topic | Owner |
 | --- | --- |
 | Maps have a location/list equivalent; denied location leaves the page usable; a place keeps its map position; consent and Location level text; the Places report | [DESIGN.md](../../../DESIGN.md) section 8 (owner decision 2026-10-11) |
-| Places report composition, card, list, filters, search order, states, iPad layout, open items | [Root handoff](../../../docs/design/mockups/root-screens.handoff.md), section "Places report: spending map" |
-| Mockup code | `docs/design/mockups/root-screens.html`, region "Places report"; find it with `.agents/skills/ios-html-mockup/scripts/mockup-map.py <file> --find places` |
+| Places report composition, card, list, filters, search order, states, iPad layout, open items | [Places report design](references/places-report.md) |
 | Place data is optional; unavailable map routes keep manual entry and local views | [Product decisions](../../../docs/product-decisions.md) |
 | Purchase location, location precision (open), location kept out of diagnostics | [F-017](../../../docs/features/records/f-017-attachments-and-location.md) |
 | `Place`, `GeoLocation`, the event place reference | [Data model](../../../docs/data-model.md) and `Sources/VeyrandiCore/Domain/Life/Contexts.swift` |
@@ -37,7 +36,7 @@ Each source owns its part. Report a conflict; do not resolve it in code.
   and the address text. Validation of `GeoLocation` stays in Core.
 - A record refers to a place, not to a name. Two places with one name stay apart.
   A name saved without a search result is a place without a map position.
-- `Place` has no field for an `MKMapItem.Identifier` now. The handoff treats the
+- `Place` has no field for an `MKMapItem.Identifier` now. The Places report design treats the
   search result reference as that identifier. Adding the field is a data model
   change: follow the pre-release policy (change the model directly, no migration).
 - Place totals come from Core report rules (refunds lower a place total; a record
@@ -63,14 +62,14 @@ Details and typechecked code are in [SwiftUI map](references/swiftui-map.md).
   [ios-localization](../ios-localization/SKILL.md).
 - Selection motion follows [ios-motion-design](../ios-motion-design/SKILL.md);
   with Reduce Motion the selection is a static change.
-- Clustering is an open item in the handoff. SwiftUI `Map` has no clustering API
+- Clustering is an open item in the Places report design. SwiftUI `Map` has no clustering API
   in the iOS 26 or 27 SDK. `MKMapView` has `clusteringIdentifier` on its annotation
   views. Ask the owner before you choose a UIKit map or app-side grouping.
 
 ## Place search and current place
 
 - Search as the person types with `MKLocalSearchCompleter`; resolve the chosen
-  completion with `MKLocalSearch`. Saved places come first (handoff order).
+  completion with `MKLocalSearch`. Saved places come first (Places report design order).
 - Name the current place with `MKReverseGeocodingRequest`. `CLGeocoder` is
   deprecated in iOS 26 ("Use MapKit"); do not use it. Use `MKGeocodingRequest`
   for an address string.
@@ -86,11 +85,11 @@ Details and typechecked code are in [SwiftUI map](references/swiftui-map.md).
 - Ask for when-in-use access only, at the moment the person uses a location
   feature. No background location, no "Always", and no location updates while
   the feature is not on screen.
-- `MapUserLocationButton` shows only when access is allowed (handoff). Denied
+- `MapUserLocationButton` shows only when access is allowed (Places report design). Denied
   access shows the Location is off line and leaves search, the list, and saved
   places usable.
 - Before you change `NSLocationWhenInUseUsageDescription`, compare its text with the
-  consent text in DESIGN.md section 8 and the handoff. Do not say that data stays
+  consent text in DESIGN.md section 8 and the Places report design. Do not say that data stays
   on the device. Localize it in `App/InfoPlist.xcstrings`.
 - Review collected data and the privacy manifest with
   [ios-privacy](../ios-privacy/SKILL.md). Apple Maps receives the search text,

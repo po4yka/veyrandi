@@ -24,7 +24,7 @@
                 case .orb:
                     // The orb and its name when the name fits in about the width of the eye item of the other roots.
                     // A wider name, as in Russian or at a large text size, pushed the labeled Add into the system
-                    // overflow, so the orb stands alone there, as in the mockup.
+                    // overflow, so the orb stands alone there.
                     // A toolbar proposes no width, so the limit proposes one to the choice.
                     WidthLimit(width: Self.namedWidth) {
                         ViewThatFits(in: .horizontal) {

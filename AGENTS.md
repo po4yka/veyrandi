@@ -78,8 +78,7 @@ Load only the sources relevant to that boundary:
 | --- | --- |
 | Setup and commands | `README.md` |
 | Product screens, interaction, appearance, accessibility | `DESIGN.md`; its section map names the file for each topic |
-| HTML app screens | `.agents/skills/ios-html-mockup/SKILL.md`; `docs/design/AGENTS.md` for work there |
-| SwiftUI screen with a mockup | `.agents/skills/ios-mockup-implementation/SKILL.md`; design and specs take priority over the mockup |
+| Explore or compare screen designs | `.agents/skills/ios-ui-prototype/SKILL.md`; SwiftUI is the only design source, so make no HTML mockups |
 | Financial rules, storage, business objects | `docs/product-decisions.md`, `docs/domain-model.md`, `docs/data-model.md` |
 | Amounts, calculations, Core business types | `docs/numerical-contracts.md`, `docs/business-models.md`, then the relevant engine document they link |
 | Sync, sharing, key recovery | `docs/architecture/security-and-recovery.md` |

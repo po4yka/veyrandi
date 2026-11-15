@@ -247,10 +247,8 @@ every mode. Graphite has no hue, so it depends fully on these cues. Each colored
 element also has a text or symbol equivalent.
 
 **Contrast floors and the gate.** The token source stores the floors.
-`tools/color_tokens.py --gate` checks the stored values, and
-`.agents/skills/ios-html-mockup/scripts/token-matrix.py --gate` checks the tokens
-of a rendered page. Both read the floors from the token source, and a finding
-fails the check.
+`tools/color_tokens.py --gate` checks the stored values against the floors in
+the token source, and a finding fails the check.
 
 | Pair | Floor | IC floor |
 | --- | --- | --- |

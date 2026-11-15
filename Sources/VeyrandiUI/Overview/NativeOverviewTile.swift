@@ -40,7 +40,7 @@
                 if kind == .goals, let goalTarget {
                     targetReadout(goalTarget)
                 }
-                // The change in words sits under the amount owed, above its line (mockup `ovDebtTile`).
+                // The change in words sits under the amount owed, above its line.
                 if kind == .liabilities, !hidden, let change = snapshot.capital.liabilityChange {
                     liabilityChange(change)
                 }
@@ -214,7 +214,7 @@
         /// The tile chart, and for the goal its caption beside the ring.
         @ViewBuilder var chartRow: some View {
             if goalBeside {
-                // The small ring with what is left beside it (mockup `ovGoalTile`), or under it.
+                // The small ring with what is left beside it, or under it.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
                         NativeOverviewTileChart(kind: kind, snapshot: snapshot).frame(width: 72)

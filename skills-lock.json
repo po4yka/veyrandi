@@ -7,104 +7,9 @@
     "foundation-models": "Vendored body of 694 lines with the recorded SDK 27 corrections. A split into references/ changes vendored content; consider it at the next upstream update."
   },
   "skills": {
-    "design-artifact": {
-      "files_sha256": {
-        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "b7c57b3ad65afe05dcb082e9610a450ca0f1324888d4a0f6b6e8d3c606d15330",
-        "agents/openai.yaml": "376053c38f57e6b6ff24cc5f395c95ad539b400ca296c86034eaf6d71369d056"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/design-artifact",
-        "repository": "https://github.com/plannotator/effective-html",
-        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
-        "type": "github"
-      },
-      "tree_sha256": "60e00af29ad60d4df59859b926777f36874d442665e63ba377e1b8a7fa1bc2a7"
-    },
-    "html": {
-      "files_sha256": {
-        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "d8233543e9284492e64ee715994cc96058ee95beb88ed4e4170459c4f96b63ff",
-        "agents/openai.yaml": "2ff14167e222e63017342fb000ef73f6e92121f6467dc6432759cf7a84f28238",
-        "references/charts-and-data.md": "c9bc9e002d2fc6f2a31b3698e6d828e755b4673fbf2ab0e036eb6c7ffbd5a4f3",
-        "references/creative-direction.md": "47b82ae5ccd58ef685bd69143b29ba1ac35e6b133695749a9e31b3454c773d21",
-        "references/diagrams.md": "5139d248ec08b7501c6aeeec7586c664dbbf6de4a5f2e6d792dc1c6b452948a3",
-        "references/documents-and-presentations.md": "b62a4d6a93ed2abe0b7eb49d93f6cc9a00379512268a186a1927d072926d5a54",
-        "references/interfaces.md": "a01ab662dc268442e94cd84310c06e6585e8b2e540ec729b2e99826df6a2733b"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/html",
-        "repository": "https://github.com/plannotator/effective-html",
-        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
-        "type": "github"
-      },
-      "tree_sha256": "d918914a26cdf9e53f44ba172bb30cb7c1d110a8615a242bdb65d349d6c7fc02"
-    },
-    "html-diagram": {
-      "files_sha256": {
-        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "254a3a4bc7155a92a1b9043e37578bf5d110bbf5251d0c9e7081dd32a7820db3",
-        "agents/openai.yaml": "ff40d59b2ec85ffbd34432672000ad88350e38fe6efc20cf1811be9a1a656ce0"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/html-diagram",
-        "repository": "https://github.com/plannotator/effective-html",
-        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
-        "type": "github"
-      },
-      "tree_sha256": "ee0166727ca7deb66b6862616e91047cce3e4e7e2be760e4887b010e7a0fcc32"
-    },
-    "html-plan": {
-      "files_sha256": {
-        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "01179e0b00721a53080817ed218991767d38cdb6a8860c4614ab5e5c45c79930",
-        "agents/openai.yaml": "25cff822f6a3c53601914a1b7c2584e7352d4e33f75e5485511b52ccedc82129"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/html-plan",
-        "repository": "https://github.com/plannotator/effective-html",
-        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
-        "type": "github"
-      },
-      "tree_sha256": "793f087ea08c23e2680fa2bf82dde3a4d15494d851b1c0d2e238d45936da8adf"
-    },
-    "html-prototype": {
-      "files_sha256": {
-        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "9e8a28dc1f31301405b352942c4e9c50cf3e475846aaac3b18847a61d18bcf3f",
-        "agents/openai.yaml": "d102a3bddbde9ec6456f543453f9fcdd3db2ca73997457c8de81af18a3328318"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/html-prototype",
-        "repository": "https://github.com/plannotator/effective-html",
-        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
-        "type": "github"
-      },
-      "tree_sha256": "44c13cd28806138532b780987bbef7c53f2b04b4bc669f1bd8e6a0b97f63c61a"
-    },
-    "html-wireframe": {
-      "files_sha256": {
-        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "7436f18a442cfc7e55d2a7e5f4e2e67c512136bdc100705379913aba115a3302",
-        "agents/openai.yaml": "37e5a68fe60467559528ea8096b698f8be562c7e497813df02883dcc71dd3629"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/html-wireframe",
-        "repository": "https://github.com/plannotator/effective-html",
-        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
-        "type": "github"
-      },
-      "tree_sha256": "802bd03c84fc122c311cf19de002cb3df503e52dfad677f0e5f1997e07850ad0"
-    },
     "ios-accessibility": {
       "files_sha256": {
-        "SKILL.md": "32911282671644a3ca05602c97e3e5f585b86169fd424e3d08905a539ebe562c",
+        "SKILL.md": "66abade098c27bd86fbab9579b9b6242d092a6c918156e771525415b34c8b89b",
         "references/swiftui-patterns.md": "38a3ea99c8548d604e3b1d9ddabdde9f1f4026531e78c7c53bae04e66741ee53"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -112,7 +17,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "1319707d8b4b669ffc0377e20a1ae996ec06989c2b6e445ae2f95b5a2b4cb7c6"
+      "tree_sha256": "217b2a0359954a37945f95f9ed2f633f09d5b76bee6ef495932fc175baff2c46"
     },
     "ios-build-test": {
       "files_sha256": {
@@ -127,52 +32,11 @@
       },
       "tree_sha256": "c6d68b93f9bca75cc3f731252fc2b4ec79bcdfbcd537fede7211345f8ecbbbb7"
     },
-    "ios-html-mockup": {
-      "files_sha256": {
-        "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "f2ec4b0007b9b335c2e9f5e4618ae9f568db7854616ef9d0846da41bce3d867d",
-        "agents/openai.yaml": "1621ec276cc227931b17d359e5f6e1a38f44442080f222fbad3be24a514ca664",
-        "references/critique.md": "4f1fdf1192f0d4133fde5b008351b5d6924355fbb835bdad047cf46826d1025d",
-        "references/design-research.md": "8b9b7d81c6d452246b738badc3f13c9fe53b912ea615c257b6120173439bab53",
-        "references/native-component-map.md": "38f43be5c503d14dc64cc0449161770e6dd228b9a34f732e4bb1ec69adcb30bc",
-        "references/native-handoff.md": "21210d0be73db43b4763b03f4757974aab11bbba0a729f887e983731eff532ed",
-        "references/render-check.md": "d65e2cc0e469bcad3e916dc1ce2ba5983e92155713c3ca26ad5564d8faf8a896",
-        "references/selling-screens.md": "58042e68ae6f7ed66bf116f9d7b4f60117b9e603e5110c810a49a33ded79f00d",
-        "references/sf-symbols-export.md": "dd968ddd97fd0a5e3be837effd758d702ecdb387a8d324c00312883e83ed3bf5",
-        "references/taste-review.md": "5ee339f41a32095b2dc31eb1ce1cf604befef89eedaec0734babd9c42ecf7fe4",
-        "references/visual-system.md": "37e9dc221ee11786984ac6e5bb373690840a6a6cf4eb0210798141b36b3790f5",
-        "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
-        "scripts/mockup-map.py": "2d8d0d555b825200d9558cc445dfe16c58e04f8abc7f17b3610b98014a0f2905",
-        "scripts/render-audit.js": "eef4a32ed0f191a674ce9246ec88684ac39b9818f68ff381ecea5f04ad6b99dc",
-        "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
-        "scripts/token-matrix.py": "44adc5c2d63cf8a640090dcf77f0fd2bfb09b92fc64f87c95536dbf540164d0b"
-      },
-      "license": "PolyForm-Noncommercial-1.0.0",
-      "source": {
-        "author": "po4yka",
-        "type": "local"
-      },
-      "tree_sha256": "1eb0b209396b66da9aa95715ec8a8cf7c4cc3c27386009f644c700563de31eda"
-    },
-    "ios-mockup-implementation": {
-      "files_sha256": {
-        "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "bea782e3a38ecfb7c8120b4116b6f521d1d92e0125cfe1798b403894dd815a9d",
-        "agents/openai.yaml": "dfd354c925972f434d7ffdbd0b249c2588a7b108573eb18398fb05be520ea4e6",
-        "references/component-crosswalk.md": "fb25f4ca6a88ecb7890758644f39826223585a545d59c37b6f2b42993d4b31a2"
-      },
-      "license": "PolyForm-Noncommercial-1.0.0",
-      "source": {
-        "author": "po4yka",
-        "type": "local"
-      },
-      "tree_sha256": "cddba8b03a32444d2ed0d230fc1bd8e249820d585d7cc35a4df2ee241b0bc8c6"
-    },
     "ios-motion-design": {
       "files_sha256": {
-        "SKILL.md": "e56711cd1580cc162ebc722def9439a141fba213c458a9290babdcbf56da5669",
-        "references/vocabulary.md": "f5a45cf5e326b9432e5e673138ab829f0e7620d2b9d141068a794147a46b207f",
+        "SKILL.md": "203b6a6d2b2acd0adc556a749485b588f7db8ea6354bab632adc801c6faaf8e1",
         "references/native-crosswalk.md": "4089e1eab330907415b8c55298f16f9620daa7347811ee4dfc35689c5bf2deed",
+        "references/vocabulary.md": "f5a45cf5e326b9432e5e673138ab829f0e7620d2b9d141068a794147a46b207f",
         "scripts/motion_frames.swift": "1c04a511c4e5c78f7ffee1a77c33ec565b6904ecf4a148fbd937288446f91df2"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -180,7 +44,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "0b74961a126793c8ad7d5b997887bc11ca2261b326e6f1eadf2053c113ef3157"
+      "tree_sha256": "0e1503fe2ecc3097440f8b4340ac59b76bc0bb14593d553a9018b6a20cbcb182"
     },
     "ios-motion-review": {
       "files_sha256": {
@@ -208,7 +72,7 @@
     "ios-ui-prototype": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "d827f619b46c26a771901a676598f9f8c6b02d9142d1ab005e2b125bf16072fe",
+        "SKILL.md": "992d94d10aa2fb51ccb429c29d2f24900ba26005a640c762ceca0948becc3c37",
         "agents/openai.yaml": "1c9a3b48cb4365676c6490ae0efe639d672bce6008623cc066779ab8dee593a9"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -216,7 +80,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "6bb05f1ced397b89403c6b7e34a497f898406002d8bae7eb70062bc9e1abb337"
+      "tree_sha256": "12bba297807c4c4ee5f5fa59dbbb5e3d9403aa0cafa4b01c449a15ce1f3c58c0"
     },
     "ios-ui-stress-test": {
       "files_sha256": {
@@ -612,7 +476,8 @@
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
         "SKILL.md": "50f855e5a785dd31c7b69b392a903257953468ecdbc57c3f0df5fd7f4f4980a0",
         "templates.md": "446b1bbfb6cc062d841e184376a2f88b0353b38eccb9143355f3d881ce0d5771",
-        "veyrandi-surfaces.md": "32af4caee89bcb04f7c2959e8c8c8df2578f4e3c089cdcda33135c352ae35c8e"
+        "veyrandi-live-activity.md": "b270c95cadea5a4b1c9058dc79ac150d9735f159c01ee29b1cc211d830888e70",
+        "veyrandi-surfaces.md": "060e6b03ab4dfe9769bcfeb1ff49bc595a2114b8d93da4c3e83d3bd5cf977f32"
       },
       "license": "MIT",
       "source": {
@@ -621,7 +486,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "e49a534a3262085f09f868f95e6ff780a350dbd66084323f45260aa9ec997dd6"
+      "tree_sha256": "710ad335791dae33d1f79644a34e52dc8725bf23bfb95039f46c9312a39f28d3"
     },
     "fitness-functions": {
       "files_sha256": {
@@ -730,8 +595,8 @@
     },
     "ios-charts": {
       "files_sha256": {
-        "SKILL.md": "88536084b07fcfeaea7f092d1c8b77c1eeef1dae2be0a665aeacacb0b795eba3",
-        "references/chart-forms.md": "616e011fc835a523d08aad960c92a035757917de106705fa98178dd72e32a4b4",
+        "SKILL.md": "cec2943049bfbf54cbbb553f75d27a9e7377376164398c094c87c3444663435c",
+        "references/chart-forms.md": "62fbdf8f1c329d3113fe043522993f38006441a84bf32f9a6750667ed3ac956b",
         "references/interaction-and-checks.md": "f133bb69b35b3a88e907780e7f1e63cd012101b0f12937c121074b251ed53b7d"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -739,23 +604,23 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "676073f893f78ce61be649682739ee7c4c7e742c2d964337c6749d3a07814769"
+      "tree_sha256": "7e9a65a5c9d9ecbcef2440180cc86cbee819ef6d3bd8cc4c9ffe5dc50051879e"
     },
     "ios-amount-display": {
       "files_sha256": {
         "SKILL.md": "b53873116b8094f14a1acef746a211e290f9d70194d7ae790d17d62f7cbb2065",
-        "references/observed-formats.md": "bb3e8aca398127916ac3e4581a8daf8620bd680789169afbb08cb4a6858cebc7"
+        "references/observed-formats.md": "fd18d281f448fefeb1bcd64d4c3967750c10b89fb0d569db2f879a5261246460"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "96ac2e5ca0c357e25fd90e9290beb86b2919ef713243694f4340c2d7a5319d1a"
+      "tree_sha256": "57b448f4cd8f7a6b08ce669fb1479600de6c96fccbe0134449f32f482e9f8e60"
     },
     "ios-localization": {
       "files_sha256": {
-        "SKILL.md": "38c8070fd1a6d6e568a4cbbb9b2ada3ede9f9ba50214378a686f119850b2553d",
+        "SKILL.md": "d012a5be718808bfdcaaafb715cc17b3e74685752f0d8f17f15789def45a2abe",
         "references/catalog-format.md": "25f441201c37708d15a0f48f3296c4559f45d431c1bb5759e44a4e93f81860b6",
         "references/review-and-testing.md": "1c8f1c62d34d8366a18412494c89e789f0449129b88ffd7242eafddf1df050e0"
       },
@@ -764,25 +629,26 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "a44988947f74c38fd5c028a48586003d28aa998d6a77dea97b0174881bf78c3c"
+      "tree_sha256": "429996357b70fd72545fcfded65c0b3cf263b2d58a0bd5f3f68dec74be62fc23"
     },
     "ios-mapkit": {
       "files_sha256": {
-        "SKILL.md": "0ade784a197992fcfe4c30dec02780c3870b91dc1030e9124e254ec9f9332eaf",
-        "references/checks.md": "71d8fdc74d5f380bdde1936db830cfafbd7ce5d2efe235b4bf45572a90596869",
-        "references/swiftui-map.md": "100114aef61456ed7dbf592198c00d7f50edebe717e43938f984d6216c514bee"
+        "SKILL.md": "6156d371ef12927ca0e4e1027199444123b41b0e9af823c8d659cccae0cd1a85",
+        "references/checks.md": "91f9e263eb230746146526d660a69d3cf895e22cba5b186fcd2ac549f9396fcb",
+        "references/places-report.md": "32491d8553c87b73d6bd1d4ac0b2e4f891e796a1ed0b015c2c9a3ce194da8690",
+        "references/swiftui-map.md": "012e964e32486756fd222fd4193efa87edbe7a45bf034ffc88dfa79d8dcd1bad"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "de62bd6d5699c6d8c2f4f57aa22400d4abbebc2b8799db1466458d73216f783a"
+      "tree_sha256": "756d7d735bb22dd36810d252d16580d9c014ac5b315a84b98a2a5329827f15d3"
     },
     "ios-speech": {
       "files_sha256": {
-        "SKILL.md": "c9bd74fca7252d4357955d1ab2b301d2852defaed6d973482c71370deda2a68d",
-        "references/review-and-tests.md": "5d221110c8ea6c495f5f281897636191ba468c03dfa0416e6ec0be24cf991e40",
+        "SKILL.md": "b0a564faa1b871fee86f937c9df9f7f675fd548bf2d7acc25c75554c494375ca",
+        "references/review-and-tests.md": "9d012635410a7987086260c0d8e2b04c043c8c7558e51785726c8d8e474bf4d3",
         "references/speech-api.md": "fede93edc40cee3d3277d1757b93ba4a9ff6fd685ab6e6713fc1e768231127e2"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -790,7 +656,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "d10c98024bd4757f0d72db54df22746f37bdf5d8031becebc6581e4425ac7847"
+      "tree_sha256": "dfa9c50ed52f582f2b0bf96712c56c8886d09e1421192af636ae032a763e66fc"
     },
     "ios-visionkit": {
       "files_sha256": {
@@ -854,9 +720,13 @@
         "type": "local"
       },
       "files_sha256": {
-        "SKILL.md": "38e0632b8f222d7d9878c0b4973c41b508027e71ef7320da43097a802f8f9a9b"
+        "SKILL.md": "37d3f2ede6ae351229aef40b83c717552ef4defe1ebe5d86ef6b2716e8c71bb5",
+        "references/critique.md": "a86c0095a05932f9ca9dcdcc529872d538c68de1036b3a79727ba1098d15fd9f",
+        "references/design-research.md": "c399ccc043fa212cf2c4f3163d493e0110c3b47e121172ab957b7dfcc879a8c8",
+        "references/selling-screens.md": "737fa9118dee64a072167a9e0473e1c5bd5ddd1256c928a2afcf4312a24992fd",
+        "references/taste-review.md": "68ec73bccfc40472438ecaf9d2c9ccb142d324f430b1d983187d9c2ca3f976d6"
       },
-      "tree_sha256": "ae95aaca06af173b3aea8772380995fd4c9650e8ae51e3e1856c417c1f0bc9c7"
+      "tree_sha256": "a8867cd0fc769e1520f35305131e60c0c864a9f04d7361c1e05789a72fa3d5ee"
     },
     "veyrandi-cli": {
       "files_sha256": {

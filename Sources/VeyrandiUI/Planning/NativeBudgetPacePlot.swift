@@ -6,7 +6,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The plot of the budget pace chart (DESIGN.md section 5, Planning; root mockup `paceChart`): the cumulative
+    /// The plot of the budget pace chart (DESIGN.md section 5, Planning): the cumulative
     /// recorded spending as a daily step line in the chart ink, the part above the limit in the negative color, the
     /// limit as a dashed rule, a thin rule at today, a baseline, and the planned-aware even-pace line as a thin
     /// neutral line (owner decision 2026-11-09). There is no area fill. Hidden amounts keep the baseline and two

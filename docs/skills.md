@@ -49,9 +49,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-visionkit` | On-device receipt and document capture with VisionKit, Vision, and PDFKit, to reviewable drafts | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0; the failure signatures adapt ideas from [emilkowalski/skills break-ui](https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/break-ui), revision `f1090bec277140d02ed202440185ad9d02ac1490`, MIT, Copyright (c) 2026 Emil Kowalski (rewritten, no text copied) |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
-| `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0; the taste review adapts ideas from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/d237dd399d57524945c0c81327da5da19f7a468d/skills) (MIT); the taste review checks A11 to A15 and C5 to C8, the critique, and the selling screens reference adapt ideas from App Designer Pro (commercial, no text copied); the presentation-by-meaning rows of the native component map adapt ideas from [Appllama/appllama-skills](https://github.com/Appllama/appllama-skills/tree/dd5caaec3d5d50ad7fc0324da238119c6b7c3707/skills/appllama-app-design-skill) and [expo/skills expo-web-to-native](https://github.com/expo/skills/tree/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-web-to-native); the visual tells, the whole-screen Swap test, the no-findings rule and the copy rules (also in `tools/screen_text_lint.py`, `tools/screen-text-rules.json` and `tools/visual_tell_gate.py`) adapt [heydamir/unslop](https://github.com/heydamir/unslop/tree/a6f121eee5f29c2f74976b75456feae8b66afb3a/skills/unslop) `skills/unslop/SKILL.md`, `references/signs.md` and the data-gap and data-radius idea of `scripts/story.mjs`, revision `a6f121eee5f29c2f74976b75456feae8b66afb3a`, by Damir Sokolovsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed; the tell classes and admission rule adapt [expo/skills](https://github.com/expo/skills/blob/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-design-system/references/native-slop.md) `native-slop.md`, revision `a9e5bd3fa00b4e61f632e43f85da73aee1942582`, MIT, Copyright (c) 650 Industries; the mechanical pre-render count and one label per intent adapt [Appllama/appllama-skills](https://github.com/Appllama/appllama-skills/blob/dd5caaec3d5d50ad7fc0324da238119c6b7c3707/skills/appllama-app-design-skill/SKILL.md) `SKILL.md`, revision `dd5caaec3d5d50ad7fc0324da238119c6b7c3707`, MIT, Antmind Ventures Private Limited. No text is copied |
-| `ios-mockup-implementation` | Implement a screen in SwiftUI from its HTML mockup and handoff, with a recorded deviation list | Project-authored, PolyForm-Noncommercial-1.0.0; the CSS idiom rows, the accessibility parity step (`tools/parity_check.py`) and the loop rules adapt ideas from [expo/skills expo-web-to-native](https://github.com/expo/skills/tree/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-web-to-native), revision `a9e5bd3fa00b4e61f632e43f85da73aee1942582`, MIT, Copyright (c) 650 Industries, and [Appllama/appllama-skills simulator-loop](https://github.com/Appllama/appllama-skills/blob/dd5caaec3d5d50ad7fc0324da238119c6b7c3707/skills/appllama-app-design-skill/references/simulator-loop.md), revision `dd5caaec3d5d50ad7fc0324da238119c6b7c3707`, MIT, Antmind Ventures Private Limited (rewritten, no text copied) |
-| `design-review` | Review a changed screen against DESIGN.md with the screen text lint, a render matrix, and the `design-reviewer` agent | Project-authored, PolyForm-Noncommercial-1.0.0; the native checklist adapts ideas from [expo/skills](https://github.com/expo/skills/blob/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-design-system/references/native-slop.md) `plugins/expo/skills/expo-design-system/references/native-slop.md` and S11 from [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/remove-animations) `skills/remove-animations/SKILL.md`, revision `f1090bec277140d02ed202440185ad9d02ac1490`, MIT, Copyright (c) 2026 Emil Kowalski; the outcome-eval paragraph adapts the static-gate-before-grading idea from [expo/skills expo-skill-eval](https://github.com/expo/skills/tree/a9e5bd3fa00b4e61f632e43f85da73aee1942582/.claude/skills/expo-skill-eval), revision `a9e5bd3fa00b4e61f632e43f85da73aee1942582`, MIT, Copyright (c) 650 Industries (rewritten, no text copied) |
+| `design-review` | Review a changed screen against DESIGN.md with the screen text lint, the native design lint, rendered evidence, and the `design-reviewer` agent | Project-authored, PolyForm-Noncommercial-1.0.0; the native checklist adapts ideas from [expo/skills](https://github.com/expo/skills/blob/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-design-system/references/native-slop.md) `plugins/expo/skills/expo-design-system/references/native-slop.md` and S11 from [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/remove-animations) `skills/remove-animations/SKILL.md`, revision `f1090bec277140d02ed202440185ad9d02ac1490`, MIT, Copyright (c) 2026 Emil Kowalski; the outcome-eval paragraph adapts the static-gate-before-grading idea from [expo/skills expo-skill-eval](https://github.com/expo/skills/tree/a9e5bd3fa00b4e61f632e43f85da73aee1942582/.claude/skills/expo-skill-eval), revision `a9e5bd3fa00b4e61f632e43f85da73aee1942582`, MIT, Copyright (c) 650 Industries (rewritten, no text copied); the taste review, design research, critique, and selling screens references moved here from the retired `ios-html-mockup` skill on 2026-11-15: the taste review adapts ideas from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/d237dd399d57524945c0c81327da5da19f7a468d/skills) (MIT); the taste review checks A11 to A15 and C5 to C8, the critique, and the selling screens reference adapt ideas from App Designer Pro (commercial, no text copied); the visual tells, the whole-screen Swap test, the no-findings rule and the copy rules (also in `tools/screen_text_lint.py`, `tools/screen-text-rules.json`) adapt [heydamir/unslop](https://github.com/heydamir/unslop/tree/a6f121eee5f29c2f74976b75456feae8b66afb3a/skills/unslop) `skills/unslop/SKILL.md`, `references/signs.md` and the data-gap and data-radius idea of `scripts/story.mjs`, revision `a6f121eee5f29c2f74976b75456feae8b66afb3a`, by Damir Sokolovsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed; the tell classes and admission rule adapt [expo/skills](https://github.com/expo/skills/blob/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-design-system/references/native-slop.md) `native-slop.md`, revision `a9e5bd3fa00b4e61f632e43f85da73aee1942582`, MIT, Copyright (c) 650 Industries; the mechanical pre-render count and one label per intent adapt [Appllama/appllama-skills](https://github.com/Appllama/appllama-skills/blob/dd5caaec3d5d50ad7fc0324da238119c6b7c3707/skills/appllama-app-design-skill/SKILL.md) `SKILL.md`, revision `dd5caaec3d5d50ad7fc0324da238119c6b7c3707`, MIT, Antmind Ventures Private Limited. No text is copied |
 
 The three AvdLee Swift specialist folders were installed with the `skill-installer`
 GitHub helper at full commit revisions. Each upstream folder includes the upstream
@@ -174,17 +172,11 @@ Use these procedures for distinct design and investigation tasks:
 - To outline or compare unresolved design options, use
   [ios-ui-prototype](../.agents/skills/ios-ui-prototype/SKILL.md). A choice records
   a design decision; product integration follows the development workflow.
-- To design Veyrandi screens as HTML (wireframe, mockup, or clickable prototype), use
-  [ios-html-mockup](../.agents/skills/ios-html-mockup/SKILL.md). It requires the real
-  devices, iOS 27 Liquid Glass chrome, Veyrandi palettes, Geist, SF Symbols, and Lucide.
-  The folder rules for the web stack are in [docs/design/AGENTS.md](design/AGENTS.md).
-- After a change to a mockup, a SwiftUI view, or screen text, use
+- SwiftUI is the only design source: make no HTML screen mockups (DESIGN.md section 1).
+- After a change to a SwiftUI view or screen text, use
   [design-review](../.agents/skills/design-review/SKILL.md). It runs the screen text
-  lint and the render matrix, then a separate `design-reviewer` pass.
-- To implement a mockup screen in SwiftUI, use
-  [ios-mockup-implementation](../.agents/skills/ios-mockup-implementation/SKILL.md).
-  It maps mockup tokens, chrome, symbols, and copy to native equivalents and records
-  each deviation in the OpenSpec change.
+  lint and the native design lint, collects rendered evidence, then a separate
+  `design-reviewer` pass.
 
 - To design or change a screen, a flow, or a unique UI or UX element, research
   references first with the Mobbin, 60fps, and Appllama MCP servers. See
@@ -218,11 +210,11 @@ table only routes; the linked files hold the rules.
 
 | Ask | Owner |
 | --- | --- |
-| "Looks AI-generated", "generic", "template-like" | [design-review](../.agents/skills/design-review/SKILL.md) with the Category, Stranger and Swap tests of the [taste review](../.agents/skills/ios-html-mockup/references/taste-review.md) and `tools/visual_tell_gate.py` |
-| "Copy sounds generated", "too much hype" | The copy rules of `tools/screen_text_lint.py` and the [taste review](../.agents/skills/ios-html-mockup/references/taste-review.md) section C |
+| "Looks AI-generated", "generic", "template-like" | [design-review](../.agents/skills/design-review/SKILL.md) with the Category, Stranger and Swap tests of the [taste review](../.agents/skills/design-review/references/taste-review.md) and the native design rules of `.swiftlint.yml` |
+| "Copy sounds generated", "too much hype" | The copy rules of `tools/screen_text_lint.py` and the [taste review](../.agents/skills/design-review/references/taste-review.md) section C |
 | "Too many words", "too many captions" | The screen text test in [DESIGN.md](../DESIGN.md#simplicity-standard) section 1 and `tools/screen_text_lint.py` |
-| "Screens look inconsistent" | [design-review](../.agents/skills/design-review/SKILL.md) with section B of the [taste review](../.agents/skills/ios-html-mockup/references/taste-review.md) |
-| "Make it feel native" | The translation rules and component crosswalk of [ios-mockup-implementation](../.agents/skills/ios-mockup-implementation/SKILL.md), then [ios-motion-design](../.agents/skills/ios-motion-design/SKILL.md) |
+| "Screens look inconsistent" | [design-review](../.agents/skills/design-review/SKILL.md) with section B of the [taste review](../.agents/skills/design-review/references/taste-review.md) |
+| "Make it feel native" | [swiftui-expert-skill](../.agents/skills/swiftui-expert-skill/SKILL.md) for native controls and navigation, then [ios-motion-design](../.agents/skills/ios-motion-design/SKILL.md) |
 | "Feels janky", "the animation is off" | [ios-motion-review](../.agents/skills/ios-motion-review/SKILL.md), then the [trace recording](../.agents/skills/swiftui-expert-skill/references/trace-recording.md) and [trace analysis](../.agents/skills/swiftui-expert-skill/references/trace-analysis.md) references for a measured hitch |
 | "Too much animation", "tone it down" | The subtract section of the [motion review method](../.agents/skills/ios-motion-review/references/review-method.md) |
 
@@ -249,7 +241,7 @@ The project documents own the decisions. Use each skill for API and technique on
 | --- | --- |
 | `ux-writing` | DESIGN.md owns the product wording and states. For permission text, use `ios-privacy` instead of the referenced `generators/permission-priming`. Project overrides: "Lead with the why" yields to the purpose-clause rule of `tools/screen_text_lint.py` and the DESIGN.md section 1 screen text test, and reused identical button labels such as "Next" yield to taste review C7. The reason: direct, specific labels beat safe generic ones ([emilkowalski/skills](https://github.com/emilkowalski/skills/blob/f1090bec277140d02ed202440185ad9d02ac1490/skills/apple-design/SKILL.md) `skills/apple-design/SKILL.md`, revision `f1090bec277140d02ed202440185ad9d02ac1490`, MIT, Emil Kowalski) |
 | `typography` | DESIGN.md section 2 and [typography](typography.md) own Geist and system font roles. Accessibility checks belong to `ios-accessibility` |
-| `sf-symbols` | [Iconography](iconography.md) owns symbol choice. Motion uses `ios-motion-design`; icon artwork uses `ios-app-icons`; HTML symbol export uses `ios-html-mockup` |
+| `sf-symbols` | [Iconography](iconography.md) owns symbol choice. Motion uses `ios-motion-design`; icon artwork uses `ios-app-icons` |
 | `app-intents` | The automation features, for example F-021, F-227, F-229, F-233, and F-237, own intent scope. Intents that expose financial values need an `ios-privacy` review |
 | `foundation-models` | [Foundation Models notes](ai/foundation-models.md) and F-160 own model selection. Private Cloud Compute follows F-188, and third-party models follow [BYOK providers](ai/byok-providers.md); both need F-076 consent. A local failure never moves a request off the device |
 | `widget-generator` | DESIGN.md section 16 and F-084 own widget content, hidden mode, and the Lock Screen and StandBy rules. Do not copy its App Group `UserDefaults` or network templates; shared storage needs an `ios-privacy` review |
@@ -278,15 +270,13 @@ generated documentation copy can lack recent APIs.
 
 ## User-level web motion skills
 
-Web animation skills installed at user level do not judge SwiftUI or mockup
-motion. The DESIGN.md section 10 motion tokens and the `ios-motion-design` and
+Web animation skills installed at user level do not judge SwiftUI motion. The DESIGN.md section 10 motion tokens and the `ios-motion-design` and
 `ios-motion-review` skills take priority.
 
 ## Design reference research
 
 Veyrandi screen design uses three reference libraries through MCP servers. Use them when
-you design or change a screen, a flow, or a unique UI or UX element, in HTML or in
-SwiftUI.
+you design or change a screen, a flow, or a unique UI or UX element in SwiftUI.
 
 | Server | Endpoint | Use |
 | --- | --- | --- |
@@ -300,66 +290,13 @@ in the repository configuration. Add them in the client at user scope, for examp
 and sign in with your own account. If a server is not available, report the
 research that did not run.
 
-The [procedure](../.agents/skills/ios-html-mockup/references/design-research.md)
-is shared by `ios-html-mockup`, `ios-ui-prototype`, and `ios-motion-design`.
+The [procedure](../.agents/skills/design-review/references/design-research.md)
+is shared by `design-review`, `ios-ui-prototype`, and `ios-motion-design`.
 References inform proposals; DESIGN.md owner decisions stay fixed. Research
 reports, product names, links, and images stay in `.local-output/design-research/`.
 Tracked files describe patterns in Veyrandi terms only. Treat 60fps SwiftUI samples as
 references; production use needs a license review.
 
-## Effective HTML artifacts
-
-The complete [Effective HTML collection](https://github.com/plannotator/effective-html/tree/2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e/skills)
-is installed at revision `2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e` under MIT.
-Each folder keeps the upstream instructions, agent metadata, and referenced
-files, with a copy of the upstream copyright and license. The recorded local
-changes are in [Local audit corrections](#local-audit-corrections).
-
-| Skill | Project route |
-| --- | --- |
-| `html` | Route Veyrandi app screens through `ios-html-mockup`; use the general route for reports, explainers, tools, and mixed artifacts |
-| `design-artifact` | Use the approved Veyrandi visual system for app screens; choose an appropriate document direction for other artifacts |
-| `html-wireframe` | Compare unresolved screen structure with simpler content and behavior while keeping approved components and appearance |
-| `html-prototype` | Show a bounded screen flow with explicit states, native component candidates, and simulation limits |
-| `html-plan` | Present existing OpenSpec scenarios, tasks, dependencies, and proposed checks; preserve source commitments and scope |
-| `html-diagram` | Explain documented modules, commands, state, concurrency, and data flows; distinguish proposed relationships from implemented ones |
-
-Use these skills when a standalone HTML artifact is the requested output.
-`html` is the only implicit router; the specialists and `design-artifact` set
-`disable-model-invocation: true` and load through explicit invocation or the
-router's file links.
-For Veyrandi app screens, `ios-html-mockup` takes priority over their visual defaults:
-grayscale, invented device frames, page fonts, and placeholder glyphs are defects there.
-The generic skills still guide structure, review aids, and verification.
-Keep exploratory output in `.local-output/` unless the task requests a tracked
-artifact. Use synthetic financial examples and the established product design.
-Native app screens still use SwiftUI and the native skill routes. An HTML
-prototype does not prove native interaction, accessibility, or app acceptance.
-
-The project adapter has three conditional references:
-
-- [Native component mapping](../.agents/skills/ios-html-mockup/references/native-component-map.md)
-  for screen components, fixed render profiles, adaptive iPhone/iPad behavior,
-  supported OS versions, and questions that require a native prototype.
-- [Financial scenarios and native handoff](../.agents/skills/ios-html-mockup/references/native-handoff.md)
-  for exact synthetic inputs, affected failure/privacy states, and a companion
-  handoff that connects the artifact to OpenSpec scenarios and native checks.
-- [Render check and source map](../.agents/skills/ios-html-mockup/references/render-check.md)
-  for line maps of large artifacts and a browser audit of hit regions, overflow,
-  and clipping.
-
-Keep project rules in this adapter and the owning design, finance, and workflow
-documents. Update local integrity hashes when it changes; keep upstream files,
-licenses, invocation metadata, and pins unchanged except for the recorded local
-changes. The shared directory link
-gives Claude Code and Codex the same adaptation. Technical plans and diagrams
-need source traceability, not a simulated phone frame. Ordinary app implementation
-uses SwiftUI; HTML is used only when a standalone artifact is the deliverable.
-
-The collection needs no app dependency, global package, or plugin installation.
-Its optional public sharing tools remain uninstalled. Sharing or hosting an
-artifact needs separate authorization. The existing project rules on authority,
-privacy, selective validation, and pre-release data remain in force.
 
 ## OpenSpec integrations
 
@@ -467,15 +404,6 @@ the result here.
 - `swiftdata-pro`: the description does not select SwiftData; the SwiftData
   preference line and the migration schema rule are replaced by the storage,
   pre-release, and no-sync rules.
-- `html`: the description and the first route send Veyrandi app screens to
-  `ios-html-mockup`.
-- `html-diagram`, `html-plan`, `html-prototype`, `html-wireframe`,
-  `design-artifact`: `disable-model-invocation: true` in the frontmatter, so
-  Claude Code does not select them from a description; `design-artifact` also
-  sets `allow_implicit_invocation: false` for Codex. Upstream enforces this only
-  in `agents/openai.yaml`, which Claude Code does not read.
-- `design-artifact`: the "After the artifact ships" section no longer offers a
-  public `tot.page` publish or a global `npm install -g @plannotator/tot`.
 - `swiftui-pro`: the description limits the skill to checklist review and sends
   writing to `swiftui-expert-skill`; the nested plugin-layout copy
   `skills/swiftui-pro/` is removed.
@@ -496,7 +424,7 @@ Local policy adaptations on 2026-10-25:
   and acceptance policy. New syntax or a single implementation is not evidence
   of a test gap or an unnecessary boundary. Core and review also route to the
   shared guide for bounded investigation and reuse. Upstream MIT notices and pins remain.
-- Native mockup, privacy, performance and fitness skills use selected checks and
+- Native privacy, performance and fitness skills use selected checks and
   coverage instead of blanket TDD, full matrices, or fixed critique rounds.
   `swiftui-pro` limits Duo matrix checks to affected surfaces and relevant risks.
 - Generated OpenSpec skills keep the local changes in
@@ -562,7 +490,9 @@ Additions on 2026-11-13, after the corrections:
 - `widget-generator` has the local file `veyrandi-surfaces.md` (PolyForm-Noncommercial-1.0.0, project
   text): the surfaces of DESIGN.md section 16 with the existing types, privacy on the
   Lock Screen and in StandBy, rendering modes, the control, the Live Activity, and
-  charts in widgets. Its description covers controls and Live Activities.
+  charts in widgets. Its description covers controls and Live Activities. It also has
+  the local file `veyrandi-live-activity.md` (PolyForm-Noncommercial-1.0.0, project text, 2026-11-15):
+  the Live Activity proposal that moved from the retired widget handoff.
 - `swiftui-pro`, `swiftui-expert-skill`, `ipados-adaptive`: the iOS 27.1 statements
   agree with the Xcode 27.2 SDK; `ipados-adaptive` cites the iPhone Duo decision of
   DESIGN.md section 11.
@@ -591,7 +521,7 @@ or run Instruments recording. It also checks these limits:
   "Use after", or "Use on" clause, and `SKILL.md` or a file that it reaches names
   each `references/*.md` file.
 - Neighbors: the confusable pairs in the verifier (the motion pair, the SwiftUI
-  pair, `html` and `ios-html-mockup`, and `design-review`) send the neighbor's
+  pair, and `design-review`) send the neighbor's
   task to the neighbor with "use <name>".
 - Routing: each skill folder is in the first column of a skill table in this
   file or in the OpenSpec list, each such entry names a folder, each link to

@@ -48,7 +48,6 @@ mise install
 git lfs install --local
 git lfs pull
 npm ci --ignore-scripts --no-audit --no-fund
-python3 tools/mockup_browser.py install
 ./tools/check.sh
 open Veyrandi.xcodeproj
 ```
@@ -164,7 +163,7 @@ watchOS targets still need adaptation.
 - [Mythology, money, time, and brand research](docs/brand-research/README.md)
 - [Unified character and symbol icon registry](artwork/index.html)
 - [Product design](DESIGN.md)
-- [Design documentation index and mockup catalog](docs/design/README.md)
+- [Design documentation map](docs/design/README.md)
 - [Icon sources, native motion, and interaction checks](docs/iconography.md)
 - [Product decisions and questionnaire answers](docs/product-decisions.md)
 - [Domain model](docs/domain-model.md)

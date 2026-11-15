@@ -4,7 +4,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The budget bar (DESIGN.md section 5, track and strip language; root mockup `mini`): 8 pt high, the chart
+    /// The budget bar (DESIGN.md section 5, track and strip language): 8 pt high, the chart
     /// ink or the identity color of the one category of the budget on a neutral track. An over budget fills to the
     /// limit, keeps a 2 pt gap of surface, and draws the overflow in the negative color; a part shorter than its
     /// round cap stays hidden. A missing limit or an incomplete spending draws a dashed empty track. Hidden amounts

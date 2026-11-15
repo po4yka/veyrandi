@@ -1,4 +1,0 @@
-interface:
-  display_name: "iOS HTML Mockup"
-  short_description: "Design Veyrandi HTML screens and prepare a native iOS handoff"
-  default_prompt: "Use $ios-html-mockup to design these Veyrandi screens with the approved visual system, exact synthetic examples, native component mapping, and a handoff to OpenSpec and TDD."

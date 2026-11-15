@@ -99,26 +99,6 @@ class CopyRuleTests(unittest.TestCase):
 
 
 class ExtractionTests(unittest.TestCase):
-    def test_mockup_copy_is_read_and_review_notes_are_not(self):
-        page = (
-            "<p class=\"help\">${esc(tr('Select rows to see the new balance.'))}</p>\n"
-            "  emptyKey: ['Add a debt to see its payments.', 'Добавьте долг, чтобы видеть платежи.'],\n"
-            "  'Toolbar': 'Панель', 'Change books with the space picker.': 'Меняйте книги.',\n"
-            "<li>Review note: the rows below show each cost.</li>\n"
-        )
-        found = {(f.text, f.line) for f in lint.lint_source("docs/design/mockups/x.html", page, allow=set())}
-        self.assertEqual(found, {("Select rows to see the new balance.", 1), ("Add a debt to see its payments.", 2),
-                                 ("Change books with the space picker.", 3)})
-
-    def test_the_russian_side_of_a_pair_and_an_entry_is_read(self):
-        page = (
-            "  greet: ['Overview', 'Доброе утро, Анна'],\n"
-            "  'Balance': 'Бесшовный баланс',\n"
-            "  'Search': 'Поиск',\n"
-        )
-        found = {(f.text, f.line, f.rule) for f in lint.lint_source("docs/design/mockups/x.html", page, allow=set())}
-        self.assertEqual(found, {("Доброе утро, Анна", 1, "greeting"), ("Бесшовный баланс", 2, "slop-phrase")})
-
     def test_string_catalog_reads_each_russian_string_unit(self):
         catalog = json.dumps({"sourceLanguage": "en", "strings": {
             "greeting": {"localizations": {
@@ -131,14 +111,6 @@ class ExtractionTests(unittest.TestCase):
         found = lint.lint_source("App/Localizable.xcstrings", catalog, allow=set())
         self.assertEqual(sorted((f.text, f.rule) for f in found),
                          [("Бесшовно: %lld записей", "slop-phrase"), ("Привет, Анна", "greeting")])
-
-    def test_a_bare_key_entry_and_the_russian_forms_of_a_plural_array_are_read(self):
-        page = (
-            "const RU = {\n  Budget: 'Бесшовный бюджет', Accounts: 'Счета',\n};\n"
-            "const CHARGES = [['charge', 'charges'], ['списание', 'бесшовных списания', 'списаний']];\n"
-        )
-        found = {(f.text, f.line) for f in lint.lint_source("docs/design/mockups/x.html", page, allow=set())}
-        self.assertEqual(found, {("Бесшовный бюджет", 2), ("бесшовных списания", 4)})
 
     def test_string_catalog_reads_each_english_variation(self):
         catalog = json.dumps({"sourceLanguage": "en", "strings": {"%lld rows": {"localizations": {"en": {"variations": {
@@ -162,14 +134,18 @@ class ExtractionTests(unittest.TestCase):
             allow.write_text(json.dumps({"allow": [
                 {"text": "Open Veyrandi to see it.", "kind": "accepted", "reason": "test"},
                 {"text": "Gone to see.", "kind": "debt", "reason": "test"}]}))
-            page = Path(directory) / "page.html"
-            page.write_text("tr('Open Veyrandi to see it.')\n")
+            page = Path(directory) / "Localizable.xcstrings"
+            page.write_text(json.dumps({"sourceLanguage": "en", "strings": {"Open Veyrandi to see it.": {}}}))
             with patch.object(lint, "ALLOW_PATH", allow), patch.object(lint, "ROOT", Path(directory)):
                 findings = lint.lint_paths([page], root=Path(directory), stale=True)
         self.assertEqual([(f.rule, f.text) for f in findings], [("stale-allow", "Gone to see.")])
 
 
 class RepositoryTests(unittest.TestCase):
+    def test_a_path_that_is_not_a_string_catalog_is_rejected(self):
+        with patch("sys.stderr"):
+            self.assertEqual(lint.main(["--check", "docs/design/x.html"]), 2)
+
     def test_repository_screen_text_passes(self):
         result = subprocess.run([sys.executable, str(ROOT / "tools/screen_text_lint.py"), "--check"],
                                 capture_output=True, text=True, cwd=ROOT, check=False)

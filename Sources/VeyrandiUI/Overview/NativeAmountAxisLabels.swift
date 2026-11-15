@@ -8,7 +8,7 @@ import VeyrandiCore
 /// The compact notation, for the net worth history, uses the compact notation of the locale (5.5K, 5,5 тыс.) with
 /// exactly the fraction digits that the tick set needs, so no label is rounded and no two ticks share a label. A set
 /// that would need more than two digits in the compact unit, such as 1025, uses whole units without the compact
-/// notation. The whole-unit notation, for the balance history (the mockup `recAcctHistoryTick`), writes whole units
+/// notation. The whole-unit notation, for the balance history, writes whole units
 /// of the currency, with the currency sign in the order of the locale; one axis keeps one precision, so every label
 /// has no decimals when every tick is a whole unit and two decimals otherwise (the step 2.5 of a plot that is less
 /// than about ten units tall).

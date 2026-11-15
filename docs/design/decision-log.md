@@ -46,7 +46,7 @@ The owner answered the open items of the second round of the design audit. The d
 
 ## 2026-10-17
 
-The owner answered the questions of the shader motion research ([shader-motion-research.md](shader-motion-research.md), catalog [motion-effects.html](mockups/motion-effects.html)). The decisions are marked **Owner decision (2026-10-17)** in these places:
+The owner answered the questions of the shader motion research ([shader-motion-research.md](shader-motion-research.md), the retired HTML catalog `motion-effects.html`). The decisions are marked **Owner decision (2026-10-17)** in these places:
 
 - A transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture (section 9).
 - Show amounts returns the hero, the sentence values, and the tile figures through the frost reveal; the app-lock lift returns the page through it; the chart marks keep their fade (section 10, Hide or show amounts and App lock).
@@ -72,3 +72,7 @@ The owner decided that the first release has no merchant logos. Each merchant an
 ## 2026-11-13
 
 The owner decided that the settle motion token stays a timing curve (section 10). The mockups and the native build read one token source, and "spring-like" names the feel of the motion, not the mechanism. A spring that keeps velocity is considered again only for a custom gesture that settles on release. The record is in `docs/design/spec/10-motion-and-feedback.md`.
+
+## 2026-11-15
+
+The owner decided that SwiftUI code is the only design source (section 1, the paragraph after the root-screen lead sheet). The HTML, CSS, and JavaScript screen mockups, the design documentation index, and their tools are retired (`openspec/changes/retire-html-mockups`). The image review pages under `artwork/` and `docs/brand-research/` stay. The motion tokens stay as the table of section 10, without a token file. The requirements of the open native gaps moved to `openspec/changes/complete-native-ui-inventory/open-gap-requirements.md`.

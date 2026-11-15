@@ -81,7 +81,7 @@
         }
 
         /// The amount of each ring, a small label on the ring at 12 o'clock with a halo, in the secondary label
-        /// color (root mockup `rd-tick`).
+        /// color.
         @ViewBuilder private func ringAmounts(_ layout: NativeRadialPlanLayout) -> some View {
             if let currency {
                 let amounts = NativeRadialPlanText.ringAmounts(largest: largest)

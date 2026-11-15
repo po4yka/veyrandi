@@ -3,15 +3,15 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The capital balance bar (DESIGN.md section 5, track and strip language; root mockup `balanceBar`): the whole
+    /// The capital balance bar (DESIGN.md section 5, track and strip language): the whole
     /// bar is the assets of today, 12 pt high with a 6 pt radius and a 2 pt gap. The net worth is the ink segment
     /// and the liabilities are an outlined segment at the end (a 1.5 pt inset stroke in the secondary label color)
     /// on the neutral track. A negative net worth draws the liabilities only. A segment shorter than its cap stays
     /// out of the bar, and the other takes the width; the key still names each part that has a share. A missing
     /// total draws a dashed empty track and no key; a valid zero and hidden amounts draw the plain track and no
     /// key. The bar and its key are decorative: the figures of Assets, Liabilities, and Net worth carry the
-    /// values, and the Net worth figure row carries the identifier `native.chart.balanceBar`. The mockup also
-    /// hatches the part converted from another currency; the native projection has no converted share, so the
+    /// values, and the Net worth figure row carries the identifier `native.chart.balanceBar`. The design also
+    /// stripes the part converted from another currency; the native projection has no converted share, so the
     /// estimate flag of the figure marks it with the ≈ sign instead.
     struct NativeCapitalBalanceBar: View {
         let shares: NativeCapitalBalanceShares?

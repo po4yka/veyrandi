@@ -34,7 +34,7 @@
             NativeFinancialDay.display(start)?.formatted(.dateTime.month(.wide).year().locale(locale)) ?? ""
         }
 
-        /// Three letters fit a spoke label at the largest text size (root mockup `scShort`).
+        /// Three letters fit a spoke label at the largest text size.
         func monthMark(_ start: FinancialDate) -> String {
             let abbreviated = NativeFinancialDay.display(start)?.formatted(.dateTime.month(.abbreviated).locale(locale))
             return String((abbreviated ?? "").replacingOccurrences(of: ".", with: "").prefix(3))

@@ -24,8 +24,6 @@ import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI_BUNDLE = "VeyrandiUITests"
-# Evidence exports that run only on request (tools/test-ios.sh ui <filter>), never in CI shards.
-OPT_IN_UI_CLASSES = ("ParityTreeExportTests/",)
 BATCH_COUNT = 8
 UNIT_BUNDLES = {"Veyrandi" + name + "Tests" for name in (
     "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")}
@@ -206,9 +204,7 @@ def coverage_plan(entries):
         raise ValueError("Compiled discovery must contain all eleven exact test bundles.")
     entries = sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
     ui_entries = [entry for entry in entries if entry["bundle"] == UI_BUNDLE]
-    opt_in = [entry for entry in ui_entries if entry["identifier"].startswith(OPT_IN_UI_CLASSES)]
-    plan = partition([entry for entry in ui_entries if entry not in opt_in])
-    plan["optInExcluded"] = opt_in
+    plan = partition(ui_entries)
     ipad = [{"bundle": UI_BUNDLE, "identifier": identifier} for identifier in sorted(verifier.IPAD_CASES)]
     ui_cases = {(entry["bundle"], entry["identifier"]) for entry in plan["uiInventory"]}
     if any((entry["bundle"], entry["identifier"]) not in ui_cases for entry in ipad):

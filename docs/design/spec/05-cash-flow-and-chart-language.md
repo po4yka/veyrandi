@@ -235,7 +235,7 @@ records and indicate missing or stale valuation/rate inputs.
   total of the current view), one caption, two figures, and the grid. The
   day-grouped list follows, with the day sum
   in each group header. Weeks follow the person's week-start preference; Monday
-  is the mockup default. The grid uses square tiles with
+  is the default. The grid uses square tiles with
   16 pt corners. A tile with an item takes the tile color of the item and holds
   one round disc with a glass rim. A busy day adds a "+N" count. The day number sits
   small in the bottom-right corner. **Owner decision (2026-11-08):** no merchant
@@ -246,12 +246,10 @@ records and indicate missing or stale valuation/rate inputs.
   outside the month stay muted and empty. The selected day has a keyline in the
   label color. The sheet's one action is a
   glass capsule at the bottom. Each tile is one accessible element with the day,
-  the count, and the sum. The [Upcoming calendar mockup](../mockups/upcoming-calendar.html)
-  of 2026-10-07 shows it.
+  the count, and the sum.
 - **Owner decision (2026-10-15):** the Add subscription picker shows a tracked
   service as a tile that reads "Added". A tap opens that subscription. The picker
-  offers no tracked service as a new candidate, so it cannot create a duplicate. The
-  [upcoming calendar mockup](../mockups/upcoming-calendar.html) shows it.
+  offers no tracked service as a new candidate, so it cannot create a duplicate.
 - Each occurrence has a menu with actions in a fixed order; swipe gives Postpone
   and Skip. Approve changes the status in place after success, and handled items
   move to a collapsed group. Undo of an approval waits for a domain-model definition.

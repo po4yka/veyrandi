@@ -51,7 +51,7 @@ extension NativeOverviewSampleLedger {
                 observedAt: dataset.referenceInstant, id: .init(id(408))))
     }
 
-    /// The monthly expense limit with the three envelopes of the mockup.
+    /// The monthly expense limit with the three envelopes of the example book.
     func budgetInput() throws -> (NativeBudgetInput, NativeBudgetAmounts) {
         let envelopes: [(Int, Int, String)] = [(411, 11, "250"), (412, 12, "120"), (413, 13, "30")]
         let input = try NativeBudgetInput(
@@ -82,7 +82,7 @@ extension NativeOverviewSampleLedger {
         return input
     }
 
-    /// Month-end net worth from March to August. The figures come from the mockup trend. From April, the assets also
+    /// Month-end net worth from March to August. The figures are synthetic example values. From April, the assets also
     /// hold the Lari account at the manual rate: ₾2,500.71 × 0.35 = €875.25.
     func historySnapshots() throws -> [CapitalSnapshot] {
         let rows: [(month: Int, assets: String, liabilities: String)] = [

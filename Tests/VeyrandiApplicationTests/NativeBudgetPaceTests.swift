@@ -3,7 +3,7 @@ import VeyrandiApplication
 import VeyrandiCore
 
 /// The budget pace chart and the budget bar read the same exact values as the budget detail. Every expected
-/// value below is calculated by hand from the amounts of the test, not taken from the mockup fixture.
+/// value below is calculated by hand from the amounts of the test, not taken from the example book.
 struct NativeBudgetPaceTests {
     @Test func underTheLimitTheStepLineRisesOnTheDayOfEachSpendAndHoldsThroughToday() throws {
         let fixture = try NativeBudgetPaceFixture()

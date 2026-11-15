@@ -7,11 +7,10 @@
 test value, check selection, result reuse and stopping. Follow those sources
 instead of maintaining a second task checklist.
 Use separate worktrees for concurrent sessions.
-A new worktree has no installed tools. Before the Python suite or a mockup check,
-run `npm ci --ignore-scripts --no-audit --no-fund` and
-`python3 tools/mockup_browser.py install` in it, and run commands through
+A new worktree has no installed tools. Before the Python suite, run
+`npm ci --ignore-scripts --no-audit --no-fund` in it, and run commands through
 `mise exec --` when the shell does not use the pinned Node. Without this setup the
-suite reports import errors and browser cache errors that are not defects of the change.
+suite reports import errors that are not defects of the change.
 Uncommitted files of another session in a shared checkout also fail the CI cache
 guard tests (`test_ci_ios`); run the suite in a clean worktree.
 Publication follows the [shared Git policy](../AGENTS.md#work-and-authority):
@@ -71,8 +70,8 @@ call. Stop feedback appears once for each distinct finding set.
 | Event | Feedback |
 | --- | --- |
 | Session start | Active change count and on-demand progress command; Simulator, tool, and Swift index warnings |
-| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new mockup or String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
-| Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, whitespace errors in edited files, and a changed mockup whose `.handoff.md` did not change |
+| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
+| Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
 
 Edit hooks do not format files, regenerate the project, or start validators.
 After related edits, run the selected commands once under

@@ -62,7 +62,7 @@ when opening and returning from source records.
 
 **Design default:** each screen, sheet, and cover answers three questions: what opens
 it, can the person come back to it, and what Back, Close, or the edge swipe does.
-The handoff of each mockup gives the answers.
+The OpenSpec requirement of the screen gives the answers.
 
 - **Presentation.** A deeper level of the same task is a push. A short task or a
   choice is a sheet with Cancel and a confirm action. A separate task with its own

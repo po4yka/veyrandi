@@ -41,7 +41,7 @@ public struct SummaryChip: Hashable, Sendable {
         self.glyph = glyph
     }
 
-    /// The Lucide custom symbols in `Symbols.xcassets`: the category glyphs of the design mockups, the account
+    /// The Lucide custom symbols in `Symbols.xcassets`: the category glyphs of DESIGN.md section 2, the account
     /// glyph, and the generic `tag` glyph.
     public static let bundledGlyphs: Set<String> = [
         "house", "shopping-basket", "utensils", "bus", "calendar-sync", "heart-pulse", "receipt-text", "plane",

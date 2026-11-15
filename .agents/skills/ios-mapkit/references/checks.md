@@ -8,7 +8,7 @@ can prove for a map feature.
 
 Place totals, refunds at a place, records left out of reports, Not on the map, and
 two places with one name are Core rules. Test them with Swift Testing at the report
-boundary before any view work. The handoff names the existing tests:
+boundary before any view work. The [Places report design](places-report.md) names the existing tests:
 `LedgerEventPlaceTests`, `FinancialReportPlaceTests`, and
 `AcceptedAnnotationsTests.theReviewedPlaceReachesTheAcceptedEvent`.
 
@@ -17,7 +17,7 @@ boundary before any view work. The handoff names the existing tests:
 - Test the conversion from map item values to `Place` with plain values: name,
   coordinates, address, and invalid coordinates. Do not call Apple Maps in a unit
   test; inject the search and geocoding results.
-- Test the save order of the Location level from the handoff: chosen saved place,
+- Test the save order of the Location level from the Places report design: chosen saved place,
   chosen result, retyped current place, exact name, new place without a position.
   A new place is added only in the same write as its record.
 - Test failure paths: search failure, no result, slow result, cancelled task, and

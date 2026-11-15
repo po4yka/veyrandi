@@ -15,7 +15,6 @@ TRIGGER = re.compile(r"\bUse (?:when|for|before|after|on)\b")
 # Confusable pairs: each description sends the neighbor's task to the neighbor ("use <neighbor>").
 NEIGHBORS = {
     "design-review": ("ios-motion-review", "swiftui-pro"),
-    "html": ("ios-html-mockup",),
     "ios-motion-design": ("ios-motion-review",),
     "ios-motion-review": ("ios-motion-design",),
     "swiftui-expert-skill": ("swiftui-pro",),

@@ -159,44 +159,25 @@ class SwiftEditTests(HookTestCase):
         context = self.context(self.checkout.edit("Sources/Store/StorePlan.swift", text))
         self.assertIn("pre-release data policy", context)
 
-    def test_mockup_edit_that_adds_a_layout_caption_gets_screen_text_feedback(self):
-        text = "<p class=\"help\">${esc(tr('The rows below show each cost.'))}</p>\n"
-        context = self.context(self.checkout.edit("docs/design/mockups/sample.html", text))
+    def catalog(self, value):
+        return json.dumps({"sourceLanguage": "en", "strings": {value: {}}}) + "\n"
+
+    def test_catalog_edit_that_adds_a_layout_caption_gets_screen_text_feedback(self):
+        text = self.catalog("The rows below show each cost.")
+        context = self.context(self.checkout.edit("Sources/App/Localizable.xcstrings", text))
         self.assertIn("Simplicity standard", context)
         self.assertIn("layout-pointer", context)
 
-    def test_mockup_edit_that_adds_a_greeting_gets_the_copy_rule_not_a_layout_fix(self):
-        text = "<h1>${esc(tr('Good morning, Anna'))}</h1>\n"
-        context = self.context(self.checkout.edit("docs/design/mockups/sample.html", text))
+    def test_catalog_edit_that_adds_a_greeting_gets_the_copy_rule_not_a_layout_fix(self):
+        text = self.catalog("Good morning, Anna")
+        context = self.context(self.checkout.edit("Sources/App/Localizable.xcstrings", text))
         self.assertIn("greeting", context)
         self.assertIn("breaks a screen text rule", context)
         self.assertNotIn("explains the layout (", context)
 
-    def test_mockup_edit_with_content_text_has_no_feedback(self):
-        text = "<p class=\"cap\">${esc(tr('Amounts are hidden'))}</p>\n"
-        self.assertIsNone(self.output(self.checkout.edit("docs/design/mockups/sample.html", text)))
-
-    def test_mockup_changed_without_its_handoff_is_reported_at_stop(self):
-        self.checkout.write("docs/design/mockups/sample.html", "<p>One</p>\n")
-        self.checkout.write("docs/design/mockups/sample.handoff.md", "# Sample\n")
-        self.checkout.commit()
-        self.checkout.edit("docs/design/mockups/sample.html", "<p>Two</p>\n")
-        reason = json.loads(self.checkout.stop().stdout)["reason"]
-        self.assertIn("changed without docs/design/mockups/sample.handoff.md", reason)
-
-    def test_mockup_changed_with_its_handoff_has_no_handoff_finding(self):
-        self.checkout.write("docs/design/mockups/sample.html", "<p>One</p>\n")
-        self.checkout.write("docs/design/mockups/sample.handoff.md", "# Sample\n")
-        self.checkout.commit()
-        self.checkout.edit("docs/design/mockups/sample.html", "<p>Two</p>\n")
-        self.checkout.edit("docs/design/mockups/sample.handoff.md", "# Sample\n\n## Change (2026-11-03)\n")
-        self.assertEqual(self.checkout.stop().stdout, "")
-
-    def test_mockup_without_a_handoff_file_has_no_handoff_finding(self):
-        self.checkout.write("docs/design/mockups/catalog.html", "<p>One</p>\n")
-        self.checkout.commit()
-        self.checkout.edit("docs/design/mockups/catalog.html", "<p>Two</p>\n")
-        self.assertEqual(self.checkout.stop().stdout, "")
+    def test_catalog_edit_with_content_text_has_no_feedback(self):
+        text = self.catalog("Amounts are hidden")
+        self.assertIsNone(self.output(self.checkout.edit("Sources/App/Localizable.xcstrings", text)))
 
     def test_edit_that_keeps_existing_migration_api_has_no_reminder(self):
         old = "enum StorePlan {\n    static var schemas: [any VersionedSchema.Type] { [] }\n}\n"

@@ -34,7 +34,7 @@
 
         private var chartHeight: CGFloat {
             if kind == .assets { return 16 }
-            // The compact rings of the mockup: Top spending about 80 pt, the goal about 72 pt beside its caption.
+            // The compact rings: Top spending about 80 pt, the goal about 72 pt beside its caption.
             if kind == .topSpending { return 80 }
             if kind == .goals { return 72 }
             if kind == .liabilities {

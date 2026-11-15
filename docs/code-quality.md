@@ -44,8 +44,7 @@ A toolchain upgrade requires rerunning formatting and semantic regression checks
 
 ## Native design rules
 
-The `custom_rules` of `.swiftlint.yml` keep view code on the DESIGN.md decisions
-when no mockup covers a screen. They check `App`, `Sources/VeyrandiUI` and
+The `custom_rules` of `.swiftlint.yml` keep view code on the DESIGN.md decisions. They check `App`, `Sources/VeyrandiUI` and
 `Widgets`, and they skip comments and strings. Each message names the DESIGN.md
 section and the token to use.
 
@@ -54,6 +53,7 @@ section and the token to use.
 | `native_gradient` | A SwiftUI gradient type, `Gradient(`, `.conicGradient(` or `.gradient` | A gradient directly in `.mask`: the alpha masks of the 2026-10-12 and 2026-10-17 owner decisions |
 | `native_color_literal` | `Color(red:`, `Color(.sRGB`, `Color(hex:`, `UIColor(red:`, `#colorLiteral` | `*+Previews.swift` sample data |
 | `native_shadow` | `.shadow(` | None; the sticker modifier gets an exemption when it exists |
+| `native_repeat_forever` | `.repeatForever(` | None; a loop that a workflow state starts and stops uses `phaseAnimator` or a `TimelineView` |
 | `native_spacing_scale` | `.padding(` with a value outside the scale 4, 8, 12, 16, 24, 32 (DESIGN.md section 9) | An inset that follows a stroke or mark size, with a `swiftlint:disable:next` reason; 20 waits for an owner decision |
 | `native_bare_scale_transition` | A scale transition that does not start from a `Motion` value, also in a ternary, an `AnyTransition` value or `ScaleTransition(` | None |
 | `native_ease_in` | `.easeIn` or `.curveEaseIn` as a whole token | None |

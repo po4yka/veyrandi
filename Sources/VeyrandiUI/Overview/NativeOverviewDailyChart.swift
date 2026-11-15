@@ -239,7 +239,7 @@
             hidden ? 1 : (scale / step).rounded(.up) * step
         }
 
-        /// A capsule column is 62% of its day slot wide, as the mockup's CASH_COL.
+        /// A capsule column is 62% of its day slot wide.
         var columnWidth: MarkDimension {
             .ratio(0.62)
         }

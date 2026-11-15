@@ -26,7 +26,7 @@
     }
 
     /// The price of one subscription over time as a step line in the chart ink (DESIGN.md section 5, owner
-    /// decision of 2026-10-11, price history; root mockup `swPriceChart`). Each step is labeled with its amount and
+    /// decision of 2026-10-11, price history). Each step is labeled with its amount and
     /// its start day: on one line when the next step is far away, and with the day under the amount when it is
     /// close. A Today rule separates recorded prices from planned prices, the line after today is dashed, and a
     /// legend under the chart says which is which.

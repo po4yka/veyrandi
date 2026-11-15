@@ -63,9 +63,8 @@ on a medium or large widget (section 16).
 **Design default (2026-11-03):** Geist tracking is set per size, in em, so that it
 scales with the font and Dynamic Type: -0.03 em for the 48 pt lead hero, -0.02 em for
 the 34 pt card hero and the 34 and 36 pt widget heroes, and -0.012 em for the summary
-sentence. The sign, the currency, and a summary chip keep 0. `VeyrandiTypography` and the
-card, widget, and index mockups use these values; the 34 pt heroes of
-`root-screens.html` still use -0.03 em until that page is next edited. The
+sentence. The sign, the currency, and a summary chip keep 0. `VeyrandiTypography` uses these
+values. The
 [typography skill](../../../.agents/skills/typography/SKILL.md) tells why a custom
 face needs its own tracking. Native evidence: the `DifferenceCard` snapshot
 candidates of profile `xcode27.1-ios27.0`, recorded and inspected on 2026-11-03; an

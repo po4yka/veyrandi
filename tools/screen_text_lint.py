@@ -4,11 +4,8 @@
 DESIGN.md section 1 and taste review section C own the rules.
 
 Usage: screen_text_lint.py [--check] [PATH ...]
-Without paths, the lint reads every app mockup in docs/design/mockups and every String Catalog in the
-checkout. It reads the app-layer copy only: both sides of a translated pair or entry, the Russian forms of a
-plural array, the argument of a copy call such as tr('…'), and the English and Russian values of a catalog
-(plural and device variations included). Review notes have no translation, so the
-lint does not read them. The layout rules are English; the copy rules use the EN and RU word lists in
+Without paths, the lint reads every String Catalog in the checkout: the English and Russian values of each
+key (plural and device variations included), or the key when it has no English value. The layout rules are English; the copy rules use the EN and RU word lists in
 tools/screen-text-rules.json. Each list is script-specific, so every rule reads both languages.
 --check exits 1 when it finds a problem. tools/screen-text-allow.json lists accepted strings with a reason.
 The script uses only the standard library and runs on Python 3.9, because the edit hook imports it.
@@ -23,17 +20,7 @@ from typing import Iterable, List, NamedTuple, Optional
 ROOT = Path(__file__).resolve().parents[1]
 ALLOW_PATH = ROOT / "tools/screen-text-allow.json"
 RULES_PATH = ROOT / "tools/screen-text-rules.json"
-MOCKUPS = "docs/design/mockups"
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
-QUOTED = r"""(?P<q{n}>['"])(?P<s{n}>(?:\\.|(?!(?P=q{n})).)*?)(?P=q{n})"""
-# A copy call: tr('…'), T('…'), L2('…'), saTr('…'), auT('…'), srT('…').
-COPY_CALL = re.compile(r"\b(?:tr|T|L2|saTr|auT|srT)\(\s*" + QUOTED.format(n=1) + r"\s*\)")
-# A translated pair: ['English', 'Русский'], as in msg tables and catalog fixtures.
-PAIR = re.compile(r"\[\s*" + QUOTED.format(n=1) + r"\s*,\s*" + QUOTED.format(n=2) + r"\s*\]")
-# A dictionary entry: 'English': 'Русский' or English: 'Русский', as in RU_COPY.
-ENTRY = re.compile(r"(?:(?<![\w$.])(?P<k1>[A-Za-z_]\w*)|" + QUOTED.format(n=1) + r")\s*:\s*" + QUOTED.format(n=2))
-# The Russian forms of a plural: ['списание', 'списания', 'списаний'].
-PLURAL = re.compile(r"\[\s*" + r"\s*,\s*".join(QUOTED.format(n=n) for n in (3, 4, 5)) + r"\s*\]")
 
 RULES = (
     ("layout-pointer", "points at another part of the layout",
@@ -58,7 +45,7 @@ WORDS = json.loads(RULES_PATH.read_text(encoding="utf-8"))
 
 
 def phrase(text: str) -> str:
-    """An English phrase also takes -s, -ed, or -ing, and a final e can drop, as in render-audit.js.
+    """An English phrase also takes -s, -ed, or -ing, and a final e can drop.
     A Russian phrase matches as written; a Russian stem(a|b) matches with each ending in its list."""
     stem = re.fullmatch(r"([^()]+)\(([^()]+)\)", text)
     if CYRILLIC.search(text):
@@ -109,25 +96,6 @@ def check_text(text: str) -> List[tuple]:
     return found
 
 
-def html_copy(source: str) -> Iterable[tuple]:
-    """Yield (offset, text) for the app-layer copy of a mockup: English, then Russian."""
-    seen = set()
-    for match in COPY_CALL.finditer(source):
-        yield match.start("s1"), match.group("s1")
-    for pattern in (PAIR, ENTRY):
-        for match in pattern.finditer(source):
-            key = "k1" if "k1" in pattern.groupindex and match.group("k1") else "s1"
-            english, russian = match.group(key), match.group("s2")
-            if CYRILLIC.search(russian) and not CYRILLIC.search(english) and (match.start(key), english) not in seen:
-                seen.add((match.start(key), english))
-                yield match.start(key), english
-                yield match.start("s2"), russian
-    for match in PLURAL.finditer(source):
-        for group in ("s3", "s4", "s5"):
-            if CYRILLIC.search(match.group(group)):
-                yield match.start(group), match.group(group)
-
-
 def units(node) -> Iterable[str]:
     """Each stringUnit value in a localization, plural and device variations included."""
     if isinstance(node, dict):
@@ -160,10 +128,9 @@ def load_allow(path: Optional[Path] = None) -> set:
 
 def lint_source(relative: str, source: str, allow: Optional[set] = None) -> List[Finding]:
     allow = load_allow() if allow is None else allow
-    copy = catalog_copy(source) if relative.endswith(".xcstrings") else html_copy(source)
+    copy = catalog_copy(source)
     findings, reported = [], set()
-    for offset, raw in copy:
-        text = raw.replace("\\'", "'").replace('\\"', '"')
+    for offset, text in copy:
         if text in allow:
             continue
         for rule, message in check_text(text):
@@ -175,9 +142,8 @@ def lint_source(relative: str, source: str, allow: Optional[set] = None) -> List
 
 
 def default_paths(root: Path = ROOT) -> List[Path]:
-    pages = sorted((root / MOCKUPS).glob("*.html"))
     listed = subprocess.run(["git", "ls-files", "*.xcstrings"], cwd=root, capture_output=True, text=True, check=False)
-    return pages + [root / line for line in sorted(listed.stdout.splitlines()) if line]
+    return [root / line for line in sorted(listed.stdout.splitlines()) if line]
 
 
 def lint_paths(paths: Iterable[Path], root: Path = ROOT, stale: bool = False) -> List[Finding]:
@@ -192,8 +158,7 @@ def lint_paths(paths: Iterable[Path], root: Path = ROOT, stale: bool = False) ->
         source = path.read_text(errors="replace")
         findings.extend(lint_source(relative, source, allow))
         if stale:
-            reader = catalog_copy if relative.endswith(".xcstrings") else html_copy
-            copy.update(text.replace("\\'", "'").replace('\\"', '"') for _, text in reader(source))
+            copy.update(text for _, text in catalog_copy(source))
     if stale:
         relative = ALLOW_PATH.relative_to(ROOT).as_posix()
         findings.extend(Finding(relative, 1, text, "stale-allow", "matches no screen text; remove the entry")
@@ -204,6 +169,10 @@ def lint_paths(paths: Iterable[Path], root: Path = ROOT, stale: bool = False) ->
 def main(argv: List[str]) -> int:
     check = "--check" in argv
     paths = [Path(a) for a in argv if a != "--check"]
+    other = [str(path) for path in paths if path.suffix != ".xcstrings"]
+    if other:
+        print(f"Each PATH must be a String Catalog (.xcstrings): {', '.join(other)}", file=sys.stderr)
+        return 2
     findings = lint_paths(paths) if paths else lint_paths(default_paths(), stale=True)
     for finding in findings:
         print(finding)

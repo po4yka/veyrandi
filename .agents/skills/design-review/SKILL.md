@@ -1,6 +1,6 @@
 ---
 name: design-review
-description: Review a Veyrandi change that touches a screen (an HTML mockup in docs/design/mockups, a SwiftUI view, or String Catalog text) against DESIGN.md, with rendered evidence, before you report the work done. Use after ios-html-mockup or ios-mockup-implementation work, or when asked to review a screen or its design, or when a screen looks generic or AI-generated. Not for a motion audit (use ios-motion-review) or a SwiftUI code checklist (use swiftui-pro).
+description: Review a Veyrandi change that touches a screen (a SwiftUI view or String Catalog text) against DESIGN.md, with rendered evidence, before you report the work done. Use after SwiftUI screen work or ios-ui-prototype work, or when asked to review a screen or its design, or when a screen looks generic or AI-generated. Not for a motion audit (use ios-motion-review) or a SwiftUI code checklist (use swiftui-pro).
 license: PolyForm-Noncommercial-1.0.0
 ---
 
@@ -14,20 +14,17 @@ Run it on the change, not on the whole app.
 
 1. **Scope.** Take the diff base from the request. Default: `git merge-base HEAD main`. List the changed
    files with `git diff --name-only <base>` and the untracked files from `git status --porcelain`. Keep
-   these paths: mockups in `docs/design/mockups/`, views in `Sources/VeyrandiUI/` and `App/`, and
-   `*.xcstrings`. With no changed screen, stop and say so.
-   For each screen, name the states that the change affects (address fragment, pushed page, sheet, or
-   preview) and the DESIGN.md sections that own them.
-2. **Deterministic checks.** Run `python3 tools/screen_text_lint.py --check`. For a changed mockup, also run
-   the visual tell gate of the [taste review](../ios-html-mockup/references/taste-review.md#measured-tells). When colors changed, run the color gates in
-   [docs/design/AGENTS.md](../../../docs/design/AGENTS.md#verification). Fix each failure before you
-   continue; a judge does not replace a failing check. The render audit of
-   [render check](../ios-html-mockup/references/render-check.md) also returns an `advisory` list of measured
-   tells: confirm each one on the screenshot, then fix it or give it to the judge as input.
-3. **Evidence.** For a mockup, run `python3 tools/mockup_shots.py --changed` with `--hash` for each affected
-   state and `--setup` for a pushed page. For a native view, render the preview or the Simulator state as
-   [ios-mockup-implementation](../ios-mockup-implementation/SKILL.md) step 4 describes. For a native view of a
-   state that `tools/parity_check.py` knows, add its accessibility parity report. Keep the output folder path.
+   these paths: views in `Sources/VeyrandiUI/`, `App/`, and `Widgets/`, and `*.xcstrings`. With no changed screen, stop and say so.
+   For each screen, name the states that the change affects (pushed page, sheet, preview, or launch
+   fixture) and the DESIGN.md sections that own them.
+2. **Deterministic checks.** Run `python3 tools/screen_text_lint.py --check` and `./tools/lint.sh`, which
+   holds the measured tells of the [taste review](references/taste-review.md#measured-tells). When colors changed, run the color gates in
+   [docs/design/AGENTS.md](../../../docs/design/AGENTS.md#change-checklist). Fix each failure before you
+   continue; a judge does not replace a failing check. Check the advisory tells of the taste review on the
+   screenshots, then fix each one or give it to the judge as input.
+3. **Evidence.** Render each affected state in a SwiftUI preview (Xcode `RenderPreview`), a snapshot test,
+   or the Simulator with the [axe](../axe/SKILL.md) skill. Keep the screenshots in one folder under
+   `.local-output/` and keep its path.
 4. **Judge.** Give the `design-reviewer` agent the diff base of step 1, the changed screens and states, the evidence
    folder, and the owning DESIGN.md sections. It returns findings with a region and an evidence grade.
    Where no subagent is available, apply its rubric in
@@ -36,8 +33,7 @@ Run it on the change, not on the whole app.
 5. **Act.** Confirm each finding against the screen before you fix it; a finding from a screenshot only is
    a hypothesis. Fix confirmed findings that are in the requested scope. A finding that needs a new design
    decision goes to the owner. Repeat steps 2 and 3 for the states that a fix touched.
-6. **Record.** Put the evidence folder, the findings, and their outcomes in the handoff or the OpenSpec
-   evidence.
+6. **Record.** Put the evidence folder, the findings, and their outcomes in the OpenSpec evidence.
 
 ## Native checklist
 
@@ -70,19 +66,11 @@ need a reviewer. Fix a hit in the requested scope, or record it as debt with a r
 
 ## Calibration
 
-Trust the judge in a chain only after it passes the known-answer cases in
-[docs/design/review-evals/cases.json](../../../docs/design/review-evals/cases.json): owner-confirmed defects
-at one revision and the fixed state at a later one. `python3 tools/design_review_eval.py prepare CASE`
-renders both into two unlabeled folders; run the judge once per folder in separate contexts, save its JSON
-as `a.json` and `b.json`, then run `python3 tools/design_review_eval.py score FOLDER`. Add a case when the
-owner confirms a new class of defect. Rerun the cases after a change to the judge's rubric or model.
-
 To measure whether a skill improves the result, use the with_skill and without_skill runs of the
 skill-creator skill; do not add a case kind here. Run each executor in a detached worktree in the system
 temporary folder, so the checkout's CLAUDE.md does not also load, and keep the outputs under
 `.local-output/skill-evals/`; the without_skill worktree has no copy of the skill under test. Before
-grading, run the static gates of step 2 and the render audit of
-[render check](../ios-html-mockup/references/render-check.md); a failed gate fails the run. The
+grading, run the static gates of step 2; a failed gate fails the run. The
 `design-reviewer` agent grades each run with its rubric. The owner starts each run; use no permission bypass.
 
 ## Completion

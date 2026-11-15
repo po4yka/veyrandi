@@ -27,7 +27,7 @@ and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new
 effects when their behavior or timing changes; routine edits need no device tuning.
 
 **Owner decision (2026-11-13):** the settle token stays a timing curve, the settle
-curve of the token table, in the mockups and in the native build. "Spring-like" names
+curve of the token table, in the native build. "Spring-like" names
 the feel of the motion, not the mechanism. A spring that keeps velocity is considered
 again only for a custom gesture that settles on release.
 
@@ -116,10 +116,8 @@ inspection can tune.
 ### Motion tokens
 
 **Design defaults:** every custom transition reads these tokens and no other
-duration or curve. The token source is `docs/design/motion-tokens.json`;
-`tools/motion_tokens.py` writes the `--mo-*` properties into each page, and
-`docs/design/tokens.dtcg.json` exports them in the DTCG format. A native build names
-them once and tunes them on the device.
+duration or curve. The table below holds the values. A native build names them
+once and tunes them on the device.
 
 | Token | Value | Use |
 | --- | --- | --- |

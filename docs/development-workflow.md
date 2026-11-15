@@ -10,7 +10,6 @@ implementation for the authorized scope. The pre-release data policy in
 ```sh
 mise install
 npm ci --ignore-scripts --no-audit --no-fund
-python3 tools/mockup_browser.py install
 ./tools/openspec.sh --version
 ```
 
@@ -51,13 +50,10 @@ ambiguity that materially changes scope, correctness, or external impact.
 Keep unrelated work outside the change. Specs describe requested behavior;
 they do not claim that planned finance or AI features already exist.
 
-When a screen change starts from an HTML artifact, read its companion
-[native handoff](../.agents/skills/ios-html-mockup/references/native-handoff.md).
-Use the source scenarios, exact expectations, and selected public checks to
-prepare the bounded change. Keep proposed checks and simulated outcomes separate
-from observed evidence; the artifact does not authorize production integration.
-For the native implementation, follow
-[ios-mockup-implementation](../.agents/skills/ios-mockup-implementation/SKILL.md).
+SwiftUI code is the only design source. For a screen change, read the
+DESIGN.md sections that its section map names. To compare design options, use
+[ios-ui-prototype](../.agents/skills/ios-ui-prototype/SKILL.md); no HTML
+artifact is made.
 
 ```sh
 ./tools/openspec.sh validate <change-name> --strict --no-interactive
@@ -80,8 +76,8 @@ the smallest fix, and observe the same test pass. Record those actual results;
 a compiler error or broken fixture is not a behavior failure. Other work does
 not need an artificial red/green cycle or a TDD applicability statement.
 
-For screen changes, inspect affected behavior and existing references. HTML and
-snapshot recording do not establish native behavior or a comparison pass.
+For screen changes, inspect affected behavior and existing references. Snapshot
+recording does not establish native behavior or a comparison pass.
 
 ## 3. Verify and archive
 

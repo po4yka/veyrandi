@@ -5,7 +5,7 @@
     import VeyrandiCore
     import WidgetKit
 
-    /// Synthetic previews of the mockup fixture (24 September 2026). They read no stored data.
+    /// Synthetic previews of the example fixture (24 September 2026). They read no stored data.
     struct SurfacePreviewFixture {
         let hidden: Bool
 

@@ -3,7 +3,7 @@ import Testing
 
 struct NativeChartGeometryTests {
     @Test func axisStepFollowsTheOneTwoTwoAndAHalfFiveRule() {
-        // The root mockup fits 6950...11059 with a 2000 step: span 4109 / 3.2 = 1284 rounds up to 2000.
+        // The net worth example fits 6950...11059 with a 2000 step: span 4109 / 3.2 = 1284 rounds up to 2000.
         #expect(NativeChartGeometry.axisStep(span: 4109) == 2000)
         #expect(NativeChartGeometry.axisStep(span: 320) == 100)
         #expect(NativeChartGeometry.axisStep(span: 640) == 200)

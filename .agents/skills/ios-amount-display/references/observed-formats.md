@@ -43,7 +43,7 @@ Other observations:
 
 `Decimal.FormatStyle.Percent` writes `45.12%` and `45%` in en_US, and
 `45,12<U+00A0>%` and `45<U+00A0>%` in ru_RU. DESIGN.md section 4 asks for a narrow
-no-break space (U+202F) before the sign in Russian, and the mockups write U+202F.
+no-break space (U+202F) before the sign in Russian.
 The system writes U+00A0, so the project needs this step:
 
 ```swift

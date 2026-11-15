@@ -2,20 +2,12 @@
 """Write, check, and gate the Veyrandi color tokens.
 
 The token source (docs/design/color-tokens.json) stores every value. This tool only distributes it:
-  --write --target FILE|colorsets   replace the marked regions of a page, or write the shell tint color sets of every
-                                    palette (ShellTint/ShellTintInk for the default, Shell<Name>Tint/Ink for the others),
-                                    plus the canonical ShellSecondaryLabel system role
-                                    and the Overview category and status sets (OVERVIEW_COLORSET_SOURCES)
-  --check [--target ...]            report each drifted file and token (default: every registered target)
-  --gate                            check the contrast floors and the category separation of the stored values
+  --write --target colorsets   write the shell tint color sets of every palette (ShellTint/ShellTintInk for the
+                               default, Shell<Name>Tint/Ink for the others), plus the canonical ShellSecondaryLabel
+                               system role and the Overview category and status sets (OVERVIEW_COLORSET_SOURCES)
+  --check                      report each drifted color set
+  --gate                       check the contrast floors and the category separation of the stored values
 Exit codes: 0 success, 1 drift or gate failure, 2 invalid input.
-
-Page markers:
-  /* color-tokens:begin css scope=".app" [ic-class] [ink-lead="SEL{pal} .lead|..."] [ink-lead-keep="SEL|..."] */ ... /* color-tokens:end css */
-  ic-class also writes the IC values under SCOPE.ic (the design index board). ink-lead writes the dark values for a
-  dark sheet in the light appearance (the Ink lead, the ink card, dark system surfaces); {pal} is replaced by
-  [data-pal=ID] in the palette rules. ink-lead-keep makes every such token inherit inside light content of a dark sheet.
-  /* color-tokens:begin js */ ... /* color-tokens:end js */
 """
 import argparse
 import itertools
@@ -29,8 +21,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/design/color-tokens.json'
 COLORSETS = ROOT / 'Sources/VeyrandiUI/Resources/Colors.xcassets'
-TARGETS = [ROOT / 'docs/design/index.html'] + [ROOT / f'docs/design/mockups/{n}.html' for n in (
-    'root-screens', 'upcoming-calendar', 'widgets', 'card-use-cases', 'difference-card', 'motion-effects')]
 MODES = ('light', 'dark', 'icl', 'icd')
 BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appearance of each mode
 IC_OF = {'icl': 'light', 'icd': 'dark'}
@@ -46,8 +36,6 @@ OVERVIEW_COLORSET_SOURCES = {
     'OverviewWarning': ('status', 'warn'),
 }
 SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity')) + r')\.colorset$')
-CSS = re.compile(r'(/\* color-tokens:begin css (?P<args>[^*]*)\*/\n)(?P<body>.*?)(/\* color-tokens:end css \*/)', re.S)
-JS = re.compile(r'(/\* color-tokens:begin js \*/\n)(?P<body>.*?)(/\* color-tokens:end js \*/)', re.S)
 
 
 class InputError(Exception):
@@ -132,94 +120,6 @@ def by_mode(table, m):
     return table[m] if m in table else table[BASE[m]]
 
 
-def alpha_color(base, alpha):
-    r, g, b = (round(c * 255) for c in rgb(base))
-    return f'rgba({r},{g},{b},{alpha:g})'.replace(',0.', ',.')
-
-
-# ---------- CSS and JS rendering ----------
-def mode_values(d, m):
-    """The page tokens of one mode, without the palette."""
-    s, base = d['system'], BASE[m]
-    out = {'--bg': s['bg'][base], '--label': s['label'][base],
-           '--label2': alpha_color(s['labelBase'][base], s['label2Alpha'][m]),
-           '--label3': alpha_color(s['labelBase'][base], s['label3Alpha'][base]),
-           '--cap': alpha_color(s['labelBase'][base], s['capAlpha'][m]),
-           '--sep': alpha_color(*s['sep'][base]), '--fill': alpha_color(*by_mode(s['fill'], m)),
-           '--fill2': alpha_color(*by_mode(s['fill2'], m)),
-           '--seg-thumb': alpha_color(*by_mode(s['segThumb'], m)), '--seg-on': by_mode(s['segOn'], m)}
-    out.update({f'--{k}': v[m] for k, v in d['status'].items()})
-    out.update({f'--c-{k}': v[m] for k, v in d['categories'].items()})
-    out['--on-identity'] = d['onIdentity'][m]
-    out['--tile-mix'] = f"{round(d['tileMix'][base] * 100)}%"
-    return out
-
-
-def palette_values(d, p, m):
-    pal = d['palettes'][p]
-    ink = pal['ink'][m]
-    return {'--tint': pal['tint'][m], '--on-tint': pal['onTint'][m], '--ink': ink, '--neutral': pal['neutral'][m],
-            '--track': alpha_color(ink, d['trackAlpha'][m]), '--cv-deep': pal['cover']['deep'],
-            '--cv-mid': pal['cover']['mid'], '--cv-pale': pal['cover']['pale']}
-
-
-def selector(scope, suffix='', pal=None):
-    tail = suffix + (f'[data-pal={pal}]' if pal else '')
-    return ','.join(s.strip() + tail for s in scope.split(','))
-
-
-def rule(sel, values):
-    return sel + '{' + ';'.join(f'{k}:{v}' for k, v in values.items()) + '}'
-
-
-def render_css(d, args):
-    scope_match = re.search(r'scope="([^"]+)"', args)
-    if not scope_match:
-        raise InputError('color-tokens:begin css needs scope="..."')
-    scope, ic_class = scope_match.group(1), 'ic-class' in args.split()
-    lead_match = re.search(r'ink-lead="([^"]+)"', args)
-    lead_templates = lead_match.group(1).split('|') if lead_match else []
-    keep_match = re.search(r'ink-lead-keep="([^"]+)"', args)
-
-    def block(m, cls):
-        dark = '.dark' if BASE[m] == 'dark' else ''
-        lines = [rule(selector(scope, cls + dark), mode_values(d, m))]
-        lines += [rule(selector(scope, cls + dark, p), palette_values(d, p, m)) for p in d['palettes']]
-        return lines
-
-    def ink_lead(m):
-        """The Ink lead is a dark sheet in the light appearance: its content takes the dark-mode values."""
-        if not lead_templates:
-            return []
-        values = {k: v for k, v in mode_values(d, m).items() if k != '--bg'}
-        lines = [rule(','.join(t.replace('{pal}', '') for t in lead_templates), values)]
-        lines += [rule(','.join(t.replace('{pal}', f'[data-pal={p}]') for t in lead_templates), palette_values(d, p, m))
-                  for p in d['palettes']]
-        return lines
-
-    lines = block('light', '') + block('dark', '') + ink_lead('dark')
-    lines += ['@media (prefers-contrast: more){'] + block('icl', '') + block('icd', '') + ink_lead('icd') + ['}']
-    if keep_match:
-        # Light content inside a dark lead keeps the page values: every token that ink-lead sets inherits.
-        names = [k for k in mode_values(d, 'light') if k != '--bg'] + list(palette_values(d, next(iter(d['palettes'])), 'light'))
-        lines.append(rule(','.join(keep_match.group(1).split('|')), {k: 'inherit' for k in names}))
-    if ic_class:
-        lines += block('icl', '.ic') + block('icd', '.ic')
-    return '\n'.join(lines) + '\n'
-
-
-def render_js(d):
-    data = {k: d[k] for k in ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity')}
-    return 'const COLOR_TOKENS = ' + json.dumps(data, separators=(',', ':')) + ';\n'
-
-
-def render_page(d, text, path):
-    if not CSS.search(text) and not JS.search(text):
-        raise InputError(f'{path}: no /* color-tokens:begin css|js */ markers')
-    text = CSS.sub(lambda m: m.group(1) + render_css(d, m.group('args')) + m.group(4), text)
-    return JS.sub(lambda m: m.group(1) + render_js(d) + m.group(3), text)
-
-
 # ---------- color sets ----------
 def colorset(values, alphas=None):
     def entry(mode, appearances):
@@ -264,34 +164,6 @@ def stale_colorsets(d, directory):
 
 
 # ---------- drift ----------
-def declarations(css):
-    """Map (at-rule context, selector, token) to its value; nested rules keep their @media context."""
-    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
-    out, stack = {}, []
-    for match in re.finditer(r'([^{}]*)\{|([^{}]*)\}', css):
-        if match.group(1) is not None:
-            stack.append(match.group(1).strip())
-            continue
-        body = match.group(2)
-        if stack:
-            sel = stack.pop()
-            context = ' '.join(x for x in stack if x.startswith('@'))
-            for k, v in re.findall(r'(--[\w-]+)\s*:\s*([^;}]+)', body):
-                out[(context, sel, k)] = v.strip()
-    return out
-
-
-def page_drift(d, path):
-    text = Path(path).read_text()
-    expected = render_page(d, text, path)
-    if expected == text:
-        return []
-    have, want = declarations(text), declarations(expected)
-    tokens = sorted({key[2] for key in have.keys() ^ want.keys()} |
-                    {key[2] for key in have.keys() & want.keys() if have[key] != want[key]})
-    return [f'{path}: drifted tokens: {", ".join(tokens) if tokens else "marked region formatting or JS data"}']
-
-
 def colorset_drift(d, directory):
     out = [f'{p.name}: color set has no palette in the token source' for p in stale_colorsets(d, directory)]
     for path, content in colorset_files(d, directory).items():
@@ -392,7 +264,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--source', default=SOURCE)
     parser.add_argument('--colorsets-dir', default=COLORSETS)
-    parser.add_argument('--target', action='append', help='a page path or "colorsets"; repeatable')
+    parser.add_argument('--target', action='append', help='"colorsets"; the only target')
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--gate', action='store_true')
@@ -402,32 +274,21 @@ def main(argv=None):
     try:
         data = load(args.source)
         problems = []
+        for target in args.target or []:
+            if target != 'colorsets':
+                raise InputError(f'{target}: unknown target; the only target is colorsets')
         if args.write:
             if not args.target:
                 raise InputError('--write needs --target')
-            for target in args.target:
-                if target == 'colorsets':
-                    for stale in stale_colorsets(data, args.colorsets_dir):
-                        for item in stale.iterdir():
-                            item.unlink()
-                        stale.rmdir()
-                    for path, content in colorset_files(data, args.colorsets_dir).items():
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        path.write_text(content)
-                else:
-                    path = Path(target)
-                    if not path.exists():
-                        raise InputError(f'{path}: target not found')
-                    path.write_text(render_page(data, path.read_text(), path))
+            for stale in stale_colorsets(data, args.colorsets_dir):
+                for item in stale.iterdir():
+                    item.unlink()
+                stale.rmdir()
+            for path, content in colorset_files(data, args.colorsets_dir).items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content)
         if args.check:
-            for target in args.target or [*TARGETS, 'colorsets']:
-                if target == 'colorsets':
-                    problems += colorset_drift(data, args.colorsets_dir)
-                else:
-                    path = Path(target)
-                    if not path.exists():
-                        raise InputError(f'{path}: target not found')
-                    problems += page_drift(data, path)
+            problems += colorset_drift(data, args.colorsets_dir)
         if args.gate:
             problems += gate(data)
     except InputError as error:

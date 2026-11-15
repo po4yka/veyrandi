@@ -280,7 +280,7 @@
                 .accessibilityLabel(Text.shell("Cash flow view"))
                 .accessibilityIdentifier("native.overview.mode")
             } else {
-                // A compact control with the measure of the chart beside it, as the mockup chart head (.chead).
+                // A compact control with the measure of the chart beside it, as the chart head.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
                         modePicker
