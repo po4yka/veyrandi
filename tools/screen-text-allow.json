@@ -6,6 +6,8 @@
     {"text": "Add source data to see this block.", "kind": "debt", "reason": "Native empty block; state the missing input."},
     {"text": "Choose a reporting currency to see Overview.", "kind": "debt", "reason": "Native setup gate; state the missing currency."},
     {"text": "Solid: recorded. Dashed: planned.", "kind": "debt", "reason": "Chart key; DESIGN.md section 5 asks for direct labels."},
+    {"text": "A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price.", "kind": "debt", "reason": "Chart key; DESIGN.md section 5 asks for direct labels."},
+    {"text": "A dot is a charge; a large dot is a charge of at least 60 percent of the largest. A bold month is more than 15 percent above the average month.", "kind": "debt", "reason": "Chart key; DESIGN.md section 5 asks for direct labels."},
     {"text": "Turn a subscription off to see the plan without it.", "kind": "debt", "reason": "Removed from the mockup on 2026-11-03; the toggles name the choice."},
     {"text": "Answer a few Worth it? questions to see patterns.", "kind": "debt", "reason": "Native empty state; state that no answers exist."},
     {"text": "Enter the price to see the wait.", "kind": "debt", "reason": "Native field helper; the empty result can state the missing price."}

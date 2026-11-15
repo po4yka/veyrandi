@@ -136,8 +136,12 @@
             }
             .safeAreaInset(edge: .bottom) { cardArea }
             .background {
-                Button("") { session.selection = nil }
-                    .keyboardShortcut(.cancelAction).disabled(session.selection == nil).hidden()
+                Button {
+                    session.selection = nil
+                } label: {
+                    Text(verbatim: "")
+                }
+                .keyboardShortcut(.cancelAction).disabled(session.selection == nil).hidden()
             }
         }
 
