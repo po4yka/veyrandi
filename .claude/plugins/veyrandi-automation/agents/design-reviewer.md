@@ -14,7 +14,10 @@ capture and UI commands of the `axe` skill on the dedicated Simulator, and read 
 `.local-output/`.
 
 Read DESIGN.md section 1 first, including the Simplicity standard, then only the sections that own the
-changed screens. Get the change with `git diff` and the base that the request names, or `git diff HEAD`.
+changed screens. Get the change with `git diff` and the base that the request names, or
+`git diff $(git merge-base HEAD main)`. When the request gives no removed-signal hits, run the search in
+`.agents/skills/design-review/references/removed-signals.md`. When it gives no stated purpose, take it
+from the request or the OpenSpec task, or say that it is missing.
 Look at each screenshot that you were given or that you render; operate the app state on the Simulator when a
 finding depends on behavior (open the menu, switch the period, hide amounts).
 
@@ -41,10 +44,23 @@ Rubric, in this order:
 9. **Next editor.** The change keeps one source for each value and text (tokens, copy keys, state keys),
    and the OpenSpec change names its states. A change that is simpler for the user but harder to edit is a finding.
 
-For each finding give: severity (blocker, major, minor), the screen and state (pushed page, sheet, or view
+Judge the change, not the whole screen. Classify each finding:
+
+- `introduced`: the change added the defect.
+- `regressed`: the change removed or weakened something that worked, such as a removed-signal hit
+  that you confirm from its hunk.
+- `pre-existing`: the defect was there before the change. Report it only when the change touches
+  the same element, and keep it after the other classes.
+
+Hold the change to its stated purpose. A change that does not do what its request or OpenSpec task
+says on the screen is a finding. A change that also alters a screen outside that purpose is a finding.
+
+For each finding give: class, severity (blocker, major, minor), the screen and state (pushed page, sheet, or view
 and preview), the region (accessibility identifier, element label, or screenshot file and area), the DESIGN.md section,
 what is wrong, and the smallest fix. Grade the evidence: `operated` (you interacted), `rendered` (you saw a
 render), or `source` (code only). Report a `source` finding only when the code proves it.
 
-Return findings in severity order. Say "No findings" when there are none. Do not report taste preferences
+Return `introduced` and `regressed` findings in severity order, then `pre-existing` findings. When
+several findings have one cause, such as one shared style, report the cause once and list the places.
+Say "No findings" when there are none. Do not report taste preferences
 that DESIGN.md does not support; list them under "Owner questions" if they matter.

@@ -72,7 +72,7 @@
     "ios-ui-prototype": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "992d94d10aa2fb51ccb429c29d2f24900ba26005a640c762ceca0948becc3c37",
+        "SKILL.md": "e5b0a76636e7104911dc086e86c9dee69e5e11ea8e1ceef1fe7828ed358c46b9",
         "agents/openai.yaml": "1c9a3b48cb4365676c6490ae0efe639d672bce6008623cc066779ab8dee593a9"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -80,12 +80,12 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "12bba297807c4c4ee5f5fa59dbbb5e3d9403aa0cafa4b01c449a15ce1f3c58c0"
+      "tree_sha256": "5789215dff242d04365e285102b68a86c326ce95ab6e28014565eacf749cc8ff"
     },
     "ios-ui-stress-test": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "076c0d97d38400a1f0b1bebf18980c9461e1055b77ac952e871408757fdfd23a",
+        "SKILL.md": "6aa66dff306887e08c2181c084d0e19b40345d9250eda9959701618b46cd6478",
         "agents/openai.yaml": "ca483ec5656144f0a471d3673642d373b8abfdeea3ba009c70eba7f22e54ee4a",
         "references/failure-signatures.md": "e85da3d3298a88997493947d9c8f54e0cb4bee488fc816e61a6bb163af991fdc",
         "references/financial-cases.md": "0516271ab789be054e99a73d72d161508ffecde0ddde0448a7389f2d7e8a1b7d"
@@ -95,7 +95,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "20e0e74aaf99c0ff392f41f627a3bcba235be2dc6464ffaf515f2b8cee900ad2"
+      "tree_sha256": "d9bea55ed97653afcf38c7772034c9b532e566f7fb22c114905ea13be58d2d56"
     },
     "openspec-apply-change": {
       "files_sha256": {
@@ -720,13 +720,14 @@
         "type": "local"
       },
       "files_sha256": {
-        "SKILL.md": "37d3f2ede6ae351229aef40b83c717552ef4defe1ebe5d86ef6b2716e8c71bb5",
+        "SKILL.md": "bd7b18bacb37114171d097c52db3ddf8ba01c28e70044cca190f53522e6a1b0e",
         "references/critique.md": "2f729be9dbd215d7c9d5ad94e4df4b890b5310030567f92639429eb0da22d455",
         "references/design-research.md": "c399ccc043fa212cf2c4f3163d493e0110c3b47e121172ab957b7dfcc879a8c8",
+        "references/removed-signals.md": "f23531e5778532188be314eba4da6bcc343520660890486cb27b428385736be1",
         "references/selling-screens.md": "737fa9118dee64a072167a9e0473e1c5bd5ddd1256c928a2afcf4312a24992fd",
         "references/taste-review.md": "9733283de2a604737324726b04c1be8fbb3158ad4b8fd24b99515914232ab46a"
       },
-      "tree_sha256": "38c8b8453290177267d185b858042545dc013800bea1b618c389c0d429ebf412"
+      "tree_sha256": "1d72ecef46836ff0cbeab4c14bfd2c8f0fb9d85ec7ec49b8344b841fbf39a2d8"
     },
     "veyrandi-cli": {
       "files_sha256": {

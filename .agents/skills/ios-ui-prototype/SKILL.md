@@ -31,7 +31,13 @@ alone rarely resolve a design question. If only one direction is useful, explain
 why and use a focused exploration rather than padding the comparison.
 
 Use the same data, financial semantics, required actions, and scenarios for every
-variant. State the decision each variant helps and its cost. Choose representative
+variant. State the decision each variant helps and its cost.
+
+Each variant clears the same floor before the comparison: a spoken name for each
+control, a 44 pt touch target, the DESIGN.md section 1 screen text test, and no
+clipped value in the environments that you select under "Verify and hand off". A
+variant that fails the floor is not a candidate: fix it, or mark it as failing
+and exclude it from the comparison. The variants differ only on the named axis. Choose representative
 synthetic data; use [UI stress testing](../ios-ui-stress-test/SKILL.md) when difficult
 values or recovery states could change the choice.
 
@@ -89,3 +95,8 @@ scenarios have outcomes, and the user has enough evidence to choose. Record the
 selection and its unresolved details. Production integration is a separate
 authorized task under the [development workflow](../../../docs/development-workflow.md).
 Preserve prototype evidence unless the user authorizes its removal.
+
+After the selection, list the files of the variants that were not selected and
+propose their removal in one step. Keep the selected variant for production
+integration. Remove the others only on the user's word, and keep their
+screenshots with the selection record in the OpenSpec change.

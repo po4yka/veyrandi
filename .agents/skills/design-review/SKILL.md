@@ -21,17 +21,20 @@ Run it on the change, not on the whole app.
    holds the measured tells of the [taste review](references/taste-review.md#measured-tells). When colors changed, run the color gates in
    [docs/design/AGENTS.md](../../../docs/design/AGENTS.md#change-checklist). Fix each failure before you
    continue; a judge does not replace a failing check. Check the advisory tells of the taste review on the
-   screenshots, then fix each one or give it to the judge as input.
+   screenshots, then fix each one or give it to the judge as input. Then search the deleted lines of the
+   diff with [removed signals](references/removed-signals.md), and give each remaining hit to the judge.
 3. **Evidence.** Render each affected state in a SwiftUI preview (Xcode `RenderPreview`), a snapshot test,
    or the Simulator with the [axe](../axe/SKILL.md) skill. Keep the screenshots in one folder under
    `.local-output/` and keep its path.
 4. **Judge.** Give the `design-reviewer` agent the diff base of step 1, the changed screens and states, the evidence
-   folder, and the owning DESIGN.md sections. It returns findings with a region and an evidence grade.
+   folder, the owning DESIGN.md sections, the removed-signal hits, and the stated purpose of the change
+   (the request or the OpenSpec task). It returns findings with a region, an evidence grade, and a class.
    Where no subagent is available, apply its rubric in
    [.claude/plugins/veyrandi-automation/agents/design-reviewer.md](../../../.claude/plugins/veyrandi-automation/agents/design-reviewer.md)
    yourself, in a separate pass after the edits.
 5. **Act.** Confirm each finding against the screen before you fix it; a finding from a screenshot only is
-   a hypothesis. Fix confirmed findings that are in the requested scope. A finding that needs a new design
+   a hypothesis. Fix confirmed `introduced` and `regressed` findings that are in the requested scope;
+   record `pre-existing` findings as debt unless the request includes them. A finding that needs a new design
    decision goes to the owner. Repeat steps 2 and 3 for the states that a fix touched.
 6. **Record.** Put the evidence folder, the findings, and their outcomes in the OpenSpec evidence.
 

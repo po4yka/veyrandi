@@ -26,6 +26,28 @@ that cannot be found; do not invent a new limit or validation rule for the audit
 For financial screens, read [financial cases](references/financial-cases.md) and
 select only cases supported by the current contract.
 
+## Catalog the states first
+
+Before the difficult data, render each state that the view already has. Read
+the view and its model for each branch: loading, empty, one item, a typical set,
+a set long enough to scroll, partial, stale, error, hidden amounts, and the
+access or entitlement branches that the code checks. A state that the code
+cannot reach is not a state; do not add a branch to show it. List a state that
+DESIGN.md or the feature contract names but the code lacks as missing.
+
+Name each state in the product's words and group the states by what changes.
+Combine states only where the code branches on the combination. Show each state
+in its own `#Preview`, or in one preview with a native picker outside the view,
+fed at the view's input boundary (its initializer or model) without an edit to
+the view. If the only way in is an edit to the view, say so and ask before you
+add a seam. Use data that looks like the product: real-shaped names, dates, and
+amounts. A loading state stays loading; it does not resolve on a timer. A
+preview in tracked source is a tracked fixture: keep the catalog local unless
+an implementation task includes it.
+
+Render each state once at the view's container width and record the states that
+failed to render. This catalog is the ordinary baseline for the cases below.
+
 ## Prepare synthetic cases
 
 Feed fixtures through the same input boundary as ordinary data. Keep their types
