@@ -1,7 +1,7 @@
 # color-system Specification
 
 ## Purpose
-Define the Veyrandi color system: the color layers and their roles, the palette family, the appearance and Increase Contrast values, the contrast floors, the category separation, and the single token source that the design artifacts and native color assets are generated from.
+Define the Veyrandi color system: the color layers and their roles, the palette family, the appearance and Increase Contrast values, the contrast floors, the category separation, and the single token source that the native color sets are generated from.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ The color system SHALL assign each color token to one of four layers: system sur
 
 #### Scenario: Change the palette
 
-- **WHEN** a reviewer changes the palette from Slate to Stone in a mockup
+- **WHEN** a person changes the palette from Slate to Stone in Settings > Appearance
 - **THEN** the tint, on-tint, ink, neutral, track, and cover tokens change
 - **AND** the surface, label, status, and category tokens keep their values
 
@@ -22,16 +22,16 @@ The color system SHALL assign each color token to one of four layers: system sur
 
 ### Requirement: Palette family
 
-The system SHALL offer four palettes: Slate, Sage, Stone, and Graphite. Slate SHALL be the default. Each palette SHALL define its roles for light, dark, Increase Contrast light, and Increase Contrast dark. The `pal` review key SHALL accept only these ids, and an unknown value SHALL select Slate.
+The system SHALL offer four palettes: Slate, Sage, Stone, and Graphite. Slate SHALL be the default. Each palette SHALL define its roles for light, dark, Increase Contrast light, and Increase Contrast dark. A stored palette id that is not one of these SHALL render Slate.
 
 #### Scenario: Unknown palette id
 
-- **WHEN** a mockup opens with `pal=harbor`
-- **THEN** it renders the Slate palette and writes `pal=slate` to the address
+- **WHEN** the stored appearance preference names a palette id that the app does not know
+- **THEN** the store rejects the stored value and the app renders the Slate palette
 
 #### Scenario: Settings palette list
 
-- **WHEN** a reviewer opens Settings > Appearance in the root mockup
+- **WHEN** a person opens Settings > Appearance
 - **THEN** it lists Slate, Sage, Stone, and Graphite with Slate marked as the default
 
 ### Requirement: Contrast floors
@@ -45,7 +45,7 @@ Each text token, including secondary and caption labels, SHALL have at least 4.5
 
 #### Scenario: Increase Contrast values
 
-- **WHEN** a mockup renders with `prefers-contrast: more`
+- **WHEN** the app renders with Increase Contrast on
 - **THEN** every custom token uses its Increase Contrast value and the 7:1 text floor holds
 
 #### Scenario: Ink lead in the light appearance
@@ -69,17 +69,17 @@ Each category SHALL have one identity color per appearance and contrast mode, ta
 
 ### Requirement: Single token source
 
-Every color token value SHALL come from one token source. The design index, every mockup, and the native shell tint colors SHALL match it. A check SHALL report each file and token that differs, and fail. Mockups SHALL stay self-contained and SHALL NOT fetch the source at runtime. Merchant brand colors, shadows, and system-material emulation are not color tokens.
+Every color token value SHALL come from one token source. The native color sets that the generator writes SHALL match it. A check SHALL report each file and token that differs, and fail. Merchant brand colors, shadows, and system-material emulation are not color tokens.
 
 #### Scenario: Hand-edited copy
 
-- **WHEN** a mockup token block differs from the token source
-- **THEN** the token check fails and names the mockup and the token
+- **WHEN** a generated color set differs from the token source
+- **THEN** the token check fails and names the color set and the token
 
 #### Scenario: Regenerate after a source edit
 
 - **WHEN** a palette tint value changes in the token source and the generator writes every target
-- **THEN** every mockup, the design index, and the native colorsets show the new value and the check passes
+- **THEN** the native color sets show the new value and the check passes
 
 ### Requirement: Tint roles and non-color cues
 

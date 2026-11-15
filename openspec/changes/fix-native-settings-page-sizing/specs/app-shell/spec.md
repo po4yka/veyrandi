@@ -124,7 +124,7 @@ The test fixture SHALL keep its original Settings audit failure and default exec
 #### Scenario: Adopt the owner-approved full-screen Settings host
 
 - **WHEN** the owner-approved Settings presentation is applied after the 29 October 2026 decision
-- **THEN** the native presenter, DESIGN.md, HTML root and native handoff consistently use the full-screen Settings navigation host on iPhone and iPad
+- **THEN** the native presenter and DESIGN.md consistently use the full-screen Settings navigation host on iPhone and iPad
 - **AND** the existing Form, route binding, dismissal callback, scopes, commands, Back, Close and privacy projection remain unchanged
 - **AND** original phone and M5 audit methods retain every audit type and unhandled finding; privacy, navigation, focus and final composition require their relevant original checks
 - **AND** the retained Add focus failure remains open until corrected and qualified; a Settings audit or privacy pass does not close it or prove a framework cause

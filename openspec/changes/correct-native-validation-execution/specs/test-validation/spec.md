@@ -270,24 +270,6 @@ The final full phone gate for PR13 SHALL use the owner-approved `xcode27.1-ios27
 - **AND** the original complete Root, Add and Settings privacy methods must pass on that profile
 - **AND** earlier26.5 failures, later same-profile focused passes and unresolved cause limits remain distinct
 
-### Requirement: Reuse mockup selector syntax without caching mutable DOM results
-
-The test-only mockup runtime SHALL reuse a bounded selector syntax plan for repeated matching. It SHALL evaluate each plan against the current node, attributes, classes, state and ancestry. It SHALL preserve existing selector behavior, document order and fresh tree traversal after mutations. No cache entry may retain a document, node or query result. The VM3000ms limit, existing subprocess limits, four Python workers and every current fixture assertion SHALL remain unchanged.
-
-#### Scenario: Repeated selectors across current and replaced trees
-
-- **WHEN** repeated queries use the same selector across multiple nodes and after class, attribute, checked/disabled, ancestry or innerHTML changes
-- **THEN** selector syntax is reused while matches and ordered query results reflect the current tree and state
-- **AND** existing selector lists, descendant relations, attributes, tag/id/classes and supported pseudo-classes keep their current results and errors
-- **AND** bounded cache eviction only repeats syntax parsing and never changes matching or accepts a failed VM call
-
-#### Scenario: Full check after a profiled render timeout
-
-- **WHEN** the original complete four-worker Python suite and ordinary repository check run with the selector-plan correction
-- **THEN** they retain every original method, assertion and deadline without retries or skip filters
-- **AND** earlier timeout results remain failed evidence; isolated profiles do not supply full-check acceptance or prove an unobserved scheduling cause
-
-
 ### Requirement: Ordinary iPad selection has one complete exact inventory
 
 The ordinary local iPad lane, CI planning and result verification SHALL use the same explicit twelve-case registry. It SHALL retain the ten original cases and both EntryMethodInk appearance cases. The verifier SHALL reject missing, unknown, duplicate, failed, skipped and expected-failure executions. Expanding a selected test class SHALL NOT silently change this inventory.

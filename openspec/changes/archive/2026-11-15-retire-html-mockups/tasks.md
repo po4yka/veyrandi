@@ -12,12 +12,15 @@
 - [x] 1.4 Archive the four mockup-only changes first (owner decision
   2026-11-15) and remove their 8 requirements here. Check: strict validation
   of this change passes.
-- [ ] 1.5 Resolve the other overlaps in design.md, Decisions item 4: the two
-  mockup requirements that `complete-native-ui-inventory` adds, and the mockup
-  clauses of `correct-native-validation-execution`,
-  `fix-native-settings-page-sizing`, `fix-native-financial-caption-contrast`,
-  and `implement-native-charts`. Add REMOVED blocks here for each mockup
-  requirement that reaches a main spec first. Validate again.
+- [x] 1.5 Resolve the other overlaps in design.md, Decisions item 4. In
+  `complete-native-ui-inventory`, rename "Capital and repayment mockup review" to
+  "Capital and repayment review" (subject "The app") and "Debt priority and portfolio
+  targets in the mockup" to "Debt priority and portfolio targets": the app implements
+  both (tasks 4.3f and 4.3g). Remove "Reuse mockup selector syntax without caching
+  mutable DOM results" from `correct-native-validation-execution`, and the mockup or
+  HTML clause from its app-shell scenario and from `fix-native-settings-page-sizing`,
+  `fix-native-financial-caption-contrast`, and `implement-native-charts`. Check: each
+  of the five changes validates; `tools/check-specs.sh` passes.
 
 ## 2. Guides
 
@@ -108,12 +111,14 @@
 
 ## 6. Checks
 
-- [ ] 6.1 `rg -i 'mockup|\.html'` outside `openspec/changes/archive/`,
+- [x] 6.1 `rg -i 'mockup|\.html'` outside `openspec/changes/archive/`,
   `plans/`, `artwork/`, `docs/brand-research/`, completed tasks, and this
   change finds nothing that a tool or a guide still reads.
-  On 2026-11-15 the search finds only history (active change designs and evidence,
-  decision log, research), the rules that forbid mockups, and the mockup requirements
-  of the main specs, which this change removes when it archives. Run it again after 6.4.
+  After the archive (2026-11-15): no tool, CI step, test, code, or hook names a mockup.
+  The remaining matches are history (decision log, research, active change evidence),
+  generic words (an icon presentation mockup), the moved Places report and Live Activity
+  sections, the new rule, and two capital requirements that
+  `complete-native-ui-inventory` removes when it archives.
 - [x] 6.2 Run `tools/check.sh` once, the color token tests, and an app build.
   2026-11-15, uncommitted tree: `./tools/build.sh` exit 0 (ad-hoc signed Simulator build).
   The first `mise exec -- ./tools/check.sh` run failed on problems that HEAD already had.
@@ -129,9 +134,12 @@
     marks in `NativeAutomaticBackupTests.swift` and `NativeSyncDevicesTests.swift`.
   The last run: `check.sh` exit 0; the package tests passed; production line coverage 95.77%
   (floor 95.75%). The `VeyrandiUITests` target was not built.
-- [ ] 6.3 If `fix-native-manual-rate-metadata-contrast` archived first, copy
-  its two manual-rate scenarios into the "Contrast floors" block here.
-- [ ] 6.4 Validate this change strictly, archive it, and run `npm run spec:check`.
-- [ ] 6.5 After the archive, edit the Purpose of `openspec/specs/color-system/spec.md`:
-  the token source feeds the native color sets, not design artifacts (a delta
-  cannot change a Purpose).
+- [x] 6.3 If `fix-native-manual-rate-metadata-contrast` archived first, copy
+  its two manual-rate scenarios into the "Contrast floors" block here. Not needed: that
+  change is still active, so this change archives first, and that change later adds its
+  scenarios to the same native block.
+- [x] 6.4 Validate this change strictly, archive it, and run `npm run spec:check`.
+  Strict validation passed; the archive applied 1 added, 6 modified, and 77 removed
+  requirements; `npm run spec:check` passed.
+- [x] 6.5 Edit the Purpose of `openspec/specs/color-system/spec.md`: the token source
+  feeds the native color sets, not design artifacts (a delta cannot change a Purpose).

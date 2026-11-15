@@ -51,9 +51,11 @@ Other active changes also touch these specs (see Decisions, item 4).
      archives; strict validation reports the omission.
    - `complete-native-ui-inventory` already removes "Capital and repayment
      mockup scenarios" and "Business mockup records and summaries", so this
-     change does not remove them. It adds "Capital and repayment mockup review"
-     and "Debt priority and portfolio targets in the mockup". Archive it first,
-     then add REMOVED blocks for those two here.
+     change does not remove them. It also adds two requirements whose names
+     said "mockup" but whose behavior the app implements (payoff plans, capital
+     growth, portfolio review). On 2026-11-15 they became "Capital and repayment
+     review" ("The app SHALL") and "Debt priority and portfolio targets" in that
+     change.
    - `isolate-mockup-browser-processes`, `refine-ask-ai-citations`,
      `refine-voice-transcript-layout`, and `sentence-review-drafts-summary`
      added only mockup requirements. On 2026-11-15 the owner chose to archive
@@ -64,8 +66,9 @@ Other active changes also touch these specs (see Decisions, item 4).
      without caching mutable DOM results", and its app-shell delta names the
      mockup in a scenario. `fix-native-settings-page-sizing`,
      `fix-native-financial-caption-contrast`, and `implement-native-charts`
-     name a mockup or HTML in a scenario or a sentence. Remove those clauses in their deltas before they archive, or
-     remove the requirements here after they archive.
+     name a mockup or HTML in a scenario or a sentence. On 2026-11-15 the
+     mockup selector requirement left its delta, and the other clauses lost the
+     mockup or HTML subject.
 
 ## Risks / Trade-offs
 

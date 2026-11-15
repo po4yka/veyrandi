@@ -222,30 +222,6 @@ Tests that write to a Keychain SHALL use a temporary file Keychain that the test
 - **WHEN** the Simulator unit lane runs the Keychain test suite
 - **THEN** the validation, status-mapping and query tests pass and no test calls the Keychain
 
-### Requirement: Gated contrast reports
-
-The token reporter SHALL offer a gate mode that fails on a token pair below its floor or a category separation below its minimum, as stored in the token source. It SHALL read Increase Contrast values from `prefers-contrast: more` blocks and from `.spec.ic` and `.stage.ic` rules on design index specimens. Unused-token and equal-value findings SHALL stay warnings. The repository check SHALL run the gate on every mockup and the design index.
-
-#### Scenario: Pair below its floor
-
-- **WHEN** a supported mockup has a text token at 4.3:1 on its surface and the gate mode runs
-- **THEN** the token reporter exits with code 1 and names the token, context, and ratio
-
-#### Scenario: All pairs pass
-
-- **WHEN** every token pair meets its floor
-- **THEN** the token reporter exits with code 0 in gate mode
-
-#### Scenario: Advisory run
-
-- **WHEN** the token reporter runs without the gate mode
-- **THEN** it prints the same findings as warnings and exits with code 0
-
-#### Scenario: Invalid report input
-
-- **WHEN** the input is missing or declares no supported token palette
-- **THEN** the token reporter exits with code 2 and names the input problem
-
 ### Requirement: Accepted-root semantic audits
 
 The two every-root semantic accessibility fixtures SHALL reach the actual accepted application through real first-account setup and inspect current native content before auditing each of five roots. They SHALL preserve all original enforced semantic audit types.
@@ -402,57 +378,6 @@ Every heavy CI entry SHALL acquire the installed machine gate before execution. 
 - **WHEN** a phase has no valid held marker, with or without slot metadata
 - **THEN** it fails before launching the child
 - **AND** it does not invent admission metadata or bypass the machine gate
-
-### Requirement: Bounded mockup fixture actions
-
-Mockup fixtures SHALL evaluate existing user actions and form-field checks as separate bounded steps on the same shared page when a compound sequence exceeds the VM deadline. They MUST preserve original data, action order, all fields and assertions. They MUST NOT raise deadlines, retry failures, skip cases or change production behavior to obtain a pass.
-
-#### Scenario: Inspect every optional form field
-
-- **WHEN** the optional-field sweep evaluates its forms
-- **THEN** setup actions, draft preparation, individual field checks and form presentation execute as separate bounded steps
-- **AND** each temporarily blank field is restored before checking the next field
-- **AND** the sweep retains every form and the exact main/More options ordering assertions
-
-#### Scenario: Preserve accepted refund coverage
-
-- **WHEN** the cross-currency refund fixture creates a purchase and two refunds
-- **THEN** each original action or field edit executes in order on the same page
-- **AND** the accepted GEL coverage remains 5714 minor units after the later exchange-rate change
-- **AND** the cumulative-refund warning and all original assertions remain unchanged
-
-#### Scenario: A bounded step times out
-
-- **WHEN** a single step exceeds the existing VM or subprocess deadline
-- **THEN** the fixture fails without retry, deadline extension or a passing substitute result
-
-### Requirement: Independent Capital mockup snapshot targets
-
-The Capital mockup SHALL expose every available snapshot as an independent minimum-44-point target whose hit-circle interior does not intersect another snapshot target. Each plotted mark SHALL remain inside its own target, at the original date-proportional horizontal and value-proportional vertical coordinate. Exact values, labels, routes, keyboard activation and the list equivalent SHALL remain unchanged.
-
-#### Scenario: Russian compact history has close snapshots
-
-- **WHEN** the existing all-history RU fixture renders in normal text in either appearance
-- **THEN** the March/April, May/June and August/current target-circle interiors are disjoint
-- **AND** every snapshot remains selectable through its original date command with a target diameter of at least 44 points
-
-#### Scenario: Target placement preserves the financial plot
-
-- **WHEN** EN/RU history renders at normal or larger text with All or the covered recent range
-- **THEN** each original financial mark and exact label stays unchanged and lies inside its own target
-- **AND** pointer and Enter/Space activation still open the matching snapshot
-
-#### Scenario: Hidden and incomplete values stay private and truthful
-
-- **WHEN** amounts are hidden or a snapshot is unavailable
-- **THEN** no newly selectable financial mark appears
-- **AND** original hidden, incomplete and list-equivalent behavior remains unchanged
-
-#### Scenario: Date-axis text does not intercept dated snapshot targets
-
-- **WHEN** a pointer is inside any snapshot hit circle, including where its date-axis text is painted above the circle
-- **THEN** the dated snapshot owns that pointer location
-- **AND** decorative date-axis text remains visible and accessible at its original date coordinate but does not intercept pointer input
 
 ### Requirement: Captured financial date contrast fixtures
 A financial date contrast fixture SHALL capture the accepted displayed source label before exact glyph measurement. It MUST require its semantic identity and nonempty value, and MUST NOT replace an earlier accepted date with a fresh wall-clock day. Existing contrast floors SHALL remain unchanged.
@@ -683,38 +608,6 @@ Normal checks SHALL compile the real-model qualification method without register
 
 - **WHEN** the explicit capability test finds its required model unavailable
 - **THEN** it fails without a skipped or simulated positive result
-
-### Requirement: Preserve mockup VM failures with bounded timing diagnostics
-
-The mockup loader SHALL keep its public `loadMockup(path)` and
-`page.run(expression)` interfaces and fixed 3000 ms VM deadline. When an
-evaluation fails with `ERR_SCRIPT_EXECUTION_TIMEOUT`, it SHALL emit one stderr
-metadata line containing only a closed initialization-or-run phase, monotonic
-wall milliseconds, and nonnegative process user/system CPU microsecond deltas.
-
-#### Scenario: Initial script times out
-
-- **WHEN** the actual initial script exceeds the unchanged VM deadline
-- **THEN** stderr identifies phase `init` with numeric timing metadata
-- **AND** the original timeout code, message and nonzero process result remain
-
-#### Scenario: Public page evaluation times out
-
-- **WHEN** `page.run` exceeds the unchanged VM deadline
-- **THEN** stderr identifies phase `run` with the same bounded metadata schema
-- **AND** no expression, fixture contents, path or environment value is included in that metadata
-- **AND** the original timeout remains a failure
-
-### Requirement: Mockup VM timeout diagnostics keep the original error
-
-It MUST rethrow the original error without retries or acceptance substitutes.
-Success and other errors MUST NOT emit this diagnostic. Diagnostic output
-failure MUST NOT replace the original VM error.
-
-#### Scenario: Evaluation succeeds or throws another error
-
-- **WHEN** an evaluation succeeds or throws an ordinary error
-- **THEN** its return value or original error object is preserved without timeout metadata
 
 ### Requirement: Current-attempt CI diagnostic ownership
 

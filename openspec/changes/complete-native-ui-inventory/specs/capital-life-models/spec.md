@@ -182,8 +182,8 @@ A bill received settlement SHALL accept a repayment actual whose movements are a
 - **WHEN** a debtPrincipal component has movements of -40 and +30
 - **THEN** a settlement that names it fails with an invalid-value error
 
-### Requirement: Capital and repayment mockup review
-The mockup SHALL compare debt payoff orderings and capital growth from explicit dated rates, minimums, budget, horizon, contributions, inflation and costs. Infeasible inputs MUST name their cause. Applying a repayment plan MUST stay separate from payment. Retained snapshots MUST expose changed source inputs.
+### Requirement: Capital and repayment review
+The app SHALL compare debt payoff orderings and capital growth from explicit dated rates, minimums, budget, horizon, contributions, inflation and costs. Infeasible inputs MUST name their cause. Applying a repayment plan MUST stay separate from payment. Retained snapshots MUST expose changed source inputs.
 
 #### Scenario: Payoff and growth
 - **WHEN** zero-rate debt 100 uses monthly budget 40, or growth starts at 100 with zero return, inflation, costs and contributions
@@ -193,7 +193,7 @@ The mockup SHALL compare debt payoff orderings and capital growth from explicit 
 - **WHEN** source holdings change or repayment budget is below minimums
 - **THEN** the snapshot is stale or scenario infeasible, with no actual mutation
 
-### Requirement: Debt priority and portfolio targets in the mockup
+### Requirement: Debt priority and portfolio targets
 Debt editors SHALL expose explicit priority and dated payment pauses. Pauses MUST retain accrual and disclose an unfinished horizon. Portfolio review SHALL compare current and target weights, disclose missing valuation, require target weights to total 100 percent, and refuse weights for a zero total. Job lists SHALL follow the entered order. Older habit occurrence review SHALL remain reachable.
 
 #### Scenario: Reviewed priority and pause
@@ -327,7 +327,7 @@ User-entered money in debt, split-bill and manual tax records SHALL have no more
 
 ### Requirement: Capital and repayment mockup scenarios
 **Reason**: It required business tax classification and client editing; business tools are removed (2026-11-11).
-**Migration**: Replaced by "Capital and repayment mockup review".
+**Migration**: Replaced by "Capital and repayment review".
 
 ### Requirement: Actual-date business claim conversion
 **Reason**: The owner removed business tools on 2026-11-11; business allocations no longer exist.

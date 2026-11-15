@@ -209,4 +209,3 @@ Toolbar Add SHALL retain its native medium chooser, native expansion, existing l
 - **THEN** ordinary-type Add opens at medium with its native grabber and can expand natively
 - **AND** Manual entry, Keep editing, saved drafts and direct entry defaults retain their existing exact input and native form presentation
 - **AND** the original unfiltered accessibility, cash use/release and app-switcher privacy methods remain enforced on the integrated source
-- **AND** the mockup and native handoff describe the same medium/large contract

@@ -13,7 +13,7 @@ Native regular Difference captions, account currency captions, and balance-date 
 
 
 ### Requirement: Native canonical secondary-label asset has complete generator parity
-The color token tool SHALL generate and check ShellSecondaryLabel from system.labelBase and system.label2Alpha for light, dark, increased-contrast light and increased-contrast dark. A missing asset, changed RGB component or changed alpha SHALL fail the existing colorset check. Palette tint/ink assets and obsolete-tint cleanup SHALL keep their existing behavior. No palette, source token or HTML value SHALL change for this bridge.
+The color token tool SHALL generate and check ShellSecondaryLabel from system.labelBase and system.label2Alpha for light, dark, increased-contrast light and increased-contrast dark. A missing asset, changed RGB component or changed alpha SHALL fail the existing colorset check. Palette tint/ink assets and obsolete-tint cleanup SHALL keep their existing behavior. No palette or source token SHALL change for this bridge.
 
 #### Scenario: Four source appearance alphas
 - **WHEN** the color token tool writes native colorsets

@@ -7,7 +7,7 @@ source: the chart ink and the neutral color of the selected palette, the
 positive and negative status colors, and the category identity colors. The
 palette tint SHALL mark only the current period of a trend line or of a period
 comparison and the controls. A neutral track SHALL be the chart ink at low
-alpha. A chart SHALL NOT read a color from a mockup or from a system fill.
+alpha. A chart SHALL NOT read a color from a system fill.
 
 #### Scenario: Palette change recolors the marks
 
