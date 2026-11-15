@@ -9,6 +9,8 @@
         let isSearchPresented: Binding<Bool>
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
+        /// The widest orb and name that leaves Add its label in a compact toolbar.
+        private static let namedWidth: CGFloat = 80
 
         var body: some View {
             Button(action: perform) {
@@ -20,9 +22,19 @@
                         Image(systemName: name).contentTransition(.symbolEffect(.replace))
                     }
                 case .orb:
-                    // A toolbar shows the title of a Label whose icon is a custom view. The wide title pushed the
-                    // labeled Add into the system overflow, so the orb stands alone.
-                    ThinkingOrbMark()
+                    // The orb and its name when the name fits in about the width of the eye item of the other roots.
+                    // A wider name, as in Russian or at a large text size, pushed the labeled Add into the system
+                    // overflow, so the orb stands alone there, as in the mockup.
+                    // A toolbar proposes no width, so the limit proposes one to the choice.
+                    WidthLimit(width: Self.namedWidth) {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 6) {
+                                ThinkingOrbMark()
+                                title.font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize()
+                            }
+                            ThinkingOrbMark()
+                        }
+                    }
                 }
             }
             .accessibilityLabel(title)
@@ -31,6 +43,19 @@
 
         private var title: Text {
             Text.shell(LocalizedStringKey(command.titleKey(amountsHidden: amountsHidden)))
+        }
+
+        /// Proposes a fixed width to its one subview and takes the size that the subview selects.
+        private struct WidthLimit: Layout {
+            let width: CGFloat
+
+            func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+                subviews.first?.sizeThatFits(.init(width: width, height: proposal.height)) ?? .zero
+            }
+
+            func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+                subviews.first?.place(at: bounds.origin, proposal: .init(bounds.size))
+            }
         }
 
         private func perform() {

@@ -24,6 +24,19 @@ final class ShellToolbarTests: XCTestCase {
         }
     }
 
+    func testRussianAskAIKeepsAddLabeled() async {
+        let app = await launchAcceptedShell(ShellLaunch.russian)
+        selectShellRoot(.analytics, in: app)
+
+        let context = shellContextItem(.analytics, in: app)
+        XCTAssertTrue(context.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(context.label, "Спросить ИИ", "The orb must keep its name as its label.")
+        XCTAssertFalse(context.staticTexts["Спросить ИИ"].exists, "The wide Russian name must not push Add out.")
+        let add = app.shellElement("shell.toolbar.add")
+        XCTAssertTrue(add.isHittable, "Add must stay in the toolbar.")
+        XCTAssertTrue(add.staticTexts["Добавить"].exists, "Add must keep its text label.")
+    }
+
     func testControlsReachableAtLargestTextSize() async {
         let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
 
@@ -91,6 +104,9 @@ final class ShellToolbarTests: XCTestCase {
         let context = shellContextItem(root, in: app)
         XCTAssertTrue(context.waitForExistence(timeout: shellTimeout), "The context item must exist on \(root).")
         XCTAssertEqual(context.label, contextLabel, "The context item of \(root) must state its action.")
+        if root == .analytics {
+            XCTAssertTrue(context.staticTexts["Ask AI"].exists, "Ask AI must show its name beside the orb.")
+        }
 
         let more = app.shellElement("shell.toolbar.more")
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on \(root).")
