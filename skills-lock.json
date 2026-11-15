@@ -133,7 +133,7 @@
         "SKILL.md": "f2ec4b0007b9b335c2e9f5e4618ae9f568db7854616ef9d0846da41bce3d867d",
         "agents/openai.yaml": "1621ec276cc227931b17d359e5f6e1a38f44442080f222fbad3be24a514ca664",
         "references/critique.md": "4f1fdf1192f0d4133fde5b008351b5d6924355fbb835bdad047cf46826d1025d",
-        "references/design-research.md": "e31819a70d60eabb7d3e541047d7b046ab4394b385db95588a50154dc91bc2bd",
+        "references/design-research.md": "8b9b7d81c6d452246b738badc3f13c9fe53b912ea615c257b6120173439bab53",
         "references/native-component-map.md": "38f43be5c503d14dc64cc0449161770e6dd228b9a34f732e4bb1ec69adcb30bc",
         "references/native-handoff.md": "21210d0be73db43b4763b03f4757974aab11bbba0a729f887e983731eff532ed",
         "references/render-check.md": "d65e2cc0e469bcad3e916dc1ce2ba5983e92155713c3ca26ad5564d8faf8a896",
@@ -152,7 +152,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "01fd016aba434baf487ad042d892b7ff04b57a1b352748619089a615b61f6986"
+      "tree_sha256": "1eb0b209396b66da9aa95715ec8a8cf7c4cc3c27386009f644c700563de31eda"
     },
     "ios-mockup-implementation": {
       "files_sha256": {

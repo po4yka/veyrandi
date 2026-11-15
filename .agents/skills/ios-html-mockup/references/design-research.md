@@ -1,6 +1,6 @@
 # Design reference research
 
-Veyrandi screen design uses two reference libraries through MCP servers. Use both when you design
+Veyrandi screen design uses three reference libraries through MCP servers. Use all three when you design
 or change a screen, a flow, or a unique UI or UX element: a chart, a custom control, a gesture,
 a transition, a celebration, or an empty state with artwork.
 
@@ -8,10 +8,11 @@ a transition, a celebration, or an empty state with artwork.
 | --- | --- | --- | --- |
 | Mobbin MCP | `https://api.mobbin.com/mcp` | Real iOS screens and multi-step flows with previews | Layout, hierarchy, density, states, copy length, and flow steps |
 | 60fps MCP | `https://mcp.60fps.design/mcp` | iOS interaction shots with keyframes, filters, mood, and SwiftUI motion samples | Motion, gestures, effects, feedback, and unique elements |
+| Appllama MCP | `https://mcp.appllama.io/mcp` | Screens of top-grossing iOS apps in journey order, flows, and UI-element patterns across the catalog | Visual solutions, UI elements, screen journeys, onboarding, and paywalls |
 
 ## Access
 
-Both servers are remote HTTP servers with OAuth and a personal subscription. They are not in
+All three servers are remote HTTP servers with OAuth and a personal subscription. They are not in
 the repository configuration. Add each server in the client at user scope, for example
 `claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp`, and sign in
 with your own account. Do not commit tokens or account data.
@@ -26,6 +27,13 @@ scraped pages or with guesses about how a product looks.
 60fps limits requests per minute and per day, motion breakdowns and code samples per day, and
 distinct shots per month. Plan the queries, reuse earlier results, and ask for shot details
 only for the strongest candidates.
+
+Each Appllama call spends 1 credit of a monthly allowance; `get_credits` is free, so call it
+first. Media URLs expire after about one hour: examine the images when you get them. Do not
+sweep the catalog; research only the apps and elements of the task. The images have an
+Appllama watermark in the top-left corner; it is not part of the design. The `appllama-usage`
+skill gives the tool map and pagination. Its React Native and Expo build guidance does not
+apply to Veyrandi.
 
 ## Procedure
 
@@ -44,20 +52,25 @@ only for the strongest candidates.
    filters: gesture, effect, element, pattern, and the Finance category. Ask for shot details
    (keyframes, mood) for the best candidates. Ask for a SwiftUI sample only when the motion
    detail changes a decision.
-4. **Patterns.** A pattern needs at least two independent products. Record what the pattern
+4. **Visual solutions and elements (Appllama).** Use `search_screens` for one screen intent or
+   one visual goal for each query. Use `list_ui_elements` and `get_element_screens` to compare
+   one element across products, and `list_flows` and `get_flow_apps` for multi-step tasks. Use
+   `list_app_screens` to walk the screens of one strong product in journey order. Examine the
+   images; do not judge a result from its metadata.
+5. **Patterns.** A pattern needs at least two independent products. Record what the pattern
    does for the user, not how one product styles it. Search two ways: by the name of the screen
    and by the look of the goal; each finds references that the other misses. When one reference
    is nearly right, search for similar screens in other products. Stop when new references no
    longer change the proposal. Write the pattern as lines that a screenshot can check: the layout
    order, the hierarchy, the controls, the spacing rhythm, and the color roles.
-5. **Proposals.** For each proposal, record:
+6. **Proposals.** For each proposal, record:
    - the Veyrandi screen and element, and its current state in the mockup or design;
    - the observed pattern and the references (local report only);
    - the change, in Veyrandi terms and with the Veyrandi visual system;
    - the decision level: design detail, **Design default**, or owner decision;
    - accessibility, Reduce Motion, Reduce Transparency, and hidden-amount behavior;
    - the effort and the risk.
-6. **Hand-off.** Give the owner the proposals ranked by value. Change DESIGN.md, a mockup, or
+7. **Hand-off.** Give the owner the proposals ranked by value. Change DESIGN.md, a mockup, or
    code only after the owner accepts a proposal; implementation follows the development
    workflow. After the change, put the new render next to the strongest reference in the local
    report; the change is not done while the reference reads better on one of the three problems.
@@ -67,7 +80,7 @@ only for the strongest candidates.
 - DESIGN.md owner decisions stay fixed. A reference that conflicts with one becomes a question
   for the owner, not a change.
 - Keep research reports, product names, links, preview images, shot details, and samples in
-  `.local-output/design-research/`. Cite each Mobbin screen by its `mobbin_url` there.
+  `.local-output/design-research/`. Cite each Mobbin screen by its `mobbin_url` there. Cite each Appllama screen by its screen ID there.
 - Tracked files (DESIGN.md, mockups, skills, specifications) contain no reference-product names,
   links, screenshots, copied text, artwork, icons, or brand elements. Describe the pattern in
   Veyrandi terms.

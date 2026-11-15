@@ -9,9 +9,9 @@ Source-specific statistical rights/coverage, provider routes, encrypted sync and
 remote role enforcement remain evidence gates. Rendering and external surfaces
 need bounded specifications and observed accessible interaction before release.
 
-Screen, flow, and unique-element design starts with reference research on the Mobbin
-and 60fps MCP servers. Mobbin serves screens and flows, and 60fps serves motion and
-interaction. The [skill guide](../../skills.md#design-reference-research) gives the
+Screen, flow, and unique-element design starts with reference research on the Mobbin,
+60fps, and Appllama MCP servers. Mobbin serves screens and flows, 60fps serves motion and
+interaction, and Appllama serves visual solutions and UI elements. The [skill guide](../../skills.md#design-reference-research) gives the
 procedure. A reference can propose a change; it does not replace an owner decision.
 Proposals from the 2026-10-04 research and the 2026-10-05 and 2026-10-06 reference
 studies that this document does not record remain proposals until the owner

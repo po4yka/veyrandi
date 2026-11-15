@@ -187,7 +187,7 @@ Use these procedures for distinct design and investigation tasks:
   each deviation in the OpenSpec change.
 
 - To design or change a screen, a flow, or a unique UI or UX element, research
-  references first with the Mobbin and 60fps MCP servers. See
+  references first with the Mobbin, 60fps, and Appllama MCP servers. See
   [design reference research](#design-reference-research).
 
 The local skills use original project instructions. External research and media
