@@ -48,7 +48,8 @@ struct NativePlanSampleBookTests {
         let result = try await NativePlanScenarioRun.evaluate(
             .init(name: "Next month", horizonMonths: 1, floor: Money("0", currency: .eur)), plan: plan, plans: [plan],
             read: store.repository.read(spaceID: store.space),
-            market: .init(cutoff: store.sample.referenceDate, rates: [], reporting: .eur))
+            market: .init(
+                cutoff: store.sample.referenceDate, rates: store.sample.manualRates().map(\.basis), reporting: .eur))
         #expect(result.complete)
         #expect(try result.start.subtracting(result.end) == Money("36.89", currency: .eur))
         #expect(result.points.map(\.id) == result.points.map(\.date))

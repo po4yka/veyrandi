@@ -20,6 +20,11 @@ public struct NativeOverviewSampleDataset: Sendable {
         referenceInstant = Date(timeIntervalSince1970: 1_790_251_200)
     }
 
+    /// The manual rate of the Lari account. The person-owned currency store keeps it, not the book.
+    public func manualRates() throws -> [NativeManualRateFact] {
+        [try NativeOverviewSampleLedger(dataset: self).lariRate()]
+    }
+
     public func seed(
         repository: any LedgerRepository, overviewStore: any NativeOverviewStore
     ) async throws -> NativeOverviewSampleSeed {
@@ -57,6 +62,7 @@ public struct NativeOverviewSampleDataset: Sendable {
                 prepared.command, expectedBasis: prepared.expectedBasis, at: referenceInstant
             ).read
         }
+        read = try await seedExtras(read, data: data, repository: repository)
         var state = try await overviewStore.read(scope: scope)
         if state.revision == .initial {
             let proposed = try data.content()

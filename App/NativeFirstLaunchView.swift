@@ -133,8 +133,12 @@ struct NativeFirstLaunchView: View {
         _ = try await sample.seed(repository: services.ledger, overviewStore: services.overview)
         let preferences = try await configuration.personServices()
         let currency = try await preferences.currency.read()
+        var revision = currency.revision
         if currency.reportingCurrency == nil {
-            _ = try await preferences.currency.chooseReportingCurrency(.eur, expectedRevision: currency.revision)
+            revision = try await preferences.currency.chooseReportingCurrency(.eur, expectedRevision: revision).revision
+        }
+        for fact in try sample.manualRates() where !currency.facts.contains(where: { $0.basis.id == fact.basis.id }) {
+            revision = try await preferences.currency.retainManualRate(fact, expectedRevision: revision).revision
         }
     }
 

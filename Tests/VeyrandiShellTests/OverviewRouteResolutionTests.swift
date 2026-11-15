@@ -74,18 +74,18 @@ struct OverviewRouteResolutionTests {
         let today = try FinancialDate(year: 2026, month: 9, day: 24)
         let current = try #require(OverviewRouteResolution.capitalSnapshot(today, in: snapshot))
         #expect(current.point.date == today)
-        #expect(current.point.assets == (try Money("12979", currency: .eur)))
+        #expect(current.point.assets == (try Money("13801.5", currency: .eur)))
         #expect(current.point.liabilities == (try Money("1920", currency: .eur)))
-        #expect(current.point.netWorth == (try Money("11059", currency: .eur)))
-        #expect(current.change == (try Money("2075.78", currency: .eur)))
+        #expect(current.point.netWorth == (try Money("11881.5", currency: .eur)))
+        #expect(current.change == (try Money("2023.03", currency: .eur)))
         #expect(current.isCurrent)
 
         let monthEnd = try FinancialDate(year: 2026, month: 8, day: 31)
         let august = try #require(OverviewRouteResolution.capitalSnapshot(monthEnd, in: snapshot))
         #expect(august.point.date == monthEnd)
-        #expect(august.point.assets == (try Money("10903.22", currency: .eur)))
+        #expect(august.point.assets == (try Money("11778.47", currency: .eur)))
         #expect(august.point.liabilities == (try Money("1920", currency: .eur)))
-        #expect(august.point.netWorth == (try Money("8983.22", currency: .eur)))
+        #expect(august.point.netWorth == (try Money("9858.47", currency: .eur)))
         #expect(!august.isCurrent)
     }
 
@@ -135,7 +135,7 @@ enum SeededOverview {
             start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 30))
         let query = try NativeOverviewQuery(
             period: period, today: dataset.referenceDate, firstWeekday: 2, reportingCurrency: dataset.reportingCurrency,
-            rates: [], valuationInstant: dataset.referenceInstant, timeZone: .gmt)
+            rates: dataset.manualRates().map(\.basis), valuationInstant: dataset.referenceInstant, timeZone: .gmt)
         return try NativeOverviewProjection.calculate(read: seeded.read, query: query)
     }
 }

@@ -45,21 +45,44 @@ struct NativeOverviewSampleDatasetTests {
             start: .init(year: 2026, month: 9, day: 1), end: .init(year: 2026, month: 9, day: 30))
         let query = try NativeOverviewQuery(
             period: month, today: sample.referenceDate, reportingCurrency: .eur,
-            valuationInstant: sample.referenceInstant, timeZone: .gmt)
+            rates: sample.manualRates().map(\.basis), valuationInstant: sample.referenceInstant, timeZone: .gmt)
         let snapshot = try NativeOverviewProjection.calculate(read: seeded.read, query: query)
         #expect(snapshot.report.value?.totals.income.value == ExactRational(try ExactDecimal("3410")))
-        #expect(snapshot.report.value?.totals.netSpending.value == ExactRational(try ExactDecimal("1378.22")))
-        #expect(snapshot.report.value?.totals.savings.value == ExactRational(try ExactDecimal("2031.78")))
-        #expect(snapshot.capital.assetTotal == (try Money("12979", currency: .eur)))
+        #expect(snapshot.report.value?.totals.netSpending.value == ExactRational(try ExactDecimal("1430.9685")))
+        #expect(snapshot.report.value?.totals.savings.value == ExactRational(try ExactDecimal("1979.0315")))
+        #expect(snapshot.capital.assetTotal == (try Money("13801.5", currency: .eur)))
         #expect(snapshot.capital.liabilityTotal == (try Money("1920", currency: .eur)))
-        #expect(snapshot.capital.monthChange == (try Money("2075.78", currency: .eur)))
+        #expect(snapshot.capital.monthChange == (try Money("2023.03", currency: .eur)))
         #expect(snapshot.capital.valuationChange == (try Money("44", currency: .eur)))
         #expect(snapshot.firstGoal?.compactPercent == (try ExactDecimal("60")))
-        #expect(snapshot.upcoming.count == 3)
+        #expect(snapshot.upcoming.count == 7)
         #expect(
             try snapshot.upcoming.compactMap(\.amount).reduce(Money(.zero, currency: .eur)) {
                 try $0.adding($1)
-            } == Money("36.89", currency: .eur))
+            } == Money("863.89", currency: .eur))
+        let budget = try #require(seeded.read.ledger.planning.budgets.first)
+        #expect(seeded.read.ledger.planning.budgets.count == 1)
+        #expect(budget.schedule.limit == (try Money("400", currency: .eur)))
+        #expect(budget.rules.compactMap(\.limit) == (try ["250", "120", "30"].map { try Money($0, currency: .eur) }))
+        #expect(
+            seeded.read.ledger.planning.repeatingPayments.map(\.rule.name).sorted() == [
+                "Gym", "Rent", "Weekly groceries",
+            ])
+        let history = seeded.read.ledger.capital.snapshots
+        #expect(history.count == 6)
+        #expect(history.map(\.date).max() == (try FinancialDate(year: 2026, month: 8, day: 31)))
+        #expect(history.allSatisfy { $0.origin == .monthEnd })
+        let august = try #require(history.first { $0.date == (try? FinancialDate(year: 2026, month: 8, day: 31)) })
+        #expect(august.assets == (try Money("11778.47", currency: .eur)))
+        let lari = try #require(seeded.read.ledger.units.first { $0.currency == Currency.gel })
+        #expect(lari.currency == Currency.gel)
+        let rate = try #require(try sample.manualRates().first?.basis)
+        #expect(rate.pair == CurrencyPair(source: Currency.gel, destination: Currency.eur))
+        #expect(rate.rate == (try ExactDecimal("0.35")))
+        #expect(snapshot.reportUsesConversion)
+        let converted = try #require(
+            snapshot.days.first { $0.date == (try? FinancialDate(year: 2026, month: 9, day: 22)) })
+        #expect(converted.isEstimated)
         let trip = try #require(seeded.state.trips.first)
         let tripResult = try NativeOverviewTripProjection.calculate(
             trip: trip, read: seeded.read, today: sample.referenceDate)
