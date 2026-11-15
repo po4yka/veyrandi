@@ -18,6 +18,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ponytail-review`, `ponytail-audit` | On-demand change review and repository audit | Same pinned upstream, MIT |
 | `swiftui-expert-skill` | State, composition, navigation, layout, rendering, performance | [AvdLee/SwiftUI-Agent-Skill 5.2.1](https://github.com/AvdLee/SwiftUI-Agent-Skill/tree/9897311e3e42cc77e87603226e74bea711092fbd/skills/swiftui-expert-skill), MIT |
 | `swift-concurrency` | Swift 6 isolation, tasks, actors, Sendable, cancellation | [AvdLee/Swift-Concurrency-Agent-Skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill/tree/d5770817d2622e1585b1f7eaebc791a9cb0959c8/skills/swift-concurrency), MIT |
+| `appllama-usage` | Appllama MCP tools, pagination, and research playbooks for app screens and flows | [appllama/appllama-skills](https://github.com/appllama/appllama-skills/tree/dd5caaec3d5d50ad7fc0324da238119c6b7c3707/skills/appllama-usage), MIT |
 | `swift-testing-expert` | Swift Testing, async tests, isolation, parameterized tests | [AvdLee/Swift-Testing-Agent-Skill 1.2.0](https://github.com/AvdLee/Swift-Testing-Agent-Skill/tree/798e9b1a2bcac164d4f0c781908199e754f0bab6/swift-testing-expert), MIT |
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
 | `swiftdata-pro` | SwiftData review: autosave, relationships, delete rules, predicates, CloudKit limits, indexes | [twostraws/SwiftData-Agent-Skill 1.0](https://github.com/twostraws/SwiftData-Agent-Skill/tree/922d989473a9914210b41529a1ac5636aff4b8c1/swiftdata-pro), MIT |
@@ -283,7 +284,7 @@ motion. The DESIGN.md section 10 motion tokens and the `ios-motion-design` and
 
 ## Design reference research
 
-Veyrandi screen design uses two reference libraries through MCP servers. Use both when
+Veyrandi screen design uses three reference libraries through MCP servers. Use them when
 you design or change a screen, a flow, or a unique UI or UX element, in HTML or in
 SwiftUI.
 
@@ -291,8 +292,9 @@ SwiftUI.
 | --- | --- | --- |
 | Mobbin MCP | `https://api.mobbin.com/mcp` | Real iOS screens and flows: layout, hierarchy, density, states, and flow steps |
 | 60fps MCP | `https://mcp.60fps.design/mcp` | iOS interaction shots: motion, gestures, effects, and unique elements |
+| Appllama MCP | `https://mcp.appllama.io/mcp` | Top-grossing app screens, flows, and paywalls; `appllama-usage` covers the tools. Its React Native guidance does not apply |
 
-Both are remote HTTP servers with OAuth and a personal subscription. They are not
+All are remote HTTP servers with OAuth and a personal account. They are not
 in the repository configuration. Add them in the client at user scope, for example
 `claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp`,
 and sign in with your own account. If a server is not available, report the

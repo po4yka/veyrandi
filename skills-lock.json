@@ -892,6 +892,24 @@
         "type": "github"
       },
       "tree_sha256": "2bca9f802bd4af5ca480616c322483e8099dcff21f519e88777307a85cd1dc21"
+    },
+    "appllama-usage": {
+      "files_sha256": {
+        "LICENSE": "14cffee850f5c761273dfc49798cddc96786b4520c23f3ed1da727c334f07476",
+        "SKILL.md": "2d0c706a5c43aba26a6f5e0b833f3aa45f5c0fe05a519e04065a7c0a0b1f492d",
+        "agents/openai.yaml": "58b6f6bb21d6f37d808fdaf1100ff6933eaa6e350dee160d11a511fcac688efa",
+        "references/build-from-scratch.md": "ec11a7112e1f7988e294a3b90a94820f55f98ee0ad396e0028bb74fd67227983",
+        "references/improve-a-screen.md": "51e2086b676541893f3a174ac7263f80ca92d1c77ae6b0b65f89e91f6e5f3707",
+        "references/research-methods.md": "a0c4abdce9502d9678b87ddb6f67153ef8e2bf23d73c342261cc7da18a7b54a3"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/appllama-usage",
+        "repository": "https://github.com/appllama/appllama-skills",
+        "revision": "dd5caaec3d5d50ad7fc0324da238119c6b7c3707",
+        "type": "github"
+      },
+      "tree_sha256": "29b571e0c8f2bbf1af9482fd8d6473ce96f392ea991aeda8070efbd64b48aff5"
     }
   }
 }
