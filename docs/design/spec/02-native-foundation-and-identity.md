@@ -26,7 +26,31 @@ the card caption and state word styles. It also gives the Geist display styles
 `summaryChip`, and `summaryCardChip`.
 Native navigation, system-owned controls, and SF Symbols retain system typography
 and behavior. Keep native glyph fallback enabled for scripts outside the bundled
-font coverage. **Design default:** Geist has no glyph for the narrow no-break space
+font coverage.
+
+**Owner decision (2026-11-15):** system text starts from a small, fixed set. Add a
+style or a weight only when a screen needs it, and record the reason.
+
+| Role | Text style | Size / leading at the default Dynamic Type size |
+| --- | --- | --- |
+| Small: secondary lines, metadata, notes | Footnote | 13 / 18 pt |
+| Medium: list rows, block titles, controls | Subheadline | 15 / 20 pt |
+| Large: primary reading text, form values | Body | 17 / 22 pt |
+
+- Weights: Regular, and Medium for emphasis. Do not use Semibold, Bold, or Heavy
+  for system text.
+- Colors: two text roles only. Default text uses the label color (`.primary`).
+  Subtle text uses the secondary label color (`.secondary`). Section 9 owns the
+  color tokens; do not use a literal text color such as `#000000` or `#666666`.
+- All three styles scale with Dynamic Type (section 11). Do not use a fixed size.
+- Exceptions that stay: the Geist display styles above, the native large title and
+  other navigation typography, the compact tile figure (semibold, owner decision
+  2026-10-12), and chart axis labels in Caption (section 5).
+- Existing views that use another style or weight, such as Caption in a row or
+  Headline as a block title, are recorded debt. Move a view to the set when a
+  change touches it.
+
+**Design default:** Geist has no glyph for the narrow no-break space
 (U+202F) and none for the lari sign (₾). A test renders a hero figure and a percent
 in Russian and in GEL. It checks that the fallback font supplies both glyphs without
 a change of line height or a visible gap.

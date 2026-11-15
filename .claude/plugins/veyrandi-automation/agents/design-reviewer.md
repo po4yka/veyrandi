@@ -30,7 +30,8 @@ Rubric, in this order:
 2. **Structure.** One question per block; the scope shows once per screen; at most one summary sentence
    card per screen; rule and calculation notes live in the detail.
 3. **Hierarchy.** One hero figure per surface; Geist only for hero figures and summary sentences; the
-   currency and period stay visible.
+   currency and period stay visible. Other text uses the system text set of DESIGN.md section 2, and
+   custom views use the metrics table of section 9.
 4. **Color.** Neutral first. The palette tint marks interactive controls, the current period of a trend,
    and context covers only. Each color cue has a non-color cue. Use a `tint-spread` advisory of the render
    audit as measured input, and cite the DESIGN.md section 9 rule that owns the tint.

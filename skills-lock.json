@@ -720,14 +720,14 @@
         "type": "local"
       },
       "files_sha256": {
-        "SKILL.md": "bd7b18bacb37114171d097c52db3ddf8ba01c28e70044cca190f53522e6a1b0e",
+        "SKILL.md": "528a4a2c63c71e660cba3d0c0fcb38e5078cc01b7eb7e426b798f8f5a031570d",
         "references/critique.md": "2f729be9dbd215d7c9d5ad94e4df4b890b5310030567f92639429eb0da22d455",
         "references/design-research.md": "c399ccc043fa212cf2c4f3163d493e0110c3b47e121172ab957b7dfcc879a8c8",
         "references/removed-signals.md": "f23531e5778532188be314eba4da6bcc343520660890486cb27b428385736be1",
         "references/selling-screens.md": "737fa9118dee64a072167a9e0473e1c5bd5ddd1256c928a2afcf4312a24992fd",
         "references/taste-review.md": "9733283de2a604737324726b04c1be8fbb3158ad4b8fd24b99515914232ab46a"
       },
-      "tree_sha256": "1d72ecef46836ff0cbeab4c14bfd2c8f0fb9d85ec7ec49b8344b841fbf39a2d8"
+      "tree_sha256": "4e034c074ace3e171ce223724f54ab7ee97ce2e97930a63c2c6cf2290c005814"
     },
     "veyrandi-cli": {
       "files_sha256": {

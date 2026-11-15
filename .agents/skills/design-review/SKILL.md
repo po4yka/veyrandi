@@ -60,12 +60,19 @@ need a reviewer. Fix a hit in the requested scope, or record it as debt with a r
   buttons can scale.
 - **S15 Off-scale layout padding.** A `.padding(<number>)` that is not a step of the spacing scale in
   [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md). Shape insets in charts, such as `.padding(9)` in `NativeOverviewTileChart.swift`, are not layout
-  spacing. Ask the owner about the recurring `.padding(20)` before you record it as debt.
+  spacing. In a custom view, also check the fixed gaps, row padding, icon sizes, and button metrics of
+  the section 9 metrics table; native controls keep their own metrics.
 - **S16 Glass on content.** `.glassEffect` on a content surface, not on a control.
 - **S17 Copyable value not selectable.** A detail value that DESIGN.md section 6 names as copyable has
   no `.textSelection(.enabled)`, or a hidden value has it. Find the views that have it with
   `rg -n --glob '*.swift' 'textSelection' Sources App Widgets`. Check each copyable value of a changed
   detail page against that list.
+- **S18 System text outside the set.** A changed system-font `Text` that uses a style other than Footnote,
+  Subheadline, or Body, a weight other than Regular or Medium, or a text color other than `.primary` or
+  `.secondary`. The exceptions and the debt rule are in
+  [DESIGN.md section 2](../../../docs/design/spec/02-native-foundation-and-identity.md). Find hits in the
+  changed files with `rg -n '\.font\(\.(caption2?|callout|headline|title[23]?)\b|\.(semibold|bold|heavy|black)\b'`.
+  Fix a hit in a view that the change touches, or record the reason for an exception.
 
 ## Calibration
 

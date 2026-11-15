@@ -317,10 +317,27 @@ exploration, not a change to application color tokens. Linepop for illustrations
 and Nimble for app icons are fallback directions when the identity brief does not
 suggest a better profile. This does not authorize production artwork integration.
 
-**Design defaults:** use a restrained spacing scale of 4, 8, 12, 16, 24, and 32
-points as layout inputs. Let native controls determine their metrics. Use continuous
-content corners. Let control shape reflect its function. Precise corner radii are
-tuned in the actual adaptive layout.
+**Owner decision (2026-11-15):** the spacing scale is 4, 8, 12, 16, 20, 24, 28,
+and 32 points. Use these layout values in Veyrandi's custom views:
+
+| Element | Value |
+| --- | --- |
+| Gap between a label and its list or content | 12 pt |
+| Gap between sections | 28 pt |
+| List row padding | 12 pt vertical, 20 pt horizontal |
+| Navigation icon | 24 pt |
+| List row icon | 28 pt |
+| Button or call to action | 44 pt minimum height, 16 pt horizontal padding; the label has 4 pt horizontal padding and no gap between its text and its icon |
+
+- Native controls keep their own metrics: toolbars, tab bars, `List`, `Form`, and
+  system buttons. Do not override them to match this table.
+- Icon sizes scale with Dynamic Type through `@ScaledMetric`. The 44 pt height is a
+  minimum; text at large sizes makes a button taller (section 11).
+- Start with these values. Add a new value only when a screen needs it, and record
+  the reason.
+
+**Design defaults:** Use continuous content corners. Let control shape reflect its
+function. Precise corner radii are tuned in the actual adaptive layout.
 
 **Owner decision (2026-10-05):** nested corners are concentric. The inner radius of
 a nested custom shape is the outer radius minus the inset, with a minimum of 4

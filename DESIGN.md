@@ -37,7 +37,8 @@ follows the copy rules of section 2.
 | Navigation | Overview, Transactions, Planning, Capital, Analytics |
 | Palette | Four muted palettes from one recipe: Slate (default), Sage, Stone, and Graphite; the tint keeps one hue in light and dark appearance and meets the text floor (2026-10-13) |
 | Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks interactive controls, the current period of a trend line, and context covers; each color cue has a non-color cue (2026-10-05, 2026-10-13) |
-| Typography | Geist for hero figures and summary sentences; the system font for other content (2026-10-06) |
+| Typography | Geist for hero figures and summary sentences; the system font for other content (2026-10-06); system text uses Footnote, Subheadline, and Body in Regular or Medium, with label and secondary label colors (2026-11-15, section 2) |
+| Interface metrics | Spacing scale 4–32 pt with 20 and 28; 12 pt label gap, 28 pt section gap, 12/20 pt row padding, 24/28 pt icons, 44 pt buttons; custom views only (2026-11-15, section 9) |
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
