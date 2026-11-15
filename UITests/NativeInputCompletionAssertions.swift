@@ -144,8 +144,10 @@ extension XCTestCase {
             && frame.maxY <= clearBottom && ShellFrameContainment.meetsMinimum(frame.width, 44)
             && ShellFrameContainment.meetsMinimum(frame.height, 44)
             && target.isEnabled && target.isHittable
-        captureNativeInputSelectionPage(
-            in: app, checkpoint: "Inline Select All", facts: "frames: \(frames); complete bound action: \(ready)")
+        if !ready {
+            captureNativeInputSelectionPage(
+                in: app, checkpoint: "Inline Select All", facts: "frames: \(frames); complete bound action: \(ready)")
+        }
         XCTAssertTrue(ready, "The complete inline Select All must be uniquely owned, clear, enabled and hittable.")
         return ready ? target : nil
     }
@@ -252,13 +254,16 @@ extension XCTestCase {
         let measurable =
             finite && sameAction && collection.frame.contains(frame) && keyboard.intersects(windowFrame)
             && NativeInputSelectionPan.valid(viewport) && frame.width >= 44 && frame.height >= 44
-        captureNativeInputSelectionPage(
-            in: app, checkpoint: "Expanded Select All",
-            facts: "global/window/collection/owned/keyboard/direct parent: "
-                + "\(global.count)/\(windowButtons.count)/\(collections.count)/\(owned.count)/"
-                + "\(keyboards.count)/\(parents.count); "
-                + "window/collection/popup/action/keyboard/assistants: \(frames); actual clear viewport: \(viewport); "
-                + "same action/measurable: \(sameAction)/\(measurable)")
+        if !measurable {
+            captureNativeInputSelectionPage(
+                in: app, checkpoint: "Expanded Select All",
+                facts: "global/window/collection/owned/keyboard/direct parent: "
+                    + "\(global.count)/\(windowButtons.count)/\(collections.count)/\(owned.count)/"
+                    + "\(keyboards.count)/\(parents.count); "
+                    + "window/collection/popup/action/keyboard/assistants: \(frames); "
+                    + "actual clear viewport: \(viewport); "
+                    + "same action/measurable: \(sameAction)/\(measurable)")
+        }
         XCTAssertTrue(measurable, "The unique expanded native action must have valid complete measurable geometry.")
         guard measurable else { return nil }
         let ready =
@@ -322,13 +327,6 @@ extension XCTestCase {
             .allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty && $0.intersects(windowFrame) }
         let frames = [windowFrame, ownerFrame, nextFrame, keyboard] + assistants
         let clearBottom = min(keyboard.minY, assistants.map(\.minY).min() ?? keyboard.minY)
-        captureNativeInputSelectionPage(
-            in: app, checkpoint: "Before Next Page",
-            facts: "window/owner/MenuItem/Next/global Next counts: "
-                + "\(windowCount)/\(owners.count)/\(menuItemCount)/\(nextCount)/\(globalNextCount); "
-                + "same pager: \(samePager); "
-                + "window/owner/Next frames: \(frames); owner enabled/hittable: \(ownerEnabled)/\(ownerHittable); "
-                + "Next enabled/hittable: \(nextEnabled)/\(nextHittable)")
         let finite = frames.allSatisfy {
             !$0.isNull && !$0.isEmpty && !$0.isInfinite
                 && [$0.minX, $0.minY, $0.width, $0.height].allSatisfy(\.isFinite)
@@ -339,12 +337,19 @@ extension XCTestCase {
             && ownerFrame.width >= 44 && ownerFrame.height >= 44 && nextFrame.width >= 44 && nextFrame.height >= 44
             && keyboards.count == 1 && keyboard.intersects(windowFrame) && ownerFrame.maxY <= clearBottom
             && ownerEnabled && ownerHittable && nextEnabled && nextHittable
+        if !ready {
+            captureNativeInputSelectionPage(
+                in: app, checkpoint: "Before Next Page",
+                facts: "window/owner/MenuItem/Next/global Next counts: "
+                    + "\(windowCount)/\(owners.count)/\(menuItemCount)/\(nextCount)/\(globalNextCount); "
+                    + "same pager: \(samePager); "
+                    + "window/owner/Next frames: \(frames); owner enabled/hittable: \(ownerEnabled)/\(ownerHittable); "
+                    + "Next enabled/hittable: \(nextEnabled)/\(nextHittable)")
+        }
         XCTAssertTrue(
             ready, "The complete owned native edit-menu pager must be enabled, hittable and at least44points.")
         guard ready else { return nil }
         next.firstMatch.tap()
-        captureNativeInputSelectionPage(
-            in: app, checkpoint: "After one Next Page", facts: "One native Next Page tap completed.")
         return .expanded
     }
 

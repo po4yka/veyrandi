@@ -603,13 +603,16 @@ extension NativeOverviewTests {
     func overviewSelectionEditorIsBound(
         field: String, editor: String, originalFrame: CGRect, originalValue: String?, in app: XCUIApplication
     ) -> Bool {
+        // Each property read is one app query, so the check reads every frame and value once.
         let forms = app.collectionViews.matching(identifier: editor)
         let windows = app.windows.containing(.collectionView, identifier: editor)
             .containing(.button, identifier: field + ".done")
         let global = app.textFields.matching(identifier: field), keyboards = app.keyboards
-        guard forms.count == 1, windows.count == 1, global.count == 1, keyboards.count == 1 else {
+        let counts = [forms.count, windows.count, global.count, keyboards.count]
+        guard counts == [1, 1, 1, 1] else {
             captureNativeInputSelectionPage(
-                in: app, checkpoint: "Overview editor binding", facts: "Ambiguous Form/window/field/keyboard.")
+                in: app, checkpoint: "Overview editor binding",
+                facts: "Ambiguous Form/window/field/keyboard: \(counts)")
             XCTFail("Overview selection must stay bound to one editor, field and keyboard.")
             return false
         }
@@ -622,29 +625,33 @@ extension NativeOverviewTests {
             return false
         }
         let target = owned.firstMatch, keyboard = keyboards.firstMatch.frame
+        let windowFrame = window.frame, formFrame = form.frame, bar = bars.firstMatch.frame
+        let targetFrame = target.frame, targetIdentifier = target.identifier, targetValue = target.value
         let assistants = app.otherElements.matching(identifier: "SystemInputAssistantView")
-            .allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty && $0.intersects(window.frame) }
-        let frames = [window.frame, form.frame, bars.firstMatch.frame, target.frame, keyboard] + assistants
+            .allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty && $0.intersects(windowFrame) }
+        let frames = [windowFrame, formFrame, bar, targetFrame, keyboard] + assistants
         let finite = frames.allSatisfy {
             !$0.isNull && !$0.isInfinite && $0.origin.x.isFinite && $0.origin.y.isFinite
                 && $0.size.width.isFinite && $0.size.height.isFinite && $0.size.width > 0 && $0.size.height > 0
         }
         let clearBottom = min(keyboard.minY, assistants.map(\.minY).min() ?? keyboard.minY)
         let ready =
-            finite && target.frame == originalFrame && originalValue != nil
-            && target.value as? String == originalValue && target.identifier == field
-            && global.firstMatch.frame == target.frame && windowFields.firstMatch.frame == target.frame
-            && global.firstMatch.identifier == target.identifier
-            && windowFields.firstMatch.identifier == target.identifier
-            && ShellFrameContainment.contains(form.frame, in: window.frame)
-            && window.frame.contains(bars.firstMatch.frame) && window.frame.contains(target.frame)
-            && form.frame.contains(target.frame) && keyboard.intersects(window.frame)
-            && target.frame.minY >= bars.firstMatch.frame.maxY && target.frame.maxY <= clearBottom && target.isEnabled
-        captureNativeInputSelectionPage(
-            in: app, checkpoint: "Overview editor binding",
-            facts: "field/editor: \(field)/\(editor); frames: \(frames); original frame: \(originalFrame); "
-                + "original/current raw: \(String(describing: originalValue))/\(String(describing: target.value)); "
-                + "bound: \(ready)")
+            finite && targetFrame == originalFrame && originalValue != nil
+            && targetValue as? String == originalValue && targetIdentifier == field
+            && global.firstMatch.frame == targetFrame && windowFields.firstMatch.frame == targetFrame
+            && global.firstMatch.identifier == targetIdentifier
+            && windowFields.firstMatch.identifier == targetIdentifier
+            && ShellFrameContainment.contains(formFrame, in: windowFrame)
+            && windowFrame.contains(bar) && windowFrame.contains(targetFrame)
+            && formFrame.contains(targetFrame) && keyboard.intersects(windowFrame)
+            && targetFrame.minY >= bar.maxY && targetFrame.maxY <= clearBottom && target.isEnabled
+        if !ready {
+            captureNativeInputSelectionPage(
+                in: app, checkpoint: "Overview editor binding",
+                facts: "field/editor: \(field)/\(editor); frames: \(frames); original frame: \(originalFrame); "
+                    + "original/current raw: \(String(describing: originalValue))/\(String(describing: targetValue)); "
+                    + "bound: \(ready)")
+        }
         XCTAssertTrue(
             ready, "The same complete Overview input must stay above its keyboard with its original raw value.")
         return ready
