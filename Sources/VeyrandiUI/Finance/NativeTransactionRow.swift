@@ -62,7 +62,9 @@
 
         @ViewBuilder private var rowContent: some View {
             if ledger?.waitingToSync.contains(event.id) == true { NativeSyncMarker() }
-            let names = hidden ? NativeTransactionRowNames() : NativeTransactionRowNames(event: event, book: ledger?.book)
+            let names =
+                hidden
+                ? NativeTransactionRowNames() : NativeTransactionRowNames(event: event, book: ledger?.book)
             if event.components.count == 1, let component = event.components.first {
                 LabeledContent {
                     amount(component)

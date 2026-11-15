@@ -1,5 +1,5 @@
-public import Foundation
-public import VeyrandiCore
+import Foundation
+import VeyrandiCore
 
 /// The first foreign-currency account of the example book, its manual rate, the budget, the repeating payments and the
 /// month-end Capital history. Each part is committed as its own phase through the normal accepted commands.

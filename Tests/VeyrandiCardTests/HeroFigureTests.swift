@@ -59,7 +59,8 @@ struct HeroFigurePartsTests {
     @Test("A level, such as net worth, has no plus sign and keeps U+2212 when negative")
     func level() throws {
         let positive = HeroFigure.parts(for: .amount(try Fixture.eur("11059")), locale: Fixture.english, signed: false)
-        let negative = HeroFigure.parts(for: .amount(try Fixture.eur("-412.33")), locale: Fixture.english, signed: false)
+        let negative = HeroFigure.parts(
+            for: .amount(try Fixture.eur("-412.33")), locale: Fixture.english, signed: false)
         #expect(String(positive.characters) == "€11,059.00")
         #expect(String(negative.characters) == "\u{2212}€412.33")
     }

@@ -57,7 +57,8 @@ class XcodeWorkerCommandTests(unittest.TestCase):
             self.assertEqual(routed[routed.index("-jobs") + 1], "4")
             self.assertEqual(routed[-1], action)
             self.assertEqual(routed[routed.index("-configuration") + 1], configuration)
-            if script == "test-ios.sh":
+            # The Simulator build and the test hosts are signed ad hoc, so entitlements such as iCloud load.
+            if script in ("test-ios.sh", "build.sh"):
                 self.assertIn("CODE_SIGNING_ALLOWED=YES", routed)
                 self.assertIn("CODE_SIGN_IDENTITY=-", routed)
                 self.assertIn("DEVELOPMENT_TEAM=", routed)

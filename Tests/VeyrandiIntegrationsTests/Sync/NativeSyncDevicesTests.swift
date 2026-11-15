@@ -154,7 +154,7 @@ struct NativeSyncDevicesTests {
         // As the share-link join does: the key arrives and a fresh state is saved, with no other write.
         let kit = try #require(try await first.engine.recoveryKit())
         let key = try CryptoKitSyncCrypto().open(try #require(await cloud.key), with: kit)
-        try await second.keys.save(key, kit: kit)
+        await second.keys.save(key, kit: kit)
         try await second.state.save(.init(deviceID: second.deviceID), spaceID: records.space)
         #expect(try await second.engine.sync(at: records.start.addingTimeInterval(240)).enabled)
         _ = try await first.engine.sync(at: records.start.addingTimeInterval(300))

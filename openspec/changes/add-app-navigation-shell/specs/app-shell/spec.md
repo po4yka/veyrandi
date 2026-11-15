@@ -107,34 +107,6 @@ Opening a route SHALL select the destination that owns the route and push the ro
 - **WHEN** the Ask AI route is opened twice in a row
 - **THEN** the Analytics stack still holds the Ask AI route once
 
-### Requirement: Root toolbar
-
-Every root SHALL show a native large title and the space header defined by Active space is visible. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
-
-#### Scenario: Toolbar on every root
-
-- **WHEN** each of the five roots is shown on an iPhone
-- **THEN** it shows the avatar, the context item, the More menu, and the Add button with its text label
-
-#### Scenario: Toolbar on an iPad
-
-- **WHEN** each root is shown on an 11-inch iPad or iPad mini in portrait with the top tab bar, at default or largest Russian text size
-- **THEN** the navigation bar shows the avatar, the context item, the More menu, and the Add button, and Add may show its symbol only
-- **AND** its accessibility label is the localized Add label ("Add" in English or "Добавить" in Russian)
-- **AND** the system overflow button does not replace Add
-
-#### Scenario: Avatar hit area
-
-- **WHEN** a root is shown
-- **THEN** the frame of the avatar control is at least 44 points wide
-- **AND** it is at least as high as the frame of the Add button
-
-#### Scenario: Pushed page
-
-- **WHEN** the Ask AI page is open
-- **THEN** the navigation bar shows the system back control and the page title
-- **AND** it shows no avatar, no More menu, and no Add button
-
 ### Requirement: Context item by destination
 
 The context item SHALL be Hide amounts or Show amounts on Overview, Planning, and Capital. It SHALL be Search on Transactions and Ask AI on Analytics. Each item SHALL have a label that states its action.
@@ -168,28 +140,6 @@ The toolbar item and the More menu item for Hide amounts SHALL change their labe
 
 - **WHEN** the device language is Russian
 - **THEN** the labels read "Скрыть суммы" while amounts are shown and "Показать суммы" while they are hidden
-
-### Requirement: More menu
-
-The More menu of every root SHALL list Hide amounts or Show amounts as its first item. Until a later change adds a command, the menu SHALL hold only that item. Choosing the item SHALL close the menu and change the state at once.
-
-#### Scenario: First item on every root
-
-- **WHEN** the More menu opens on each of the five roots
-- **THEN** its first item is "Hide amounts" while amounts are shown
-- **AND** it has no other item
-
-#### Scenario: Choose the item
-
-- **WHEN** the user chooses "Hide amounts"
-- **THEN** the menu closes
-- **AND** the item now reads "Show amounts" on every root
-
-#### Scenario: Privacy action reachable on every root
-
-- **WHEN** any root is shown
-- **THEN** Hide amounts or Show amounts is reachable from that root without a pushed page
-- **AND** the Settings switch offers the same state
 
 ### Requirement: Add sheet host
 

@@ -69,7 +69,7 @@ struct NativeAutomaticBackupTests {
             return try await AutomaticBackupTestSeal.seal(instant)
         }
         #expect(try await running.runIfDue(at: date(11, 4), calendar: calendar))
-        let settings = try await store.settings()
+        let settings = await store.settings()
         #expect(settings.enabled == false)
         #expect(settings.lastBackup == date(11, 4))
     }
