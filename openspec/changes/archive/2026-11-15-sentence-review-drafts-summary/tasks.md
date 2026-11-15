@@ -9,4 +9,3 @@
 ## 2. Acceptance
 
 - [x] 2.1 Run the neighbor modules (voice stage, voice transcript, taste records, audit Oct 14), update the root handoff with the native candidate, run strict validation and `git diff --check`, and record evidence.
-- [ ] 2.2 Render the review in a browser (EN and RU, light and dark, xxL) and record it. Not run: no browser was available in the session that made this change.

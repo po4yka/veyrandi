@@ -11,7 +11,7 @@ Each text token, including secondary and caption labels, SHALL have at least 4.5
 
 #### Scenario: Increase Contrast values
 
-- **WHEN** a mockup renders with `prefers-contrast: more`
+- **WHEN** the app renders with Increase Contrast on
 - **THEN** every custom token uses its Increase Contrast value and the 7:1 text floor holds
 
 #### Scenario: Ink lead in the light appearance

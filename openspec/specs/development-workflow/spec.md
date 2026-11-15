@@ -1675,3 +1675,223 @@ fail when the two manifests differ in these settings.
 
 - **WHEN** the `project.yml` base settings do not enable one of the six features
 - **THEN** the repository check fails and names the setting
+
+### Requirement: Browser checks own their profiles and process lifetime
+
+Each headless mockup browser launch SHALL use a distinct temporary user-data directory and skip first-run and default-browser prompts. The test helper MUST own a separate process group, reap its process and stop its descendants on timeout or failure. It MUST NOT attach to or terminate a personal or unrelated browser. Existing layout assertions and time limits SHALL remain unchanged; failures SHALL propagate without retry.
+
+#### Scenario: concurrent render launches have separate profiles
+
+- **WHEN** two mockup browser checks run at the same time
+- **THEN** each has a different owned user-data directory and independent process group
+- **AND** each receives its own output
+
+#### Scenario: a browser launch times out
+
+- **WHEN** the existing time limit expires while browser descendants remain alive
+- **THEN** the helper terminates only its owned group and reaps the process
+- **AND** the original timeout remains a failed test without retry
+
+#### Scenario: shared single-page rendering uses the same ownership contract
+
+- **WHEN** a mockup uses the shared single-page, batch or device-chrome render helper
+- **THEN** the helper applies the owned profile and lifetime contract
+
+#### Scenario: operating system rejects group cleanup
+- **WHEN** the operating system rejects the owned process-group signal
+- **THEN** the helper still terminates and reaps its directly owned launcher when permitted, and closes its pipe handles
+- **AND** cleanup denial remains an explicit failure; an original timeout or nonzero browser exit is preserved with the cleanup failure as its cause, without reporting successful descendant cleanup
+
+#### Scenario: independent runners share render capacity
+
+- **WHEN** more than four adopting helper calls compete from independent processes
+- **THEN** at most four calls hold a render lease and launch their owned browser processes at once
+- **AND** every call retains its own profile, original output and failure
+
+#### Scenario: waiting consumes the original browser deadline
+
+- **WHEN** a call waits for a shared render slot
+- **THEN** waiting and browser execution share the original monotonic deadline
+- **AND** exhausted waiting reports an explicit capacity timeout without launching a browser
+
+#### Scenario: render outcomes release capacity safely
+
+- **WHEN** an owned launch succeeds, fails, times out or cannot start
+- **THEN** its lease is released after owned cleanup
+- **AND** unrelated profiles and processes remain untouched
+
+#### Scenario: an unsafe lease path is present
+
+- **WHEN** a lease directory or slot is a symlink, has a different owner or permits other users
+- **THEN** the helper refuses the launch without following or modifying that path
+
+#### Scenario: nonzero browser exit preserves printed diagnostics
+
+- **WHEN** an owned browser exits with a nonzero status
+- **THEN** the raised failure keeps its original exit status, arguments, stdout and stderr
+- **AND** the standard exception traceback includes captured stderr, or explicitly states that stderr was empty; oversized printed diagnostics are bounded with an explicit omission count while the complete stderr remains on the exception
+- **AND** any cleanup denial stays chained without suppressing the browser diagnostic or retrying the render
+
+### Requirement: Mockup geometry uses a verified pinned test runtime
+
+Mockup layout checks SHALL use the exact repository-pinned official Chrome headless-shell artifact on the supported macOS ARM64 host. Explicit setup SHALL verify archive size and SHA-256 before extraction and verify the complete installed file manifest. Validation SHALL verify offline and fail when setup is absent or altered. It MUST NOT fall back to a user's browser, download during checking, skip missing-runtime layout checks, change existing render assertions or extend their deadlines.
+
+#### Scenario: Install the exact official runtime
+
+- **WHEN** a contributor or CI runs explicit browser setup on the supported host
+- **THEN** it verifies the pinned official archive and complete staged files before atomically publishing the runtime
+- **AND** it retains upstream notices without changing browser profiles or platform security settings
+
+#### Scenario: Check without a complete verified runtime
+
+- **WHEN** the runtime is absent, altered, non-executable or contains unexpected files
+- **THEN** verification fails with explicit setup or integrity diagnostics without downloading or replacing data
+- **AND** layout checks are not accepted through conditional skips or an installed-browser fallback
+
+#### Scenario: Use the pinned renderer
+
+- **WHEN** an unchanged layout check renders a mockup after successful setup
+- **THEN** it uses the repository-owned exact runtime with the existing assertions, flags, profiles, leases and original total deadline
+
+### Requirement: Mockup Ask AI answers cite claims with chips and keep the share strip in Evidence
+
+The root HTML mockup SHALL end each shown claim of an Ask AI answer with a
+citation chip in the restrained sticker style, and the answer card MUST NOT open
+with the category share strip. The chip text MUST be the citation number and its
+accessible name MUST be "Evidence: " followed by the claim text. The category
+claim MUST take the identity color of its category and every other claim MUST
+take the neutral tone.
+
+#### Scenario: The card leads with its sentences
+
+- **WHEN** an answer with a total claim and a category claim is shown
+- **THEN** the answer card holds no share strip and no strip caption
+- **AND** the Evidence sheet of the category claim starts with the strip and its caption, above its source rows
+- **AND** the Evidence sheet of the total claim holds no strip
+
+#### Scenario: Citations are chips with a number and a tone
+
+- **WHEN** the answer is shown
+- **THEN** each citation is a button with a sticker chip whose text is its number
+- **AND** the category claim chip uses the color of its category, and the total claim chip uses the neutral tone
+- **AND** the accessible name of each citation is "Evidence: " followed by its claim text
+
+### Requirement: Mockup Ask AI citation rows and Evidence sheet
+
+A tap on the chip SHALL open the top three source rows of its claim under the
+claim, with a "Show all {count}" button that opens the Evidence sheet, and a
+second tap SHALL close them. The share strip and its caption MUST lead the
+Evidence sheet of the category claim and MUST NOT appear in the Evidence sheet
+of another claim. The open state MUST NOT be stored in the answer result and
+MUST reset when a new answer arrives. Hidden mode MUST show no strip, no chip,
+and no rows.
+
+#### Scenario: A tap opens the source rows inline
+
+- **WHEN** a person taps the citation of a claim
+- **THEN** the top three source rows of that claim appear under it, with "Show all {count}", and the other claims stay closed
+- **WHEN** the person taps "Show all {count}"
+- **THEN** the Evidence sheet of the claim opens, and closing it returns focus to "Show all {count}"
+- **WHEN** the person taps the citation again
+- **THEN** the rows close and the chip keeps focus
+
+#### Scenario: A new answer, hidden amounts, and Russian
+
+- **WHEN** a new answer arrives
+- **THEN** every citation is closed, and the retained answer holds no open state
+- **WHEN** amounts are hidden
+- **THEN** the card shows no strip, no chip, and no rows
+- **WHEN** the interface language is Russian
+- **THEN** the accessible name, the Show all button, and the rows are Russian
+
+### Requirement: Mockup Voice transcript phase has a header row and one path caption
+
+The transcript phase of the Voice sheet of the root HTML mockup, in the entry
+mode and in the question mode, SHALL show a header row above the field with the
+label "Transcript" and a trailing Record again text button in the tint color
+that is 44 pt tall and keeps its action. Under the field, the data-path line
+MUST be the one caption, with the glyph of its subject, and the phase MUST NOT
+show a Change route button.
+
+#### Scenario: Header row and one caption in the entry mode
+
+- **WHEN** the person stops a recording on the device route
+- **THEN** a header row above the field holds the label "Transcript" and the Record again button at the right
+- **AND** one data-path caption with the lock glyph follows the field, then the Saves to line, then the dock
+- **AND** no Change route button is on the sheet
+
+#### Scenario: Cloud route, hidden amounts, and Russian
+
+- **WHEN** the route is a cloud recipient
+- **THEN** the caption shows the arrow glyph and no Change route button
+- **WHEN** amounts are hidden
+- **THEN** the header, the caption, and the Analyze count stay
+- **WHEN** the language is Russian
+- **THEN** the label reads «Расшифровка» and the button reads «Записать снова»
+
+### Requirement: Mockup Voice transcript keeps its other captions and layouts
+
+The Saves to line MUST stay the last caption in the entry mode, and the question
+mode MUST NOT show it. The Text card, hidden mode, and the Analyze count MUST
+NOT change.
+
+#### Scenario: The question mode
+
+- **WHEN** the person stops a spoken question from the Ask AI composer
+- **THEN** the same header row and the one caption show, with no Saves to line
+- **AND** the dock reads Ask
+
+#### Scenario: The Text card keeps its layout
+
+- **WHEN** the Text card opens
+- **THEN** it keeps Try an example and Change route, and it has no header row
+
+### Requirement: Mockup review summary is a summary sentence
+
+The Review drafts sheet of the root HTML mockup SHALL open with one summary
+sentence in the summary sentence style: data spans in the label color,
+connective words in the secondary color, at most three amounts or counts, and
+one category chip when every live item shares the category. The sentence MUST
+name up to three items with their amounts and MUST say "income" instead of
+"expense" when every item is income.
+
+#### Scenario: Two expenses in one category
+
+- **WHEN** the Text card reads "coffee 4.50, lunch 12" and the review opens
+- **THEN** the summary reads "Two expenses: coffee €4.50 and lunch €12.00, both Eating out." with one Eating out chip
+- **AND** the legend line and "Selected 2 of 2" stay
+
+#### Scenario: Mixed categories, income, and many items
+
+- **WHEN** the items have different categories
+- **THEN** the sentence names no chip
+- **WHEN** the only item is income
+- **THEN** the sentence reads "One income: salary €2,400.00."
+- **WHEN** more than three items are live
+- **THEN** the sentence reads "5 items: coffee, taxi, and 3 more." with no amounts
+
+#### Scenario: Russian
+
+- **WHEN** the app language is Russian
+- **THEN** the sentence uses Russian nouns, the number words, the category name, and "оба в" or "все в" before the chip
+
+### Requirement: Mockup review summary counts and card styles
+
+For more than three items it MUST give the count, two names, and the number that
+remain, with no amounts. A card that needs a decision MUST be counted without an
+amount, and hidden mode MUST show no amounts. The legend line and the Selected
+row MUST stay, and the cards MUST have no stagger and no reveal. The From quote
+highlight on each card MUST use a light fill of the tint with the label color
+for the text.
+
+#### Scenario: A card that needs a decision, and hidden mode
+
+- **WHEN** a card is unchecked or has no amount
+- **THEN** the sentence counts and names it without its amount
+- **WHEN** amounts are hidden
+- **THEN** the sentence shows no figure and keeps the names and the chip
+
+#### Scenario: The From quote
+
+- **WHEN** a text card shows its quote
+- **THEN** the quote keeps its place under the card and its highlight uses `color-mix(in srgb, var(--tint) 14%, transparent)` with the label color for the text

@@ -8,4 +8,3 @@
 ## 2. Acceptance
 
 - [x] 2.1 Update the root handoff with the native candidate and the unrun checks; run strict validation and `git diff --check`; record evidence.
-- [ ] 2.2 Render the transcript phase in a browser (light L, EN and RU, larger text) and record the result. Not run: no browser was available in the authoring session.

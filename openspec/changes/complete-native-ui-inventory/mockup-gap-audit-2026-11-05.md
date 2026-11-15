@@ -24,6 +24,8 @@ The tables below are the record of 2026-11-05. This refresh checks each gap row 
 
 Totals: 160 implemented, 12 deferred, 64 open, 3 removed by an owner decision (Capital 21 to 23), and 1 row that is not a gap (Capital 27). The open rows are product gaps, not defects of the delivered screens. Analytics 15, 18, 28 and 29 fall under open task 4.4 and Overview 30 under open task 3.2, but those tasks do not name them, so they stay open. Task 9.1 needs each open row implemented or deferred by its owning task before it closes.
 
+The requirements of the 64 open rows are in [open-gap-requirements.md](open-gap-requirements.md), keyed by section and row (for example `AN-10`). Read that file, not the mockup, for an open row. The handoff and HTML line citations in the tables below refer to commit `7506a713`; read them with `git show 7506a713:<path>` after the mockups are removed.
+
 ### Update 2026-11-11: Planning and calendar rows 9 and 16 to 36 (task 4.2i)
 
 Each row now has a view on a native route and a command or a stored field. Rows 9 and 35 were already implemented on main before this update; the other rows were implemented by task 4.2i. Checks are in evidence "Planning and calendar audit rows (task 4.2i, 2026-11-11)".

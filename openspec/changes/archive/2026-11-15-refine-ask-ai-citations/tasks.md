@@ -9,4 +9,3 @@
 ## 2. Acceptance
 
 - [x] 2.1 Update the root handoff with a dated section and the native candidate; run strict validation and `git diff --check`; record evidence.
-- [ ] 2.2 Render the answer in a browser (normal and larger text, light and dark) and record the result. Not run in this change: no browser was available.

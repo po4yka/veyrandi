@@ -37,3 +37,7 @@ Not run. No browser was available in this session. The sentence at 22 pt in the 
 ## Native
 
 TDD for native code is not applicable: no Swift source changes. The native candidate is in the root handoff section "Review drafts: the summary sentence (2026-10-18)".
+
+## Dropped task (2026-11-15)
+
+This task did not run: "2.2 Render the review in a browser (EN and RU, light and dark, xxL) and record it. Not run: no browser was available in the session that made this change." The owner retired the HTML mockups on 2026-11-15 (`retire-html-mockups`) and chose to archive this change first, so the task was removed from `tasks.md` at the archive.

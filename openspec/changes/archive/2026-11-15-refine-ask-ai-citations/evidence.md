@@ -41,3 +41,7 @@ Not run. No browser was available in this session, so the chip inside its 44 pt 
 ## Native
 
 TDD for native code is not applicable: no Swift source changes. The handoff names the native candidate.
+
+## Dropped task (2026-11-15)
+
+This task did not run: "2.2 Render the answer in a browser (normal and larger text, light and dark) and record the result. Not run in this change: no browser was available." The owner retired the HTML mockups on 2026-11-15 (`retire-html-mockups`) and chose to archive this change first, so the task was removed from `tasks.md` at the archive.

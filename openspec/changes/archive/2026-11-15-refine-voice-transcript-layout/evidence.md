@@ -38,3 +38,7 @@ Not run. No browser was available in the authoring session. Not checked: the row
 ## Native
 
 TDD for native code is not applicable: no Swift source changes.
+
+## Dropped task (2026-11-15)
+
+This task did not run: "2.2 Render the transcript phase in a browser (light L, EN and RU, larger text) and record the result. Not run: no browser was available in the authoring session." The owner retired the HTML mockups on 2026-11-15 (`retire-html-mockups`) and chose to archive this change first, so the task was removed from `tasks.md` at the archive.

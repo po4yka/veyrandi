@@ -150,3 +150,7 @@ Changed only those two successful-child fixtures to `/usr/bin/true`. The origina
 
 - Final combined gate passed: `BUILD_GATE_TIMEOUT=14400 CARGO_BUILD_JOBS=4 CMAKE_BUILD_PARALLEL_LEVEL=4 build-gate -- mise exec -- ./tools/check.sh` exited 0. All 112 OpenSpec items, 3,012 Python tests (189 workers, zero failures/import errors), and 2,758 Swift tests passed. Production coverage was 94.06% (39,135/41,608 lines), above the 94.02% floor. Log: `.local-output/artwork-lfs-check-stable-child.log`.
 - Both corrected successful-child cases passed 20 repetitions each: 40 tests in 0.278 seconds. No assertion or deadline changed.
+
+## Dropped task (2026-11-15)
+
+This task did not run: "Identify the intermittent original Chrome exit-2 cause if it recurs; retain actual stderr and do not count diagnostic logging as its repair." The owner retired the HTML mockups on 2026-11-15 (`retire-html-mockups`) and chose to archive this change first, so the task was removed from `tasks.md` at the archive.

@@ -26,7 +26,6 @@
 - [x] Keep original failure attributes and cleanup cause while adding bounded explicit stderr notes.
 - [x] Verify seven focused diagnostic/cleanup tests, Python compilation and strict spec validation.
 - [x] Observe one Root-owned original-case reproduction; record its unchanged-helper pass separately.
-- [ ] Identify the intermittent original Chrome exit-2 cause if it recurs; retain actual stderr and do not count diagnostic logging as its repair.
 
 ## 4. Reproducible dedicated renderer
 
