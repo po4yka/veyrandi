@@ -18,8 +18,12 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
             .firstMatch
         show(row, in: app)
         XCTAssertTrue(row.label.contains("EUR") && row.label.contains("€500.00"))
+        // The row starts with the monogram tile (36 pt and a 12 pt gap); it is not the caption, so the crop
+        // starts after it and isolates the caption glyphs on the card.
+        let rowPixels = try image(row)
+        let monogram = Int((48 * Double(rowPixels.width) / row.frame.width).rounded(.up))
         try assertContrast(
-            RegularCaptionPixels.line(image(row), index: 1, widthFraction: 0.48),
+            RegularCaptionPixels.line(rowPixels, index: 1, widthFraction: 0.48, leading: monogram),
             name: "Overview account ISO currency caption")
         let date = app.shellElement("native.account.balanceDate")
         show(date, in: app)
@@ -132,9 +136,11 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
 
 private enum RegularCaptionPixels {
     /// Selects an observed glyph band from native screenshot pixels, never a synthesized baseline.
-    static func line(_ image: CGImage, index: Int, widthFraction: Double = 1) throws -> CGImage {
-        let width = Int(Double(image.width) * widthFraction)
-        let cropped = try XCTUnwrap(image.cropping(to: CGRect(x: 0, y: 0, width: width, height: image.height)))
+    /// `leading` skips that many pixels at the leading edge, such as a row mark that is not text.
+    static func line(_ image: CGImage, index: Int, widthFraction: Double = 1, leading: Int = 0) throws -> CGImage {
+        let width = Int(Double(image.width) * widthFraction) - leading
+        let cropped = try XCTUnwrap(
+            image.cropping(to: CGRect(x: leading, y: 0, width: width, height: image.height)))
         let bytes = try rgba(cropped)
         var bands: [ClosedRange<Int>] = []
         for row in 0..<cropped.height {
