@@ -48,4 +48,9 @@ enum Motion {
 
     /// A selection indicator: the small bounce on the medium duration.
     static let select = Animation.spring(duration: seconds(medium), bounce: selectBounce)
+
+    /// The color change of the Lumen light when the state of the month changes
+    /// (docs/design/overview-visual-foundation.md).
+    static let lumenDuration = Duration.milliseconds(900)
+    static let lumen = settle(lumenDuration)
 }

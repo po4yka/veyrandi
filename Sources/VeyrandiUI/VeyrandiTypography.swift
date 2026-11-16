@@ -56,7 +56,7 @@ public enum VeyrandiTypography {
 
     static let faceNames = ["Geist-Regular", "Geist-Medium", "Geist-SemiBold", "Geist-Bold"]
 
-    private static let availableFaces: Set<String> = register(names: faceNames, in: resourceBundle())
+    static let availableFaces: Set<String> = register(names: faceNames, in: resourceBundle())
 
     private final class BundleToken {}
 

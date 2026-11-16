@@ -34,8 +34,11 @@
                     Text.shell(emptySentence).font(.body).foregroundStyle(OverviewColors.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    OverviewAmount(money: amount, prominent: true, signed: kind == .netWorth, estimated: estimated)
-                        .frostOnShow(hidden: hidden)
+                    LumenMoneyText(
+                        money: amount, currency: snapshot.query.reportingCurrency, size: .card,
+                        signed: kind == .netWorth, estimated: estimated
+                    )
+                    .frostOnShow(hidden: hidden)
                 }
                 if kind == .goals, let goalTarget {
                     targetReadout(goalTarget)
@@ -49,9 +52,7 @@
                     caption
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 26))
+            .lumenCard(padding: 16)
         }
 
         @ViewBuilder private var scopeCaption: some View {
@@ -325,7 +326,7 @@
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Image(systemName: kind.overviewSymbol)
+                        LumenBadge(symbol: kind.overviewSymbol)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
                     }
@@ -334,7 +335,7 @@
                 }
             } else {
                 HStack(spacing: 8) {
-                    Image(systemName: kind.overviewSymbol)
+                    LumenBadge(symbol: kind.overviewSymbol)
                     Text(verbatim: title).font(.subheadline.weight(.semibold))
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)

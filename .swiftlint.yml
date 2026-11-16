@@ -94,6 +94,8 @@ custom_rules:
     name: Native gradient
     regex: '(?<!\.mask\b[^\n]{0,40}\s{0,60})(?:\b(?:Linear|Radial|Angular|Elliptical|Mesh|Any)Gradient\b|\.(?:linear|radial|angular|elliptical|conic)Gradient\(|\bGradient\(|\.gradient\b)'
     included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    # The Lumen foundation (docs/design/overview-visual-foundation.md) owns the one light and the card depth.
+    excluded: '/Sources/VeyrandiUI/DesignSystem/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9, Palette and appearance: no gradients. Use a palette color; an alpha mask goes directly in .mask.'
   native_color_literal:
@@ -125,6 +127,8 @@ custom_rules:
     name: Native shadow
     regex: '\.shadow\('
     included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    # The Lumen foundation (docs/design/overview-visual-foundation.md) owns the one light and the card depth.
+    excluded: '/Sources/VeyrandiUI/DesignSystem/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9, Hierarchy, shape, and artwork: only the sticker tile has a shadow.'
   native_repeat_forever:

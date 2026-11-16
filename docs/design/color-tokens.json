@@ -358,5 +358,55 @@
   },
   "noFill": [
     "#363638"
-  ]
+  ],
+  "lumen": {
+    "page": {
+      "light": "#F4F4F1",
+      "dark": "#0B0C0F",
+      "icl": "#F7F7F5",
+      "icd": "#000000"
+    },
+    "card": {
+      "light": "#FFFFFF",
+      "dark": "#17181C",
+      "icl": "#FFFFFF",
+      "icd": "#1C1C1E"
+    },
+    "surplusA": {
+      "light": "#4FCDB8",
+      "dark": "#1C8C7E",
+      "icl": "#A9E6DB",
+      "icd": "#0F4A43"
+    },
+    "surplusB": {
+      "light": "#6F9BFF",
+      "dark": "#2E5BCC",
+      "icl": "#B9CDFD",
+      "icd": "#18306B"
+    },
+    "surplusC": {
+      "light": "#C8F1E7",
+      "dark": "#0E3640",
+      "icl": "#E2F6F1",
+      "icd": "#0A1E23"
+    },
+    "deficitA": {
+      "light": "#FFB457",
+      "dark": "#B8621A",
+      "icl": "#FFD9AA",
+      "icd": "#5E330E"
+    },
+    "deficitB": {
+      "light": "#FF8763",
+      "dark": "#A83C27",
+      "icl": "#FFC5B3",
+      "icd": "#571F14"
+    },
+    "deficitC": {
+      "light": "#FFE6BF",
+      "dark": "#40240F",
+      "icl": "#FFF2DF",
+      "icd": "#221308"
+    }
+  }
 }

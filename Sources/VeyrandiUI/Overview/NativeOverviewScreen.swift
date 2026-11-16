@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Combine
     public import Foundation
     public import SwiftUI
     import VeyrandiApplication
@@ -37,6 +38,11 @@
         @State private var customize = false
         @State private var addingAccount = false
         @State private var chartMotion = NativeOverviewChartMotion()
+        @State private var tilt = LumenTilt()
+        @State private var heroVisible = true
+        @State private var monthSteps = 0
+        @Environment(\.amountsHidden) private var amountsHidden
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
@@ -72,6 +78,8 @@
                     page
                 }
             }
+            .background { Lumen.page.ignoresSafeArea() }
+            .environment(tilt)
             .accessibilityIdentifier("native.accounts")
             .rootChrome(for: .overview)
             .environment(\.overviewCustomizePresentation, $customize)
@@ -93,7 +101,16 @@
                 if phase == .active {
                     now = Date()
                 }
+                updateTilt()
             }
+            .onChange(of: heroVisible) { _, _ in updateTilt() }
+            .onChange(of: reduceMotion, initial: true) { _, _ in updateTilt() }
+            .onAppear { updateTilt() }
+            .onDisappear { tilt.stop() }
+            .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                Task { @MainActor in updateTilt() }
+            }
+            .nativeScrubHaptic(monthSteps == 0 ? nil : monthSteps)
         }
 
         @ViewBuilder private var calculatedContent: some View {
@@ -145,7 +162,7 @@
             // The lead alone leaves no block for the page, so it adds no empty row.
             if !visible.isEmpty {
                 NativeOverviewBlockLayout(
-                    minimumColumn: textSize.isAccessibilitySize ? .infinity : minimumColumnWidth, spacing: 28
+                    minimumColumn: textSize.isAccessibilitySize ? .infinity : minimumColumnWidth, spacing: Lumen.cardGap
                 ) {
                     ForEach(sectionStarts, id: \.element.kind) { index, block in
                         if block.kind.isOverviewTile {
@@ -155,7 +172,7 @@
                                 singleColumn: textSize.isAccessibilitySize
                             ) {
                                 ForEach(run, id: \.kind) { tile in
-                                    NativeOverviewTile(kind: tile.kind, snapshot: snapshot)
+                                    NativeOverviewTile(kind: tile.kind, snapshot: snapshot).lumenEntrance()
                                 }
                             }
                             .layoutValue(key: NativeOverviewBlockSpans.self, value: true)
@@ -229,13 +246,15 @@
                         .environment(\.nativeOverviewReferenceDate, referenceDate ?? now)
                 }
             }
-            .padding(.horizontal, 20).padding(.bottom, 24)
+            .padding(.horizontal, Lumen.pageMargin).padding(.bottom, 8)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
-            .background {
-                // The sheet runs up behind the large title and the top overscroll.
-                UnevenRoundedRectangle(bottomLeadingRadius: 38, bottomTrailingRadius: 38)
-                    .fill(.background.secondary).padding(.top, -1000)
+            .background(alignment: .top) {
+                // The Lumen light runs up behind the large title and the top overscroll, and fades to the page
+                // before the first card.
+                NativeOverviewLumen(mood: mood)
+                    .frame(height: 1000 + 560).padding(.top, -1000)
+                    .onScrollVisibilityChange(threshold: 0.05) { heroVisible = $0 }
             }
         }
 
@@ -254,7 +273,7 @@
                 .buttonStyle(.actionCapsule).frame(maxWidth: .infinity)
                 .accessibilityIdentifier("native.overview.customize.bottom")
             }
-            .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 32)
+            .padding(.horizontal, Lumen.pageMargin).padding(.top, Lumen.cardGap).padding(.bottom, 32)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }
@@ -280,6 +299,7 @@
                 blockView(kind, snapshot: snapshot, lead: lead)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(NativeOverviewBlockSurface(kind: kind, lead: lead))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("native.overview.block.\(String(describing: kind))")
             .layoutValue(key: NativeOverviewBlockSpans.self, value: lead)
@@ -365,6 +385,20 @@
     }
 
     private extension NativeOverviewScreen {
+        /// The tilt runs only while the hero light is on screen in an active scene, without Reduce Motion.
+        func updateTilt() {
+            let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+            if heroVisible && scenePhase == .active && !reduceMotion && !lowPower { tilt.start() } else { tilt.stop() }
+        }
+
+        /// The state of the month for the Lumen light.
+        var mood: LumenMood {
+            guard let snapshot = current,
+                let summary = try? snapshot.differenceSummary(hidden: amountsHidden, locale: locale)
+            else { return .neutral }
+            return DifferenceCardContent(summary: summary, locale: locale).lumenMood
+        }
+
         var monthPicker: some View {
             NativeRootPeriodStepper(
                 identifier: "native.overview", canStepBack: canMove(-1), canStepForward: canMove(1), step: moveMonth
@@ -381,6 +415,7 @@
                 return
             }
             chartMotion.request()
+            monthSteps += 1
             shell.overviewMonth = next
         }
 

@@ -113,9 +113,23 @@
     struct OverviewSectionTitle: View {
         let key: String
         var showsChevron = true
+
+        /// The Lumen badge of a known Overview section.
+        private var symbol: String? {
+            switch key {
+            case "Accounts": "wallet.bifold"
+            case "Categories": "chart.pie"
+            case "Upcoming": "calendar"
+            case "Trips and events": "suitcase.rolling"
+            case "Insight": "lightbulb"
+            default: nil
+            }
+        }
+
         var body: some View {
-            HStack {
-                Text.shell(LocalizedStringKey(key)).font(.title2.bold()).foregroundStyle(Color.primary)
+            HStack(spacing: 10) {
+                if let symbol { LumenBadge(symbol: symbol) }
+                Text.shell(LocalizedStringKey(key)).font(.title3.weight(.semibold)).foregroundStyle(Color.primary)
                 if showsChevron {
                     Image(systemName: "chevron.forward").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         .accessibilityHidden(true)

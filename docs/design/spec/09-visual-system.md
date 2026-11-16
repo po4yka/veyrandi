@@ -274,7 +274,7 @@ pattern with hard edges, such as the planned-value stripes, is not a gradient.
 System materials such as Liquid Glass remain native. This decision replaces the
 earlier animated-gradient decision. **Owner decision (2026-10-12):** an alpha mask
 that fades system chrome is not a content gradient. It adds no color. Examples are
-the scroll edge band and the bottom fade of a scrolling sheet. **Owner decision (2026-10-17):** a transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture. Examples are the grain of the frost reveal and the leading edge of the ink bleed (section 10).
+the scroll edge band and the bottom fade of a scrolling sheet. **Owner decision (2026-10-17):** a transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture. Examples are the grain of the frost reveal and the leading edge of the ink bleed (section 10). **Owner decision (2026-11-16):** the Overview root uses the [Lumen foundation](../overview-visual-foundation.md): one state-colored light behind the title and an opaque card with a light-mode shadow. Only `Sources/VeyrandiUI/DesignSystem` draws them.
 
 ### Hierarchy, shape, and artwork
 

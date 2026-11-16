@@ -54,7 +54,7 @@
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.quinary, in: RoundedRectangle(cornerRadius: 26))
+                .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
         }

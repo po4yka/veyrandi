@@ -68,6 +68,7 @@ class WriteAndCheckTests(unittest.TestCase):
             wanted += [prefix + suffix + '.colorset' for suffix in ('Tint', 'TintInk', 'ChartInk', 'ChartNeutral', 'CoverDeep', 'CoverMid', 'CoverPale')]
         wanted += ['OverviewCategory' + role.title() + '.colorset' for role in tokens()['categories']]
         wanted += ['Overview' + role + '.colorset' for role in ('Positive', 'Negative', 'Warning', 'OnIdentity')]
+        wanted += ['Lumen' + role[0].upper() + role[1:] + '.colorset' for role in tokens()['lumen']]
         self.assertEqual(names, sorted(["AccentOther.colorset", *wanted]),
                          "every palette keeps tint/ink; canonical secondary exists; stale tints are removed; unrelated assets stay")
         sage = json.loads((self.ws.colorsets / "ShellSageTint.colorset/Contents.json").read_text())

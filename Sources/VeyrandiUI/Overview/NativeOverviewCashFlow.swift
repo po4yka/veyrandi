@@ -4,6 +4,14 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    /// A Lumen card when `active`; the plain content otherwise.
+    struct LumenCardIf: ViewModifier {
+        let active: Bool
+        func body(content: Content) -> some View {
+            if active { content.lumenCard() } else { content }
+        }
+    }
+
     struct NativeOverviewCashFlow: View {
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
@@ -32,22 +40,25 @@
         }
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 20) {
+            // The lead hero sits on its plate over the Lumen light, and the chart is a card under it. Elsewhere the
+            // whole block is one card.
+            VStack(alignment: .leading, spacing: lead ? Lumen.cardGap : 20) {
                 if showSummary, let summary {
-                    DifferenceCard(summary: summary, surface: lead ? .lead : .page, onIntent: handle)
-                        .returnSheetFocus(destination: .overview, origin: "summary.difference")
+                    NativeOverviewHero(
+                        summary: summary, snapshot: snapshot, surface: lead ? .lead : .page, onIntent: handle
+                    )
+                    .returnSheetFocus(destination: .overview, origin: "summary.difference")
                 }
-                modeControl
-                    .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
-                chartContent
-                    .transition(.opacity)
-                    .animation(reduceMotion ? nil : Motion.fade, value: mode)
+                VStack(alignment: .leading, spacing: 16) {
+                    modeControl
+                        .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
+                    chartContent
+                        .transition(.opacity)
+                        .animation(reduceMotion ? nil : Motion.fade, value: mode)
+                }
+                .modifier(LumenCardIf(active: lead))
             }
-            // The lead sits on the sheet of the screen; elsewhere the block is its own card.
-            .padding(lead ? 0 : 20)
-            .background(
-                lead ? AnyShapeStyle(.clear) : AnyShapeStyle(.background.secondary), in: .rect(cornerRadius: 30)
-            )
+            .modifier(LumenCardIf(active: !lead))
             .sheet(isPresented: $conversion) { NativeOverviewCurrencySheet(addRate: addRate) }
             .onChange(of: snapshots?.selectedDay) { _, day in
                 guard let day else { return }
@@ -190,7 +201,8 @@
                             label: "Income", money: OverviewPresentation.money(day.income),
                             estimated: day.isEstimated, positive: true)
                     }
-                } else {
+                } else if !showSummary || !NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden) {
+                    // The hero says the month income and spending when it can; otherwise the readout says them.
                     // The parts share one line when it fits, as the line of parts of the Health header.
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline, spacing: 14) { monthParts }

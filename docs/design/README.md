@@ -11,6 +11,7 @@ HTML, CSS, or JavaScript screen mockups.
 | [Decision log](decision-log.md) | The dated history of the owner decisions that DESIGN.md records. |
 | [Chart recipes](chart-recipes.md) | Detailed chart recipes moved out of DESIGN.md section 5, with their dates. |
 | [Color tokens](color-tokens.json) | The one source of every color token value. `tools/color_tokens.py --write --target colorsets` writes the native color sets; `--check --gate` checks drift and the contrast floors. |
+| [Lumen foundation](overview-visual-foundation.md) | The visual foundation of the Overview root (owner decision 2026-11-16): tokens, components, shaders, and motion that later screens adopt. |
 | [Shader motion research](shader-motion-research.md) | Research for the shader effects of section 10. |
 | [Font resources](../typography.md), [Iconography](../iconography.md) | The Geist license and integrity, the icon roles, and the Lucide resource boundary. |
 | [Agent guide](AGENTS.md) | The rules for edits in this directory. |

@@ -18,7 +18,11 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
                 if showsTitle {
-                    Text.shell("Insight").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    HStack(spacing: 10) {
+                        LumenBadge(symbol: "lightbulb")
+                        Text.shell("Insight").font(.title3.weight(.semibold))
+                    }
+                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 }
                 if let work = content?.value?.workInsight {
                     workCard(work)
@@ -57,7 +61,7 @@
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.quinary, in: RoundedRectangle(cornerRadius: 26))
+                .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous))
                 .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
