@@ -4,15 +4,30 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    /// The three cover colors of the palette (DESIGN.md section 9): the deep ground, the mid sticker, the pale ink.
+    enum NativeContextCoverColor: String {
+        case deep = "CoverDeep"
+        case mid = "CoverMid"
+        case pale = "CoverPale"
+
+        func color(_ palette: NativePalette) -> Color {
+            Color(
+                ShellTint.assetName(for: palette).replacingOccurrences(of: "Tint", with: "") + rawValue, bundle: .module
+            )
+        }
+    }
+
     /// The same palette cover identifies a context on Overview and its native detail.
     struct NativeOverviewContextCover: View {
         let trip: NativeOverviewTrip
+        /// The trip page shows the cover on its own deep color; the trip card draws one color for the cover and
+        /// its cost part.
+        var framed = true
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-        private var prefix: String { ShellTint.assetName(for: palette).replacingOccurrences(of: "Tint", with: "") }
-        private var pale: Color { Color(prefix + "CoverPale", bundle: .module) }
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         private var phase: SystemSurfaceDisplay.TripPhase {
             Self.phase(trip.definition.dates, today: NativeFinancialDay.from(referenceDate ?? Date()))
         }
@@ -31,23 +46,35 @@
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
                 NativeOverviewDateRange(period: trip.definition.dates).font(.subheadline)
-                switch phase {
-                case .upcoming(let days): Text.shell("\(days) days to start").font(.title3.bold())
-                case .inProgress(let day, let count): Text.shell("Day \(day) of \(count)").font(.title3.bold())
-                case .ended: Text.shell("View trip or event").font(.headline)
+                Group {
+                    switch phase {
+                    case .upcoming(let days):
+                        Text.shell("\(days) days to start").font(.title2.bold()).contentTransition(roll(days))
+                    case .inProgress(let day, let count):
+                        Text.shell("Day \(day) of \(count)").font(.title2.bold()).contentTransition(roll(day))
+                    case .ended: Text.shell("View trip or event").font(.headline)
+                    }
                 }
+                .monospacedDigit()
+                .padding(.top, 4)
+                .animation(reduceMotion ? Motion.fade : Motion.settle(), value: phase)
             }
             .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? 0 : 52)
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
-            .foregroundStyle(pale)
-            .background(Color(prefix + "CoverDeep", bundle: .module))
+            .foregroundStyle(NativeContextCoverColor.pale.color(palette))
             .overlay(alignment: .topTrailing) {
                 if !dynamicTypeSize.isAccessibilitySize {
-                    NativeCoverSticker(mid: Color(prefix + "CoverMid", bundle: .module))
+                    NativeCoverSticker(mid: NativeContextCoverColor.mid.color(palette))
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 18))
+            .background(framed ? NativeContextCoverColor.deep.color(palette) : .clear)
+            .clipShape(RoundedRectangle(cornerRadius: framed ? Lumen.innerRadius : 0, style: .continuous))
+        }
+
+        /// The countdown and the trip day roll; Reduce Motion changes them with a fade.
+        private func roll(_ value: Int) -> ContentTransition {
+            reduceMotion ? .opacity : .numericText(value: Double(value))
         }
     }
 #endif

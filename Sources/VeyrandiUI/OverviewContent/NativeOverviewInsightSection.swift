@@ -10,7 +10,18 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(ShellState.self) private var shell
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var creating = false
+        /// The ink on the tint fill; a disabled button keeps the system disabled style.
+        private var enabledInk: AnyShapeStyle {
+            content?.value == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(ShellTint.ink(for: palette))
+        }
+        /// A label on two or more lines needs a rounded rectangle; a capsule clips its corners.
+        private var buttonShape: ButtonBorderShape {
+            textSize.isAccessibilitySize ? .roundedRectangle(radius: Lumen.innerRadius) : .capsule
+        }
         var showsTitle = true
         /// Analytics marks the insight New until its page opens.
         var marksNew = false
@@ -27,14 +38,18 @@
                 if let work = content?.value?.workInsight {
                     workCard(work)
                 } else {
+                    // The dashed bar previews the fact that the setup adds; it carries no value.
+                    LumenInsightSegments(fraction: nil)
                     Text.shell("Compare a purchase price with your net earnings and paid hours.")
                         .foregroundStyle(OverviewColors.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
                     Button {
                         creating = true
                     } label: {
-                        Text.shell("Set up work equivalent")
+                        Text.shell("Set up work equivalent").foregroundStyle(enabledInk)
                     }
-                    .buttonStyle(.actionCapsule).disabled(content?.value == nil)
+                    .buttonStyle(.borderedProminent).buttonBorderShape(buttonShape)
+                    .disabled(content?.value == nil)
                     .accessibilityIdentifier("native.overview.insight.new").nativeWriteControl()
                 }
             }
@@ -42,38 +57,58 @@
         }
 
         @ViewBuilder private func workCard(_ work: NativeOverviewWorkInsight) -> some View {
-            NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
-                VStack(alignment: .leading, spacing: 16) {
-                    Label {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
-                            if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
-                        }
-                    } icon: {
-                        Image(systemName: "laptopcomputer")
+            VStack(alignment: .leading, spacing: 14) {
+                Label {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
+                        if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
                     }
-                    .font(.headline)
-                    NativeOverviewWorkValues(work: work)
-                    Text.shell("Open the insight").foregroundStyle(.tint).font(.headline)
-                        .padding(.horizontal, 16).padding(.vertical, 12)
-                        .background(.background, in: Capsule())
-                        .accessibilityElement(children: .combine)
+                } icon: {
+                    Image(systemName: "laptopcomputer").foregroundStyle(OverviewColors.secondaryLabel)
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous))
-                .foregroundStyle(.primary)
+                .font(.headline)
+                NativeOverviewWorkValues(work: work)
             }
-            .buttonStyle(.plain)
-            // The card is the link; a List would add a second chevron outside it.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            actions(work)
+        }
+
+        /// Two native buttons; they stack when the row has no space for both.
+        private func actions(_ work: NativeOverviewWorkInsight) -> some View {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    openButton(work); askButton
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    openButton(work); askButton
+                }
+            }
+        }
+
+        private func openLabel(_ work: NativeOverviewWorkInsight) -> String {
+            let localizer = Localizer(locale: locale)
+            return localizer("Open the insight") + ", " + (hidden ? localizer("Work equivalent") : work.name)
+        }
+
+        private func openButton(_ work: NativeOverviewWorkInsight) -> some View {
+            NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
+                Text.shell("Open the insight").foregroundStyle(ShellTint.ink(for: palette))
+            }
+            .buttonStyle(.borderedProminent).buttonBorderShape(buttonShape)
+            // The button is the link; a List would add a second chevron outside it.
             .navigationLinkIndicatorVisibility(.hidden)
+            // The name tells VoiceOver which insight opens.
+            .accessibilityLabel(Text(verbatim: openLabel(work)))
             .accessibilityIdentifier("native.overview.insight.open")
+        }
+
+        private var askButton: some View {
             Button {
                 shell.askAbout(start: nil)
             } label: {
                 Text.shell("Ask about this")
             }
-            .buttonStyle(.actionCapsule)
+            .buttonStyle(.bordered).buttonBorderShape(buttonShape)
             .accessibilityHint(Text.shell("Work equivalent"))
             .accessibilityIdentifier("native.overview.insight.ask")
         }
@@ -84,6 +119,7 @@
         /// The detail states the share of the net pay as its summary sentence; the Overview card keeps the line.
         var sentence = false
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @ScaledMetric(relativeTo: .body) private var bodyPointSize: CGFloat = 17
         @ScaledMetric(relativeTo: .largeTitle) private var heroPointSize: CGFloat =
             VeyrandiTypography.specification(of: .hero).size ?? 34
@@ -185,10 +221,14 @@
         }
 
         func hoursNumber(_ shown: QuantizedDecimal) -> some View {
-            Text(verbatim: formatted(shown)).tracking(VeyrandiTypography.tracking(.hero, scale: heroScale))
+            // The Double is an animation hint only; the text stays exact.
+            let hint = NSDecimalNumber(decimal: shown.value.decimalValue).doubleValue
+            return Text(verbatim: formatted(shown)).tracking(VeyrandiTypography.tracking(.hero, scale: heroScale))
                 .font(VeyrandiTypography.font(.hero)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(min(1, bodyPointSize / heroPointSize))
                 .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(reduceMotion ? .opacity : .numericText(value: hint))
+                .animation(reduceMotion ? Motion.fade : Motion.settle(), value: hint)
                 .accessibilityLabel(Text(verbatim: formatted(shown, spoken: true)))
                 .accessibilityIdentifier("native.overview.insight.hours")
         }

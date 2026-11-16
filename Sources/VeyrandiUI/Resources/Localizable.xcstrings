@@ -48886,6 +48886,23 @@
         }
       }
     },
+    "spent of %@ planned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "spent of %@ planned"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "потрачено из %@ по плану"
+          }
+        }
+      }
+    },
     "Spent of the budget" : {
       "localizations" : {
         "en" : {
