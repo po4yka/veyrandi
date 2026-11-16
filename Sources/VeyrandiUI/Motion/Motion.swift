@@ -53,4 +53,9 @@ enum Motion {
     /// (docs/design/overview-visual-foundation.md).
     static let lumenDuration = Duration.milliseconds(900)
     static let lumen = settle(lumenDuration)
+
+    /// A keyframe spring with no overshoot: a beat of a signature moment (the Overview hero month change).
+    static func calmSpring(_ duration: Duration = medium) -> Spring {
+        Spring(duration: seconds(duration), bounce: 0)
+    }
 }
