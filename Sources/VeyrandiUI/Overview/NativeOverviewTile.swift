@@ -12,7 +12,8 @@
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.nativePalette) private var palette
-        @ScaledMetric(relativeTo: .body) private var bodyLineHeight: CGFloat = 24
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var pressed = false
         private var goal: NativeOverviewGoal? {
             snapshot.firstGoal
         }
@@ -22,13 +23,33 @@
             return result
         }
 
+        /// The bento order: header, scope, figure, then the chart and its caption at the foot of the card, so that
+        /// the charts of one row share a baseline when the row makes the tiles equal in height.
         var body: some View {
-            VStack(alignment: .leading, spacing: 10) {
+            ZStack(alignment: .topLeading) {
+                // A touch anywhere on the card opens the detail and presses the card. Assistive technology keeps the
+                // one title button (DESIGN.md section 4), so this link is hidden from it.
                 NavigationLink(value: route) {
-                    heading
-                        .foregroundStyle(.primary).frame(minHeight: 44).contentShape(.rect)
+                    // The touch shape reaches over the card padding too.
+                    Color.clear.contentShape(.rect).padding(-16)
                 }
-                .buttonStyle(.plain).accessibilityIdentifier("native.overview.tile." + kind.overviewID)
+                .buttonStyle(LumenTilePressStyle(pressed: $pressed)).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 10) {
+                    NavigationLink(value: route) {
+                        heading
+                            .foregroundStyle(.primary).frame(minHeight: 44).contentShape(.rect)
+                    }
+                    .buttonStyle(LumenTilePressStyle(pressed: $pressed))
+                    .accessibilityIdentifier("native.overview.tile." + kind.overviewID)
+                    content.allowsHitTesting(false)
+                }
+            }
+            .lumenCard(padding: 16)
+            .lumenTileMotion(pressed: pressed)
+        }
+
+        @ViewBuilder private var content: some View {
+            VStack(alignment: .leading, spacing: 10) {
                 scopeCaption
                 if let emptySentence {
                     Text.shell(emptySentence).font(.body).foregroundStyle(OverviewColors.secondaryLabel)
@@ -39,6 +60,8 @@
                         signed: kind == .netWorth, estimated: estimated
                     )
                     .frostOnShow(hidden: hidden)
+                    // A new month rolls the digits of the figure.
+                    .animation(reduceMotion ? nil : Motion.settle(), value: amount)
                 }
                 if kind == .goals, let goalTarget {
                     targetReadout(goalTarget)
@@ -47,12 +70,13 @@
                 if kind == .liabilities, !hidden, let change = snapshot.capital.liabilityChange {
                     liabilityChange(change)
                 }
+                Spacer(minLength: 0)
                 chartRow
                 if !hidden, emptySentence == nil, !goalBeside {
                     caption
                 }
             }
-            .lumenCard(padding: 16)
+            .frame(maxHeight: .infinity, alignment: .top)
         }
 
         @ViewBuilder private var scopeCaption: some View {
@@ -108,24 +132,15 @@
                     "vs. same days last week", money: OverviewPresentation.money(snapshot.week.change),
                     estimated: snapshot.week.isEstimated)
             case .topSpending:
-                ForEach(Array(snapshot.week.categories.prefix(4).enumerated()), id: \.offset) { _, category in
-                    HStack(alignment: .firstTextBaseline) {
-                        Circle().fill(OverviewColors.category(category)).frame(width: 7, height: 7).accessibilityHidden(
-                            true
-                        )
-                        Text(
-                            verbatim: category.name
-                                ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")
-                        )
-                        Spacer(minLength: 0)
-                        Text(
-                            verbatim: OverviewPresentation.percentage(
-                                category.compactPercent, locale: locale, compact: true
-                            )
-                        )
-                        .foregroundStyle(OverviewColors.secondaryLabel)
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(snapshot.week.categories.prefix(4).enumerated()), id: \.offset) { _, category in
+                        LumenTileLegendRow(
+                            color: OverviewColors.category(category),
+                            name: category.name
+                                ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized"),
+                            percent: OverviewPresentation.percentage(
+                                category.compactPercent, locale: locale, compact: true))
                     }
-                    .font(.caption)
                 }
             case .netWorth:
                 VStack(alignment: .leading, spacing: 8) {
@@ -139,29 +154,28 @@
                     .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             case .assets:
-                ForEach(Array(snapshot.capital.assets.prefix(3).enumerated()), id: \.element.id) { index, asset in
-                    HStack(alignment: .firstTextBaseline) {
-                        Circle().fill(colors.ink.opacity(NativeOverviewTileChart.assetShade(index)))
-                            .frame(width: 7, height: 7).accessibilityHidden(true)
-                        Text(verbatim: asset.name)
-                        Spacer(minLength: 0)
-                        Text(
-                            verbatim: OverviewPresentation.percentage(
-                                asset.compactPercent, locale: locale, compact: true
-                            )
-                        )
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(snapshot.capital.assets.prefix(3).enumerated()), id: \.element.id) { index, asset in
+                        LumenTileLegendRow(
+                            color: NativeOverviewTileChart.assetColor(index, palette: palette), name: asset.name,
+                            percent: OverviewPresentation.percentage(
+                                asset.compactPercent, locale: locale, compact: true))
                     }
-                    .font(.caption)
                 }
             case .liabilities:
                 VStack(alignment: .leading, spacing: 4) {
                     if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
                         let amount = Localizer(locale: locale).money(next.amount)
                         let day = date.formatted(.dateTime.locale(locale).day().month())
-                        Text.shell("Next payment \(amount) on \(day)")
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("native.overview.tile.liabilities.next")
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: "calendar").foregroundStyle(Lumen.tint(palette))
+                                .accessibilityHidden(true)
+                            Text.shell("Next payment \(amount) on \(day)")
+                                .foregroundStyle(OverviewColors.secondaryLabel)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("native.overview.tile.liabilities.next")
+                        }
+                        .font(.caption)
                     }
                 }
             case .goals where goalReached:
@@ -311,12 +325,9 @@
                 ? Localizer(locale: locale)("Amounts are hidden")
                 : Localizer(locale: locale)(
                     "of \(OverviewPresentation.spoken(money, estimated: false, locale: locale))")
-            return ViewThatFits(in: .horizontal) {
-                sentence.fixedSize(horizontal: true, vertical: true)
-                ScrollView(.horizontal) { sentence.fixedSize(horizontal: true, vertical: true) }
-                    .scrollIndicators(.hidden).frame(height: bodyLineHeight)
-            }
-            .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
+            // The sentence wraps at a large text size, so the target never truncates.
+            return sentence.fixedSize(horizontal: false, vertical: true)
+                .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
             .accessibilityLabel(Text(verbatim: spoken))
         }
     }
