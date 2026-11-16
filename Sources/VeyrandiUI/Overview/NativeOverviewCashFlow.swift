@@ -26,6 +26,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativePalette) private var palette
         @State private var selected: FinancialDate?
         @State private var preview: FinancialDate?
         @State private var parts: [NativeOverviewCategory] = []
@@ -52,10 +53,15 @@
                 VStack(alignment: .leading, spacing: 16) {
                     modeControl
                         .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
-                    chartContent
-                        .transition(.opacity)
-                        .animation(reduceMotion ? nil : Motion.fade, value: mode)
+                    // A mode switch crossfades the two charts; the outgoing chart blurs out as the new one settles.
+                    // Reduce Motion keeps a plain fade.
+                    VStack(alignment: .leading, spacing: 16) { chartContent }
+                        .id(mode)
+                        .transition(reduceMotion ? .opacity : AnyTransition(.blurReplace))
                 }
+                .animation(
+                    reduceMotion ? Motion.settle(Motion.reduced) : Motion.fade, value: mode
+                )
                 .modifier(LumenCardIf(active: lead))
             }
             .modifier(LumenCardIf(active: !lead))
@@ -102,25 +108,14 @@
                     snapshot: snapshot, selection: $selected, preview: $preview, parts: $parts, motion: motion
                 )
                 if let selected {
-                    Text.shell("\(snapshot.days.first { $0.date == selected }?.eventIDs.count ?? 0) records")
-                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(selected))) {
-                        Text.shell("Show operations")
-                    }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.day.records")
-                    Button {
-                        self.selected = nil
-                    } label: {
-                        Text.shell("Clear selection")
-                    }
-                    .buttonStyle(.actionCapsule)
+                    selectionActions(selected)
                 }
                 NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .days(.month))) {
                     Text.shell("Show days as a list")
                 }
                 .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.days")
             } else {
-                NativeOverviewFlowChart(snapshot: snapshot)
+                NativeOverviewFlowChart(snapshot: snapshot, motion: motion)
                 NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowList)) {
                     Text.shell("Show flow as a list")
                 }
@@ -128,30 +123,67 @@
             }
         }
 
+    }
+
+    extension NativeOverviewCashFlow {
         private var displayedDay: FinancialDate? {
             preview ?? selected
         }
 
+        /// The record count and the two actions of a selected day share one line when they fit; then the two actions
+        /// share a line; at large text sizes each takes its own line.
+        private func selectionActions(_ day: FinancialDate) -> some View {
+            let count = Text.shell("\(snapshot.days.first { $0.date == day }?.eventIDs.count ?? 0) records")
+                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+            let buttons = Group {
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day))) {
+                    Text.shell("Show operations")
+                }
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.day.records")
+                Button {
+                    selected = nil
+                } label: {
+                    Text.shell("Clear selection")
+                }
+                .buttonStyle(.actionCapsule)
+            }
+            return ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    count.fixedSize()
+                    Spacer(minLength: 4)
+                    buttons.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    count
+                    HStack(spacing: 8) { buttons.fixedSize() }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    count
+                    buttons
+                }
+            }
+        }
+
         private var readout: some View {
             VStack(alignment: .leading, spacing: 4) {
+                // The label and the figure keep one place and one size at rest and with a selection, so a scrub
+                // changes only the words and digits under the finger.
                 if let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) {
                     if let date = NativeFinancialDay.display(day.date) {
-                        Text(date, format: .dateTime.weekday().day().month()).font(.subheadline)
+                        Text(date, format: .dateTime.weekday(.wide).day().month())
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(tint)
                     }
-                    OverviewAmount(
-                        money: day.complete ? OverviewPresentation.money(day.netSpending) : nil, prominent: true,
-                        estimated: day.isEstimated
+                    figure(
+                        LumenMoneyText(
+                            money: day.complete ? OverviewPresentation.money(day.netSpending) : nil,
+                            currency: snapshot.query.reportingCurrency, size: figureSize, estimated: day.isEstimated)
                     )
                     .accessibilityIdentifier("native.overview.day.amount")
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text.shell("Daily average").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                        // A long amount at a large text size scrolls, as the readout parts do; it never truncates.
-                        ViewThatFits(in: .horizontal) {
-                            restingAverage.fixedSize(horizontal: true, vertical: true)
-                            ScrollView(.horizontal) { restingAverage.fixedSize(horizontal: true, vertical: true) }
-                                .scrollIndicators(.hidden).fixedSize(horizontal: false, vertical: true)
-                        }
+                        Text.shell("Daily average").font(.subheadline.weight(.semibold))
+                            .foregroundStyle(OverviewColors.secondaryLabel)
+                        figure(restingAverage)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -165,14 +197,31 @@
             }
         }
 
-        /// At rest the average is a body line, so the block keeps one hero; a selected day is large.
-        private var restingAverage: some View {
-            OverviewAmount(
+        /// A card figure where the chart is its own card or has no hero; a row figure under a hero in the same card,
+        /// so that card keeps one hero.
+        private var figureSize: LumenMoneyText.Size {
+            lead || !showSummary ? .card : .row
+        }
+
+        private var tint: Color {
+            Color(ShellTint.assetName(for: palette), bundle: .module)
+        }
+
+        /// A long amount at a large text size scrolls, as the readout parts do; it never truncates.
+        private func figure(_ text: LumenMoneyText) -> some View {
+            ViewThatFits(in: .horizontal) {
+                text.fixedSize(horizontal: true, vertical: true)
+                ScrollView(.horizontal) { text.fixedSize(horizontal: true, vertical: true) }
+                    .scrollIndicators(.hidden).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+
+        private var restingAverage: LumenMoneyText {
+            LumenMoneyText(
                 money: snapshot.report.value?.flowTotalsComplete == true
                     ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
-                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending)
-            )
-            .fontWeight(.semibold)
+                currency: snapshot.query.reportingCurrency, size: figureSize,
+                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending))
         }
 
         @ViewBuilder private var monthParts: some View {
@@ -345,9 +394,8 @@
         }
 
         func saveMode(_ mode: NativeOverviewCashFlowMode) {
-            if mode == .overTime {
-                motion.request()
-            }
+            // Only the chart that the switch shows replays its entrance.
+            motion.request([mode == .overTime ? .overTime : .flow])
             selected = nil
             Task {
                 guard let content, let value = content.value else { return }
