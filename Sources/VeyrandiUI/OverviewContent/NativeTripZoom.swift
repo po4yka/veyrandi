@@ -29,7 +29,7 @@
         func body(content: Content) -> some View {
             if let namespace {
                 content.matchedTransitionSource(id: NativeTripZoomID.source(tripID), in: namespace) {
-                    $0.clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    $0.clipShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous))
                 }
             } else {
                 content
