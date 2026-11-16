@@ -113,8 +113,10 @@
     struct OverviewSectionTitle: View {
         let key: String
         var showsChevron = true
+        @Environment(\.dynamicTypeSize) private var textSize
 
-        /// The Lumen badge of a known Overview section.
+        /// The Lumen badge of a known Overview section. At an accessibility text size the title needs the width,
+        /// so the decorative badge does not show.
         private var symbol: String? {
             switch key {
             case "Accounts": "wallet.bifold"
@@ -128,7 +130,7 @@
 
         var body: some View {
             HStack(spacing: 10) {
-                if let symbol { LumenBadge(symbol: symbol) }
+                if let symbol, !textSize.isAccessibilitySize { LumenBadge(symbol: symbol) }
                 Text.shell(LocalizedStringKey(key)).font(.title3.weight(.semibold)).foregroundStyle(Color.primary)
                 if showsChevron {
                     Image(systemName: "chevron.forward").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)

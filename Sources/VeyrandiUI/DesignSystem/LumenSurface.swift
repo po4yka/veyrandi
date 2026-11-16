@@ -92,9 +92,12 @@
         let title: LocalizedStringKey
         var symbol: String?
         var showsChevron = true
+        @Environment(\.dynamicTypeSize) private var textSize
+
         var body: some View {
             HStack(spacing: 10) {
-                if let symbol { LumenBadge(symbol: symbol) }
+                // At an accessibility text size the title needs the width; the badge is decorative.
+                if let symbol, !textSize.isAccessibilitySize { LumenBadge(symbol: symbol) }
                 Text(title, bundle: .module)
                     .font(.headline)
                     .foregroundStyle(.primary)

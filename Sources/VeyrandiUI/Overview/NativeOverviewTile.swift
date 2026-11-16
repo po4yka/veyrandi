@@ -328,7 +328,7 @@
             // The sentence wraps at a large text size, so the target never truncates.
             return sentence.fixedSize(horizontal: false, vertical: true)
                 .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
-            .accessibilityLabel(Text(verbatim: spoken))
+                .accessibilityLabel(Text(verbatim: spoken))
         }
     }
 
