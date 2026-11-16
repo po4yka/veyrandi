@@ -99,49 +99,99 @@
             }
         }
     }
-
+    /// The Overview Accounts card: a wallet list of the active accounts, grouped by account type.
     struct NativeOverviewAccounts: View {
         let snapshot: NativeOverviewSnapshot
         let onAddAccount: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
+        @Environment(\.amountsHidden) private var hidden
+        @ScaledMetric(relativeTo: .body) private var scaledMarkSide: CGFloat = 36
+        /// The monogram side; it stops growing with the monogram (`LumenAccountMonogram.largest`).
+        private var markSide: CGFloat { min(scaledMarkSide, 48) }
+
+        /// One account type and its active accounts, in the stored order. Units without an account come last.
+        private struct AccountGroup: Identifiable {
+            let type: AccountType?
+            let units: [AccountUnit]
+            var id: String { type?.rawValue ?? "" }
+        }
+
+        private func groups(_ book: LedgerBook) -> [AccountGroup] {
+            let units = book.units.filter { $0.metadata.state.isActive }
+            // Hidden mode numbers the accounts in the stored order, so it keeps that order and shows no type.
+            if hidden { return [AccountGroup(type: nil, units: units)] }
+            let types = Dictionary(book.accounts.map { ($0.id, $0.type) }, uniquingKeysWith: { first, _ in first })
+            let order: [AccountType?] = AccountType.allCases.map(Optional.some) + [nil]
+            return order.compactMap { type in
+                let members = units.filter { types[$0.account.id] == type }
+                return members.isEmpty ? nil : AccountGroup(type: type, units: members)
+            }
+        }
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 NavigationLink(value: ShellRoute.accounts(root: .overview, spaceID: ledger.spaceID.rawValue)) {
                     OverviewSectionTitle(key: "Accounts")
                 }
+                NativeBalanceDate(cutoff: snapshot.query.today).font(.caption)
                 if let book = ledger.book {
-                    LazyVStack(alignment: .leading, spacing: 12) {
-                        ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
-                            VStack(alignment: .leading, spacing: 12) {
-                                Button {
-                                    shell.open(
-                                        .accountUnit(
-                                            root: .overview, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue)
-                                    )
-                                } label: {
-                                    HStack {
-                                        NativeAccountRow(book: book, unit: unit, cutoff: snapshot.query.today)
-                                        Image(systemName: "chevron.forward")
-                                            .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
-                                    }
-                                    .frame(minHeight: 52).contentShape(.rect)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
-                                Divider()
+                    let groups = groups(book)
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(groups) { group in
+                            if groups.count > 1, let type = group.type {
+                                Text.shell(LocalizedStringKey(type.rawValue.capitalized))
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(Lumen.secondaryInk)
+                                    .padding(.top, 16).padding(.bottom, 4)
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                            ForEach(group.units, id: \.id) { unit in
+                                accountButton(unit, in: book, last: unit.id == group.units.last?.id)
                             }
                         }
                     }
+                    .padding(.top, 8)
                 }
-                NativeBalanceDate(cutoff: snapshot.query.today).font(.caption)
-                Button(action: onAddAccount) {
-                    Text.shell("Add account").frame(minHeight: 44)
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
+                addAccount
             }
+        }
+
+        private func accountButton(_ unit: AccountUnit, in book: LedgerBook, last: Bool) -> some View {
+            Button {
+                shell.open(.accountUnit(root: .overview, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
+            } label: {
+                LumenAccountRow(book: book, unit: unit, cutoff: snapshot.query.today)
+            }
+            .buttonStyle(.lumenPress)
+            .overlay(alignment: .bottom) {
+                if !last { Divider().padding(.leading, markSide + 12) }
+            }
+            .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
+        }
+
+        /// The last wallet slot: a dashed mark with a plus, in the place of the next account.
+        private var addAccount: some View {
+            Button(action: onAddAccount) {
+                HStack(spacing: 12) {
+                    Image(systemName: "plus")
+                        .font(.footnote.weight(.bold))
+                        .frame(width: markSide, height: markSide)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: Lumen.innerRadius * 0.8, style: .continuous)
+                                .strokeBorder(.tint, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                        }
+                        .accessibilityHidden(true)
+                    Text.shell("Add account").font(.body.weight(.medium))
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(.tint)
+                .frame(minHeight: 56)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.lumenPress)
+            .padding(.top, 4)
+            .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
         }
     }
 
@@ -150,23 +200,52 @@
         let snapshot: NativeOverviewSnapshot
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        /// The runway day whose rows the card shows; `nil` shows the next three rows.
+        @State private var selectedDay: FinancialDate?
+
+        private var rows: [NativeOverviewUpcoming] {
+            if let selectedDay {
+                let day = snapshot.upcoming.filter { $0.date == selectedDay }
+                if !day.isEmpty { return day }
+            }
+            return Array(snapshot.upcoming.prefix(3))
+        }
+
         var body: some View {
-            VStack(alignment: .leading, spacing: 12) {
-                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .upcoming)) {
-                    OverviewSectionTitle(key: "Upcoming")
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .upcoming)) {
+                        OverviewSectionTitle(key: "Upcoming")
+                    }
+                    if snapshot.upcoming.contains(where: { $0.kind != .recorded }) {
+                        NativeOverviewUpcomingSummary(items: snapshot.upcoming, size: .card, scope: "Next 14 days")
+                    } else {
+                        Text.shell("Next 14 days").font(.caption).foregroundStyle(Lumen.secondaryInk)
+                    }
                 }
-                Text.shell("Next 14 days").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                NativeOverviewUpcomingSummary(items: snapshot.upcoming)
-                NativeOverviewRunway()
+                NativeOverviewRunway(selection: $selectedDay, selectable: Set(snapshot.upcoming.map(\.date)))
                 if snapshot.upcoming.isEmpty {
-                    Text.shell("No upcoming payments")
-                    Button {
-                        shell.selection = .planning
-                    } label: {
-                        Text.shell("Plan a payment")
-                    }.buttonStyle(.actionCapsule)
+                    empty
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(rows, id: \.id) { item in
+                            NativeOverviewUpcomingRow(item: item)
+                                .transition(.opacity)
+                        }
+                    }
                 }
-                ForEach(Array(snapshot.upcoming.prefix(3)), id: \.id) { item in NativeOverviewUpcomingRow(item: item) }
+            }
+        }
+
+        private var empty: some View {
+            VStack(alignment: .leading, spacing: 10) {
+                Text.shell("No upcoming payments").font(.body).foregroundStyle(Lumen.secondaryInk)
+                Button {
+                    shell.selection = .planning
+                } label: {
+                    Text.shell("Plan a payment")
+                }.buttonStyle(.actionCapsule)
             }
         }
     }
@@ -202,6 +281,7 @@
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let item: NativeOverviewUpcoming
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
@@ -223,14 +303,11 @@
         }
 
         var body: some View {
-            Group {
-                if let route {
-                    NavigationLink(value: route) { row }
-                } else {
-                    row
-                }
+            if let route {
+                NavigationLink(value: route) { row }.buttonStyle(.lumenPress)
+            } else {
+                row
             }
-            .buttonStyle(.plain)
         }
 
         private var subscriptionIdentity: NativeEntityIdentity {
@@ -250,33 +327,55 @@
         }
 
         private var row: some View {
-            HStack(alignment: textSize.isAccessibilitySize ? .top : .center) {
+            HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
                 mark
                 rowLayout {
                     descriptiveText
-                    if !textSize.isAccessibilitySize { Spacer() }
-                    OverviewAmount(money: item.amount, estimated: item.isEstimated)
+                    if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
+                    LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated).layoutPriority(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.vertical, 8)
             .frame(minHeight: 58)
+            .contentShape(.rect)
         }
 
         private var rowLayout: AnyLayout {
             textSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                : AnyLayout(HStackLayout())
+                : AnyLayout(HStackLayout(spacing: 0))
         }
 
         private var descriptiveText: some View {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: hidden ? Localizer(locale: locale)("Payment") : title)
-                Text.shell(item.kind == .recorded ? "Recorded" : "Scheduled")
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                if let date = NativeFinancialDay.display(item.date) {
-                    Text(date, format: .dateTime.weekday().day().month()).font(.subheadline).foregroundStyle(
-                        OverviewColors.secondaryLabel)
+                    .font(.body).foregroundStyle(.primary)
+                    .lineLimit(textSize.isAccessibilitySize ? nil : 2)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) {
+                        when
+                        Text(verbatim: "·").accessibilityHidden(true)
+                        kind
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        when
+                        kind
+                    }
                 }
+                .font(.subheadline)
+                .foregroundStyle(Lumen.secondaryInk)
+            }
+        }
+
+        private var kind: Text { Text.shell(item.kind == .recorded ? "Recorded" : "Scheduled") }
+
+        @ViewBuilder private var when: some View {
+            let today = NativeFinancialDay.current(referenceDate)
+            if let relative = NativeUpcomingDay.relative(item.date, today: today, locale: locale) {
+                Text(verbatim: relative)
+            } else if let date = NativeFinancialDay.display(item.date) {
+                Text(date, format: .dateTime.weekday().day().month())
             }
         }
     }
