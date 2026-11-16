@@ -64,6 +64,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.dynamicTypeSize) private var textSize
 
         private var deep: Color { NativeContextCoverColor.deep.color(palette) }
         private var pale: Color { NativeContextCoverColor.pale.color(palette) }
@@ -121,17 +122,25 @@
             .padding(16)
         }
 
-        /// The spent figure in the Lumen figure style on the cover color, then the plan. VoiceOver reads the
-        /// spoken amounts in one sentence.
+        /// The spent figure in the Lumen figure style on the cover color, then the plan. At an accessibility text
+        /// size the large figure would take most of the screen, so one sentence gives both amounts. VoiceOver reads
+        /// the spoken amounts in one sentence.
         private func spentReadout(_ spent: QuantizedMoney, estimated: Bool) -> some View {
             let approximate = estimated || spent.quantization.wasRounded
-            let planned = Localizer(locale: locale).money(trip.definition.budget)
+            let localizer = Localizer(locale: locale)
+            let planned = localizer.money(trip.definition.budget)
             let spokenSpent = OverviewPresentation.spoken(spent.money, estimated: approximate, locale: locale)
             let spokenPlanned = OverviewPresentation.spoken(trip.definition.budget, estimated: false, locale: locale)
             return VStack(alignment: .leading, spacing: 2) {
-                LumenTripFigure(money: spent.money, estimated: approximate, ink: pale, minorInk: paleSecondary)
-                Text.shell("spent of \(planned) planned").font(.subheadline).foregroundStyle(paleSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if textSize.isAccessibilitySize {
+                    let shown = (approximate ? "≈\u{00A0}" : "") + localizer.money(spent.money)
+                    Text.shell("\(shown) spent of \(planned) planned")
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    LumenTripFigure(money: spent.money, estimated: approximate, ink: pale, minorInk: paleSecondary)
+                    Text.shell("spent of \(planned) planned").font(.subheadline).foregroundStyle(paleSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text.shell("\(spokenSpent) spent of \(spokenPlanned) planned"))

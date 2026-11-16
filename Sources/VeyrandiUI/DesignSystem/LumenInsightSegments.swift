@@ -38,7 +38,8 @@
                     .id(reduceMotion ? filled : 0)
                     .transition(.opacity)
             }
-            .frame(height: height)
+            // The bar grows with the text, up to a height that keeps it a bar.
+            .frame(height: min(height, 20))
             .animation(reduceMotion ? Motion.fade : Motion.settle(Motion.lumenDuration), value: appeared)
             .animation(reduceMotion ? Motion.fade : Motion.settle(), value: filled)
             .onAppear { appeared = true }

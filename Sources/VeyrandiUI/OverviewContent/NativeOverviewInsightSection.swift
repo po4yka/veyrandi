@@ -11,7 +11,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(ShellState.self) private var shell
         @Environment(\.nativePalette) private var palette
-        @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var creating = false
         /// The ink on the tint fill; a disabled button keeps the system disabled style.
@@ -56,50 +55,46 @@
             .sheet(isPresented: $creating) { NativeOverviewWorkInsightEditor(original: nil) }
         }
 
+        /// The card body is the native link to the insight; it ends with its call to action. "Ask about this" is
+        /// a separate native button below it.
         @ViewBuilder private func workCard(_ work: NativeOverviewWorkInsight) -> some View {
-            VStack(alignment: .leading, spacing: 14) {
-                Label {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
-                        if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
-                    }
-                } icon: {
-                    Image(systemName: "laptopcomputer").foregroundStyle(OverviewColors.secondaryLabel)
-                }
-                .font(.headline)
-                NativeOverviewWorkValues(work: work)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            actions(work)
-        }
-
-        /// Two native buttons; they stack when the row has no space for both.
-        private func actions(_ work: NativeOverviewWorkInsight) -> some View {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    openButton(work); askButton
-                }
-                VStack(alignment: .leading, spacing: 10) {
-                    openButton(work); askButton
-                }
-            }
-        }
-
-        private func openLabel(_ work: NativeOverviewWorkInsight) -> String {
-            let localizer = Localizer(locale: locale)
-            return localizer("Open the insight") + ", " + (hidden ? localizer("Work equivalent") : work.name)
-        }
-
-        private func openButton(_ work: NativeOverviewWorkInsight) -> some View {
             NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
-                Text.shell("Open the insight").foregroundStyle(ShellTint.ink(for: palette))
+                VStack(alignment: .leading, spacing: 14) {
+                    Label {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
+                            if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
+                        }
+                    } icon: {
+                        // At an accessibility text size the name needs the width; the icon is decorative.
+                        if !textSize.isAccessibilitySize {
+                            Image(systemName: "laptopcomputer").foregroundStyle(OverviewColors.secondaryLabel)
+                        }
+                    }
+                    .font(.headline)
+                    NativeOverviewWorkValues(work: work)
+                    Text.shell("Open the insight")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(ShellTint.ink(for: palette))
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .background(ShellTint.color(for: palette), in: buttonShapeFill)
+                        .accessibilityElement(children: .combine)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(.primary)
+                .contentShape(.rect)
             }
-            .buttonStyle(.borderedProminent).buttonBorderShape(buttonShape)
-            // The button is the link; a List would add a second chevron outside it.
+            .buttonStyle(.lumenPress)
+            // The card is the link; a List would add a second chevron outside it.
             .navigationLinkIndicatorVisibility(.hidden)
-            // The name tells VoiceOver which insight opens.
-            .accessibilityLabel(Text(verbatim: openLabel(work)))
             .accessibilityIdentifier("native.overview.insight.open")
+            askButton
+        }
+
+        /// The fill shape of the call to action: a capsule, or a rounded rectangle for a label on two lines.
+        private var buttonShapeFill: AnyShape {
+            textSize.isAccessibilitySize
+                ? AnyShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous)) : AnyShape(Capsule())
         }
 
         private var askButton: some View {
