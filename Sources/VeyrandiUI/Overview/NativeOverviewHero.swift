@@ -242,16 +242,20 @@
         }
 
         var body: some View {
-            // At an accessibility text size the amounts always show: a hold is harder, and the names alone leave the
-            // space of the stacked amounts empty.
-            let reveals = amounts || held || textSize.isAccessibilitySize
+            let reveals = amounts || held
             return VStack(alignment: .leading, spacing: 10) {
                 LumenHeroSplitBar(incomeShare: flow.incomeShare, refill: query.period)
-                ZStack(alignment: .topLeading) {
-                    flowAmounts(flow).opacity(reveals ? 1 : 0)
-                    flowLegend.opacity(reveals ? 0 : 1)
+                if textSize.isAccessibilitySize {
+                    // At an accessibility text size the stacked amounts are tall, and the sentence above already
+                    // says them, so only the names show; a sentence without them shows the amounts.
+                    if amounts { flowAmounts(flow) } else { flowLegend }
+                } else {
+                    ZStack(alignment: .topLeading) {
+                        flowAmounts(flow).opacity(reveals ? 1 : 0)
+                        flowLegend.opacity(reveals ? 0 : 1)
+                    }
+                    .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: reveals)
                 }
-                .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: reveals)
                 if let day = Self.periodDay(of: query) {
                     monthRail(day)
                 }

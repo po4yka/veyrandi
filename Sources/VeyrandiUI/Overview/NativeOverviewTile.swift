@@ -240,7 +240,8 @@
                         if !hidden { caption }
                     }
                 }
-            } else {
+            } else if !(kind == .topSpending && dynamicTypeSize.isAccessibilitySize) {
+                // At an accessibility text size the Top spending share list carries the ring's shares.
                 NativeOverviewTileChart(kind: kind, snapshot: snapshot)
             }
             if kind == .goals, !hidden, dynamicTypeSize.isAccessibilitySize {
