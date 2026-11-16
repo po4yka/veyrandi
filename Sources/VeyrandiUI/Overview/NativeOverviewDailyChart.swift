@@ -31,6 +31,11 @@
             .init(palette: palette)
         }
 
+        /// The palette tint marks the selected day and today (docs/design/overview-visual-foundation.md).
+        private var tint: Color {
+            Color(ShellTint.assetName(for: palette), bundle: .module)
+        }
+
         private var values: [Double] {
             snapshot.days.filter { $0.canSelect && $0.complete }.map { OverviewPresentation.geometry($0.netSpending) }
         }
@@ -63,7 +68,9 @@
                 }
             }
             .task(id: displayedDay) { await loadParts() }
-            .task(id: [motion.generation, hidden ? 1 : 0, reduceMotion ? 1 : 0]) { await revealColumns() }
+            .task(id: [motion.generation(of: .overTime), hidden ? 1 : 0, reduceMotion ? 1 : 0]) {
+                await revealColumns()
+            }
         }
 
         private var plot: some View {
@@ -76,14 +83,18 @@
                     }
                 }
                 if let average, showAnnotations {
+                    // A calm rule: short dashes in the neutral ink, under the columns of a selection.
                     RuleMark(y: .value("Average", OverviewPresentation.geometry(average)))
-                        .lineStyle(.init(lineWidth: 1, dash: [4, 4]))
-                        .foregroundStyle(colors.neutral)
+                        .lineStyle(.init(lineWidth: 1, lineCap: .round, dash: [2, 4]))
+                        .foregroundStyle(colors.neutral.opacity(displayedDay == nil ? 1 : 0.5))
                         .annotation(position: .overlay, alignment: .trailing) {
                             if !textSize.isAccessibilitySize {
-                                Text.shell("avg").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                                Text.shell("avg").font(.caption2.weight(.semibold))
+                                    .foregroundStyle(OverviewColors.secondaryLabel)
                                     .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(.fill.tertiary, in: Capsule()).padding(.trailing, 4)
+                                    .background(Lumen.card, in: Capsule())
+                                    .overlay { Capsule().strokeBorder(colors.neutral.opacity(0.6), lineWidth: 1) }
+                                    .padding(.trailing, 4)
                             }
                         }
                 }
@@ -109,13 +120,21 @@
             }
             .chartOverlay { proxy in NativeOverviewChartHover(proxy: proxy, snapshot: snapshot, preview: $preview) }
             .chartXAxis {
-                AxisMarks(values: axisDates) { _ in
-                    AxisValueLabel(format: .dateTime.day()).foregroundStyle(OverviewColors.secondaryLabel)
+                AxisMarks(values: axisDates) { value in
+                    // Today is the one axis label in the tint, so the person finds the current day at a glance.
+                    let isToday = value.as(Date.self).flatMap(NativeFinancialDay.from) == snapshot.query.today
+                    AxisValueLabel {
+                        if let date = value.as(Date.self) {
+                            Text(date, format: .dateTime.day())
+                                .fontWeight(isToday ? .semibold : .regular)
+                                .foregroundStyle(isToday ? tint : OverviewColors.secondaryLabel)
+                        }
+                    }
                 }
             }
             .chartYAxis {
                 AxisMarks(position: .trailing, values: yAxisValues) { value in
-                    AxisGridLine()
+                    AxisGridLine(stroke: .init(lineWidth: 0.5)).foregroundStyle(colors.ink.opacity(0.12))
                     AxisValueLabel {
                         if let amount = value.as(Decimal.self) {
                             // A negative amount uses the minus sign, as every other amount (Localizer.money).
@@ -141,8 +160,11 @@
             .accessibilityHidden(hidden)
         }
 
+    }
+
+    extension NativeOverviewDailyChart {
         private func revealColumns() async {
-            let requested = motion.take()
+            let requested = motion.take(.overTime)
             guard requested, !reduceMotion, !hidden else {
                 revealed = nil; showAnnotations = true
                 return
@@ -248,26 +270,20 @@
             let factor = revealed == nil || revealed?.contains(day.date) == true ? 1.0 : 0.0
             let value = OverviewPresentation.geometry(day.netSpending)
             if hidden || !day.canSelect || !day.complete {
-                BarMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper * 0.018), width: columnWidth)
-                    .foregroundStyle(colors.ink.opacity(0.10)).accessibilityHidden(true)
+                // A ghost stub: the day has no value to show yet (after today), or amounts are hidden.
+                BarMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper * 0.03), width: columnWidth)
+                    .cornerRadius(100).foregroundStyle(colors.ink.opacity(0.10)).accessibilityHidden(true)
             } else {
                 if shouldSplit(day) {
-                    let fit = min(1, upper / value) * factor
-                    ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-                        BarMark(
-                            x: .value("Day", date, unit: .day),
-                            y: .value("Expense", OverviewPresentation.geometry(part.amount) * fit), width: columnWidth
-                        )
-                        .foregroundStyle(OverviewColors.category(part))
-                    }
+                    splitColumn(day, date: date, fit: min(1, upper / value) * factor)
                 } else {
                     BarMark(
                         x: .value("Day", date, unit: .day), y: .value("Expense", min(value, upper) * factor),
                         width: columnWidth
                     )
                     // A radius larger than half the width gives a capsule.
-                    .cornerRadius(100).foregroundStyle(colors.ink)
-                    .opacity(selection == nil || displayedDay == day.date ? 1 : 0.35)
+                    .cornerRadius(100).foregroundStyle(displayedDay == day.date ? tint : colors.ink)
+                    .opacity(displayedDay == nil || displayedDay == day.date ? 1 : 0.28)
                     .accessibilityLabel(Text(date, format: .dateTime.day().month()))
                     .accessibilityValue(Text(verbatim: amount(day)))
                 }
@@ -278,7 +294,7 @@
                         xEnd: .value("Day", Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date),
                         y: .value("Expense", upper), height: .fixed(2.5)
                     )
-                    .offset(y: 8).foregroundStyle(Color(uiColor: .secondarySystemBackground)).accessibilityHidden(true)
+                    .offset(y: 8).foregroundStyle(Lumen.card).accessibilityHidden(true)
                     PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper))
                         .symbolSize(0).annotation(
                             position: .top, spacing: 4,
@@ -294,8 +310,32 @@
                         .accessibilityLabel(Text.shell("Income"))
                 }
                 if displayedDay == day.date {
-                    RuleMark(x: .value("Day", date, unit: .day)).foregroundStyle(colors.neutral)
+                    // The guide drops from the top of the plot to the top of the selected column.
+                    RuleMark(
+                        x: .value("Day", date, unit: .day),
+                        yStart: .value("Expense", min(max(value, 0), upper)), yEnd: .value("Expense", upper)
+                    )
+                    .lineStyle(.init(lineWidth: 1, lineCap: .round))
+                    .foregroundStyle(tint.opacity(0.55)).accessibilityHidden(true)
                 }
+            }
+        }
+
+        /// The selected day split into its categories, largest at the bottom. Each part is its own capsule with a
+        /// small gap of the card surface, so the parts read as separate beads of one column.
+        @ChartContentBuilder func splitColumn(_ day: NativeOverviewDay, date: Date, fit: Double) -> some ChartContent {
+            let gap = upper * 0.012
+            let heights = parts.map { OverviewPresentation.geometry($0.amount) * fit }
+            ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                let start = heights.prefix(index).reduce(0, +)
+                let height = heights[index]
+                BarMark(
+                    x: .value("Day", date, unit: .day),
+                    yStart: .value("Expense", start + (index == 0 ? 0 : min(gap, height / 2))),
+                    yEnd: .value("Expense", start + height), width: columnWidth
+                )
+                .cornerRadius(100)
+                .foregroundStyle(OverviewColors.category(part))
             }
         }
 
@@ -333,7 +373,7 @@
             let days = snapshot.days.filter(\.canSelect)
             return Group {
                 if !days.isEmpty {
-                    Text.shell("Select a day").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    // The slider sits under the plot as its day scrubber; its label stays for VoiceOver.
                     Slider(
                         value: Binding(
                             get: { Double(days.firstIndex { $0.date == selection } ?? 0) },
@@ -342,6 +382,7 @@
                     ) {
                         Text.shell("Select a day")
                     }
+                    .labelsHidden().tint(tint)
                     .accessibilityValue(Text(verbatim: selectedLabel(days)))
                     .accessibilityIdentifier("native.overview.daySelection")
                 }
