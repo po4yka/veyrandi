@@ -9,9 +9,12 @@
     struct NativeNetWorthTileMonth: Hashable, Sendable {
         let date: FinancialDate
         let change: Money?
+        /// The selected month: its column and its label take the emphasis.
+        var isCurrent = false
     }
 
-    /// The columns of the Net worth tile (DESIGN.md section 5, the zero-line rule). One
+    /// The columns of the Net worth tile (DESIGN.md section 5, the zero-line rule). The selected month is the
+    /// palette tint, the earlier months are ink. The columns grow out of the zero line when the tile first shows. One
     /// scale includes zero. Each column has its own track over the whole scale: gains rise from the zero line and
     /// losses hang below it, and one zero line crosses the row when a month is negative. A valid zero draws its
     /// track only. A month with an unavailable change draws a dashed empty track, the track capsule stroked with
@@ -25,11 +28,12 @@
         @Environment(\.colorScheme) private var scheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.lumenTileGrowth) private var growth
 
         private static let spacing: CGFloat = 8
         /// A thin capsule track.
-        private static let width: CGFloat = 6
-        private static let radius: CGFloat = 3
+        private static let width: CGFloat = 8
+        private static let radius: CGFloat = 4
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
@@ -61,7 +65,9 @@
             let zero = CGFloat(scale.upperBound / (scale.upperBound - scale.lowerBound)) * height
             return ZStack(alignment: .top) {
                 HStack(spacing: Self.spacing) {
-                    ForEach(months, id: \.date) { month in column(month, height: height, zero: zero) }
+                    ForEach(Array(months.enumerated()), id: \.element.date) { index, month in
+                        column(month, index: index, height: height, zero: zero)
+                    }
                 }
                 if hasLoss {
                     Rectangle().fill(colors.neutral).frame(height: NativeChartStyle.ruleWidth)
@@ -70,7 +76,9 @@
             }
         }
 
-        private func column(_ month: NativeNetWorthTileMonth, height: CGFloat, zero: CGFloat) -> some View {
+        private func column(
+            _ month: NativeNetWorthTileMonth, index: Int, height: CGFloat, zero: CGFloat
+        ) -> some View {
             ZStack(alignment: .top) {
                 if month.change == nil, !hidden {
                     RoundedRectangle(cornerRadius: Self.radius)
@@ -79,19 +87,25 @@
                     RoundedRectangle(cornerRadius: Self.radius).fill(track)
                 }
                 if !hidden, let change = month.change, !change.isZero {
-                    mark(change, height: height, zero: zero)
+                    mark(change, current: month.isCurrent, height: height, zero: zero)
+                        .animation(
+                            reduceMotion ? nil : Motion.settle(Motion.long).delay(Lumen.growthDelay(index)),
+                            value: growth)
                 }
             }
             .frame(width: Self.width, height: height)
             .frame(maxWidth: .infinity)
         }
 
-        /// The ink column from the zero line up for a gain and down for a loss.
-        private func mark(_ change: Money, height: CGFloat, zero: CGFloat) -> some View {
+        /// The column from the zero line up for a gain and down for a loss: the tint for the selected month, ink
+        /// for the others. It grows out of the zero line.
+        private func mark(_ change: Money, current: Bool, height: CGFloat, zero: CGFloat) -> some View {
             let value = OverviewPresentation.geometry(change)
             let length = CGFloat(abs(value) / (scale.upperBound - scale.lowerBound)) * height
-            return RoundedRectangle(cornerRadius: min(Self.radius, length / 2)).fill(colors.ink)
+            return RoundedRectangle(cornerRadius: min(Self.radius, length / 2))
+                .fill(current ? Lumen.tint(palette) : colors.ink)
                 .frame(height: length)
+                .scaleEffect(y: growth, anchor: value > 0 ? .bottom : .top)
                 .offset(y: value > 0 ? zero - length : zero)
         }
 
@@ -102,30 +116,22 @@
                         NativeFinancialDay.display(month.date) ?? .distantPast,
                         format: .dateTime.month(.narrow)
                     )
-                    .font(.caption2).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(month.isCurrent ? .caption2.weight(.bold) : .caption2)
+                    .foregroundStyle(month.isCurrent ? Color.primary : OverviewColors.secondaryLabel)
                     .frame(maxWidth: .infinity)
                 }
             }
         }
     }
 
-    /// The line of the Liabilities tile: the trend-line rule in the compact form, with the earlier snapshots
-    /// neutral, the current period tinted and heavier, and the end dot in the tint. Hidden amounts draw the
-    /// 3 pt neutral track only.
+    /// The line of the Liabilities tile: the compact Lumen trend line, with the earlier snapshots neutral, the
+    /// current period tinted and heavier, and the end dot in the tint. Hidden amounts draw the 3 pt neutral track
+    /// only.
     struct NativeLiabilitiesTileLine: View {
         let points: [NativeTrendPoint]
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.colorScheme) private var scheme
 
         var body: some View {
-            NativeTrendLineChart(points: points, compact: true)
-                // The line and the end dot keep clear of the edge of the frame.
-                .padding(.vertical, 8)
-                .background(alignment: .center) {
-                    Capsule().fill(OverviewColors(palette: palette).ink.opacity(NativeChartStyle.trackOpacity(scheme)))
-                        .frame(height: hidden ? 3 : 0)
-                }
+            LumenTileTrendLine(values: points.map(\.value), current: points.firstIndex(where: \.isCurrent))
         }
     }
 #endif
