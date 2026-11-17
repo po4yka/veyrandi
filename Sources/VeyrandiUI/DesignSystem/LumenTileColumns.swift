@@ -21,9 +21,10 @@
         let state: State
     }
 
-    /// Thin capsule columns on full-height tracks (DESIGN.md section 5, the compact column rule). Earlier periods
-    /// are ink, the current period is the palette tint, and the future periods are stubs, so the chart reads as
-    /// "so far" at a glance. The marks grow from the base one after another when the tile first shows, and move to
+    /// Capsule columns on full-height tracks (DESIGN.md section 5, the compact column rule). Earlier periods are
+    /// ink, lit from the top; the current period is the palette tint with a soft light of its own in dark mode; the
+    /// future periods are stubs, so the chart reads as "so far" at a glance. Reduce Transparency and Increase
+    /// Contrast remove the light. The marks grow from the base one after another when the tile first shows, and move to
     /// new heights when the period changes. Hidden amounts keep the tracks and the stubs and hide every mark.
     struct LumenTileColumns: View {
         let columns: [LumenTileColumn]
@@ -33,8 +34,15 @@
         @Environment(\.colorScheme) private var scheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.lumenTileGrowth) private var growth
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @Environment(\.colorSchemeContrast) private var contrast
 
-        private static let width: CGFloat = 10
+        private static let width: CGFloat = 12
+
+        /// The light of the current column: dark mode only, where a glow reads as light and not as a smudge.
+        private var glow: Double {
+            scheme == .dark && !reduceTransparency && contrast != .increased ? 0.5 : 0
+        }
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
@@ -69,8 +77,14 @@
                 case .past, .current:
                     Capsule().fill(track)
                     if !hidden, column.value > 0 {
-                        Capsule().fill(column.state == .current ? Lumen.tint(palette) : colors.ink)
+                        let current = column.state == .current
+                        Capsule()
+                            .fill(
+                                current
+                                    ? AnyShapeStyle(Lumen.tint(palette)) : AnyShapeStyle(Lumen.columnFill(colors.ink))
+                            )
                             .frame(height: max(Self.width, height * column.value / top))
+                            .shadow(color: Lumen.tint(palette).opacity(current ? glow : 0), radius: 6)
                             .scaleEffect(y: growth, anchor: .bottom)
                             .animation(
                                 reduceMotion ? nil : Motion.settle(Motion.long).delay(Lumen.growthDelay(column.id)),
