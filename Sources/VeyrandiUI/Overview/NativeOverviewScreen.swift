@@ -40,6 +40,7 @@
         @State private var chartMotion = NativeOverviewChartMotion()
         @State private var tilt = LumenTilt()
         @State private var heroVisible = true
+        @State private var lightActive = false
         @State private var monthSteps = 0
         @Environment(\.amountsHidden) private var amountsHidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -103,10 +104,9 @@
                 }
                 updateTilt()
             }
-            .onChange(of: heroVisible) { _, _ in updateTilt() }
-            .onChange(of: reduceMotion, initial: true) { _, _ in updateTilt() }
+            .onChange(of: [heroVisible, reduceMotion], initial: true) { _, _ in updateTilt() }
             .onAppear { updateTilt() }
-            .onDisappear { tilt.stop() }
+            .onDisappear(perform: stopLight)
             .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
                 Task { @MainActor in updateTilt() }
             }
@@ -250,11 +250,12 @@
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
             .background(alignment: .top) {
-                // The Lumen light runs up behind the large title and the top overscroll, and fades to the page
+                // The aurora runs up behind the large title and the top overscroll, and fades to the page
                 // before the first card.
-                NativeOverviewLumen(mood: mood)
-                    .frame(height: 1000 + 560).padding(.top, -1000)
-                    .onScrollVisibilityChange(threshold: 0.05) { heroVisible = $0 }
+                NativeOverviewLumen(mood: mood, animated: lightActive)
+                    .frame(height: 1000 + 620).padding(.top, -1000)
+                    // The lower part of the field is clear, so the aurora counts as off screen before its frame is.
+                    .onScrollVisibilityChange(threshold: 0.15) { heroVisible = $0 }
             }
         }
 
@@ -385,13 +386,20 @@
     }
 
     private extension NativeOverviewScreen {
-        /// The tilt runs only while the hero light is on screen in an active scene, without Reduce Motion.
+        /// The aurora drifts and the tilt runs only while the hero is on screen in an active scene, without Reduce
+        /// Motion and without Low Power Mode. Off screen, the GPU draws no new frame of the field.
         func updateTilt() {
             let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-            if heroVisible && scenePhase == .active && !reduceMotion && !lowPower { tilt.start() } else { tilt.stop() }
+            lightActive = heroVisible && scenePhase == .active && !reduceMotion && !lowPower
+            if lightActive { tilt.start() } else { tilt.stop() }
         }
 
-        /// The state of the month for the Lumen light.
+        func stopLight() {
+            lightActive = false
+            tilt.stop()
+        }
+
+        /// The state of the month for the aurora.
         var mood: LumenMood {
             guard let snapshot = current,
                 let summary = try? snapshot.differenceSummary(hidden: amountsHidden, locale: locale)

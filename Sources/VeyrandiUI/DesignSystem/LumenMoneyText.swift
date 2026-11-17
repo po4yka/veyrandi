@@ -103,7 +103,7 @@ public enum LumenFigureParts {
 
         private var pointSize: (CGFloat, Font.TextStyle, Font.Weight) {
             switch size {
-            case .hero: (52, .largeTitle, .bold)
+            case .hero: (60, .largeTitle, .bold)
             case .card: (28, .title2, .semibold)
             case .row: (17, .body, .semibold)
             }
@@ -131,7 +131,7 @@ public enum LumenFigureParts {
             for (role, range) in parts.runs[LumenFigureRoleAttribute.self] {
                 runs[range].font = role == .whole ? wholeFont : minorFont
                 runs[range].foregroundColor = role == .whole ? Color.primary : Lumen.secondaryInk
-                runs[range].tracking = role == .whole && size == .hero ? -1.2 : 0
+                runs[range].tracking = role == .whole && size == .hero ? -1.6 : 0
             }
             // The sign keeps its own width, as in the hero figure.
             if let sign = runs.characters.firstIndex(where: { $0 == "+" || $0 == "\u{2212}" }) {

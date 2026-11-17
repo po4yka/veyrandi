@@ -19,11 +19,11 @@
 
         // MARK: Shape and space
 
-        static let cardRadius: CGFloat = 26
+        static let cardRadius: CGFloat = 30
         static let innerRadius: CGFloat = 14
         static let pageMargin: CGFloat = 20
         static let cardPadding: CGFloat = 18
-        static let cardGap: CGFloat = 14
+        static let cardGap: CGFloat = 12
 
         /// The part of the figure size that the minor units and the currency symbol take (DESIGN.md section 2).
         static let minorScale: CGFloat = 0.58
@@ -71,7 +71,28 @@
                     Color("LumenDeficitC", bundle: .module),
                 ]
             case .neutral:
-                [tint.opacity(0.42), tint.opacity(0.26), tint.opacity(0.12)]
+                // Opaque stops: the aurora shader sets the alpha of the field.
+                [tint.mix(with: Lumen.page, by: 0.35), tint.mix(with: Lumen.page, by: 0.6), tint]
+            }
+        }
+    }
+
+    extension Lumen {
+        /// A chart column that is lit from its top: the full color at the cap and a softer foot, so a tall day
+        /// reads first.
+        static func columnFill(_ color: Color) -> LinearGradient {
+            LinearGradient(colors: [color, color.opacity(0.5)], startPoint: .top, endPoint: .bottom)
+        }
+    }
+
+    extension LumenMood {
+        /// The two colors of the lit part of the hero arc, from its start to its head. They are graphics, so each
+        /// keeps 3:1 on the page in every mode; the aurora stops do not.
+        func arc(tint: Color) -> [Color] {
+            switch self {
+            case .surplus: [Color("LumenArcSurplusB", bundle: .module), Color("LumenArcSurplusA", bundle: .module)]
+            case .deficit: [Color("LumenArcDeficitB", bundle: .module), Color("LumenArcDeficitA", bundle: .module)]
+            case .neutral: [tint, tint]
             }
         }
     }

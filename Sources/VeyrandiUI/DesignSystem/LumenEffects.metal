@@ -11,24 +11,6 @@ static float lumenHash(float2 cell) {
     return fract((p.x + p.y) * p.z);
 }
 
-/// Lumen grain: a noise of `strength` 8-bit steps for each device pixel (`scale` pixels for each point), so that a
-/// soft gradient shows no bands. It changes no hue and keeps the alpha.
-[[ stitchable ]] half4 lumenGrain(float2 position, half4 color, float strength, float scale) {
-    float noise = (lumenHash(floor(position * max(scale, 1.0))) - 0.5) * strength / 255.0;
-    return half4(clamp(color.rgb + half(noise) * color.a, 0.0h, color.a), color.a);
-}
-
-/// Lumen sheen: a specular highlight on a stroked edge. `light` is the light direction in view space (y down);
-/// the edge that faces it is bright and the far edge is clear. The result is white in premultiplied alpha.
-[[ stitchable ]] half4 lumenSheen(float2 position, half4 color, float2 size, float2 light, float intensity) {
-    float2 offset = (position - size * 0.5) / max(size * 0.5, float2(1.0));
-    float2 direction = normalize(offset + float2(0.0001));
-    float2 source = normalize(light + float2(0.0001));
-    float facing = max(dot(direction, source), 0.0);
-    half alpha = half(pow(facing, 5.0) * intensity) * color.a;
-    return half4(alpha, alpha, alpha, alpha);
-}
-
 /// Lumen shimmer: a soft bright band that crosses a loading placeholder from leading to trailing at `phase`
 /// (0 to 1). It brightens the fill; it adds no color.
 [[ stitchable ]] half4 lumenShimmer(float2 position, half4 color, float2 size, float phase) {
@@ -36,4 +18,41 @@ static float lumenHash(float2 cell) {
     float center = phase * 1.6 - 0.3;
     float band = exp(-pow((x - center) * 5.0, 2.0));
     return half4(min(color.rgb * half(1.0 + 0.55 * band) + half(0.06 * band) * color.a, color.a), color.a);
+}
+
+/// Lumen aurora: a slow field of the three mood colors behind the Overview hero. Two warped sine fields mix the
+/// colors and a ridge gives the curtain its bright folds. The field is clear at its bottom edge and reaches its
+/// full strength `fade` points above it, on a steep curve: it is strong behind the title and weak behind the hero
+/// text, so the text keeps its contrast. `time` is in seconds; a fixed time gives the
+/// still form for Reduce Motion. `tilt` (-1 to 1) moves the folds a little. A sine field costs a few
+/// instructions for each pixel: no loop and no texture read.
+[[ stitchable ]] half4 lumenAurora(
+    float2 position, half4 color, float2 size, float time, half4 first, half4 second, half4 third,
+    float2 tilt, float fade, float intensity, float scale
+) {
+    float2 uv = float2(position.x / max(size.x, 1.0), (size.y - position.y) / max(fade, 1.0));
+    float t = time * 0.11;
+    float2 q = float2(uv.x, uv.y * 0.6) + tilt * 0.05;
+    q.x += 0.20 * sin(q.y * 3.1 + t * 1.7) + 0.07 * sin(q.y * 7.3 - t * 1.1);
+    q.y += 0.16 * sin(q.x * 2.7 - t * 1.3) + 0.05 * sin(q.x * 6.1 + t * 0.9);
+    float blendA = 0.5 + 0.5 * sin(q.x * 3.4 + t);
+    float blendB = 0.5 + 0.5 * sin((q.x + q.y) * 2.6 - t * 0.8 + 1.7);
+    half3 rgb = mix(first.rgb, second.rgb, half(blendA * 0.8));
+    rgb = mix(rgb, third.rgb, half(blendB * 0.65));
+    float ridge = 0.5 + 0.5 * sin(q.x * 5.0 + q.y * 2.2 + t * 1.5);
+    float fall = pow(smoothstep(0.0, 1.0, uv.y), 2.6);
+    float alpha = clamp(fall * (0.62 + 0.38 * ridge) * intensity, 0.0, 1.0);
+    // A dither of 1.5 steps of 8 bits, so the soft field shows no bands.
+    float noise = (lumenHash(floor(position * max(scale, 1.0))) - 0.5) * 1.5 / 255.0;
+    half3 lit = clamp(rgb + half(noise), 0.0h, 1.0h);
+    return half4(lit * half(alpha), half(alpha)) * color.a;
+}
+
+/// Lumen arc glow: the light of the hero arc. It keeps the color of the stroke and adds a soft bright core along
+/// the leading part of the stroke, up to `progress` of the width, so the filled part reads as a light source and
+/// the rest as its track. It changes no alpha.
+[[ stitchable ]] half4 lumenArcGlow(float2 position, half4 color, float2 size, float progress) {
+    float x = position.x / max(size.x, 1.0);
+    float head = exp(-pow((x - progress) * 9.0, 2.0)) * step(x, progress + 0.02);
+    return half4(min(color.rgb + half(0.35 * head) * color.a, color.a), color.a);
 }

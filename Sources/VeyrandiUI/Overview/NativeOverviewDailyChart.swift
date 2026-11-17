@@ -282,7 +282,7 @@
                         width: columnWidth
                     )
                     // A radius larger than half the width gives a capsule.
-                    .cornerRadius(100).foregroundStyle(displayedDay == day.date ? tint : colors.ink)
+                    .cornerRadius(100).foregroundStyle(Lumen.columnFill(displayedDay == day.date ? tint : colors.ink))
                     .opacity(displayedDay == nil || displayedDay == day.date ? 1 : 0.28)
                     .accessibilityLabel(Text(date, format: .dateTime.day().month()))
                     .accessibilityValue(Text(verbatim: amount(day)))

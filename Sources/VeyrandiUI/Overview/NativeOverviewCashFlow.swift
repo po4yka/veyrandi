@@ -41,7 +41,7 @@
         }
 
         var body: some View {
-            // The lead hero sits on its plate over the Lumen light, and the chart is a card under it. Elsewhere the
+            // The lead hero sits on the open page over the aurora, and the chart is a card under it. Elsewhere the
             // whole block is one card.
             VStack(alignment: .leading, spacing: lead ? Lumen.cardGap : 20) {
                 if showSummary, let summary {

@@ -82,3 +82,5 @@ The owner set a constrained interface baseline. System text uses Footnote, Subhe
 ## 2026-11-16
 
 The owner asked for a redesign of the Overview root with rich color, depth, Metal shaders, materials, and fluid motion, as a foundation for the other screens. The [Lumen foundation](overview-visual-foundation.md) records the result. On the Overview root it replaces the no-gradient rule of section 9 for one element only: the Lumen light, whose color shows the state of the month. It also permits the card shadow of light mode. Screens that do not yet use Lumen keep the earlier rules.
+
+The owner asked for a second redesign of the Overview root from the ground up on the same day. The second edition ("Halo") of the [Lumen foundation](overview-visual-foundation.md) replaces the first: a deep page, an aurora shader in the colors of the month behind an open hero with no plate, an arc that shows the spending as a part of the income with a tick for today, and slabs with a lit edge and a wash in the color of their subject.

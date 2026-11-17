@@ -3,9 +3,9 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Cash flow hero of the Overview (docs/design/overview-visual-foundation.md, widget 1). The lead hero sits
-    /// on a frosted plate over the Lumen light; a hero in the page flow sits on its card. The words, the actions,
-    /// and the accessible label come from `DifferenceCardContent`, as in the Difference card.
+    /// The Cash flow hero of the Overview (docs/design/overview-visual-foundation.md, widget 1). The lead hero is
+    /// on the open page over the aurora, with no plate; a hero in the page flow sits on its card. The words, the
+    /// actions, and the accessible label come from `DifferenceCardContent`, as in the Difference card.
     struct NativeOverviewHero: View {
         let summary: DifferenceSummary
         let snapshot: NativeOverviewSnapshot
@@ -14,15 +14,11 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-        @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.nativeBookWritable) private var writable
-        // The loading placeholders grow with the text that they stand for, so the plate keeps its height on load.
+        // The loading placeholders grow with the text that they stand for, so the hero keeps its height on load.
         @ScaledMetric(relativeTo: .caption) private var captionLine: CGFloat = 14
-        @ScaledMetric(relativeTo: .largeTitle) private var figureLine: CGFloat = 52
+        @ScaledMetric(relativeTo: .largeTitle) private var figureLine: CGFloat = 60
         @ScaledMetric(relativeTo: .title3) private var sentenceLine: CGFloat = 18
-
-        static let plateRadius: CGFloat = Lumen.cardRadius + 4
 
         var body: some View {
             let content = DifferenceCardContent(summary: summary, locale: locale)
@@ -38,10 +34,11 @@
                 VStack(alignment: .leading, spacing: 14) {
                     region(content)
                     if content.state == .loading {
-                        LumenPlaceholder(height: 10).padding(.top, 4)
+                        // The height of the arc and its legend, so the hero keeps its height on load.
+                        LumenPlaceholder(height: 10).padding(.top, 22).padding(.bottom, 52)
                     } else if let flow {
                         NativeOverviewHeroFlow(
-                            flow: flow, query: snapshot.query,
+                            flow: flow, query: snapshot.query, mood: content.lumenMood,
                             amounts: !content.sentences.contains { if case .flow = $0 { true } else { false } }
                         ) {
                             onIntent(.openDetail)
@@ -64,10 +61,7 @@
                     .buttonBorderShape(.capsule)
                 }
             }
-            .modifier(HeroSurface(lead: surface == .lead, opaque: reduceTransparency || contrast == .increased))
-            .lumenHeroPlateBeat(
-                trigger: snapshot.query.period, cornerRadius: Self.plateRadius, enabled: surface == .lead
-            )
+            .modifier(HeroSurface(lead: surface == .lead))
             .transaction(value: summary.isHidden) { transaction in
                 transaction.animation = summary.isHidden || reduceMotion ? nil : Motion.fade
             }
@@ -205,33 +199,37 @@
         }
     }
 
-    /// The income and spending of the hero. The bar shows the ratio; the names show under it. A press and hold on the
-    /// bar, or a sentence without the amounts, shows the exact amounts. The rail shows today's place in a period in
-    /// progress. A tap opens the detail, as the summary does.
+    /// The income and spending of the hero. The arc shows the spending as a part of the income; the names show under
+    /// it. A press and hold on the arc, or a sentence without the amounts, shows the exact amounts. The tick shows
+    /// today's place in a period in progress. A tap opens the detail, as the summary does.
     private struct NativeOverviewHeroFlow: View {
-        /// The complete month totals that the bar shows.
+        /// The complete month totals that the arc shows.
         struct Totals {
             let income: Money
             let spending: Money
             let incomeEstimated: Bool
             let spendingEstimated: Bool
-            var incomeShare: Double {
-                let sum = OverviewPresentation.geometry(income) + OverviewPresentation.geometry(spending)
-                return sum > 0 ? OverviewPresentation.geometry(income) / sum : 0
+            /// The spending as a part of the income, for the arc geometry only. Spending with no income, or more
+            /// spending than income, lights the whole arc.
+            var spentShare: Double {
+                let income = OverviewPresentation.geometry(income)
+                let spending = OverviewPresentation.geometry(spending)
+                return income > 0 ? min(1, spending / income) : (spending > 0 ? 1 : 0)
             }
         }
 
         let flow: Totals
         let query: NativeOverviewQuery
+        let mood: LumenMood
         /// The sentence does not give the amounts, so they always show.
         let amounts: Bool
         let onOpen: () -> Void
-        /// A press and hold on the bar shows the exact amounts until the finger lifts.
+        /// A press and hold on the arc shows the exact amounts until the finger lifts.
         @State private var held = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.colorSchemeContrast) private var contrast
-        @ScaledMetric(relativeTo: .caption) private var legendDot: CGFloat = 7
+        @Environment(\.nativePalette) private var palette
+        @ScaledMetric(relativeTo: .caption) private var legendDot: CGFloat = 8
 
         /// Today's day and the day count of the period, only while the period contains today. A date count only.
         static func periodDay(of query: NativeOverviewQuery) -> (day: Int, days: Int)? {
@@ -243,25 +241,28 @@
 
         var body: some View {
             let reveals = amounts || held
-            return VStack(alignment: .leading, spacing: 10) {
-                LumenHeroSplitBar(incomeShare: flow.incomeShare, refill: query.period)
+            let day = Self.periodDay(of: query)
+            return VStack(alignment: .leading, spacing: 8) {
+                LumenHeroArc(
+                    spentShare: flow.spentShare, today: day.map { Double($0.day) / Double($0.days) }, mood: mood,
+                    refill: query.period)
                 if textSize.isAccessibilitySize {
                     // At an accessibility text size the stacked amounts are tall, and the sentence above already
                     // says them, so only the names show; a sentence without them shows the amounts.
                     if amounts { flowAmounts(flow) } else { flowLegend }
+                    if let day { dayText(day) }
                 } else {
                     ZStack(alignment: .topLeading) {
                         flowAmounts(flow).opacity(reveals ? 1 : 0)
-                        flowLegend.opacity(reveals ? 0 : 1)
+                        flowLegend(day: day).opacity(reveals ? 0 : 1)
                     }
                     .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: reveals)
-                }
-                if let day = Self.periodDay(of: query) {
-                    monthRail(day)
+                    // The legend carries the day; amounts that always show take its place, so the day goes under.
+                    if amounts, let day { dayText(day) }
                 }
             }
             .contentShape(Rectangle())
-            // A tap before the long press keeps the page scroll free when a swipe starts on the bar.
+            // A tap before the long press keeps the page scroll free when a swipe starts on the arc.
             .onTapGesture { onOpen() }
             .onLongPressGesture(minimumDuration: 0.25) {
                 held = true
@@ -273,32 +274,62 @@
             .accessibilityHidden(true)
         }
 
-        /// The names of the two parts of the bar, at its two ends.
-        private var flowLegend: some View {
-            HStack {
-                legendItem("Income", color: Lumen.income)
-                Spacer(minLength: 12)
-                legendItem("Spent", color: LumenHeroInk.spending(contrast))
+        /// The color of the head of the lit part of the arc: the spending.
+        private var lit: Color { mood.arc(tint: Lumen.tint(palette))[1] }
+
+        private var flowLegend: some View { flowLegend(day: nil) }
+
+        /// The names of the two parts of the arc at its two ends, with today's day between them when it fits.
+        private func flowLegend(day: (day: Int, days: Int)?) -> some View {
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    legendItem(.spending)
+                    Spacer(minLength: 12)
+                    if let day {
+                        dayText(day).fixedSize()
+                        Spacer(minLength: 12)
+                    }
+                    legendItem(.income)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        legendItem(.spending)
+                        Spacer(minLength: 12)
+                        legendItem(.income)
+                    }
+                    if let day { dayText(day) }
+                }
             }
         }
 
-        private func legendItem(_ label: LocalizedStringKey, color: Color) -> some View {
+        private func legendItem(_ side: LumenHeroSide) -> some View {
             HStack(spacing: 6) {
-                Circle().fill(color).frame(width: legendDot, height: legendDot)
-                Text(label, bundle: .module).font(.subheadline.weight(.medium)).foregroundStyle(Lumen.secondaryInk)
+                legendDot(side)
+                Text(side == .income ? "Income" : "Spent", bundle: .module)
+                    .font(.subheadline.weight(.medium)).foregroundStyle(Lumen.secondaryInk)
+            }
+        }
+
+        /// The spending dot is lit, as its part of the arc; the income dot is a ring in the track ink, so the two
+        /// differ in shape and not only in color.
+        @ViewBuilder private func legendDot(_ side: LumenHeroSide) -> some View {
+            if side == .spending {
+                Circle().fill(lit).frame(width: legendDot, height: legendDot)
+            } else {
+                Circle().strokeBorder(Lumen.secondaryInk, lineWidth: 1.5).frame(width: legendDot, height: legendDot)
             }
         }
 
         private func flowAmounts(_ flow: Totals) -> some View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) {
-                    flowSide(.income, money: flow.income, estimated: flow.incomeEstimated)
-                    Spacer(minLength: 12)
                     flowSide(.spending, money: flow.spending, estimated: flow.spendingEstimated)
+                    Spacer(minLength: 12)
+                    flowSide(.income, money: flow.income, estimated: flow.incomeEstimated)
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    flowSide(.income, money: flow.income, estimated: flow.incomeEstimated)
                     flowSide(.spending, money: flow.spending, estimated: flow.spendingEstimated)
+                    flowSide(.income, money: flow.income, estimated: flow.incomeEstimated)
                 }
             }
         }
@@ -307,9 +338,7 @@
         /// figure keeps its full width.
         private func flowSide(_ side: LumenHeroSide, money: Money, estimated: Bool) -> some View {
             let name = HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Circle()
-                    .fill(side == .income ? Lumen.income : LumenHeroInk.spending(contrast))
-                    .frame(width: legendDot, height: legendDot)
+                legendDot(side)
                 Text(side == .income ? "Income" : "Spent", bundle: .module)
                     .font(.subheadline.weight(.medium)).foregroundStyle(Lumen.secondaryInk)
             }
@@ -329,19 +358,6 @@
             }
         }
 
-        private func monthRail(_ day: (day: Int, days: Int)) -> some View {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    LumenHeroMonthRail(fraction: Double(day.day) / Double(day.days))
-                    dayText(day).fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    LumenHeroMonthRail(fraction: Double(day.day) / Double(day.days))
-                    dayText(day)
-                }
-            }
-        }
-
         private func dayText(_ day: (day: Int, days: Int)) -> some View {
             Text("Day \(day.day) of \(day.days)", bundle: .module)
                 .font(.caption.weight(.medium))
@@ -350,41 +366,33 @@
         }
     }
 
-    /// The lead plate: a frosted material with a sheen on its edge over the Lumen light. Reduce Transparency and
-    /// Increase Contrast make it the opaque card. A hero in the page flow sits on the card of its block.
+    /// The lead hero sits on the open page over the aurora: no plate and no card. As it leaves the top of the
+    /// screen it falls back a little and fades, so the first card rises over it. Reduce Motion keeps the fade only;
+    /// an accessibility text size keeps the hero as it is. A hero in the page flow sits on the card of its block.
     private struct HeroSurface: ViewModifier {
         let lead: Bool
-        let opaque: Bool
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.dynamicTypeSize) private var textSize
 
         func body(content: Content) -> some View {
             if lead {
-                let shape = RoundedRectangle(cornerRadius: NativeOverviewHero.plateRadius, style: .continuous)
+                let large = textSize.isAccessibilitySize
+                let moves = !reduceMotion && !large
                 content
-                    .padding(20)
+                    .padding(.horizontal, 4).padding(.bottom, 12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background {
-                        if opaque {
-                            shape.fill(Lumen.card)
-                        } else {
-                            shape.fill(.regularMaterial)
-                                .overlay(shape.fill(Lumen.card.opacity(0.45)))
-                        }
+                    .scrollTransition(.interactive, axis: .vertical) { view, phase in
+                        let leaving = phase == .topLeading ? -phase.value : 0
+                        return
+                            view
+                            // At an accessibility text size the hero is taller than the screen, so it never dims.
+                            .opacity(large ? 1 : 1 - 0.55 * leaving)
+                            .scaleEffect(moves ? 1 - 0.06 * leaving : 1, anchor: .bottom)
+                            .blur(radius: moves ? 6 * leaving : 0)
                     }
-                    .overlay { NativeOverviewHeroSheen(cornerRadius: NativeOverviewHero.plateRadius) }
-                    .lumenPlateShadow()
             } else {
                 content
             }
-        }
-    }
-
-    /// Reads the tilt in its own view, so a tilt redraws only the edge.
-    private struct NativeOverviewHeroSheen: View {
-        let cornerRadius: CGFloat
-        @Environment(LumenTilt.self) private var tilt: LumenTilt?
-
-        var body: some View {
-            LumenSheen(tilt: tilt?.value ?? .zero, cornerRadius: cornerRadius)
         }
     }
 #endif

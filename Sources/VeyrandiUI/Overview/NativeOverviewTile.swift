@@ -44,7 +44,7 @@
                     content.allowsHitTesting(false)
                 }
             }
-            .lumenCard(padding: 16)
+            .lumenCard(padding: 16, hue: hue)
             .lumenTileMotion(pressed: pressed)
         }
 
@@ -226,6 +226,17 @@
             .init(palette: palette)
         }
 
+        /// The color of the subject of the tile: the wash of its slab and its badge. It adds no meaning that the
+        /// title and the figure do not give.
+        private var hue: Color {
+            switch kind {
+            case .topSpending: snapshot.week.categories.first.map(OverviewColors.category) ?? Lumen.tint(palette)
+            case .netWorth: Lumen.income
+            case .liabilities: Lumen.warning
+            default: Lumen.tint(palette)
+            }
+        }
+
         /// The tile chart, and for the goal its caption beside the ring.
         @ViewBuilder var chartRow: some View {
             if goalBeside {
@@ -338,7 +349,7 @@
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        LumenBadge(symbol: kind.overviewSymbol)
+                        LumenBadge(symbol: kind.overviewSymbol, hue: hue)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
                     }
@@ -347,7 +358,7 @@
                 }
             } else {
                 HStack(spacing: 8) {
-                    LumenBadge(symbol: kind.overviewSymbol)
+                    LumenBadge(symbol: kind.overviewSymbol, hue: hue)
                     Text(verbatim: title).font(.subheadline.weight(.semibold))
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)

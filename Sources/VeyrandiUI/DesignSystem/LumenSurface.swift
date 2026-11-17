@@ -1,29 +1,52 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The opaque Lumen card: the card color, a hairline, and in light mode a soft two-layer shadow. Dark mode has
-    /// no shadow: tonal steps and the hairline give the depth. Increase Contrast doubles the hairline.
+    /// The Lumen slab: an opaque card with a lit top edge. Dark mode has no shadow: the tonal step from the page
+    /// and the edge give the depth. Light mode adds a soft two-layer shadow. A `hue` adds a faint wash of that
+    /// color from the top leading corner, so a tile shows its subject before its title is read. Increase Contrast
+    /// makes the edge a plain strong hairline and removes the wash.
     private struct LumenCardModifier: ViewModifier {
         var padding: CGFloat
+        var hue: Color?
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
 
         func body(content: Content) -> some View {
             let shape = RoundedRectangle(cornerRadius: Lumen.cardRadius, style: .continuous)
             let light = colorScheme == .light
+            let strong = contrast == .increased
             content
                 .padding(padding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background {
                     shape.fill(Lumen.card)
                         .shadow(color: .black.opacity(light ? 0.04 : 0), radius: 1, y: 1)
-                        .shadow(color: .black.opacity(light ? 0.06 : 0), radius: 16, y: 8)
+                        .shadow(color: .black.opacity(light ? 0.07 : 0), radius: 20, y: 10)
+                        .overlay {
+                            if let hue, !strong {
+                                shape.fill(
+                                    RadialGradient(
+                                        colors: [hue.opacity(light ? 0.16 : 0.22), hue.opacity(0)],
+                                        center: .topLeading, startRadius: 0, endRadius: 190))
+                            }
+                        }
                 }
                 .overlay {
-                    shape.strokeBorder(
-                        Color.primary.opacity(contrast == .increased ? 0.24 : (light ? 0.07 : 0.10)),
-                        lineWidth: contrast == .increased ? 1.5 : 1
-                    )
+                    Group {
+                        if strong {
+                            shape.strokeBorder(Color.primary.opacity(0.3), lineWidth: 1.5)
+                        } else {
+                            // The edge is lit from the top, as a slab under one light.
+                            shape.strokeBorder(
+                                LinearGradient(
+                                    colors: [
+                                        Color.primary.opacity(light ? 0.10 : 0.20),
+                                        Color.primary.opacity(0.05),
+                                    ],
+                                    startPoint: .top, endPoint: .bottom),
+                                lineWidth: 1)
+                        }
+                    }
                     .allowsHitTesting(false)
                 }
                 .contentShape(.rect(cornerRadius: Lumen.cardRadius))
@@ -47,21 +70,17 @@
                 let entering = phase == .bottomTrailing
                 return
                     view
-                    .opacity(entering ? 0.35 : 1)
-                    .scaleEffect(entering && scales ? 0.96 : 1, anchor: .top)
+                    .opacity(entering ? 0.3 : 1)
+                    .scaleEffect(entering && scales ? 0.94 : 1, anchor: .top)
+                    .offset(y: entering && scales ? 18 : 0)
             }
         }
     }
 
     extension View {
-        /// Puts the content on an opaque Lumen card.
-        func lumenCard(padding: CGFloat = Lumen.cardPadding) -> some View {
-            modifier(LumenCardModifier(padding: padding))
-        }
-
-        /// The soft lift of the lead plate over the Lumen light.
-        func lumenPlateShadow() -> some View {
-            shadow(color: .black.opacity(0.08), radius: 24, y: 12)
+        /// Puts the content on a Lumen slab, with an optional wash of `hue`.
+        func lumenCard(padding: CGFloat = Lumen.cardPadding, hue: Color? = nil) -> some View {
+            modifier(LumenCardModifier(padding: padding, hue: hue))
         }
 
         /// The scroll-driven entrance of a Lumen card.
@@ -119,18 +138,20 @@
     /// A symbol on a soft tinted square: the identity mark of a card. It is decorative to VoiceOver.
     struct LumenBadge: View {
         let symbol: String
+        /// The color of the subject; the palette tint when nil.
+        var hue: Color?
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorSchemeContrast) private var contrast
-        @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 28
+        @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 30
 
         var body: some View {
-            let tint = Color(ShellTint.assetName(for: palette), bundle: .module)
+            let tint = hue ?? Color(ShellTint.assetName(for: palette), bundle: .module)
             Image(systemName: symbol)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(tint)
                 .frame(width: side, height: side)
                 .background(
-                    tint.opacity(contrast == .increased ? 0.24 : 0.13), in: .rect(cornerRadius: 9, style: .continuous)
+                    tint.opacity(contrast == .increased ? 0.26 : 0.16), in: .circle
                 )
                 .accessibilityHidden(true)
         }
