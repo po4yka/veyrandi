@@ -1,14 +1,15 @@
 #if os(iOS)
-    import Charts
     import Foundation
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The one micro chart of each Overview tile. Each chart answers the question of its tile at a glance:
-    /// Week, how the days so far compare; Top spending, which categories take the week; Net worth, how the months
-    /// moved; Liabilities, where the debt goes; Assets, how the holdings split; the goal, how far it is. The tile
-    /// hides the chart from assistive technology; the tile text carries the values.
+    /// The one micro chart of each Overview tile. Each chart answers the question of its tile at a glance, in a form
+    /// that no other tile uses: Week, columns, how the days so far compare; Top spending, ranked bars, which
+    /// categories take the week; Net worth, columns through zero, how the months moved; Liabilities, a line, where
+    /// the debt goes; Assets, a share strip, how the holdings split; the goal, a ring, how far it is. The tile hides
+    /// the chart from assistive technology; the tile text carries the values. The rank list is the exception: its
+    /// rows are the legend, so they stay readable.
     struct NativeOverviewTileChart: View {
         let kind: DashboardBlockKind
         let snapshot: NativeOverviewSnapshot
@@ -16,19 +17,13 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-        @Environment(\.colorScheme) private var scheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.lumenTileGrowth) private var growth
-        private var colors: OverviewColors {
-            .init(palette: palette)
-        }
-
         var body: some View {
             Group {
                 switch kind {
                 case .week:
                     LumenTileColumns(columns: weekColumns, showsLabels: !dynamicTypeSize.isAccessibilitySize)
-                case .topSpending: ring
+                case .topSpending: LumenTileRanks(ranks: hidden ? [] : ranks)
                 case .netWorth: worth
                 case .liabilities: liabilities
                 case .assets: LumenTileShareBar(parts: hidden ? [] : assetShares)
@@ -37,19 +32,20 @@
                 }
             }
             .frame(height: chartHeight)
-            .accessibilityHidden(true)
+            .accessibilityHidden(kind != .topSpending)
         }
 
-        private var chartHeight: CGFloat {
+        /// The charts of one row share a height, so they share a top and a base when the row makes the tiles equal.
+        /// The rank list and the strip take the height of their content.
+        private var chartHeight: CGFloat? {
             switch kind {
+            case .topSpending: return nil
             case .assets: return 12
-            // The compact rings: Top spending about 80 pt, the goal about 72 pt beside its caption.
-            case .topSpending: return 80
             case .goals: return 72
             case .liabilities:
                 let values = snapshot.capital.monthly.map(\.liabilities)
                 let flat = values.allSatisfy { $0 != nil } && Set(values.compactMap(\.self)).count == 1
-                return hidden || values.isEmpty || flat ? 32 : 72
+                return hidden || values.isEmpty || flat ? 32 : 88
             default: return 88
             }
         }
@@ -71,36 +67,17 @@
             return day.date == snapshot.query.today ? .current : .past
         }
 
-        private var chartCategories: [NativeOverviewCategory] {
-            (try? NativeOverviewProjection.chartCategories(snapshot.week.categories)) ?? []
-        }
-
-        /// The category shares as gapped rounded sectors in the category colors around the icon of the top category.
-        /// The ring sweeps in clockwise when the tile first shows.
-        private var ring: some View {
-            ZStack {
-                // swiftlint:disable:next native_spacing_scale - a stroke inset, not spacing.
-                Circle().stroke(colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)), lineWidth: 13).padding(9)
-                if !hidden, snapshot.week.categories.allSatisfy({ $0.complete && !$0.amount.value.isNegative }) {
-                    Chart {
-                        ForEach(Array(chartCategories.enumerated()), id: \.offset) { _, category in
-                            if category.amount.value.isPositive {
-                                SectorMark(
-                                    angle: .value("Expense", OverviewPresentation.geometry(category.amount)),
-                                    innerRadius: .ratio(0.70), angularInset: 3
-                                )
-                                .cornerRadius(5).foregroundStyle(OverviewColors.category(category))
-                            }
-                        }
-                    }
-                    .mask { NativeTileSweep(progress: growth) }
-                    .animation(reduceMotion ? nil : Motion.settle(Motion.lumenDuration), value: growth)
-                    Image(snapshot.week.categories.first?.icon?.rawValue ?? "tag", bundle: .module)
-                        .resizable().scaledToFit().frame(width: 24, height: 24)
-                        .foregroundStyle(snapshot.week.categories.first.map(OverviewColors.category) ?? colors.ink)
-                }
+        /// The four largest categories of the week, each with its share as the length of its bar.
+        private var ranks: [LumenTileRank] {
+            snapshot.week.categories.prefix(4).enumerated().map { index, category in
+                LumenTileRank(
+                    id: index,
+                    name: category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized"),
+                    percent: OverviewPresentation.percentage(category.compactPercent, locale: locale, compact: true),
+                    share: category.compactPercent.map { max(0, NSDecimalNumber(decimal: $0.decimalValue).doubleValue) }
+                        ?? 0,
+                    color: OverviewColors.category(category))
             }
-            .animation(reduceMotion ? nil : Motion.settle(), value: chartCategories)
         }
 
         /// The change of each of the last six months on one scale through zero, with a zero line when a month is a
@@ -143,56 +120,24 @@
             }
         }
 
-        /// The goal ring fills in the tint from the top, clockwise, when the tile first shows and when the funding
-        /// changes. A ring below the target keeps its gap; only a reached target closes it.
+        /// The goal ring lights from the top, clockwise, when the tile first shows and when the funding changes. A
+        /// ring below the target keeps its gap; only a reached target closes it.
         private var goal: some View {
             let percent = snapshot.firstGoal?.compactPercent
             let fraction = percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 } ?? 0
             return GeometryReader { geometry in
-                let diameter = Double(min(geometry.size.width, geometry.size.height) - 12)
+                // The centerline of the ring stroke.
+                let diameter = Double(min(geometry.size.width, geometry.size.height) - 10)
                 let trim = OverviewChartGeometry.progressRingTrim(fraction: fraction, diameter: diameter, lineWidth: 10)
                 ZStack {
-                    // swiftlint:disable:next native_spacing_scale - a stroke inset, not spacing.
-                    Circle().stroke(colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)), lineWidth: 10).padding(6)
-                    if !hidden {
-                        if trim > 0 {
-                            Circle().trim(from: 0, to: trim * growth)
-                                .stroke(Lumen.tint(palette), style: .init(lineWidth: 10, lineCap: .round))
-                                // swiftlint:disable:next native_spacing_scale - a stroke inset, not spacing.
-                                .rotationEffect(.degrees(-90)).padding(6)
-                                .animation(reduceMotion ? nil : Motion.settle(Motion.lumenDuration), value: growth)
-                                .animation(reduceMotion ? nil : Motion.settle(), value: trim)
-                        }
-                        if !dynamicTypeSize.isAccessibilitySize {
-                            Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
-                                .font(.subheadline.weight(.semibold)).monospacedDigit()
-                                .contentTransition(reduceMotion ? .identity : .numericText(value: fraction))
-                        }
+                    LumenTileRing(trim: hidden ? nil : trim)
+                    if !hidden, !dynamicTypeSize.isAccessibilitySize {
+                        Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
+                            .font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .contentTransition(reduceMotion ? .identity : .numericText(value: fraction))
                     }
                 }
             }
-        }
-    }
-
-    /// A pie wedge from the top, clockwise, over `progress` of the turn: the mask that sweeps a ring in.
-    private struct NativeTileSweep: Shape {
-        var progress: Double
-
-        var animatableData: Double {
-            get { progress }
-            set { progress = newValue }
-        }
-
-        func path(in rect: CGRect) -> Path {
-            guard progress < 1 else { return Path(rect) }
-            let center = CGPoint(x: rect.midX, y: rect.midY)
-            var path = Path()
-            path.move(to: center)
-            path.addArc(
-                center: center, radius: max(rect.width, rect.height), startAngle: .degrees(-90),
-                endAngle: .degrees(-90 + 360 * max(0, progress)), clockwise: false)
-            path.closeSubpath()
-            return path
         }
     }
 #endif

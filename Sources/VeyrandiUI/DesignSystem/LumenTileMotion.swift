@@ -30,20 +30,36 @@
         }
     }
 
-    /// The motion of a bento tile. A press scales the card to 0.97 with no overshoot, as `LumenPressStyle` does.
-    /// The chart marks grow in once, when 15 percent of the tile shows, the same threshold as `lumenEntrance()`.
-    /// Reduce Motion: no scale and no growth; a press dims the card, and the marks show at rest.
+    /// The motion and the touch feedback of a bento tile.
+    ///
+    /// - Press: the card scales to 0.97 with no overshoot, as `LumenPressStyle` does, the color of its subject lights
+    ///   the slab, and one soft impact marks the touch. The light is the same shape as the card, so it never leaves
+    ///   the edge.
+    /// - Growth: the chart marks grow in once, when 15 percent of the tile shows, the same threshold as
+    ///   `lumenEntrance()`.
+    /// - Reduce Motion: no scale and no growth; the light alone shows the press, and the marks show at rest.
+    /// - Increase Contrast: the light is ink, not the subject color, so that the press keeps its contrast.
     private struct LumenTileMotionModifier: ViewModifier {
         let pressed: Bool
+        let hue: Color
         @State private var grown = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.colorSchemeContrast) private var contrast
 
         func body(content: Content) -> some View {
             content
                 .environment(\.lumenTileGrowth, grown || reduceMotion ? 1 : 0)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Lumen.cardRadius, style: .continuous)
+                        .fill(contrast == .increased ? Color.primary : hue)
+                        .opacity(pressed ? (reduceMotion ? 0.16 : 0.1) : 0)
+                        .allowsHitTesting(false)
+                }
                 .scaleEffect(pressed && !reduceMotion ? 0.97 : 1)
-                .opacity(pressed && reduceMotion ? 0.7 : 1)
                 .animation(Motion.settle(Motion.fast), value: pressed)
+                .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: pressed) { _, isPressed in
+                    isPressed
+                }
                 .onScrollVisibilityChange(threshold: 0.15) { visible in
                     guard visible, !grown else { return }
                     withAnimation(Motion.settle(Motion.long)) { grown = true }
@@ -52,9 +68,9 @@
     }
 
     extension View {
-        /// The press scale and the one-time chart growth of a bento tile.
-        func lumenTileMotion(pressed: Bool) -> some View {
-            modifier(LumenTileMotionModifier(pressed: pressed))
+        /// The press feedback and the one-time chart growth of a bento tile. `hue` is the color of its subject.
+        func lumenTileMotion(pressed: Bool, hue: Color) -> some View {
+            modifier(LumenTileMotionModifier(pressed: pressed, hue: hue))
         }
     }
 #endif
