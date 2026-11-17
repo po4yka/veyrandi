@@ -2,11 +2,12 @@
     import SwiftUI
 
     /// The segmented hours bar of the work-time fact (overview-visual-foundation.md, Insight). Ten equal
-    /// segments are the paid hours of the pay period; each segment is a tenth. The tint fills the segments up to
-    /// the hours of the purchase, so the share reads at a glance. A missing share draws dashed segments, hidden
-    /// amounts draw plain segments, and neither has a fill. The value is geometry only; the hours figure and the
-    /// share line carry the values. The fill sweeps once from the first segment when the bar appears and settles
-    /// to a new value; Reduce Motion fades the fill in and changes it without a sweep.
+    /// segments are the paid hours of the pay period; each segment is a tenth, and a wider gap after the fifth
+    /// marks the half, so the share reads without a count. The tint fills the segments up to the hours of the
+    /// purchase. A missing share draws dashed segments, hidden amounts draw plain segments, and neither has a
+    /// fill. The value is geometry only; the hours figure and the share line carry the values. The fill sweeps
+    /// once from the first segment when the bar appears and settles to a new value; Reduce Motion fades the fill
+    /// in and changes it without a sweep.
     struct LumenInsightSegments: View {
         /// The hours over the paid hours, in 0...1; `nil` when the share is unavailable.
         let fraction: Double?
@@ -16,7 +17,7 @@
         @Environment(\.colorScheme) private var scheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @ScaledMetric(relativeTo: .body) private var height: CGFloat = 14
+        @ScaledMetric(relativeTo: .body) private var height: CGFloat = 18
         @State private var appeared = false
 
         var body: some View {
@@ -39,7 +40,7 @@
                     .transition(.opacity)
             }
             // The bar grows with the text, up to a height that keeps it a bar.
-            .frame(height: min(height, 20))
+            .frame(height: min(height, 24))
             .animation(reduceMotion ? Motion.fade : Motion.settle(Motion.lumenDuration), value: appeared)
             .animation(reduceMotion ? Motion.fade : Motion.settle(), value: filled)
             .onAppear { appeared = true }
@@ -47,12 +48,14 @@
         }
     }
 
-    /// Ten rounded segments with a fixed gap, filled up to `progress` segments. A part of a segment fills from
-    /// its leading edge.
+    /// Ten rounded segments, filled up to `progress` segments. A fixed gap separates the segments and a wider
+    /// gap separates the two halves. A part of a segment fills from its leading edge.
     struct LumenSegmentsShape: Shape {
         var progress: Double
         var count = LumenInsightSegments.count
         var gap: CGFloat = 3
+        /// The gap between the two halves.
+        var halfGap: CGFloat = 9
 
         var animatableData: Double {
             get { progress }
@@ -61,13 +64,14 @@
 
         func path(in rect: CGRect) -> Path {
             var path = Path()
-            let segment = (rect.width - gap * CGFloat(count - 1)) / CGFloat(count)
+            let extra = halfGap - gap
+            let segment = (rect.width - gap * CGFloat(count - 1) - extra) / CGFloat(count)
             guard segment > 0 else { return path }
-            let radius = min(4, rect.height / 2, segment / 2)
+            let radius = min(5, rect.height / 2, segment / 2)
             for index in 0..<count {
                 let part = min(1, max(0, progress - Double(index)))
                 guard part > 0 else { break }
-                let leading = rect.minX + CGFloat(index) * (segment + gap)
+                let leading = rect.minX + CGFloat(index) * (segment + gap) + (index >= count / 2 ? extra : 0)
                 let width = segment * CGFloat(part)
                 path.addRoundedRect(
                     in: CGRect(x: leading, y: rect.minY, width: width, height: rect.height),
