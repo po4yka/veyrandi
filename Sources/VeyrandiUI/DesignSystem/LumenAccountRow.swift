@@ -3,7 +3,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One account row of a Lumen card: the monogram, the name and currency, and the balance at the trailing edge.
+    /// One account row of a Lumen card: the monogram in the color of the account, the name and currency, and the
+    /// balance at the trailing edge, so that the balances of a card align in one column.
     /// It shows the same facts as `NativeAccountRow` in the Lumen figure style.
     struct LumenAccountRow: View {
         let book: LedgerBook
@@ -31,22 +32,25 @@
             return nil
         }
 
+        /// The color of the account; hidden mode shows no color, as every other mark.
+        private var hue: Color? {
+            guard !hidden, let index = book.accounts.firstIndex(where: { $0.id == unit.account.id }) else { return nil }
+            return LumenAccountMonogram.hue(at: index)
+        }
+
         var body: some View {
             HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
-                LumenAccountMonogram(name: hidden ? "" : name).dynamicTypeSize(...LumenAccountMonogram.largest)
+                LumenAccountMonogram(name: hidden ? "" : name, hue: hue)
+                    .dynamicTypeSize(...LumenAccountMonogram.largest)
                 layout {
                     identity
                     if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
                     balanceText.layoutPriority(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.forward")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Lumen.secondaryInk)
-                    .accessibilityHidden(true)
             }
-            .padding(.vertical, 12)
-            .frame(minHeight: 56)
+            .padding(.vertical, 8)
+            .frame(minHeight: 60)
             .contentShape(.rect)
             .accessibilityElement(children: .combine)
         }
@@ -77,7 +81,7 @@
 
         private var identity: some View {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: name).font(.body).foregroundStyle(.primary)
+                Text(verbatim: name).font(.body.weight(.medium)).foregroundStyle(.primary)
                     .lineLimit(textSize.isAccessibilitySize ? nil : 2)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 4) { captions(separated: true) }
