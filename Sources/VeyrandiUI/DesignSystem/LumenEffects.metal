@@ -20,28 +20,38 @@ static float lumenHash(float2 cell) {
     return half4(min(color.rgb * half(1.0 + 0.55 * band) + half(0.06 * band) * color.a, color.a), color.a);
 }
 
-/// Lumen aurora: a slow field of the three mood colors behind the Overview hero. Two warped sine fields mix the
-/// colors and a ridge gives the curtain its bright folds. The field is clear at its bottom edge and reaches its
-/// full strength `fade` points above it, on a steep curve: it is strong behind the title and weak behind the hero
-/// text, so the text keeps its contrast. `time` is in seconds; a fixed time gives the
-/// still form for Reduce Motion. `tilt` (-1 to 1) moves the folds a little. A sine field costs a few
-/// instructions for each pixel: no loop and no texture read.
+/// Lumen aurora: a slow field of the three mood colors behind the Overview hero. It has two layers. The far layer
+/// is wide and slow; it sets the color. Three weights that are 120 degrees apart mix the colors, so each color
+/// has the same part of the field and no color covers the others. The near layer is a curtain of fine folds; it
+/// adds light only. A tilt moves the near layer more than the far layer, and the top of the curtain more than its
+/// foot, so the field has depth. The field has its full strength `fade` points above its bottom edge and falls
+/// below that line on a bell curve; a larger `steep` makes the fall shorter. It is strong behind the title and
+/// weak behind the hero text, so the text keeps its contrast, and it is clear at the bottom edge. `time` is in
+/// seconds; a fixed time gives the still form for Reduce Motion. `tilt` is from
+/// -1 to 1 on each axis. A sine field costs a few instructions for each pixel: no loop and no texture read.
 [[ stitchable ]] half4 lumenAurora(
     float2 position, half4 color, float2 size, float time, half4 first, half4 second, half4 third,
-    float2 tilt, float fade, float intensity, float scale
+    float2 tilt, float fade, float steep, float intensity, float scale
 ) {
     float2 uv = float2(position.x / max(size.x, 1.0), (size.y - position.y) / max(fade, 1.0));
     float t = time * 0.11;
-    float2 q = float2(uv.x, uv.y * 0.6) + tilt * 0.05;
-    q.x += 0.20 * sin(q.y * 3.1 + t * 1.7) + 0.07 * sin(q.y * 7.3 - t * 1.1);
-    q.y += 0.16 * sin(q.x * 2.7 - t * 1.3) + 0.05 * sin(q.x * 6.1 + t * 0.9);
-    float blendA = 0.5 + 0.5 * sin(q.x * 3.4 + t);
-    float blendB = 0.5 + 0.5 * sin((q.x + q.y) * 2.6 - t * 0.8 + 1.7);
-    half3 rgb = mix(first.rgb, second.rgb, half(blendA * 0.8));
-    rgb = mix(rgb, third.rgb, half(blendB * 0.65));
-    float ridge = 0.5 + 0.5 * sin(q.x * 5.0 + q.y * 2.2 + t * 1.5);
-    float fall = pow(smoothstep(0.0, 1.0, uv.y), 2.6);
-    float alpha = clamp(fall * (0.62 + 0.38 * ridge) * intensity, 0.0, 1.0);
+    float2 far = float2(uv.x, uv.y * 0.6) + tilt * 0.03;
+    far.x += 0.20 * sin(far.y * 3.1 + t * 1.7) + 0.07 * sin(far.y * 7.3 - t * 1.1);
+    far.y += 0.16 * sin(far.x * 2.7 - t * 1.3) + 0.05 * sin(far.x * 6.1 + t * 0.9);
+    float hue = far.x * 3.4 + 0.9 * sin((far.x + far.y) * 2.6 - t * 0.8 + 1.7) + t;
+    float3 weight = 0.5 + 0.5 * cos(hue - float3(0.0, 2.0944, 4.1888));
+    // The squares make each color zone clear; their sum is constant, so the division keeps the brightness.
+    weight = weight * weight / 1.125;
+    half3 rgb = first.rgb * half(weight.x) + second.rgb * half(weight.y) + third.rgb * half(weight.z);
+    float2 near = float2(uv.x * 1.7 + tilt.x * (0.10 + 0.06 * uv.y), uv.y * 0.9 + tilt.y * 0.08);
+    near.x += 0.12 * sin(near.y * 4.3 - t * 2.1 + 1.3);
+    float broad = 0.5 + 0.5 * sin(far.x * 5.0 + far.y * 2.2 + t * 1.5);
+    float fine = 0.5 + 0.5 * sin(near.x * 9.0 + near.y * 3.0 - t * 1.9);
+    // The fine folds show in the upper part of the field only, away from the hero text.
+    float folds = 0.54 + 0.28 * broad + 0.18 * fine * fine * smoothstep(0.3, 0.9, uv.y);
+    float depth = 1.0 - clamp(uv.y, 0.0, 1.0);
+    float fall = exp(-steep * depth * sqrt(depth)) * (1.0 - smoothstep(0.85, 1.0, depth));
+    float alpha = clamp(fall * folds * intensity, 0.0, 1.0);
     // A dither of 1.5 steps of 8 bits, so the soft field shows no bands.
     float noise = (lumenHash(floor(position * max(scale, 1.0))) - 0.5) * 1.5 / 255.0;
     half3 lit = clamp(rgb + half(noise), 0.0h, 1.0h);
