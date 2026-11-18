@@ -128,12 +128,13 @@ public enum NativePlanAnalysis {
         for (id, range) in value.components {
             if let line = try money(range.target, currency: currency) { lines[id] = line }
         }
-        let additive = lines.filter { value.additive.contains($0.key) }
         let optionalIDs = Set(plan.selectedCosts.filter { !$0.required }.map(\.id))
+        // The exact lines are summed and the sum is rounded once, as the option comparison does.
         func sum(_ include: (EntityID<CostComponent>) -> Bool) throws -> Money? {
-            let parts = additive.filter { include($0.key) }.map(\.value)
-            guard !parts.isEmpty else { return nil }
-            return try parts.reduce(Money(.zero, currency: currency)) { try $0.adding($1) }
+            let parts = value.components.filter { value.additive.contains($0.key) && include($0.key) }
+                .compactMap(\.value.target)
+            guard let first = parts.first else { return nil }
+            return try money(parts.dropFirst().reduce(first) { try $0.adding($1) }, currency: currency)
         }
         let deposits = value.kinds.filter { $0.value == .deposit }.keys
         return .init(

@@ -37,6 +37,17 @@ struct NativePlanAnalysisTests {
         #expect(result.complete)
     }
 
+    @Test func convertedLinesAreSummedExactlyAndRoundedOnce() throws {
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.0855"),
+            provenance: .init(source: "Manual", date: fixture.day, manualOverride: true))
+        let costs = try [NativePlanCost(name: "One", price: eur("10.01")), .init(name: "Two", price: eur("10.01"))]
+        let result = try NativePlanAnalysis.evaluate(
+            plan(costs: costs), read: read, cutoff: fixture.day, rates: [rate], reporting: .usd)
+        // Each line is 10.865855 USD: 21.73171 rounds to 21.73, and two rounded lines would give 21.74.
+        #expect(try result.cost.cash == Money("21.73", currency: .usd))
+    }
+
     @Test func refundableDepositNeedsCashButIsNotConsumed() throws {
         let result = try figures(
             plan(
