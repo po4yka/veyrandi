@@ -23,19 +23,23 @@ public enum NativeCaptureParser {
         let monthFirst: Bool
         /// Speech gives separate numbers with spaces, so spoken text never groups digits by spaces.
         let spaceGroups: Bool
+        /// The currency of the person's region. An ISO code that is also an English word counts only when it is
+        /// this currency.
+        let homeCurrency: String?
 
         /// Heard marks of a live transcript, before the input language is applied.
         static let voice = Self(decimalSeparator: nil, monthFirst: false, spaceGroups: false)
 
-        init(decimalSeparator: Character?, monthFirst: Bool, spaceGroups: Bool) {
+        init(decimalSeparator: Character?, monthFirst: Bool, spaceGroups: Bool, homeCurrency: String? = nil) {
             self.decimalSeparator = decimalSeparator; self.monthFirst = monthFirst; self.spaceGroups = spaceGroups
+            self.homeCurrency = homeCurrency
         }
 
         init(_ input: NativeCaptureInput) {
             let locale = Locale(identifier: input.localeIdentifier)
             self.init(
                 decimalSeparator: locale.decimalSeparator?.first, monthFirst: locale.region == .unitedStates,
-                spaceGroups: input.source != .voice)
+                spaceGroups: input.source != .voice, homeCurrency: locale.currency?.identifier)
         }
     }
 
@@ -199,7 +203,7 @@ public enum NativeCaptureParser {
 
     static func containsTotalWord(_ line: String) -> Bool {
         matches(
-            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого|к оплате|всего|сумма)(?!\p{L})"#,
+            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма)(?!\p{L})"#,
             in: line)
     }
 
@@ -218,10 +222,12 @@ public enum NativeCaptureParser {
         return Range(match.range, in: text)?.lowerBound
     }
 
+    /// Words that say the money came in. A refund is one of them: a captured item is an expense or an income, and
+    /// a refund adds to the account.
     static func isIncome(_ text: String) -> Bool {
         matches(
-            #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|"#
-                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*)(?!\p{L})"#,
+            #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|refund|refunded|"#
+                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*)(?!\p{L})"#,
             in: text)
     }
 
@@ -246,9 +252,12 @@ extension NativeCaptureParser {
     ) -> [AmountMatch] {
         // The atomic group keeps "12.5%" and "4.50/kg" from backtracking into a shorter amount.
         // A space joins groups only after one to three digits, so "2026 500" is two numbers. A card mask such as
-        // "*1234" is not a number.
+        // "*1234" is not a number. A colon stands before a number only after a total word, as in "Total:500"; after
+        // another word it marks a code or a reference. Three capital letters can join the number, as in "USD100".
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
-        let pattern = #"(?<![\p{L}\d.,:/*•])(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
+        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
+        let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
+        let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         var result: [AmountMatch] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
@@ -257,9 +266,16 @@ extension NativeCaptureParser {
                 let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
                 let value = try? ExactDecimal(canonical)
             else { continue }
-            let suffix = currencyAfter(range.upperBound, in: text)
+            if isWeight(after: range.upperBound, in: text) { continue }
+            let suffix = currencyAfter(range.upperBound, in: text, home: reading.homeCurrency)
             if suffix == nil, let next = text[range.upperBound...].first, next.isLetter { continue }
-            let prefix = currencyBefore(range.lowerBound, in: text)
+            let prefix = currencyBefore(range.lowerBound, in: text, home: reading.homeCurrency)
+            // Letters that join the number and are not a currency code make a reference such as "ABC123".
+            if prefix == nil, range.lowerBound > text.startIndex,
+                text[text.index(before: range.lowerBound)].isLetter
+            {
+                continue
+            }
             let lower = prefix?.start ?? range.lowerBound
             let upper = suffix?.end ?? range.upperBound
             result.append(.init(range: lower..<upper, value: value, currencyCode: prefix?.code ?? suffix?.code))
@@ -302,10 +318,23 @@ extension NativeCaptureParser {
 
     private static let symbols: [Character: String] = ["€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL"]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
+    /// ISO codes that are also English words on a receipt or in a message: "ALL 12.00", "TOP 100", "2 CUP".
+    private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
+
+    /// An upper-case ISO code. A code that is also an English word counts only as the currency of the person's
+    /// region; elsewhere the amount keeps no currency and the review card asks for the account currency.
+    private static func isCode(_ word: String, home: String?) -> Bool {
+        word == word.uppercased() && isoCodes.contains(word) && (!wordCodes.contains(word) || word == home)
+    }
+
+    /// "2 pounds of cheese" is a weight, so the number before it is a quantity and not an amount.
+    private static func isWeight(after index: String.Index, in text: String) -> Bool {
+        matches(#"^[ \u00A0]?pounds?\s+of(?!\p{L})"#, in: String(text[index...].prefix(16)))
+    }
 
     /// A known symbol, another currency symbol (an unknown currency), or an upper-case ISO code before the number.
     private static func currencyBefore(
-        _ index: String.Index, in text: String
+        _ index: String.Index, in text: String, home: String?
     ) -> (start: String.Index, code: String)? {
         var cursor = index
         if cursor > text.startIndex, text[text.index(before: cursor)] == " " { cursor = text.index(before: cursor) }
@@ -316,11 +345,13 @@ extension NativeCaptureParser {
         guard word.count == 3 else { return nil }
         let start = text.index(cursor, offsetBy: -3)
         let code = String(text[start..<cursor])
-        guard code == code.uppercased(), isoCodes.contains(code) else { return nil }
+        guard isCode(code, home: home) else { return nil }
         return (start, code)
     }
 
-    private static func currencyAfter(_ index: String.Index, in text: String) -> (end: String.Index, code: String)? {
+    private static func currencyAfter(
+        _ index: String.Index, in text: String, home: String?
+    ) -> (end: String.Index, code: String)? {
         var cursor = index
         while cursor < text.endIndex, [" ", "\u{00A0}", "\u{202F}"].contains(text[cursor]) {
             cursor = text.index(after: cursor)
@@ -332,7 +363,7 @@ extension NativeCaptureParser {
         let code: String
         if let known = currencyWord(word.lowercased()) {
             code = known
-        } else if word.count == 3, String(word) == word.uppercased(), isoCodes.contains(String(word)) {
+        } else if word.count == 3, isCode(String(word), home: home) {
             code = String(word)
         } else {
             return nil
