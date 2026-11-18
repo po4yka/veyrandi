@@ -27,7 +27,8 @@ struct NativePurchaseWaitDaysTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
         func local(_ day: Int, _ hour: Int, _ minute: Int) throws -> Date {
-            try #require(calendar.date(from: DateComponents(year: 2027, month: 3, day: day, hour: hour, minute: minute)))
+            try #require(
+                calendar.date(from: DateComponents(year: 2027, month: 3, day: day, hour: hour, minute: minute)))
         }
         let end = try NativeWaitTiers.end(of: local(21, 2, 30), days: 7, timeZoneIdentifier: "Europe/Berlin")
         #expect(end == (try local(28, 3, 0)))
@@ -36,5 +37,16 @@ struct NativePurchaseWaitDaysTests {
         #expect(later == (try local(28, 3, 30)))
         let before = try NativeWaitTiers.end(of: local(21, 1, 30), days: 7, timeZoneIdentifier: "Europe/Berlin")
         #expect(before == (try local(28, 1, 30)))
+    }
+
+    /// Clocks in Santiago go from 24:00 to 01:00 at the start of 6 September 2026, so 00:30 does not exist.
+    @Test func aClockGapAtMidnightAlsoEndsAtTheFirstValidMinute() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
+        let start = try #require(
+            calendar.date(from: DateComponents(year: 2026, month: 8, day: 30, hour: 0, minute: 30)))
+        let end = try NativeWaitTiers.end(of: start, days: 7, timeZoneIdentifier: "America/Santiago")
+        let parts = calendar.dateComponents([.month, .day, .hour, .minute], from: end)
+        #expect(parts == DateComponents(month: 9, day: 6, hour: 1, minute: 0))
     }
 }

@@ -54,7 +54,9 @@ public struct NativeWaitTiers: Hashable, Sendable {
         }
         let clock: Set<Calendar.Component> = [.hour, .minute, .second]
         if calendar.dateComponents(clock, from: end) != calendar.dateComponents(clock, from: start),
-            let change = zone.nextDaylightSavingTimeTransition(after: calendar.startOfDay(for: end)), change <= end
+            // The search starts before the day, because a change at midnight is the start of the day itself.
+            let change = zone.nextDaylightSavingTimeTransition(
+                after: calendar.startOfDay(for: end).addingTimeInterval(-1)), change <= end
         {
             return change
         }
