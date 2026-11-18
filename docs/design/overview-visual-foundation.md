@@ -48,7 +48,9 @@ magenta. A curtain has two strengths. Under the bars it has the full limits
 (the crown). Below the bars it falls to 70 % of the limits, which it reaches
 420 pt below them. When the page scrolls 200 pt, that depth falls to 180 pt,
 so the cards have a calm ground. Dark mode uses 75 % of these strengths,
-because a color shows more on the near-black page.
+because a color shows more on the near-black page. The neutral mood uses
+40 % in dark mode, so a root that tells no state of the month is quieter
+than the Overview root.
 
 Page text can be at each place below the bars, so no strength goes above the
 limits. A mix of two colors is darker than each of them, so the lowest

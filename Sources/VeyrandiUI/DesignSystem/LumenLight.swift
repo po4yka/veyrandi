@@ -35,12 +35,15 @@
         static let crown = 1.0
         static let base = 0.7
         /// A color on the near-black page shows more than a pastel on the light page, so dark mode has a part
-        /// of the strength.
+        /// of the strength. The neutral mood has a smaller part: a root that tells no state of the month is
+        /// quieter than the Overview root.
         static let dark = 0.75
+        static let darkNeutral = 0.4
 
         var body: some View {
             let calm = contrast == .increased || reduceTransparency
-            let strength = (calm ? 0.4 : 1) * (colorScheme == .dark ? Self.dark : 1)
+            let dark = mood == .neutral ? Self.darkNeutral : Self.dark
+            let strength = (calm ? 0.4 : 1) * (colorScheme == .dark ? dark : 1)
             GeometryReader { proxy in
                 ZStack {
                     let paused = !animated || reduceMotion
