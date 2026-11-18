@@ -1,6 +1,6 @@
 # Purchase decision calculation rules
 
-Status: Planned. These are planned rules. No code implements them. F-260–F-269 own these rules; see the [family overview](README.md). Amounts below are synthetic exact decimals in one reporting currency, EUR. They demonstrate the rules, not advice.
+Status: Partly implemented. `Sources/VeyrandiApplication/Purchases` implements most of these rules; each section starts with its code status as checked on 2026-11-18, and a rule that no code implements says so. Where this document and the code disagreed, the document now states the rule of the code when a test or a code comment pins it; each such choice is named in the code status. F-260–F-269 own these rules; see the [family overview](README.md). Amounts below are synthetic exact decimals in one reporting currency, EUR. They demonstrate the rules, not advice.
 
 ## Common rules
 
@@ -11,13 +11,15 @@ Status: Planned. These are planned rules. No code implements them. F-260–F-269
 - A not-spent amount is an estimate. It is not income, savings, or funding. Only a confirmed transfer or `FundingAllocation` changes goal progress.
 - A match candidate is never proof. The user confirms each link.
 - No rule blocks or makes a payment, and no rule changes an actual.
-- A line whose owner is not delivered shows "Not available". Work hours ([F-144](../features/insights/f-144-purchase-wage-equivalents.md)), goal delay ([F-145](../features/insights/f-145-savings-time-equivalents.md)), and annual cost ([F-146](../features/insights/f-146-cumulative-cost-scenarios.md)) stay unavailable until delivery slice 6 ships. The shared-link route ([F-018](../features/records/f-018-share-sheet-capture.md)) stays unavailable until slice 4 ships. See the [delivery plan](../architecture/delivery-plan.md).
+- A line whose owner is not delivered shows "Not available". Work hours ([F-144](../features/insights/f-144-purchase-wage-equivalents.md)), goal delay ([F-145](../features/insights/f-145-savings-time-equivalents.md)), and annual cost ([F-146](../features/insights/f-146-cumulative-cost-scenarios.md)) are delivered: the check calculates them. The shared-link route ([F-018](../features/records/f-018-share-sheet-capture.md)) stays unavailable until slice 4 ships. See the [delivery plan](../architecture/delivery-plan.md).
 
-The examples share this basis unless a rule states another one. Today is Thu 22 Oct 2026 and the device timezone is Europe/Berlin. The budget period is 1–31 Oct, so 10 financial days remain, including today. The Shopping envelope has 50.00 left. Remaining eligible capacity for the allowance is 620.00. The goal "Bike" has 1000.00 and a saving rate of 300.00 a month. The selected net pay basis is 18.00 an hour.
+The examples share this basis unless a rule states another one. Today is Thu 22 Oct 2026 and the device timezone is Europe/Berlin. The budget period is 1–31 Oct, so 10 financial days remain, including today. The Shopping envelope has 50.00 left. Remaining eligible capacity for the allowance is 620.00. The goal "Bike" needs 300.00 more and its date is 30 days away, today included. The selected net pay basis is 18.00 an hour.
 
 ## 1. Purchase check lines (F-260)
 
-The check is a derived result and is not stored. Closing the sheet writes nothing. Only Wait, Skip, or Buy now writes a record. Skip or Buy now from a check that has no wait creates a purchase-kind `PlannedSpending` with a `PurchaseDecision` (origin: check).
+Code status: implemented in `NativePurchaseCheck.swift` and `NativePurchaseCheckSupport.swift`. Choices: the goal delay follows the code (rate from the goal date; `NativePurchaseGoalDelayTests` pins it), and a repeat always has a period. A check writes a `NativePurchaseWait` (zero days and an outcome for Skip or Buy now with no wait), which becomes a purchase plan; the code has no `PurchaseDecision` type and no origin field. The check also shows a saving time and the cost over 1, 5 and 10 years, which this document does not define.
+
+The check is a derived result and is not stored. Closing the sheet writes nothing. Only Wait, Skip, or Buy now writes a record. Skip or Buy now from a check that has no wait creates a wait of zero days with that outcome, which becomes a purchase plan.
 
 **Envelope after.** Envelope after = envelope remaining − price. A negative result shows "Over by".
 
@@ -31,11 +33,11 @@ The check is a derived result and is not stored. Closing the sheet writes nothin
 - Negative capacity: with 60.00 capacity, 60.00 − 90.00 = −30.00. The line shows "0.00 a day · Short by 30.00".
 - Unavailable: a period with no remaining days has no allowance.
 
-**Goal delay.** Goal delay = price ÷ goal saving rate per day, as in [F-145](../features/insights/f-145-savings-time-equivalents.md), in days and rounded up. The line states the calendar conversion it uses.
+**Goal delay.** The goal is the one with the nearest date, then by name. Its saving rate a day = amount still needed ÷ days to the goal date, today included. Goal delay = price ÷ that rate, in days and rounded up, as in [F-145](../features/insights/f-145-savings-time-equivalents.md).
 
-- 300.00 a month with a stated 30-day month is 10.00 a day. 90.00 ÷ 10.00 = 9, so "Bike: 9 days later".
+- "Bike" needs 300.00 more and its date is 30 days away, today included: 10.00 a day. 90.00 ÷ 10.00 = 9, so "Bike: 9 days later".
 - 95.00 ÷ 10.00 = 9.5, rounded up to 10 days.
-- Unavailable: a missing, zero, or negative saving rate shows "Not available: No saving rate for Bike".
+- Unavailable: no goal, or a goal with no date or with nothing left to save, shows "Not available" with the reason.
 
 **Work hours.** Work hours = price ÷ selected net hourly basis, as in [F-144](../features/insights/f-144-purchase-wage-equivalents.md). The qualifier says "Shown in money terms."
 
@@ -53,7 +55,7 @@ The check is a derived result and is not stored. Closing the sheet writes nothin
 **Annual cost.** Shown only when "Repeats" is set. Annual cost = the [F-146](../features/insights/f-146-cumulative-cost-scenarios.md) total over 12 months with constant prices.
 
 - 9.99 a month: 12 × 9.99 = 119.88 a year.
-- Unavailable: "Repeats" with no period blocks the line.
+- A repeat always has a period (a week, a month or a year: 52, 12 or 1 times a year). With no repeat the line is not shown.
 
 **Currency.** A price in another currency converts with a dated rate before any combined line.
 
@@ -63,6 +65,8 @@ The check is a derived result and is not stored. Closing the sheet writes nothin
 - Similar purchases do not use the price, so a missing rate for the price does not make that line unavailable. The line keeps its own rate rule for its records. Exception: with no reporting currency set, the total uses the price currency, so only then the total depends on the price.
 
 ## 2. Wait tiers (F-261)
+
+Code status: implemented in `NativeWaitTiers.swift`, `NativePurchaseBook.swift` and `NativeSpendingCommitment.swift`; no disagreement. Limits of the code that this section does not state: at most 12 tier rows, 1 to 365 days, and the days never decrease as the price rises.
 
 Selected default tiers in the reporting currency. The user can edit the tiers for each space; thresholds must increase from tier to tier.
 
@@ -85,11 +89,13 @@ Selected default tiers in the reporting currency. The user can edit the tiers fo
 
 ## 3. Outcomes (F-262)
 
+Code status: implemented in `NativePurchaseBook.swift`, `NativeWaitTiers.swift` and `NativePurchaseReminders.swift`. Choices that follow the code: a candidate also matches by the name of the wait in the note, and the not-spent total is one total for each currency, with no conversion. A confirmed link is stored as the Bought outcome of the wait with its record, and a refused candidate in the rejected set of the wait; the code has no `PlanActualLink` or `MatchDecision` type here.
+
 States: Waiting → Ready to decide → Bought, Skipped, or Removed. Ready to decide starts at the end time and stays until the user acts. Nothing skips automatically. Removed records no not-spent amount.
 
 - F-059 states map to this family as follows: postponed is a wait after an extension; expired means that the target date passed and is a qualifier on Ready to decide. Expired is not a skip and creates no not-spent amount.
 
-**Bought.** Buy now first shows the existing match candidates. It opens the filled Expense form only when the user chooses "Add new", so Buy now creates no duplicate actual. A match candidate is an expense actual on or after the wait start (the check date when there is no wait), in the same currency, within ±10% of the last price, and with the same category or payee. Variance = actual − last price, as in [F-207](../features/planned-spending/f-207-plan-actuals.md). The user confirms the link; the result is a `PlanActualLink` with a `MatchDecision`.
+**Bought.** Buy now first shows the existing match candidates. It opens the filled Expense form only when the user chooses "Add new", so Buy now creates no duplicate actual. A match candidate is an expense actual on or after the wait start (the check date when there is no wait), in the same currency, within ±10% of the last price, and with the same category, the same payee, or the name of the wait in its note. Variance = actual − last price, as in [F-207](../features/planned-spending/f-207-plan-actuals.md). The user confirms the link; the wait then holds the Bought outcome with that record.
 
 - A wait for 240.00 EUR in Electronics started 22 Oct. The range is 216.00 to 264.00, both included.
 - 228.00 EUR in Electronics on 30 Oct is a candidate. After the user confirms it, variance = 228.00 − 240.00 = −12.00, shown as "12.00 below the last price".
@@ -99,7 +105,7 @@ States: Waiting → Ready to decide → Bought, Skipped, or Removed. Ready to de
 
 **Skipped.** Not-spent amount = last price at the decision. It is an estimate and has its own label and total. A skip without a wait also counts; it creates the plan and the decision with origin: check.
 
-- A skip at 240.00 shows "Not spent 240.00 (estimate)". A second skip at 35.00 makes the space total "Not spent 275.00".
+- A skip at 240.00 shows "Not spent 240.00 (estimate)". A second skip at 35.00 in the same currency makes the total "Not spent 275.00". Each currency has its own total.
 - The Bike goal stays 1000.00. No goal, envelope, or balance changes.
 
 **Move to goal.** Opens the existing transfer or funding command of [F-040](../features/planning/f-040-savings-goals.md) and [F-204](../features/planned-spending/f-204-plan-funding.md), prefilled with the amount. Only the confirmed command changes goal progress.
@@ -113,9 +119,11 @@ States: Waiting → Ready to decide → Bought, Skipped, or Removed. Ready to de
 
 ## 4. Review and return window (F-263)
 
-- Eligible: an actual linked to a wait or check plan is always eligible, at any amount. An expense in a category the user selected is eligible at or above a minimum amount (selected default 50.00); the minimum applies only to this branch. In a selected category, a 50.00 expense is eligible and a 49.99 expense is not. A 30.00 actual linked to a wait plan is eligible.
+Code status: implemented in `NativePurchaseReviews.swift` and `NativePurchaseReminders.swift`. Choice that follows the code: the minimum of 50.00 and the 14 days are fixed values; no setting changes them. Not checked against code: the in-app summary of an overdue review.
+
+- Eligible: an actual linked to a wait or check plan is always eligible, at any amount. An expense in a category the user selected is eligible at or above a minimum amount (50.00, a fixed value); the minimum applies only to this branch. In a selected category, a 50.00 expense is eligible and a 49.99 expense is not. A 30.00 actual linked to a wait plan is eligible.
 - The minimum is an amount of the reporting currency, so the number alone does not decide for another currency. An expense in another currency compares at the rate of today, rounded as other converted money. With 0.50 EUR for each USD and 1.25 EUR for each GBP, a 60.00 USD expense is 30.00 EUR and is not eligible, and a 49.00 GBP expense is 61.25 EUR and is eligible. With no rate the expense is eligible, so a review is never skipped silently. With no reporting currency selected, the amount compares in its own currency.
-- Review time: financial date + 14 days (selected default), at the reminder time of day. A 120.00 expense on 10 Oct gets its review on 24 Oct at 09:00.
+- Review time: financial date + 14 days (a fixed value), at the reminder time of day. A 120.00 expense on 10 Oct gets its review on 24 Oct at 09:00.
 - Answers: Worth it, Not sure, Not worth it, and an optional reason. All three count as answered.
 - Return window: an optional return-by date on the actual. The reminder is 2 days before it, at the reminder time of day. A return-by date of 24 Oct sends the reminder on 22 Oct at 09:00.
 - A recorded refund on the actual removes its pending return reminder, because F-066 replaces obsolete pending reminders.
@@ -127,6 +135,8 @@ States: Waiting → Ready to decide → Bought, Skipped, or Removed. Ready to de
 
 ## 5. Patterns (F-264)
 
+Code status: implemented in `NativePurchasePatterns.swift`; no disagreement. The small-purchases line of the code reads the month of today and only expenses in the currency of the threshold, with no conversion.
+
 - Groups: category, payee, weekday, time band, and days after an income actual.
 - Time bands use the local time of the record: 06:00 to before 12:00, 12:00 to before 18:00, 18:00 to before 22:00, and 22:00 to before 06:00. Purchases at 23:40 and 01:15 are both in 22–06. A record with a date only goes to "No time".
 - Days after income: the days from the latest income actual on or before the purchase date. Income on 1 Oct and a purchase on 3 Oct give 2 days, band 0–2. A purchase on 9 Oct gives 8 days, band "8 or more". With no earlier income, the record goes to "No income before".
@@ -137,13 +147,15 @@ States: Waiting → Ready to decide → Bought, Skipped, or Removed. Ready to de
 
 ## 6. Commitments (F-265)
 
+Code status: implemented in `NativeSpendingCommitment.swift` and `NativePurchaseCheckSupport.swift`. Choice that follows the code: the rule for a less strict edit below. Not implemented: the forecast crossing ("Forecast over by"); the code reports only the actual crossing, up to today.
+
 Kinds: a wait required at or above an amount, and a weekly or monthly cap for a category. A no-spend period is a challenge (rule 7) with allowance 0.00, not a commitment. Commitments change checks and alerts; challenges track progress.
 
-- Stricter: a lower cap, a lower wait threshold, a longer wait, or a wider scope. Less strict: a raise, a shorter wait, a narrower scope, a pause, or a delete. If any part of an edit is less strict, the whole edit is less strict.
+- Stricter: a lower cap, a lower wait threshold, or a longer wait. Less strict: a raise, a shorter wait, a pause, a delete, and each change of the category or the currency, because the other category or currency narrows nothing for the first one. A change of the cap period is less strict when it allows more in a week or in a month: a weekly cap allows six times its amount in a month, and a monthly cap allows its whole amount in one week. If any part of an edit is less strict, the whole edit is less strict.
 - A stricter change takes effect at once. A less strict change takes effect after a delay of 48 elapsed hours (selected default). The delay is the same for every commitment and the user cannot change it, so no less strict change has a zero delay. The user can cancel a pending change.
 - On Tue 13 Oct at 14:00 the user raises a weekly Shopping cap from 100.00 to 150.00. It changes on Thu 15 Oct at 14:00. A cancel on 14 Oct keeps 100.00.
 - Lowering the cap from 100.00 to 80.00 takes effect at once.
-- Cap crossing uses [F-035](../features/planning/f-035-budget-threshold-alerts.md) logic. In the week of Mon 12 Oct to Sun 18 Oct, 92.00 is spent. A 15.00 expense saves normally: 92.00 + 15.00 − 100.00 = 7.00, "Over by 7.00 (actual)". With 80.00 spent and a planned 30.00 Shopping occurrence that week: 80.00 + 30.00 − 100.00 = 10.00, "Forecast over by 10.00".
+- Cap crossing uses [F-035](../features/planning/f-035-budget-threshold-alerts.md) logic. In the week of Mon 12 Oct to Sun 18 Oct, 92.00 is spent. A 15.00 expense saves normally: 92.00 + 15.00 − 100.00 = 7.00, "Over by 7.00 (actual)". Planned: with 80.00 spent and a planned 30.00 Shopping occurrence that week, 80.00 + 30.00 − 100.00 = 10.00, "Forecast over by 10.00". No code implements this forecast line.
 - Cap spent floors at 0.00, so the amount left never exceeds the cap. Refunds net through the period, and only the final sum floors: a 50.00 refund and a later 80.00 expense in the same period give 80.00 − 50.00 = 30.00 spent. A 50.00 refund alone gives 0.00 spent, and a 100.00 cap shows "100.00 left".
 - A wait commitment changes the check and the tier. The wait is the larger of the tier and the days of each rule that the price meets. "Wait 14 days at or above 200.00" shows "Your rule: wait 14 days at or above 200.00" for a 240.00 check and offers "Wait 14 days". A 600.00 check keeps the 30-day tier and shows no rule line, because the rule does not change the wait.
 - Changing "Wait 14 days at or above 200.00" to "Wait 21 days at or above 150.00" takes effect at once. Changing it to "Wait 7 days at or above 150.00" takes 48 hours, because the shorter wait is less strict, even with the lower threshold.
@@ -152,10 +164,12 @@ Kinds: a wait required at or above an amount, and a weekly or monthly cap for a 
 
 ## 7. Challenges (F-266)
 
-A challenge has a period, a scope (categories, payees, tags), and an allowance (0.00 or an amount). A no-spend period is a challenge with allowance 0.00. The status uses actuals in scope by the default period basis, so refunds reduce spending on their own dates.
+Code status: implemented in `NativeSpendingChallenge.swift`. Choices that follow the code: the scope has categories and payees, not tags; a missing rate makes the status "Not available" before each other state (`NativeChallengeCurrencyTests` pins it); an unknown day comes only from a pending Wallet capture.
 
-- Day states come from actuals, not from check-ins. They reuse only the state names of [F-058](../features/planning/f-058-habit-weekend-savings.md). A past day or today is "avoided" when the scope has no in-scope expense actual that day, and "consumed" when it has one or more or when the allowance is exceeded that day. A day is "unknown" when an in-scope draft or unreviewed capture exists that day and the day is not consumed. A future day is "upcoming".
-- Order: Over when the confirmed net spending is above the allowance; else Unknown when any day is unknown; else On track.
+A challenge has a period, a scope (categories, payees), and an allowance (0.00 or an amount). A no-spend period is a challenge with allowance 0.00. The status uses actuals in scope by the default period basis, so refunds reduce spending on their own dates.
+
+- Day states come from actuals, not from check-ins. They reuse only the state names of [F-058](../features/planning/f-058-habit-weekend-savings.md). A past day or today is "avoided" when the scope has no in-scope expense actual that day, and "consumed" when it has one or more or when the allowance is exceeded that day. A day is "unknown" when a pending Wallet capture exists that day (each such capture is in scope of a category challenge) and the day is not consumed. A future day is "upcoming".
+- Order: Not available when a rate is missing; else Over when the confirmed net spending is above the allowance; else Unknown when any day is unknown; else On track.
 - No-spend October for Eating out, allowance 0.00, cutoff 14 Oct. A 12.50 expense on 14 Oct makes the status "Over" and lists that record. Day states: 13 avoided (1–13 Oct), 1 consumed (14 Oct), 0 unknown, and 17 upcoming (15–31 Oct); 13 + 1 + 0 + 17 = 31 days.
 - The user deletes the 12.50 record. The status goes back to "On track".
 - One unreviewed 8.00 Wallet draft in scope makes the status "Unknown · 1 draft to review". If the user confirms it, the status is "Over". If the user rejects it, the status is "On track".
@@ -164,6 +178,8 @@ A challenge has a period, a scope (categories, payees, tags), and an allowance (
 - Corrections, deletions, refunds, and capture reviews calculate the status and the day states again. An avoided day is not money, and a challenge creates no not-spent amount. There are no badges.
 
 ## 8. Platform routes (F-267, F-268)
+
+Code status: partly implemented. The App Intent (`App/Purchases/CheckPurchaseIntent.swift`) opens the app with the item and an optional price; the snippet, the category parameter and the question for a missing price below are planned and no code implements them. The Wallet draft and the one draft for a repeated event are implemented in `NativeWalletCapture.swift`. The budget preview with conversion is implemented in the app only; the reply of the intent uses the main budget in the same currency and else names no budget. Not implemented: the allowance preview and the "Amount not available" reply (an event with no positive amount is refused with "The payment could not be saved.").
 
 **App Intent.** "Check a purchase" takes item, price, currency, and category parameters. The snippet is read-only. It offers Buy now, Wait, and Skip with equal weight. Each write needs a confirmation in the app or in the snippet. Wait starts a wait only after the user confirms.
 
@@ -183,13 +199,15 @@ A challenge has a period, a scope (categories, payees, tags), and an allowance (
 
 ## 9. Financing (F-269)
 
+Code status: implemented in `NativePayInParts.swift` and `NativePurchasePlans.swift`. Choices that follow the code: 2 to 120 payments; one reason for each missing field; the saved result is a purchase plan with one stage for each payment. The code also accepts a weekly interval.
+
 Total paid = price + fees + interest. Extra cost = total paid − price. Fees and interest are user inputs; the app does not estimate them. Each future payment is a forecast obligation under [F-034](../features/planning/f-034-forecast-daily-allowance.md) and [F-038](../features/planning/f-038-installment-plans.md). The purchase cost counts once; a principal repayment is not another expense.
 
 - 600.00 in 4 monthly payments from 5 Nov, with a fee of 24.00 that the terms state as 6.00 a payment, and 0.00 interest: total paid 600.00 + 24.00 + 0.00 = 624.00, extra cost 24.00. Each payment is 150.00 principal + 6.00 fee = 156.00, on 5 Nov, 5 Dec, 5 Jan, and 5 Feb. The compare row shows "Pay now 600.00 · In parts 624.00".
 - 600.00 in 6 payments with 18.00 stated interest and 0.00 fee: total paid 618.00, extra cost 18.00, 103.00 a payment (100.00 principal + 3.00 interest).
 - Rounding follows F-038: 100.00 in 3 payments gives 33.33, 33.33, and 33.34.
 - Allowance: the check uses the existing F-034 and F-038 obligation rule unchanged. It adds no allowance formula for financing.
-- Unavailable: an empty fee or interest field makes Total paid and Extra cost unavailable with "Enter interest or 0". 0.00 is a valid value.
-- Failure: 0 payments, a negative fee, or negative interest is rejected. The check writes nothing until the user saves an installment plan through F-038.
+- Unavailable: an empty fee or interest field makes Total paid and Extra cost unavailable with the reason for that field (enter the fee, or enter the interest). A price in another currency than the fee or the interest also makes them unavailable. 0.00 is a valid value.
+- Failure: fewer than 2 or more than 120 payments, a negative fee, or negative interest is rejected. The check writes nothing until the user saves; the result is a purchase plan with one stage for each payment.
 
 These rules need observed OpenSpec and TDD scenarios at the public calculation boundary when each slice is implemented. Use the [domain model](../domain-model.md) and the [logical data model](../data-model.md) for actuals, refunds, funding, and habit terms.

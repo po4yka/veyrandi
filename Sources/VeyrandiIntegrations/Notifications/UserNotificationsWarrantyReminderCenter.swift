@@ -50,7 +50,10 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             return trigger.nextTriggerDate().map { (request, trigger, $0) }
         }
-        for (request, trigger, _) in NativeNotificationBudget.kept(planned, for: .warranty, fireDate: \.date) {
+        let pending = await NativeNotificationBudget.pending()
+        for (request, trigger, _) in NativeNotificationBudget.kept(
+            planned, for: .warranty, pending: pending, fireDate: \.date)
+        {
             let content = UNMutableNotificationContent()
             content.title = russian ? "Гарантия" : "Warranty"
             content.body = Self.body(daysLeft: request.daysLeft, russian: russian)

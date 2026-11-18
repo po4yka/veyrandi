@@ -80,9 +80,7 @@ struct FXDatedRequestTests {
         #expect(sent.url.path == "/stats/eurofxref/eurofxref-hist.xml")
     }
 
-    @Test func federalReserveAndTreasuryDatedReadsBoundTheWindowByTheDate() async throws {
-        let fed = try await request(.federalReserve, on: fxDay(2026, 10, 1))
-        #expect(fed.parameter("to") == "10/01/2026")
+    @Test func treasuryDatedReadBoundsTheWindowByTheDate() async throws {
         let treasury = try await request(.treasury, on: fxDay(2026, 10, 1))
         #expect(treasury.parameter("filter") == "record_date:lte:2026-10-01")
     }
@@ -115,7 +113,7 @@ private struct FXFixedCredential: FXCredentialStore {
 
 struct FXAcceptHeaderTests {
     @Test(arguments: [
-        (FXSource.cbr, "application/xml"), (.ecb, "application/xml"), (.federalReserve, "text/csv"),
+        (FXSource.cbr, "application/xml"), (.ecb, "application/xml"),
         (.nbg, "application/json"), (.frankfurter, "application/json"), (.exchangeRateOpen, "application/json"),
         (.exchangeRatePaid, "application/json"), (.openExchangeRates, "application/json"),
         (.currencyAPI, "application/json"), (.exchangeRateHost, "application/json"),
@@ -133,7 +131,7 @@ struct FXDateParameterTests {
     }
 
     @Test(arguments: [
-        FXSource.treasury, .federalReserve, .ecb, .exchangeRatePaid, .openExchangeRates,
+        FXSource.treasury, .ecb, .exchangeRatePaid, .openExchangeRates,
     ])
     func sourcesWithoutADateParameterSendNone(_ source: FXSource) async throws {
         let sent = try await firstRequest(source, period: try day)

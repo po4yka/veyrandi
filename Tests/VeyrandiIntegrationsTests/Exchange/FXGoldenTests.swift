@@ -110,29 +110,6 @@ struct FXGoldenTests {
         #expect(evidence.provider == "ECB")
     }
 
-    // MARK: Federal Reserve live header (F187)
-
-    /// Shaped like the file that the Data Download Program served on 2026-10-07: every cell is quoted and the
-    /// identifier label is `Unique Identifier: ` with a trailing space.
-    @Test func federalReserveReadsTheLiveHeaderWithATrailingSpace() async throws {
-        let csv = """
-            "Series Description","Euro area / U.S. dollar","Canadian dollar / U.S. dollar"
-            "Unit:","Currency:_Per_EUR","Currency:_Per_USD"
-            "Multiplier:","1","1"
-            "Currency:","EUR","CAD"
-            "Unique Identifier: ","H10/H10/RXI$US_N.B.EU","H10/H10/RXI_N.B.CA"
-            "Time Period","RXI$US_N.B.EU","RXI_N.B.CA"
-            2026-10-02,1.1367,1.4169
-
-            """
-        let table = try await fxClient(.federalReserve, transport: FXFixtureTransport(csv))
-            .fetch(FXQuery(source: .federalReserve))
-        let rows = table.observations.sorted { $0.quote.base < $1.quote.base }
-        #expect(rows.map(\.quote.base) == ["EUR", "USD"])
-        #expect(rows.map(\.quote.quote) == ["USD", "CAD"])
-        #expect(rows.map(\.quote.value) == [try ExactDecimal("1.1367"), try ExactDecimal("1.4169")])
-    }
-
     // MARK: TBC official reads (F200, F201)
 
     @Test func tbcDatedOfficialReadLabelsTheRequestedDayAsUnconfirmed() async throws {
@@ -306,30 +283,6 @@ struct FXGoldenTests {
         let payload = #"{"success":true,"timestamp":1789430400,"source":"USD","quotes":{"USDEUR":0.88}}"#
         let table = try await read(.exchangeRateHost, payload, period: .date(fxDay(2026, 9, 15)))
         #expect(lines(table) == ["USD/EUR 0.88 x1 2026-09-15 indicativeMidpoint exchangeRateHost"])
-    }
-
-    /// `RXI$US` is US dollars per euro, so the base is EUR. `RXI` is Canadian dollars per US dollar, base USD.
-    @Test func federalReserveFixtureReadsBothQuoteDirections() async throws {
-        #expect(
-            try await fixture(.federalReserve) == [
-                "EUR/USD 1.1367 x1 2026-10-02 officialReference Federal Reserve H.10",
-                "USD/CAD 1.4169 x1 2026-10-02 officialReference Federal Reserve H.10",
-            ])
-    }
-
-    @Test func federalReserveDatedReadDropsNoDataCellsFromTheLatestDayOnOrBefore() async throws {
-        let csv = """
-            "Series Description","Euro area / U.S. dollar","Canadian dollar / U.S. dollar"
-            "Unit:","Currency:_Per_EUR","Currency:_Per_USD"
-            "Multiplier:","1","1"
-            "Currency:","EUR","CAD"
-            "Unique Identifier: ","H10/H10/RXI$US_N.B.EU","H10/H10/RXI_N.B.CA"
-            "Time Period","RXI$US_N.B.EU","RXI_N.B.CA"
-            2026-09-30,1.1300,1.4200
-            2026-10-01,ND,1.4150
-            """
-        let table = try await read(.federalReserve, csv, period: .date(fxDay(2026, 10, 2)))
-        #expect(lines(table) == ["USD/CAD 1.415 x1 2026-10-01 officialReference Federal Reserve H.10"])
     }
 
     @Test func treasuryFixtureReadsForeignUnitsPerUSDAsReporting() async throws {

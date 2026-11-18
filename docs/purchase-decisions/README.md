@@ -1,6 +1,6 @@
 # Purchase decisions
 
-Status: Planned. This family defines future scope. No code implements it. It adds no new money concept: it reads the existing ledger, budgets, goals, plans, and pay basis.
+Status: Partly implemented. `Sources/VeyrandiApplication/Purchases` implements most of this family; [calculation-rules.md](calculation-rules.md) gives the code status of each section. It adds no new money concept: it reads the existing ledger, budgets, goals, plans, and pay basis.
 
 ## Product purpose
 

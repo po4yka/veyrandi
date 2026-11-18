@@ -105,7 +105,7 @@ struct FXUTCStampTests {
         #expect(!tbc.stampsUTCDay(variant: .tbcOfficial))
     }
 
-    @Test(arguments: [FXSource.nbg, .cbr, .ecb, .frankfurter, .federalReserve, .treasury])
+    @Test(arguments: [FXSource.nbg, .cbr, .ecb, .frankfurter, .treasury])
     func datedSourcesKeepTheirOwnDay(source: FXSource) {
         #expect(!FXCapabilities.describe(source).stampsUTCDay(variant: .standard))
     }

@@ -130,6 +130,13 @@ struct NativeConversationTests {
         "Потрачено 50 за 3 дня.", "It was v3 days.",
         "There was a 1200 charge.", "Spending of 1500 may exceed it.", "Ушло 1500 разными покупками.",
         "Оплачено 1500 платежом.", "It took 3 day.",
+        // An amount before a count noun: the context holds no such count.
+        "There were 1200 charges.", "Было 1500 покупок.", "It took 900 days.", "Rose in 9 of 5 categories.",
+        // A year outside the dates of the context, and a day that no month has.
+        "It rose in 1999.", "It rose on November 45.", "There were 2026 charges.",
+        // A year or a day after "of" does not make the first number a part, and a year needs its lead word.
+        "You spent 1500 of 2026 on rent.", "You spent 20 of 31 October.", "You spent 2026 on food.",
+        "There was a 2026 charge.",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
@@ -151,8 +158,10 @@ struct NativeConversationTests {
 
     @Test(arguments: [
         "Spending rose over 3 days in 2 categories since 2026-10-01.", "Рост за 3 дня в 2 категориях с 1 ноября.",
-        "This one is the largest of 12 records.", "Одна из 5 записей выше остальных.",
-        "3 of 5 categories rose in 24 hours.", "Было 3 платежа и 1 покупка.",
+        "This one is the largest of 2 records.", "Одна из 2 записей выше остальных.",
+        "1 of 2 categories rose in 24 hours.", "Было 2 платежа и 1 покупка.",
+        "Spending rose in 2026.", "Рост в сентябре 2026 года.", "It rose on September 1.",
+        "It rose on September 1, 2026.", "Рост в течение 3-х дней с 1-го сентября.", "Рост в сентябре 2026.",
     ])
     func countsAndPeriodsInDigitsPass(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }

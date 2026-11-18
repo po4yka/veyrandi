@@ -115,51 +115,6 @@ struct FXRangeTests {
             .fetch(FXQuery(source: .nbg, period: .date(fxDay(2026, 10, 6))))
         #expect(await transport.recorded().map { $0.parameter("date") } == ["2026-10-04"])
     }
-
-    // MARK: Federal Reserve windows (F188)
-
-    private static let federalReserveHeader = """
-        Series Description,Euro per US dollar
-        Unit:,Currency
-        Multiplier:,One
-        Currency:,EUR
-        Unique Identifier:,H10/H10/RXI$US_N.B.EU
-        Time Period,RXI_N.B.EU
-
-        """
-
-    @Test func federalReserveWeekendDateReadsTheWindowBeforeIt() async throws {
-        let transport = FXScriptedTransport { [self] _ in ok(Self.federalReserveHeader + "2026-10-02,1.10\n") }
-        let query = try FXQuery(source: .federalReserve, period: .date(fxDay(2026, 10, 3)))
-        let table = try await fxClient(.federalReserve, transport: transport).fetch(query)
-        let request = try #require(await transport.recorded().first)
-        #expect(request.parameter("from") == "09/23/2026")
-        #expect(request.parameter("to") == "10/03/2026")
-        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 10, 2)])
-    }
-
-    @Test func federalReserveRangeIsOneRequestForTheRange() async throws {
-        let rows = "2026-09-03,1.20\n2026-09-30,1.12\n2026-10-02,1.10\n"
-        let transport = FXScriptedTransport { [self] _ in ok(Self.federalReserveHeader + rows) }
-        let period = try fxRange(fxDay(2026, 9, 4), fxDay(2026, 10, 3))
-        let table = try await fxClient(.federalReserve, transport: transport, maximumRequests: 4)
-            .fetch(FXQuery(source: .federalReserve, period: period))
-        let requests = await transport.recorded()
-        #expect(requests.count == 1)
-        #expect(requests.first?.parameter("from") == "09/04/2026")
-        #expect(requests.first?.parameter("to") == "10/03/2026")
-        // The link that the Data Download Program publishes: an empty `lastobs` and no `type`.
-        #expect(requests.first?.parameter("lastobs") == "")
-        #expect(requests.first?.parameter("type") == nil)
-        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 9, 30), try fxDay(2026, 10, 2)])
-    }
-
-    @Test func federalReserveWindowWithoutRowsIsEmpty() async throws {
-        let transport = FXScriptedTransport { [self] _ in ok(Self.federalReserveHeader) }
-        let query = try FXQuery(source: .federalReserve, period: .date(fxDay(2026, 10, 3)))
-        let table = try await fxClient(.federalReserve, transport: transport).fetch(query)
-        #expect(table.observations.isEmpty)
-    }
 }
 
 struct FXRangeMergeTests {
@@ -176,6 +131,8 @@ struct FXRangeMergeTests {
         let table = try await fxClient(.ecb, transport: transport).fetch(FXQuery(source: .ecb, period: period))
         #expect(
             Set(table.observations.map(\.evidence.referenceDate)) == [try fxDay(2026, 10, 1), try fxDay(2026, 10, 2)])
+        #expect(await transport.recorded().count == 1)
+        // One windowed request for the range, not one for each day.
         #expect(await transport.recorded().count == 1)
     }
 

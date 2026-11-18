@@ -1,6 +1,6 @@
 public enum FXSource: String, CaseIterable, Codable, Sendable {
     case nbg, cbr, ecb, frankfurter, exchangeRateOpen, exchangeRatePaid
-    case openExchangeRates, currencyAPI, exchangeRateHost, federalReserve, treasury, tbc
+    case openExchangeRates, currencyAPI, exchangeRateHost, treasury, tbc
 }
 
 public enum FXRateKind: String, Codable, Sendable {

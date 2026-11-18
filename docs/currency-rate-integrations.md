@@ -32,7 +32,7 @@ The owner decision does not settle it, and this work does not decide it.
   exact conversions and accepted calculation bases.
 - `VeyrandiApplication` owns queries, source capabilities, the rate service,
   explicit source enablement and cache interfaces.
-- `VeyrandiIntegrations` owns API requests, JSON/XML/CSV normalization,
+- `VeyrandiIntegrations` owns API requests, JSON/XML normalization,
   URLSession transport and the device Keychain credential store.
 
 `FXCapabilities.registry` lists all twelve routes. No route is enabled by default.
@@ -56,7 +56,6 @@ contract that permits secure direct native access.
 | `openExchangeRates` | JSON | Token header | Latest, date, range; USD pivot; plan limits apply |
 | `currencyAPI` | JSON | `apikey` header | Latest, date, range; rate type remains unspecified |
 | `exchangeRateHost` | JSON | `access_key` query | Latest, date, range; plan limits apply |
-| `federalReserve` | CSV H.10 | None | Latest observations, date, range; per-series quote direction |
 | `treasury` | JSON Fiscal Data | None | Latest quarter, quarter at/before date, range; reporting rates |
 | `tbc` | JSON | `apikey` header | Latest bank buy/sell; `.tbcOfficial` adds date/range; optional sandbox host |
 
@@ -65,7 +64,7 @@ retrieval day in UTC, except NBG and CBR, which publish the next day's table
 early and get one more day. Providers can reject a date that has not started,
 so later days are not requested, and a range that starts after the last allowed
 day returns an empty table without a request. Daily endpoints
-are called once per requested date. ECB, Federal Reserve and Treasury ranges are
+are called once per requested date. ECB and Treasury ranges are
 one windowed request each (Treasury adds one request per extra page).
 `FXProviderOptions.maximumRequests` defaults to 32 and can be set from 1
 through 366. A read fails before any request when its minimum cost exceeds the
@@ -75,17 +74,13 @@ failed day fails the whole read; a partial table is never returned. Split long
 periods into explicit queries and choose a budget that respects provider
 quotas. There are no silent retries or automatic source changes.
 
-Requests send `Accept: application/xml` to CBR and ECB, `text/csv` to the Federal Reserve and `application/json` to every other source. Only sources that define a date parameter receive one: NBG, Frankfurter, currencyAPI, exchangerate.host and the TBC official route send `date`, and CBR sends `date_req`. ExchangeRate-API and Open Exchange Rates put the day in the path, and ECB, the Federal Reserve and Treasury express it as a file, `from`/`to` window or `filter`. Query values are percent-encoded outside the unreserved characters, so an exchangerate.host key with `+` or `&` stays one value. `FXQuery.currencies` is a coverage hint for the result: no request carries it, because forwarding it would change which pivot legs exist and the reviewed contracts do not all define a filter.
+Requests send `Accept: application/xml` to CBR and ECB and `application/json` to every other source. Only sources that define a date parameter receive one: NBG, Frankfurter, currencyAPI, exchangerate.host and the TBC official route send `date`, and CBR sends `date_req`. ExchangeRate-API and Open Exchange Rates put the day in the path, and ECB and Treasury express it as a file, `from`/`to` window or `filter`. Query values are percent-encoded outside the unreserved characters, so an exchangerate.host key with `+` or `&` stays one value. `FXQuery.currencies` is a coverage hint for the result: no request carries it, because forwarding it would change which pivot legs exist and the reviewed contracts do not all define a filter.
 
 NBG and CBR publish the next day's table early. When a latest read holds only
 dates after the retrieval day in UTC, the client sends one more dated request
 for the day before the earliest date and merges both tables, so a conversion at
 today's cutoff finds the table in force. The extra request counts against the
 budget.
-
-A Federal Reserve date read requests the ten days that end on the date and keeps
-the latest observation at or before it, so weekends and holidays resolve to the
-previous business day. A Federal Reserve range reads exactly the range.
 
 Treasury latest and date reads first discover the relevant quarter with a one-row
 request (`page[size]=1`), then read every page of 1,000 rows for that exact quarter.
@@ -274,8 +269,8 @@ day (a failed read counts) or on Update now. The kept feed rates cover at most
 400 days before the newest rate and are dropped when the feed is turned off.
 
 Default responses are limited to 4 MB, or 32 MB for ECB history. Requests have
-bounded timeouts. JSON depth and node counts, XML input and row counts, CSV
-fields, historical dates and page requests are bounded. XML entity declarations
+bounded timeouts. JSON depth and node counts, XML input and row counts,
+historical dates and page requests are bounded. XML entity declarations
 and duplicate JSON keys are rejected. Task cancellation is checked during
 fetches and streaming. No TLS exceptions are installed.
 
@@ -303,7 +298,7 @@ these network services.
 ## Observed verification
 
 Public native Swift requests succeeded for NBG, CBR, ECB, Frankfurter,
-ExchangeRate-API Open, Federal Reserve and Treasury on 2026-10-04. Source dates
+ExchangeRate-API Open and Treasury on 2026-10-04. Source dates
 were checked separately from retrieval dates. Paid routes and both TBC variants
 have contract tests; no live user key was available. Keychain persistence and
 provider access from each target market have no live acceptance evidence.
