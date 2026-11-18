@@ -70,8 +70,9 @@ struct CategorySpendingIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
-        let snapshot = SystemSurfaceSnapshotReader.read()
         let categoryID = category.id == CategorySpendingEntity.uncategorized ? nil : UUID(uuidString: category.id)
+        let snapshot = SystemSurfaceIntentAnswer.current(
+            SystemSurfaceSnapshotReader.read(), for: .categorySpending(categoryID: categoryID))
         return .result(
             dialog: dialog(snapshot),
             view: SystemSurfaceSnippetView(snapshot: snapshot, kind: .categorySpending(categoryID: categoryID)))

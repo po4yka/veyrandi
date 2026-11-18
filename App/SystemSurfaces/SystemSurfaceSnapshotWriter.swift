@@ -1,4 +1,5 @@
 import Foundation
+import os
 import VeyrandiApplication
 import VeyrandiCore
 import WidgetKit
@@ -47,7 +48,14 @@ actor SystemSurfaceSnapshotWriter {
     }
     private var controlPalette: NativePalette?
 
-    func publish(_ publication: SystemSurfacePublication) throws -> SystemSurfacePublished {
+    /// Counts the writes of Hide. A publication that started before a Hide must not write after it: its file
+    /// would show amounts again until the next publication.
+    private static let hides = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+
+    /// The count that a new publication carries to `publish`.
+    nonisolated static var generation: UInt64 { hides.withLock { $0 } }
+
+    func publish(_ publication: SystemSurfacePublication, generation: UInt64) throws -> SystemSurfacePublished {
         let published: SystemSurfacePublished
         switch publication {
         case .space(let input):
@@ -70,7 +78,7 @@ actor SystemSurfaceSnapshotWriter {
         }
         try Task.checkCancellation()
         do {
-            try write(published.snapshot)
+            try write(published.snapshot, generation: generation)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -96,8 +104,10 @@ actor SystemSurfaceSnapshotWriter {
             let data = try? SystemSurfaceSnapshotFile.encode(snapshot)
         else { return }
         let url = SystemSurfaceSnapshotFile.url(in: container)
-        if (try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) == nil {
-            try? FileManager.default.removeItem(at: url)
+        hides.withLock { count in
+            count += 1
+            let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+            if (try? data.write(to: url, options: options)) == nil { try? FileManager.default.removeItem(at: url) }
         }
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -109,7 +119,7 @@ actor SystemSurfaceSnapshotWriter {
     }
 
     /// An unsigned build has no App Group container, so it writes nothing.
-    private func write(_ snapshot: SystemSurfaceSnapshot) throws {
+    private func write(_ snapshot: SystemSurfaceSnapshot, generation: UInt64) throws {
         guard let container = SystemSurfaceSnapshotReader.containerURL() else { return }
         let url = SystemSurfaceSnapshotFile.url(in: container)
         try FileManager.default.createDirectory(
@@ -117,7 +127,11 @@ actor SystemSurfaceSnapshotWriter {
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
         let data = try SystemSurfaceSnapshotFile.encode(snapshot)
         try Task.checkCancellation()
-        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try Self.hides.withLock { count in
+            // Hide wrote a newer, more private snapshot while this one was built.
+            guard count == generation else { throw CancellationError() }
+            try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
         WidgetCenter.shared.reloadAllTimelines()
         // The Add control reads its tint when it reloads, and the palette is all that it reads.
         if controlPalette != snapshot.palette {

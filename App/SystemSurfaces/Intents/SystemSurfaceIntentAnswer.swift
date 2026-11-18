@@ -25,6 +25,25 @@ enum SystemSurfaceIntentAnswer {
         }
     }
 
+    /// The snapshot as an answer about `kind` may use it now. The app writes the snapshot only while it runs, so a
+    /// snapshot of an earlier month or budget period is no answer about "this month" or the budget that is left:
+    /// the answer is then "Open Veyrandi to see this.". The due answer leaves out past days itself.
+    static func current(
+        _ snapshot: SystemSurfaceSnapshot?, for kind: SystemSurfaceSnippetView.Kind, now: Date = Date()
+    ) -> SystemSurfaceSnapshot? {
+        guard let snapshot, case .ready(let content) = snapshot.state,
+            let today = SystemSurfaceSnippetAnswer.today(snapshot, now: now)
+        else { return snapshot }
+        switch kind {
+        case .budgetRemaining:
+            if let budget = content.budget, !budget.period.contains(today) { return nil }
+        case .categorySpending:
+            if today.year != snapshot.day.year || today.month != snapshot.day.month { return nil }
+        case .subscriptionCount, .due: break
+        }
+        return snapshot
+    }
+
     static var hidden: IntentDialog {
         IntentDialog(LocalizedStringResource("Amounts are hidden.", table: "AppIntents"))
     }

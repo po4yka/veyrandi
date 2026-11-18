@@ -60,7 +60,7 @@ struct UpcomingDueIntent: AppIntent {
         case .closed(let dialog):
             return dialog
         case .open(let content, let snapshot):
-            guard let item = content.upcoming.next(titled: payment.id) else {
+            guard let item = SystemSurfaceSnippetAnswer.nextDue(payment.id, in: content, snapshot: snapshot) else {
                 return IntentDialog(
                     LocalizedStringResource(
                         "Nothing named \(payment.id) is due in the next 14 days.", table: "AppIntents"))

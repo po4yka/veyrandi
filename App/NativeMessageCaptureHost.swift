@@ -11,11 +11,20 @@ struct NativeMessageCaptureHost: ViewModifier {
     let enabled: Bool
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var phase
+    @State private var work: Task<Void, Never>?
 
     func body(content: Content) -> some View {
         content.task(id: Trigger(basis: ledger?.financialRead?.basis, active: phase == .active)) {
             guard enabled, phase == .active else { return }
-            await open()
+            // One run at a time, and each run ends: a restarted task must not read a message that the earlier run
+            // has saved as drafts and not yet removed from the inbox.
+            let earlier = work
+            let run = Task {
+                await earlier?.value
+                await open()
+            }
+            work = run
+            await run.value
         }
     }
 
@@ -31,6 +40,9 @@ struct NativeMessageCaptureHost: ViewModifier {
         let units = book.units.filter { $0.metadata.state.isActive }
         let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current)
         guard let today else { return }
+        // The day a message came is a Gregorian day, also when the device shows another calendar.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
         var last: UUID?
         var finished: [NativeMessageCaptureRequest] = []
         for request in mine {
@@ -38,7 +50,8 @@ struct NativeMessageCaptureHost: ViewModifier {
                 // A message without an amount has nothing to review, so it leaves the inbox.
                 guard
                     let drafts = try? request.drafts(
-                        in: book, unit: units.count == 1 ? units.first : nil, today: today, locale: locale)
+                        in: book, unit: units.count == 1 ? units.first : nil, today: today, locale: locale,
+                        calendar: calendar)
                 else {
                     finished.append(request)
                     continue

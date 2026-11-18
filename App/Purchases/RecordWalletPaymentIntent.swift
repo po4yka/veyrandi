@@ -44,8 +44,9 @@ struct RecordWalletPaymentIntent: AppIntent {
     /// amounts for system surfaces; otherwise generic text.
     static func reply(merchant: String, amount entry: NativeWalletInboxEntry) -> IntentDialog {
         guard
+            // A snapshot of an earlier budget period would state a wrong amount left.
             case .open(let content, let snapshot) = SystemSurfaceIntentAnswer.gate(
-                SystemSurfaceSnapshotReader.read()),
+                SystemSurfaceIntentAnswer.current(SystemSurfaceSnapshotReader.read(), for: .budgetRemaining)),
             !snapshot.amountsHidden, snapshot.lockScreenOutput == .namesAndAmounts,
             let money = try? entry.capture().amount
         else {
