@@ -130,4 +130,14 @@ struct NativeAccessEvaluationTests {
         let result = try access(old, transaction(verification: .unverified, purchasedAt: past))
         #expect(result.status == .expired(date: past))
     }
+
+    /// The purchase date is App Store time. A device clock a few seconds behind it still has the purchase.
+    @Test func aVerifiedPurchaseDatedAfterTheDeviceClockIsGranted() throws {
+        let ahead = now.addingTimeInterval(5)
+        let result = try access(transaction(purchasedAt: ahead, expiresAt: future, renewal: .subscribed))
+        #expect(result.status == .active(until: future))
+        #expect(result.isGranted(at: now))
+        let unverified = try access(transaction(verification: .unverified, purchasedAt: ahead, expiresAt: future))
+        #expect(!unverified.isGranted(at: now))
+    }
 }
