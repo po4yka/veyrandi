@@ -103,7 +103,8 @@
             let period = NativePersonalAPIRecords.dateText(start).prefix(7)
             do {
                 let delivered = try NativeSpreadsheetDelivery.deliver(
-                    rows, space: state.space.name, period: String(period), to: folder, at: Date())
+                    rows, book: (state.space.name, book.spaceID.rawValue), period: String(period), to: folder,
+                    at: Date())
                 lastFile = delivered.fileName; lastDate = delivered.deliveredAt.timeIntervalSince1970; failed = false
             } catch { failed = true }
         }
