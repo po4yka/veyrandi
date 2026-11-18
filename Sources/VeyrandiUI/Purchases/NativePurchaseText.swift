@@ -53,6 +53,10 @@
             (book?.catalog.counterparties ?? []).filter { $0.metadata.state.isActive }.sorted { $0.name < $1.name }
         }
 
+        static func tags(_ book: LedgerBook?) -> [Tag] {
+            (book?.catalog.tags ?? []).filter { $0.metadata.state.isActive }.sorted { $0.name < $1.name }
+        }
+
         static func categoryName(_ id: EntityID<VeyrandiCore.Category>?, in book: LedgerBook?) -> String? {
             guard let id else { return nil }
             return book?.catalog.categories.first { $0.id == id }?.name

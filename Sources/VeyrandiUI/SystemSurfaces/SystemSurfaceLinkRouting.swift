@@ -99,9 +99,34 @@ extension ShellState {
             selection = .overview
             setPath([], for: .overview)
             if Self.canShow(month, book: book), let date = Self.date(of: month) { overviewMonth = date }
-        case .route(let route): open(route)
+        case .route(let route):
+            // A trashed or missing record leaves a gap, never an empty page: the tab opens at its root.
+            if let book, !Self.exists(link, in: book) {
+                selection = Self.root(of: route)
+                setPath([], for: selection)
+            } else {
+                open(route)
+            }
         case .add: if sheet == nil { sheet = .add }
         case .space, .none: break
+        }
+    }
+
+    private static func root(of route: ShellRoute) -> RootDestination {
+        switch route {
+        case .budget(let root, _, _), .accountUnit(let root, _, _), .transactionEvent(let root, _, _): root
+        default: .overview
+        }
+    }
+
+    /// Whether the record, account or budget of a link is in `book` and active. Other links are not checked.
+    private static func exists(_ link: SystemSurfaceLink, in book: LedgerBook) -> Bool {
+        switch link {
+        case .record(_, let id): book.events.contains { $0.id.rawValue == id && $0.metadata.state.isActive }
+        case .account(_, let id): book.units.contains { $0.id.rawValue == id && $0.metadata.state.isActive }
+        case .budget(_, let id):
+            book.planning.budgets.contains { $0.budget.id.rawValue == id && $0.budget.metadata.state.isActive }
+        default: true
         }
     }
 

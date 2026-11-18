@@ -82,7 +82,14 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         try PlanningValidation.unique(obligations.map(\.id))
         try PlanningValidation.unique(coverage.map(\.id))
         let obligationIDs = Set(obligations.map(\.id))
-        for value in obligations { try value.metadata.require(spaceID: space) }
+        for value in obligations {
+            try value.metadata.require(spaceID: space)
+            // A repeating payment is money that the person pays, and it owns its obligations. The stored record
+            // holds neither field, so another direction or owner would not come back from the store.
+            guard value.terms.direction == .payable, value.terms.owner == .independent else {
+                throw DomainValidationError.invalidValue("repeating payment obligation")
+            }
+        }
         for value in coverage {
             try value.metadata.require(spaceID: space)
             guard obligationIDs.contains(value.obligation.id) else {

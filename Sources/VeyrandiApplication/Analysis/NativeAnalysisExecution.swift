@@ -139,9 +139,12 @@ extension NativeAnalysisService {
             return try await model.converse(prepared.conversationInput) { await steps.offer($0) }
         }
         tasks[id] = task
+        // A reply that arrives and is then withheld still has the usage that the provider reported for it.
+        var received: NativeAnalysisSelection?
         do {
             let selection = try await withTaskCancellationHandler(
                 operation: { try await task.value }, onCancel: { task.cancel() })
+            received = selection
             _ = try prepared.answer(selection.reply)
             if cancelled.contains(id) || Task.isCancelled { throw CancellationError() }
             // No amount of a reply is final until the values still match the ledger.
@@ -155,7 +158,7 @@ extension NativeAnalysisService {
                 prepared: prepared,
                 state: failure == .cancelled
                     ? .cancelled : (failure == .refused || failure == .unverifiedAmount ? .refused : .failed),
-                failure: failure)
+                failure: failure, withheldUsage: received?.usage)
         }
     }
 

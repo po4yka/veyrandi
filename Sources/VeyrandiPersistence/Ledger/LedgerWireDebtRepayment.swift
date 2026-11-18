@@ -10,8 +10,12 @@ struct LedgerWireDebtRepayment: Codable {
         pauseStart = value.pause.map { .init($0.start) }; pauseEnd = value.pause.map { .init($0.end) }
     }
     func value() throws -> DebtRepaymentTerms {
-        var pause: FinancialDateRange?
-        if let pauseStart, let pauseEnd { pause = try .init(start: pauseStart.value(), end: pauseEnd.value()) }
+        let pause: FinancialDateRange?
+        switch (pauseStart, pauseEnd) {
+        case (nil, nil): pause = nil
+        case (let start?, let end?): pause = try .init(start: start.value(), end: end.value())
+        default: throw LedgerPersistenceError.invalidArchive
+        }
         return try .init(minimum: minimum?.value(), priority: priority, pause: pause)
     }
 }

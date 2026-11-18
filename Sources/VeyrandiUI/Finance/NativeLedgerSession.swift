@@ -267,16 +267,22 @@ extension NativeLedgerSession {
         }
     }
 
+    /// `lostReview` is for a form that holds only the pointer of a command whose review is gone: the executor
+    /// then cancels a command with no receipt, where it otherwise refuses.
     public func abandonReviewedCommand(
-        operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis
+        operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, lostReview: Bool = false
     ) async -> ReviewAbandonment {
         await waitForLoad()
         guard !isSaving else { return .blocked }
         isSaving = true
         defer { isSaving = false }
         do {
-            let accepted = try await executor.abandon(
-                operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: Date())
+            let accepted =
+                lostReview
+                ? try await executor.cancelLostReview(
+                    operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: Date())
+                : try await executor.abandon(
+                    operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: Date())
             financialRead = accepted.read
             await reconcileReviews(accepted.read)
             failure = nil

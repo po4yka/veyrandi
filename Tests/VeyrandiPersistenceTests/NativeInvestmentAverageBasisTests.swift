@@ -118,6 +118,34 @@ struct NativeInvestmentAverageBasisTests {
         _ = try Self.trade(fixture, read: read, .sell, "5", gross: "80", on: today, today: today)
     }
 
+    /// Two same-day sales are reviewed on one book and accepted in the other order. The review that is made first is
+    /// stale after the second one, so it is refused with the named conflict and the book stays as it was. A sale
+    /// is therefore never replayed before an accepted sale of the same day by creation time.
+    @Test func aSameDaySaleReviewedBeforeAnAcceptedOneIsRefusedAsStale() throws {
+        let fixture = try NativeLedgerFixture()
+        let start = try Self.read(fixture)
+        func prepare(quantity: String, at instant: Date) throws -> LedgerCommand {
+            var input = NativeInvestmentTradeInput(
+                source: start.ledger.capital.holdings[0], side: .sell, cutoff: fixture.day, timeZoneIdentifier: "UTC")
+            input.unit = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
+            input.date = fixture.day
+            return try NativeInvestmentTradePreparation.prepare(
+                input,
+                amounts: .init(
+                    quantity: .init(quantity), gross: Money("60", currency: .eur), fees: Money("0", currency: .eur)),
+                read: start, deviceID: fixture.device, at: instant).command
+        }
+        let early = fixture.instant.addingTimeInterval(60)
+        let late = fixture.instant.addingTimeInterval(120)
+        let first = try prepare(quantity: "3", at: early)
+        let second = try prepare(quantity: "5", at: late)
+        let book = try start.ledger.applying(second, at: late).book
+        #expect(throws: DomainValidationError.conflict) { try book.applying(first, at: late.addingTimeInterval(60)) }
+        let value = try Self.basis(fixture, read: fixture.read(book), on: fixture.day)
+        #expect(value.holding == value.history)
+        #expect(value.holding == (try rational("50")))
+    }
+
     @Test func aBookWhoseHoldingBasisDiffersFromItsCostHistoryIsRefused() throws {
         let fixture = try NativeLedgerFixture()
         let early = try fixture.day.adding(days: 3)
@@ -208,5 +236,43 @@ struct NativeInvestmentOpeningAfterReversalTests {
         let kept = book.capital.holdings[0].records.lots.filter { !$0.metadata.state.hasFinancialEffect }
         #expect(kept.map(\.id) == removedLots.map(\.id))
         #expect(try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space) == book)
+    }
+
+    @Test func aZeroOpeningWithAReversedCorrectionUpAcceptsAnOpeningCorrection() throws {
+        let fixture = try NativeLedgerFixture()
+        var read = try InvestmentTradeFixture.read(fixture)
+        // The opening correction to zero removes the opening lot.
+        let zero = try OpeningCorrectionFixture.review(fixture, read: read, quantity: "0", cost: nil)
+        read = try fixture.read(
+            read.ledger.applying(OpeningCorrectionFixture.command(zero, fixture: fixture), at: fixture.instant).book)
+        let action = try InvestmentActionFixture.prepare(
+            fixture, read: read, kind: .correction(quantity: .init("3"), addedCost: Money("30", currency: .eur)))
+        let up = try read.ledger.applying(action.command, at: fixture.instant).book
+        let current = try fixture.read(up)
+        let reversal = try NativeActionReversalPreparation.prepare(
+            position: up.capital.holdings[0].position.id, action: action.review.action.id,
+            reason: "Synthetic reversal", read: current, deviceID: fixture.device, operationID: UUID(),
+            at: fixture.instant, cutoff: fixture.day, timeZoneIdentifier: "UTC")
+        read = try fixture.read(up.applying(reversal.command, at: fixture.instant).book)
+        let book = try correct(read, fixture: fixture)
+        let lots = book.capital.holdings[0].records.lots
+        #expect(Set(lots.map(\.id)).count == lots.count)
+        #expect(lots.filter { $0.metadata.state.hasFinancialEffect }.map(\.basis.quantity) == [try ExactDecimal("12")])
+        #expect(try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space) == book)
+    }
+
+    @Test func aRemovedLotOfAReversedCorrectionKeepsItsOwnMetadata() throws {
+        let fixture = try NativeLedgerFixture()
+        let read = try reversed(
+            .correction(quantity: .init("12"), addedCost: Money("30", currency: .eur)), fixture: fixture)
+        let removed = read.ledger.capital.holdings[0].records.lots.filter { !$0.metadata.state.hasFinancialEffect }
+        // Two corrections: the opening lot revision then differs from the one of the removed lot.
+        let first = try fixture.read(correct(read, fixture: fixture))
+        let review = try OpeningCorrectionFixture.review(fixture, read: first, quantity: "13")
+        let book = try first.ledger.applying(
+            OpeningCorrectionFixture.command(review, fixture: fixture), at: fixture.instant
+        ).book
+        let kept = book.capital.holdings[0].records.lots.filter { !$0.metadata.state.hasFinancialEffect }
+        #expect(kept.map(\.metadata) == removed.map(\.metadata))
     }
 }

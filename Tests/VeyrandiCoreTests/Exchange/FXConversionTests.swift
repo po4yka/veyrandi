@@ -160,9 +160,9 @@ extension FXConversionTests {
     }
 
     @Test func rowsThatDifferOnlyInPublicationChooseTheSameEvidenceWhateverTheRowOrder() throws {
-        func published(_ instant: TimeInterval?, raw: String?, series: String? = nil) throws -> FXObservation {
+        func published(_ instant: TimeInterval?, raw: String?, role: FXDateRole = .effective) throws -> FXObservation {
             let publication = try FXPublication(
-                instant: instant.map { Date(timeIntervalSince1970: $0) }, rawDate: raw, seriesIdentifier: series)
+                instant: instant.map { Date(timeIntervalSince1970: $0) }, rawDate: raw, dateRole: role)
             return FXObservation(
                 source: .nbg, quote: try FXQuote(base: "USD", quote: "GEL", value: ExactDecimal("2.5")),
                 evidence: try FXEvidence(
@@ -170,7 +170,7 @@ extension FXConversionTests {
         }
         let rows = [
             try published(200, raw: "b"), try published(100, raw: "b"), try published(100, raw: "a"),
-            try published(nil, raw: nil), try published(100, raw: "a", series: "s"),
+            try published(nil, raw: nil), try published(100, raw: "a", role: .reporting),
         ]
         let chosen = try Set(permutations(rows).map { try resolve($0, from: "USD", to: "GEL").legs })
         #expect(chosen.count == 1)

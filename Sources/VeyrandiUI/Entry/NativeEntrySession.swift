@@ -10,6 +10,8 @@ public final class NativeEntrySession {
         case draftStorage, invalidInput, unresolved, changedSource
         /// The device storage is full. Nothing was saved and the entered values stay.
         case storageFull
+        /// The ledger did not store the command. Nothing changed in the book and the entered values stay.
+        case notSaved
     }
     public enum DraftReadState: Hashable, Sendable { case notLoaded, ready, failed }
     public private(set) var draftReadState: DraftReadState = .notLoaded
@@ -196,7 +198,12 @@ public final class NativeEntrySession {
             } else if ledger.storageFull {
                 failure = .storageFull
             } else {
-                failure = ledger.failure == .unknownOutcome ? .unresolved : .changedSource
+                failure =
+                    switch ledger.failure {
+                    case .unknownOutcome: .unresolved
+                    case .conflict: .changedSource
+                    default: .notSaved
+                    }
             }
         } catch {
             failure =

@@ -13,6 +13,11 @@
             List {
                 if let purchases, purchases.loaded {
                     NativeCommitmentsSection(session: purchases) { sheet = $0 }
+                    // A change that did not save, such as "Cancel change", says so until the next change saves.
+                    if purchases.failed {
+                        Text.shell("Could not save. Your last change was not kept. Try again.")
+                            .accessibilityIdentifier("native.settings.commitments.failed")
+                    }
                 } else if purchases?.failed == true {
                     Text.shell("Purchase decisions are unavailable.")
                 } else {

@@ -49,7 +49,7 @@ struct AnalysisWireRecordArchiveTests {
         #expect(retained.chargeUSD == Decimal(string: "0.0042"))
     }
 
-    @Test("A cloud answer keeps its key reference, and its charge is priced again from the dated table after a reopen")
+    @Test("A cloud answer keeps its key reference, and its charge comes again from its stored prices after a reopen")
     func cloudUsageIsPricedAgainAfterReopen() async throws {
         let fixture = try await NativeAnalysisDiskFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
@@ -85,6 +85,132 @@ struct AnalysisWireRecordArchiveTests {
         #expect(rows.first?.prepared.model.keyOrigin == .pasted)
         #expect(rows.first?.selection?.usage?.reportedCostUSD == nil)
         #expect(rows.first?.selection?.usage?.chargeUSD == Decimal(string: "0.007"))
+    }
+
+    @Test("A charge calculated at model-list prices stays with its prices across a history reopen")
+    func modelListChargeSurvivesReopen() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let owner = try await fixture.repository.read(spaceID: space).basis.principal
+        let model = "gpt-6.1-terra"
+        let credential = try CredentialReference(
+            serviceID: NativeAIProvider.openAI.serviceID, owner: owner, authentication: .userAPIKey)
+        let info = NativeAnalysisModelInfo(
+            modelID: model, contextSize: nil, runtime: "Synthetic cloud runtime", provider: .openAI,
+            keyHandle: credential.handle, keyOrigin: .pasted)
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let prepared = try await NativeAnalysisService(
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+        ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
+        // The model list gives other prices than the table of this app: 3 USD and 4 USD per million tokens.
+        let listed = try #require(
+            NativeAIPricing(
+                prompt: "0.000003", completion: "0.000004", listedAt: Date(timeIntervalSince1970: 1_790_000_000)))
+        let usage = NativeAIUsage(inputTokens: 2000, outputTokens: 1000).priced(listed)
+        #expect(usage.chargeUSD == Decimal(string: "0.01"))
+        let selection = NativeAnalysisSelection(
+            reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]), usage: usage)
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let completed = try await history.save(
+            .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let rows = try await reopened.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [completed])
+        #expect(rows.first?.selection?.usage?.chargeUSD == Decimal(string: "0.01"))
+        #expect(rows.first?.selection?.usage?.calculatedFrom == listed)
+    }
+
+    @Test("A usage that no price priced stays without a charge, also when the table knows the model")
+    func unpricedUsageStaysUnpriced() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let owner = try await fixture.repository.read(spaceID: space).basis.principal
+        let model = "gpt-6.1-terra"
+        let credential = try CredentialReference(
+            serviceID: NativeAIProvider.openAI.serviceID, owner: owner, authentication: .userAPIKey)
+        let info = NativeAnalysisModelInfo(
+            modelID: model, contextSize: nil, runtime: "Synthetic cloud runtime", provider: .openAI,
+            keyHandle: credential.handle, keyOrigin: .pasted)
+        let history = try SwiftDataAnalysisHistoryStore(
+            storeURL: fixture.directory.appending(path: "analysis.sqlite"), spaceID: space)
+        let prepared = try await NativeAnalysisService(
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+        ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
+        let selection = NativeAnalysisSelection(
+            reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]),
+            usage: NativeAIUsage(inputTokens: 2000, outputTokens: 1000))
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let completed = try await history.save(
+            .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
+        #expect(completed.selection?.usage?.chargeUSD == nil)
+    }
+
+    @Test("A withheld reply keeps the usage that the provider reported, across a history reopen")
+    func withheldUsageSurvivesReopen() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let prepared = try await prepare(fixture, history: history)
+        let usage = NativeAIUsage(inputTokens: 120, outputTokens: 40, reportedCostUSD: "0.0042")
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let failed = try await history.save(
+            .init(prepared: prepared, state: .failed, failure: .staleReview, withheldUsage: usage),
+            expectedRevision: started.revision)
+        let rows = try await SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space).records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [failed])
+        #expect(rows.first?.selection == nil)
+        #expect(rows.first?.usage?.chargeUSD == Decimal(string: "0.0042"))
+        // A run that still generates has no reply, so it cannot hold a usage.
+        #expect(throws: NativeAnalysisFailure.invalidOutput) {
+            try NativeAnalysisRecord(prepared: prepared, state: .generating, withheldUsage: usage).validate()
+        }
+    }
+
+    @Test("A usage that reports nothing is saved as it is")
+    func emptyReportedUsageIsSaved() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let prepared = try await prepare(fixture, history: history)
+        let selection = NativeAnalysisSelection(
+            reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]),
+            usage: NativeAIUsage(inputTokens: nil, outputTokens: nil))
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let completed = try await history.save(
+            .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
+        let rows = try await SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space).records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [completed])
+        #expect(rows.first?.state == .validated)
+    }
+
+    @Test("A stored credential with an unknown or missing kind of sign-in is refused")
+    func unknownCredentialAuthenticationIsRefused() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let owner = try await fixture.repository.read(spaceID: space).basis.principal
+        let credential = try CredentialReference(
+            serviceID: NativeAIProvider.openAI.serviceID, owner: owner, authentication: .userAPIKey)
+        let request = try cloudRequest(fixture, owner: owner, model: "gpt-6.1-terra", credential: credential)
+        let wire = AnalysisWireRequest(request)
+        #expect(try WireArchiveJSON.roundTrip(wire).value() == request)
+        for kind in ["passkey", "oauht", ""] {
+            let damaged = try WireArchiveJSON.replacing(["credentialAuthentication"], with: kind, in: wire)
+            #expect(throws: LedgerPersistenceError.invalidArchive, "\(kind)") { try damaged.value() }
+        }
+        let local = AnalysisWireRequest(fixture.request)
+        let stray = try WireArchiveJSON.replacing(["credentialAuthentication"], with: "oauth", in: local)
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try stray.value() }
     }
 
     @Test("A run of a periodic review keeps its review and period")

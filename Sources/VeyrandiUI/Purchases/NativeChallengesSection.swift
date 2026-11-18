@@ -108,7 +108,8 @@
         }
     }
 
-    /// Adds a challenge with a period, a scope of categories or payees, and an allowance (zero for no spending).
+    /// Adds a challenge with a period, a scope of categories, payees, or tags, and an allowance (zero for no
+    /// spending).
     struct NativeChallengeForm: View {
         let session: NativePurchaseSession
         /// The challenge to edit; nil adds one.
@@ -122,6 +123,7 @@
         @State private var end = Date().addingTimeInterval(29 * 86_400)
         @State private var categories: Set<EntityID<VeyrandiCore.Category>> = []
         @State private var payees: Set<EntityID<Counterparty>> = []
+        @State private var tags: Set<EntityID<Tag>> = []
         @State private var allowance = "0"
         @State private var currency: Currency?
         @State private var failed = false
@@ -132,7 +134,8 @@
                     periodSection
                     categoriesSection
                     payeesSection
-                    if failed { Text.shell("Enter a name, choose a category or a payee, and an allowance.") }
+                    tagsSection
+                    if failed { Text.shell("Enter a name, choose a category, a payee, or a tag, and an allowance.") }
                 }
                 .navigationTitle(Text.shell(original == nil ? "Add challenge" : "Edit challenge"))
                 .toolbarTitleDisplayMode(.inline)
@@ -195,6 +198,20 @@
             }
         }
 
+        /// A book with no tag shows no empty section.
+        @ViewBuilder private var tagsSection: some View {
+            let all = NativePurchaseCatalog.tags(ledger.book)
+            if !all.isEmpty {
+                Section {
+                    ForEach(all, id: \.id) { tag in
+                        Toggle(isOn: member(tag.id, in: $tags)) { Text(verbatim: tag.name) }
+                    }
+                } header: {
+                    Text.shell("Tags")
+                }
+            }
+        }
+
         private var currencies: [Currency] {
             var seen: Set<String> = []
             return (ledger.book?.units ?? []).filter { $0.metadata.state.isActive }.map(\.currency)
@@ -220,7 +237,7 @@
             name = original.name
             start = NativeFinancialDay.display(original.period.start) ?? start
             end = NativeFinancialDay.display(original.period.end) ?? end
-            categories = original.categories; payees = original.payees
+            categories = original.categories; payees = original.payees; tags = original.tags
             currency = original.allowance.currency
             allowance = LocalizedMoneyInput.text(original.allowance, locale: locale)
         }
@@ -232,7 +249,7 @@
             let saved = await session.update { book in
                 let challenge = try NativeSpendingChallenge(
                     id: original?.id ?? UUID(), name: name, period: .init(start: first, end: last),
-                    categories: categories, payees: payees, allowance: money)
+                    categories: categories, payees: payees, tags: tags, allowance: money)
                 if let index = book.challenges.firstIndex(where: { $0.id == challenge.id }) {
                     book.challenges[index] = challenge
                 } else {

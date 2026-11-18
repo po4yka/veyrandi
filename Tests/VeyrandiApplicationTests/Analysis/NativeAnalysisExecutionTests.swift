@@ -59,7 +59,7 @@ actor ExecutionHistory: NativeAnalysisHistoryStore {
             guard rows[index].revision == expectedRevision else { throw DomainValidationError.conflict }
             let accepted = NativeAnalysisRecord(
                 prepared: record.prepared, state: record.state, selection: record.selection,
-                failure: record.failure, revision: try rows[index].revision.advanced())
+                failure: record.failure, withheldUsage: record.withheldUsage, revision: try rows[index].revision.advanced())
             rows[index] = accepted; return accepted
         }
         guard expectedRevision == nil else { throw DomainValidationError.conflict }

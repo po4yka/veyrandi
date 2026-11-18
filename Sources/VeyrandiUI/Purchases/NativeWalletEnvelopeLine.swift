@@ -3,9 +3,9 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// "{left} left in {envelope}" after a Wallet draft (F-268). The envelope comes from the category of the
-    /// latest expense at the merchant. It is a preview: the budget changes only when the draft is confirmed. A draft
-    /// converts as the purchase check does; without a rate the line names it.
+    /// "{left} left in {envelope}" and the daily allowance after a Wallet draft (F-268). The envelope comes from the
+    /// category of the latest expense at the merchant. It is a preview: the budget and the allowance change only when
+    /// the draft is confirmed. A draft converts as the purchase check does; without a rate the line names it.
     struct NativeWalletEnvelopeLine: View {
         let capture: NativeWalletCapture
         @Environment(NativeLedgerSession.self) private var ledger
@@ -23,6 +23,7 @@
                     } else {
                         Text.shell("\(text.money(value.after)) left in \(value.envelope.name) if confirmed")
                     }
+                    allowance
                 case .unavailable(.missingRate(let rate))?: NativeCheckGapText.budget(rate, text)
                 case .unavailable(.currencySettingsUnavailable)?:
                     NativeCheckGapText.text(.currencySettingsUnavailable, text)
@@ -30,6 +31,19 @@
                 }
             }
             .font(.footnote).foregroundStyle(.secondary)
+        }
+
+        /// A period with no day left has no allowance and shows no line; the budget line above names each other gap.
+        @ViewBuilder private var allowance: some View {
+            if let line, let today = NativeFinancialDay.current(referenceDate),
+                case .value(let value)? = try? NativePurchaseChecks.allowanceLine(line, today: today)
+            {
+                if let short = value.shortBy {
+                    Text.shell("\(text.money(value.perDay)) a day · Short by \(text.money(short)) if confirmed")
+                } else {
+                    Text.shell("\(text.money(value.before)) → \(text.money(value.perDay)) a day if confirmed")
+                }
+            }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }

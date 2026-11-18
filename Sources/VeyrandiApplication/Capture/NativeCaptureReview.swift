@@ -145,7 +145,7 @@ public enum NativeCaptureReview {
 public struct NativeCaptureEnvelope: Hashable, Sendable {
     public enum Sent: Hashable, Sendable {
         case text(characters: Int), transcript(characters: Int), recognizedText(characters: Int, pages: Int)
-        case categoryNames(count: Int), today, language
+        case categoryNames(count: Int)
     }
     public enum Kept: String, CaseIterable, Hashable, Sendable {
         case audio, image, file, accounts, balances, otherRecords, location
@@ -155,7 +155,8 @@ public struct NativeCaptureEnvelope: Hashable, Sendable {
     public let kept: [Kept]
     /// The exact text that the route sends.
     public let payload: String
-    /// The input that the route receives: only what `sent` lists. The file name and the account stay here.
+    /// The input that the route receives. The request holds its text and its category names, which `sent` lists;
+    /// the date and the language of the input, the file name and the account stay here.
     public let input: NativeCaptureInput
 
     public init(input: NativeCaptureInput, recipient: NativeCaptureRecipient) {
@@ -170,7 +171,6 @@ public struct NativeCaptureEnvelope: Hashable, Sendable {
             sent = [.recognizedText(characters: input.text.count, pages: max(1, input.pageCount))]
         }
         if !input.categoryNames.isEmpty { sent.append(.categoryNames(count: input.categoryNames.count)) }
-        sent.append(contentsOf: [.today, .language])
         self.sent = sent
         let own: [Kept]
         switch input.source {

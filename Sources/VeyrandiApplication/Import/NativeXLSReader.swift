@@ -9,15 +9,23 @@ public enum NativeXLSReader {
             throw NativeBankFileError.lockedWorkbook
         }
         guard let stream = try file.stream("Workbook") else { throw NativeBankFileError.unreadable }
-        let records = NativeBIFFRecords.split(stream)
+        let records = try NativeBIFFRecords.split(stream)
         let globals = try NativeBIFFGlobals(records)
+        var index: [Int: Int] = [:]
+        for (place, record) in records.enumerated() { index[record.offset] = place }
         var sheets: [NativeBankFileSheet] = []
         var formulas = 0
+        var budget = NativeWorkbookGrid.maximumCells
+        var read: Set<Int> = []
         for sheet in globals.sheets {
-            guard let first = records.firstIndex(where: { $0.offset == sheet.position }) else { continue }
+            // A list entry that names a position again is the same sheet; it is read once.
+            guard let first = index[sheet.position], read.insert(first).inserted else { continue }
+            guard read.count <= NativeWorkbookGrid.maximumSheets else { throw NativeBankFileError.unreadable }
             let cells = NativeBIFFSheet.cells(records[first...], globals: globals)
             formulas += cells.formulas
-            if let value = NativeWorkbookGrid.sheet(name: sheet.name, cells: cells.grid, base1904: globals.base1904) {
+            if let value = NativeWorkbookGrid.sheet(
+                name: sheet.name, cells: cells.grid, base1904: globals.base1904, budget: &budget)
+            {
                 sheets.append(value)
             }
         }
@@ -33,10 +41,15 @@ struct NativeBIFFRecord {
 }
 
 enum NativeBIFFRecords {
-    static func split(_ stream: [UInt8]) -> [NativeBIFFRecord] {
+    /// A file inside the size limit holds fewer records with content than this. A stream of empty records would
+    /// otherwise take many times its size in memory.
+    static let maximumRecords = 4_000_000
+
+    static func split(_ stream: [UInt8], limit: Int = maximumRecords) throws -> [NativeBIFFRecord] {
         var records: [NativeBIFFRecord] = []
         var offset = 0
         while offset + 4 <= stream.count {
+            guard records.count < limit else { throw NativeBankFileError.unreadable }
             let type = NativeZipArchive.u16(stream, offset)
             let length = Int(NativeZipArchive.u16(stream, offset + 2))
             guard offset + 4 + length <= stream.count else { break }

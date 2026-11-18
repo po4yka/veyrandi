@@ -212,14 +212,21 @@ public struct NativeAnalysisRecord: Hashable, Sendable {
     public let state: AnalysisRunState
     public let selection: NativeAnalysisSelection?
     public let failure: NativeAnalysisFailure?
+    /// The usage of a reply that arrived and was then withheld: its values no longer matched the ledger, it held
+    /// an amount that could not be checked, or the person stopped the run. The reply is not kept; what the
+    /// provider reported for it is, so the turn can state the charge.
+    public let withheldUsage: NativeAIUsage?
     public let revision: Revision
     public init(
         prepared: NativeAnalysisPrepared, state: AnalysisRunState, selection: NativeAnalysisSelection? = nil,
-        failure: NativeAnalysisFailure? = nil, revision: Revision = .initial
+        failure: NativeAnalysisFailure? = nil, withheldUsage: NativeAIUsage? = nil, revision: Revision = .initial
     ) {
         self.prepared = prepared; self.state = state; self.selection = selection
-        self.failure = failure; self.revision = revision
+        self.failure = failure; self.withheldUsage = withheldUsage; self.revision = revision
     }
+
+    /// The usage that the provider reported for this run, for a shown reply or a withheld one.
+    public var usage: NativeAIUsage? { selection?.usage ?? withheldUsage }
 }
 
 public protocol NativeAnalysisHistoryStore: Sendable {

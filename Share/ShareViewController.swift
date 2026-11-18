@@ -28,8 +28,10 @@ final class ShareViewController: UIViewController {
         }
         let text = texts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         let saved: Bool
-        if !text.isEmpty, let store = NativeMessageCaptureStore.shared {
-            saved = (try? store.add(.init(spaceID: nil, text: text, receivedAt: Date()))) != nil
+        let request = NativeMessageCaptureRequest(spaceID: nil, text: text, receivedAt: Date())
+        // The app removes a message without an amount, so such a text is not kept and not called saved.
+        if !text.isEmpty, request.holdsAmount, let store = NativeMessageCaptureStore.shared {
+            saved = (try? store.add(request)) != nil
         } else {
             saved = false
         }

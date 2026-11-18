@@ -26,7 +26,7 @@ struct CashFlowView: View {
         Group {
             if let flow = page.content.cashFlow {
                 if page.isGeneric {
-                    let date = text.dayMonth(page.day)
+                    let date = text.dayMonth(page.snapshot.day)
                     let name = SurfaceBlock.cashFlow.name(text)
                     let month = text.monthName(flow.period.start)
                     SurfaceGenericSmall(

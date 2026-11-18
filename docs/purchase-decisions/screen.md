@@ -1,13 +1,13 @@
 # Purchase decisions screen contract
 
-Status: Planned. F-260–F-269 own these surfaces. This contract states content, states, and actions. [DESIGN.md](../../DESIGN.md) decides presentation. The family has no separate tab; its surfaces attach to Add, Plans, Planning, Analytics, Settings, and system surfaces.
+Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives the code status of each rule; this contract was not compared screen by screen. F-260–F-269 own these surfaces. This contract states content, states, and actions. [DESIGN.md](../../DESIGN.md) decides presentation. The family has no separate tab; its surfaces attach to Add, Plans, Planning, Analytics, Settings, and system surfaces.
 
 ## Entry points
 
 - Add chooser, group "Plan ahead": "Check a purchase".
 - Plans: the empty state and the menu offer "Check a purchase".
 - Share sheet: a shared product link opens the check with the name and link filled. It fetches no price ([F-018](../features/records/f-018-share-sheet-capture.md)).
-- Shortcuts and Siri: the "Check a purchase" App Intent snippet (F-267).
+- Shortcuts and Siri: the "Check a purchase" App Intent (F-267). It opens the check sheet with the item, the price, and the category.
 - Notifications: wait ended, purchase review, and return window open the matching sheet.
 
 ## Check sheet (F-260, F-269)
@@ -23,7 +23,7 @@ Status: Planned. F-260–F-269 own these surfaces. This contract states content,
   - Commitment: "Your rule: wait {n} days at or above {amount}" when a commitment makes the wait longer than the tier.
   - Pay in parts: Total paid, Extra cost, "{amount} a month for {n} months" with the split of each payment (principal + fee or interest), and "Pay now {price} · In parts {total}". A note says the app does not estimate fees or interest.
 - **Unavailable line:** "Not available", the reason, and a fix action: "Set a budget", "Set a pay basis", or "Add a rate". A line whose owner feature is not delivered shows "Not available". A missing value never shows as 0. The sheet has one "Add a rate" action, also when several lines lack a rate. It opens the manual rate editor with the first missing pair and date filled. After Save the check calculates again and names the next missing rate.
-- **Actions:** Buy now, "Wait {tier}", and Skip, with equal visual weight. No action is the default and none uses the one prominent style. Below the lowest tier, Wait is not offered. Buy now first shows the existing match candidates; it opens the filled Expense form only on "Add new", so it creates no duplicate actual. Skip or Buy now from a check that has no wait creates a purchase plan with a `PurchaseDecision` (origin: check).
+- **Actions:** Buy now, "Wait {tier}", and Skip, with equal visual weight. No action is the default and none uses the one prominent style. Below the lowest tier, Wait is not offered. Buy now first shows the existing match candidates; it opens the filled Expense form only on "Add new", so it creates no duplicate actual. Skip or Buy now from a check that has no wait creates a purchase plan and a wait of zero days with that outcome.
 - **States:** complete, partial (no budget, no pay basis, missing rate), over budget, hidden amounts, long name, Russian copy, and the largest text size.
 
 ## Waiting list and plan detail (F-261)
@@ -60,6 +60,7 @@ Status: Planned. F-260–F-269 own these surfaces. This contract states content,
 
 ## Commitments settings (F-265)
 
+- **Cap rows:** the amount left, "Over by {amount} (actual)", or "Forecast over by {amount}" when planned payments of the period cross the cap.
 - **Location:** Settings → This space → "Spending commitments", next to Payees and rules.
 - **List rows:** kind, scope, value, and a pending change line, such as "Changes to 150.00 on Thu 14:00 · Cancel change".
 - **Form:** kind (Wait at or above an amount, Cap per week or month), scope, value, and for a wait its days (1 to 365). The form shows the delay of 48 hours; it is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
@@ -68,14 +69,15 @@ Status: Planned. F-260–F-269 own these surfaces. This contract states content,
 
 ## Challenge page (F-266)
 
+- The form sets the period, the allowance, and the scope: categories, payees, and tags.
 - A Planning block card and a challenge page show period, scope, allowance, status (On track, Over, Unknown), the records that changed the status, and "{n} drafts to review" for Unknown.
 - No badges, streak flames, or celebration motion. Motion marks a state change only and uses DESIGN.md motion tokens.
 
 ## System surfaces (F-267, F-268)
 
-- **App Intent snippet:** "Check a purchase" takes item, price, currency, and category, and asks for a missing price or category. It shows budget left and allowance after as a check preview, and Buy now, Wait, and Skip with equal weight. Without a category, the envelope line is unavailable. Wait starts a wait only after the user confirms; Cancel writes nothing. Rendering the snippet again writes nothing.
+- **App Intent:** "Check a purchase" takes item, price, currency, and category, and asks for a missing price or category. It answers with budget left and allowance after as a check preview in words, and opens the check sheet, which offers Buy now, Wait, and Skip with equal weight. Without a category, the budget line is unavailable. Wait starts a wait only after the user taps it in the sheet; Close writes nothing. Running the intent again writes nothing. A snippet with its own buttons outside the app is deferred; see rule 8 of the calculation rules.
 - **Automation recipe:** a setup guide page for an "App is opened" automation. The user builds and turns it on in Shortcuts.
-- **Wallet tap feedback:** a notification and snippet "{amount} at {merchant} · {left} left in {envelope}" with a "Not confirmed" caption. Declined and timed-out variants say nothing that claims a payment.
+- **Wallet tap feedback:** the reply of the Shortcuts action, "{amount} at {merchant} · {left} left in {budget} · {allowance} a day · Not confirmed", and the same two figures on the draft row in capture review. An event with no amount says "Amount not available. Nothing was saved." Declined and timed-out variants say nothing that claims a payment.
 - **Notifications:** wait ended, purchase review, and return window. Notification settings add the topics "Waits", "Purchase reviews", and "Return windows".
 
 ## Recovery

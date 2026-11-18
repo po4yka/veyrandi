@@ -179,7 +179,7 @@ struct NativePlanningDraftSessionBehaviorTests {
         #expect(unreadableLedger.failure == .unresolved)
     }
 
-    @Test("Discard removes a plain draft, abandons a staged review, and refuses an unresolved pointer")
+    @Test("Discard removes a plain draft, abandons a staged review, and removes a lost review only after the receipt check")
     func discardPaths() async throws {
         let fixture = try await DraftBehaviorFixture.make()
         // A session without a draft has nothing to discard, so the form that owns it can close.
@@ -203,9 +203,18 @@ struct NativePlanningDraftSessionBehaviorTests {
         try await orphan.reviews.discardForUITest(retained, current: try #require(orphan.ledger.financialRead))
         let reopened = NativePlanningDraftSession(ledger: orphan.ledger)
         await reopened.resume(raw)
+        #expect(reopened.failure == .unresolved)
+        // The receipt check cannot run, so the outcome stays unknown and the draft stays.
+        await orphan.repository.setFailRead(true)
         #expect(!(await reopened.discard()))
         #expect(reopened.failure == .unresolved)
         #expect(try await orphan.store.read(spaceID: orphan.ledger.spaceID).count == 1)
+        // The check proves that no receipt exists: the lost review is cancelled and the draft goes.
+        await orphan.repository.setFailRead(false)
+        #expect(await reopened.discard())
+        #expect(reopened.draft == nil && reopened.failure == nil)
+        #expect(try await orphan.store.read(spaceID: orphan.ledger.spaceID).isEmpty)
+        #expect(await orphan.repository.dispatchCount() == 0)
     }
 
     @Test("A draft that the store never accepted, or accepted in an older form, can still be discarded")

@@ -54,6 +54,19 @@ struct NativeRecordUndoNoticeTests {
         #expect(await repository.commands.last?.identity.operationID == failed.identity.operationID)
     }
 
+    @Test func dismissedNoticeOfAFailedUndoLeavesNoUnfinishedChange() async throws {
+        let (entry, repository, event) = try await savedRecord()
+        try await trash(event, entry.ledger)
+        let notice = NativeRecordUndoNotice()
+        notice.postTrash([event.id], ledger: entry.ledger)
+        await repository.rejectOriginalSave(true)
+        await notice.runUndo(ledger: entry.ledger)
+        #expect(notice.message == .couldNotSave && entry.ledger.pendingReviews.count == 1)
+        notice.clear()
+        for _ in 0..<50 where !entry.ledger.pendingReviews.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(notice.message == nil && entry.ledger.pendingReviews.isEmpty)
+    }
+
     @Test func unknownOutcomeCannotBeDismissedOrReplaced() async throws {
         let (entry, repository, event) = try await savedRecord()
         try await trash(event, entry.ledger)

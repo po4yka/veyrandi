@@ -22,15 +22,20 @@ public enum NativeXLSXReader {
         let dateStyles = styles.indexes
         var sheets: [NativeBankFileSheet] = []
         var formulas = 0
+        var budget = NativeWorkbookGrid.maximumCells
+        var read: Set<String> = []
         for sheet in book.sheets {
-            guard let target = targets[sheet.relationship],
-                let part = try zip.stream(path(target))
-            else { continue }
+            // A list entry that names a part again is the same sheet; it is read once.
+            guard let target = targets[sheet.relationship], read.insert(path(target)).inserted else { continue }
+            guard read.count <= NativeWorkbookGrid.maximumSheets else { throw NativeBankFileError.unreadable }
+            guard let part = try zip.stream(path(target)) else { continue }
             guard let cells = try NativeXLSXParts.cells(part, strings: strings, dateStyles: dateStyles) else {
                 continue
             }
             formulas += cells.formulas
-            if let value = NativeWorkbookGrid.sheet(name: sheet.name, cells: cells.grid, base1904: book.base1904) {
+            if let value = NativeWorkbookGrid.sheet(
+                name: sheet.name, cells: cells.grid, base1904: book.base1904, budget: &budget)
+            {
                 sheets.append(value)
             }
         }

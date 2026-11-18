@@ -157,10 +157,14 @@ struct SystemSurfaceSnippetAnswer {
     }
 
     private func budgetHero(_ content: SystemSurfaceContent) -> Hero? {
-        guard let budget = content.budget, let day = snapshot?.day,
-            let elapsed = try? FinancialDateRange(start: budget.period.start, end: min(day, budget.period.end))
+        guard let snapshot, let budget = content.budget,
+            let elapsed = try? FinancialDateRange(
+                start: budget.period.start, end: min(snapshot.day, budget.period.end))
         else { return nil }
-        let daysPhrase = text("\(SystemSurfaceDisplay.daysLeft(in: budget.period, on: day)) days left")
+        // The amount is that of the snapshot day, which the range names. The days left count from today: the
+        // snapshot can be older than the question.
+        let today = Self.today(snapshot) ?? snapshot.day
+        let daysPhrase = text("\(SystemSurfaceDisplay.daysLeft(in: budget.period, on: today)) days left")
         let range = text.range(elapsed)
         let value = budget.remaining.map { text.spoken($0) } ?? text("not available")
         let caption = text.facts([text("Remaining"), range, daysPhrase])

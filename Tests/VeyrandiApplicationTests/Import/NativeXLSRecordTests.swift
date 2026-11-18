@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import VeyrandiApplication
+@testable import VeyrandiApplication
 
 /// A BIFF8 workbook written record by record. Each sheet gets its BOUNDSHEET position from the layout, so a test
 /// states only the records that it checks.
@@ -98,6 +98,55 @@ struct NativeXLSRecordTests {
 
     private static func table(_ workbook: BIFFWorkbook) throws -> NativeBankFileTable {
         try NativeXLSReader.read(workbook.data())
+    }
+
+    private static func smallSheet(_ name: String, position: Int? = nil) -> BIFFWorkbook.Sheet {
+        .init(
+            name: name, position: position,
+            cells: [BIFF.label(0, 0, "Date"), BIFF.label(0, 1, "Amount"), BIFF.label(1, 0, "x"), BIFF.number(1, 1, 5)])
+    }
+
+    @Test("Sheet list entries that name one position give that sheet once")
+    func repeatedSheetPositionIsReadOnce() throws {
+        // The globals take 20 bytes, each list entry 12 bytes and its name, and the end record 4 bytes.
+        let first = 20 + 3 * 13 + 4
+        let workbook = BIFFWorkbook(sheets: [
+            Self.smallSheet("A"), Self.smallSheet("B", position: first), Self.smallSheet("C", position: first),
+        ])
+        #expect(try Self.table(workbook).sheets.map(\.name) == ["A"])
+    }
+
+    @Test("A workbook with more sheets than the limit is unreadable")
+    func tooManySheetsAreUnreadable() throws {
+        let most = BIFFWorkbook(sheets: (0..<NativeWorkbookGrid.maximumSheets).map { Self.smallSheet("S\($0)") })
+        #expect(try Self.table(most).sheets.count == NativeWorkbookGrid.maximumSheets)
+        let over = BIFFWorkbook(sheets: (0...NativeWorkbookGrid.maximumSheets).map { Self.smallSheet("S\($0)") })
+        #expect(throws: NativeBankFileError.unreadable) { try Self.table(over) }
+    }
+
+    @Test("A sheet whose rows and widest row give more cells than the limit gives no sheet")
+    func sparseWideSheetGivesNoSheet() throws {
+        // Two cells make the sheet 256 columns wide, so 20,000 rows of one number are 5,120,256 padded cells.
+        var wide: [Int: [Int: NativeWorkbookCell]] = [0: [0: .text("Date"), 255: .text("Amount")]]
+        for row in 1...20_000 { wide[row] = [0: .number(1)] }
+        let small: [Int: [Int: NativeWorkbookCell]] = [
+            0: [0: .text("Date"), 1: .text("Amount")], 1: [0: .text("x"), 1: .number(5)],
+        ]
+        var budget = NativeWorkbookGrid.maximumCells
+        #expect(NativeWorkbookGrid.sheet(name: "Wide", cells: wide, base1904: false, budget: &budget) == nil)
+        #expect(budget == NativeWorkbookGrid.maximumCells)
+        // A later sheet inside the limit is still read, and it takes its cells from the limit of the workbook.
+        #expect(NativeWorkbookGrid.sheet(name: "Small", cells: small, base1904: false, budget: &budget) != nil)
+        #expect(budget == NativeWorkbookGrid.maximumCells - 4)
+        var spent = 3
+        #expect(NativeWorkbookGrid.sheet(name: "Small", cells: small, base1904: false, budget: &spent) == nil)
+    }
+
+    @Test("A stream with more records than the limit is unreadable")
+    func tooManyRecordsAreUnreadable() throws {
+        let stream = (0..<11).flatMap { _ in Bytes.record(0x1234, []) }
+        #expect(try NativeBIFFRecords.split(stream, limit: 11).count == 11)
+        #expect(throws: NativeBankFileError.unreadable) { try NativeBIFFRecords.split(stream, limit: 10) }
     }
 
     @Test("A custom date format, the 1904 date base, RK and MULRK values, and wide labels")

@@ -33,6 +33,23 @@ struct NativeInterfaceSessionTests {
         #expect(!session.failed)
     }
 
+    @Test func retryAfterAFailedSaveSavesTheKeptChoice() async {
+        let store = InterfaceTestStore()
+        let session = NativeInterfaceSession(store: store)
+        await session.load()
+        await store.setFailure(true)
+        #expect(await session.apply(language: .russian, regionCode: "RU") == false)
+        await store.setFailure(false)
+        await session.retry()
+        #expect(session.value?.language == .russian)
+        #expect(session.value?.regionCode == "RU")
+        #expect(!session.failed)
+        // A retry with no refused choice reads the stored settings and saves nothing.
+        let requests = await store.requests
+        await session.retry()
+        #expect(await store.requests == requests)
+    }
+
     @Test func invalidRegionNeverBecomesAStoredChoice() async {
         let store = InterfaceTestStore()
         let session = NativeInterfaceSession(store: store)

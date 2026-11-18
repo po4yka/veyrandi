@@ -27,6 +27,19 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         return String(head[..<space])
     }
 
+    /// True when the on-device reader finds an amount in the text. The app keeps no message without one, so the
+    /// share extension asks this before it says that a text was saved. It needs no book.
+    public var holdsAmount: Bool {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let parts = calendar.dateComponents([.year, .month, .day], from: receivedAt)
+        guard let day = try? FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0),
+            let input = try? NativeCaptureInput(
+                source: .text, text: text, today: day, localeIdentifier: Locale.current.identifier)
+        else { return false }
+        return !NativeCaptureParser.parse(input).items.isEmpty
+    }
+
     /// The on-device reader finds the amounts. A message with no amount gives no draft, so nothing waits empty.
     /// The message is read on the day it came, so a draft that waited keeps that day and "yesterday" counts from it.
     /// `calendar` gives the day the message came; nil is the Gregorian calendar in the device time zone. A financial

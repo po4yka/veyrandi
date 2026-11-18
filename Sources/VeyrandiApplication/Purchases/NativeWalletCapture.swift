@@ -159,4 +159,19 @@ public enum NativeWalletReply {
         else { return nil }
         return try remaining.money.subtracting(payment)
     }
+
+    /// The allowance preview of the reply: what the budget would have left after the payment, over the days left in
+    /// its period, today included, rounded once. A payment over the budget gives zero a day. Nil when the reply names
+    /// no budget, or when the period has no day left.
+    public static func allowance(
+        after payment: Money, in budget: SystemSurfaceBudget, today: FinancialDate
+    ) throws -> Money? {
+        guard let left = try left(after: payment, in: budget),
+            let allowance = try DailyAllowance.evaluate(
+                capacity: MoneyCalculations.quantity(left), today: today, period: budget.period
+            ).allowance
+        else { return nil }
+        return try MoneyCalculations.quantize(allowance, using: DecimalQuantization(scale: left.currency.minorUnits))
+            .money
+    }
 }

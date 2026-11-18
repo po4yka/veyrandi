@@ -33,9 +33,11 @@ public final class NativeOccurrenceSubmission {
 
     /// Takes back a command that failed, so the sheet can show current values or prepare a new command.
     /// A saved outcome stays saved. An unknown outcome blocks, because the command can still apply. The session can
-    /// also block while it loads or saves.
+    /// also block while it loads or saves. A save that still runs blocks too: its result is not known yet, so the
+    /// sheet stays open for it.
     public func clear() async -> Clearing {
-        guard let pending, !isSubmitting else { return .cleared }
+        guard let pending else { return .cleared }
+        guard !isSubmitting else { return .blocked }
         isSubmitting = true
         defer { isSubmitting = false }
         let outcome = await ledger.abandonReviewedCommand(

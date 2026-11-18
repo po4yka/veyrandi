@@ -9,21 +9,23 @@ public struct NativeSpendingChallenge: Hashable, Sendable, Identifiable {
     public var period: FinancialDateRange
     public var categories: Set<EntityID<VeyrandiCore.Category>>
     public var payees: Set<EntityID<Counterparty>>
+    public var tags: Set<EntityID<Tag>>
     public var allowance: Money
 
     public init(
         id: UUID = UUID(), name: String, period: FinancialDateRange,
         categories: Set<EntityID<VeyrandiCore.Category>> = [], payees: Set<EntityID<Counterparty>> = [],
-        allowance: Money
+        tags: Set<EntityID<Tag>> = [], allowance: Money
     ) throws {
-        guard DomainText.label(name, maximumLength: 80) != nil, !categories.isEmpty || !payees.isEmpty,
-            !allowance.isNegative
+        guard DomainText.label(name, maximumLength: 80) != nil,
+            !categories.isEmpty || !payees.isEmpty || !tags.isEmpty, !allowance.isNegative
         else { throw DomainValidationError.invalidValue("spending challenge") }
         self.id = id
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.period = period
         self.categories = categories
         self.payees = payees
+        self.tags = tags
         self.allowance = allowance
     }
 }
@@ -111,7 +113,8 @@ public enum NativeChallenges {
     }
 
     /// Active expense actuals in scope inside the period, in each currency. A part paid to a payee in scope counts
-    /// whole; otherwise only its splits of a challenge category or a subcategory of one count.
+    /// whole, and so does a part that carries a tag in scope or belongs to a record that carries one; otherwise only
+    /// its splits count that carry such a tag or have a challenge category or a subcategory of one.
     public static func expenses(
         _ challenge: NativeSpendingChallenge, ledger: LedgerBook
     ) throws -> [NativeChallengeExpense] {
@@ -139,21 +142,34 @@ public enum NativeChallenges {
         records: [EntityID<VeyrandiCore.Category>: VeyrandiCore.Category]
     ) throws -> Money {
         if let payee = component.counterparty?.id, challenge.payees.contains(payee) { return component.amount }
+        // A tag on the record or on the part covers the whole part; a tag on a split covers that split.
+        var whole = false
+        var tagged: Set<EntityID<ClassificationSplit>> = []
+        for link in event.content.tagLinks where challenge.tags.contains(link.tag.id) {
+            switch link.target {
+            case .event: whole = true
+            case .component(let reference): whole = whole || reference.id == component.id
+            case .split(let reference): tagged.insert(reference.id)
+            }
+        }
+        if whole { return component.amount }
         var sum = Money(.zero, currency: component.amount.currency)
         for split in event.content.classifications
         where split.component.id == component.id && split.metadata.state.hasFinancialEffect {
-            guard let category = split.category,
-                BudgetEngine.lineage(of: category, records: records).contains(where: {
-                    challenge.categories.contains($0.id)
-                })
-            else { continue }
+            let inCategory =
+                split.category.map { category in
+                    BudgetEngine.lineage(of: category, records: records).contains {
+                        challenge.categories.contains($0.id)
+                    }
+                } ?? false
+            guard inCategory || tagged.contains(split.id) else { continue }
             sum = try sum.adding(split.amount)
         }
         return sum
     }
 
-    /// Pending Wallet drafts in the period, in any currency. A draft has no category yet, so it is in scope for a category
-    /// challenge; for a payee-only challenge its merchant must name a payee in scope.
+    /// Pending Wallet drafts in the period, in any currency. A draft has no category and no tag yet, so it is in scope
+    /// for a challenge with a category or a tag; for a payee-only challenge its merchant must name a payee in scope.
     static func pendingDrafts(
         _ challenge: NativeSpendingChallenge, captures: [NativeWalletCapture], ledger: LedgerBook
     ) -> [NativeWalletCapture] {
@@ -163,7 +179,8 @@ public enum NativeChallenges {
             guard capture.state == .pending, let day = capture.day, challenge.period.contains(day) else {
                 return false
             }
-            return !challenge.categories.isEmpty || names.contains(capture.merchant.lowercased())
+            return !challenge.categories.isEmpty || !challenge.tags.isEmpty
+                || names.contains(capture.merchant.lowercased())
         }
     }
 }

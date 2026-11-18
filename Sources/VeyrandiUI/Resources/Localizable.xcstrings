@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ a day · Short by %@ if confirmed" : {
+      "comment" : "Daily allowance preview of a Wallet draft over the budget; the arguments are the allowance and the deficit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a day · Short by %2$@ if confirmed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ в день · Не хватит %2$@ после подтверждения"
+          }
+        }
+      }
+    },
     "%@ · %@ available" : {
       "comment" : "Source envelope option; the arguments are the envelope name and its available limit.",
       "extractionState" : "manual",
@@ -259,6 +277,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ → %@ a day if confirmed" : {
+      "comment" : "Daily allowance preview of a Wallet draft; the arguments are the allowance before and after the payment.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ a day if confirmed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ в день после подтверждения"
           }
         }
       }
@@ -8224,6 +8260,23 @@
         }
       }
     },
+    "Archived · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В архиве · %@"
+          }
+        }
+      }
+    },
     "Archived category · %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8237,6 +8290,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Архивная категория · %@"
+          }
+        }
+      }
+    },
+    "Archived goals" : {
+      "comment" : "Planning page: the section of goals that are not active.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived goals"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивные цели"
           }
         }
       }
@@ -8900,23 +8971,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файлов вложений нет в этом файле. Чтобы сохранить их, используйте зашифрованную резервную копию."
-          }
-        }
-      }
-    },
-    "Attachment files, credentials and cloud or provider delivery are excluded." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attachment files, credentials and cloud or provider delivery are excluded."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файлы вложений, данные доступа и доставка через облако или провайдеров не включены."
           }
         }
       }
@@ -19767,19 +19821,19 @@
         }
       }
     },
-    "Enter a name, choose a category or a payee, and an allowance." : {
+    "Enter a name, choose a category, a payee, or a tag, and an allowance." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a name, choose a category or a payee, and an allowance."
+            "value" : "Enter a name, choose a category, a payee, or a tag, and an allowance."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите название, выберите категорию или получателя и лимит."
+            "value" : "Введите название, выберите категорию, получателя или тег и лимит."
           }
         }
       }
@@ -22076,6 +22130,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Еда"
+          }
+        }
+      }
+    },
+    "Forecast not available: No %@ to %@ rate for %@" : {
+      "comment" : "Cap forecast without a rate; the arguments are the source currency, the target currency, and the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forecast not available: No %@ to %@ rate for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз недоступен: нет курса %@ к %@ на %@"
+          }
+        }
+      }
+    },
+    "Forecast over by %@" : {
+      "comment" : "A spending cap that planned payments will cross; the argument is the amount above the cap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forecast over by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По прогнозу превышение на %@"
           }
         }
       }
@@ -41710,6 +41800,24 @@
         }
       }
     },
+    "Reminder time passed" : {
+      "comment" : "An open return window whose reminder day and hour are in the past.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder time passed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время напоминания прошло"
+          }
+        }
+      }
+    },
     "Reminders" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -50523,19 +50631,19 @@
         }
       }
     },
-    "The account or record changed, or the save failed. Review before changing this command." : {
+    "The account or record changed. Review before changing this command." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The account or record changed, or the save failed. Review before changing this command."
+            "value" : "The account or record changed. Review before changing this command."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить не удалось. Проверьте счёт или операцию."
+            "value" : "Счёт или операция изменились. Проверьте запись перед изменением."
           }
         }
       }
@@ -51728,23 +51836,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доход неполный: нет текущего курса для %@."
-          }
-        }
-      }
-    },
-    "The input language" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The input language"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Язык ввода"
           }
         }
       }
@@ -55945,23 +56036,6 @@
         }
       }
     },
-    "Today's date" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today's date"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сегодняшняя дата"
-          }
-        }
-      }
-    },
     "Tokens: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -56198,25 +56272,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Коснитесь экрана «Домой» и удерживайте, пока значки не начнут покачиваться."
-          }
-        }
-      }
-    },
-    "Track" : {
-      "comment" : "The name of the value axis in the chart.",
-      "extractionState" : "stale",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Track"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дорожка"
           }
         }
       }
