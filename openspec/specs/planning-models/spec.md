@@ -509,7 +509,7 @@ Due preparation SHALL require the caller to pass the existing occurrence list. T
 - **THEN** preparation fails with a conflict and not with a timestamp error
 
 ### Requirement: Calendar status uses current coverage and bounded dispute
-Status SHALL count only effective coverage whose actual component dates are on or before the cutoff as paid. It SHALL still check every supplied coverage against the actual limits. An effective coverage whose actual date is missing MUST fail with a missing-reference error. A dispute SHALL be non-negative, in the obligation currency and not larger than the standing claim, which is due minus waived minus cancelled. A dispute is separate from settlement, so a paid or settled obligation MAY carry a dispute.
+Status SHALL count only effective coverage whose actual component dates are on or before the cutoff as paid. Coverage that a later record change leaves above the actual limit is inactive, as the requirement "Obligation coverage of a removed or lowered record" states. An effective coverage whose actual date is missing MUST fail with a missing-reference error. A dispute SHALL be non-negative, in the obligation currency and not larger than the standing claim, which is due minus waived minus cancelled. A dispute is separate from settlement, so a paid or settled obligation MAY carry a dispute.
 
 #### Scenario: Future payment
 - **WHEN** an obligation 100 due on 2024-01-01 has coverage 100 whose actual is dated 2024-01-10 and the cutoff is 2024-01-05
@@ -903,6 +903,17 @@ Plan actual evaluation MUST reject an active link to a cost without financial ef
 #### Scenario: Link to an unselected variant
 - **WHEN** an active link references a cost of an unselected variant
 - **THEN** the link adds nothing to the totals and evaluation adds a gap that names the link
+
+### Requirement: Obligation coverage of a removed or lowered record
+In a calendar status, effective coverage whose record has no financial effect, or whose record amount is below the total of its effective coverage, SHALL stay stored, SHALL pay nothing, and SHALL be named in the inactive coverage of its obligation. The caller states the removed records with the actuals. Coverage of a record that does not exist MUST fail with a missing-reference error, and acceptance of new coverage MUST still refuse both cases.
+
+#### Scenario: Coverage of a trashed record
+- **WHEN** an obligation of 100 has coverage of 30 and 40 and the record of the 40 is trashed
+- **THEN** paid is 30, the status is partial, and the item names the coverage of 40 as inactive
+
+#### Scenario: Record corrected below its coverage
+- **WHEN** a record with coverage of 60 is corrected to 50
+- **THEN** the status does not fail, paid is zero, and the item names that coverage as inactive
 
 ### Requirement: Plan links to a removed or lowered record
 An active plan link whose record has no financial effect, or whose record amount is below the total of its active links, SHALL stay stored, SHALL add nothing to the totals, and SHALL add a gap that names the link. Variance and unpaid cash SHALL be unavailable. A link to a record that does not exist MUST be rejected with a missing-reference error.
