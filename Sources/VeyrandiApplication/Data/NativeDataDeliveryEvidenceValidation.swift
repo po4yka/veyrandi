@@ -38,11 +38,15 @@ extension NativeDataSourceEvidence {
         }
     }
 
+    /// An earlier or equal read of the same store. A rebuilt book can repeat an earlier store generation, so the
+    /// store generation orders reads only inside one access generation.
     private static func requireHistorical(_ fact: FinancialEngineRead, current: FinancialEngineRead) throws {
         let basis = fact.basis, expected = current.basis
         guard basis.principal == expected.principal, basis.storeID == expected.storeID,
-            basis.spaceID == expected.spaceID, basis.storeGeneration <= expected.storeGeneration,
-            basis.accessRevision.generation <= expected.accessRevision.generation
+            basis.spaceID == expected.spaceID
+        else { throw DomainValidationError.scopeMismatch }
+        let access = basis.accessRevision.generation, currentAccess = expected.accessRevision.generation
+        guard access < currentAccess || (access == currentAccess && basis.storeGeneration <= expected.storeGeneration)
         else { throw DomainValidationError.scopeMismatch }
     }
 }
