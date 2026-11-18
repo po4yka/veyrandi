@@ -209,4 +209,19 @@ struct NativeInvestmentOpeningAfterReversalTests {
         #expect(kept.map(\.id) == removedLots.map(\.id))
         #expect(try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space) == book)
     }
+
+    @Test func aRemovedLotOfAReversedCorrectionKeepsItsOwnMetadata() throws {
+        let fixture = try NativeLedgerFixture()
+        let read = try reversed(
+            .correction(quantity: .init("12"), addedCost: Money("30", currency: .eur)), fixture: fixture)
+        let removed = read.ledger.capital.holdings[0].records.lots.filter { !$0.metadata.state.hasFinancialEffect }
+        // Two corrections: the opening lot revision then differs from the one of the removed lot.
+        let first = try fixture.read(correct(read, fixture: fixture))
+        let review = try OpeningCorrectionFixture.review(fixture, read: first, quantity: "13")
+        let book = try first.ledger.applying(
+            OpeningCorrectionFixture.command(review, fixture: fixture), at: fixture.instant
+        ).book
+        let kept = book.capital.holdings[0].records.lots.filter { !$0.metadata.state.hasFinancialEffect }
+        #expect(kept.map(\.metadata) == removed.map(\.metadata))
+    }
 }

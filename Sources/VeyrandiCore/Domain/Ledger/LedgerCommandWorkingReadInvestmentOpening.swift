@@ -12,8 +12,8 @@ extension LedgerCommandWorkingRead {
             includedInNetWorth: proposed.includedInNetWorth, image: proposed.image)
         let records = projection.holding.records
         let lots = try records.lots.map { lot in
-            // Reversed trade lots stay as they are; only the opening lot changes.
-            guard records.acquisitionTrades[lot.id] == nil else { return lot }
+            // Reversed trade lots and removed correction lots stay as they are; only the opening lot changes.
+            guard records.acquisitionTrades[lot.id] == nil, lot.id == review.openingLotID else { return lot }
             return try CostLot(
                 id: lot.id,
                 metadata: rebasedMetadata(
