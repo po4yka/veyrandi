@@ -15,6 +15,38 @@ struct FundingConsumptionState {
         }
     }
 
+    /// Removes the records whose posted consumption is above their amount and returns them.
+    /// A correction can lower a record below its accepted consumption; those uses then do not count.
+    mutating func removeExceeded(
+        components: [ScopedReference<EventComponent>: (EventComponent, FinancialDate, Bool)]
+    ) throws -> Set<ScopedReference<EventComponent>> {
+        var exceeded: Set<ScopedReference<EventComponent>> = []
+        for reference in exact.keys.sorted(by: PlanningValidation.identifierOrder) {
+            guard let component = components[reference]?.0 else { continue }
+            let posted = try posted(reference, component: component).posted
+            if try posted.compared(to: ExactRational(component.amount.amount)) == .orderedDescending {
+                exceeded.insert(reference)
+            }
+        }
+        for reference in exceeded {
+            exact[reference] = nil
+            policies[reference] = nil
+        }
+        return exceeded
+    }
+
+    private func posted(
+        _ reference: ScopedReference<EventComponent>, component: EventComponent
+    ) throws -> (quantization: QuantizedDecimal?, posted: ExactRational) {
+        let subtotal = exact[reference, default: .zero]
+        guard let policy = policies[reference] else { return (nil, subtotal) }
+        guard policy.scale == component.amount.currency.minorUnits else {
+            throw DomainValidationError.invalidValue("funding consumption precision")
+        }
+        let quantization = try subtotal.quantized(using: policy)
+        return (quantization, ExactRational(quantization.value))
+    }
+
     func validate(
         components: [ScopedReference<EventComponent>: (EventComponent, FinancialDate, Bool)], cutoff: FinancialDate
     ) throws -> [FundingActualCoverage] {
@@ -24,16 +56,7 @@ struct FundingConsumptionState {
             guard let component = components[reference]?.0 else {
                 throw DomainValidationError.missingReference("funding actual cap")
             }
-            let quantization: QuantizedDecimal?
-            if let policy = policies[reference] {
-                guard policy.scale == component.amount.currency.minorUnits else {
-                    throw DomainValidationError.invalidValue("funding consumption precision")
-                }
-                quantization = try subtotal.quantized(using: policy)
-            } else {
-                quantization = nil
-            }
-            let posted = quantization.map { ExactRational($0.value) } ?? subtotal
+            let (quantization, posted) = try posted(reference, component: component)
             guard try posted.compared(to: ExactRational(component.amount.amount)) != .orderedDescending else {
                 throw DomainValidationError.outOfRange("funding actual consumption")
             }

@@ -272,6 +272,27 @@ extension PortfolioReturnTests {
         #expect(abs(root.value.rawValue) <= 1e-8)
     }
 
+    @Test func aPeriodAfterTheCutoffIsReportedBeforeAMissingRateOfAnEarlierPeriod() throws {
+        let fixture = try AnalyticsFixture()
+        let middle = try fixture.day.adding(days: 10)
+        let context = try FinancialCalculationContext(
+            basis: fixture.context.basis, cutoff: middle, reportingCurrency: .usd, rates: [])
+        func period(_ start: FinancialDate, _ end: FinancialDate) throws -> PortfolioReturnPeriod {
+            try PortfolioReturnPeriod(
+                range: FinancialDateRange(start: start, end: end), opening: Money("100", currency: .eur),
+                closingBeforeFlow: Money("100", currency: .eur), externalFlowAfter: Money("0", currency: .eur))
+        }
+        let unrated = try period(fixture.day, middle)
+        let future = try period(middle, middle.adding(days: 10))
+        let twr = try PortfolioReturnEngine.timeWeighted(
+            context: context, current: context.basis, periods: [unrated, future])
+        #expect(twr.value == nil)
+        #expect(twr.gaps == ["valuation after cutoff"])
+        let rateOnly = try PortfolioReturnEngine.timeWeighted(
+            context: context, current: context.basis, periods: [unrated])
+        #expect(rateOnly.gaps == ["valuation FX"])
+    }
+
     @Test func returnsAreUnavailableAfterTheCutoffInTheReportingCurrency() throws {
         let fixture = try AnalyticsFixture()
         let future = try PortfolioReturnPeriod(

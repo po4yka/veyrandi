@@ -73,11 +73,12 @@ struct RemainingPlanRegressionTests {
                 share: Money("60", currency: .usd))
         }
         let estimate = try fixture.estimate([first])
-        #expect(throws: DomainValidationError.self) {
-            try PlanActualEngine.evaluate(
-                .init(estimate: estimate, ledger: ledger, records: records),
-                context: fixture.context, current: fixture.finance.basis)
-        }
+        // Links above the record amount pay nothing and each one is a gap (owner decision 1).
+        let result = try PlanActualEngine.evaluate(
+            .init(estimate: estimate, ledger: ledger, records: records),
+            context: fixture.context, current: fixture.finance.basis)
+        #expect(result.gaps.count == 2)
+        #expect(result.value?.grossPaid.value == .zero)
     }
     @Test func fulfilmentIsSeparateFromFinancialSettlement() throws {
         let fixture = try RemainingPlanFixture()

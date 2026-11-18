@@ -234,7 +234,7 @@ struct PlanCompletionRulesTests {
         #expect(result.value?.missingFulfilment == [])
     }
 
-    @Test func costOfATrashedSelectedVariantDoesNotBlockCompletion() throws {
+    @Test func aTrashedSelectedVariantIsRejectedAsInThePlanCostEngine() throws {
         let scenario = try Scenario(status: .paid)
         let removed = try PlanVariant(
             metadata: Scenario.trashed(scenario.fixture.finance.metadata),
@@ -248,9 +248,7 @@ struct PlanCompletionRulesTests {
         records.variants.append(removed)
         records.selectedVariants.insert(removed.id)
         records.costs.append(other)
-        let result = try scenario.evaluate(records)
-        #expect(result.value?.canComplete == true)
-        #expect(result.value?.missingFulfilment == [])
+        #expect(throws: DomainValidationError.invalidState("selected variant")) { try scenario.evaluate(records) }
     }
 
     @Test func requiredStageOfAnUnselectedVariantDoesNotBlockCompletion() throws {

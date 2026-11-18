@@ -7,6 +7,7 @@ struct FundingBackingState {
     var backing: [FundingBacking] = []
     var excluded: [ScopedReference<AccountUnit>] = []
     var gaps: Set<FundingGap> = []
+    var inactiveConsumption: Set<ScopedReference<EventComponent>> = []
     var net: ExactRational = .zero
     var assigned: ExactRational = .zero
     var sources: [ScopedReference<AccountUnit>: ExactRational] = [:]
@@ -72,6 +73,7 @@ struct FundingBackingState {
     mutating func resolveAllocations() throws {
         let resolution = try FundingUseResolution.effective(in: read)
         actualCoverage = resolution.coverage
+        inactiveConsumption = resolution.inactive
         let targets = Set(read.records.targets.map(\.id))
         let recorded = Dictionary(grouping: read.records.uses, by: \.allocation.id)
         let effective = Dictionary(grouping: resolution.uses, by: \.allocation.id)

@@ -202,4 +202,55 @@ struct RepeatingPaymentCommandTests {
             try scenario.apply([.event(large), .repeatingPayment(over)], to: smaller, digest: "over")
         }
     }
+
+    @Test("A due amount cannot go below the amount that its links pay")
+    func aDueAmountCannotGoBelowItsLinks() throws {
+        let scenario = try Scenario()
+        let event = try scenario.finance.expense("100")
+        let obligation = try scenario.obligation(scenario.usd("100"))
+        let due = try scenario.occurrence(
+            scenario.finance.day, .obligation(.init(spaceID: scenario.space, id: obligation.id)))
+        let link = try scenario.link(
+            obligation, event,
+            CoverageAmounts(obligationMoney: scenario.usd("60"), actualMoney: scenario.usd("60")))
+        let linked = try scenario.apply(
+            [
+                .event(event),
+                .repeatingPayment(
+                    scenario.plan(occurrences: [due], obligations: [obligation], coverage: [link])),
+            ], digest: "linked")
+        func lowered(to amount: String) throws -> RepeatingPaymentPlan {
+            let plan = try scenario.stored(in: linked)
+            let obligations = try plan.obligations.map {
+                try Obligation(
+                    id: $0.id, metadata: $0.metadata,
+                    terms: .init(direction: .payable, due: scenario.usd(amount), dueDate: scenario.finance.day))
+            }
+            return try RepeatingPaymentPlan(
+                payment: plan.payment, rule: plan.rule, terms: plan.terms, overrides: plan.overrides,
+                occurrences: plan.occurrences, obligations: obligations, coverage: plan.coverage)
+        }
+        #expect(throws: DomainValidationError.repeatingPaymentDueBelowLinks) {
+            try scenario.apply([.repeatingPayment(lowered(to: "50"))], to: linked, digest: "below")
+        }
+        let exact = try scenario.apply([.repeatingPayment(lowered(to: "60"))], to: linked, digest: "exact")
+        #expect(try scenario.stored(in: exact).obligations.first?.terms.due == (try scenario.usd("60")))
+    }
+
+    @Test("An override amount has the currency and the entry precision of its terms")
+    func anOverrideAmountFollowsItsTerms() throws {
+        let scenario = try Scenario()
+        func plan(override amount: Money) throws -> RepeatingPaymentPlan {
+            let base = try scenario.plan()
+            let key = try OccurrenceKey(
+                rule: .init(spaceID: scenario.space, id: scenario.rule.id),
+                terms: .init(spaceID: scenario.space, id: scenario.terms.id), slot: scenario.november)
+            return try RepeatingPaymentPlan(
+                payment: base.payment, rule: base.rule, terms: base.terms,
+                overrides: [CalendarOverride(key: key, amount: amount)])
+        }
+        #expect(throws: DomainValidationError.currencyMismatch) { try plan(override: Money("90", currency: .eur)) }
+        #expect(throws: DomainValidationError.self) { try plan(override: Money("90.005", currency: .usd)) }
+        #expect(try plan(override: scenario.usd("90")).overrides.first?.amount == (try scenario.usd("90")))
+    }
 }

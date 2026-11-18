@@ -33,6 +33,8 @@ public enum PortfolioReturnEngine {
         var growth = ExactRational.one
         var wasQuantized = false
         var prior: PortfolioReturnPeriod?
+        // The cutoff check of every period comes before any conversion gap, so a missing rate is reported last.
+        var missingRate = false
         for period in periods {
             guard let opening = period.opening, let closing = period.closingBeforeFlow else {
                 return try .init(context: context, formula: "portfolio.twr", value: nil, gaps: ["missing valuation"])
@@ -51,7 +53,9 @@ public enum PortfolioReturnEngine {
             guard let first = try PortfolioReturnExchange.convert(opening, on: period.range.start, context: context),
                 let last = try PortfolioReturnExchange.convert(closing, on: period.range.end, context: context)
             else {
-                return try .init(context: context, formula: "portfolio.twr", value: nil, gaps: ["valuation FX"])
+                missingRate = true
+                prior = period
+                continue
             }
             let factor = try last.value.divided(by: first.value)
             factors.append(factor)
@@ -59,6 +63,9 @@ public enum PortfolioReturnEngine {
             wasQuantized = wasQuantized || product.wasRounded
             growth = ExactRational(product.value)
             prior = period
+        }
+        guard !missingRate else {
+            return try .init(context: context, formula: "portfolio.twr", value: nil, gaps: ["valuation FX"])
         }
         return try .init(
             context: context, formula: "portfolio.twr",

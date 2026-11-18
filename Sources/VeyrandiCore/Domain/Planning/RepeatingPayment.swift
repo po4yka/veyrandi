@@ -71,6 +71,14 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         }
         try ObligationCalendar.validateExpansion(
             rule: rule, terms: terms.map(\.recurrence), existing: occurrences, overrides: overrides, limit: 10000)
+        // An override amount replaces the amount of the terms of its slot, so it has their currency.
+        for override in overrides {
+            guard let amount = override.amount else { continue }
+            let owners = terms.filter { $0.recurrence.terms.effective.contains(override.key.slot) }
+            guard owners.isEmpty || owners.contains(where: { $0.amount.currency == amount.currency }) else {
+                throw DomainValidationError.currencyMismatch
+            }
+        }
         try PlanningValidation.unique(obligations.map(\.id))
         try PlanningValidation.unique(coverage.map(\.id))
         let obligationIDs = Set(obligations.map(\.id))
@@ -300,22 +308,40 @@ extension LedgerCommandWorkingRead {
             guard let obligation = plan.obligations.first(where: { $0.id == link.obligation.id }) else {
                 throw DomainValidationError.missingReference("repeating payment obligation")
             }
-            let paid = try RepeatingPaymentPlan.paidCoverage(in: repeatingPayments, events: events)
-            let active = plan.coverage.filter {
-                $0.metadata.state.hasFinancialEffect && $0.obligation.id == obligation.id
-            }
-            // A link that its record pays in part counts for the same part of its obligation amount, so a link in
-            // another currency stays in the currency of the obligation.
-            var total = ExactRational.zero
-            for value in active {
-                try value.amounts.obligationMoney.require(currency: obligation.terms.due.currency)
-                guard let part = paid[value.id] else { continue }
-                let share = try ExactRational(part.amount).divided(by: ExactRational(value.amounts.actualMoney.amount))
-                total = try total.adding(ExactRational(value.amounts.obligationMoney.amount).multiplied(by: share))
-            }
+            let total = try coveredTotal(obligation, in: plan)
             guard try total.compared(to: ExactRational(obligation.terms.due.amount)) != .orderedDescending else {
                 throw DomainValidationError.outOfRange("repeating payment coverage")
             }
         }
+        // An edit cannot lower a due amount below what its links already pay: the remaining amount would be negative.
+        let earlierDue = Dictionary(
+            (old?.obligations ?? []).map { ($0.id, $0.terms.due) }, uniquingKeysWith: { first, _ in first })
+        for obligation in plan.obligations where obligation.metadata.state.hasFinancialEffect {
+            guard let before = earlierDue[obligation.id], before != obligation.terms.due else { continue }
+            let total = try coveredTotal(obligation, in: plan)
+            guard try total.compared(to: ExactRational(obligation.terms.due.amount)) != .orderedDescending else {
+                throw DomainValidationError.repeatingPaymentDueBelowLinks
+            }
+        }
     }
+
+    /// What the active links of `obligation` pay now, in its currency. A link that its record pays in part counts
+    /// for the same part of its obligation amount, so a link in another currency stays in the obligation currency.
+    private func coveredTotal(_ obligation: Obligation, in plan: RepeatingPaymentPlan) throws -> ExactRational {
+        let paid = try RepeatingPaymentPlan.paidCoverage(in: repeatingPayments, events: events)
+        var total = ExactRational.zero
+        for value in plan.coverage
+        where value.metadata.state.hasFinancialEffect && value.obligation.id == obligation.id {
+            try value.amounts.obligationMoney.require(currency: obligation.terms.due.currency)
+            guard let part = paid[value.id] else { continue }
+            let share = try ExactRational(part.amount).divided(by: ExactRational(value.amounts.actualMoney.amount))
+            total = try total.adding(ExactRational(value.amounts.obligationMoney.amount).multiplied(by: share))
+        }
+        return total
+    }
+}
+
+extension DomainValidationError {
+    /// The edit lowers the due amount of an obligation below the amount that its links pay.
+    public static let repeatingPaymentDueBelowLinks = outOfRange("repeating payment due below its links")
 }

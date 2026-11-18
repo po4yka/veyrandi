@@ -41,6 +41,7 @@ extension ObligationCalendar {
                 throw DomainValidationError.invalidValue("skipped override")
             }
             try override.amount?.requirePositive()
+            try override.amount?.requireEntryPrecision()
         }
         try PlanningValidation.unique(overrides.map(\.key.slot))
         let generators = terms.filter { $0.terms.metadata.state.hasFinancialEffect }

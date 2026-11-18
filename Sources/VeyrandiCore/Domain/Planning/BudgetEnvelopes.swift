@@ -30,18 +30,25 @@ public struct BudgetLimitMove: DomainEntity, Hashable, Sendable {
 
 extension BudgetPlan {
     /// True when the rules are category envelopes with their own limits.
-    public var hasEnvelopes: Bool { rules.contains { $0.limit != nil } }
+    public var hasEnvelopes: Bool { rules.contains { $0.limit != nil && $0.metadata.state.hasFinancialEffect } }
 
     /// The envelope limit plus the incoming and minus the outgoing moves of the period.
     public func envelopeCapacity(rule: EntityID<BudgetRule>, period: EntityID<BudgetPeriod>) throws -> Money {
-        guard let envelope = rules.first(where: { $0.id == rule }), let limit = envelope.limit else {
+        guard let envelope = rules.first(where: { $0.id == rule && $0.metadata.state.hasFinancialEffect }),
+            let limit = envelope.limit
+        else {
             throw DomainValidationError.missingReference("budget envelope")
         }
         guard periods.contains(where: { $0.id == period }) else {
             throw DomainValidationError.missingReference("budget period")
         }
+        // A move counts only between two live envelopes, so the capacities of a period add up to the limits.
+        let live = Set(rules.filter { $0.limit != nil && $0.metadata.state.hasFinancialEffect }.map(\.id))
         var capacity = limit
-        for move in limitMoves where move.period == period {
+        for move in limitMoves
+        where move.period == period && move.metadata.state.hasFinancialEffect && live.contains(move.source)
+            && live.contains(move.destination)
+        {
             if move.destination == rule { capacity = try capacity.adding(move.money) }
             if move.source == rule { capacity = try capacity.subtracting(move.money) }
         }
@@ -51,6 +58,8 @@ extension BudgetPlan {
     static func validateEnvelopes(
         budget: Budget, schedule: BudgetSchedule, rules: [BudgetRule]
     ) throws {
+        // A rule without financial effect is no envelope: the engine ignores it, so the total ignores it too.
+        let rules = rules.filter { $0.metadata.state.hasFinancialEffect }
         guard rules.contains(where: { $0.limit != nil }) else { return }
         guard budget.definition.mode == .expenseLimit else {
             throw DomainValidationError.invalidValue("cash budget rule limit")
@@ -94,8 +103,10 @@ extension BudgetPlan {
 
     func requireNonnegativeEnvelopeCapacity() throws {
         for period in Set(limitMoves.map(\.period)) {
-            for rule in rules where try envelopeCapacity(rule: rule.id, period: period).isNegative {
-                throw DomainValidationError.outOfRange("budget envelope capacity")
+            for rule in rules where rule.metadata.state.hasFinancialEffect {
+                guard try !envelopeCapacity(rule: rule.id, period: period).isNegative else {
+                    throw DomainValidationError.outOfRange("budget envelope capacity")
+                }
             }
         }
     }
@@ -141,7 +152,8 @@ extension PlanningCatalog {
     /// the same budget. Otherwise the spending of the child counts twice.
     static func validateEnvelopeLineage(_ plan: BudgetPlan, categories: [EntityID<Category>: Category]) throws {
         guard plan.hasEnvelopes else { return }
-        let used = Set(plan.rules.flatMap { $0.selection.categories.map(\.id) })
+        let used = Set(
+            plan.rules.filter { $0.metadata.state.hasFinancialEffect }.flatMap { $0.selection.categories.map(\.id) })
         for id in used where Category.ancestors(of: id, in: categories).contains(where: used.contains) {
             throw DomainValidationError.invalidValue("budget envelope category")
         }

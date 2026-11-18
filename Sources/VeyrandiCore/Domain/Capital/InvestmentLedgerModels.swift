@@ -111,20 +111,73 @@ public struct InvestmentHoldingPlan: Hashable, Sendable {
         try CapitalArithmetic.scoped(records.disposals, space: position.metadata.spaceID)
         self.position = position; self.costCurrency = costCurrency; self.records = records
     }
+    /// The corporate actions that this holding follows: those of its asset up to its conversion, then those of
+    /// each target asset from after the conversion that led to it up to its own next conversion (A to B, then B
+    /// to C, or back to A). An action of one date belongs to the asset held at the start of that date. A target
+    /// that `assets` does not hold ends the chain.
+    public func chainActions(asset: InvestmentAsset, assets: [InvestmentAsset]) -> [CorporateAction] {
+        chain(asset: asset, assets: assets, earlierTargetActions: false)
+    }
+
+    /// With `earlierTargetActions`, a target asset also brings its actions from before the conversion. A holding
+    /// ignores them for quantity, because it applies an action only while it holds that asset, but a valuation
+    /// needs them: a quote of the target from before its split cannot price the holding.
+    private func chain(
+        asset: InvestmentAsset, assets: [InvestmentAsset], earlierTargetActions: Bool
+    ) -> [CorporateAction] {
+        var result: [CorporateAction] = []
+        var included: Set<EntityID<CorporateAction>> = []
+        var current = asset
+        var after = position.basis.asOf
+        var isSource = true
+        // Each step needs a conversion after the last one, so the loop ends with the actions.
+        while true {
+            let conversion = current.actions.filter {
+                guard case .conversion = $0.kind else { return false }
+                return $0.metadata.state.hasFinancialEffect && $0.date > after
+            }.min { $0.date < $1.date }
+            for action in current.actions
+            where (conversion.map { action.date <= $0.date } ?? true)
+                && (isSource || earlierTargetActions || action.date > after)
+                && included.insert(action.id).inserted
+            {
+                result.append(action)
+            }
+            guard let conversion, case .conversion(let target, _) = conversion.kind,
+                let next = assets.first(where: { $0.asset.id == target.id })
+            else { return result }
+            current = next
+            after = conversion.date
+            isSource = false
+        }
+    }
+    /// `assets` holds the assets that a conversion of `asset` can lead to; without it only `asset` is followed.
     public func holdingInput(
-        asset: InvestmentAsset, events: [LedgerEvent], units: [AccountUnit]
+        asset: InvestmentAsset, assets: [InvestmentAsset] = [], events: [LedgerEvent], units: [AccountUnit]
     ) -> AssetPositionInput {
         .init(
-            position: position, asset: asset.asset, movements: records.movements, actions: asset.actions,
+            position: position, asset: asset.asset, movements: records.movements,
+            actions: chain(asset: asset, assets: assets, earlierTargetActions: true),
             adjustmentCosts: records.adjustmentCosts, movementCosts: records.movementCosts,
             basisTreatments: records.basisTreatments, events: events, accountUnits: units)
     }
-    public func costInput(asset: InvestmentAsset, events: [LedgerEvent], units: [AccountUnit]) -> CostBasisRecords {
+    public func costInput(
+        asset: InvestmentAsset, assets: [InvestmentAsset] = [], events: [LedgerEvent], units: [AccountUnit]
+    ) -> CostBasisRecords {
         let base = CostBasisRecords(
             position: position, lots: records.lots, trades: records.trades,
             disposals: records.disposals, events: events, accountUnits: units)
         return .init(
-            base: base, actions: asset.actions, acquisitionTrades: records.acquisitionTrades,
+            base: base, actions: chainActions(asset: asset, assets: assets),
+            acquisitionTrades: records.acquisitionTrades,
             cashSelections: records.cashSelections, corporateLots: records.corporateLots)
+    }
+}
+
+extension AssetHolding {
+    /// The asset record whose quotes price this holding: after a conversion it is the target asset. A target that
+    /// `assets` does not hold leaves `source`, whose quotes cannot price the new asset.
+    public func pricedAsset(source: InvestmentAsset, assets: [InvestmentAsset]) -> InvestmentAsset {
+        assets.first { $0.asset.id == asset.id } ?? source
     }
 }

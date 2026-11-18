@@ -163,6 +163,13 @@ A comparison expressed as a low-target-high estimate range SHALL retain ordered 
 - **WHEN** aligned plan estimates [100, 200, 300] and [50, 190, 400] are compared
 - **THEN** the difference range is [-300, 10, 250].
 
+### Requirement: Forecast balance floor path
+The forecast balance floor SHALL be one amount in the reporting currency for all money, and it SHALL apply to the reporting path only. A native currency path holds part of the money, so its floor MUST be zero and its floor shortage equals its deficit.
+
+#### Scenario: Floor with two currencies
+- **WHEN** the reporting currency is EUR, the floor is 1000 EUR, and the units hold 200 EUR and 5000 USD with a rate
+- **THEN** the EUR native path reports no floor shortage and the reporting path compares the converted total with 1000 EUR
+
 ### Requirement: Forecast gap currency attribution
 Each native currency path SHALL report a forecast gap when the gap concerns money in that currency. A missing replacement obligation SHALL belong to the currency of the assumption it should replace, and to every path when that assumption has no amount. A covered-outside-horizon gap SHALL belong to the currency of the obligation and of the covered actual. A dropped flow MUST NOT leave its native path complete.
 
@@ -287,6 +294,21 @@ Funding records SHALL be rejected when an effective allocation belongs to a targ
 #### Scenario: Use of a trashed allocation
 - **WHEN** an effective consumption references a trashed allocation
 - **THEN** read construction fails with an invalid state and the actual cap is unchanged
+
+### Requirement: Funding consumption of a removed or lowered record
+A consumption whose record has no financial effect, or whose record amount is below the posted consumption of its uses, SHALL stay stored and MUST NOT count. Its money stays allocated, the record has no actual coverage, and the funding run SHALL name the record as an inactive consumption. An inactive consumption MUST NOT make the run incomplete. Acceptance MUST reject a new consumption of such a record.
+
+#### Scenario: Removed record
+- **WHEN** a record with an accepted consumption of 200 from an allocation of 300 is trashed
+- **THEN** the allocation holds 300, the run names the record as an inactive consumption, and a restore of the record makes the consumption count again
+
+#### Scenario: Record corrected below its consumption
+- **WHEN** a record with accepted consumptions of 120 and 80 is corrected from 200 to 150
+- **THEN** neither consumption counts, the allocation holds its full amount, and the run names the record as an inactive consumption
+
+#### Scenario: New consumption of an inactive record
+- **WHEN** a new consumption names a record whose consumption is inactive
+- **THEN** acceptance fails and the stored records are unchanged
 
 ### Requirement: Funding exchange selection
 Funding and forecast conversions SHALL use the dated direct-or-inverse selection of the financial values rules, including its direct quote precedence. An inverse-only rate converts exactly. A direct quote SHALL win over an inverted quote of the same date, even when the two are not reciprocal. A funding or forecast rate set SHALL hold at most one rate for each ordered currency pair, and building a read with a second rate for the same ordered pair MUST fail as a duplicate identity. In a calculation context, which can hold several rates for one pair, quotes of one orientation dated the same day whose rates differ SHALL fail as a conflict at selection. Evaluation, proposal, acceptance, forecast and goal progress SHALL agree on one rate set.
@@ -882,6 +904,17 @@ Plan actual evaluation MUST reject an active link to a cost without financial ef
 - **WHEN** an active link references a cost of an unselected variant
 - **THEN** the link adds nothing to the totals and evaluation adds a gap that names the link
 
+### Requirement: Plan links to a removed or lowered record
+An active plan link whose record has no financial effect, or whose record amount is below the total of its active links, SHALL stay stored, SHALL add nothing to the totals, and SHALL add a gap that names the link. Variance and unpaid cash SHALL be unavailable. A link to a record that does not exist MUST be rejected with a missing-reference error.
+
+#### Scenario: Link to a trashed record
+- **WHEN** an active link of 30 references a record that is trashed
+- **THEN** gross paid excludes the 30, evaluation does not throw, and a gap names the link
+
+#### Scenario: Record corrected below its links
+- **WHEN** links of 40 and 30 reference one record that is corrected to 60
+- **THEN** neither link adds to the totals and a gap names each link
+
 ### Requirement: Trashed plan has no actual result
 When the estimate has no value because the root plan is trashed, plan actual evaluation SHALL return no value with the gaps of the estimate after it validates the supplied links. It MUST NOT throw because the plan has payable commitments.
 
@@ -908,7 +941,7 @@ Plan actual and plan completion evaluation SHALL reject an input with more than 
 - **THEN** evaluation completes
 
 ### Requirement: Plan completion selection and lifecycle
-Plan completion SHALL take the selected variant identifiers. It MUST ignore required costs of unselected variants and of variants without financial effect. It MUST ignore milestones without financial effect, so a trashed required milestone does not block completion. A selected variant without financial effect SHALL be rejected with an invalid-state error after the trashed-plan check.
+Plan completion SHALL take the selected variant identifiers. It MUST ignore required costs of unselected variants. It MUST ignore milestones without financial effect, so a trashed required milestone does not block completion. A selected variant without financial effect SHALL be rejected with an invalid-state error after the trashed-plan check.
 
 #### Scenario: Required cost of an unselected alternative
 - **WHEN** a required cost belongs to an alternative variant that is not selected
@@ -917,6 +950,10 @@ Plan completion SHALL take the selected variant identifiers. It MUST ignore requ
 #### Scenario: Trashed required milestone
 - **WHEN** a required milestone with status pending is trashed
 - **THEN** it is not in the missing milestone set
+
+#### Scenario: Trashed selected variant
+- **WHEN** an effective plan lists a trashed variant as selected
+- **THEN** plan completion throws an invalid-state error, as plan cost evaluation does
 
 ### Requirement: Completion retained evidence
 Plan completion SHALL capture the supplied obligation records and SHALL return the optional stage set and the required milestone set that decided the outcome.
@@ -1173,8 +1210,34 @@ The due amount of an obligation and both amounts of a paid coverage SHALL have n
 - **WHEN** coverage amounts with an obligation money or actual money of 100.005 USD are made
 - **THEN** construction fails with precision loss
 
+### Requirement: Calendar override amount
+The amount of a calendar override SHALL be positive and SHALL have no more fractional digits than its currency allows. In a repeating payment, the amount MUST have the currency of the terms that are effective on the nominal slot, or construction fails with a currency mismatch.
+
+#### Scenario: Override in another currency
+- **WHEN** a repeating payment with terms in USD has an override of 90.00 EUR for a slot of those terms
+- **THEN** construction fails with a currency mismatch
+
+#### Scenario: Sub-minor override amount
+- **WHEN** an override amount of 90.005 USD is validated
+- **THEN** validation fails with precision loss
+
+### Requirement: Repeating payment due amount and its links
+A repeating payment edit that changes the due amount of an obligation MUST be rejected when the active links of that obligation pay more than the new due amount. A record correction that lowers what a link pays is still accepted, because a read limits each link to what its record holds.
+
+#### Scenario: Due amount lowered below its links
+- **WHEN** an obligation of 100.00 has a link that pays 60.00 and an edit sets the due amount to 50.00
+- **THEN** the edit fails with an out-of-range error and the stored payment is unchanged
+
+#### Scenario: Due amount lowered to its links
+- **WHEN** the same edit sets the due amount to 60.00
+- **THEN** the edit is accepted and nothing remains to pay
+
 ### Requirement: Plan cost estimate revisions and expiry
-A plan cost input SHALL accept estimate revisions. Each revision MUST belong to the input space and MUST name a component of the input. A revision with financial effect for a component priced by a unit price MUST be rejected with an invalid value. The effective revision of a component is the revision with financial effect, observed before the end of the cutoff day in UTC, that has the latest observation time. Equal observation times SHALL select the higher record revision, then the lower revision ID. The effective revision replaces the estimate range of its component. When the expiry time of the effective revision is earlier than the start of the cutoff day in UTC, the result SHALL list the gap "expired estimate" followed by the component ID, with the cost kind of the component, and SHALL keep the values. A trashed revision, a revision observed after the cutoff day and a component without revision MUST NOT change the result. Each revision SHALL be a captured input with its observation time, expiry time and range.
+A plan cost input SHALL accept estimate revisions. Each revision MUST belong to the input space and MUST name a component of the input. A revision with financial effect for a component priced by a unit price MUST be rejected with an invalid value. The effective revision of a component is the revision with financial effect, observed before the end of the cutoff day in UTC, that has the latest observation time. Equal observation times SHALL select the higher record revision, then the lower revision ID. The effective revision replaces the estimate range of its component. When the expiry time of the effective revision is earlier than the start of the cutoff day in UTC, the result SHALL list the gap "expired estimate" followed by the component ID, with the cost kind of the component, and SHALL keep the values. A trashed revision, a revision observed after the cutoff day and a component without revision MUST NOT change the result. Each revision SHALL be a captured input with its observation time, expiry time and range. The day bounds SHALL be in UTC, because a financial date has no zone and the same records MUST select the same revision on every device.
+
+#### Scenario: Evening observation west of UTC
+- **WHEN** a revision is observed at 20:00 on the cutoff day in a zone 8 hours behind UTC
+- **THEN** its observation time is after the end of the cutoff day in UTC, and the revision is effective from the next cutoff day
 
 #### Scenario: Effective revision prices the component
 - **WHEN** a component has the estimate target 100 and two revisions observed on different days with targets 120 and 150
@@ -1563,16 +1626,20 @@ A subscription SHALL store one type from video, music, cloud storage, mobile, in
 ### Requirement: Subscription payment exposure
 
 Core SHALL group the charging subscriptions of a space by paying account with
-their count and normalized monthly reporting amount, and SHALL count
-subscriptions without a reporting rate separately instead of converting them at
-an assumed rate. Subscriptions in a currency other than the reporting currency
-SHALL show their original amount and the converted amount or an unavailable
-rate.
+their count and their normalized monthly amounts. The monthly totals of a group
+SHALL stay per currency: Core MUST NOT convert a subscription amount and MUST
+NOT assume a rate between currencies. A subscription whose current terms have no
+price SHALL be counted separately and left out of the totals.
 
-#### Scenario: Missing rate
+#### Scenario: Two currencies on one account
 
-- **WHEN** a subscription charges 30.00 GEL a month and no current GEL rate exists
-- **THEN** its account group counts one subscription without a current rate and its reporting total excludes it
+- **WHEN** one account pays subscriptions of 10.00 USD and 30.00 GEL a month
+- **THEN** its group has the monthly totals 10.00 USD and 30.00 GEL and no converted amount
+
+#### Scenario: Unknown price
+
+- **WHEN** a charging subscription has current terms without a price
+- **THEN** its account group counts one subscription without a price and its totals exclude it
 
 ### Requirement: Paying account expiry decision points
 
@@ -1663,12 +1730,17 @@ Review days and return windows SHALL schedule system reminders with generic text
 
 ### Requirement: Budget envelopes
 
-An expense-limit budget SHALL be able to hold category envelopes. Each envelope SHALL have one category and a limit, and the budget limit SHALL equal the sum of the envelope limits. A budget with envelopes SHALL count only the spending of its envelope categories.
+An expense-limit budget SHALL be able to hold category envelopes. Each envelope SHALL have one category and a limit, and the budget limit SHALL equal the sum of the envelope limits. A budget with envelopes SHALL count only the spending of its envelope categories. A rule without financial effect is not an envelope: its limit, its category and the moves that name it MUST NOT count in the envelope total, the category check or an envelope capacity.
 
 #### Scenario: Envelope total
 
 - **WHEN** a budget has Groceries 250.00, Eating out 120.00, and Transport 30.00
 - **THEN** its limit is 400.00 and its spending is the spending of those three categories
+
+#### Scenario: Trashed envelope rule
+
+- **WHEN** that budget also holds a trashed rule for Transport with the limit 50.00
+- **THEN** the budget is valid with the limit 400.00, and the trashed rule has no capacity
 
 ### Requirement: Cover overspend
 

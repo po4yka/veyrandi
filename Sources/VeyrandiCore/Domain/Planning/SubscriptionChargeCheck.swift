@@ -33,10 +33,11 @@ public enum SubscriptionChargeChecks {
     public static let windowDays = 3
 
     public static func evaluate(
-        _ plans: [SubscriptionPlan], ledger: LedgerBook, today: FinancialDate
+        _ plans: [SubscriptionPlan], ledger: LedgerBook, links: [SubscriptionActualLink] = [], today: FinancialDate
     ) throws -> [SubscriptionChargeCheck] {
         let monthStart = try FinancialDate(year: today.year, month: today.month, day: 1)
-        var used: Set<EntityID<EventComponent>> = []
+        // A record with an active subscription link is already matched, so it is not a candidate.
+        var used = Set(links.filter { $0.metadata.state.hasFinancialEffect }.map(\.actual.id))
         var checks: [SubscriptionChargeCheck] = []
         for plan in plans.sorted(by: { $0.subscription.name < $1.subscription.name }) {
             guard plan.subscription.metadata.state.isActive, plan.subscription.metadata.spaceID == ledger.spaceID

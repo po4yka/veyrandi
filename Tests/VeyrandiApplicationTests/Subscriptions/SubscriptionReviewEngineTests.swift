@@ -108,6 +108,17 @@ struct SubscriptionReviewEngineTests {
             return
         }
         #expect(found.map(\.date) == [try fixture.day(2026, 9, 22), try fixture.day(2026, 9, 23)])
+        // A record with an active subscription link is already matched, so the other record is the only candidate.
+        let link = try SubscriptionActualLink(
+            metadata: RecordMetadata(spaceID: ledger.spaceID),
+            subscription: .init(spaceID: ledger.spaceID, id: video.subscription.id),
+            actual: .init(spaceID: ledger.spaceID, id: found[0].component), share: found[0].amount)
+        let linked = try SubscriptionChargeChecks.evaluate([video], ledger: ledger, links: [link], today: fixture.today)
+        guard case .matched(let only) = linked.first?.result else {
+            Issue.record("Video streaming is not matched after the link")
+            return
+        }
+        #expect(only.component == found[1].component)
         #expect(byName["Mobile plan"] == .waiting)
         #expect(byName["Gym"] == .notFound)
     }

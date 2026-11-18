@@ -15,10 +15,17 @@ enum NativeOverviewCapitalSources {
         var rows = try accounts(read: read, context: context, linked: linked)
         var debtValues: [EntityID<Debt>: ExactQuantity?] = [:]
         for plan in debts {
-            let input = try plan.calculation(events: read.ledger.events)
-            let result = try DebtEngine.evaluate(input, context: context, currentBasis: read.basis)
-            let value = try result.value.map {
-                try $0.principal.adding($0.interest).adding($0.fees).subtracting($0.overpayment)
+            // A debt that cannot be evaluated is a row without a value, so the other rows still read and net
+            // worth shows the gap. A stale read is not a debt defect and still fails the whole read.
+            let value: ExactQuantity?
+            do {
+                let input = try plan.calculation(events: read.ledger.events)
+                let result = try DebtEngine.evaluate(input, context: context, currentBasis: read.basis)
+                value = try result.value.map {
+                    try $0.principal.adding($0.interest).adding($0.fees).subtracting($0.overpayment)
+                }
+            } catch let error as DomainValidationError where error != .conflict {
+                value = nil
             }
             let sourceSigned = try value.map {
                 try plan.debt.definition.direction == .owed ? $0.scaled(by: .one.negated()) : $0
@@ -108,11 +115,17 @@ enum NativeOverviewCapitalSources {
                 continue
             }
             let holding = try AssetPositionRun.evaluate(
-                plan.holdingInput(asset: asset, events: read.ledger.events, units: read.ledger.units),
+                plan.holdingInput(
+                    asset: asset, assets: read.ledger.capital.assets, events: read.ledger.events,
+                    units: read.ledger.units),
                 context: context, currentBasis: read.basis)
             var value: ExactQuantity?
             var estimated = false
+            var name = asset.asset.definition.name
             if let position = holding.value {
+                // After a conversion the holding is of the target asset, which names and prices it.
+                let asset = position.pricedAsset(source: asset, assets: read.ledger.capital.assets)
+                name = asset.asset.definition.name
                 quantities[plan.position.id] = try ExactRational(position.quantity).multiplied(
                     by: ExactRational(position.ownership))
                 let selected = asset.selectedQuote.flatMap { selected in asset.quotes.first { $0.id == selected.id } }
@@ -131,7 +144,7 @@ enum NativeOverviewCapitalSources {
             }
             rows.append(
                 .init(
-                    id: "holding:\(plan.position.id.rawValue)", name: asset.asset.definition.name,
+                    id: "holding:\(plan.position.id.rawValue)", name: name,
                     route: .holding(plan.position.id), signed: value, isEstimated: estimated))
         }
         return (rows, quantities)

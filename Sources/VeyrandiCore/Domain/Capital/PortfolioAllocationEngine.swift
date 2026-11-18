@@ -40,10 +40,14 @@ public enum PortfolioAllocationEngine {
         var gaps: [String] = []
         let valued = Set(valuations.map(\.holding.asset))
         let unvalued = Set(targets.map(\.asset)).subtracting(valued).union(unpriced)
-        gaps.append(contentsOf: unvalued.map { _ in "missing portfolio valuation" })
+        gaps.append(
+            contentsOf: unvalued.map(\.id.rawValue.uuidString).sorted().map { "missing portfolio valuation \($0)" })
         for valuation in valuations {
             try valuation.holding.asset.require(spaceID: context.basis.spaceID)
-            guard let value = valuation.reportingValue else { gaps.append("missing portfolio valuation"); continue }
+            guard let value = valuation.reportingValue else {
+                gaps.append("missing portfolio valuation \(valuation.holding.asset.id.rawValue.uuidString)")
+                continue
+            }
             try value.unit.requireMatching(total.unit)
             guard !value.value.isNegative else { throw DomainValidationError.outOfRange("negative portfolio value") }
             values[valuation.holding.asset] = try

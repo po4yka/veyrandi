@@ -73,6 +73,13 @@ Core SHALL reduce signed cash, owned assets, receivables and distinct liabilitie
 - **WHEN** cash 100 and linked liability account/debt both represent owed 30
 - **THEN** net worth is 70, not 40; unknown asset value remains a coverage gap.
 
+### Requirement: Overview capital read with a debt that cannot be evaluated
+When the evaluation of one debt fails with a validation error, the Overview capital read SHALL keep the row of that debt without a value and with an unknown sign, and SHALL keep every other row. Net worth and the side totals SHALL be unavailable with a gap. A stale read MUST still fail the whole read.
+
+#### Scenario: Debt beyond the evaluation horizon
+- **WHEN** one debt was opened more than 36600 days before the cutoff and another debt owes 50
+- **THEN** the read returns both rows, the first without a value, and net worth is unavailable
+
 ### Requirement: Card reserve calculation
 Core SHALL separate signed card balance, debt and positive credit. Reviewed funded purchases reassign category backing to repayment reserve; repayment consumes reserve without new expense. Refunds, credits, fees, old debt and shortage remain distinct. Atomic acceptance uses common read freshness.
 
@@ -1081,6 +1088,17 @@ A portfolio allocation SHALL return no weights and a gap when a target asset has
 #### Scenario: Listed unpriced holding
 - **WHEN** a priced asset X has target 1 and the caller lists unpriced holding Z
 - **THEN** the allocation has no value and a gap names Z
+
+### Requirement: Converted holding follows its new asset
+A holding SHALL follow the corporate actions of its asset and, after each effective conversion, the actions of the target asset that are dated after that conversion. After a conversion, the quotes and the quote policy of the target asset SHALL value the holding. When the catalog does not hold the target asset, the chain ends there and the holding reports a missing price.
+
+#### Scenario: Split of the target after a conversion
+- **WHEN** 3 units of A convert to B at ratio 2 on day 2, and B has splits of ratio 5 on day 1 and on day 3
+- **THEN** the holding has 30 units of B, the split of day 1 is not applied, and a quote of B values the holding
+
+#### Scenario: Target outside the catalog
+- **WHEN** a conversion names a target asset that the catalog does not hold
+- **THEN** the quantity follows the conversion ratio and the valuation reports a missing price
 
 ### Requirement: Zero-quantity valuation
 A holding whose quantity times ownership is zero SHALL value to exactly zero in the reporting currency without a quote and without a price gap. A zero valuation retains no quote.

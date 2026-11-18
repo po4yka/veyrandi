@@ -59,6 +59,7 @@ struct FundingConsumptionTests {
         let trashed = try run(.trashed(removedAt: Date(timeIntervalSince1970: 100)))
         #expect(trashed.outstanding[allocation.id] == (try Money("300", currency: .eur)))
         #expect(trashed.actualCoverage.isEmpty)
+        #expect(trashed.inactiveConsumption == [reference])
 
         // A new use cannot name the removed record.
         var mutation = FundingMutation()
@@ -76,6 +77,52 @@ struct FundingConsumptionTests {
         records.events = []
         #expect(throws: DomainValidationError.missingReference("funding consumption actual")) {
             try fundingRun(basis: basis, records: records)
+        }
+    }
+
+    /// Owner decision 1: a record corrected below its consumed total keeps its uses, but they do not count.
+    @Test func consumptionAboveACorrectedRecordIsInactiveAndReported() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, assigned: "300")
+        let unit = try #require(records.units.first)
+        let allocation = try #require(records.allocations.first)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let componentID = EntityID<EventComponent>()
+        let reference = ScopedReference(spaceID: basis.spaceID, id: componentID)
+        func use(_ amount: String) throws -> FundingUse {
+            try FundingUse(
+                metadata: metadata, allocation: .init(spaceID: basis.spaceID, id: allocation.id),
+                money: Money(amount, currency: .eur), kind: .consumed(reference))
+        }
+        records.uses = [try use("120"), try use("80")]
+        func run(recordAmount: String) throws -> FundingRun {
+            let component = try EventComponent(
+                id: componentID, metadata: metadata, purpose: .expense, amount: Money(recordAmount, currency: .eur))
+            let movement = try AccountMovement(
+                metadata: metadata, component: reference, unit: unit,
+                amount: Money(recordAmount, currency: .eur).negated())
+            records.events = [
+                try LedgerEvent(
+                    metadata: metadata, dates: .init(financialDate: executionDay(3)),
+                    content: .init(components: [component], movements: [movement]))
+            ]
+            return try fundingRun(basis: basis, records: records)
+        }
+        let before = try run(recordAmount: "200")
+        #expect(before.outstanding[allocation.id] == (try Money("100", currency: .eur)))
+        #expect(before.inactiveConsumption.isEmpty)
+
+        let corrected = try run(recordAmount: "150")
+        #expect(corrected.outstanding[allocation.id] == (try Money("300", currency: .eur)))
+        #expect(corrected.actualCoverage.isEmpty)
+        #expect(corrected.inactiveConsumption == [reference])
+        #expect(corrected.isComplete == before.isComplete)
+
+        // A new use cannot add to a record that is already consumed above its amount.
+        var mutation = FundingMutation()
+        mutation.uses = [try use("10")]
+        #expect(throws: DomainValidationError.outOfRange("funding actual consumption")) {
+            try FundingEngine.accept(run: corrected, mutation: mutation, currentReadBasis: basis)
         }
     }
 
