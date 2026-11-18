@@ -67,4 +67,28 @@ struct NativeStaleReviewAbandonTests {
         }
         #expect(try await fixture.reviews.read(spaceID: space) == [current])
     }
+
+    @Test("A retained review of another store can be discarded, and it writes no cancellation for this store")
+    func reviewOfAnotherStoreIsDiscardable() async throws {
+        let fixture = try await ReviewedExecutorFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.folder) }
+        let base = fixture.base, space = base.space
+        let own = try NativeReviewedLedgerCommand(
+            command: base.command("foreign", [.account(base.source)]), source: fixture.source, preparedAt: base.instant)
+        let basis = try CalculationReadBasis(
+            spaceID: space, principal: fixture.source.basis.principal, storeID: UUID(),
+            storeGeneration: fixture.source.basis.storeGeneration, accessRevision: fixture.source.basis.accessRevision)
+        let foreign = try NativeReviewedLedgerCommand(
+            command: own.command, basis: basis, units: own.units, preparedAt: base.instant)
+        try await fixture.reviews.retain(foreign)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await fixture.executor.execute(foreign, at: base.instant)
+        }
+        let outcome = try await fixture.executor.abandon(
+            operationID: foreign.operationID, payloadDigest: foreign.command.identity.payloadDigest,
+            expectedBasis: foreign.basis, at: base.instant)
+        #expect(outcome.disposition == .discarded)
+        #expect(try await fixture.reviews.read(spaceID: space).isEmpty)
+        #expect(try await fixture.executor.cancelledCommands(spaceID: space).isEmpty)
+    }
 }

@@ -94,7 +94,7 @@
             let instant = NativeFinancialDay.instant(referenceDate)
             let prepared = try NativeOwnerImagePreparation.prepare(
                 owner: owner, image: new, read: read, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
-            guard await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) else {
+            guard await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) else {
                 throw NativeAttachmentFailure.storeUnavailable
             }
             if let old { try? await store.remove(old) }

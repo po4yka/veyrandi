@@ -30,6 +30,8 @@ public final class NativeLedgerSession {
     /// True only right after a person's save, so a later rate change or sync does not count as that save.
     public var justSaved: Bool { lastChange == .save && Date().timeIntervalSince(lastChangeAt) < 5 }
     public private(set) var pendingReviews: [NativeReviewedLedgerCommand] = []
+    /// Kept reviews of another store or another person. They can never run here; the person can only discard them.
+    public private(set) var foreignReviews: [NativeReviewedLedgerCommand] = []
     public private(set) var reviewStorageUnavailable = false
     /// Accepted local records that iCloud has not acknowledged yet. Empty while sync is off.
     public private(set) var waitingToSync: Set<EntityID<LedgerEvent>> = []
@@ -90,7 +92,9 @@ public final class NativeLedgerSession {
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date, origin: ChangeOrigin = .save
     ) async -> Bool {
         await waitForLoad()
-        guard !isSaving else { return false }
+        // A refusal while another save runs is a failed save with a visible cause. A caller that reads "no
+        // failure" as "saved" must never see a refused save with no failure.
+        guard !isSaving else { failure = .save; return false }
         lastChange = origin; lastChangeAt = Date()
         isSaving = true
         storageFull = false
@@ -199,16 +203,48 @@ public final class NativeLedgerSession {
                 }
             }
             pendingReviews = unresolved
+            foreignReviews = retained.filter {
+                $0.basis.storeID != read.basis.storeID || $0.basis.principal != read.basis.principal
+            }
         } catch { reviewStorageUnavailable = true }
     }
 }
 
 extension NativeLedgerSession {
+    /// Ends the flow of a command that was not saved, when its form closes or will not send it again. The kept
+    /// review is removed, so it does not stay in Unfinished changes with no form behind it. The original receipt
+    /// is checked first: `.saved` means that the command was accepted after all. An unknown outcome keeps the
+    /// review (`.blocked`), because only the exact command can settle it. The failure of the session is kept.
+    @discardableResult
+    public func releaseUnsaved(
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis
+    ) async -> ReviewAbandonment {
+        let operationID = command.identity.operationID
+        guard pendingReviews.contains(where: { $0.operationID == operationID }) else { return .discarded }
+        guard failure != .unknownOutcome else { return .blocked }
+        let cause = failure
+        let outcome = await abandonReviewedCommand(
+            operationID: operationID, payloadDigest: command.identity.payloadDigest, expectedBasis: expectedBasis)
+        if outcome == .discarded { failure = cause }
+        return outcome
+    }
+
+    /// One attempt of a command that is never sent again: each new attempt of its caller makes a new command.
+    /// A refused command leaves no kept review; an unknown outcome keeps it for Unfinished changes.
+    public func commitOnce(
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
+    ) async -> Bool {
+        if await commit(command, expectedBasis: expectedBasis, at: instant) { return true }
+        guard await releaseUnsaved(command, expectedBasis: expectedBasis) == .saved else { return false }
+        failure = nil
+        return true
+    }
+
     public func retainReviewedCommand(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) async -> NativeReviewedLedgerCommand? {
         await waitForLoad()
-        guard !isSaving else { return nil }
+        guard !isSaving else { failure = .save; return nil }
         isSaving = true
         defer { isSaving = false }
         var retaining = false
