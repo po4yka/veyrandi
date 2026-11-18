@@ -118,6 +118,34 @@ struct NativeInvestmentAverageBasisTests {
         _ = try Self.trade(fixture, read: read, .sell, "5", gross: "80", on: today, today: today)
     }
 
+    /// Two same-day sales are reviewed on one book and accepted in the other order. The review that is made first is
+    /// stale after the second one, so it is refused with the named conflict and the book stays as it was. A sale
+    /// is therefore never replayed before an accepted sale of the same day by creation time.
+    @Test func aSameDaySaleReviewedBeforeAnAcceptedOneIsRefusedAsStale() throws {
+        let fixture = try NativeLedgerFixture()
+        let start = try Self.read(fixture)
+        func prepare(quantity: String, at instant: Date) throws -> LedgerCommand {
+            var input = NativeInvestmentTradeInput(
+                source: start.ledger.capital.holdings[0], side: .sell, cutoff: fixture.day, timeZoneIdentifier: "UTC")
+            input.unit = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
+            input.date = fixture.day
+            return try NativeInvestmentTradePreparation.prepare(
+                input,
+                amounts: .init(
+                    quantity: .init(quantity), gross: Money("60", currency: .eur), fees: Money("0", currency: .eur)),
+                read: start, deviceID: fixture.device, at: instant).command
+        }
+        let early = fixture.instant.addingTimeInterval(60)
+        let late = fixture.instant.addingTimeInterval(120)
+        let first = try prepare(quantity: "3", at: early)
+        let second = try prepare(quantity: "5", at: late)
+        let book = try start.ledger.applying(second, at: late).book
+        #expect(throws: DomainValidationError.conflict) { try book.applying(first, at: late.addingTimeInterval(60)) }
+        let value = try Self.basis(fixture, read: fixture.read(book), on: fixture.day)
+        #expect(value.holding == value.history)
+        #expect(value.holding == (try rational("50")))
+    }
+
     @Test func aBookWhoseHoldingBasisDiffersFromItsCostHistoryIsRefused() throws {
         let fixture = try NativeLedgerFixture()
         let early = try fixture.day.adding(days: 3)
