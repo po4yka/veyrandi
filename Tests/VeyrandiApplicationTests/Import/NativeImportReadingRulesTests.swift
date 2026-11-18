@@ -39,9 +39,13 @@ struct NativeImportReadingRulesTests {
     @Test("The bytes give the character sets that the person can choose, the most likely first")
     func characterSetChoices() throws {
         let western = try #require("Zürich, café, señor, naïve\n".data(using: .windowsCP1252))
-        #expect(NativeTextEncoding.choices(for: western) == [.windows1252, .windows1251])
+        #expect(
+            NativeTextEncoding.choices(for: western)
+                == [.windows1252, .windows1250, .windows1257, .windows1251, .windows1253])
         let cyrillic = try #require("Кофе и чай, 5 руб\n".data(using: .windowsCP1251))
-        #expect(NativeTextEncoding.choices(for: cyrillic) == [.windows1251, .windows1252])
+        #expect(
+            NativeTextEncoding.choices(for: cyrillic)
+                == [.windows1251, .windows1253, .windows1252, .windows1250, .windows1257])
         #expect(NativeTextEncoding.choices(for: Data("Date,Кофе\n".utf8)) == [.utf8])
         #expect(NativeTextEncoding.choices(for: Data("Date,Amount\n".utf8)) == [.utf8], "ASCII is UTF-8")
         let wide = try #require("Date,Кофе\n".data(using: .utf16))
@@ -54,7 +58,7 @@ struct NativeImportReadingRulesTests {
         let data = try #require("Date,Amount,Payee\n2026-10-01,-12.50,Müller\n".data(using: .windowsCP1252))
         let detected = try NativeImportFile.open(data, fileName: "Bank.csv")
         #expect(detected.table.encoding == .windows1252)
-        #expect(detected.encodings == [.windows1252, .windows1251])
+        #expect(detected.encodings == [.windows1252, .windows1250, .windows1257, .windows1251, .windows1253])
         #expect(NativeImportSettings.suggested(for: detected).encoding == .windows1252)
         let chosen = try NativeImportFile.open(data, fileName: "Bank.csv", encoding: .windows1251)
         #expect(chosen.table.sheets[0].rows[0][2] == "Mьller")
@@ -65,6 +69,61 @@ struct NativeImportReadingRulesTests {
         let plain = try NativeImportFile.open(Data("Date,Amount\n2026-10-01,5\n".utf8), fileName: "Bank.csv")
         #expect(plain.encodings == [.utf8], "One character set leaves no choice")
         #expect(try NativeImportFile.open(NativeWorkbookSamples.xlsx(), fileName: "Book.xlsx").encodings.isEmpty)
+    }
+
+    @Test("UTF-16 without a byte order mark is read from the zero bytes of its ASCII characters")
+    func wideWithoutAMark() throws {
+        let text = "Дата;Сумма;Получатель\n01.10.2026;-12,50;Кофейня\n"
+        for order in [String.Encoding.utf16LittleEndian, .utf16BigEndian] {
+            let data = try #require(text.data(using: order))
+            #expect(data.first != 0xFF && data.first != 0xFE)
+            #expect(NativeTextEncoding.choices(for: data) == [.utf16])
+            let table = try NativeBankFileReader.read(data, fileName: "Bank.csv")
+            #expect(table.encoding == .utf16)
+            #expect(table.sheets[0].rows[0] == ["01.10.2026", "-12,50", "Кофейня"])
+        }
+        // Zeros on both sides of the units, or few zeros, are not text.
+        #expect(NativeTextEncoding.choices(for: Data([0x50, 0x4B, 0x03, 0x04, 0x00, 0x00, 0x41, 0x00])).isEmpty)
+        #expect(NativeTextEncoding.choices(for: Data("Date,Amount,Payee,Note\n".utf8) + Data([0x00, 0x41])).isEmpty)
+        // Binary 16-bit values have the same zeros, but they hold control characters.
+        #expect(NativeTextEncoding.choices(for: Data([0x41, 0x00, 0x02, 0x00, 0x42, 0x00, 0x1F, 0x00])).isEmpty)
+    }
+
+    @Test("The bytes give Central European and Greek text first where they can tell the page")
+    func otherCodePages() throws {
+        let polish = try #require(
+            "Data;Kwota;Odbiorca\n01.10.2026;-12,50;Piekarnia, zapłata kartą\n".data(using: .windowsCP1250))
+        #expect(
+            NativeTextEncoding.choices(for: polish)
+                == [.windows1250, .windows1252, .windows1257, .windows1251, .windows1253])
+        #expect(try NativeBankFileReader.read(polish, fileName: "Bank.csv").sheets[0].rows[0][2].hasSuffix("zapłata kartą"))
+        // `Ź` is the byte 0x8F, which Windows-1252 cannot read, so that page is not offered.
+        let city = try #require("Date,Payee\n2026-10-01,Źródło\n".data(using: .windowsCP1250))
+        #expect(NativeTextEncoding.choices(for: city).first == .windows1250)
+        #expect(!NativeTextEncoding.choices(for: city).contains(.windows1252))
+        let greek = try #require("Ημερομηνία;Ποσό;Περιγραφή\n01.10.2026;-12,50;Καφές\n".data(using: .windowsCP1253))
+        #expect(NativeTextEncoding.choices(for: greek).prefix(2) == [.windows1253, .windows1251])
+        #expect(try NativeBankFileReader.read(greek, fileName: "Bank.csv").sheets[0].rows[0][2] == "Καφές")
+        // Western signs do not make a file Central European.
+        let signs = try #require("Item;Price\nGas 12 m³;£5\n¿Qué?;café 1¼\n".data(using: .windowsCP1252))
+        #expect(NativeTextEncoding.choices(for: signs).first == .windows1252)
+    }
+
+    @Test("A page that the bytes cannot tell apart is the person's choice on the map step")
+    func chosenCodePage() throws {
+        // Lithuanian letters are Western letters in Windows-1252, so the first reading is Western.
+        let text = "Data;Suma;Gavėjas\n2026-10-01;-12,50;Kavinė Žalia\n"
+        let data = try #require(text.data(using: NativeTextEncoding.windows1257.encoding))
+        let detected = try NativeImportFile.open(data, fileName: "Bank.csv")
+        #expect(detected.table.encoding == .windows1252)
+        #expect(detected.encodings.contains(.windows1257))
+        let chosen = try NativeImportFile.open(data, fileName: "Bank.csv", encoding: .windows1257)
+        #expect(chosen.table.sheets[0].headers == ["Data", "Suma", "Gavėjas"])
+        #expect(chosen.table.sheets[0].rows[0][2] == "Kavinė Žalia")
+        let czech = try #require("Datum;Popis\n2026-10-01;Pekařství\n".data(using: .windowsCP1250))
+        let other = try NativeImportFile.open(czech, fileName: "Bank.csv", encoding: .windows1250)
+        #expect(other.table.sheets[0].rows[0][1] == "Pekařství")
+        #expect(other.digest == (try NativeImportFile.open(czech, fileName: "Bank.csv")).digest)
     }
 
     @Test("Dates that fit day first and month first carry the mark")
@@ -126,6 +185,33 @@ struct NativeImportReadingRulesTests {
         #expect(throws: NativeBankFileError.unreadable) {
             try NativeXLSXParts.cells(Data("<worksheet><sheetData><row>".utf8), strings: [], dateStyles: [])
         }
+    }
+
+    @Test("A sheet part inflates as a stream, so the read leaves a sheet over the row limit before its end")
+    func streamedSheet() throws {
+        let workbook = """
+            <workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\
+            <sheets><sheet name="Large" sheetId="1" r:id="rId1"/><sheet name="Small" sheetId="2" r:id="rId2"/>\
+            </sheets></workbook>
+            """
+        let relationships = """
+            <Relationships><Relationship Id="rId1" Target="worksheets/large.xml"/>\
+            <Relationship Id="rId2" Target="worksheets/small.xml"/></Relationships>
+            """
+        let row = "<row><c><v>1</v></c><c><v>2</v></c></row>"
+        let large = "<worksheet><sheetData>" + String(repeating: row, count: 150_000) + "</sheetData></worksheet>"
+        let small = "<worksheet><sheetData>\(row)\(row)</sheetData></worksheet>"
+        let entries = [
+            ("xl/workbook.xml", workbook), ("xl/_rels/workbook.xml.rels", relationships),
+            ("xl/worksheets/large.xml", large), ("xl/worksheets/small.xml", small),
+        ]
+        // The deflated bytes of the large sheet end after about 135,000 rows. A reader that inflates the whole
+        // entry first fails there; a stream meets the row limit before that point and leaves the sheet.
+        let cut = try NativeWorkbookSamples.zip(entries, packedPrefix: ["xl/worksheets/large.xml": 0.9])
+        #expect(try NativeXLSXReader.read(cut).sheets.map(\.name) == ["Small"])
+        // A sheet inside the limits that ends before its declared size is still a broken workbook.
+        let broken = try NativeWorkbookSamples.zip(entries, packedPrefix: ["xl/worksheets/small.xml": 0.5])
+        #expect(throws: NativeBankFileError.unreadable) { try NativeXLSXReader.read(broken) }
     }
 
     @Test("A cancelled evaluation stops and gives no rows")

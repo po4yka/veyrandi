@@ -74,9 +74,9 @@ enum NativeUpcomingDueNotificationCodec {
         let leadDays: Int
     }
 
-    /// The next reminder time: the reminder hour in `timeZone` on the fire day, or on a later day before the due
-    /// date, whichever is the first after `now`. Nil when no such time is left. A reminder with its fire day on the
-    /// due date (the monthly review) has that one time only.
+    /// The next reminder hour: the reminder hour in `timeZone` on the fire day, or on a later day before the due
+    /// date, whichever is the first after `now`. Nil when no such time is left; `lateFire` then gives the time. A
+    /// reminder with its fire day on the due date (the monthly review) has that one time only.
     static func fire(_ reminder: SystemSurfaceDueReminder, timeZone: TimeZone, now: Date) -> Fire? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -95,14 +95,49 @@ enum NativeUpcomingDueNotificationCodec {
         return nil
     }
 
+    /// The wait of a reminder that has no reminder hour left before its due date.
+    static let lateDelay: TimeInterval = 15 * 60
+
+    /// The time of a reminder that has no reminder hour left before its due date, as for a payment that the person
+    /// adds on the evening before it: the first whole minute that is `lateDelay` after `now`. `pending` is the
+    /// time of the request that was added for the reminder before; it stays, so a new publication does not move the
+    /// reminder later. Nil when that time is not before the due date, and for a reminder with its fire day on the
+    /// due date (the monthly review).
+    static func lateFire(
+        _ reminder: SystemSurfaceDueReminder, pending: Date?, timeZone: TimeZone, now: Date
+    ) -> Fire? {
+        guard reminder.fireDay < reminder.dueDate else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let due = reminder.dueDate
+        guard let dueStart = calendar.date(from: DateComponents(year: due.year, month: due.month, day: due.day))
+        else { return nil }
+        let latest = now.addingTimeInterval(lateDelay + 60)
+        let minutes = (now.addingTimeInterval(lateDelay).timeIntervalSinceReferenceDate / 60).rounded(.up)
+        let date =
+            pending.flatMap { $0 > now && $0 <= latest ? $0 : nil } ?? Date(timeIntervalSinceReferenceDate: minutes * 60)
+        guard date < dueStart else { return nil }
+        var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        components.calendar = calendar; components.timeZone = timeZone
+        guard let year = components.year, let month = components.month, let day = components.day,
+            let fireDay = try? FinancialDate(year: year, month: month, day: day)
+        else { return nil }
+        return .init(components: components, date: date, leadDays: fireDay.days(to: due))
+    }
+
     /// The requests to add now. `fired` holds the time of the request that was added for a reminder before. A
-    /// reminder whose time has come is done: a later day does not announce the same payment again.
+    /// reminder whose time has come is done: a later day does not announce the same payment again. A reminder
+    /// with no reminder hour left fires a short time after now.
     static func schedule(
         _ reminders: [SystemSurfaceDueReminder], fired: [String: Date], timeZone: TimeZone, now: Date
     ) -> [(reminder: SystemSurfaceDueReminder, fire: Fire)] {
         reminders.compactMap { reminder in
-            if let earlier = fired[reminder.id], earlier <= now { return nil }
-            return fire(reminder, timeZone: timeZone, now: now).map { (reminder, $0) }
+            let earlier = fired[reminder.id]
+            if let earlier, earlier <= now { return nil }
+            let fire =
+                fire(reminder, timeZone: timeZone, now: now)
+                ?? lateFire(reminder, pending: earlier, timeZone: timeZone, now: now)
+            return fire.map { (reminder, $0) }
         }
     }
 

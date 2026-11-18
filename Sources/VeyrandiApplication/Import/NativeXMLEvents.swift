@@ -8,24 +8,23 @@ enum NativeXMLEvent {
 }
 
 enum NativeXMLEvents {
-    static func read(_ data: Data) throws -> [NativeXMLEvent] {
-        var events: [NativeXMLEvent] = []
-        try read(data) { event in
-            events.append(event)
-            return true
-        }
-        return events
-    }
-
     /// Gives each event to `each` as the parser meets it, and stops the parser when `each` returns false. A large
     /// part is then never held as a list of events, and a part over a limit is not read to its end.
     static func read(_ data: Data, each: (NativeXMLEvent) -> Bool) throws {
+        try read(InputStream(data: data), each: each)
+    }
+
+    /// The parser opens the stream and takes it buffer by buffer, so the part is never held as a whole.
+    static func read(_ stream: InputStream, each: (NativeXMLEvent) -> Bool) throws {
+        defer { stream.close() }
         try withoutActuallyEscaping(each) { each in
             let collector = Collector(each)
-            let parser = XMLParser(data: data)
+            let parser = XMLParser(stream: stream)
             parser.shouldResolveExternalEntities = false
             parser.delegate = collector
-            guard parser.parse() || collector.stopped else { throw NativeBankFileError.unreadable }
+            // A stream that failed is a broken part, also when the parser took its bytes as the end of the input.
+            let parsed = parser.parse() && stream.streamStatus != .error
+            guard parsed || collector.stopped else { throw NativeBankFileError.unreadable }
         }
     }
 

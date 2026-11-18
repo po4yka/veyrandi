@@ -24,6 +24,10 @@ extension NativeXLSXParts {
     /// stream and the read stops at the row limit, so a large sheet never fills memory first. Cells past the
     /// column limit are not kept.
     static func cells(_ part: Data, strings: [String], dateStyles: Set<Int>) throws -> Cells? {
+        try cells(InputStream(data: part), strings: strings, dateStyles: dateStyles)
+    }
+
+    static func cells(_ part: InputStream, strings: [String], dateStyles: Set<Int>) throws -> Cells? {
         var parser = SheetParser(strings: strings, dateStyles: dateStyles)
         try NativeXMLEvents.read(part) { event in
             parser.read(event)

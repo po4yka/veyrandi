@@ -138,6 +138,70 @@ struct NativeUpcomingDueNotificationCodecTests {
         #expect(again.map(\.fire) == [fire])
     }
 
+    /// The payment is due on 26 September and the lead is one day at 09:00, so the only reminder hour is on
+    /// 25 September.
+    @Test("A payment added after the last reminder hour gets its reminder a short time later")
+    func reminderAfterTheLastHour() throws {
+        let zone = try #require(TimeZone(identifier: "Asia/Tbilisi"))
+        let day = try FinancialDate(year: 2026, month: 9, day: 25)
+        let due = try #require(
+            SystemSurfaceDueReminder.reminders(
+                fixture(), day: day, amountsHidden: false, appLocked: false, showAmounts: false
+            ).first)
+        // 21:00:30 in Tbilisi on the day before the due date.
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-09-25T17:00:30Z"))
+        #expect(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: now) == nil)
+        let fire = try #require(
+            NativeUpcomingDueNotificationCodec.schedule([due], fired: [:], timeZone: zone, now: now).first?.fire)
+        #expect(fire.date == ISO8601DateFormatter().date(from: "2026-09-25T17:16:00Z"))
+        #expect([fire.components.day, fire.components.hour, fire.components.minute] == [25, 21, 16])
+        #expect(fire.components.timeZone == zone && fire.leadDays == 1)
+        // A publication two minutes later keeps the time of the pending request.
+        let again = NativeUpcomingDueNotificationCodec.schedule(
+            [due], fired: [due.id: fire.date], timeZone: zone, now: now.addingTimeInterval(120))
+        #expect(again.map(\.fire) == [fire])
+        // After that time the reminder is done.
+        let done = NativeUpcomingDueNotificationCodec.schedule(
+            [due], fired: [due.id: fire.date], timeZone: zone, now: fire.date.addingTimeInterval(1))
+        #expect(done.isEmpty)
+        // At 23:50 the time is on the due date, so no reminder is added.
+        let night = try #require(ISO8601DateFormatter().date(from: "2026-09-25T19:50:00Z"))
+        #expect(NativeUpcomingDueNotificationCodec.schedule([due], fired: [:], timeZone: zone, now: night).isEmpty)
+        // The monthly review has its one hour only.
+        let first = try FinancialDate(year: 2026, month: 10, day: 1)
+        let review = try #require(
+            SystemSurfaceDueReminder.reminders(
+                fixture(), day: first, amountsHidden: false, appLocked: false, showAmounts: false,
+                plan: .init(upcoming: false, renewals: false, monthlyReview: true)
+            ).first)
+        #expect(review.dueDate == first)
+        let evening = try #require(ISO8601DateFormatter().date(from: "2026-10-01T17:00:00Z"))
+        #expect(NativeUpcomingDueNotificationCodec.fire(review, timeZone: zone, now: evening) == nil)
+        #expect(
+            NativeUpcomingDueNotificationCodec.lateFire(review, pending: nil, timeZone: zone, now: evening) == nil)
+    }
+
+    @Test("A time that came while notifications were off leaves the fired record")
+    func timeThatCameWhileNotificationsWereOff() throws {
+        let suite = "veyrandi-fired-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let record = NativeFiredDueReminders(namespace: UUID(), defaults: defaults)
+        let allowed = Date(timeIntervalSince1970: 1_790_000_000)
+        #expect(record.permittedAt == nil)
+        record.setPermitted(at: allowed)
+        #expect(record.permittedAt == allowed)
+        // "got" fired before the last publication that found notifications on; "missed" came after it.
+        record.replace(["got": allowed.addingTimeInterval(-60), "missed": allowed.addingTimeInterval(3_600)])
+        record.forgetUndelivered()
+        #expect(record.times == ["got": allowed.addingTimeInterval(-60)])
+        // With no allowed publication no time is evidence.
+        let fresh = NativeFiredDueReminders(namespace: UUID(), defaults: defaults)
+        fresh.replace(["missed": allowed])
+        fresh.forgetUndelivered()
+        #expect(fresh.times.isEmpty)
+    }
+
     @Test("The fired record keeps the times in the defaults of its namespace")
     func firedRecord() throws {
         let suite = "veyrandi-fired-\(UUID().uuidString)"

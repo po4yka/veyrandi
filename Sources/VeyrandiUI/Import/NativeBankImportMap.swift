@@ -78,8 +78,11 @@
         /// A code page has a name in the catalog. The Unicode forms leave no choice, so the map never lists them.
         static func encodingName(_ encoding: NativeTextEncoding) -> Text {
             switch encoding {
+            case .windows1250: .shell("Central European (Windows-1250)")
             case .windows1251: .shell("Cyrillic (Windows-1251)")
             case .windows1252: .shell("Western (Windows-1252)")
+            case .windows1253: .shell("Greek (Windows-1253)")
+            case .windows1257: .shell("Baltic (Windows-1257)")
             case .utf8: Text(verbatim: "UTF-8")
             case .utf16: Text(verbatim: "UTF-16")
             }

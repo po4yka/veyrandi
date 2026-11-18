@@ -9597,6 +9597,24 @@
         }
       }
     },
+    "Baltic (Windows-1257)" : {
+      "comment" : "Import map step: a choice of the text encoding of the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baltic (Windows-1257)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Балтийская (Windows-1257)"
+          }
+        }
+      }
+    },
     "Bank" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11388,6 +11406,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Категория, доля %lld"
+          }
+        }
+      }
+    },
+    "Central European (Windows-1250)" : {
+      "comment" : "Import map step: a choice of the text encoding of the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Central European (Windows-1250)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Центральная Европа (Windows-1250)"
           }
         }
       }
@@ -22825,6 +22861,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Графит"
+          }
+        }
+      }
+    },
+    "Greek (Windows-1253)" : {
+      "comment" : "Import map step: a choice of the text encoding of the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Greek (Windows-1253)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Греческая (Windows-1253)"
           }
         }
       }

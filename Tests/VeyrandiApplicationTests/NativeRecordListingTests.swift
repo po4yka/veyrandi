@@ -27,7 +27,9 @@ struct NativeRecordListingTests {
 
     @Test func theCSVHasOneQuotedRowPerRecordAndAccount() throws {
         let csv = try NativeRecordListing.csv(book.events, book: book)
-        let rows = csv.split(separator: "\n").map(String.init)
+        // The share sheet writes this text as a CSV file, so it starts with the mark that Excel needs.
+        #expect(Data(csv.utf8).starts(with: NativeCSVCell.byteOrderMark))
+        let rows = csv.dropFirst().split(separator: "\n").map(String.init)
         #expect(rows.first == #""Date","Account","Amount","Currency","Payee","Category","Note""#)
         #expect(rows.count == 3)
         #expect(rows.contains(#""2026-09-24","[text] Source","-102","EUR","","","""#))
