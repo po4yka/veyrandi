@@ -68,10 +68,8 @@
         private var currency: Currency? { plan.currency ?? figures?.cost.currency }
 
         private var held: Money? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                let currency
-            else { return nil }
-            return try? NativePlanFundingPreparation.held(plan, currency: currency, read: read, cutoff: today)
+            guard let read = ledger.financialRead, let currency else { return nil }
+            return try? NativePlanFundingPreparation.held(plan, currency: currency, read: read)
         }
 
         private var unassigned: Money? {
@@ -328,10 +326,9 @@
         }
 
         private var held: Money? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                let currency = plan.currency ?? figures?.cost.currency
+            guard let read = ledger.financialRead, let currency = plan.currency ?? figures?.cost.currency
             else { return nil }
-            return (try? NativePlanFundingPreparation.held(plan, currency: currency, read: read, cutoff: today))
+            return (try? NativePlanFundingPreparation.held(plan, currency: currency, read: read))
                 .flatMap { $0.amount.isZero ? nil : $0 }
         }
 

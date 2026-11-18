@@ -78,7 +78,7 @@ struct NativePlanSampleBookTests {
         let read = try await store.reopened().read(spaceID: store.space)
         #expect(read.ledger.planning.uses.map(\.money) == [try Money("40", currency: .eur)])
         #expect(
-            try NativePlanFundingPreparation.held(plan, currency: .eur, read: read, cutoff: day)
+            try NativePlanFundingPreparation.held(plan, currency: .eur, read: read)
                 == Money("60", currency: .eur))
         #expect(read.ledger.journal.contains { $0.command.identity == released.command.identity })
     }

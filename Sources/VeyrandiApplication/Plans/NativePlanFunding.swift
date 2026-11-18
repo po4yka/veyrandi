@@ -88,7 +88,7 @@ public enum NativePlanFundingPreparation {
         _ plan: NativePlan, amount: Money, component: EntityID<EventComponent>, read: FinancialEngineRead,
         context: NativePlanFundingContext
     ) throws -> LedgerCommand? {
-        let held = try held(plan, currency: amount.currency, read: read, cutoff: context.cutoff)
+        let held = try held(plan, currency: amount.currency, read: read)
         guard !held.amount.isZero else { return nil }
         let money = amount.amount < held.amount ? amount : held
         let reference = ScopedReference<EventComponent>(spaceID: read.ledger.spaceID, id: component)
@@ -99,7 +99,7 @@ public enum NativePlanFundingPreparation {
 
     /// The money the plan holds now in one currency.
     public static func held(
-        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
+        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead
     ) throws -> Money {
         try allocations(plan, currency: currency, read: read).reduce(Money(.zero, currency: currency)) {
             try $0.adding($1.left)
