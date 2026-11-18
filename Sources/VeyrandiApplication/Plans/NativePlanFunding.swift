@@ -101,13 +101,13 @@ public enum NativePlanFundingPreparation {
     public static func held(
         _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> Money {
-        try allocations(plan, currency: currency, read: read, cutoff: cutoff).reduce(Money(.zero, currency: currency)) {
+        try allocations(plan, currency: currency, read: read).reduce(Money(.zero, currency: currency)) {
             try $0.adding($1.left)
         }
     }
 
     private static func allocations(
-        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
+        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead
     ) throws -> [(allocation: FundingAllocation, left: Money)] {
         let owned = read.ledger.planning.allocations.filter {
             $0.target.id == plan.fundingTarget && $0.assignment.money.currency == currency
@@ -137,7 +137,7 @@ public enum NativePlanFundingPreparation {
         var parts = [
             label, space.rawValue.uuidString, String(read.basis.storeGeneration.rawValue), deviceID.uuidString,
         ]
-        for item in try allocations(plan, currency: amount.currency, read: read, cutoff: cutoff) {
+        for item in try allocations(plan, currency: amount.currency, read: read) {
             guard !rest.amount.isZero else { break }
             let money = rest.amount < item.left.amount ? rest : item.left
             let use = try FundingUse(
@@ -229,7 +229,9 @@ public enum NativePlanRecords {
     ) throws -> NativePlan {
         let (event, amount, stage, role) = (request.event, request.amount, request.stage, request.role)
         guard read.ledger.events.contains(event), event.metadata.state.isActive,
-            let part = event.components.first(where: { $0.metadata.state.isActive })
+            // The share is of the expense that the candidate list shows, also when a fee comes first.
+            let active = Optional(event.components.filter { $0.metadata.state.isActive }),
+            let part = active.first(where: { $0.purpose == .expense && $0.amount.isPositive }) ?? active.first
         else { throw DomainValidationError.conflict }
         try amount.requirePositive()
         try amount.require(currency: part.amount.currency)
