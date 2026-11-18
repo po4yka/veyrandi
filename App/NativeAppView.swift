@@ -351,7 +351,8 @@ extension NativeAppView {
             services: .init(
                 registry: registry,
                 cleanup: NativeDataAggregateDeletionRecovery(
-                    registry: registry, files: registry, deliveries: deliveries),
+                    registry: registry, files: registry, deliveries: deliveries,
+                    aiPreferences: configuration.aiPreferences),
                 source: { spaceID in
                     let current = try await registry.read()
                     guard let descriptor = current.books.first(where: { $0.spaceID == spaceID }) else {

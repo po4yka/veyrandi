@@ -30653,6 +30653,23 @@
         }
       }
     },
+    "No connection. Nothing was sent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection. Nothing was sent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет соединения. Ничего не отправлено."
+          }
+        }
+      }
+    },
     "No copy of this space remains in iCloud." : {
       "localizations" : {
         "en" : {
