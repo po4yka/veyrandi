@@ -48,6 +48,8 @@
         /// Starts an ended subscription again from `start` instead of changing its current terms.
         var reactivating = false
         let today: FinancialDate
+        /// The priced terms that filled the form; an unchanged price keeps their charge.
+        private let prior: SubscriptionTerms?
 
         init(original: SubscriptionPlan?, spaceID: SpaceID, day: FinancialDate, locale: Locale) {
             scope = spaceID; scheduleDay = day.day; scheduleMonth = day.month; today = day
@@ -60,19 +62,30 @@
             currency = original?.reportingCurrency
             anchor = day; start = day; end = (try? day.adding(days: 364)) ?? day
             horizonEnd = original?.horizon.end ?? end; accessStart = day; accessEnd = end
-            if let term = original?.terms.last(where: { $0.metadata.state.hasFinancialEffect }) {
+            // The form holds the terms in effect on the day that Apply from starts with, the next charge. A later
+            // announced price stays a later price: `datedChange` keeps it, so it must not load here as the current one.
+            let editStart = original.map { NativeSubscriptionEditing.editStart($0, today: day) } ?? day
+            let applied =
+                original.flatMap {
+                    try? NativeSubscriptionEditing.applyStart($0, from: .nextCharge, chosen: editStart, today: day)
+                } ?? editStart
+            let priced = original?.terms.filter { $0.metadata.state.hasFinancialEffect } ?? []
+            prior = original?.terms(on: applied) ?? priced.last
+            if let term = prior {
                 currency = term.currency
                 amount = (term.charge.target?.amount.canonicalString ?? "").replacingOccurrences(
                     of: ".", with: locale.decimalSeparator ?? ".")
                 unknownCharge = term.charge.target == nil
-                end = term.effective.end
+                end = priced.map(\.effective.end).max() ?? term.effective.end
                 if let low = term.charge.low, let high = term.charge.high, low != high {
                     priceVaries = true
                     lowest = NativePlanText.input(low, locale: locale)
                     highest = NativePlanText.input(high, locale: locale)
                 }
             }
-            if let recurrence = original?.recurrences.last(where: { $0.terms.metadata.state.isActive }) {
+            if let recurrence = original?.recurrence(on: applied)
+                ?? original?.recurrences.last(where: { $0.terms.metadata.state.isActive })
+            {
                 anchor = recurrence.anchor; missingDay = recurrence.terms.settings.missingDay
                 timeZoneIdentifier = recurrence.terms.settings.clock.timeZoneIdentifier
                 hour = recurrence.terms.settings.clock.hour; minute = recurrence.terms.settings.clock.minute
@@ -86,7 +99,7 @@
                 }
             }
             if let original {
-                start = NativeSubscriptionEditing.editStart(original, today: day)
+                start = editStart
                 fixedTerm = end < original.horizon.end
             }
         }
@@ -107,7 +120,9 @@
 
         /// The terms run to the end of the horizon unless a fixed term ends them earlier.
         private var effectiveEnd: FinancialDate {
-            if fixedTerm || reactivating { return end }
+            if fixedTerm { return end }
+            // A reactivation without a fixed term runs to the end of the horizon, which grows to `end` if needed.
+            if reactivating { return max(original?.horizon.end ?? end, end) }
             return original?.horizon.end ?? horizonEnd
         }
         func plan(locale: Locale, at instant: Date) throws -> SubscriptionPlan {
@@ -180,7 +195,6 @@
         }
 
         private func charge(locale: Locale, currency: Currency) throws -> EstimateRange {
-            let prior = original?.terms.last { $0.metadata.state.hasFinancialEffect }
             if unknownCharge {
                 if let prior, prior.currency == currency, prior.charge.target == nil { return prior.charge }
                 return try .init()

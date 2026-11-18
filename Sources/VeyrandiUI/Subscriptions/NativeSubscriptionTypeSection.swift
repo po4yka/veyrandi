@@ -23,7 +23,16 @@
                 typesSection
                 comparisonSection
             }
-            .task(id: ledger.book?.generation) { refresh() }
+            .task(id: RefreshKey(generation: ledger.book?.generation, plan: plan, reference: referenceDate)) {
+                refresh()
+            }
+        }
+
+        /// Every input of `refresh`. The plan arrives after the book, so the generation alone leaves an old plan.
+        private struct RefreshKey: Hashable {
+            let generation: Revision?
+            let plan: NativeSubscriptionPlan
+            let reference: Date?
         }
 
         @ViewBuilder private var typesSection: some View {
