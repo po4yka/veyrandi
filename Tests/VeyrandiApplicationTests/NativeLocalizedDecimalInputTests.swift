@@ -11,6 +11,21 @@ struct NativeLocalizedDecimalInputTests {
         let value = try NativeLocalizedDecimalInput.parse(text, maximumFractionDigits: 6, localeIdentifier: locale)
         #expect(value == (try ExactDecimal(canonical)))
     }
+    @Test(arguments: [
+        ("en_IN", "12,34,567.50", "1234567.5"), ("en_IN", "1,00,000", "100000"), ("en_IN", "1234567.50", "1234567.5"),
+        ("ar_EG", "١٬٢٣٤٬٥٦٧٫٥٠", "1234567.5"), ("ar_EG", "١٢٣٤٫٥", "1234.5"), ("ar_EG", "1234٫5", "1234.5"),
+        ("ar_EG", "\u{061C}-١٢٫٥", "-12.5"), ("de_DE", "1.234.567,89", "1234567.89"),
+    ])
+    func digitsAndGroupsOfTheLocaleAreRead(locale: String, text: String, canonical: String) throws {
+        let value = try NativeLocalizedDecimalInput.parse(text, maximumFractionDigits: 6, localeIdentifier: locale)
+        #expect(value == (try ExactDecimal(canonical)))
+    }
+    @Test(arguments: [("en_IN", "1,234,567"), ("en_IN", "12,34,56"), ("en_US", "12,34,567"), ("en_US", "١٢"), ("ar_EG", "१२")])
+    func groupsAndDigitsOfAnotherLocaleAreRefused(locale: String, text: String) {
+        #expect(throws: DomainValidationError.self) {
+            try NativeLocalizedDecimalInput.parse(text, maximumFractionDigits: 6, localeIdentifier: locale)
+        }
+    }
     @Test func maximumScaleAndSignificantDigitsAreBoundedByExactDecimal() throws {
         let value = try NativeLocalizedDecimalInput.parse(
             "0." + String(repeating: "1", count: 38), maximumFractionDigits: 38, localeIdentifier: "en_US")
