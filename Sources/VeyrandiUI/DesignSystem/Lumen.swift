@@ -19,11 +19,13 @@
 
         // MARK: Shape and space
 
-        static let cardRadius: CGFloat = 26
+        static let cardRadius: CGFloat = 30
         static let innerRadius: CGFloat = 14
+        /// The corner radius of a small chart bar.
+        static let barRadius: CGFloat = 5
         static let pageMargin: CGFloat = 20
         static let cardPadding: CGFloat = 18
-        static let cardGap: CGFloat = 14
+        static let cardGap: CGFloat = 12
 
         /// The part of the figure size that the minor units and the currency symbol take (DESIGN.md section 2).
         static let minorScale: CGFloat = 0.58
@@ -57,21 +59,47 @@
         /// No values to judge: empty, future, hidden, loading, or an error.
         case neutral
 
-        /// The three stops of the light, from the brightest to the softest.
-        func stops(tint: Color) -> [Color] {
+        /// The three stops of the light. The neutral mood has no mint, because mint tells a surplus.
+        var stops: [Color] {
+            let names =
+                switch self {
+                case .surplus: ["LumenSurplusA", "LumenSurplusB", "LumenSurplusC"]
+                case .deficit: ["LumenDeficitA", "LumenDeficitB", "LumenDeficitC"]
+                case .neutral: ["LumenSurplusB", "LumenSurplusC", "LumenSurplusB"]
+                }
+            return names.map { Color($0, bundle: .module) }
+        }
+
+        /// The strongest field of each stop on the page: 92 % of the alpha at which the secondary ink still has
+        /// 4.5:1 on it. Calculate the values again when a stop, the page, or the secondary ink changes.
+        func limits(_ colorScheme: ColorScheme) -> [Double] {
+            switch (self, colorScheme) {
+            case (.surplus, .dark): [0.33, 0.45, 0.53]
+            case (.surplus, _): [0.61, 0.32, 0.44]
+            case (.deficit, .dark): [0.32, 0.40, 0.53]
+            case (.deficit, _): [0.63, 0.32, 0.46]
+            case (.neutral, .dark): [0.45, 0.53, 0.45]
+            case (.neutral, _): [0.32, 0.44, 0.32]
+            }
+        }
+    }
+
+    extension Lumen {
+        /// A chart column that is lit from its top: the full color at the cap and a softer foot, so a tall day
+        /// reads first. `plain` gives one full color, for Increase Contrast.
+        static func columnFill(_ color: Color, plain: Bool = false) -> LinearGradient {
+            LinearGradient(colors: [color, color.opacity(plain ? 1 : 0.5)], startPoint: .top, endPoint: .bottom)
+        }
+    }
+
+    extension LumenMood {
+        /// The two colors of the lit threads of the hero current, from their start to their head. They are graphics,
+        /// so each keeps 3:1 on the page in every mode; the aurora stops do not.
+        func arc(tint: Color) -> [Color] {
             switch self {
-            case .surplus:
-                [
-                    Color("LumenSurplusA", bundle: .module), Color("LumenSurplusB", bundle: .module),
-                    Color("LumenSurplusC", bundle: .module),
-                ]
-            case .deficit:
-                [
-                    Color("LumenDeficitA", bundle: .module), Color("LumenDeficitB", bundle: .module),
-                    Color("LumenDeficitC", bundle: .module),
-                ]
-            case .neutral:
-                [tint.opacity(0.42), tint.opacity(0.26), tint.opacity(0.12)]
+            case .surplus: [Color("LumenArcSurplusB", bundle: .module), Color("LumenArcSurplusA", bundle: .module)]
+            case .deficit: [Color("LumenArcDeficitB", bundle: .module), Color("LumenArcDeficitA", bundle: .module)]
+            case .neutral: [tint, tint]
             }
         }
     }

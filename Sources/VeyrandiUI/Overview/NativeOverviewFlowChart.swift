@@ -15,6 +15,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         /// The count of bands that show during the ordered reveal; nil shows the final chart.
         @State private var shownBands: Int?
+        @State private var reveal = NativeOverviewChartReveal()
         private let plotHeight: CGFloat = 200
         private let nodeWidth: CGFloat = 12
 
@@ -71,37 +72,58 @@
                     empty
                 } else if needsList || flow == nil {
                     VStack(alignment: .leading, spacing: 16) {
-                        source; rows
+                        source.frame(maxWidth: .infinity, alignment: .leading)
+                        rows
                     }
                 } else {
                     // The Income node is as tall as the column of targets, so each band keeps its share of the
                     // height from end to end. The fixed vertical size gives both sides one height.
-                    HStack(alignment: .top, spacing: 44) {
+                    // The two sides keep the width of their text, and the bands take the room between them, so the
+                    // flow is the widest part of the chart.
+                    HStack(alignment: .top, spacing: 0) {
                         HStack(alignment: .top, spacing: 10) {
                             source
                             incomeNode
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                        rows.frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxHeight: .infinity, alignment: .top).layoutPriority(1)
+                        Spacer(minLength: 56)
+                        rows.layoutPriority(1)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .backgroundPreferenceValue(NativeOverviewFlowAnchors.self) {
                         NativeOverviewFlowBands(
-                            anchors: $0, weights: weights, source: colors.positive, targets: targetColors,
+                            anchors: $0, weights: weights, source: colors.positive,
+                            incomeShare: flow?.incomeShare ?? 1, shortfall: colors.ink, targets: targetColors,
                             shown: shownBands)
                     }
                 }
             }
             .accessibilityIdentifier("native.overview.flow")
-            .task(id: [motion?.generation(of: .flow) ?? 0, hidden ? 1 : 0, reduceMotion ? 1 : 0]) {
+            .task(
+                id: RevealInput(
+                    generation: motion?.generation(of: .flow) ?? 0, period: snapshot.query.period, hidden: hidden,
+                    reduceMotion: reduceMotion)
+            ) {
                 await revealBands()
             }
         }
 
+        /// The inputs that restart the entrance task.
+        private struct RevealInput: Hashable {
+            let generation: Int
+            let period: FinancialDateRange
+            let hidden: Bool
+            let reduceMotion: Bool
+        }
+
         /// The ordered reveal after a switch to Flow or a period step: the bands wipe from Income to their targets,
-        /// largest part first. Reduce Motion and hidden mode show the final chart at once.
+        /// largest part first. It plays once, on the values of the new period. Reduce Motion and hidden mode show
+        /// the final chart at once.
         private func revealBands() async {
-            guard motion?.take(.flow) == true, !reduceMotion, !hidden, !needsList, flow != nil else {
+            let plays = reveal.plays(
+                .flow, motion: motion, period: snapshot.query.period,
+                allowed: !reduceMotion && !hidden && !needsList && flow != nil)
+            guard plays else {
                 shownBands = nil
                 return
             }
@@ -181,7 +203,6 @@
                     .accessibilityElement(children: .combine)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
 
         private func label(_ key: LocalizedStringKey, color: Color) -> some View {

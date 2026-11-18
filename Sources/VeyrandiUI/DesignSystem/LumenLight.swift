@@ -1,98 +1,125 @@
 #if os(iOS)
-    import CoreMotion
     import SwiftUI
 
-    /// The device tilt that moves the Lumen light and the hero sheen. It runs only while a client asks for it:
-    /// the hero is on screen, the scene is active, Reduce Motion is off, and Low Power Mode is off.
+    /// How far a root page is scrolled, from 0 (at rest) to 1 (`LumenScroll.range` points or more).
     @MainActor @Observable
-    final class LumenTilt {
-        /// The tilt from -1 to 1 on each axis; zero is the device at rest in the hand.
-        private(set) var value: CGSize = .zero
-        @ObservationIgnored private let manager = CMMotionManager()
-        @ObservationIgnored private var reference: CMAttitude?
-
-        var isRunning: Bool { manager.isDeviceMotionActive }
-
-        func start() {
-            guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive,
-                !ProcessInfo.processInfo.isLowPowerModeEnabled
-            else { return }
-            manager.deviceMotionUpdateInterval = 1.0 / 60.0
-            reference = nil
-            manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
-                guard let self, let attitude = motion?.attitude.copy() as? CMAttitude else { return }
-                if let reference { attitude.multiply(byInverseOf: reference) } else { reference = attitude }
-                let next = CGSize(
-                    width: max(-1, min(1, attitude.roll / 0.5)), height: max(-1, min(1, attitude.pitch / 0.5)))
-                // Ignore a change that no one can see, so that a still device makes no new frames.
-                if abs(next.width - value.width) > 0.004 || abs(next.height - value.height) > 0.004 {
-                    value = next
-                }
-            }
-        }
-
-        func stop() {
-            guard manager.isDeviceMotionActive else { return }
-            manager.stopDeviceMotionUpdates()
-            value = .zero
-        }
+    final class LumenScroll {
+        var value = 0.0
+        static let range = 200.0
     }
 
-    /// The Lumen light: a mesh of the mood stops that fades to the page before the first card. A mood change moves
-    /// the colors over `Motion.lumen`. A tilt moves the inner points a little, so the light has depth. The grain
-    /// shader removes the 8-bit bands.
+    /// The Lumen aurora: soft curtains of the mood colors, fixed to the screen behind a root page. The curtains
+    /// are strongest under the bars (the crown) and weaker on the rest of the page. A scrolled page makes the
+    /// crown shorter, so the cards have a calm ground. The curtains move only while `animated` is true;
+    /// otherwise they hold their last frame, and Reduce Motion shows one still frame. A mood change crossfades
+    /// the colors over `Motion.lumen`. Reduce Transparency and Increase Contrast lower the field.
     struct LumenBackdrop: View {
         let mood: LumenMood
-        var tilt: CGSize = .zero
-        @Environment(\.nativePalette) private var palette
+        /// `LumenScroll.value` of the page.
+        var scrolled = 0.0
+        var animated = false
+        @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.displayScale) private var displayScale
 
-        var body: some View {
-            let stops = mood.stops(tint: Color(ShellTint.assetName(for: palette), bundle: .module))
-            let shiftX = Float(reduceMotion ? 0 : tilt.width * 0.06)
-            let shiftY = Float(reduceMotion ? 0 : tilt.height * 0.04)
-            MeshGradient(
-                width: 3, height: 3,
-                points: [
-                    [0, 0], [0.5, 0], [1, 0],
-                    [0, 0.45 + shiftY], [0.5 + shiftX, 0.5 + shiftY], [1, 0.4 - shiftY],
-                    [0, 1], [0.5, 1], [1, 1],
-                ],
-                colors: [
-                    stops[1], stops[0], stops[2],
-                    stops[0].opacity(0.75), stops[2], stops[1].opacity(0.7),
-                    Lumen.page.opacity(0), Lumen.page.opacity(0), Lumen.page.opacity(0),
-                ],
-                smoothsColors: true
-            )
-            .colorEffect(NativeShaderLibrary.library.lumenGrain(.float(1.5), .float(displayScale)))
-            .opacity(contrast == .increased ? 0.55 : 1)
-            .animation(reduceMotion ? Motion.fade : Motion.lumen, value: mood)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-        }
-    }
-
-    /// The specular edge of the hero plate. With the tilt off, the light stays at the top: a static highlight.
-    struct LumenSheen: View {
-        var tilt: CGSize = .zero
-        var cornerRadius: CGFloat = Lumen.cardRadius
-        @Environment(\.colorScheme) private var colorScheme
+        /// The place of the noise for this launch, so each launch has its own pattern.
+        private static let seed = CGPoint(x: .random(in: 0...64), y: .random(in: 0...64))
+        private static let start = Date()
+        /// The time of the field goes up for this many seconds and then down again, so the Float argument stays
+        /// exact and the pattern never jumps.
+        private static let period = 14400.0
+        /// A curtain under the bars and a curtain on the rest of the page, as parts of `LumenMood.limits`. Page
+        /// text can be at each place below the bars, so no part is more than 1.
+        static let crown = 1.0
+        static let base = 0.7
+        /// A color on the near-black page shows more than a pastel on the light page, so dark mode has a part
+        /// of the strength.
+        static let dark = 0.75
 
         var body: some View {
+            let calm = contrast == .increased || reduceTransparency
+            let strength = (calm ? 0.4 : 1) * (colorScheme == .dark ? Self.dark : 1)
             GeometryReader { proxy in
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(.white, lineWidth: 1.2)
-                    .colorEffect(
-                        NativeShaderLibrary.library.lumenSheen(
-                            .float2(proxy.size),
-                            .float2(CGSize(width: tilt.width * 0.9, height: -1 + abs(tilt.height) * 0.3)),
-                            .float(colorScheme == .dark ? 0.55 : 0.9)))
+                ZStack {
+                    let paused = !animated || reduceMotion
+                    let top = proxy.safeAreaInsets.top
+                    // The depth below the bars at which the crown ends.
+                    let reach = 420 - 240 * scrolled
+                    TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { context in
+                        field(
+                            time: reduceMotion ? 0 : Self.time(at: context.date), top: top, reach: reach,
+                            crown: Self.crown * strength, base: Self.base * strength)
+                    }
+                    .id(mood)
+                    .transition(.opacity)
+                }
+                .animation(reduceMotion ? Motion.fade : Motion.lumen, value: mood)
+                .ignoresSafeArea()
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
+
+        private static func time(at date: Date) -> Double {
+            let phase = date.timeIntervalSince(start).truncatingRemainder(dividingBy: 2 * period)
+            return period - abs(phase - period)
+        }
+
+        private func field(time: Double, top: Double, reach: Double, crown: Double, base: Double) -> some View {
+            // The alpha of a stop is its limit; the shader reads it as the strongest field of that color.
+            let stops = zip(mood.stops, mood.limits(colorScheme)).map { $0.opacity($1) }
+            return Rectangle().fill(.white)
+                .colorEffect(
+                    NativeShaderLibrary.library.lumenAurora(
+                        .float(time), .color(stops[0]), .color(stops[1]), .color(stops[2]),
+                        .float2(Self.seed), .float(top), .float(reach), .float(crown), .float(base),
+                        .float(displayScale)))
+        }
+    }
+
+    /// Puts the page color and the aurora behind a root page, fixed to the screen. The aurora moves only while
+    /// the root is on screen in an active scene, without Reduce Motion and without Low Power Mode. In each other
+    /// condition the GPU draws no new frame of the field.
+    struct LumenRootBackdrop: ViewModifier {
+        let mood: LumenMood
+        @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var scroll = LumenScroll()
+        @State private var onScreen = false
+        @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+
+        func body(content: Content) -> some View {
+            content
+                .scrollContentBackground(.hidden)
+                .background {
+                    Lumen.page.ignoresSafeArea()
+                    Light(
+                        mood: mood, animated: onScreen && scenePhase == .active && !reduceMotion && !lowPower,
+                        scroll: scroll)
+                }
+                .onScrollGeometryChange(for: Double.self) { geometry in
+                    min(max((geometry.contentOffset.y + geometry.contentInsets.top) / LumenScroll.range, 0), 1)
+                } action: { _, value in
+                    scroll.value = value
+                }
+                .onAppear { onScreen = true }
+                .onDisappear { onScreen = false }
+                .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                    Task { @MainActor in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+                }
+        }
+
+        /// Reads the scroll in its own view, so a change of it redraws only the aurora.
+        private struct Light: View {
+            let mood: LumenMood
+            let animated: Bool
+            let scroll: LumenScroll
+
+            var body: some View {
+                LumenBackdrop(mood: mood, scrolled: scroll.value, animated: animated)
+            }
         }
     }
 
@@ -123,30 +150,6 @@
                 }
             }
             .frame(width: width, height: height)
-            .accessibilityHidden(true)
-        }
-    }
-
-    /// Income against spending as one bar: the income part in the income color, the spending part in ink. The
-    /// ratio reads at a glance; the exact amounts stay in the text under the bar.
-    struct LumenSplitBar: View {
-        /// The income share from 0 to 1 of the sum of income and spending.
-        let incomeShare: Double
-        @ScaledMetric(relativeTo: .body) private var height: CGFloat = 8
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-        var body: some View {
-            GeometryReader { proxy in
-                let gap: CGFloat = 3
-                let share = max(0, min(1, incomeShare))
-                let incomeWidth = share == 0 ? 0 : max(height, (proxy.size.width - gap) * share)
-                HStack(spacing: share == 0 || share == 1 ? 0 : gap) {
-                    Capsule().fill(Lumen.income).frame(width: incomeWidth)
-                    Capsule().fill(Color.primary.opacity(0.82))
-                }
-            }
-            .frame(height: height)
-            .animation(reduceMotion ? nil : Motion.settle(), value: incomeShare)
             .accessibilityHidden(true)
         }
     }

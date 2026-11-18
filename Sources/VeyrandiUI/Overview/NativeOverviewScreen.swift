@@ -38,11 +38,10 @@
         @State private var customize = false
         @State private var addingAccount = false
         @State private var chartMotion = NativeOverviewChartMotion()
-        @State private var tilt = LumenTilt()
-        @State private var heroVisible = true
         @State private var monthSteps = 0
+        /// The month that a step leaves. It stays on screen until the new month is calculated.
+        @State private var outgoing: FinancialDateRange?
         @Environment(\.amountsHidden) private var amountsHidden
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
@@ -59,9 +58,11 @@
         }
 
         /// A source edit or foreground return keeps the same month on screen while it recalculates, so pushed
-        /// details and selections stay. A month or currency change clears old figures at once.
+        /// details and selections stay. A month step keeps the outgoing month for a moment (`LumenHeroMotion.hold`),
+        /// so the hero changes in place. A currency change clears old figures at once.
         private var current: NativeOverviewSnapshot? {
-            guard let snapshot, !failed, let query = input?.query, snapshot.query.period == query.period,
+            guard let snapshot, !failed, let query = input?.query,
+                snapshot.query.period == query.period || snapshot.query.period == outgoing,
                 snapshot.query.reportingCurrency == query.reportingCurrency
             else { return nil }
             return snapshot
@@ -78,10 +79,8 @@
                     page
                 }
             }
-            .background { Lumen.page.ignoresSafeArea() }
-            .environment(tilt)
             .accessibilityIdentifier("native.accounts")
-            .rootChrome(for: .overview)
+            .rootChrome(for: .overview, mood: mood)
             .environment(\.overviewCustomizePresentation, $customize)
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $addingAccount) {
@@ -101,15 +100,9 @@
                 if phase == .active {
                     now = Date()
                 }
-                updateTilt()
             }
-            .onChange(of: heroVisible) { _, _ in updateTilt() }
-            .onChange(of: reduceMotion, initial: true) { _, _ in updateTilt() }
-            .onAppear { updateTilt() }
-            .onDisappear { tilt.stop() }
-            .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
-                Task { @MainActor in updateTilt() }
-            }
+            // The screen leaves: a month hold in progress ends, so no old month stays.
+            .onDisappear { outgoing = nil }
             .nativeScrubHaptic(monthSteps == 0 ? nil : monthSteps)
         }
 
@@ -197,40 +190,6 @@
             default: NativeOverviewOptionalSection(kind: kind, snapshot: snapshot)
             }
         }
-
-        private var recovery: some View {
-            VStack(alignment: .leading) {
-                Text.shell("Overview changes could not be saved. Your current layout is kept.")
-                Button {
-                    Task { await content?.load() }
-                } label: {
-                    Text.shell("Retry")
-                }.buttonStyle(.actionCapsule)
-            }
-        }
-
-        private func reload() async {
-            failed = false
-            guard let input else { snapshot = nil; return }
-            do {
-                let calculation = Task.detached(priority: .userInitiated) {
-                    try Task.checkCancellation()
-                    return try NativeOverviewProjection.calculate(read: input.read, query: input.query)
-                }
-                let result = try await withTaskCancellationHandler {
-                    try await calculation.value
-                } onCancel: {
-                    calculation.cancel()
-                }
-                try Task.checkCancellation()
-                guard self.input == input else { return }
-                snapshot = result
-            } catch {
-                if !Task.isCancelled {
-                    failed = true
-                }
-            }
-        }
     }
 
     extension NativeOverviewScreen {
@@ -249,13 +208,6 @@
             .padding(.horizontal, Lumen.pageMargin).padding(.bottom, 8)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
-            .background(alignment: .top) {
-                // The Lumen light runs up behind the large title and the top overscroll, and fades to the page
-                // before the first card.
-                NativeOverviewLumen(mood: mood)
-                    .frame(height: 1000 + 560).padding(.top, -1000)
-                    .onScrollVisibilityChange(threshold: 0.05) { heroVisible = $0 }
-            }
         }
 
         fileprivate var page: some View {
@@ -340,58 +292,51 @@
         }
     }
 
-    private struct NativeOverviewTileLayout: Layout {
-        let minimumWidth: CGFloat
-        var maximumColumns = Int.max
-        let singleColumn: Bool
-        private let spacing: CGFloat = 12
-
-        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-            arrangement(width: proposal.width, subviews: subviews).size
-        }
-
-        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-            let frames = arrangement(width: bounds.width, subviews: subviews).frames
-            for (subview, frame) in zip(subviews, frames) {
-                subview.place(
-                    at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                    anchor: .topLeading, proposal: ProposedViewSize(frame.size))
-            }
-        }
-
-        private func arrangement(width proposed: CGFloat?, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
-            guard !subviews.isEmpty else { return (.zero, []) }
-            let width = proposed.flatMap { $0.isFinite ? max(0, $0) : nil } ?? minimumWidth
-            let fitting = NativeBlockFlow.columns(
-                width: width, minimum: minimumWidth, spacing: spacing, limit: min(subviews.count, maximumColumns))
-            let columns = singleColumn ? 1 : fitting
-            let cellWidth = max(0, (width - CGFloat(columns - 1) * spacing) / CGFloat(columns))
-            let sizes = subviews.map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)) }
-            var frames: [CGRect] = []
-            var rowY: CGFloat = 0
-            for start in stride(from: 0, to: subviews.count, by: columns) {
-                let end = min(start + columns, subviews.count)
-                let height = sizes[start..<end].map(\.height).max() ?? 0
-                for index in start..<end {
-                    frames.append(
-                        CGRect(
-                            x: CGFloat(index - start) * (cellWidth + spacing), y: rowY,
-                            width: cellWidth, height: height))
-                }
-                rowY += height + spacing
-            }
-            return (CGSize(width: width, height: max(0, rowY - spacing)), frames)
-        }
-    }
-
     private extension NativeOverviewScreen {
-        /// The tilt runs only while the hero light is on screen in an active scene, without Reduce Motion.
-        func updateTilt() {
-            let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-            if heroVisible && scenePhase == .active && !reduceMotion && !lowPower { tilt.start() } else { tilt.stop() }
+        var recovery: some View {
+            VStack(alignment: .leading) {
+                Text.shell("Overview changes could not be saved. Your current layout is kept.")
+                Button {
+                    Task { await content?.load() }
+                } label: {
+                    Text.shell("Retry")
+                }.buttonStyle(.actionCapsule)
+            }
         }
 
-        /// The state of the month for the Lumen light.
+        func reload() async {
+            failed = false
+            guard let input else { snapshot = nil; return }
+            // A slow calculation ends the hold of the outgoing month, so the loading state shows.
+            let hold = Task {
+                try? await Task.sleep(for: LumenHeroMotion.hold)
+                if !Task.isCancelled { outgoing = nil }
+            }
+            defer { hold.cancel() }
+            do {
+                let calculation = Task.detached(priority: .userInitiated) {
+                    try Task.checkCancellation()
+                    return try NativeOverviewProjection.calculate(read: input.read, query: input.query)
+                }
+                let result = try await withTaskCancellationHandler {
+                    try await calculation.value
+                } onCancel: {
+                    calculation.cancel()
+                    hold.cancel()
+                }
+                try Task.checkCancellation()
+                guard self.input == input else { return }
+                snapshot = result
+                outgoing = nil
+            } catch {
+                if !Task.isCancelled {
+                    failed = true
+                    outgoing = nil
+                }
+            }
+        }
+
+        /// The state of the month for the aurora.
         var mood: LumenMood {
             guard let snapshot = current,
                 let summary = try? snapshot.differenceSummary(hidden: amountsHidden, locale: locale)
@@ -416,6 +361,7 @@
             }
             chartMotion.request()
             monthSteps += 1
+            outgoing = current?.query.period
             shell.overviewMonth = next
         }
 

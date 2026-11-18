@@ -12,6 +12,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.nativePalette) private var palette
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.colorSchemeContrast) private var contrast
         @State private var creating = false
         /// The ink on the tint fill; a disabled button keeps the system disabled style.
         private var enabledInk: AnyShapeStyle {
@@ -55,43 +56,55 @@
             .sheet(isPresented: $creating) { NativeOverviewWorkInsightEditor(original: nil) }
         }
 
-        /// The card body is the native link to the insight; it ends with its call to action. "Ask about this" is
-        /// a separate native button below it.
+        /// The card body is the native link to the insight. It leads with the answer and ends with its route, a
+        /// quiet row in the tint. "Ask about this" is a separate native button in a second row below it.
         @ViewBuilder private func workCard(_ work: NativeOverviewWorkInsight) -> some View {
-            NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Label {
+            VStack(alignment: .leading, spacing: 0) {
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
+                    VStack(alignment: .leading, spacing: 14) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
+                            Group {
+                                if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
                             if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
                         }
-                    } icon: {
-                        // At an accessibility text size the name needs the width; the icon is decorative.
-                        if !textSize.isAccessibilitySize {
-                            Image(systemName: "laptopcomputer").foregroundStyle(OverviewColors.secondaryLabel)
-                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Lumen.secondaryInk)
+                        NativeOverviewWorkValues(work: work)
+                        openRow
                     }
-                    .font(.headline)
-                    NativeOverviewWorkValues(work: work)
-                    Text.shell("Open the insight")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(ShellTint.ink(for: palette))
-                        .padding(.horizontal, 16).padding(.vertical, 12)
-                        .background(ShellTint.color(for: palette), in: buttonShapeFill)
-                        .accessibilityElement(children: .combine)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundStyle(.primary)
+                    .contentShape(.rect)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(.primary)
-                .contentShape(.rect)
+                .buttonStyle(.lumenPress)
+                // The card is the link; a List would add a second chevron outside it.
+                .navigationLinkIndicatorVisibility(.hidden)
+                .accessibilityIdentifier("native.overview.insight.open")
+                Divider().padding(.top, 16)
+                askButton
             }
-            .buttonStyle(.lumenPress)
-            // The card is the link; a List would add a second chevron outside it.
-            .navigationLinkIndicatorVisibility(.hidden)
-            .accessibilityIdentifier("native.overview.insight.open")
-            askButton
         }
 
-        /// The fill shape of the call to action: a capsule, or a rounded rectangle for a label on two lines.
+        /// The route of the card: the caption in the tint on a soft wash of the tint, not a solid fill. The wash
+        /// gives the caption a margin around its glyphs and a target at least 44 pt high.
+        private var openRow: some View {
+            Text.shell("Open the insight")
+                .font(.body.weight(.medium))
+                // Increase Contrast makes the wash stronger, so the caption takes the label ink there.
+                .foregroundStyle(contrast == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .frame(minHeight: 44)
+                .background(
+                    ShellTint.color(for: palette).opacity(contrast == .increased ? 0.24 : 0.14),
+                    in: buttonShapeFill
+                )
+                .accessibilityElement(children: .combine)
+        }
+
+        /// The shape of the wash: a capsule, or a rounded rectangle for a caption on two lines.
         private var buttonShapeFill: AnyShape {
             textSize.isAccessibilitySize
                 ? AnyShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous)) : AnyShape(Capsule())
@@ -102,8 +115,12 @@
                 shell.askAbout(start: nil)
             } label: {
                 Text.shell("Ask about this")
+                    .font(.body.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
             }
-            .buttonStyle(.bordered).buttonBorderShape(buttonShape)
+            .buttonStyle(.borderless)
             .accessibilityHint(Text.shell("Work equivalent"))
             .accessibilityIdentifier("native.overview.insight.ask")
         }
@@ -168,25 +185,41 @@
                         Text.shell("Amounts are hidden")
                     }
                 } else if let shown = shownHours {
-                    hoursReadout(shown)
-                    NativeOverviewHoursBar(fraction: progress, paidHours: paidHours)
                     if sentence {
+                        hoursReadout(shown)
+                        NativeOverviewHoursBar(fraction: progress, paidHours: paidHours)
                         NativeWorkSentence(
                             name: work.name, cost: work.cost,
                             share: incomeEquivalent.map { formatted($0, percent: true) })
-                    } else if let incomeEquivalent {
-                        let spoken = formatted(incomeEquivalent, spoken: true, percent: true)
-                        Text.shell("\(formatted(incomeEquivalent, percent: true)) of your net pay")
-                            .foregroundStyle(OverviewColors.secondaryLabel)
-                            .accessibilityLabel(Text.shell("\(spoken) of your net pay"))
+                    } else {
+                        // The answer leads: the hours, then their share of the pay; the bar shows that share.
+                        VStack(alignment: .leading, spacing: 4) {
+                            hoursReadout(shown)
+                            if let incomeEquivalent { shareLine(incomeEquivalent) }
+                        }
+                        NativeOverviewHoursBar(fraction: progress, paidHours: paidHours)
                     }
                 } else {
                     NativeOverviewHoursBar(fraction: nil, paidHours: paidHours)
                     Text.shell("The work equivalent is incomplete. Check the inputs and exchange rates.")
                 }
-                NativeOverviewDateRange(period: work.period).font(.subheadline).foregroundStyle(
-                    OverviewColors.secondaryLabel)
+                NativeOverviewDateRange(period: work.period).font(sentence ? .subheadline : .caption)
+                    .foregroundStyle(OverviewColors.secondaryLabel)
             }
+        }
+
+        /// The share of the net pay: the percent in the ink and the words in the secondary ink.
+        private func shareLine(_ incomeEquivalent: QuantizedDecimal) -> some View {
+            let shown = formatted(incomeEquivalent, percent: true)
+            let spoken = formatted(incomeEquivalent, spoken: true, percent: true)
+            return Text(
+                LumenPhrase.styled(
+                    "\(shown) of your net pay", value: shown, locale: locale,
+                    base: LumenPhrase.attributes(.body, OverviewColors.secondaryLabel),
+                    lead: LumenPhrase.attributes(.body.weight(.semibold).monospacedDigit(), .primary))
+            )
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(Text.shell("\(spoken) of your net pay"))
         }
     }
 

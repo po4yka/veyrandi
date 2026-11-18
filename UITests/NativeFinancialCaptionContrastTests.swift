@@ -12,8 +12,8 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         await createAccount(app)
         let report = app.shellElement("summary.difference")
         show(report, in: app)
-        XCTAssertTrue(report.label.contains("No records"), "Use the empty report with one hero then one caption.")
-        try assertContrast(RegularCaptionPixels.line(image(report), index: 1), name: "Overview Difference caption")
+        XCTAssertTrue(report.label.contains("No records"), "Use the empty report with one caption then one hero.")
+        try assertContrast(RegularCaptionPixels.line(image(report), index: 0), name: "Overview Difference caption")
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         show(row, in: app)
@@ -169,7 +169,13 @@ private enum RegularCaptionPixels {
             let rgb = Int(bytes[index]) << 16 | Int(bytes[index + 1]) << 8 | Int(bytes[index + 2])
             colors[rgb, default: 0] += 1
         }
-        let background = try XCTUnwrap(colors.max { $0.value < $1.value }?.key)
+        // A ground with a soft gradient (the hero aurora) has no single color, so near colors count together
+        // and the ground is the most frequent color of the most frequent group.
+        var groups: [Int: Int] = [:]
+        for (rgb, count) in colors { groups[rgb & 0xF8F8F8, default: 0] += count }
+        let ground = try XCTUnwrap(groups.max { $0.value < $1.value }?.key)
+        let background = try XCTUnwrap(
+            colors.filter { $0.key & 0xF8F8F8 == ground }.max { $0.value < $1.value }?.key)
         let backgroundLuminance = luminance(background)
         let foreground = try XCTUnwrap(
             colors.filter { luminance($0.key) < backgroundLuminance - 0.05 }

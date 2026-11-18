@@ -41,7 +41,7 @@
         }
 
         var body: some View {
-            // The lead hero sits on its plate over the Lumen light, and the chart is a card under it. Elsewhere the
+            // The lead hero sits on the open page over the aurora, and the chart is a card under it. Elsewhere the
             // whole block is one card.
             VStack(alignment: .leading, spacing: lead ? Lumen.cardGap : 20) {
                 if showSummary, let summary {
@@ -107,6 +107,9 @@
                 NativeOverviewDailyChart(
                     snapshot: snapshot, selection: $selected, preview: $preview, parts: $parts, motion: motion
                 )
+                // The parts change with the selection, so they sit under the plot and its scrubber. The readout,
+                // the plot, and the scrubber keep their places during a scrub.
+                readoutParts
                 if let selected {
                     selectionActions(selected)
                 }
@@ -166,8 +169,8 @@
 
         private var readout: some View {
             VStack(alignment: .leading, spacing: 4) {
-                // The label and the figure keep one place and one size at rest and with a selection, so a scrub
-                // changes only the words and digits under the finger.
+                // Three lines, always: the label, the figure, the scope. They keep one place and one size at rest
+                // and with a selection, so a scrub changes only the words and the digits.
                 if let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) {
                     if let date = NativeFinancialDay.display(day.date) {
                         Text(date, format: .dateTime.weekday(.wide).day().month())
@@ -193,7 +196,6 @@
                 )
                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityIdentifier("native.overview.scope")
-                readoutParts
             }
         }
 
@@ -244,11 +246,15 @@
         @ViewBuilder private var readoutParts: some View {
             if !hidden {
                 if let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) {
-                    NativeOverviewDayLegend(categories: parts)
-                    if day.income.value.isPositive {
-                        NativeOverviewReadoutPart(
-                            label: "Income", money: OverviewPresentation.money(day.income),
-                            estimated: day.isEstimated, positive: true)
+                    if !parts.isEmpty || day.income.value.isPositive {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if !parts.isEmpty { NativeOverviewDayLegend(categories: parts) }
+                            if day.income.value.isPositive {
+                                NativeOverviewReadoutPart(
+                                    label: "Income", money: OverviewPresentation.money(day.income),
+                                    estimated: day.isEstimated, positive: true)
+                            }
+                        }
                     }
                 } else if !showSummary || !NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden) {
                     // The hero says the month income and spending when it can; otherwise the readout says them.

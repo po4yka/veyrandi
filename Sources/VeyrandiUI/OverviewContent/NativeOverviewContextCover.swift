@@ -17,7 +17,9 @@
         }
     }
 
-    /// The same palette cover identifies a context on Overview and its native detail.
+    /// The same cover identifies a context on Overview and its native detail. The trip page shows it as a solid
+    /// block in the deep cover color. The trip card shows it in the system ink on the Lumen trip ground, with the
+    /// same sticker, so the card belongs to the Overview page in light and in dark mode.
     struct NativeOverviewContextCover: View {
         let trip: NativeOverviewTrip
         /// The trip page shows the cover on its own deep color; the trip card draws one color for the cover and
@@ -38,31 +40,47 @@
             return SystemSurfaceDisplay.tripPhase(dates, on: today)
         }
 
+        /// The trip page keeps the plain phrase on its deep cover, and an accessibility text size keeps one text
+        /// size; the trip card leads the phrase with its number.
+        private var leadsWithNumber: Bool { !framed && !dynamicTypeSize.isAccessibilitySize }
+
         var body: some View {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: framed ? 10 : 4) {
                 Group {
                     if hidden { Text.shell("Trip or event") } else { Text(verbatim: trip.definition.name) }
                 }
-                .font(.title2.weight(.semibold))
+                .font(framed ? .title2.weight(.semibold) : .title3.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 NativeOverviewDateRange(period: trip.definition.dates).font(.subheadline)
+                    .foregroundStyle(framed ? AnyShapeStyle(.foreground) : AnyShapeStyle(Lumen.secondaryInk))
                 Group {
                     switch phase {
                     case .upcoming(let days):
-                        Text.shell("\(days) days to start").font(.title2.bold()).contentTransition(roll(days))
+                        if leadsWithNumber {
+                            LumenTripCountdown(phrase: "\(days) days to start", value: days)
+                        } else {
+                            Text.shell("\(days) days to start").font(.title2.bold()).contentTransition(roll(days))
+                        }
                     case .inProgress(let day, let count):
-                        Text.shell("Day \(day) of \(count)").font(.title2.bold()).contentTransition(roll(day))
+                        if leadsWithNumber {
+                            LumenTripCountdown(phrase: "Day \(day) of \(count)", value: day)
+                        } else {
+                            Text.shell("Day \(day) of \(count)").font(.title2.bold()).contentTransition(roll(day))
+                        }
                     case .ended: Text.shell("View trip or event").font(.headline)
                     }
                 }
                 .monospacedDigit()
-                .padding(.top, 4)
+                // The phrase wraps at a large text size; it is never cut.
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, framed ? 4 : 8)
                 .animation(reduceMotion ? Motion.fade : Motion.settle(), value: phase)
             }
             .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? 0 : 52)
             .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
-            .foregroundStyle(NativeContextCoverColor.pale.color(palette))
+            .frame(maxWidth: .infinity, minHeight: framed ? 132 : nil, alignment: .topLeading)
+            .foregroundStyle(framed ? NativeContextCoverColor.pale.color(palette) : Color.primary)
             .overlay(alignment: .topTrailing) {
                 if !dynamicTypeSize.isAccessibilitySize {
                     NativeCoverSticker(mid: NativeContextCoverColor.mid.color(palette))

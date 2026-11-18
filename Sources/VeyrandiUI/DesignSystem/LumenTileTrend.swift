@@ -3,9 +3,11 @@
 
     /// A compact trend line of a tile (DESIGN.md section 5 and section 9, D9). `values` are geometry hints; `nil`
     /// breaks the line. The earlier periods are the neutral color; the line into the current period is the palette
-    /// tint, heavier, and ends with a tinted dot on a card-colored ring. A soft tint wash under the line gives the
-    /// trend its weight. The line draws in from the leading edge when the tile first shows. With every value
-    /// missing, or for hidden amounts, the chart draws a 3 pt neutral track only.
+    /// tint, heavier, and ends with a tinted dot on a card-colored ring inside a soft halo. A soft tint wash under
+    /// the line gives the trend its weight. A dashed rule at the level of the first value shows the start, so the
+    /// distance from the line to the rule is the change since then. The line draws in from the leading edge when
+    /// the tile first shows. With every value missing, or for hidden amounts, the chart draws a 3 pt neutral track
+    /// only.
     struct LumenTileTrendLine: View {
         let values: [Double?]
         /// The index of the first point in the current period, or `nil` when no point is current.
@@ -36,6 +38,12 @@
                     Capsule().fill(colors.ink.opacity(NativeChartStyle.trackOpacity(scheme))).frame(height: 3)
                 } else {
                     let split = current.map { max(0, $0 - 1) } ?? levels.count - 1
+                    if let start = levels.compactMap(\.self).first, Set(levels.compactMap(\.self)).count > 1 {
+                        LumenTrendStartRule(level: start)
+                            .stroke(
+                                colors.neutral.opacity(0.6),
+                                style: .init(lineWidth: NativeChartStyle.ruleWidth, dash: NativeChartStyle.dash))
+                    }
                     LumenTrendShape(levels: levels, range: 0...max(0, levels.count - 1), area: true)
                         .fill(
                             LinearGradient(
@@ -72,9 +80,24 @@
                     Circle().fill(tint)
                         .frame(width: NativeChartStyle.endDotDiameter, height: NativeChartStyle.endDotDiameter)
                         .padding(Self.ring).background(Lumen.card, in: .circle)
+                        // The halo marks the point of today; it stays inside the 8 pt margin of the chart.
+                        .padding(Self.ring).background(tint.opacity(0.24), in: .circle)
                         .position(point)
                 }
             }
+        }
+    }
+
+    /// A horizontal rule at one level of the trend scale.
+    struct LumenTrendStartRule: Shape {
+        let level: Double
+
+        func path(in rect: CGRect) -> Path {
+            let height = rect.minY + rect.height * CGFloat(1 - level)
+            var path = Path()
+            path.move(to: CGPoint(x: rect.minX, y: height))
+            path.addLine(to: CGPoint(x: rect.maxX, y: height))
+            return path
         }
     }
 

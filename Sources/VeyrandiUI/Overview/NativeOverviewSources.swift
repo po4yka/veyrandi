@@ -99,16 +99,18 @@
             }
         }
     }
-    /// The Overview Accounts card: a wallet list of the active accounts, grouped by account type.
+    /// The Overview Accounts card: a wallet list of the active accounts, grouped by account type. Each account has
+    /// its own color on its monogram; the balances align in one column at the trailing edge. A pressed row shows a
+    /// raised cell.
     struct NativeOverviewAccounts: View {
         let snapshot: NativeOverviewSnapshot
         let onAddAccount: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
-        @ScaledMetric(relativeTo: .body) private var scaledMarkSide: CGFloat = 36
+        @ScaledMetric(relativeTo: .body) private var scaledMarkSide: CGFloat = 40
         /// The monogram side; it stops growing with the monogram (`LumenAccountMonogram.largest`).
-        private var markSide: CGFloat { min(scaledMarkSide, 48) }
+        private var markSide: CGFloat { min(scaledMarkSide, 54) }
 
         /// One account type and its active accounts, in the stored order. Units without an account come last.
         private struct AccountGroup: Identifiable {
@@ -139,16 +141,8 @@
                     let groups = groups(book)
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(groups) { group in
-                            if groups.count > 1, let type = group.type {
-                                Text.shell(LocalizedStringKey(type.rawValue.capitalized))
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(Lumen.secondaryInk)
-                                    .padding(.top, 16).padding(.bottom, 4)
-                                    .accessibilityAddTraits(.isHeader)
-                            }
-                            ForEach(group.units, id: \.id) { unit in
-                                accountButton(unit, in: book, last: unit.id == group.units.last?.id)
-                            }
+                            if groups.count > 1, let type = group.type { groupHeader(type) }
+                            ForEach(group.units, id: \.id) { unit in accountButton(unit, in: book) }
                         }
                     }
                     .padding(.top, 8)
@@ -157,16 +151,25 @@
             }
         }
 
-        private func accountButton(_ unit: AccountUnit, in book: LedgerBook, last: Bool) -> some View {
+        /// The name of an account type and a hairline to the trailing edge, so that a group reads as one shelf.
+        private func groupHeader(_ type: AccountType) -> some View {
+            HStack(spacing: 10) {
+                Text.shell(LocalizedStringKey(type.rawValue.capitalized))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityAddTraits(.isHeader)
+                Rectangle().fill(.separator).frame(height: 1).accessibilityHidden(true)
+            }
+            .padding(.top, 16).padding(.bottom, 4)
+        }
+
+        private func accountButton(_ unit: AccountUnit, in book: LedgerBook) -> some View {
             Button {
                 shell.open(.accountUnit(root: .overview, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
             } label: {
                 LumenAccountRow(book: book, unit: unit, cutoff: snapshot.query.today)
             }
-            .buttonStyle(.lumenPress)
-            .overlay(alignment: .bottom) {
-                if !last { Divider().padding(.leading, markSide + 12) }
-            }
+            .buttonStyle(.lumenRowPress)
             .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
         }
 
@@ -178,7 +181,7 @@
                         .font(.footnote.weight(.bold))
                         .frame(width: markSide, height: markSide)
                         .overlay {
-                            RoundedRectangle(cornerRadius: Lumen.innerRadius * 0.8, style: .continuous)
+                            RoundedRectangle(cornerRadius: Lumen.innerRadius * 0.85, style: .continuous)
                                 .strokeBorder(.tint, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         }
                         .accessibilityHidden(true)
@@ -186,11 +189,10 @@
                     Spacer(minLength: 0)
                 }
                 .foregroundStyle(.tint)
-                .frame(minHeight: 56)
+                .frame(minHeight: 60)
                 .contentShape(.rect)
             }
-            .buttonStyle(.lumenPress)
-            .padding(.top, 4)
+            .buttonStyle(.lumenRowPress)
             .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
         }
     }
@@ -304,7 +306,7 @@
 
         var body: some View {
             if let route {
-                NavigationLink(value: route) { row }.buttonStyle(.lumenPress)
+                NavigationLink(value: route) { row }.buttonStyle(.lumenRowPress)
             } else {
                 row
             }
@@ -348,34 +350,36 @@
         }
 
         private var descriptiveText: some View {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: hidden ? Localizer(locale: locale)("Payment") : title)
-                    .font(.body).foregroundStyle(.primary)
+                    .font(.body.weight(.medium)).foregroundStyle(.primary)
                     .lineLimit(textSize.isAccessibilitySize ? nil : 2)
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 8) {
                         when
-                        Text(verbatim: "·").accessibilityHidden(true)
                         kind
                     }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
                         when
                         kind
                     }
                 }
-                .font(.subheadline)
-                .foregroundStyle(Lumen.secondaryInk)
             }
         }
 
-        private var kind: Text { Text.shell(item.kind == .recorded ? "Recorded" : "Scheduled") }
+        private var kind: some View {
+            Text.shell(item.kind == .recorded ? "Recorded" : "Scheduled")
+                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+        }
 
+        /// The due cue: "Today", "Tomorrow", "In 3 days", or the date of a day a week or more away. Today and
+        /// tomorrow take the tint.
         @ViewBuilder private var when: some View {
             let today = NativeFinancialDay.current(referenceDate)
             if let relative = NativeUpcomingDay.relative(item.date, today: today, locale: locale) {
-                Text(verbatim: relative)
+                LumenDueChip(text: relative, near: today.map { (0...1).contains($0.days(to: item.date)) } ?? false)
             } else if let date = NativeFinancialDay.display(item.date) {
-                Text(date, format: .dateTime.weekday().day().month())
+                LumenDueChip(text: date.formatted(.dateTime.locale(locale).weekday().day().month()))
             }
         }
     }

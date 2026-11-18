@@ -13,6 +13,7 @@
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.layoutDirection) private var layoutDirection
         @State private var pressed = false
         private var goal: NativeOverviewGoal? {
             snapshot.firstGoal
@@ -23,8 +24,9 @@
             return result
         }
 
-        /// The bento order: header, scope, figure, then the chart and its caption at the foot of the card, so that
-        /// the charts of one row share a baseline when the row makes the tiles equal in height.
+        /// The bento order: header, scope, figure, the change in words, then the chart at the foot of the card. Every
+        /// sentence is above the chart, so the charts of one row share a base when the row makes the tiles equal in
+        /// height. Only a legend that names the parts of its chart sits under it.
         var body: some View {
             ZStack(alignment: .topLeading) {
                 // A touch anywhere on the card opens the detail and presses the card. Assistive technology keeps the
@@ -44,12 +46,12 @@
                     content.allowsHitTesting(false)
                 }
             }
-            .lumenCard(padding: 16)
-            .lumenTileMotion(pressed: pressed)
+            .lumenCard(padding: 16, hue: hue)
+            .lumenTileMotion(pressed: pressed, hue: hue)
         }
 
         @ViewBuilder private var content: some View {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 scopeCaption
                 if let emptySentence {
                     Text.shell(emptySentence).font(.body).foregroundStyle(OverviewColors.secondaryLabel)
@@ -66,14 +68,13 @@
                 if kind == .goals, let goalTarget {
                     targetReadout(goalTarget)
                 }
-                // The change in words sits under the amount owed, above its line.
-                if kind == .liabilities, !hidden, let change = snapshot.capital.liabilityChange {
-                    liabilityChange(change)
+                if !hidden, emptySentence == nil {
+                    summary
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 4)
                 chartRow
-                if !hidden, emptySentence == nil, !goalBeside {
-                    caption
+                if !hidden, emptySentence == nil {
+                    legend
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -125,36 +126,53 @@
             }
         }
 
-        @ViewBuilder private var caption: some View {
+        /// What changed, in words and signed amounts, between the figure and the chart.
+        @ViewBuilder private var summary: some View {
             switch kind {
             case .week:
+                // Less spending than last week is the good direction.
                 delta(
                     "vs. same days last week", money: OverviewPresentation.money(snapshot.week.change),
-                    estimated: snapshot.week.isEstimated)
-            case .topSpending:
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(snapshot.week.categories.prefix(4).enumerated()), id: \.offset) { _, category in
-                        LumenTileLegendRow(
-                            color: OverviewColors.category(category),
-                            name: category.name
-                                ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized"),
-                            percent: OverviewPresentation.percentage(
-                                category.compactPercent, locale: locale, compact: true))
-                    }
-                }
+                    estimated: snapshot.week.isEstimated, upIsGood: false)
             case .netWorth:
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
                     delta("Cash flow", money: snapshot.capital.cashFlow, estimated: snapshot.capital.isEstimated)
                     delta(
                         "Valuation change", money: snapshot.capital.valuationChange,
                         estimated: snapshot.capital.isEstimated)
                 }
+            case .liabilities:
+                // The change in words sits under the amount owed, above its line.
+                if let change = snapshot.capital.liabilityChange {
+                    liabilityChange(change)
+                }
+                if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
+                    let amount = Localizer(locale: locale).money(next.amount)
+                    let day = date.formatted(.dateTime.locale(locale).day().month())
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Image(systemName: "calendar").foregroundStyle(Lumen.tint(palette))
+                            .accessibilityHidden(true)
+                        Text.shell("Next payment \(amount) on \(day)")
+                            .foregroundStyle(OverviewColors.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("native.overview.tile.liabilities.next")
+                    }
+                    .font(.caption)
+                }
+            default: EmptyView()
+            }
+        }
+
+        /// The names of the parts of the chart, under it.
+        @ViewBuilder private var legend: some View {
+            switch kind {
+            case .week, .topSpending, .netWorth, .liabilities, .goals: EmptyView()
             case .assets where snapshot.capital.assets.contains { $0.compactPercent == nil }:
                 Text.shell("Shares are not shown: a value is unavailable.")
                     .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             case .assets:
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(snapshot.capital.assets.prefix(3).enumerated()), id: \.element.id) { index, asset in
                         LumenTileLegendRow(
                             color: NativeOverviewTileChart.assetColor(index, palette: palette), name: asset.name,
@@ -162,37 +180,30 @@
                                 asset.compactPercent, locale: locale, compact: true))
                     }
                 }
-            case .liabilities:
-                VStack(alignment: .leading, spacing: 4) {
-                    if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
-                        let amount = Localizer(locale: locale).money(next.amount)
-                        let day = date.formatted(.dateTime.locale(locale).day().month())
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Image(systemName: "calendar").foregroundStyle(Lumen.tint(palette))
-                                .accessibilityHidden(true)
-                            Text.shell("Next payment \(amount) on \(day)")
-                                .foregroundStyle(OverviewColors.secondaryLabel)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityIdentifier("native.overview.tile.liabilities.next")
-                        }
-                        .font(.caption)
-                    }
-                }
-            case .goals where goalReached:
-                Label {
-                    Text.shell("Reached")
-                } icon: {
-                    Image(systemName: "checkmark")
-                }
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-            case .goals:
-                delta(
-                    "To go", money: OverviewPresentation.money(completeGoal?.value?.needed),
-                    estimated: goal?.isEstimated == true, signed: false)
             default:
                 if let date = NativeFinancialDay.display(snapshot.query.today) {
                     Text(date, format: .dateTime.day().month()).font(.caption).foregroundStyle(
                         OverviewColors.secondaryLabel)
+                }
+            }
+        }
+
+        /// What is left of the goal, beside its ring.
+        @ViewBuilder private var goalCaption: some View {
+            if goalReached {
+                Label {
+                    Text.shell("Reached")
+                } icon: {
+                    Image(systemName: "checkmark").foregroundStyle(Lumen.income)
+                }
+                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text.shell("To go").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                    OverviewAmount(
+                        money: OverviewPresentation.money(completeGoal?.value?.needed),
+                        estimated: goal?.isEstimated == true)
                 }
             }
         }
@@ -226,22 +237,32 @@
             .init(palette: palette)
         }
 
-        /// The tile chart, and for the goal its caption beside the ring.
+        /// The color of the subject of the tile: the wash of its slab and its badge. It adds no meaning that the
+        /// title and the figure do not give.
+        private var hue: Color {
+            switch kind {
+            case .topSpending: snapshot.week.categories.first.map(OverviewColors.category) ?? Lumen.tint(palette)
+            case .netWorth: Lumen.income
+            case .liabilities: Lumen.warning
+            default: Lumen.tint(palette)
+            }
+        }
+
+        /// The tile chart, and for the goal what is left beside the ring.
         @ViewBuilder var chartRow: some View {
             if goalBeside {
                 // The small ring with what is left beside it, or under it.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
                         NativeOverviewTileChart(kind: kind, snapshot: snapshot).frame(width: 72)
-                        if !hidden { caption.fixedSize() }
+                        if !hidden { goalCaption.fixedSize() }
                     }
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 8) {
                         NativeOverviewTileChart(kind: kind, snapshot: snapshot).frame(width: 72)
-                        if !hidden { caption }
+                        if !hidden { goalCaption }
                     }
                 }
-            } else if !(kind == .topSpending && dynamicTypeSize.isAccessibilitySize) {
-                // At an accessibility text size the Top spending share list carries the ring's shares.
+            } else {
                 NativeOverviewTileChart(kind: kind, snapshot: snapshot)
             }
             if kind == .goals, !hidden, dynamicTypeSize.isAccessibilitySize {
@@ -249,6 +270,7 @@
                     verbatim: OverviewPresentation.percentage(
                         snapshot.firstGoal?.compactPercent, locale: locale, compact: true)
                 ).font(.headline)
+                goalCaption
             }
         }
 
@@ -285,13 +307,22 @@
     }
 
     private extension NativeOverviewTile {
-        func delta(
-            _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, signed: Bool = true
+        /// A signed change: the arrow and the amount in the color of its meaning, then what it measures. An
+        /// unavailable change keeps the plain word.
+        @ViewBuilder func delta(
+            _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, upIsGood: Bool = true
         ) -> some View {
             VStack(alignment: .leading, spacing: 2) {
+                if let money {
+                    LumenTileDelta(
+                        value: (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money, signed: true),
+                        spoken: OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: true),
+                        change: .init(negative: money.isNegative, zero: money.isZero, upIsGood: upIsGood))
+                } else {
+                    OverviewAmount(money: money, signed: true, estimated: estimated)
+                }
                 Text.shell(label).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
-                OverviewAmount(money: money, signed: signed, estimated: estimated)
             }
         }
 
@@ -311,10 +342,17 @@
                 let percent = change.compactPercent.map {
                     " · " + OverviewPresentation.percentage($0, locale: locale, compact: true)
                 }
-                Text(verbatim: sentence + (change.amount.isZero ? "" : percent ?? ""))
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("native.overview.tile.liabilities.change")
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    // Less debt is the good direction.
+                    LumenTileChangeGlyph(
+                        change: .init(
+                            negative: change.amount.isNegative, zero: change.amount.isZero, upIsGood: false))
+                    Text(verbatim: sentence + (change.amount.isZero ? "" : percent ?? ""))
+                        .foregroundStyle(OverviewColors.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("native.overview.tile.liabilities.change")
+                }
+                .font(.caption)
             }
         }
 
@@ -338,23 +376,30 @@
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        LumenBadge(symbol: kind.overviewSymbol)
+                        LumenBadge(symbol: kind.overviewSymbol, hue: hue)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
+                        chevron
                     }
                     Text(verbatim: title).font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 HStack(spacing: 8) {
-                    LumenBadge(symbol: kind.overviewSymbol)
+                    LumenBadge(symbol: kind.overviewSymbol, hue: hue)
                     Text(verbatim: title).font(.subheadline.weight(.semibold))
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
+                    chevron
                 }
             }
         }
 
+        /// The chevron moves 2 pt forward under a press: the card answers with the direction of the push.
+        private var chevron: some View {
+            Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+                .foregroundStyle(OverviewColors.secondaryLabel)
+                .offset(x: pressed && !reduceMotion ? (layoutDirection == .rightToLeft ? -2 : 2) : 0)
+                .animation(Motion.settle(Motion.fast), value: pressed)
+        }
     }
 
     struct NativeOverviewEmptyOwner: View {

@@ -5,10 +5,12 @@
     import VeyrandiCore
 
     /// The Overview Upcoming runway (DESIGN.md section 5): fourteen day columns from today under the weekday initials.
-    /// A due day carries a bar in the colors of its items; the bar height shows the weight of the day. A tap selects
-    /// the day, and the card then shows the rows of that day. It is one accessibility element with an adjustable
-    /// action; the rows under it stay the exact equivalent. Hidden mode keeps the schedule and gives each due day the
-    /// same height and no color.
+    /// A due day carries a lit bar in the colors of its items; the bar height shows the weight of the day, and a day
+    /// with no item shows a dot. Today has a filled day number. A tap selects a due day; a press and hold, then a
+    /// drag, moves the selection to the nearest due day. The selected day shows its date and its total under the
+    /// columns, and the card then shows the rows of that day. The columns are one accessibility element with an
+    /// adjustable action; the rows under it stay the exact equivalent. Hidden mode keeps the schedule and gives each
+    /// due day the same height and no color.
     struct NativeOverviewRunway: View {
         @Binding var selection: FinancialDate?
         /// The days that have rows in the card. A due day outside this set shows its bar but takes no selection,
@@ -19,8 +21,11 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.layoutDirection) private var layoutDirection
         /// False until the first appearance, so that the bars rise once.
         @State private var filled = false
+        /// The width of the columns, for the day under a touch.
+        @State private var width: CGFloat = 0
 
         private var days: [NativePlannedDay] {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
@@ -33,25 +38,103 @@
                 let current = active(days)
                 let text = NativePlannedText(locale: locale, hidden: hidden)
                 let weights = NativeRunwayWeights(days: days, hidden: hidden)
-                HStack(spacing: 2) {
-                    ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
-                        NativeRunwayColumn(
-                            day: day, initial: initial(day.date), isToday: index == 0,
-                            isSelected: day.date == current, weight: weights.day[index],
-                            parts: weights.parts[index], filled: filled, order: index
-                        )
-                        .onTapGesture { toggle(day) }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 2) {
+                        ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
+                            NativeRunwayColumn(
+                                day: day, initial: initial(day.date), isToday: index == 0,
+                                isSelected: day.date == current, isDimmed: current != nil && day.date != current,
+                                weight: weights.day[index], parts: weights.parts[index], filled: filled, order: index
+                            )
+                        }
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.width
+                    } action: {
+                        width = $0
+                    }
+                    .contentShape(.rect)
+                    .gesture(touch(days))
+                    .nativeScrubHaptic(current)
+                    .onAppear { filled = true }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: label(days, first: first, last: last, text: text)))
+                    .accessibilityValue(Text(verbatim: value(days, today: first.date, text: text)))
+                    .accessibilityAdjustableAction { direction in adjust(direction, days: days) }
+                    .accessibilityIdentifier("native.overview.upcoming.runway")
+                    if let day = days.first(where: { $0.date == current }) {
+                        readout(day, text: text).transition(.opacity)
                     }
                 }
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                .nativeScrubHaptic(current)
-                .onAppear { filled = true }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: label(days, first: first, last: last, text: text)))
-                .accessibilityValue(Text(verbatim: value(days, today: first.date, text: text)))
-                .accessibilityAdjustableAction { direction in adjust(direction, days: days) }
-                .accessibilityIdentifier("native.overview.upcoming.runway")
             }
+        }
+
+        /// The date of the selected day and the exact total of its planned items. VoiceOver reads the same facts in
+        /// the value of the columns.
+        private func readout(_ day: NativePlannedDay, text: NativePlannedText) -> some View {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    readoutDate(day, text: text)
+                    Spacer(minLength: 8)
+                    readoutTotal(day, text: text)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    readoutDate(day, text: text)
+                    readoutTotal(day, text: text)
+                }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.fill.quaternary, in: .rect(cornerRadius: Lumen.innerRadius, style: .continuous))
+            .accessibilityHidden(true)
+        }
+
+        private func readoutDate(_ day: NativePlannedDay, text: NativePlannedText) -> some View {
+            Text(verbatim: text.date(day.date)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+        }
+
+        @ViewBuilder private func readoutTotal(_ day: NativePlannedDay, text: NativePlannedText) -> some View {
+            if let total = text.total(day) {
+                Text(verbatim: total)
+                    .font(.subheadline.weight(.medium).monospacedDigit())
+                    .foregroundStyle(Lumen.secondaryInk)
+            }
+        }
+
+        /// A tap selects the day under it. A press and hold, then a drag, scrubs from one due day to the next; the
+        /// vertical scroll of the page keeps a plain drag.
+        private func touch(_ days: [NativePlannedDay]) -> some Gesture {
+            SpatialTapGesture().onEnded { tap in
+                if let touched = day(at: tap.location.x, in: days) { toggle(touched) }
+            }
+            .exclusively(
+                before: LongPressGesture(minimumDuration: 0.25)
+                    .sequenced(before: DragGesture(minimumDistance: 0))
+                    .onChanged { value in
+                        if case .second(true, let drag?) = value { scrub(to: drag.location.x, in: days) }
+                    }
+            )
+        }
+
+        private func index(at position: CGFloat, count: Int) -> Int? {
+            guard width > 0, count > 0 else { return nil }
+            let index = min(max(Int(position / (width / CGFloat(count))), 0), count - 1)
+            return layoutDirection == .rightToLeft ? count - 1 - index : index
+        }
+
+        private func day(at position: CGFloat, in days: [NativePlannedDay]) -> NativePlannedDay? {
+            index(at: position, count: days.count).map { days[$0] }
+        }
+
+        /// The selection follows the finger to the nearest day that has rows, so a scrub never shows an empty day.
+        private func scrub(to position: CGFloat, in days: [NativePlannedDay]) {
+            guard let touched = index(at: position, count: days.count) else { return }
+            let due = days.indices.filter { canSelect(days[$0]) }
+            guard let nearest = due.min(by: { abs($0 - touched) < abs($1 - touched) }) else { return }
+            let next = days[nearest].date
+            guard next != selection else { return }
+            withAnimation(reduceMotion ? Motion.fade : Motion.select) { selection = next }
         }
 
         /// The selected due day for VoiceOver, or nothing.
@@ -142,12 +225,15 @@
         }
     }
 
-    /// One runway day: the weekday initial, the bar, and the day number. Today has a ring; the selection has a tint.
+    /// One runway day: the weekday initial, the bar, and the day number. Today has a filled day number; the
+    /// selection has a tint cell, and the other days step back while a day is selected.
     private struct NativeRunwayColumn: View {
         let day: NativePlannedDay
         let initial: String
         let isToday: Bool
         let isSelected: Bool
+        /// Another day is selected.
+        let isDimmed: Bool
         let weight: Double
         let parts: [Double]
         let filled: Bool
@@ -155,14 +241,14 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.colorSchemeContrast) private var contrast
-        @ScaledMetric(relativeTo: .caption2) private var barHeight: CGFloat = 46
-        @ScaledMetric(relativeTo: .caption2) private var numberSide: CGFloat = 20
+        @ScaledMetric(relativeTo: .caption2) private var barHeight: CGFloat = 64
+        @ScaledMetric(relativeTo: .caption2) private var numberSide: CGFloat = 22
 
         var body: some View {
             VStack(spacing: 6) {
                 Text(verbatim: initial)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(Lumen.secondaryInk)
+                    .font(.caption2.weight(isToday ? .bold : .medium))
+                    .foregroundStyle(isToday ? AnyShapeStyle(.primary) : AnyShapeStyle(Lumen.secondaryInk))
                 bar
                 number
             }
@@ -179,22 +265,26 @@
         }
 
         private var bar: some View {
-            let width: CGFloat = 8
+            let width: CGFloat = 12
             let height = max(barHeight * weight, day.items.isEmpty ? 0 : width)
-            // The parts share the height that the 1 pt gaps between them leave.
-            let segments = max(height - CGFloat(day.items.count - 1), 0)
+            // The parts share the height that the gaps between them leave.
+            let gap: CGFloat = 1.5
+            let segments = max(height - gap * CGFloat(day.items.count - 1), 0)
             return ZStack(alignment: .bottom) {
-                Capsule().fill(.fill.quaternary).frame(width: width, height: barHeight)
-                if !day.items.isEmpty {
-                    VStack(spacing: 1) {
+                if day.items.isEmpty {
+                    // A day with no item keeps its place on the line of days.
+                    Circle().fill(.fill.secondary).frame(width: 4, height: 4)
+                } else {
+                    VStack(spacing: gap) {
                         ForEach(Array(zip(day.items, parts).enumerated()).reversed(), id: \.offset) { _, pair in
                             Rectangle().fill(color(pair.0)).frame(height: max(segments * pair.1, 1))
                         }
                     }
                     .frame(width: width, height: height)
-                    .clipShape(.capsule)
+                    .overlay { LumenColumnLight() }
+                    .clipShape(.rect(cornerRadius: Lumen.barRadius, style: .continuous))
                     .scaleEffect(x: 1, y: grown ? (isSelected && !reduceMotion ? 1.06 : 1) : 0.02, anchor: .bottom)
-                    .opacity(filled ? 1 : 0)
+                    .opacity(filled ? (isDimmed ? (contrast == .increased ? 0.7 : 0.4) : 1) : 0)
                     .animation(entrance, value: filled)
                 }
             }
@@ -213,16 +303,19 @@
             NativeEntityStyle(hidden ? .uncategorized : item.identity, hideCategory: hidden).disc
         }
 
+        /// Today is the one filled day number, as a calendar marks the current day.
         private var number: some View {
             Text(verbatim: String(day.date.day))
                 .font(.caption2.weight(isToday || isSelected ? .bold : .medium).monospacedDigit())
-                .foregroundStyle(isToday || isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(Lumen.secondaryInk))
+                .foregroundStyle(
+                    isToday
+                        ? AnyShapeStyle(Lumen.card)
+                        : AnyShapeStyle(isSelected ? Color.primary : Lumen.secondaryInk)
+                )
                 .lineLimit(1).minimumScaleFactor(0.8)
-                // The column can be narrower than the number frame; the ring then fits the column.
+                // The column can be narrower than the number frame; the disc then fits the column.
                 .frame(maxWidth: numberSide).frame(height: numberSide)
-                .overlay {
-                    if isToday { Circle().strokeBorder(.primary, lineWidth: contrast == .increased ? 2 : 1.5) }
-                }
+                .background { if isToday { Circle().fill(.primary) } }
         }
     }
 

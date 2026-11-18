@@ -14,13 +14,13 @@
     }
 
     /// The columns of the Net worth tile (DESIGN.md section 5, the zero-line rule). The selected month is the
-    /// palette tint, the earlier months are ink. The columns grow out of the zero line when the tile first shows. One
-    /// scale includes zero. Each column has its own track over the whole scale: gains rise from the zero line and
-    /// losses hang below it, and one zero line crosses the row when a month is negative. A valid zero draws its
-    /// track only. A month with an unavailable change draws a dashed empty track, the track capsule stroked with
-    /// a dash. Hidden
-    /// amounts keep every track on a fixed scale and hide the marks and the zero line. The tile hides the chart
-    /// from assistive technology; the tile text carries the values.
+    /// palette tint; an earlier gain is ink, lit from its top, and an earlier loss is the softer ink, so a loss reads
+    /// by its direction and its weight and not by a color. The columns grow out of the zero line when the tile first
+    /// shows. One scale includes zero. Each column has its own track over the whole scale: gains rise from the zero
+    /// line and losses hang below it, and one zero line crosses the row when a month is negative. A valid zero draws
+    /// its track only. A month with an unavailable change draws a dashed empty track, the track capsule stroked
+    /// with a dash. Hidden amounts keep every track on a fixed scale and hide the marks and the zero line. The tile
+    /// hides the chart from assistive technology; the tile text carries the values.
     struct NativeNetWorthTileColumns: View {
         let months: [NativeNetWorthTileMonth]
         @Environment(\.amountsHidden) private var hidden
@@ -29,11 +29,12 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.lumenTileGrowth) private var growth
+        @Environment(\.colorSchemeContrast) private var contrast
 
         private static let spacing: CGFloat = 8
-        /// A thin capsule track.
-        private static let width: CGFloat = 8
-        private static let radius: CGFloat = 4
+        /// A capsule track.
+        private static let width: CGFloat = 10
+        private static let radius: CGFloat = 5
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
@@ -103,10 +104,18 @@
             let value = OverviewPresentation.geometry(change)
             let length = CGFloat(abs(value) / (scale.upperBound - scale.lowerBound)) * height
             return RoundedRectangle(cornerRadius: min(Self.radius, length / 2))
-                .fill(current ? Lumen.tint(palette) : colors.ink)
+                .fill(fill(gain: value > 0, current: current))
                 .frame(height: length)
                 .scaleEffect(y: growth, anchor: value > 0 ? .bottom : .top)
                 .offset(y: value > 0 ? zero - length : zero)
+        }
+
+        private func fill(gain: Bool, current: Bool) -> AnyShapeStyle {
+            if current { return AnyShapeStyle(Lumen.tint(palette)) }
+            let strong = contrast == .increased
+            return gain
+                ? AnyShapeStyle(Lumen.columnFill(colors.ink, plain: strong))
+                : AnyShapeStyle(colors.ink.opacity(strong ? 1 : 0.6))
         }
 
         private var labels: some View {

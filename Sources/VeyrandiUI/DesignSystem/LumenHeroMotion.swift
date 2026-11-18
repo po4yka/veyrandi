@@ -2,74 +2,29 @@
     import SwiftUI
 
     /// The signature moment of the Overview hero: a month change (docs/design/overview-visual-foundation.md).
+    /// The screen keeps the hero of the outgoing month until the new month is calculated, at most for `hold`, so
+    /// the hero changes in place:
     ///
-    /// - Beat 1, 0 to 0.12 s: the plate dips to 0.985 and its edge flares, then it settles.
-    /// - Beat 2, 0 to 0.47 s: the figure rolls its digits under a short blur.
-    /// - Beat 3, 0 to 0.57 s: the split bar empties to its two ends, then fills to the new ratio.
+    /// - Beat 1, at the tap: one selection haptic; the aurora starts its 0.9 s crossfade when the mood changes.
+    /// - Beat 2, 0 to 0.47 s after the new values: the figure rolls its digits under a short blur.
+    /// - Beat 3, 0 to 0.57 s after the new values: the current draws back to its leading edge, then its threads
+    ///   draw again, the outer thread first. The light lands after the digits.
     ///
-    /// The screen plays the one selection haptic of the month step; the hero adds none. With Reduce Motion, the plate
-    /// does not move, the figure does not blur, and the bar does not refill: the new values replace the old values.
+    /// The screen plays the one haptic of the month step; the hero adds none. With Reduce Motion, the figure does
+    /// not blur and the current does not draw: the new values replace the old values.
     enum LumenHeroMotion {
-        /// The dip of the plate, the rise of the blur, and the drain of the bar.
+        /// The rise of the blur and the draw back of the current.
         static let beat = Motion.fast
-        /// The settle of the plate and the fall of the blur.
+        /// The fall of the blur.
         static let settle = Motion.medium
-        /// The fill of the bar to its new ratio.
+        /// The draw of the current to its new threads.
         static let fill = Motion.long
-        /// The scale of the plate at the bottom of its dip.
-        static let dipScale = 0.985
         /// The largest blur radius of the rolling figure.
         static let blur = 5.0
-    }
-
-    private struct LumenHeroPlateBeat: Equatable {
-        var scale = 1.0
-        var glow = 0.0
-    }
-
-    /// Beat 1: the plate dips once and its edge flares.
-    private struct LumenHeroPlateBeatModifier<Trigger: Equatable>: ViewModifier {
-        let trigger: Trigger
-        let cornerRadius: CGFloat
-        let enabled: Bool
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.colorScheme) private var colorScheme
-
-        func body(content: Content) -> some View {
-            // The modifier stays when Reduce Motion changes, so the hero keeps its state; only the values stop.
-            let active = enabled && !reduceMotion
-            content.keyframeAnimator(initialValue: LumenHeroPlateBeat(), trigger: trigger) { view, beat in
-                view
-                    .overlay {
-                        // The edge flares and fades; a fill over the plate would wash out the figure.
-                        if active, beat.glow > 0 {
-                            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                                .strokeBorder(
-                                    LinearGradient(
-                                        colors: [
-                                            .white.opacity(beat.glow * (colorScheme == .dark ? 0.5 : 0.95)),
-                                            .white.opacity(0),
-                                        ],
-                                        startPoint: .top, endPoint: .bottom),
-                                    lineWidth: 2
-                                )
-                                .allowsHitTesting(false)
-                        }
-                    }
-                    .scaleEffect(active ? beat.scale : 1)
-            } keyframes: { _ in
-                KeyframeTrack(\.scale) {
-                    CubicKeyframe(LumenHeroMotion.dipScale, duration: Motion.seconds(LumenHeroMotion.beat))
-                    SpringKeyframe(
-                        1, duration: Motion.seconds(LumenHeroMotion.settle),
-                        spring: Motion.calmSpring(LumenHeroMotion.settle))
-                }
-                KeyframeTrack(\.glow) {
-                    CubicKeyframe(1, duration: Motion.seconds(LumenHeroMotion.beat))
-                    CubicKeyframe(0, duration: Motion.seconds(LumenHeroMotion.fill))
-                }
-            }
-        }
+        /// The longest time that the outgoing month stays on screen; a slower calculation shows the loading state.
+        static let hold = Duration.milliseconds(300)
+        /// The hero falls back by this distance under the first card as it leaves the top of the screen.
+        static let handOff = 28.0
     }
 
     /// Beat 2: a short blur over the digit roll, so the change reads as motion and not as a jump.
@@ -90,13 +45,6 @@
     }
 
     extension View {
-        /// The plate beat of the hero when `trigger` changes. Only a plate (`enabled`) beats; a card does not.
-        func lumenHeroPlateBeat<Trigger: Equatable>(
-            trigger: Trigger, cornerRadius: CGFloat, enabled: Bool = true
-        ) -> some View {
-            modifier(LumenHeroPlateBeatModifier(trigger: trigger, cornerRadius: cornerRadius, enabled: enabled))
-        }
-
         /// The blurred digit roll of the hero figure when `trigger` changes.
         func lumenHeroFigureRoll<Trigger: Equatable>(trigger: Trigger) -> some View {
             modifier(LumenHeroFigureRollModifier(trigger: trigger))

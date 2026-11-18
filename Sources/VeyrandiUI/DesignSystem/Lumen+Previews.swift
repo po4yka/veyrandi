@@ -2,7 +2,7 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// The Lumen gallery: each mood of the light under a hero plate, with synthetic amounts.
+    /// The Lumen gallery: each mood of the aurora behind an open hero with its current, with synthetic amounts.
     private struct LumenGallery: View {
         let mood: LumenMood
         let amount: String
@@ -10,16 +10,14 @@
         var body: some View {
             ZStack(alignment: .top) {
                 Lumen.page.ignoresSafeArea()
-                LumenBackdrop(mood: mood).frame(height: 520).ignoresSafeArea()
+                LumenBackdrop(mood: mood, animated: true)
                 VStack(alignment: .leading, spacing: Lumen.cardGap) {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "Difference · Sep 1–24").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                         LumenMoneyText(money: money(amount), size: .hero, signed: true)
-                        LumenSplitBar(incomeShare: mood == .deficit ? 0.38 : 0.7)
+                        LumenHeroCurrent(lit: mood == .surplus ? 14 : 3, mood: mood, refill: 0).padding(.top, 12)
                     }
-                    .padding(20)
-                    .background(.regularMaterial, in: .rect(cornerRadius: 30, style: .continuous))
-                    .overlay { LumenSheen(tilt: CGSize(width: 0.4, height: 0), cornerRadius: 30) }
+                    .padding(.bottom, 12)
                     VStack(alignment: .leading, spacing: 10) {
                         LumenCardHeader(title: "Accounts", symbol: "wallet.bifold")
                         LumenMoneyText(money: money("13801.50"), size: .card)

@@ -31,7 +31,7 @@
                     NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .trip(tripID: trip.id))) {
                         NativeOverviewTripCard(trip: trip)
                     }
-                    .buttonStyle(.lumenPress)
+                    .buttonStyle(.lumenTripPress)
                     .nativeTripZoomSource(trip.id, in: zoom)
                     .accessibilityIdentifier("native.overview.trip.card")
                 } else {
@@ -54,9 +54,10 @@
         }
     }
 
-    /// The context card of a trip: one object in the deep cover color. The cover above gives the name, the dates,
-    /// and the countdown or the trip day; a perforation separates the cost part below, which gives the spent
-    /// amount, the plan, and the spent-of-planned track with today in the trip dates.
+    /// The context card of a trip: one object on the Lumen trip ground, in the system ink. The cover above gives
+    /// the name, the dates, and the countdown or the trip day; a perforation separates the cost part below, which
+    /// gives the spent amount, its share of the plan, and the spent-of-planned track with today in the trip
+    /// dates.
     struct NativeOverviewTripCard: View {
         let trip: NativeOverviewTrip
         @Environment(\.amountsHidden) private var hidden
@@ -66,22 +67,16 @@
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.dynamicTypeSize) private var textSize
 
-        private var deep: Color { NativeContextCoverColor.deep.color(palette) }
-        private var pale: Color { NativeContextCoverColor.pale.color(palette) }
-        /// The secondary ink on the deep color; Increase Contrast keeps the full pale ink.
-        private var paleSecondary: Color { pale.opacity(contrast == .increased ? 1 : 0.78) }
-
         var body: some View {
             NativeOverviewTripCostView(trip: trip) { projection, loading in
                 VStack(alignment: .leading, spacing: 0) {
                     NativeOverviewContextCover(trip: trip, framed: false)
-                    NativeTripPerforation(color: pale.opacity(0.35))
+                    NativeTripPerforation(color: Color.primary.opacity(contrast == .increased ? 0.5 : 0.22))
                     details(projection, loading: loading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(pale)
-                .tint(pale)
-                .background(deep, in: RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous))
+                .foregroundStyle(.primary)
+                .lumenTripGround(hue: NativeContextCoverColor.mid.color(palette))
                 .contentShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
@@ -94,16 +89,19 @@
                 } else if loading {
                     ProgressView().frame(maxWidth: .infinity, alignment: .leading)
                 } else if let spent = projection?.spent {
-                    spentReadout(spent, estimated: projection?.isEstimated == true)
-                    if let progress = progress(spent.money) {
-                        LumenTripTrack(fraction: progress, today: today, ink: pale, ground: deep)
+                    let share = share(spent.money, scale: 6)
+                    spentReadout(
+                        spent, estimated: projection?.isEstimated == true, share: self.share(spent.money, scale: 2),
+                        over: share.map { $0 > 1 } ?? false)
+                    if let share {
+                        LumenTripTrack(fraction: Self.fraction(share), today: today, over: share > 1)
                     }
                     if projection?.isEstimated == true {
-                        Text.shell("Estimate").font(.caption).foregroundStyle(paleSecondary)
+                        Text.shell("Estimate").font(.caption).foregroundStyle(Lumen.secondaryInk)
                     }
                     if projection?.uncountedEventIDs.isEmpty == false {
                         Text.shell("Records dated after today or excluded from reports are not counted.")
-                            .font(.caption).foregroundStyle(paleSecondary)
+                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
@@ -112,9 +110,9 @@
                 if !hidden {
                     LabeledContent {
                         Text(trip.linkedEventIDs.count, format: .number).monospacedDigit()
-                            .foregroundStyle(pale)
+                            .foregroundStyle(.primary)
                     } label: {
-                        Text.shell("Linked records").foregroundStyle(paleSecondary)
+                        Text.shell("Linked records").foregroundStyle(Lumen.secondaryInk)
                     }
                     .font(.caption)
                 }
@@ -122,10 +120,13 @@
             .padding(16)
         }
 
-        /// The spent figure in the Lumen figure style on the cover color, then the plan. At an accessibility text
-        /// size the large figure would take most of the screen, so one sentence gives both amounts. VoiceOver reads
-        /// the spoken amounts in one sentence.
-        private func spentReadout(_ spent: QuantizedMoney, estimated: Bool) -> some View {
+        /// The spent figure in the Lumen figure style with its share of the plan at the trailing edge, then the
+        /// plan. At an accessibility text size the large figure would take most of the screen, so one sentence
+        /// gives both amounts. VoiceOver reads the spoken amounts in one sentence; the share repeats them, so it
+        /// is not read.
+        private func spentReadout(
+            _ spent: QuantizedMoney, estimated: Bool, share: Decimal?, over: Bool
+        ) -> some View {
             let approximate = estimated || spent.quantization.wasRounded
             let localizer = Localizer(locale: locale)
             let planned = localizer.money(trip.definition.budget)
@@ -137,8 +138,19 @@
                     Text.shell("\(shown) spent of \(planned) planned")
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    LumenTripFigure(money: spent.money, estimated: approximate, ink: pale, minorInk: paleSecondary)
-                    Text.shell("spent of \(planned) planned").font(.subheadline).foregroundStyle(paleSecondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        LumenTripFigure(
+                            money: spent.money, estimated: approximate, ink: .primary, minorInk: Lumen.secondaryInk)
+                        Spacer(minLength: 0)
+                        if let share, share >= 0 {
+                            Text(verbatim: percent(share, approximate: approximate))
+                                .font(Lumen.figureFont(17, weight: .medium, relativeTo: .body))
+                                // The track decides the overspend, so the percent and the track agree.
+                                .foregroundStyle(over ? Lumen.overspend : Lumen.secondaryInk)
+                                .lineLimit(1).fixedSize()
+                        }
+                    }
+                    Text.shell("spent of \(planned) planned").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -157,12 +169,27 @@
             return (Double(day) - 0.5) / Double(count)
         }
 
-        private func progress(_ spent: Money) -> Double? {
+        /// The spent amount over the plan, quantized once to `scale` decimals: six for the track, two for the
+        /// whole percent. It is `nil` when the trip has no positive plan.
+        private func share(_ spent: Money, scale: Int) -> Decimal? {
             guard trip.definition.budget.isPositive,
                 let share = try? ExactRational(spent.amount).divided(by: ExactRational(trip.definition.budget.amount)),
-                let value = try? share.quantized(using: .init(scale: 6))
+                let value = try? share.quantized(using: .init(scale: scale))
             else { return nil }
-            return min(1, max(0, NSDecimalNumber(decimal: value.value.decimalValue).doubleValue))
+            return value.value.decimalValue
+        }
+
+        /// The share as the fill of the track, in 0...1.
+        private static func fraction(_ share: Decimal) -> Double {
+            min(1, max(0, NSDecimalNumber(decimal: share).doubleValue))
+        }
+
+        /// The share, already at two decimals, as a whole percent (DESIGN.md section 4); Russian keeps the narrow
+        /// no-break space.
+        private func percent(_ share: Decimal, approximate: Bool) -> String {
+            let value = share.formatted(.percent.locale(locale).precision(.fractionLength(0)))
+                .replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
+            return approximate ? "≈\u{00A0}" + value : value
         }
     }
 

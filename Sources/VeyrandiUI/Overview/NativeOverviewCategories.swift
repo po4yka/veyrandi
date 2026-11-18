@@ -56,7 +56,8 @@
 
     /// The share strip and category rows that Overview and Analytics share. The owner of the list names the route.
     /// A tap on a segment or a row selects its category: the readout names it with its share and amount, its
-    /// segment stays at full strength, and its row shows the selection plate.
+    /// segment grows and keeps its full strength, its row shows the selection plate, and the other segments and
+    /// row bars become fainter.
     struct NativeOverviewCategoryBreakdown: View {
         let categories: [NativeOverviewCategory]
         var fullList = false
@@ -105,20 +106,24 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 14) {
-                if !hidden { readout }
-                // One strip serves both modes, so a show after a hide does not replay the entrance. In hidden mode
-                // the track stays and the marks hide (DESIGN.md section 12).
-                LumenCategoryStrip(
-                    parts: hidden ? [] : stripParts, selection: hidden ? .constant(nil) : stripSelection, sweep: sweep
-                ) { width in
-                    if !hidden, let lead = grouped.first {
-                        NativeOverviewShareStrip.label(lead, width: width, locale: locale)
+                // The readout and the strip are one unit: the caret of the strip points from one to the other.
+                VStack(alignment: .leading, spacing: 4) {
+                    if !hidden { readout }
+                    // One strip serves both modes, so a show after a hide does not replay the entrance. In hidden
+                    // mode the track stays and the marks hide (DESIGN.md section 12).
+                    LumenCategoryStrip(
+                        parts: hidden ? [] : stripParts, selection: hidden ? .constant(nil) : stripSelection,
+                        sweep: sweep
+                    ) { key, width in
+                        if !hidden, let part = grouped.first(where: { $0.selectionKey == key }) {
+                            NativeOverviewShareStrip.label(part, width: width, locale: locale)
+                        }
                     }
-                }
-                .onScrollVisibilityChange(threshold: 0.01) { visible in
-                    // The entrance plays once, as the strip comes in at the edge of the screen.
-                    guard visible, sweep == 0, !reduceMotion, !hidden else { return }
-                    sweep = 1
+                    .onScrollVisibilityChange(threshold: 0.01) { visible in
+                        // The entrance plays once, as the strip comes in at the edge of the screen.
+                        guard visible, sweep == 0, !reduceMotion, !hidden else { return }
+                        sweep = 1
+                    }
                 }
                 if hidden {
                     Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
@@ -256,10 +261,14 @@
                     share {
                         LumenCategoryBar(
                             fraction: category.fraction, color: OverviewColors.category(category),
+                            faded: selection != nil && selection != category.selectionKey,
                             // The stagger stops after a few rows, so a long list has no late bars.
                             delay: Double(min(index, 5)) * 0.05, sweep: sweep)
-                        Text(verbatim: percent)
-                            .font(.subheadline).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        // Every percent takes the width of the widest one, so the bars share one scale.
+                        Text(verbatim: large ? percent : widestPercent)
+                            .hidden()
+                            .overlay(alignment: .trailing) { Text(verbatim: percent).fixedSize() }
+                            .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                             .fixedSize()
                     }
                 }
@@ -273,6 +282,14 @@
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
                 Text(verbatim: "\(name), \(percent), \(spoken(money, estimated: category.isEstimated))"))
+        }
+    }
+
+    extension NativeOverviewCategoryBreakdown {
+        /// The longest percent text of the rows. Tabular digits make the longest text the widest one.
+        private var widestPercent: String {
+            visible.map { OverviewPresentation.percentage($0.percent, locale: locale) }
+                .max { $0.count < $1.count } ?? ""
         }
 
         private func spoken(_ money: Money?, estimated: Bool) -> String {

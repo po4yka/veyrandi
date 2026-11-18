@@ -60,16 +60,18 @@
 
     }
 
-    /// The system large title and root toolbar. Scroll content owns the space Menu.
+    /// The system large title, the root toolbar, and the aurora behind the page. Scroll content owns the space Menu.
     struct RootChrome: ViewModifier {
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
+        var mood: LumenMood = .neutral
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismissSearch) private var dismissSearch
         @State private var isSpaceMenuVisible = true
 
         func body(content: Content) -> some View {
             content
+                .modifier(LumenRootBackdrop(mood: mood))
                 .environment(\.shellRootDestination, destination)
                 .transformAnchorPreference(key: NativeRootSpaceMenuGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
@@ -168,9 +170,12 @@
 
     extension View {
         /// Gives a root the shared chrome of its destination. A root with a search field passes the presentation
-        /// state of the field, so that the Search item can present it.
-        func rootChrome(for destination: RootDestination, search: Binding<Bool> = .constant(false)) -> some View {
-            modifier(RootChrome(destination: destination, isSearchPresented: search))
+        /// state of the field, so that the Search item can present it. `mood` sets the colors of the aurora behind
+        /// the page.
+        func rootChrome(
+            for destination: RootDestination, search: Binding<Bool> = .constant(false), mood: LumenMood = .neutral
+        ) -> some View {
+            modifier(RootChrome(destination: destination, isSearchPresented: search, mood: mood))
         }
     }
 #endif

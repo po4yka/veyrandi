@@ -13,10 +13,14 @@
         @Binding var parts: [NativeOverviewCategory]
         var motion: NativeOverviewChartMotion
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @Environment(\.colorSchemeContrast) private var contrast
         @State private var revealed: Set<FinancialDate>?
         @State private var showAnnotations = true
+        @State private var reveal = NativeOverviewChartReveal()
         @GestureState private var lensCenter: CGPoint?
         @ScaledMetric(relativeTo: .caption) private var outlierLabelHeight: CGFloat = 20
+        @ScaledMetric(relativeTo: .caption2) private var calloutHeight: CGFloat = 28
         @ScaledMetric(relativeTo: .body) private var accessibleCalloutSize: CGFloat = 8.5
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
@@ -44,8 +48,18 @@
             hidden ? 0 : min(0, values.min() ?? 0)
         }
 
+        /// The room above the plot for the callout of a scrub and the amount of a clipped day. It is the same with
+        /// and without a selection, so a scrub never moves the plot under the finger. An accessibility text size
+        /// shows no callout and keeps the room for a clipped day only.
         private var annotationInset: CGFloat {
-            !hidden && values.contains(where: { $0 > upper }) ? outlierLabelHeight : 0
+            guard !hidden else { return 0 }
+            if textSize.isAccessibilitySize { return values.contains(where: { $0 > upper }) ? outlierLabelHeight : 0 }
+            return calloutHeight
+        }
+
+        /// Reduce Transparency and Increase Contrast replace the light of a day slot with one plain fill.
+        private var flatLight: Bool {
+            reduceTransparency || contrast == .increased
         }
 
         private var selectedDate: Binding<Date?> {
@@ -64,11 +78,16 @@
             VStack(alignment: .leading, spacing: 12) {
                 plot
                 if !hidden {
-                    accessibleSelection
+                    NativeOverviewDayScrubber(
+                        days: snapshot.days.filter(\.canSelect), selection: $selection, parts: parts, tint: tint)
                 }
             }
             .task(id: displayedDay) { await loadParts() }
-            .task(id: [motion.generation(of: .overTime), hidden ? 1 : 0, reduceMotion ? 1 : 0]) {
+            .task(
+                id: RevealInput(
+                    generation: motion.generation(of: .overTime), period: snapshot.query.period, hidden: hidden,
+                    reduceMotion: reduceMotion)
+            ) {
                 await revealColumns()
             }
         }
@@ -89,12 +108,10 @@
                         .foregroundStyle(colors.neutral.opacity(displayedDay == nil ? 1 : 0.5))
                         .annotation(position: .overlay, alignment: .trailing) {
                             if !textSize.isAccessibilitySize {
-                                Text.shell("avg").font(.caption2.weight(.semibold))
-                                    .foregroundStyle(OverviewColors.secondaryLabel)
-                                    .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(Lumen.card, in: Capsule())
-                                    .overlay { Capsule().strokeBorder(colors.neutral.opacity(0.6), lineWidth: 1) }
-                                    .padding(.trailing, 4)
+                                LumenChartCallout(color: colors.neutral.opacity(0.6)) {
+                                    Text.shell("avg").foregroundStyle(OverviewColors.secondaryLabel)
+                                }
+                                .padding(.trailing, 4)
                             }
                         }
                 }
@@ -120,6 +137,11 @@
             }
             .chartOverlay { proxy in NativeOverviewChartHover(proxy: proxy, snapshot: snapshot, preview: $preview) }
             .chartXAxis {
+                // The weekly rhythm: a dotted hairline at the start of each week of the period.
+                AxisMarks(values: weekStarts) { _ in
+                    AxisGridLine(stroke: .init(lineWidth: 0.5, lineCap: .round, dash: [1, 3]))
+                        .foregroundStyle(colors.ink.opacity(contrast == .increased ? 0.4 : 0.2))
+                }
                 AxisMarks(values: axisDates) { value in
                     // Today is the one axis label in the tint, so the person finds the current day at a glance.
                     let isToday = value.as(Date.self).flatMap(NativeFinancialDay.from) == snapshot.query.today
@@ -163,9 +185,18 @@
     }
 
     extension NativeOverviewDailyChart {
+        /// The inputs that restart the entrance task.
+        private struct RevealInput: Hashable {
+            let generation: Int
+            let period: FinancialDateRange
+            let hidden: Bool
+            let reduceMotion: Bool
+        }
+
         private func revealColumns() async {
-            let requested = motion.take(.overTime)
-            guard requested, !reduceMotion, !hidden else {
+            let plays = reveal.plays(
+                .overTime, motion: motion, period: snapshot.query.period, allowed: !reduceMotion && !hidden)
+            guard plays else {
                 revealed = nil; showAnnotations = true
                 return
             }
@@ -188,16 +219,26 @@
             return (below...Int((upper / step).rounded())).map { Double($0) * step }
         }
 
+        private func startsWeek(_ day: NativeOverviewDay) -> Bool {
+            let monday = try? FinancialDate(year: 1970, month: 1, day: 5)
+            let weekday = monday.map { (($0.days(to: day.date) % 7 + 7) % 7) + 1 }
+            return weekday == snapshot.query.firstWeekday
+        }
+
         private var axisDates: [Date] {
             snapshot.days.filter { day in
                 if textSize.isAccessibilitySize {
                     return day.date == snapshot.query.period.start || day.date == snapshot.query.today
                 }
-                let monday = try? FinancialDate(year: 1970, month: 1, day: 5)
-                let weekday = monday.map { (($0.days(to: day.date) % 7 + 7) % 7) + 1 }
                 return day.date == snapshot.query.period.start || day.date == snapshot.query.today
-                    || weekday == snapshot.query.firstWeekday
+                    || startsWeek(day)
             }.compactMap { NativeFinancialDay.display($0.date) }
+        }
+
+        /// The first day of each week inside the period. The first day of the period is the edge of the plot.
+        private var weekStarts: [Date] {
+            snapshot.days.filter { $0.date != snapshot.query.period.start && startsWeek($0) }
+                .compactMap { NativeFinancialDay.display($0.date) }
         }
 
         private func loadParts() async {
@@ -269,6 +310,16 @@
         @ChartContentBuilder func column(_ day: NativeOverviewDay, date: Date) -> some ChartContent {
             let factor = revealed == nil || revealed?.contains(day.date) == true ? 1.0 : 0.0
             let value = OverviewPresentation.geometry(day.netSpending)
+            let selected = displayedDay == day.date
+            if !hidden, day.canSelect, showAnnotations, selected || day.date == snapshot.query.today {
+                // The slot of the day, as tall as the plot: quiet for today, a rising light for the selected day.
+                RectangleMark(
+                    x: .value("Day", date, unit: .day), yStart: .value("Expense", lower),
+                    yEnd: .value("Expense", upper), width: .ratio(0.92)
+                )
+                .cornerRadius(6).foregroundStyle(Lumen.daySlot(tint, lit: selected, flat: flatLight))
+                .accessibilityHidden(true)
+            }
             if hidden || !day.canSelect || !day.complete {
                 // A ghost stub: the day has no value to show yet (after today), or amounts are hidden.
                 BarMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper * 0.03), width: columnWidth)
@@ -282,41 +333,61 @@
                         width: columnWidth
                     )
                     // A radius larger than half the width gives a capsule.
-                    .cornerRadius(100).foregroundStyle(displayedDay == day.date ? tint : colors.ink)
+                    .cornerRadius(100).foregroundStyle(Lumen.columnFill(displayedDay == day.date ? tint : colors.ink))
                     .opacity(displayedDay == nil || displayedDay == day.date ? 1 : 0.28)
                     .accessibilityLabel(Text(date, format: .dateTime.day().month()))
-                    .accessibilityValue(Text(verbatim: amount(day)))
+                    .accessibilityValue(Text(verbatim: day.spokenAmount(locale: locale)))
                 }
-                if value > upper, showAnnotations {
-                    // The break: a cut in the surface color near the top of the clipped column.
-                    RectangleMark(
-                        xStart: .value("Day", date),
-                        xEnd: .value("Day", Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date),
-                        y: .value("Expense", upper), height: .fixed(2.5)
-                    )
-                    .offset(y: 8).foregroundStyle(Lumen.card).accessibilityHidden(true)
-                    PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper))
-                        .symbolSize(0).annotation(
-                            position: .top, spacing: 4,
-                            overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
-                        ) {
-                            outlierLabel(day)
-                        }
-                }
+                if value > upper, showAnnotations { outlierMarks(day, date: date, selected: selected) }
                 if day.income.value.isPositive, showAnnotations {
                     PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", 0))
                         .offset(y: 7).foregroundStyle(colors.positive)
                         .symbol { incomeDot(day) }
                         .accessibilityLabel(Text.shell("Income"))
                 }
-                if displayedDay == day.date {
-                    // The guide drops from the top of the plot to the top of the selected column.
-                    RuleMark(
-                        x: .value("Day", date, unit: .day),
-                        yStart: .value("Expense", min(max(value, 0), upper)), yEnd: .value("Expense", upper)
-                    )
-                    .lineStyle(.init(lineWidth: 1, lineCap: .round))
-                    .foregroundStyle(tint.opacity(0.55)).accessibilityHidden(true)
+                if selected { leader(day, date: date, value: value) }
+            }
+        }
+
+        /// The break of a clipped column: a cut in the surface color near its top, and its amount above the plot.
+        @ChartContentBuilder func outlierMarks(
+            _ day: NativeOverviewDay, date: Date, selected: Bool
+        ) -> some ChartContent {
+            // The break: a cut in the surface color near the top of the clipped column.
+            RectangleMark(
+                xStart: .value("Day", date),
+                xEnd: .value("Day", Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date),
+                y: .value("Expense", upper), height: .fixed(2.5)
+            )
+            .offset(y: 8).foregroundStyle(Lumen.card).accessibilityHidden(true)
+            // The callout of a scrub says the amount of the selected day, so the two never stack.
+            if !selected || textSize.isAccessibilitySize {
+                PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper))
+                    .symbolSize(0).annotation(
+                        position: .top, spacing: 4,
+                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
+                    ) {
+                        outlierLabel(day)
+                    }
+            }
+        }
+
+        /// The leader of the selected day and its callout.
+        @ChartContentBuilder func leader(_ day: NativeOverviewDay, date: Date, value: Double) -> some ChartContent {
+            // The leader runs from the top of the selected column to a callout above the plot. The callout
+            // says the amount in whole units, as the axis; the readout keeps the exact value.
+            RuleMark(
+                x: .value("Day", date, unit: .day),
+                yStart: .value("Expense", min(max(value, 0), upper)), yEnd: .value("Expense", upper)
+            )
+            .lineStyle(.init(lineWidth: 1, lineCap: .round))
+            .foregroundStyle(tint.opacity(0.55)).accessibilityHidden(true)
+            .annotation(
+                position: .top, spacing: 2, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
+            ) {
+                if !textSize.isAccessibilitySize {
+                    LumenChartCallout(color: tint) { Text(verbatim: day.peakText(locale: locale)) }.accessibilityHidden(
+                        true)
                 }
             }
         }
@@ -340,23 +411,13 @@
         }
 
         func outlierLabel(_ day: NativeOverviewDay) -> some View {
-            Text(verbatim: peak(day))
+            Text(verbatim: day.peakText(locale: locale))
                 .font(
                     textSize.isAccessibilitySize
                         ? .system(size: accessibleCalloutSize, weight: .semibold) : .caption.weight(.semibold)
                 )
                 .monospacedDigit()
-                .accessibilityLabel(Text(verbatim: amount(day)))
-        }
-
-        /// The visible callout of a clipped column, in whole units as the axis. The readout keeps the exact value.
-        func peak(_ day: NativeOverviewDay) -> String {
-            guard day.complete, let amount = OverviewPresentation.money(day.netSpending) else {
-                return Localizer(locale: locale)("Unavailable")
-            }
-            let text = amount.amount.decimalValue.formatted(
-                .currency(code: amount.currency.code).locale(locale).precision(.fractionLength(0)))
-            return (day.isEstimated ? "≈\u{00A0}" : "") + text
+                .accessibilityLabel(Text(verbatim: day.spokenAmount(locale: locale)))
         }
 
         func incomeDot(_ day: NativeOverviewDay) -> some View {
@@ -367,46 +428,6 @@
                         Circle().stroke(colors.positive, lineWidth: 1)
                     }
                 }
-        }
-
-        var accessibleSelection: some View {
-            let days = snapshot.days.filter(\.canSelect)
-            return Group {
-                if !days.isEmpty {
-                    // The slider sits under the plot as its day scrubber; its label stays for VoiceOver.
-                    Slider(
-                        value: Binding(
-                            get: { Double(days.firstIndex { $0.date == selection } ?? 0) },
-                            set: { selection = days[min(days.count - 1, max(0, Int($0)))].date }
-                        ), in: 0...Double(max(1, days.count - 1)), step: 1
-                    ) {
-                        Text.shell("Select a day")
-                    }
-                    .labelsHidden().tint(tint)
-                    .accessibilityValue(Text(verbatim: selectedLabel(days)))
-                    .accessibilityIdentifier("native.overview.daySelection")
-                }
-            }
-        }
-
-        func selectedLabel(_ days: [NativeOverviewDay]) -> String {
-            guard let day = days.first(where: { $0.date == selection }) ?? days.first,
-                let date = NativeFinancialDay.display(day.date)
-            else { return "" }
-            let categoryParts = parts.compactMap { part -> String? in
-                guard part.complete, let money = OverviewPresentation.money(part.amount) else { return nil }
-                return (part.name ?? Localizer(locale: locale)("Uncategorized")) + ", "
-                    + OverviewPresentation.spoken(money, estimated: part.isEstimated, locale: locale)
-            }
-            return ([date.formatted(.dateTime.locale(locale).day().month()), amount(day)] + categoryParts)
-                .joined(separator: ", ")
-        }
-
-        func amount(_ day: NativeOverviewDay) -> String {
-            guard day.complete, let amount = OverviewPresentation.money(day.netSpending) else {
-                return Localizer(locale: locale)("Unavailable")
-            }
-            return OverviewPresentation.spoken(amount, estimated: day.isEstimated, locale: locale)
         }
     }
 #endif

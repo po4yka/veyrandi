@@ -361,52 +361,76 @@
   ],
   "lumen": {
     "page": {
-      "light": "#F4F4F1",
-      "dark": "#0B0C0F",
-      "icl": "#F7F7F5",
+      "light": "#F1F2F6",
+      "dark": "#07090D",
+      "icl": "#F6F7FA",
       "icd": "#000000"
     },
     "card": {
       "light": "#FFFFFF",
-      "dark": "#17181C",
+      "dark": "#12151B",
       "icl": "#FFFFFF",
       "icd": "#1C1C1E"
     },
     "surplusA": {
-      "light": "#4FCDB8",
-      "dark": "#1C8C7E",
-      "icl": "#A9E6DB",
-      "icd": "#0F4A43"
+      "light": "#7FE3D0",
+      "dark": "#19C3A6",
+      "icl": "#C4F1E8",
+      "icd": "#0F5F52"
     },
     "surplusB": {
-      "light": "#6F9BFF",
-      "dark": "#2E5BCC",
-      "icl": "#B9CDFD",
-      "icd": "#18306B"
+      "light": "#8FB4FF",
+      "dark": "#2F7BFF",
+      "icl": "#CBDBFE",
+      "icd": "#1B3F86"
     },
     "surplusC": {
-      "light": "#C8F1E7",
-      "dark": "#0E3640",
-      "icl": "#E2F6F1",
-      "icd": "#0A1E23"
+      "light": "#C9BCFF",
+      "dark": "#6B4BFF",
+      "icl": "#E5DFFE",
+      "icd": "#33247C"
     },
     "deficitA": {
-      "light": "#FFB457",
-      "dark": "#B8621A",
-      "icl": "#FFD9AA",
-      "icd": "#5E330E"
+      "light": "#FFC978",
+      "dark": "#FF9F1C",
+      "icl": "#FFE3BA",
+      "icd": "#7A4A0C"
     },
     "deficitB": {
-      "light": "#FF8763",
-      "dark": "#A83C27",
-      "icl": "#FFC5B3",
-      "icd": "#571F14"
+      "light": "#FF9E85",
+      "dark": "#FF5A3C",
+      "icl": "#FFCFC3",
+      "icd": "#7A2A1B"
     },
     "deficitC": {
-      "light": "#FFE6BF",
-      "dark": "#40240F",
-      "icl": "#FFF2DF",
-      "icd": "#221308"
+      "light": "#F5B5D4",
+      "dark": "#C2337A",
+      "icl": "#FADAE9",
+      "icd": "#5E1A3C"
+    },
+    "arcSurplusA": {
+      "light": "#0B8F7D",
+      "dark": "#2EE6C5",
+      "icl": "#065F53",
+      "icd": "#7CF5DE"
+    },
+    "arcSurplusB": {
+      "light": "#2F6BE6",
+      "dark": "#2F7BFF",
+      "icl": "#1D4FBF",
+      "icd": "#8FB4FF"
+    },
+    "arcDeficitA": {
+      "light": "#D9480F",
+      "dark": "#FF8A3C",
+      "icl": "#A3340A",
+      "icd": "#FFB98A"
+    },
+    "arcDeficitB": {
+      "light": "#B45309",
+      "dark": "#FFB020",
+      "icl": "#8A3F06",
+      "icd": "#FFD27A"
     }
   }
 }
