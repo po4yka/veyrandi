@@ -142,6 +142,8 @@ public final class NativeAnalysisSession {
         return rows.sorted { $0.prepared.capturedAt < $1.prepared.capturedAt }
     }
 
+    @ObservationIgnored private var asking = false
+
     /// Reviews a question in the current thread. A thread that no longer matches starts a new thread once, with
     /// a visible notice; the service refuses the old one.
     @discardableResult
@@ -149,6 +151,10 @@ public final class NativeAnalysisSession {
         disclosure: NativeAnalysisAccountDisclosure, retrying: Bool = false,
         request: (EntityID<AIConversation>?) throws -> NativeAccountAnalysisRequest
     ) async -> Bool {
+        // A second submit during the first await below must not count as another attempt.
+        guard !asking, !isLoading, !isRunning else { return false }
+        asking = true
+        defer { asking = false }
         threadRestarted = false
         attempt = retrying ? attempt + 1 : 1
         // Settings can change the switch while this page stays open.

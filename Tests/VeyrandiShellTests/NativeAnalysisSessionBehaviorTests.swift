@@ -367,6 +367,20 @@ struct NativeAnalysisSessionBehaviorTests {
         #expect(await parts.retry(disclosure))
         #expect(!parts.session.reviewsBeforeSending)
     }
+
+    @Test("A second submit during the first one is refused and does not count as another attempt")
+    func askWhileAsking() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        #expect(parts.session.attempt == 1)
+        async let first = parts.session.ask(
+            disclosure: disclosure, retrying: true, request: { _ in try parts.fixture.anotherRun() })
+        async let second = parts.session.ask(
+            disclosure: disclosure, retrying: true, request: { _ in try parts.fixture.anotherRun() })
+        let results = await [first, second]
+        #expect(results.filter { $0 }.count == 1)
+        #expect(parts.session.attempt == 2)
+    }
 }
 
 @MainActor

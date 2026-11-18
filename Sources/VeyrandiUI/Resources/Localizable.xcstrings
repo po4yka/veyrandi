@@ -52292,6 +52292,23 @@
         }
       }
     },
+    "The period. The question, amounts and account names are hidden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The period. The question, amounts and account names are hidden."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период. Вопрос, суммы и названия счетов скрыты."
+          }
+        }
+      }
+    },
     "The plan adds no interest." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -53802,6 +53819,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неоплачиваемый перерыв длиннее смены."
+          }
+        }
+      }
+    },
+    "The versions could not be read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The versions could not be read."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать версии."
           }
         }
       }
