@@ -1,6 +1,5 @@
 public import Foundation
-public import Observation
-public import VeyrandiApplication
+import VeyrandiApplication
 public import VeyrandiCore
 
 extension NativeCaptureSession {
