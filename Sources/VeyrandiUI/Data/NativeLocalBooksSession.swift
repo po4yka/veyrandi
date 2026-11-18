@@ -66,16 +66,27 @@ public final class NativeLocalBooksSession {
         do { creationReview = try await registry.prepareCreation(name: name); failed = false } catch { failed = true }
     }
 
-    public func acceptCreation() async -> Bool {
+    public func acceptCreation() async -> Bool { await acceptCreation(name: nil) }
+
+    /// `name` is the name on screen when the review can have another one. The space gets it before it opens, so
+    /// the earlier name never shows. A rename that fails leaves the earlier name: the space is made, so it opens,
+    /// and `failed` says that the name was not saved.
+    private func acceptCreation(name: String?) async -> Bool {
         guard !isBusy, let creationReview else { return false }
         isBusy = true
         defer { isBusy = false }
         do {
-            let accepted = try await registry.create(creationReview, at: Date())
-            value = accepted.registry
+            var accepted = try await registry.create(creationReview, at: Date()).registry
             self.creationReview = nil
             failed = false
-            await onSelected(accepted.registry)
+            if let name, name != creationReview.book.name {
+                do {
+                    accepted = try await registry.rename(
+                        spaceID: creationReview.book.spaceID, to: name, from: accepted)
+                } catch { failed = true }
+            }
+            value = accepted
+            await onSelected(accepted)
             return true
         } catch {
             failed = true
@@ -114,11 +125,8 @@ public final class NativeLocalBooksSession {
             if !landed { creationReview = nil }
         }
         if creationReview == nil { await prepareCreation(name: name) }
-        guard let review = creationReview, await acceptCreation() else { return false }
-        // The space exists and is open now. A rename that fails shows as a failure and must not lead to a second
-        // space, so the creation is done either way.
-        if review.book.name != name { _ = await rename(spaceID: review.book.spaceID, to: name) }
-        return true
+        guard creationReview != nil else { return false }
+        return await acceptCreation(name: name)
     }
 
     /// Renames a space other than Personal. The shell opens the renamed registry when the space is open.
