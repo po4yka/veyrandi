@@ -78,6 +78,8 @@ struct SystemSurfaceHost: ViewModifier {
     private struct OtherSpacesKey: Hashable {
         let mounted: UUID?
         let activations: Int
+        /// A widget of another space shows its name, so a rename reads the spaces again.
+        let names: [String]
     }
 
     private static let timeChange = NotificationCenter.default.publisher(
@@ -101,7 +103,11 @@ struct SystemSurfaceHost: ViewModifier {
                 }
             }
             // Only the open space changes while the app runs, so the other spaces are read once for each activation.
-            .task(id: OtherSpacesKey(mounted: input.ledger?.spaceID.rawValue, activations: activations)) {
+            .task(
+                id: OtherSpacesKey(
+                    mounted: input.ledger?.spaceID.rawValue, activations: activations,
+                    names: (input.localBooks?.value?.books ?? []).map(\.name))
+            ) {
                 let read = input.example ? [] : await input.otherSpaces?.read() ?? []
                 guard !Task.isCancelled else { return }
                 others = read
@@ -112,6 +118,8 @@ struct SystemSurfaceHost: ViewModifier {
             .onReceive(Self.timeChange) { _ in publish() }
             .onChange(of: inbox.pending, initial: true) { openPendingLink() }
             .onChange(of: mountedShell) { openPendingLink() }
+            // The changes of the new mount can arrive while the switch still runs, so the link opens after it.
+            .onChange(of: switchingSpace) { if !switchingSpace { openPendingLink() } }
             .onChange(of: entryRequests.pending, initial: true) { openEntryRequests() }
             .alert(
                 Text("This record could not be prepared. Nothing was saved.", tableName: "AppIntents"),
@@ -153,7 +161,8 @@ struct SystemSurfaceHost: ViewModifier {
                 do {
                     try await ledger.draftStore.save(draft)
                     last = draft.id
-                    finished.append(request)
+                    // The request leaves the file with its draft, so an app that ends here makes no second draft.
+                    inbox.finished([request])
                 } catch {
                     entryRequestFailed = true
                 }
@@ -166,11 +175,11 @@ struct SystemSurfaceHost: ViewModifier {
     /// A link for another space waits until the spaces and the open ledger are known, then opens that space. The
     /// link stays in the inbox and opens when the new space is mounted.
     private func openPendingLink() {
-        guard let ledger = input.ledger, let link = inbox.pending, !switchingSpace else { return }
+        // The book decides what a link can show, for example an earlier month, so the link waits for the first read.
+        guard let ledger = input.ledger, let link = inbox.pending, !switchingSpace, ledger.financialRead != nil
+        else { return }
         let mounted = ledger.spaceID.rawValue
-        if let space = link.spaceID, space != mounted, ledger.financialRead == nil || input.localBooks?.value == nil {
-            return
-        }
+        if let space = link.spaceID, space != mounted, input.localBooks?.value == nil { return }
         let spaces = Set((input.localBooks?.value?.books ?? []).map(\.spaceID.rawValue)).subtracting([mounted])
         let target = SystemSurfaceLinkTarget.resolve(
             link, mountedSpaceID: mounted, otherSpaces: spaces, keepsSpace: input.shell.sheet != nil || input.example)
@@ -178,9 +187,12 @@ struct SystemSurfaceHost: ViewModifier {
             switchingSpace = true
             Task {
                 await books.prepare(spaceID: SpaceID(space))
-                let opened = await books.acceptSelection()
+                // Only the review of this link opens a space, never one that the person left open in the list.
+                var opened = false
+                if books.review?.target.spaceID == SpaceID(space) { opened = await books.acceptSelection() }
+                // A link that came during the switch stays.
+                if !opened, inbox.pending == link { _ = inbox.take() }
                 switchingSpace = false
-                if !opened { _ = inbox.take() }
             }
             return
         }
@@ -253,17 +265,20 @@ final class SystemSurfacePublisher {
         SystemSurfaceSnapshotWriter.writeNow(publication)
     }
 
+
     func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {
         // One publication at a time: the newer one waits until the cancelled one has finished, so an older Live
         // Activity update or reminder replacement can never land after a newer, more private one.
         let previous = task
         previous?.cancel()
+        let generation = SystemSurfaceSnapshotWriter.generation
         let writer = self.writer
         let reminders = self.reminders
         let warnings = self.warnings
         task = Task {
             await previous?.value
-            guard !Task.isCancelled, let published = try? await writer.publish(publication), !Task.isCancelled
+            guard !Task.isCancelled, let published = try? await writer.publish(publication, generation: generation),
+                !Task.isCancelled
             else { return }
             let snapshot = published.snapshot
             let appLocked = snapshot.state == .locked

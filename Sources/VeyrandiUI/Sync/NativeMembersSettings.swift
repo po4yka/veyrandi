@@ -246,8 +246,7 @@
             ) {
                 Button(role: .destructive) {
                     Task {
-                        await session.remove(member)
-                        if session.failure == nil { dismiss() }
+                        if await session.remove(member) { dismiss() }
                     }
                 } label: {
                     Text.shell("Remove")

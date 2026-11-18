@@ -174,6 +174,19 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(session.preferences.cloud?.model == "claude-sonnet-5-5")
     }
 
+    @Test func replacementKeyWhoseStatusCannotBeSavedLeavesTheDevice() async {
+        let (session, store, service) = session()
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
+        let first = session.preferences.credentials[.openAI]
+        await store.fail([.save])
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI) == false)
+        // The stored status still names the earlier key, so no key may answer under it.
+        #expect(session.preferences.credentials[.openAI] == first)
+        #expect(await service.removed == [.openAI])
+        #expect(session.accounts[.openAI] == nil)
+        #expect(session.failure == .keyStoreUnavailable)
+    }
+
     @Test func reviewChoiceIsSaved() async {
         let (session, store, _) = session()
         await session.setReviewsBeforeSending(false)

@@ -192,7 +192,7 @@
                             Text.shell("Exported data")
                             Text.shell(
                                 hidden
-                                    ? "The question and the period. Amounts and account names are hidden."
+                                    ? "The period. The question, amounts and account names are hidden."
                                     : """
                                     The question, the accounts, the period, the checked answer with its amounts and \
                                     the evidence.
@@ -238,7 +238,8 @@
             }
             var lines = [
                 say("Veyrandi analysis run"),
-                say("Question") + ": " + prepared.request.conversation.question,
+                // A typed question can hold an amount or an account name, so hidden mode exports neither.
+                say("Question") + ": " + (hidden ? say("Question hidden") : prepared.request.conversation.question),
                 say("Accounts") + ": " + accounts.joined(separator: ", "),
                 say("Period") + ": " + day(window.start) + " – " + day(window.end),
                 say("Model") + ": " + (prepared.model.provider.map { $0.name + " · " } ?? "") + prepared.model.modelID,

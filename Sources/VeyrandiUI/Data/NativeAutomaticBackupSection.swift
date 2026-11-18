@@ -55,9 +55,12 @@
                     }
                     .accessibilityIdentifier("native.fileSync.open")
                 }
-                if session.failed || session.settings.lastFailure != nil {
+                if session.backupFailed || session.settings.lastFailure != nil {
                     Text.shell("The last backup failed. The earlier backups are kept.")
                         .accessibilityIdentifier("native.backup.failed")
+                } else if session.saveFailed {
+                    Text.shell("The change could not be saved. Try again.")
+                        .accessibilityIdentifier("native.backup.saveFailed")
                 }
             } header: {
                 Text.shell("Backup")

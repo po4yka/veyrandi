@@ -93,9 +93,9 @@ enum NativeAutomaticBackupComposition {
             /// The system gives the task to this handler only; one work item completes it.
             nonisolated(unsafe) let task = task
             let work = Task {
-                await runIfDue()
+                let finished = await runIfDue()
                 schedule()
-                task.setTaskCompleted(success: true)
+                task.setTaskCompleted(success: finished)
             }
             task.expirationHandler = { work.cancel() }
         }
@@ -111,10 +111,11 @@ enum NativeAutomaticBackupComposition {
         try? BGTaskScheduler.shared.submit(request)
     }
 
-    static func runIfDue() async {
+    /// False when the backup failed or the system ended the task, so the system knows that the work is not done.
+    static func runIfDue() async -> Bool {
         guard let configuration = try? NativeStoreConfiguration.current(), configuration.isolatedNamespace == nil else {
-            return
+            return true
         }
-        _ = try? await service(configuration).runIfDue(at: Date(), calendar: .current)
+        return (try? await service(configuration).runIfDue(at: Date(), calendar: .current)) != nil
     }
 }

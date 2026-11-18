@@ -77,6 +77,22 @@ struct SystemSurfaceSnippetAnswer {
 
     private var isHidden: Bool { snapshot?.amountsHidden == true }
 
+    /// Today in the time zone of the snapshot.
+    nonisolated static func today(_ snapshot: SystemSurfaceSnapshot, now: Date = Date()) -> FinancialDate? {
+        SystemSurfaceDisplay.financialDay(now, timeZone: TimeZone(identifier: snapshot.timeZoneID) ?? .current)
+    }
+
+    /// The next occurrence with this title that is still ahead today. The snapshot can be older than today, so a
+    /// day that has passed is not the answer to "When is rent due?".
+    nonisolated static func nextDue(
+        _ title: String, in content: SystemSurfaceContent, snapshot: SystemSurfaceSnapshot?, now: Date = Date()
+    ) -> SystemSurfaceUpcoming.Item? {
+        guard let snapshot, let today = today(snapshot, now: now) else { return nil }
+        return SystemSurfaceDisplay.items(content.upcoming, on: today)
+            .filter { $0.title.compare(title, options: .caseInsensitive) == .orderedSame }
+            .min { ($0.date, $0.id) < ($1.date, $1.id) }
+    }
+
     @ViewBuilder var body: some View {
         if case .locked = snapshot?.state {
             Label {
@@ -87,7 +103,7 @@ struct SystemSurfaceSnippetAnswer {
             .font(.title2.weight(.semibold))
             Text(verbatim: text("Open to unlock")).font(.footnote).foregroundStyle(.secondary)
         } else if case .due(let title) = kind, let content {
-            dueView(content.upcoming.next(titled: title), title: title)
+            dueView(Self.nextDue(title, in: content, snapshot: snapshot), title: title)
         } else if let content, let hero = hero(content) {
             if let count = hero.count {
                 Text(verbatim: count).font(SystemSurfaceFigure.font(face: "Geist-Bold", size: 34)).lineLimit(1)
@@ -113,7 +129,7 @@ struct SystemSurfaceSnippetAnswer {
     var label: String {
         if case .locked = snapshot?.state { return text("locked") }
         guard let content else { return text("No data yet") }
-        if case .due(let title) = kind { return dueLabel(content.upcoming.next(titled: title), title: title) }
+        if case .due(let title) = kind { return dueLabel(Self.nextDue(title, in: content, snapshot: snapshot), title: title) }
         if let hero = hero(content) { return isHidden ? hero.hiddenSaid : hero.said }
         guard let sentence = sentence(content) else { return text("No data yet") }
         if isHidden { return text("\(sentence.category ?? text("Expense")) this month, amounts hidden") }

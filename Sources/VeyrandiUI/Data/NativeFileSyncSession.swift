@@ -74,6 +74,9 @@ public final class NativeFileSyncSession {
         defer { busy = false }
         do {
             let sealed = try await services.seal(try await services.code())
+            // The person changed or forgot the folder during the seal. Nothing goes to the old folder, and its
+            // state does not become the state of the new one.
+            guard self.folder == folder else { return }
             let access = folder.startAccessingSecurityScopedResource()
             defer { if access { folder.stopAccessingSecurityScopedResource() } }
             let next = try NativeFileSync.upload(sealed, to: folder, after: state, at: Date(), replacing: replacing)

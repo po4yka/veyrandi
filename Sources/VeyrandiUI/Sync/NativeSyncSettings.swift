@@ -123,12 +123,14 @@
                 } label: {
                     Text.shell("Show recovery kit")
                 }
+                .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.showKit")
                 Button(role: .destructive) {
                     confirmingOff = true
                 } label: {
                     Text.shell("Turn off on this device")
                 }
+                .disabled(!session.canTurnOff)
                 .accessibilityIdentifier("native.sync.disable")
             }
         }

@@ -60,6 +60,7 @@ struct NativeAutomaticBackupSessionTests {
         #expect(bad.backups.count == 1)
         #expect(!bad.busy)
         #expect(bad.failed)
+        #expect(bad.backupFailed)
     }
 
     @Test("A due run at launch makes a backup only when the switch is on")
@@ -79,6 +80,8 @@ struct NativeAutomaticBackupSessionTests {
         await store.setUnavailable(true)
         await session.load()
         #expect(session.failed)
+        // A store that cannot be read is not a failed backup.
+        #expect(!session.backupFailed)
         await store.setUnavailable(false)
         await session.load()
         #expect(!session.failed)

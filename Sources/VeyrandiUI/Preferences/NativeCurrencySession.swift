@@ -75,12 +75,9 @@ public final class NativeCurrencySession {
         }
         isSaving = true
         defer { isSaving = false }
+        let read: [ExchangeRateBasis]
         do {
-            let read = try await feeds.latest(state.feed, asOf: today)
-            value = try await store.saveFeed(
-                try state.adding(read, at: Date()), expectedRevision: current.revision)
-            feedFailed = false
-            return true
+            read = try await feeds.latest(state.feed, asOf: today)
         } catch {
             feedFailed = true
             // A failed read also counts for the once-a-day limit.
@@ -89,6 +86,16 @@ public final class NativeCurrencySession {
             {
                 value = saved
             }
+            return false
+        }
+        do {
+            value = try await store.saveFeed(
+                try state.adding(read, at: Date()), expectedRevision: current.revision)
+            feedFailed = false; failed = false
+            return true
+        } catch {
+            // The bank answered; the rates were not saved. That is a save failure, not an unreachable bank.
+            failed = true; feedFailed = false
             return false
         }
     }

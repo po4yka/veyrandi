@@ -20,6 +20,7 @@
         @State private var observedAt = Date()
         @State private var basisID = EntityID<ExchangeRateBasis>()
         @FocusState private var focused: Bool
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         init(session: NativeCurrencySession, selection: NativeManualRateEditorSelection, inputLocale: Locale) {
             self.session = session
@@ -35,6 +36,15 @@
         var body: some View {
             NavigationStack {
                 form
+                    // A new rate starts on the day of the book: the example has its own today, and a rate dated
+                    // after it would not apply there.
+                    .onAppear {
+                        guard selection.day == nil, date == originalDate, let referenceDate,
+                            let today = NativeFinancialDay.current(referenceDate).flatMap(NativeFinancialDay.display)
+                        else { return }
+                        date = today
+                        originalDate = today
+                    }
                     .navigationTitle(
                         Text.shell(selection.previous == nil ? "Add a manual rate" : "Edit the manual rate")
                     )

@@ -66,6 +66,7 @@
         @State private var name = ""
         @State private var cadence = NativeAIReviewCadence.monthly
         @State private var loaded = false
+        @State private var saving = false
 
         private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -88,7 +89,7 @@
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: save) { Text.shell("Save") }
-                        .disabled(trimmed.isEmpty || trimmed.count > NativeAIReviewPolicy.longestName)
+                        .disabled(saving || trimmed.isEmpty || trimmed.count > NativeAIReviewPolicy.longestName)
                         .accessibilityIdentifier("native.ai.review.save")
                 }
             }
@@ -105,8 +106,14 @@
                 if let review { try? review.with(name: name, cadence: cadence) } else {
                     try? NativeAIReviewPolicy(spaceID: ledger.spaceID, name: name, cadence: cadence)
                 }
-            guard let value else { return }
-            Task { if await session.saveReview(value) { dismiss() } }
+            // A new review gets its identity here, so a second tap during the save would add a second review.
+            guard let value, !saving else { return }
+            saving = true
+            Task {
+                let saved = await session.saveReview(value)
+                saving = false
+                if saved { dismiss() }
+            }
         }
     }
 

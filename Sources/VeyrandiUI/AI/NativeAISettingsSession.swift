@@ -159,7 +159,13 @@ public final class NativeAISettingsSession {
     ) async throws {
         accounts[provider] = facts
         let status = NativeAICredentialStatus(suffix: facts.suffix, origin: origin, validatedAt: now())
-        guard await update({ $0.credentials[provider] = status }) else { throw NativeAIFailure.keyStoreUnavailable }
+        guard await update({ $0.credentials[provider] = status }) else {
+            // The Keychain already holds the new key. With the old status, an earlier approval would cover a
+            // request on the new key, so the key leaves the device and the person connects again.
+            try? await service.removeKey(provider)
+            accounts[provider] = nil
+            throw NativeAIFailure.keyStoreUnavailable
+        }
         if preferences.models[provider] == nil {
             try? await loadCatalog(provider)
             if let model = catalogs[provider]?.defaultModel { await update { $0.models[provider] = model } }

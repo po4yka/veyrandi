@@ -49,6 +49,20 @@ struct NativeLocalBooksSessionTests {
         #expect(session.value?.books.first?.name == "Synthetic flat")
     }
 
+    @Test func anotherNameAfterAFailedSaveCreatesTheSpaceWithThatName() async throws {
+        let registry = try LocalBooksTestingRegistry()
+        let session = NativeLocalBooksSession(registry: registry, ledger: nil) { _ in }
+        await session.load()
+        #expect(await session.create(name: "Synthetic home") == false)
+        let kept = try #require(session.creationReview)
+        // The person changes the name before the retry. The first save landed without its answer, so the retry
+        // finishes that operation and renames its space: one space, with the name on screen.
+        #expect(await session.create(name: "Synthetic travel"))
+        #expect(session.value?.books.map(\.name) == ["Synthetic travel"])
+        #expect(session.value?.books.map(\.spaceID) == [kept.book.spaceID])
+        #expect(await registry.submittedOperations() == [kept.operationID, kept.operationID])
+    }
+
     @Test func blankReplacementNameCannotProduceAReviewedCreation() async throws {
         let registry = try LocalBooksTestingRegistry()
         let session = NativeLocalBooksSession(registry: registry, ledger: nil) { _ in }

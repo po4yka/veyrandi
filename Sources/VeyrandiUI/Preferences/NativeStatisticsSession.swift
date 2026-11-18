@@ -56,7 +56,13 @@ public final class NativeStatisticsSession {
         let read: NativeStatisticalTable?
         do { read = try await reader.latest(source, geography: state.geography) } catch { read = nil }
         // The person can turn the source off or choose another area during the read: then nothing is kept.
-        guard let current = value?.state(source), current.geography == state.geography else { return false }
+        guard let current = value?.state(source), current.geography == state.geography else {
+            // The source is still on, for another area: its own read could not start during this one, so it
+            // starts now. Without it the new area would have no table and no failure.
+            guard value?.state(source) != nil else { return false }
+            reading.remove(source)
+            return await refresh(source)
+        }
         if read == nil { readFailures.insert(source) } else { readFailures.remove(source) }
         let saved = await save {
             try $0.replacing(
