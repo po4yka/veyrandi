@@ -53,16 +53,28 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
 
+        private struct MonthEndKey: Hashable {
+            let basis: CalculationReadBasis?
+            let today: FinancialDate?
+        }
+
         func body(content: Content) -> some View {
             content
-                .task(id: snapshot?.basis) { await saveMonthEnds() }
+                // The day is part of the key: a new day with no new record can make a month end due.
+                .task(id: MonthEndKey(basis: snapshot?.basis, today: snapshot?.query.today)) {
+                    await saveMonthEnds()
+                }
                 .onChange(of: saveRequest) { _, _ in Task { await save() } }
         }
 
         private func save() async {
             // A second request while the first save runs does nothing; it is not a failed save.
             guard !ledger.isSaving else { return }
-            guard let snapshot, let read = ledger.financialRead else { failed = true; return }
+            // The figures and the basis come from one read; a snapshot of an older read is not saved as the new one.
+            guard let snapshot, let read = ledger.financialRead, read.basis == snapshot.basis else {
+                failed = true
+                return
+            }
             let instant = NativeFinancialDay.instant(referenceDate)
             do {
                 let prepared = try NativeCapitalSnapshotPreparation.save(

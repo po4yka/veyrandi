@@ -58,8 +58,11 @@
                 NativeLifeMoneyRow(
                     title: "Gross pay", value: summary?.gross, identifier: "native.life.job.gross", estimated: true)
                 LabeledContent {
-                    Text.shell("\(NativeLifeFormat.hours(summary?.paidHours ?? .zero, locale: locale)) h")
-                        .monospacedDigit()
+                    if let hours = summary?.paidHours {
+                        Text.shell("\(NativeLifeFormat.hours(hours, locale: locale)) h").monospacedDigit()
+                    } else {
+                        Text.shell("Unavailable")
+                    }
                 } label: {
                     Text.shell("Paid hours")
                 }

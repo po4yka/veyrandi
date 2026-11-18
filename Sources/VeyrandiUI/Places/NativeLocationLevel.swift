@@ -118,6 +118,9 @@
                             identifier: "saved.\(place.id.rawValue.uuidString)"
                         ) {
                             resolving?.cancel()
+                            // A cancelled task does not clear its own progress, and Done must not wait for it.
+                            resolving = nil
+                            locating = false
                             inputChanged()
                             saved = reference
                             result = nil
@@ -189,6 +192,7 @@
         /// A failed or slow search keeps the typed name, which saves without a map position.
         private func choose(_ completion: MKLocalSearchCompletion, key: String) {
             resolving?.cancel()
+            locating = false
             inputChanged()
             chosenResult = key
             resolving = Task {

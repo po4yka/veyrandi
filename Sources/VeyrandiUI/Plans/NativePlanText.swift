@@ -78,8 +78,7 @@
 
         /// A change with its sign: a rise starts with a plus.
         static func signed(_ value: Money, locale: Locale) -> String {
-            let text = Localizer(locale: locale).money(value)
-            return value.amount.isPositive ? "+" + text : text
+            Localizer(locale: locale).money(value, signed: true)
         }
 
         static func wishlist(_ state: NativeWishlistState) -> String {

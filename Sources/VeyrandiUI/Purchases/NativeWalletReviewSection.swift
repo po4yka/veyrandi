@@ -72,12 +72,18 @@
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var failed = false
         @State private var saving = false
+        /// The expense that the ledger accepted while the payment is still listed as not confirmed.
+        @State private var recorded: EntityID<LedgerEvent>?
 
         var body: some View {
             NavigationStack {
                 Form {
-                    accountSection
+                    accountSection.disabled(recorded != nil)
                     if failed { Text.shell("Could not save the expense. Check the account and try again.") }
+                    if recorded != nil {
+                        Text.shell("The expense is saved, but the payment is still listed. Save again to finish.")
+                            .accessibilityIdentifier("native.purchases.wallet.unmarked")
+                    }
                 }
                 .navigationTitle(Text(verbatim: capture.merchant))
                 .toolbarTitleDisplayMode(.inline)
@@ -88,6 +94,8 @@
                         } label: {
                             Text.shell("Cancel")
                         }
+                        // The expense exists; leaving now would keep a draft that can add it a second time.
+                        .disabled(recorded != nil)
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -101,6 +109,7 @@
                 }
                 .onAppear(perform: suggest)
             }
+            .interactiveDismissDisabled(recorded != nil)
         }
 
         private func suggest() {
@@ -143,29 +152,36 @@
         }
 
         private func confirm() async {
-            guard let unit, let read = ledger.financialRead else { return }
+            guard !saving else { return }
             saving = true
             defer { saving = false }
-            let space = ledger.spaceID
-            guard
-                let prepared = try? NativeWalletConfirmation.prepare(
-                    capture, unit: .init(spaceID: space, id: unit),
-                    category: category.map { .init(spaceID: space, id: $0) },
-                    read: read, stamp: (ledger.deviceID, Date())),
-                let event = prepared.command.operations.compactMap({ operation -> EntityID<LedgerEvent>? in
-                    if case .event(let value) = operation { return value.id }
-                    return nil
-                }).first,
-                await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
-            else {
-                failed = true
-                return
+            // A retry after a failed mark adds no second expense.
+            if recorded == nil {
+                guard let unit, let read = ledger.financialRead else { return }
+                let space = ledger.spaceID
+                guard
+                    let prepared = try? NativeWalletConfirmation.prepare(
+                        capture, unit: .init(spaceID: space, id: unit),
+                        category: category.map { .init(spaceID: space, id: $0) },
+                        read: read, stamp: (ledger.deviceID, Date())),
+                    let event = prepared.command.operations.compactMap({ operation -> EntityID<LedgerEvent>? in
+                        if case .event(let value) = operation { return value.id }
+                        return nil
+                    }).first,
+                    await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
+                else {
+                    failed = true
+                    return
+                }
+                recorded = event
+                failed = false
             }
-            await session.update { book in
+            guard let event = recorded else { return }
+            let marked = await session.update { book in
                 guard let index = book.captures.firstIndex(where: { $0.id == capture.id }) else { return }
                 book.captures[index].state = .confirmed(event)
             }
-            dismiss()
+            if marked { dismiss() }
         }
     }
 #endif

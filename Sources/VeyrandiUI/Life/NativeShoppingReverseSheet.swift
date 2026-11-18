@@ -72,7 +72,12 @@
             busy = true
             defer { busy = false }
             error = nil
-            let active = ledger.book?.events.first { $0.id == checkout.eventID }?.metadata.state.isActive ?? false
+            // Without a ledger read the expense cannot be checked, and the checkout must not be marked reversed.
+            guard let book = ledger.book else {
+                error = "Could not save"
+                return
+            }
+            let active = book.events.first { $0.id == checkout.eventID }?.metadata.state.isActive ?? false
             if active || prepared != nil {
                 guard await trash() else { return }
             }

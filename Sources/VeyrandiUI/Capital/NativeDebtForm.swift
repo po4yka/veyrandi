@@ -28,7 +28,9 @@
             _terms = State(initialValue: NativeDebtTermDraft(input: input, locale: locale))
             _principalText = State(
                 initialValue: input.original?.debt.definition.principal.amount.decimalValue.formatted(
-                    .number.locale(locale).precision(.fractionLength(input.currency?.minorUnits ?? 2))) ?? "")
+                    // No group separator: the strict parser reads only groups of three.
+                    .number.locale(locale).grouping(.never)
+                        .precision(.fractionLength(input.currency?.minorUnits ?? 2))) ?? "")
         }
 
         var body: some View {
@@ -278,7 +280,11 @@
                 dismiss()
             } else {
                 let old = input
-                if let original = old.original, var fresh = try? NativeDebtInput(editing: original) {
+                // The stored debt can change while the form is open; a review of the earlier one always conflicts.
+                let current = old.original.map { plan in
+                    ledger.book?.capital.debts.first { $0.debt.id == plan.debt.id } ?? plan
+                }
+                if let original = current, var fresh = try? NativeDebtInput(editing: original) {
                     fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
                     fresh.opened = old.opened; fresh.policy = old.policy; fresh.annualRate = old.annualRate
                     fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh

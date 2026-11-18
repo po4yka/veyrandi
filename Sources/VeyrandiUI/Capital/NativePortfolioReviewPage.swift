@@ -267,6 +267,15 @@
                 dismiss()
             } else {
                 failed = true; unknown = ledger.failure == .unknownOutcome
+                // A review of an older read cannot save. Once the ledger confirms that it did not apply, the fields
+                // come back with the input, so the person can review again.
+                if !unknown,
+                    case .discarded = await ledger.abandonReviewedCommand(
+                        operationID: pending.command.identity.operationID,
+                        payloadDigest: pending.command.identity.payloadDigest, expectedBasis: pending.expectedBasis)
+                {
+                    self.pending = nil
+                }
             }
         }
 

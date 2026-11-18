@@ -190,10 +190,17 @@
                 return
             }
             let saved = await session.update { book in
-                guard let index = book.habits.firstIndex(where: { $0.id == habit.id }) else { return }
+                guard let index = book.habits.firstIndex(where: { $0.id == habit.id }) else {
+                    throw DomainValidationError.missingReference("habit")
+                }
                 book.habits[index].pauses.append(range)
             }
-            if saved { dismiss() } else { error = "This pause is outside the habit dates." }
+            // The date message is for a refused pause; a failed save says so.
+            if saved {
+                dismiss()
+            } else {
+                error = session.failure == nil ? "This pause is outside the habit dates." : "Could not save"
+            }
         }
     }
 

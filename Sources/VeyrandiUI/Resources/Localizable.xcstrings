@@ -39244,19 +39244,19 @@
         }
       }
     },
-    "Purchases from the waiting list, and purchases of 50 or more in the categories you chose." : {
+    "Purchases from the waiting list, and purchases of %@ or more in the categories you chose." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Purchases from the waiting list, and purchases of 50 or more in the categories you chose."
+            "value" : "Purchases from the waiting list, and purchases of %@ or more in the categories you chose."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Покупки из листа ожидания и покупки от 50 в выбранных категориях."
+            "value" : "Покупки из листа ожидания и покупки от %@ в выбранных категориях."
           }
         }
       }
@@ -44595,19 +44595,19 @@
         }
       }
     },
-    "Review purchases of 50 or more in" : {
+    "Review purchases of %@ or more in" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review purchases of 50 or more in"
+            "value" : "Review purchases of %@ or more in"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверять покупки от 50 в категориях"
+            "value" : "Проверять покупки от %@ в категориях"
           }
         }
       }
@@ -51376,6 +51376,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расход неполный: нет текущего курса для %@."
+          }
+        }
+      }
+    },
+    "The expense is saved, but the payment is still listed. Save again to finish." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense is saved, but the payment is still listed. Save again to finish."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расход сохранён, но платёж ещё в списке. Сохраните ещё раз, чтобы закончить."
           }
         }
       }

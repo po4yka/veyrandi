@@ -63,7 +63,6 @@
         let job: NativeJob
         let existing: NativeJobTerms?
         @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.dismiss) private var dismiss
         @State private var kind = NativePayKind.hourly
@@ -123,7 +122,8 @@
             case .fixed(let rate): kind = .fixed; money = rate
             case .piece(let rate, let name): kind = .piece; money = rate; unitName = name
             }
-            if !hidden { amount = NativeLifeFormat.input(money, locale: locale) }
+            // The field masks the text while amounts are hidden; an empty text would fail an edit of another term.
+            amount = NativeLifeFormat.input(money, locale: locale)
             overtime = NativeLifeFormat.decimal(existing.definition.adjustments.overtimeMultiplier, locale: locale)
             let percent = NativeLifeFormat.scaled(existing.definition.adjustments.userDeductionRate, times: 100)
             deduction = percent.map { NativeLifeFormat.decimal($0, locale: locale) } ?? ""

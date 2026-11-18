@@ -50,7 +50,8 @@
             _knownCost = State(initialValue: route.original.cost != nil)
         }
         private static func text(_ value: ExactDecimal, locale: Locale) -> String {
-            value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...128)))
+            // No group separator: the strict parser reads only groups of three.
+            value.decimalValue.formatted(.number.locale(locale).grouping(.never).precision(.fractionLength(0...128)))
         }
         var body: some View {
             NavigationStack {

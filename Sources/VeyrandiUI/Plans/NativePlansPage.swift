@@ -94,7 +94,11 @@
             .sheet(isPresented: $checking) {
                 if let purchases { NativePurchaseCheckForm(session: purchases) }
             }
-            .onChange(of: ledger.spaceID) { _, _ in clear() }
+            .onChange(of: ledger.spaceID) { _, _ in
+                clear()
+                // The Undo of a plan of the other book does not belong to this one.
+                undo = nil
+            }
         }
 
         @ViewBuilder private func content(_ book: NativeLifeBook) -> some View {

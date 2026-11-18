@@ -15,6 +15,7 @@
         @Environment(\.nativeLifeSession) private var life
         @State private var threshold = ""
         @State private var pay = ""
+        @State private var invalid = false
 
         var body: some View {
             List {
@@ -27,8 +28,10 @@
             .navigationTitle(Text.shell("Spending patterns"))
             .toolbarTitleDisplayMode(.inline)
             .onAppear {
-                threshold = session.book.settings.smallPurchaseThreshold?.amount.canonicalString ?? ""
-                pay = session.book.settings.payPerHour?.amount.canonicalString ?? ""
+                // The parser reads the field in the locale, so the stored amount is written in the locale.
+                let settings = session.book.settings
+                threshold = settings.smallPurchaseThreshold.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
+                pay = settings.payPerHour.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
             }
         }
 
@@ -112,11 +115,18 @@
             case .payee(let name?): Text(verbatim: name)
             case .payee(nil): Text.shell("No payee")
             case .weekday(let index):
-                Text(verbatim: Calendar.current.standaloneWeekdaySymbols[(index + 1) % 7])
+                Text(verbatim: weekdaySymbols[(index + 1) % 7])
             case .timeBand(let band):
                 Text(verbatim: ["06:00–12:00", "12:00–18:00", "18:00–22:00", "22:00–06:00"][band])
             default: incomeLabel(key)
             }
+        }
+
+        /// Sunday first, in the language of the interface.
+        private var weekdaySymbols: [String] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.locale = locale
+            return calendar.standaloneWeekdaySymbols
         }
 
         private func incomeLabel(_ key: NativePatternKey) -> Text {
@@ -197,8 +207,15 @@
                     .buttonStyle(.borderless)
                 }
             } header: {
-                Text.shell("Review purchases of 50 or more in")
+                Text.shell("Review purchases of \(reviewMinimum) or more in")
+            } footer: {
+                if invalid { Text.shell("Enter a valid amount.") }
             }
+        }
+
+        private var reviewMinimum: String {
+            NativePurchaseAmountInput.reviewMinimum(
+                reportingCurrency: currencySession?.value?.reportingCurrency, locale: locale)
         }
 
         /// The viewing person's job whose terms give the pay basis; nil uses the typed rate.
@@ -226,19 +243,22 @@
 
         /// The pay basis of the work-hours line of a purchase check, in the currency of the first account.
         private func savePay() async {
-            let currency = ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
-            let value = currency.flatMap { try? LocalizedMoneyInput.parse(pay, currency: $0, locale: locale) }
-            await session.update { book in
-                book.settings.payPerHour = value.flatMap { $0.amount > .zero ? $0 : nil }
-            }
+            await save(pay) { $0.settings.payPerHour = $1 }
         }
 
         private func saveThreshold() async {
+            await save(threshold) { $0.settings.smallPurchaseThreshold = $1 }
+        }
+
+        /// Empty text or zero removes the setting. Text that is not an amount keeps the stored one and the text.
+        private func save(_ text: String, _ set: (inout NativePurchaseBook, Money?) -> Void) async {
             let currency = ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
-            let value = currency.flatMap { try? LocalizedMoneyInput.parse(threshold, currency: $0, locale: locale) }
-            await session.update { book in
-                book.settings.smallPurchaseThreshold = value.flatMap { $0.amount > .zero ? $0 : nil }
-            }
+            let setting = NativePurchaseAmountInput.setting(text, currency: currency, locale: locale)
+            invalid = setting == .invalid
+            guard !invalid else { return }
+            var value: Money?
+            if case .value(let money) = setting { value = money }
+            await session.update { set(&$0, value) }
         }
     }
 #endif

@@ -184,7 +184,7 @@
                 from = NativeFinancialDay.display(existing.dates.start) ?? from
                 through = NativeFinancialDay.display(existing.dates.end) ?? through
                 budget = existing.budget.map { NativeLifeFormat.input($0, locale: locale) } ?? ""
-                currency = existing.budget?.currency
+                currency = existing.budget?.currency ?? currency
                 category = existing.category
                 goal = existing.goal
                 habit = existing.habit

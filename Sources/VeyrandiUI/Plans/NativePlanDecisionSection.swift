@@ -86,7 +86,8 @@
 
         private func variance(_ wait: NativePurchaseWait) -> Money? {
             guard case .bought(let event?) = wait.outcome,
-                let actual = ledger.book?.events.first(where: { $0.id == event })?.components.first?.amount
+                let actual = ledger.book?.events.first(where: { $0.id == event })?.components
+                    .first(where: { $0.purpose == .expense })?.amount
             else { return nil }
             return try? NativeWaitDecisions.variance(wait, actual: actual)
         }

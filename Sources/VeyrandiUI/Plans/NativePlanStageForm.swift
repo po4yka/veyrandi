@@ -166,7 +166,7 @@
                 plan.waivedStages.remove(id)
                 for index in plan.scenarios.indices { plan.scenarios[index].stageDates[id] = nil }
             }
-            if removed { dismiss() }
+            if removed { dismiss() } else { message = "Could not save" }
         }
     }
 #endif
