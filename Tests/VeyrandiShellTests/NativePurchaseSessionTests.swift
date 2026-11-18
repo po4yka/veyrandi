@@ -185,12 +185,12 @@ struct NativePurchaseSessionTests {
         try await store.saveElsewhere(NativePurchaseBook(waits: [wait]))
         let reminders = RecordingReminders()
         let session = NativePurchaseSession(store: store, inbox: nil, spaceID: space, reminders: reminders)
-        await session.reschedule(ledger: ledger, today: today)
+        await session.reschedule(ledger: ledger, currency: nil, today: today)
         #expect(await reminders.calls.isEmpty)
 
         await session.load()
-        await session.reschedule(ledger: ledger, today: today)
-        await session.reschedule(ledger: ledger, today: today)
+        await session.reschedule(ledger: ledger, currency: nil, today: today)
+        await session.reschedule(ledger: ledger, currency: nil, today: today)
         let declined = await reminders.calls
         try #require(declined.count == 2)
         let first = try #require(declined.first)
@@ -199,13 +199,13 @@ struct NativePurchaseSessionTests {
         #expect(first.map(\.day) == [try FinancialDate(year: 2026, month: 10, day: 24)])
         #expect(first.map(\.kind) == [.review])
         await reminders.accept(true)
-        await session.reschedule(ledger: ledger, today: today)
-        await session.reschedule(ledger: ledger, today: today)
+        await session.reschedule(ledger: ledger, currency: nil, today: today)
+        await session.reschedule(ledger: ledger, currency: nil, today: today)
         #expect(await reminders.calls.count == 3)
 
         // An answer removes the question, so the plan changes and the reminders are replaced.
         #expect(await session.update { $0.update(.init(event: event, answer: .worthIt)) })
-        await session.reschedule(ledger: ledger, today: today)
+        await session.reschedule(ledger: ledger, currency: nil, today: today)
         #expect(await reminders.calls.last == [])
     }
 

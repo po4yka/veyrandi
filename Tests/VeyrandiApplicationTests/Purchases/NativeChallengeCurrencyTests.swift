@@ -46,4 +46,16 @@ struct NativeChallengeCurrencyTests {
             try noSpend(), read: fixture.entry.read(empty), rates: [], captures: [draft], today: fixture.day(10, 20))
         #expect(status == .unknown(drafts: 1, left: try fixture.money("0")))
     }
+
+    @Test func aRefundWithNoExpenseLeavesTheWholeAllowance() throws {
+        let challenge = try NativeSpendingChallenge(
+            name: "Eating out", period: .init(start: fixture.day(10, 1), end: fixture.day(10, 31)),
+            categories: [fixture.eatingOut.id], allowance: fixture.money("50.00"))
+        let refund = try fixture.event(
+            .init(amount: "15.00", day: fixture.day(10, 14), category: fixture.eatingOut, purpose: .refund))
+        let (book, _) = try fixture.book([], extra: [refund])
+        let status = try NativeChallenges.status(
+            challenge, read: fixture.entry.read(book), rates: [], captures: [], today: fixture.day(10, 20))
+        #expect(status == .onTrack(left: try fixture.money("50.00")))
+    }
 }

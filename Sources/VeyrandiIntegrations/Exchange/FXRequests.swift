@@ -108,14 +108,17 @@ extension FXProviderClient {
     }
     private func dateValue(_ date: FinancialDate) -> String {
         if source == .cbr { return String(format: "%02d/%02d/%04d", date.day, date.month, date.year) }
+        // The download link that the Federal Reserve publishes has `from=01/01/2024`: month, day, year.
+        if source == .federalReserve { return String(format: "%02d/%02d/%04d", date.month, date.day, date.year) }
         return FXDateText.string(date)
     }
     /// A dated read asks for the ten days that end on the date, because the H.10 file has no row on days without
-    /// an observation; `filtered` then keeps the latest observation at or before the date.
+    /// an observation; `filtered` then keeps the latest observation at or before the date. The parameters are those
+    /// of the published link "Direct download for automated systems", which has an empty `lastobs` with a window.
     private func fedParameters(span: FXRequestSpan) throws -> [URLQueryItem] {
         var values = [
             "rel": "H10", "series": "60f32914ab61dfab590e0e470153e3ae", "filetype": "csv",
-            "label": "include", "layout": "seriescolumn", "type": "package",
+            "label": "include", "layout": "seriescolumn", "lastobs": "",
         ]
         switch span {
         case .latest: values["lastobs"] = "10"

@@ -57,6 +57,17 @@ struct NativeWalletInboxFileTests {
         #expect(stored.map(\.amount) == ["7.10"])
     }
 
+    @Test func aFileThatCannotBeReadNowKeepsItsPayments() throws {
+        let root = folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let inbox = NativeWalletInbox(url: root.appending(path: "inbox.json"))
+        try inbox.append(entry())
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: inbox.url.path)
+        #expect(throws: (any Error).self) { try inbox.append(entry("7.10", merchant: "Kiosk")) }
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: inbox.url.path)
+        #expect(try inbox.read().map(\.merchant) == ["Cafe Lumen"])
+    }
+
     @Test func entryThatIsNotAPaymentIsStoredButNeverMerged() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }

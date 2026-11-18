@@ -32,7 +32,7 @@ struct NativeAIEventStream {
             }
             .joined(separator: "\n")
         guard !data.isEmpty, data != "[DONE]",
-            let object = try? JSONSerialization.jsonObject(with: Data(data.utf8)) as? [String: Any]
+            let object = NativeAIJSON.object(Data(data.utf8))
         else { return [] }
         return [object]
     }

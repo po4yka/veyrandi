@@ -123,7 +123,8 @@ struct NativePurchaseFollowUpTests {
         var review = purchases.review(for: events[0])
         review.returnBy = try fixture.day(10, 30)
         purchases.update(review)
-        let requests = try NativePurchaseReminders.requests(ledger: book, book: purchases, today: fixture.day(10, 20))
+        let requests = try NativePurchaseReminders.requests(
+            ledger: book, book: purchases, reportingCurrency: .eur, rates: [], today: fixture.day(10, 20))
         #expect(requests.map(\.day) == [try fixture.day(10, 24), try fixture.day(10, 28)])
         #expect(requests.map(\.kind) == [.review, .returnWindow])
         #expect(requests.allSatisfy { $0.id.allSatisfy { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" } })
@@ -150,7 +151,8 @@ struct NativePurchaseFollowUpTests {
             timeZoneIdentifier: "Europe/Berlin")
         try decided.decide(.skipped, desire: nil, at: try fixture.berlin(10, 22, 9, 0))
         let purchases = NativePurchaseBook(waits: [evening, morning, decided])
-        let requests = try NativePurchaseReminders.requests(ledger: book, book: purchases, today: fixture.day(10, 20))
+        let requests = try NativePurchaseReminders.requests(
+            ledger: book, book: purchases, reportingCurrency: .eur, rates: [], today: fixture.day(10, 20))
         #expect(requests.map(\.day) == [try fixture.day(10, 22), try fixture.day(10, 30)])
         #expect(requests.map(\.kind) == [.waitEnded, .waitEnded])
         let space = book.spaceID.rawValue

@@ -90,14 +90,16 @@ public struct NativeWalletInboxEntry: Codable, Hashable, Sendable {
     }
 }
 
-/// The file the intent appends to. Reads and writes are atomic; an unreadable file is replaced by the new entry.
+/// The file the intent appends to. Reads and writes are atomic. A file whose content is not an inbox is replaced by
+/// the new entry. A file that cannot be read now still holds payments, so the append fails and the file stays.
 public struct NativeWalletInbox: Sendable {
     public let url: URL
 
     public init(url: URL) { self.url = url }
 
     public func append(_ entry: NativeWalletInboxEntry) throws {
-        var entries = (try? read()) ?? []
+        var entries: [NativeWalletInboxEntry]
+        do { entries = try read() } catch is DecodingError { entries = [] }
         // A repeated trigger is the same payment even with another capture time.
         let capture = try? entry.capture()
         let repeated = entries.contains { known in

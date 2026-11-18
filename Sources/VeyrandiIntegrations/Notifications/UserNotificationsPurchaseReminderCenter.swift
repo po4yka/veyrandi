@@ -37,15 +37,18 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
         let settings = await center.notificationSettings()
         guard Self.permits(settings.authorizationStatus) else { return false }
         let russian = locale.language.languageCode?.identifier == "ru"
-        for request in requests {
+        let planned = requests.compactMap {
+            request -> (request: NativePurchaseReminderRequest, trigger: UNCalendarNotificationTrigger, date: Date)? in
+            guard let components = Self.fire(request, timeZone: timeZone) else { return nil }
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            return trigger.nextTriggerDate().map { (request, trigger, $0) }
+        }
+        for (request, trigger, _) in NativeNotificationBudget.kept(planned, for: .purchase, fireDate: \.date) {
             let content = UNMutableNotificationContent()
             content.title = Self.title(request.kind, russian: russian)
             content.body = Self.body(request.kind, russian: russian)
             content.sound = .default
             content.userInfo = ["link": request.link.url.absoluteString]
-            guard let components = Self.fire(request, timeZone: timeZone) else { continue }
-            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            guard trigger.nextTriggerDate() != nil else { continue }
             let notification = UNNotificationRequest(
                 identifier: Self.prefix + request.id, content: content, trigger: trigger)
             try? await center.add(notification)

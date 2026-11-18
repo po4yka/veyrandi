@@ -130,11 +130,17 @@ struct NativePurchaseDecisionTests {
         try wait.decide(.bought(event: events[0]), desire: nil, at: fixture.berlin(10, 10, 9, 0))
         var purchases = NativePurchaseBook(
             waits: [wait], settings: .init(reviewCategories: [fixture.shopping.id]))
-        let eligible = try NativePurchaseReviews.eligible(ledger: book, book: purchases)
+        let eligible = try NativePurchaseReviews.eligible(
+            ledger: book, book: purchases, reportingCurrency: .eur, rates: [], today: fixture.day(10, 24))
         #expect(Set(eligible.map(\.event)) == [events[0], events[2]])
         #expect(eligible.first?.reviewOn == (try fixture.day(10, 24)))
-        #expect(try NativePurchaseReviews.due(ledger: book, book: purchases, today: fixture.day(10, 23)).isEmpty)
-        #expect(try NativePurchaseReviews.due(ledger: book, book: purchases, today: fixture.day(10, 24)).count == 2)
+        func due(_ day: Int) throws -> Int {
+            try NativePurchaseReviews.due(
+                ledger: book, book: purchases, reportingCurrency: .eur, rates: [], today: fixture.day(10, day)
+            ).count
+        }
+        #expect(try due(23) == 0)
+        #expect(try due(24) == 2)
         let event = try #require(book.events.first { $0.id == events[2] })
         #expect(throws: DomainValidationError.self) {
             try NativePurchaseReviews.setReturnBy(try fixture.day(10, 9), for: event, in: &purchases)

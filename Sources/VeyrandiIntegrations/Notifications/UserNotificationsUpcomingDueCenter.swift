@@ -39,9 +39,10 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         let earlier = fired.times
         let listed = Set(reminders.map(\.id))
         var times = earlier.filter { listed.contains($0.key) }
-        for (reminder, fire) in NativeUpcomingDueNotificationCodec.schedule(
+        let planned = NativeUpcomingDueNotificationCodec.schedule(
             reminders, fired: earlier, timeZone: timeZone, now: now)
-        {
+        let kept = NativeNotificationBudget.kept(planned, for: .upcomingDue) { $0.fire.date }
+        for (reminder, fire) in kept {
             let content = UNMutableNotificationContent()
             content.title = NativeUpcomingDueNotificationCodec.title(
                 reminder.disclosure, language: language, leadDays: fire.leadDays)

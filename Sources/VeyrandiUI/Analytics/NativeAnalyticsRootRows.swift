@@ -137,12 +137,16 @@
         @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currency
 
         private var due: Int? {
             guard let purchases, purchases.loaded, let book = ledger.book,
                 let today = NativeFinancialDay.from(referenceDate ?? Date())
             else { return nil }
-            return (try? NativePurchaseReviews.due(ledger: book, book: purchases.book, today: today))?.count
+            let due = try? NativePurchaseReviews.due(
+                ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
+                rates: currency?.value?.activeRates ?? [], today: today)
+            return due?.count
         }
 
         var body: some View {

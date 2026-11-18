@@ -11,6 +11,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currency
 
         var body: some View {
             Section {
@@ -60,7 +61,10 @@
 
         private var due: [NativeReviewablePurchase] {
             guard let book = ledger.book, let today else { return [] }
-            return (try? NativePurchaseReviews.due(ledger: book, book: session.book, today: today)) ?? []
+            let due = try? NativePurchaseReviews.due(
+                ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
+                rates: currency?.value?.activeRates ?? [], today: today)
+            return due ?? []
         }
 
         private var returns: [NativeReturnReminder] {

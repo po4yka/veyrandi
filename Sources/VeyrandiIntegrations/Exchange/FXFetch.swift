@@ -50,15 +50,17 @@ extension FXProviderClient {
     }
 
     /// Splits a period into requests. Sources that serve a window in one request get one span; the others get one
-    /// request per day. A range never reaches past the retrieval day in UTC, except for NBG and CBR, which publish
-    /// the next day's table early and get one more day. A provider can reject a date that has not started.
+    /// request per day. A date or a range never reaches past the retrieval day in UTC, except for NBG and CBR, which
+    /// publish the next day's table early and get one more day. A provider can reject a date that has not started,
+    /// and the day of a caller ahead of UTC has not started there.
     private func requestSpans(_ query: FXQuery) throws -> [FXRequestSpan] {
+        let today = try FXDateText.day(dependencies.now())
+        let last = source == .nbg || source == .cbr ? try today.adding(days: 1) : today
         switch query.period {
         case .latest: return [.latest]
-        case .date(let date): return [.day(date)]
+        case .date(let date): return [.day(min(date, last))]
         case .range(let range):
-            let today = try FXDateText.day(dependencies.now())
-            let end = min(range.end, source == .nbg || source == .cbr ? try today.adding(days: 1) : today)
+            let end = min(range.end, last)
             guard range.start <= end else { return [] }
             if [.ecb, .federalReserve, .treasury].contains(source) { return [.span(range.start, end)] }
             return try (0...range.start.days(to: end)).map { .day(try range.start.adding(days: $0)) }

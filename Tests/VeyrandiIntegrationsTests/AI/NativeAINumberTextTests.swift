@@ -22,4 +22,37 @@ struct NativeAINumberTextTests {
         #expect(try cost(#""0.07""#) == "0.07")
         #expect(try cost("null") == nil)
     }
+
+    // MARK: The provider text, not a `Double`
+
+    /// 17 significant digits: a `Double` gives 0.12345678901234568.
+    private static let long = "0.12345678901234567"
+
+    private func body(_ cost: String) -> String {
+        #"{"id":"g","note":"a \"usage\": {\"cost\": 1}","choices":[{"message":{"content":"{}"},"#
+            + #""finish_reason":"stop","usage":{"cost":9}}],"usage" : {"prompt_tokens":3, "cost" : \#(cost) }}"#
+    }
+
+    @Test(arguments: [long, "0.07", "1.5e-7", "12"])
+    func aWholeResponseKeepsTheCostTextOfTheProvider(cost: String) throws {
+        let response = SecureHTTPResponse(status: 200, data: Data(body(cost).utf8))
+        let parsed = try OpenRouterChatAdapter(requested: nil).parseGeneration(response)
+        #expect(parsed.usage?.reportedCostUSD == cost)
+        #expect(parsed.usage?.inputTokens == 3)
+    }
+
+    @Test func aStreamedResponseKeepsTheCostTextOfTheProvider() throws {
+        var stream = NativeAIEventStream()
+        let chunk = #"{"choices":[{"delta":{"content":"{}"},"finish_reason":"stop"}],"usage":{"cost":\#(Self.long)}}"#
+        let events = stream.append(Data("data: \(chunk)\n\ndata: [DONE]\n\n".utf8))
+        let adapter = OpenRouterChatAdapter(requested: nil)
+        let parsed = try adapter.parseGeneration(body: adapter.streamResponse(events, text: "{}"), headers: [:])
+        #expect(parsed.usage?.reportedCostUSD == Self.long)
+    }
+
+    @Test func aCostThatIsNotANumberIsNotRead() {
+        #expect(NativeAIJSON.numberText(in: Data(#"{"usage":{"cost":true}}"#.utf8), path: ["usage", "cost"]) == nil)
+        #expect(NativeAIJSON.numberText(in: Data(#"{"usage":[1],"cost":2}"#.utf8), path: ["usage", "cost"]) == nil)
+        #expect(NativeAIJSON.numberText(in: Data(#"{"a":{"usage":{"cost":2}}}"#.utf8), path: ["usage", "cost"]) == nil)
+    }
 }

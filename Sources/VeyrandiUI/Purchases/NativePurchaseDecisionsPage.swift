@@ -11,6 +11,7 @@
         var focus: PurchaseFocus?
         @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeCurrencySession) private var currency
         @State private var sheet: NativePurchaseSheet?
         @State private var focused = false
 
@@ -68,15 +69,18 @@
         /// The sheet of the focus: the decide sheet of an open wait, or the review of a purchase that can be reviewed.
         /// A wait or a purchase that no longer exists opens nothing.
         private func openFocus() {
-            guard let focus, !focused, let purchases, purchases.loaded, let book = ledger.book else { return }
+            guard let focus, !focused, let purchases, purchases.loaded, let book = ledger.book,
+                let today = NativeFinancialDay.current(nil)
+            else { return }
             focused = true
             switch focus {
             case .wait(let id):
                 if let wait = purchases.book.waits.first(where: { $0.id == id }) { sheet = .decide(wait) }
             case .review(let event):
-                let purchase = (try? NativePurchaseReviews.eligible(ledger: book, book: purchases.book))?.first {
-                    $0.event.rawValue == event
-                }
+                let eligible = try? NativePurchaseReviews.eligible(
+                    ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
+                    rates: currency?.value?.activeRates ?? [], today: today)
+                let purchase = eligible?.first { $0.event.rawValue == event }
                 if let purchase { sheet = .review(purchase) }
             }
         }

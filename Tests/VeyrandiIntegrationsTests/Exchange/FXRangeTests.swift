@@ -99,6 +99,23 @@ struct FXRangeTests {
         }
     }
 
+    // MARK: A single date ahead of the retrieval day
+
+    @Test(arguments: [FXSource.frankfurter, .currencyAPI, .exchangeRateHost])
+    func singleDateAfterTheRetrievalDayAsksForTheRetrievalDay(_ source: FXSource) async throws {
+        let transport = FXScriptedTransport { _ in ok(FXProviderTests.payload(source)) }
+        _ = try? await fxClient(source, transport: transport, now: FXTestClock.october3)
+            .fetch(FXQuery(source: source, period: .date(fxDay(2026, 10, 4))))
+        #expect(await transport.recorded().map { $0.parameter("date") } == ["2026-10-03"])
+    }
+
+    @Test func nbgSingleDateReachesOneDayPastTheRetrievalDay() async throws {
+        let transport = FXScriptedTransport { [self] _ in nbg("2026-10-04") }
+        _ = try await fxClient(.nbg, transport: transport, now: FXTestClock.october3)
+            .fetch(FXQuery(source: .nbg, period: .date(fxDay(2026, 10, 6))))
+        #expect(await transport.recorded().map { $0.parameter("date") } == ["2026-10-04"])
+    }
+
     // MARK: Federal Reserve windows (F188)
 
     private static let federalReserveHeader = """
@@ -116,8 +133,8 @@ struct FXRangeTests {
         let query = try FXQuery(source: .federalReserve, period: .date(fxDay(2026, 10, 3)))
         let table = try await fxClient(.federalReserve, transport: transport).fetch(query)
         let request = try #require(await transport.recorded().first)
-        #expect(request.parameter("from") == "2026-09-23")
-        #expect(request.parameter("to") == "2026-10-03")
+        #expect(request.parameter("from") == "09/23/2026")
+        #expect(request.parameter("to") == "10/03/2026")
         #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 10, 2)])
     }
 
@@ -129,8 +146,11 @@ struct FXRangeTests {
             .fetch(FXQuery(source: .federalReserve, period: period))
         let requests = await transport.recorded()
         #expect(requests.count == 1)
-        #expect(requests.first?.parameter("from") == "2026-09-04")
-        #expect(requests.first?.parameter("to") == "2026-10-03")
+        #expect(requests.first?.parameter("from") == "09/04/2026")
+        #expect(requests.first?.parameter("to") == "10/03/2026")
+        // The link that the Data Download Program publishes: an empty `lastobs` and no `type`.
+        #expect(requests.first?.parameter("lastobs") == "")
+        #expect(requests.first?.parameter("type") == nil)
         #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 9, 30), try fxDay(2026, 10, 2)])
     }
 
