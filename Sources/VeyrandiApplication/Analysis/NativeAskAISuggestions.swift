@@ -32,7 +32,8 @@ public enum NativeAskAISuggestions {
         var result: [NativeAskAISuggestion] = [.spending]
         if let facts = try? NativeSpendingCalculation.facts(
             units: units, spending: spending, cutoff: cutoff, read: read),
-            let category = category(facts)
+            // Facts that miss a row without a rate are not exact, so they give no category question.
+            facts.complete, let category = category(facts)
         {
             result.append(category)
         }

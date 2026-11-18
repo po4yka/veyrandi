@@ -145,7 +145,12 @@ struct LifeWirePlanScenario: Codable {
 
     func value() throws -> NativePlanScenario {
         var dates: [EntityID<PaymentStage>: FinancialDate] = [:]
-        for item in stageDates { dates[.init(item.stage)] = try item.date.value() }
+        for item in stageDates {
+            // Two dates for one stage name no date; the record is damaged.
+            guard dates.updateValue(try item.date.value(), forKey: .init(item.stage)) == nil else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+        }
         return try .init(
             id: .init(id), name: name, horizonMonths: horizonMonths, floor: floor.value(), stageDates: dates,
             option: option.map { .init($0) }, receipts: receipts.map { try $0.value() })

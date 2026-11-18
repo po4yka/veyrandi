@@ -1086,7 +1086,7 @@ A record row SHALL show "Waiting to sync" only while a sync transport has marked
 - **THEN** its row shows no marker
 
 ### Requirement: Native bank-file readers
-The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF files into text tables with stable row identities. A protected workbook, a statement without transactions, a history without records, an empty file, and an unknown type SHALL each fail with their own reason. An OFX account number SHALL NOT be read. A text file that states no character set SHALL be read as UTF-16 when it has a byte order mark or the zero bytes of its ASCII characters on one side of its units, as UTF-8 when its bytes are valid UTF-8, and otherwise in the most likely of Windows-1250, Windows-1251, Windows-1252, Windows-1253 and Windows-1257; the map step SHALL offer each other page that can read the bytes, and another choice SHALL NOT change the row identities. Date cells that fit day first and month first SHALL carry a mark, and the map step SHALL name the other pattern. A workbook sheet SHALL be read up to 100,000 rows and 256 columns: the read SHALL stop at the row limit and give no sheet, and a cell past the column limit SHALL NOT be kept. Each workbook part SHALL inflate as a stream into its reader and SHALL NOT be held as a whole.
+The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF files into text tables with stable row identities. A protected workbook, a statement without transactions, a history without records, an empty file, and an unknown type SHALL each fail with their own reason. An OFX account number SHALL NOT be read. A text file that states no character set SHALL be read as UTF-16 when it has a byte order mark or the zero bytes of its ASCII characters on one side of its units, as UTF-8 when its bytes are valid UTF-8, and otherwise in the most likely of Windows-1250, Windows-1251, Windows-1252, Windows-1253 and Windows-1257; the map step SHALL offer each other page that can read the bytes, and another choice SHALL NOT change the row identities. Date cells that fit day first and month first SHALL carry a mark, and the map step SHALL name the other pattern. A workbook sheet SHALL be read up to 100,000 rows and 256 columns: the read SHALL stop at the row limit and give no sheet, and a cell past the column limit SHALL NOT be kept. Each workbook part SHALL inflate as a stream into its reader and SHALL NOT be held as a whole. A sheet that the sheet list of a workbook names again SHALL be read once. A workbook with more than 64 sheets SHALL be unreadable. The rows of all sheets of one workbook, each counted at the width of the widest row of its sheet, SHALL NOT pass 4,000,000 cells: a sheet that does not fit SHALL give no sheet, and the sheets that fit SHALL be read. An XLS workbook stream with more than 4,000,000 records SHALL be unreadable.
 
 #### Scenario: Bank statement with two accounts
 - **WHEN** an OFX file holds a savings and a card statement
@@ -1124,6 +1124,19 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 #### Scenario: Cells without a reference and ISO date cells
 - **WHEN** an XLSX sheet lists its cells without the `r` attribute, or holds a cell of type `d` with `2026-10-03T00:00:00Z`
 - **THEN** each cell takes the next column of its row, and the date cell reads as `2026-10-03`
+
+#### Scenario: Sheet list that names one sheet many times
+- **WHEN** the sheet list of an XLS or XLSX workbook names the same sheet three times
+- **THEN** the table holds that sheet once
+
+#### Scenario: Workbook with too many sheets
+- **WHEN** a workbook names 65 different sheets
+- **THEN** the read fails as unreadable
+
+#### Scenario: Sheet with one cell in a far column
+- **WHEN** a sheet has 20,000 rows and one cell in column 256, and a second sheet has two rows and two columns
+- **THEN** the first sheet gives no sheet, because its rows at that width are more than 4,000,000 cells
+- **AND** the second sheet is read
 
 ### Requirement: Native import evaluation
 Mapping and evaluation SHALL create nothing. Each row SHALL be ready, excluded, skipped, a duplicate of an earlier import of the same file, or failed with reasons. A row SHALL go only to an account unit in its own currency. An Account value that matches no open account SHALL plan a new account that the person can create, import into the target account, or skip.

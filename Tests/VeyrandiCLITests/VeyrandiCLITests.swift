@@ -52,6 +52,17 @@ struct VeyrandiCLITests {
         }
     }
 
+    @Test func aMisspelledOptionFailsAndOpensNoBook() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for verb in ["read", "commit"] {
+            await #expect(throws: VeyrandiCLI.Failure.self) {
+                try await VeyrandiCLI.run([verb, "--boook", folder.path], input: { Data() })
+            }
+        }
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+    }
+
     @Test func captureParsesTextWithoutAStore() async throws {
         let output = try await VeyrandiCLI.run(["capture", "coffee", "4.50"], input: { Data() })
         let items = try object(output.text, "items")

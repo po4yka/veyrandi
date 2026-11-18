@@ -80,14 +80,21 @@ enum NativeWorkbookGrid {
     /// more rows stops at the limit and gives no sheet, and a cell past the column limit is not kept.
     static let maximumRows = 100_000
     static let maximumColumns = 256
+    /// A workbook with more sheets is unreadable. A sheet that the list names again is read once.
+    static let maximumSheets = 64
+    /// The cells of all sheets of one workbook, where each row counts as wide as the widest row of its sheet,
+    /// because each row is kept at that width. A sheet that does not fit gives no sheet.
+    static let maximumCells = 4_000_000
 
     static func sheet(
-        name: String, cells: [Int: [Int: NativeWorkbookCell]], base1904: Bool
+        name: String, cells: [Int: [Int: NativeWorkbookCell]], base1904: Bool, budget: inout Int
     ) -> NativeBankFileSheet? {
         let rowNumbers = cells.keys.sorted()
         guard rowNumbers.count <= maximumRows,
-            let width = cells.values.compactMap({ $0.keys.filter { $0 < maximumColumns }.max() }).max().map({ $0 + 1 })
+            let width = cells.values.compactMap({ $0.keys.filter { $0 < maximumColumns }.max() }).max().map({ $0 + 1 }),
+            rowNumbers.count * width <= budget
         else { return nil }
+        budget -= rowNumbers.count * width
         let texts: [(number: Int, cells: [String])] = rowNumbers.map { number in
             let row = cells[number] ?? [:]
             return (number, (0..<width).map { row[$0]?.text(dateBase1904: base1904) ?? "" })

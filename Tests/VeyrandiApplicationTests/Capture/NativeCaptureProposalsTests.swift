@@ -52,4 +52,21 @@ struct NativeCaptureProposalsTests {
         #expect(merged.items.map(\.kind) == [.expense, .income])
         #expect(merged.items.map(\.categoryHint) == baseline.items.map(\.categoryHint))
     }
+
+    @Test func eachRowOfAStatementFileTakesItsOwnProposal() throws {
+        let input = try NativeCaptureInput(
+            source: .document, text: "2026-09-01 Lidl 12.50\n2026-09-02 Shell 40.00",
+            today: FinancialDate(year: 2026, month: 9, day: 24), localeIdentifier: "en_US",
+            categoryNames: ["Groceries", "Transport"])
+        let baseline = NativeCaptureParser.parse(input)
+        try #require(baseline.items.count == 2)
+        let merged = NativeCaptureProposals.merge(
+            baseline,
+            proposals: [
+                .init(quote: baseline.items[0].quote, name: "Lidl", isIncome: false, category: "Groceries"),
+                .init(quote: baseline.items[1].quote, name: "Shell", isIncome: false, category: "Transport"),
+            ], input: input)
+        #expect(merged.items.map(\.name) == ["Lidl", "Shell"])
+        #expect(merged.items.map(\.categoryHint) == ["Groceries", "Transport"])
+    }
 }

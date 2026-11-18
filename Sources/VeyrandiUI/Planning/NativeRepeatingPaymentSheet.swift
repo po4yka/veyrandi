@@ -64,6 +64,7 @@
                         Text.shell("Done")
                     }
                     .accessibilityIdentifier("native.repeating.done")
+                    .disabled(submission?.isSubmitting == true)
                 }
             }
             .navigationDestination(for: FinancialDate.self) { slot in
@@ -147,7 +148,7 @@
                     } label: {
                         Text.shell("Resume plan")
                     }
-                    .accessibilityIdentifier("native.repeating.resume")
+                    .accessibilityIdentifier("native.repeating.resume").nativeWriteControl()
                 } else if !isEnded(row.state), !row.isOnce {
                     Button {
                         level = .pause
@@ -162,7 +163,7 @@
                     } label: {
                         Text.shell("End plan")
                     }
-                    .accessibilityIdentifier("native.repeating.end")
+                    .accessibilityIdentifier("native.repeating.end").nativeWriteControl()
                 }
             }
             .disabled(submission?.isSubmitting != false || submission?.pending != nil)

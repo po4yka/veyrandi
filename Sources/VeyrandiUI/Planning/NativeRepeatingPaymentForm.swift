@@ -60,6 +60,8 @@
         @State private var name = ""
         @State private var nameDisplay = NativeRetainedNameInput()
         @State private var loadedSchedule: RecurrenceSchedule?
+        /// The time zone of the rule that the form edits. An edit keeps it; the device zone is for a new rule only.
+        @State private var loadedZone: String?
         @State private var savedEarlier = false
         @State private var amountText = ""
         @State private var isEstimate = false
@@ -199,14 +201,16 @@
                 set: { start = max($0, earliest ?? .distantPast) })
         }
 
-        /// An amount that came from the entry form is cleared, not relabelled, when the currency changes.
+        /// An amount that came from the entry form is cleared, not relabelled, when the currency changes. So is the
+        /// stored amount of a rule that the form edits, until the person types an amount here.
         private var accountBinding: Binding<EntityID<AccountUnit>?> {
             Binding {
                 unitID
             } set: { next in
                 let previous = currency
                 unitID = next
-                if seed != nil, currency != previous { amountText = "" }
+                let loaded = original != nil && !typedFields.contains("native.repeating.amount")
+                if seed != nil || loaded, currency != previous { amountText = "" }
             }
         }
 
@@ -282,6 +286,7 @@
             note = input.note ?? ""
             frequency = input.repeats ? .init(input.schedule) : .never
             loadedSchedule = input.schedule
+            loadedZone = input.timeZoneIdentifier
             missingDay = input.missingDay
             earliest = first
             start = input.repeats ? max(start, first) : first
@@ -304,7 +309,16 @@
             // A new command from the current fields replaces one that failed.
             savedEarlier = false
             switch await submission.clear() {
-            case .saved: savedEarlier = true; return
+            case .saved:
+                // The earlier command made the rule. A new rule closes here: one more save from this form would
+                // make a second, equal rule with a new identity. An edit stays open and names the state.
+                if original == nil {
+                    onSaved()
+                    dismiss()
+                } else {
+                    savedEarlier = true
+                }
+                return
             case .blocked: return
             case .cleared: break
             }
@@ -328,7 +342,7 @@
                 spaceID: space, name: trimmed, amount: amount, isEstimate: isEstimate,
                 account: .init(spaceID: space, id: unitID), category: categoryID.map { .init(spaceID: space, id: $0) },
                 note: note.isEmpty ? nil : note, schedule: schedule, missingDay: missingDay, start: startDay,
-                timeZoneIdentifier: TimeZone.current.identifier)
+                timeZoneIdentifier: loadedZone ?? TimeZone.current.identifier)
             input.repeats = frequency != .never
             let stamp = NativeOccurrenceStamp(
                 operationID: UUID(), deviceID: ledger.deviceID, instant: Date())

@@ -9,7 +9,7 @@
     /// header fields and ciphertext; CloudKit sees record counts, sizes, and timing, but no financial content.
     public struct CloudKitSyncTransport: NativeSyncTransport {
         public static let containerIdentifier = "iCloud.dev.po4yka.veyrandi"
-        private static let envelopeType = "SyncEnvelope"
+        static let envelopeType = "SyncEnvelope"
         private static let keyType = "SyncKey"
         private static let keyName = "book-key"
         private let identifier: String
@@ -66,10 +66,7 @@
                 // A new record with this policy fails when another device already created the key.
                 let result = try await database.modifyRecords(
                     saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: true)
-                if case .failure(let error) = result.saveResults[record.recordID] {
-                    if (error as? CKError)?.code == .serverRecordChanged { throw NativeSyncError.alreadyEnabled }
-                    throw NativeSyncError.transport
-                }
+                try Self.keyCreation(result.saveResults[record.recordID])
             } catch let error as NativeSyncError {
                 throw error
             } catch { throw NativeSyncError.transport }
@@ -88,34 +85,16 @@
             do {
                 let result = try await database.modifyRecords(
                     saving: records, deleting: [], savePolicy: .allKeys, atomically: false)
-                if let failure = Self.uploadFailure(codes: result.saveResults.values.compactMap(\.failureCode)) {
-                    throw failure
-                }
-                var acknowledged: Set<UUID> = []
-                for (id, outcome) in result.saveResults {
-                    let exists =
-                        (try? outcome.get()) != nil
-                        || (outcome.failureCode == .serverRecordChanged)
-                    if exists, let operation = UUID(uuidString: id.recordName) { acknowledged.insert(operation) }
-                }
-                return acknowledged
-            } catch let error as NativeSyncError {
-                throw error
-            } catch  where Self.isAbsent(error) {
-                throw NativeSyncError.cloudCopyRemoved
-            } catch let error as CKError where error.code == .quotaExceeded {
-                throw NativeSyncError.storageFull
-            } catch { throw NativeSyncError.transport }
+                return try Self.acknowledged(result.saveResults)
+            } catch { throw Self.uploadError(error) }
         }
 
         public func fetch(
             spaceID: SpaceID, after token: Data?
         ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
-            do {
-                return try await changes(spaceID: spaceID, after: token.flatMap { try? Self.decodeToken($0) })
-            } catch let error as CKError where error.code == .changeTokenExpired {
-                // An expired or unreadable token starts again from the beginning; the merge skips known commands.
-                return try await changes(spaceID: spaceID, after: nil)
+            // An expired or unreadable token starts again from the beginning; the merge skips known commands.
+            try await Self.restarting(after: token.flatMap { try? Self.decodeToken($0) }) {
+                try await changes(spaceID: spaceID, after: $0)
             }
         }
 
@@ -159,52 +138,24 @@
         private func changes(
             spaceID: SpaceID, after token: CKServerChangeToken?
         ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
-            var envelopes: [NativeSyncEnvelope] = []
-            var current = token
             var own: String?
-            do {
-                while true {
-                    let changes = try await database.recordZoneChanges(inZoneWith: zone(spaceID), since: current)
-                    for (id, outcome) in changes.modificationResultsByID {
-                        guard let object = UUID(uuidString: id.recordName) else { continue }
-                        // A record that failed to arrive stops the fetch before the token moves past it. A skipped
-                        // record would never come again, and this device would miss its command. The failure of one
-                        // record says nothing about the zone, so it is a transport failure.
-                        guard let record = try? outcome.get().record else { throw NativeSyncError.transport }
-                        guard record.recordType == Self.envelopeType else { continue }
-                        // iCloud names the current user with a placeholder; the engine compares real account names.
-                        let names = [record.creatorUserRecordID, record.lastModifiedUserRecordID].map { $0?.recordName }
-                        if own == nil, names.contains(CKCurrentUserDefaultName) {
-                            own = try await container.userRecordID().recordName
-                        }
-                        let accounts = names.map { $0 == CKCurrentUserDefaultName ? own : $0 }
-                        envelopes.append(
-                            Self.envelope(
-                                record, object: object, spaceID: spaceID, creator: accounts[0], writer: accounts[1]))
-                    }
-                    current = changes.changeToken
-                    guard changes.moreComing else { break }
+            let zoneID = zone(spaceID)
+            let result = try await Self.collect(after: token) { current in
+                let changes = try await database.recordZoneChanges(inZoneWith: zoneID, since: current)
+                return ZonePage(
+                    records: changes.modificationResultsByID.mapValues { $0.map(\.record) },
+                    token: changes.changeToken, moreComing: changes.moreComing)
+            } envelope: { record, object in
+                let creator = record.creatorUserRecordID?.recordName
+                let writer = record.lastModifiedUserRecordID?.recordName
+                if own == nil, [creator, writer].contains(CKCurrentUserDefaultName) {
+                    own = try await container.userRecordID().recordName
                 }
-            } catch let error as CKError where error.code == .changeTokenExpired {
-                throw error
-            } catch  where Self.isAbsent(error) {
-                throw NativeSyncError.cloudCopyRemoved
-            } catch { throw NativeSyncError.transport }
-            return (envelopes, try current.map(Self.encodeToken))
-        }
-
-        /// A record with missing or oversized fields becomes an empty envelope, so the engine counts it as
-        /// unreadable instead of skipping it without a trace.
-        private static func envelope(
-            _ record: CKRecord, object: UUID, spaceID: SpaceID, creator: String?, writer: String?
-        ) -> NativeSyncEnvelope {
-            let format = record["format"] as? String ?? ""
-            let epoch = record["epoch"] as? Int ?? 0
-            let header = NativeSyncHeader(spaceID: spaceID, objectID: object, epoch: epoch, format: format)
-            guard let sealed = record["sealed"] as? Data,
-                let envelope = try? NativeSyncEnvelope(header: header, sealed: sealed, creator: creator, writer: writer)
-            else { return .unreadable(header: header) }
-            return envelope
+                let accounts = Self.accounts(creator: creator, writer: writer, own: own)
+                return Self.envelope(
+                    record, object: object, spaceID: spaceID, creator: accounts.creator, writer: accounts.writer)
+            }
+            return (result.envelopes, try result.token.map(Self.encodeToken))
         }
 
         private func zone(_ spaceID: SpaceID) -> CKRecordZone.ID {
@@ -225,18 +176,14 @@
         }
     }
 
-    extension Result where Failure == any Error {
-        fileprivate var failureCode: CKError.Code? {
-            if case .failure(let error) = self { return (error as? CKError)?.code }
-            return nil
-        }
-    }
-
     extension CloudKitSyncTransport {
-        /// The error of the zone itself when CloudKit reports a partial failure.
+        /// The error of the zone itself when CloudKit reports a partial failure. Items that failed for different
+        /// reasons name no single cause, so the partial failure itself is the result.
         static func zoneError(_ error: any Error) -> CKError? {
             guard let error = error as? CKError else { return nil }
-            guard error.code == .partialFailure, let inner = error.partialErrorsByItemID?.values.first as? CKError
+            guard error.code == .partialFailure, let items = error.partialErrorsByItemID?.values,
+                let inner = items.first as? CKError,
+                items.allSatisfy({ ($0 as? CKError)?.code == inner.code })
             else { return error }
             return inner
         }
@@ -257,7 +204,8 @@
             case .networkUnavailable, .serviceUnavailable, .requestRateLimited, .zoneBusy: return .waiting
             case .notAuthenticated, .managedAccountRestricted, .permissionFailure, .accountTemporarilyUnavailable:
                 return .denied
-            case nil, .networkFailure, .serverResponseLost, .operationCancelled, .internalError: return .unknown
+            case nil, .networkFailure, .serverResponseLost, .operationCancelled, .internalError, .partialFailure:
+                return .unknown
             default: return .failed
             }
         }
