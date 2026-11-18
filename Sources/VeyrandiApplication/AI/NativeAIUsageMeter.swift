@@ -162,12 +162,12 @@ public struct NativeAIMeteredService: NativeAIService {
     }
 }
 
-/// The text of a monthly limit: dollars, with at most two decimals after the device's separator. No grouping,
-/// sign or exponent, so the whole text is the amount.
+/// The text of a monthly limit: dollars, with at most two decimals after "." or ",", whichever the decimal pad
+/// shows. No grouping, sign or exponent, so the whole text is the amount.
 public enum NativeAILimit {
-    public static func parse(_ text: String, decimalSeparator: String) -> Decimal? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        let parts = trimmed.components(separatedBy: decimalSeparator)
+    public static func parse(_ text: String) -> Decimal? {
+        let trimmed = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        let parts = trimmed.components(separatedBy: ".")
         guard parts.count <= 2, let whole = parts.first, !whole.isEmpty, whole.allSatisfy(\.isASCIIDigit) else {
             return nil
         }

@@ -17,7 +17,7 @@
         private var separator: String { locale.decimalSeparator ?? "." }
 
         /// Dollars and cents with the separator of the person's region; nil for any other text.
-        private var value: Decimal? { NativeAILimit.parse(text, decimalSeparator: separator) }
+        private var value: Decimal? { NativeAILimit.parse(text) }
 
         var body: some View {
             Form {
