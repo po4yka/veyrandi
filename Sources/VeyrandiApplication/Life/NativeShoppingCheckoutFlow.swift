@@ -77,7 +77,9 @@ public enum NativeShoppingCheckoutFlow {
         do {
             try check(
                 .init(amount: checkout.amount, unit: checkout.unit, date: checkout.date, category: category),
-                list: list, book: book, today: stamp.today)
+                // The date was not in the future when the person reviewed it; a device day that moved back since
+                // does not refuse the retained checkout.
+                list: list, book: book, today: max(stamp.today, checkout.date))
         } catch { throw DomainValidationError.invalidValue("shopping checkout") }
         guard let unit = book.units.first(where: { $0.id == checkout.unit }) else {
             throw DomainValidationError.missingReference("checkout account")

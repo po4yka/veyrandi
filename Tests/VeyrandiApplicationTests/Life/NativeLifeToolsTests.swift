@@ -61,6 +61,11 @@ struct NativeLifeToolsTests {
             for: pending, list: life.shoppingLists[0], category: shopping.id, book: book,
             stamp: (fixture.entry.device, today))
         #expect(command.identity.operationID == pending.operationID)
+        // The date was reviewed on its day. A device day that moved back does not refuse the pending checkout.
+        let earlier = try NativeShoppingCheckoutFlow.command(
+            for: pending, list: life.shoppingLists[0], category: shopping.id, book: book,
+            stamp: (fixture.entry.device, try today.adding(days: -1)))
+        #expect(earlier.identity == command.identity)
         // The ledger accepted the command, but the person saw no outcome.
         let recorded = try book.applying(command, at: fixture.entry.instant).book
         #expect(NativeShoppingCheckoutFlow.resolution(of: pending, in: recorded) == .recorded)
