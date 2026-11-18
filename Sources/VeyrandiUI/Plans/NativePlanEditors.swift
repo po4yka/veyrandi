@@ -268,7 +268,7 @@
                 plan.fulfilledCosts.remove(id)
                 for index in plan.options.indices { plan.options[index].costs.removeAll { $0.id == id } }
             }
-            if removed { dismiss() }
+            if removed { dismiss() } else { message = "Could not save" }
         }
     }
 

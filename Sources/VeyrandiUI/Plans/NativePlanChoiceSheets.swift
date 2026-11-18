@@ -352,13 +352,13 @@
             let applied = await life.updatePlan(plan.id) { plan in
                 plan = try NativePlanScenarioRun.apply(draft, to: plan, at: Date())
             }
-            if applied { dismiss() }
+            if applied { dismiss() } else { message = "Could not save" }
         }
 
         private func remove() async {
             guard let life, let id = scenario?.id else { return }
             let removed = await life.updatePlan(plan.id) { $0.scenarios.removeAll { $0.id == id } }
-            if removed { dismiss() }
+            if removed { dismiss() } else { message = "Could not save" }
         }
     }
 #endif

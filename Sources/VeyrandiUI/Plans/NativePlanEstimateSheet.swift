@@ -22,6 +22,7 @@
         @State private var confidence: NativePlanConfidence?
         @State private var reason = ""
         @State private var message: LocalizedStringKey?
+        @State private var chosen: Currency?
 
         init(plan: NativePlan, locale: Locale) {
             self.plan = plan
@@ -36,16 +37,15 @@
             _confidence = State(initialValue: plan.quote.confidence)
         }
 
-        private var currency: Currency? {
-            plan.estimate?.currency ?? plan.costs.compactMap(\.price).first?.currency
-                ?? plan.stages.first?.amount.currency
-        }
+        /// The currency of the plan, as the plan defines it. A plan with no amount yet takes the chosen one.
+        private var currency: Currency? { plan.currency ?? chosen }
 
         var body: some View {
             NativePlanEditor(title: "Estimate", message: message, save: save) {
                 if plan.costs.isEmpty {
                     Section {
                         NativeLifeAmountField(title: "Target", text: $target, identifier: "native.plan.estimate.target")
+                        if plan.currency == nil { NativePlanCurrencyPicker(selection: $chosen, extra: nil) }
                     }
                 }
                 Section {
