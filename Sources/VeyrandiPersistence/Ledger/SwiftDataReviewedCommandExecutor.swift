@@ -33,6 +33,17 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
     public func abandon(
         operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, at instant: Date
     ) async throws -> NativeReviewedCommandAbandonment {
+        try settle(operationID, payloadDigest, expectedBasis, lostReview: false, at: instant)
+    }
+    public func cancelLostReview(
+        operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, at instant: Date
+    ) async throws -> NativeReviewedCommandAbandonment {
+        try settle(operationID, payloadDigest, expectedBasis, lostReview: true, at: instant)
+    }
+    private func settle(
+        _ operationID: UUID, _ payloadDigest: String, _ expectedBasis: CalculationReadBasis, lostReview: Bool,
+        at instant: Date
+    ) throws -> NativeReviewedCommandAbandonment {
         try LedgerStoreGate.withOrderedStores([ledger.storeURL, reviews.storeURL, reviews.cancellationURL]) {
             let current = try ledger.readLocked(spaceID: expectedBasis.spaceID)
             // A sync rebuild raises the access generation. Such a review can never run, so it must stay discardable.
@@ -45,9 +56,11 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             }
             let retained = try reviews.lookupLocked(operationID: operationID, spaceID: expectedBasis.spaceID)
             if let prior = try cancellationDisk.lookup(operationID, spaceID: expectedBasis.spaceID) {
-                guard prior.payloadDigest == payloadDigest, prior.basis == expectedBasis else {
-                    throw DomainValidationError.conflict
-                }
+                // The pointer of a form can carry an older store generation than the review that was cancelled.
+                guard prior.payloadDigest == payloadDigest,
+                    lostReview
+                        ? !foreign && prior.basis.isSameStoreNotNewer(than: current.basis) : prior.basis == expectedBasis
+                else { throw DomainValidationError.conflict }
                 if let retained {
                     try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
                 }
@@ -64,19 +77,25 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
                 if let retained { try reviews.removeLocked(retained) }
                 return .init(read: current, disposition: .saved)
             }
-            guard let retained else { throw DomainValidationError.conflict }
-            try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
+            // Only this store can prove that no receipt exists; a lost review of another store keeps the refusal.
+            guard retained != nil || (lostReview && !foreign) else { throw DomainValidationError.conflict }
+            if let retained {
+                try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
+            }
             if foreign {
                 // The cancellation rows belong to this store and person, so this removal writes none. Without the
                 // review, and with another identity, the command still cannot run.
-                try reviews.removeLocked(retained)
+                if let retained { try reviews.removeLocked(retained) }
                 return .init(read: current, disposition: .discarded)
             }
+            // No receipt exists under the store lock, so the command has no financial outcome. Without a review
+            // (a lost one, with only the pointer of its form left), the cancellation is the proof: `execute`
+            // refuses this operation from now on.
             let cancellation = try NativeCancelledLedgerCommand(
                 operationID: operationID, payloadDigest: payloadDigest, basis: expectedBasis, cancelledAt: instant)
             // Cancellation is durable before the review is removed. A failed removal cannot revive execution.
             try cancellationDisk.retain(cancellation, observer: cancellationObserver)
-            try reviews.removeLocked(retained)
+            if let retained { try reviews.removeLocked(retained) }
             return .init(read: current, disposition: .discarded)
         }
     }

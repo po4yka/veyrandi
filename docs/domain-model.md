@@ -143,6 +143,8 @@ or moving retains identity; reports use current labels and saved snapshots
 retain their displayed basis. Archive used categories; deletion requires
 reclassification or retained historical identity. The category array in the space catalog is the
 accepted display order. Creation appends; correction and archive retain position.
+An archived category is not offered for new records: a template or a rule keeps an
+archived category that it already names, and a save that newly chooses one is refused.
 An explicit reorder includes every current category exactly once and advances
 all category revisions atomically. Settings and entry use that same order.
 Tags are many-to-many.

@@ -60,7 +60,8 @@ actor SystemSurfaceSnapshotWriter {
         switch publication {
         case .space(let input):
             let snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
-            writeCatalog(input, snapshot: snapshot)
+            // As the snapshot file: a publication from before a Hide must not write its amounts after it.
+            if generation == Self.generation { writeCatalog(input, snapshot: snapshot) }
             let content: SystemSurfaceContent?
             if case .ready(let ready) = snapshot.state {
                 content = ready

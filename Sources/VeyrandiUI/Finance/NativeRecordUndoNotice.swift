@@ -33,6 +33,7 @@ public final class NativeRecordUndoNotice {
         let command: LedgerCommand
         let basis: CalculationReadBasis
         let instant: Date
+        let ledger: NativeLedgerSession
     }
 
     /// Every new notice text, also an equal one, changes `token`, so that VoiceOver hears each post.
@@ -52,19 +53,28 @@ public final class NativeRecordUndoNotice {
         guard message != .unknownOutcome, let book = ledger.book,
             NativeRecordUndo.trashGroup(of: records, in: book) != nil
         else { return }
-        submission = nil; reversal = .trash(records); message = .movedToTrash
+        dropSubmission(); reversal = .trash(records); message = .movedToTrash
     }
 
     public func postEdit(prior: LedgerEvent, ledger: NativeLedgerSession) {
         guard message != .unknownOutcome, let edited = ledger.book?.events.first(where: { $0.id == prior.id }) else {
             return
         }
-        submission = nil; reversal = .edit(prior: prior, edited: edited); message = .recordUpdated
+        dropSubmission(); reversal = .edit(prior: prior, edited: edited); message = .recordUpdated
     }
 
     public func clear() {
         guard canClose else { return }
-        submission = nil; reversal = nil; message = nil
+        dropSubmission(); reversal = nil; message = nil
+    }
+
+    /// A failed Undo is still kept as a reviewed command, which Unfinished changes can save later. A notice that
+    /// goes away takes that command back, so an Undo that the person no longer sees cannot apply.
+    private func dropSubmission() {
+        if let current = submission, message == .couldNotSave {
+            Task { await current.ledger.releaseUnsaved(current.command, expectedBasis: current.basis) }
+        }
+        submission = nil
     }
 
     public func runUndo(ledger: NativeLedgerSession, at instant: Date = Date()) async {
@@ -105,6 +115,6 @@ public final class NativeRecordUndoNotice {
             command = try? NativeRecordActions.revert(
                 (edited: edited, prior: prior), book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
         }
-        return command.map { .init(command: $0, basis: read.basis, instant: instant) }
+        return command.map { .init(command: $0, basis: read.basis, instant: instant, ledger: ledger) }
     }
 }

@@ -129,6 +129,36 @@ struct NativePurchasePlanTests {
         #expect(plan.wishlist == .bought(event: event.id))
     }
 
+    @Test func aSkipOfACompletedPlanKeepsItCompleted() throws {
+        var life = NativeLifeBook.empty
+        let (ledger, event) = try expense("240")
+        let start = try wait()
+        let completed = try synced(decided(.bought(event: event.id), from: start), into: &life, ledger: ledger)
+        #expect(completed.status == .completed)
+        for outcome in [NativeWaitOutcome.skipped, .removed] {
+            let plan = try synced(decided(outcome, from: start), into: &life, ledger: ledger)
+            #expect(plan.status == .completed && plan.wishlist == .removed)
+            #expect(plan.history == completed.history && plan.payments == completed.payments)
+        }
+    }
+
+    @Test func aDecisionOnAPlanOnHoldFollowsThePlanTransitions() throws {
+        let (ledger, event) = try expense("240")
+        let start = try wait()
+        func held() throws -> NativeLifeBook {
+            var life = NativeLifeBook.empty
+            var plan = try synced(start, into: &life)
+            plan = try NativePlanLifecycle.transition(plan, to: .active, reason: nil, at: fixture.instant)
+            life.plans[0] = try NativePlanLifecycle.transition(plan, to: .onHold, reason: nil, at: fixture.instant)
+            return life
+        }
+        var skipped = try held()
+        #expect(try synced(decided(.skipped, from: start), into: &skipped).status == .cancelled)
+        var bought = try held()
+        let plan = try synced(decided(.bought(event: event.id), from: start), into: &bought, ledger: ledger)
+        #expect(plan.status == .completed && plan.wishlist == .bought(event: event.id))
+    }
+
     @Test func aDecisionOnAnExistingPlanKeepsItsContents() throws {
         var life = NativeLifeBook(
             plans: [

@@ -64,7 +64,6 @@ struct FXNormalization {
             },
             { ordered(left.publication?.rawDate, right.publication?.rawDate) },
             { ordered(left.publication?.dateRole.rawValue, right.publication?.dateRole.rawValue) },
-            { ordered(left.publication?.seriesIdentifier, right.publication?.seriesIdentifier) },
             { ordered(contributorKey(left), contributorKey(right)) },
         ])
     }

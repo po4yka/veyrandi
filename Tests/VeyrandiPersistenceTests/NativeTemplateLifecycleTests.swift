@@ -58,3 +58,45 @@ struct NativeTemplateLifecycleTests {
             expectedBasis: read.basis, at: fixture.instant)
     }
 }
+
+extension NativeTemplateLifecycleTests {
+    @Test("A template or rule can keep an archived category, and cannot take one")
+    func archivedCategoryIsNotANewChoice() throws {
+        let fixture = try NativeLedgerFixture()
+        let archivedState = try RecordMetadata(
+            spaceID: fixture.space, createdAt: fixture.instant, updatedAt: fixture.instant, state: .archived)
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let category = try VeyrandiCore.Category(metadata: archivedState, name: "Old food", color: .housing)
+        let reference = ScopedReference<VeyrandiCore.Category>(spaceID: fixture.space, id: category.id)
+        let template = try EntryTemplate(
+            metadata: metadata, name: "Lunch", currency: .eur,
+            candidate: .init(purpose: .expense, category: reference))
+        let rule = try ClassificationRule(
+            metadata: metadata, rank: 10, conditions: [.purpose(.expense)], action: .init(category: reference))
+        func read(_ operations: [LedgerCommandOperation]) throws -> FinancialEngineRead {
+            let book = try LedgerBook(spaceID: fixture.space)
+                .applying(fixture.command("setup", fixture.setup().operations + operations), at: fixture.instant).book
+            return try .init(
+                ledger: book,
+                basis: .init(
+                    spaceID: fixture.space, principal: fixture.owner.id, storeID: UUID(),
+                    storeGeneration: book.generation,
+                    accessRevision: .init(spaceID: fixture.space, generation: .initial)))
+        }
+        let fresh = try read([.category(category)])
+        #expect(throws: DomainValidationError.invalidValue("template category applicability")) {
+            try NativeTemplatePreparation.prepare(
+                template, read: fresh, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
+        }
+        #expect(throws: DomainValidationError.invalidValue("rule category state")) {
+            try NativeRulePreparation.prepare(
+                rule, read: fresh, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
+        }
+        // Records that named the category before it was archived can still be saved with it.
+        let kept = try read([.category(category), .template(template), .rule(rule)])
+        _ = try NativeTemplatePreparation.prepare(
+            template, read: kept, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
+        _ = try NativeRulePreparation.prepare(
+            rule, read: kept, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
+    }
+}

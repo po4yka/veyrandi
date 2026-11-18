@@ -106,7 +106,9 @@ public final class NativeDataRestoreSession {
             accepted = value; unknown = false; failed = false
             return true
         } catch {
-            failed = true; unknown = !(error is DomainValidationError); return false
+            // A refused retry of a restore with a lost answer proves nothing: only a check settles `unknown`.
+            failed = true; if !(error is DomainValidationError) { unknown = true }
+            return false
         }
     }
     public func openAccepted() async {
@@ -139,17 +141,18 @@ public final class NativeDataRestoreSession {
             guard selected.selectedSpaceID == destination.spaceID, selected.books.contains(destination),
                 try await services.registry.read() == selected, mayDisclose()
             else { throw DomainValidationError.conflict }
-            if let replacing, replacing.spaceID != destination.spaceID,
-                let renamed = try? await services.registry.rename(
-                    spaceID: replacing.spaceID, to: replacing.recoveryName, from: selected)
-            {
-                selected = renamed
-                self.replacing = nil
+            var renameFailed = false
+            if let replacing, replacing.spaceID != destination.spaceID {
+                do {
+                    selected = try await services.registry.rename(
+                        spaceID: replacing.spaceID, to: replacing.recoveryName, from: selected)
+                    self.replacing = nil
+                } catch { renameFailed = true }
             }
             self.accepted = .init(receipt: accepted.receipt, registry: selected)
             pendingOpening = nil
             await onAccepted(selected)
-            failed = false
+            failed = renameFailed
         } catch { failed = true }
     }
     public func checkOriginalResult() async {

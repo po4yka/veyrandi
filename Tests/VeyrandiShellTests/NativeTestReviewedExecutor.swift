@@ -17,6 +17,16 @@ actor NativeTestReviewedExecutor: NativeReviewedCommandExecutor {
     func abandon(
         operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, at instant: Date
     ) async throws -> NativeReviewedCommandAbandonment {
+        try await settle(operationID, payloadDigest, expectedBasis, lostReview: false)
+    }
+    func cancelLostReview(
+        operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, at instant: Date
+    ) async throws -> NativeReviewedCommandAbandonment {
+        try await settle(operationID, payloadDigest, expectedBasis, lostReview: true)
+    }
+    private func settle(
+        _ operationID: UUID, _ payloadDigest: String, _ expectedBasis: CalculationReadBasis, lostReview: Bool
+    ) async throws -> NativeReviewedCommandAbandonment {
         let current = try await repository.read(spaceID: expectedBasis.spaceID)
         // As the real executor: a review of another store or person can only be removed.
         if current.basis.spaceID == expectedBasis.spaceID,
@@ -37,13 +47,19 @@ actor NativeTestReviewedExecutor: NativeReviewedCommandExecutor {
             return .init(read: current, disposition: .saved)
         }
         if let prior = cancelled[operationID] {
-            guard prior.0 == payloadDigest, prior.1 == expectedBasis else { throw DomainValidationError.conflict }
+            guard prior.0 == payloadDigest, lostReview || prior.1 == expectedBasis else {
+                throw DomainValidationError.conflict
+            }
             return .init(read: current, disposition: .discarded)
         }
-        guard let review = try await reviews.lookup(operationID: operationID, spaceID: expectedBasis.spaceID),
-            review.command.identity.payloadDigest == payloadDigest, review.basis == expectedBasis
-        else { throw DomainValidationError.conflict }
-        try await reviews.discardForUITest(review, current: current)
+        let review = try await reviews.lookup(operationID: operationID, spaceID: expectedBasis.spaceID)
+        guard review != nil || lostReview else { throw DomainValidationError.conflict }
+        if let review {
+            guard review.command.identity.payloadDigest == payloadDigest, review.basis == expectedBasis else {
+                throw DomainValidationError.conflict
+            }
+            try await reviews.discardForUITest(review, current: current)
+        }
         cancelled[operationID] = (payloadDigest, expectedBasis)
         return .init(read: current, disposition: .discarded)
     }

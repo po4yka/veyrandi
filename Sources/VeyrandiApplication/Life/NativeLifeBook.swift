@@ -17,12 +17,11 @@ public struct NativeShoppingItem: Hashable, Sendable, Identifiable {
     public var taxPercent: ExactDecimal?
     public var inBasket: Bool
     public var category: EntityID<VeyrandiCore.Category>?
-    public var removed: Bool
 
     public init(
         id: UUID = UUID(), name: String, quantity: ExactDecimal = .one, unit: String = "pieces",
         unitPrice: Money? = nil, discount: Money? = nil, taxPercent: ExactDecimal? = nil, inBasket: Bool = false,
-        category: EntityID<VeyrandiCore.Category>? = nil, removed: Bool = false
+        category: EntityID<VeyrandiCore.Category>? = nil
     ) {
         self.id = id
         self.name = name
@@ -33,7 +32,6 @@ public struct NativeShoppingItem: Hashable, Sendable, Identifiable {
         self.taxPercent = taxPercent
         self.inBasket = inBasket
         self.category = category
-        self.removed = removed
     }
 }
 

@@ -12,20 +12,19 @@ struct LifeWireItem: Codable {
     let taxPercent: String?
     let inBasket: Bool
     let category: UUID?
-    let removed: Bool
 
     init(_ value: NativeShoppingItem) {
         id = value.id; name = value.name; quantity = value.quantity.canonicalString; unit = value.unit
         unitPrice = value.unitPrice.map(PurchaseWireMoney.init); discount = value.discount.map(PurchaseWireMoney.init)
         taxPercent = value.taxPercent?.canonicalString; inBasket = value.inBasket
-        category = value.category?.rawValue; removed = value.removed
+        category = value.category?.rawValue
     }
 
     func value() throws -> NativeShoppingItem {
         try .init(
             id: id, name: name, quantity: ExactDecimal(quantity), unit: unit, unitPrice: unitPrice?.value(),
             discount: discount?.value(), taxPercent: taxPercent.map { try ExactDecimal($0) }, inBasket: inBasket,
-            category: category.map { .init($0) }, removed: removed)
+            category: category.map { .init($0) })
     }
 }
 

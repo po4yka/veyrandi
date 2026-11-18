@@ -311,14 +311,22 @@
             subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: start)
         }
 
-        /// The block is absent until the book has a goal.
+        /// The block is absent until the book has a goal. A goal that is not active stays reachable, because
+        /// this list is the only way to open it; it is shown apart from the active goals.
         @ViewBuilder private var goalsSection: some View {
-            if let goals = ledger.book?.planning.goals, !goals.isEmpty {
-                goalsBlock(goals)
+            if let planning = ledger.book?.planning {
+                let active = planning.goals.filter { goal in
+                    goal.metadata.state.isActive
+                        && planning.targets.first { $0.id == goal.target.id }?.metadata.state.isActive == true
+                }
+                let ids = Set(active.map(\.id))
+                let archived = planning.goals.filter { !ids.contains($0.id) }
+                if !active.isEmpty { goalsBlock(active, header: "Goals") }
+                if !archived.isEmpty { goalsBlock(archived, header: "Archived goals") }
             }
         }
 
-        private func goalsBlock(_ goals: [SavingsGoal]) -> some View {
+        private func goalsBlock(_ goals: [SavingsGoal], header: LocalizedStringKey) -> some View {
             Section {
                 ForEach(goals, id: \.id) { goal in
                     NavigationLink(
@@ -333,7 +341,7 @@
                     .accessibilityIdentifier("native.goal.row.\(goal.id.rawValue.uuidString)")
                 }
             } header: {
-                Text.shell("Goals").foregroundStyle(Lumen.secondaryInk)
+                Text.shell(header).foregroundStyle(Lumen.secondaryInk)
             }
         }
 
