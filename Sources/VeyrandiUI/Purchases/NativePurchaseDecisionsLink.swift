@@ -81,9 +81,9 @@
         }
 
         private func status(_ wait: NativePurchaseWait) -> Text {
-            if wait.status(at: Date()) == .readyToDecide { return Text.shell("Ready to decide") }
-            let days = max(1, Int((wait.endsAt.timeIntervalSinceNow / 86_400).rounded(.up)))
-            return Text.shell("\(days) days left")
+            let now = Date()
+            if wait.status(at: now) == .readyToDecide { return Text.shell("Ready to decide") }
+            return Text.shell("\(wait.daysLeft(at: now)) days left")
         }
 
         private var pending: Int { purchases?.book.captures.filter { $0.state == .pending }.count ?? 0 }

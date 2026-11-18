@@ -36,7 +36,7 @@
         }
 
         func instant(_ value: Date) -> String {
-            value.formatted(.dateTime.day().month().hour().minute())
+            value.formatted(.dateTime.locale(locale).day().month().hour().minute())
         }
     }
 

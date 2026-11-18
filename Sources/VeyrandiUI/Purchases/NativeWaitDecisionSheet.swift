@@ -17,6 +17,7 @@
         @State private var desire = 0
         @State private var reasons: Set<NativeWaitReason> = []
         @State private var adding = false
+        @State private var failed = false
 
         var body: some View {
             NavigationStack {
@@ -44,6 +45,7 @@
                     if current.outcome == nil || current.outcome == .skipped || current.outcome == .bought(event: nil) {
                         decisions
                     }
+                    if failed { Text.shell("Could not save. Your last change was not kept. Try again.") }
                     if current.outcome == .skipped { NativeMoveToGoalSection(session: session, wait: current) }
                     reopen
                 }
@@ -108,7 +110,8 @@
 
         private var variance: Money? {
             guard case .bought(let event?) = current.outcome,
-                let actual = ledger.book?.events.first(where: { $0.id == event })?.components.first?.amount
+                let actual = ledger.book?.events.first(where: { $0.id == event })?.components
+                    .first(where: { $0.purpose == .expense })?.amount
             else { return nil }
             return try? NativeWaitDecisions.variance(current, actual: actual)
         }
@@ -197,6 +200,7 @@
                     try $0.decide(outcome, desire: rating, at: Date())
                     $0.decisionReasons = chosen
                 }
+                failed = !saved
                 if saved, outcome != .skipped { dismiss() }
             }
         }

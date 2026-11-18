@@ -116,6 +116,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var name = ""
         @State private var start = Date()
         @State private var end = Date().addingTimeInterval(29 * 86_400)
@@ -208,6 +209,11 @@
 
         private func fill() {
             guard let original, name.isEmpty else {
+                // A new challenge starts on the day of the book, which is the reference day in the example book.
+                if currency == nil, let referenceDate {
+                    start = referenceDate
+                    end = referenceDate.addingTimeInterval(29 * 86_400)
+                }
                 currency = currency ?? currencies.first
                 return
             }

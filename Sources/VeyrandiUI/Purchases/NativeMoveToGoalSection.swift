@@ -72,6 +72,7 @@
         }
 
         private func open() {
+            if opened != nil { return record() }
             guard let goal, let source = goals.first(where: { $0.goal.id == goal })?.source,
                 let today = NativeFinancialDay.current(referenceDate)
             else { return }
@@ -93,14 +94,18 @@
                     $0.target == target && $0.metadata.createdAt >= route.opened
                         && $0.metadata.state.hasFinancialEffect
                 }.max { $0.metadata.createdAt < $1.metadata.createdAt }
-            opened = nil
-            guard let saved else { return }
+            guard let saved else {
+                opened = nil
+                return
+            }
             let moved = NativeMovedToGoal(allocation: saved.id, amount: saved.assignment.money)
             Task {
-                await session.update { book in
+                let marked = await session.update { book in
                     guard let index = book.waits.firstIndex(where: { $0.id == wait.id }) else { return }
                     book.waits[index].movedToGoal = moved
                 }
+                // A failed mark keeps the review, so the next tap marks the same funding and opens no second one.
+                if marked { opened = nil }
             }
         }
     }

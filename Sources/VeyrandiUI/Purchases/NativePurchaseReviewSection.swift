@@ -52,11 +52,17 @@
             } header: {
                 Text.shell("Was it worth it?")
             } footer: {
-                Text.shell("Purchases from the waiting list, and purchases of 50 or more in the categories you chose.")
+                Text.shell(
+                    "Purchases from the waiting list, and purchases of \(minimum) or more in the categories you chose."
+                )
             }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+        private var minimum: String {
+            NativePurchaseAmountInput.reviewMinimum(
+                reportingCurrency: currency?.value?.reportingCurrency, locale: locale)
+        }
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
 
         private var due: [NativeReviewablePurchase] {
@@ -93,7 +99,7 @@
         @State private var review: NativePurchaseReview?
         @State private var hasReturn = false
         @State private var returnBy = Date()
-        @State private var failed = false
+        @State private var failure: LocalizedStringKey?
 
         var body: some View {
             NavigationStack {
@@ -112,7 +118,7 @@
                         }
                         refundToggle(binding)
                     }
-                    if failed { Text.shell("A return date cannot be before the purchase.") }
+                    if let failure { Text.shell(failure) }
                     refunds
                 }
                 .navigationTitle(Text(verbatim: purchase.title))
@@ -161,7 +167,7 @@
             let stored = session.book.review(for: purchase.event)
             review = stored
             hasReturn = stored.returnBy != nil
-            returnBy = stored.returnBy.flatMap(NativeFinancialDay.display) ?? Date()
+            returnBy = stored.returnBy.flatMap(NativeFinancialDay.display) ?? NativeFinancialDay.instant(referenceDate)
         }
 
         private func save() async {
@@ -171,11 +177,16 @@
             // Refunds recorded while the sheet is open are listed on the stored review; keep them.
             review.refunds = session.book.review(for: purchase.event).refunds
             let day = hasReturn ? NativeFinancialDay.from(returnBy) : nil
+            // The date message is for the date only; a save that fails for another reason says so.
+            if let day, day < event.dates.financialDate {
+                failure = "A return date cannot be before the purchase."
+                return
+            }
             let saved = await session.update { book in
                 book.update(review)
                 try NativePurchaseReviews.setReturnBy(day, for: event, in: &book)
             }
-            if saved { dismiss() } else { failed = true }
+            if saved { dismiss() } else { failure = "Could not save. Your last change was not kept. Try again." }
         }
     }
 
