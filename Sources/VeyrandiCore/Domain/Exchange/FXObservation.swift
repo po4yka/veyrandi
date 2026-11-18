@@ -38,14 +38,12 @@ public struct FXPublication: Hashable, Sendable {
     public let instant: Date?
     public let rawDate: String?
     public let dateRole: FXDateRole
-    public let seriesIdentifier: String?
     public init(
-        instant: Date? = nil, rawDate: String? = nil, dateRole: FXDateRole = .effective,
-        seriesIdentifier: String? = nil
+        instant: Date? = nil, rawDate: String? = nil, dateRole: FXDateRole = .effective
     ) throws {
         guard instant.map({ $0.timeIntervalSince1970.isFinite }) ?? true else { throw FXError.invalidResponse }
         self.instant = instant; self.rawDate = rawDate
-        self.dateRole = dateRole; self.seriesIdentifier = seriesIdentifier
+        self.dateRole = dateRole
     }
 }
 
@@ -86,7 +84,7 @@ public struct FXObservation: Hashable, Sendable {
     }
 
     /// An order on observations: provider, pair, kind, the published value and nominal, then the publication
-    /// evidence (instant, raw date, series, date role) and the contributor count. Rows that still compare equal
+    /// evidence (instant, raw date, date role) and the contributor count. Rows that still compare equal
     /// differ only in contributor detail beyond the count; they carry the same rate, so either one is a valid choice.
     static func ordersBefore(_ lhs: Self, _ rhs: Self) -> Bool {
         func key(_ row: Self) -> [String] {
@@ -101,8 +99,8 @@ public struct FXObservation: Hashable, Sendable {
             return (left?.instant ?? .distantPast) < (right?.instant ?? .distantPast)
         }
         let (leftText, rightText) = (
-            [left?.rawDate, left?.seriesIdentifier, left?.dateRole.rawValue],
-            [right?.rawDate, right?.seriesIdentifier, right?.dateRole.rawValue]
+            [left?.rawDate, left?.dateRole.rawValue],
+            [right?.rawDate, right?.dateRole.rawValue]
         )
         if leftText != rightText {
             return leftText.map { $0 ?? "" }.lexicographicallyPrecedes(rightText.map { $0 ?? "" })
