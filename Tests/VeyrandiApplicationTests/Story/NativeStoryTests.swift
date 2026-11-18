@@ -29,6 +29,10 @@ struct NativeStoryTests {
         #expect(story.weeks.map(\.lastDay) == [7, 14, 21, 28, 30])
         #expect(story.weeks.map(\.spending.value) == [.zero, .zero, .zero, try amount("50"), .zero])
         #expect(story.busiestWeek?.firstDay == 22)
+        // Each week names its own records, so its source page does not depend on another report.
+        #expect(story.weeks.map(\.records.count) == [0, 0, 0, 3, 0])
+        let spendingEvents = Set(report.rows.filter { $0.expense || $0.refund }.map(\.event.id))
+        #expect(story.busiestWeek?.records == spendingEvents)
         // A past month: all 30 days of September are covered.
         #expect(story.coveredDays == 30 && story.monthDays == 30 && story.daysLeft == 0)
     }
