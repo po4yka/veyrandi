@@ -289,9 +289,9 @@
             return .cashBudget(value, categoryKey: categoryKey, categoryName: categoryName)
         }
 
+        /// The text of a saved amount. The shared input text has no grouping, so the parser reads it in each locale.
         private static func text(_ value: Money, _ locale: Locale) -> String {
-            value.amount.decimalValue.formatted(
-                .number.locale(locale).precision(.fractionLength(value.currency.minorUnits)))
+            LocalizedMoneyInput.text(value, locale: locale)
         }
         /// Text in a field the chosen rule uses must read as money. An empty optional field means no value.
         private var ruleTextIsReadable: Bool {

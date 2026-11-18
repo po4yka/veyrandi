@@ -319,7 +319,16 @@
         }
 
         private func reviewAgain() async {
-            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+            // A new review takes the current financial day: Core refuses a move whose review day is not today,
+            // so a draft resumed on a later day could never save with its stored day.
+            guard let today = NativeFinancialDay.current(referenceDate),
+                let fresh = try? NativeCashBudgetMoveInput(
+                    restoringUseID: input.useID, destinationAllocationID: input.destinationAllocationID,
+                    operationID: UUID(), budget: input.budget, period: input.period, allocation: input.allocation,
+                    cutoff: today, timeZoneIdentifier: TimeZone.current.identifier,
+                    destinationBudget: input.destinationBudget, destinationPeriod: input.destinationPeriod,
+                    confirmedProtectedRelease: false)
+            else { invalid = true; return }
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             input = fresh; invalid = false

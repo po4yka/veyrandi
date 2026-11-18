@@ -142,6 +142,7 @@
                         }
                         .disabled(!period.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
                         .accessibilityIdentifier("native.budget.cash.assign." + period.id.rawValue.uuidString)
+                        .nativeWriteControl()
                     }
                 } header: {
                     if let title = periodTitle(period.definition.dates) {
@@ -155,10 +156,12 @@
         private func consumeActions(
             source: NativeCashBudgetSource, period: BudgetPeriod, day: FinancialDate
         ) -> some View {
+            // An allocation that was used, released, or moved in full has nothing left to act on. The rest is the
+            // rule of Core, so a row shows what remains and not what was first assigned.
             let allocations =
                 ledger.book?.planning.allocations.filter {
                     $0.metadata.state.isActive && $0.target.id == source.target.id
-                        && $0.period == period.definition.dates
+                        && $0.period == period.definition.dates && remaining($0)?.isPositive != false
                 } ?? []
             return ForEach(allocations, id: \.id) { allocation in
                 Button {
@@ -173,6 +176,7 @@
                 .accessibilityIdentifier(
                     "native.budget.cash.consume." + period.id.rawValue.uuidString + "."
                         + allocation.id.rawValue.uuidString)
+                .nativeWriteControl()
                 Button {
                     var input = NativeCashBudgetUseInput(
                         budget: source, period: period, allocation: allocation, cutoff: day,
@@ -186,6 +190,7 @@
                 .accessibilityIdentifier(
                     "native.budget.cash.release." + period.id.rawValue.uuidString + "."
                         + allocation.id.rawValue.uuidString)
+                .nativeWriteControl()
                 Button {
                     move = .init(
                         input: .init(
@@ -198,6 +203,7 @@
                 .accessibilityIdentifier(
                     "native.budget.cash.move." + period.id.rawValue.uuidString + "."
                         + allocation.id.rawValue.uuidString)
+                .nativeWriteControl()
             }
         }
     }
@@ -303,13 +309,20 @@
                 source?.plan.budget.definition.name ?? "", kind: .budget, hidden: hidden, locale: locale)
         }
 
+        /// What is left of an allocation after its uses. `nil` when Core cannot calculate it.
+        private func remaining(_ allocation: FundingAllocation) -> Money? {
+            try? allocation.remaining(
+                after: ledger.book?.planning.uses.filter { $0.allocation.id == allocation.id } ?? [])
+        }
+
         private func allocationLabel(_ allocation: FundingAllocation, release: Bool = false) -> some View {
             VStack(alignment: .leading) {
                 Text.shell(release ? "Release reserved cash" : "Use reserved cash")
                 if hidden {
                     Text.shell("Amounts are hidden").font(.caption)
                 } else {
-                    Text(verbatim: Localizer(locale: locale).money(allocation.assignment.money))
+                    let left = remaining(allocation) ?? allocation.assignment.money
+                    Text(verbatim: Localizer(locale: locale).money(left))
                         .font(.caption).monospacedDigit()
                 }
                 NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(.caption)
