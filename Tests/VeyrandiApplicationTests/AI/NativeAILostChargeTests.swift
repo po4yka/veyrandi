@@ -69,7 +69,7 @@ struct NativeAILostChargeTests {
     @Test func aMissingOrFallingUsageRecordsNoAmount() async {
         for usages in [[nil, "1.30"], ["1.30", nil], ["1.30", "1.10"]] as [[String?]] {
             let store = LostChargeStore()
-            await send(LostChargeService(failure: .offline, usages: usages), store, provider: .openRouter)
+            await send(LostChargeService(failure: .connectionLost, usages: usages), store, provider: .openRouter)
             #expect(await store.unknown[.openRouter]?.requests == 1)
             #expect(await store.unknown[.openRouter]?.approximate == 0)
         }

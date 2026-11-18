@@ -127,6 +127,8 @@ public enum NativeAIFailure: String, Error, Hashable, Sendable {
     case missingKey, keyRejected, permissionDenied, creditExhausted, spendLimit, rateLimited, overloaded
     case timedOut, offline, modelUnavailable, refused, truncated, noPermittedEndpoint, invalidOutput
     case requestRejected, serverError, routeChanged, cancelled, signInFailed, keyStoreUnavailable
+    /// The connection failed after the request may have left the device. `offline` means that nothing was sent.
+    case connectionLost
     /// The upper estimate of the request would take this month's spend over the person's limit. Nothing was sent.
     case overLimit
     /// A limit is set, but the model has no dated price or the month's spend could not be read. Nothing was sent.
@@ -137,7 +139,7 @@ public enum NativeAIFailure: String, Error, Hashable, Sendable {
     public var isTransient: Bool { [.rateLimited, .overloaded].contains(self) }
 
     /// The request may have reached the provider, so a charge is possible and unknown.
-    public var chargeUnknown: Bool { [.timedOut, .offline, .serverError, .truncated, .refused].contains(self) }
+    public var chargeUnknown: Bool { [.timedOut, .connectionLost, .serverError, .truncated, .refused].contains(self) }
 
     /// The provider may have charged the request: it answered or may have answered before the failure.
     /// A changed route is found in a complete, paid answer.

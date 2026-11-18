@@ -15,7 +15,14 @@ struct NativeAIFailureChargeTests {
         #expect(NativeAIFailure.rateLimited.isTransient && NativeAIFailure.overloaded.isTransient)
     }
 
-    @Test(arguments: [NativeAIFailure.missingKey, .keyRejected, .rateLimited, .overLimit, .limitUnchecked])
+    /// Without a connection nothing was sent, so the held estimate is released. A connection that failed on the way
+    /// may have delivered the request.
+    @Test func onlyAConnectionLostOnTheWayHasAnUnknownCharge() {
+        #expect(!NativeAIFailure.offline.mayHaveCharge)
+        #expect(NativeAIFailure.connectionLost.chargeUnknown)
+    }
+
+    @Test(arguments: [NativeAIFailure.missingKey, .keyRejected, .rateLimited, .overLimit, .limitUnchecked, .offline])
     func aFailureBeforeTheModelRunHasNoCharge(failure: NativeAIFailure) {
         #expect(!failure.mayHaveCharge)
     }
