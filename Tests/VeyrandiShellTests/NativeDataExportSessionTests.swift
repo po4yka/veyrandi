@@ -23,6 +23,17 @@ struct NativeDataExportSessionTests {
         #expect(await reopened.finish(attempt, outcome: .complete))
         #expect(reopened.delivery?.state == .completed)
     }
+    @Test func lateCancelOfTheOriginalAttemptAfterARetainedCheckSettlesAsCancelled() async throws {
+        let fixture = try ExportPresentationFixture()
+        let session = fixture.session()
+        await session.prepare(format: .json, spaceIDs: [fixture.book.spaceID])
+        await session.approveJSON()
+        let attempt = try #require(await session.begin())
+        await session.checkRetainedOriginal()
+        #expect(session.delivery?.state == .unknown)
+        #expect(await session.finish(attempt, outcome: .cancelled))
+        #expect(session.delivery?.state == .cancelled)
+    }
     @Test(arguments: [true, false]) func failedInitialRetentionChecksOriginalBeforeRetry(afterSave: Bool) async throws {
         let fixture = try ExportPresentationFixture()
         await fixture.deliveryStore.failNextSave(afterSave: afterSave)
