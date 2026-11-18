@@ -18,6 +18,19 @@ struct NativeAppearanceSessionTests {
         #expect(!session.isSaving)
     }
 
+    @Test func retryAfterAFailedSaveSavesTheKeptChoice() async {
+        let store = AppearanceTestStore()
+        let session = NativeAppearanceSession(store: store)
+        await session.load()
+        await store.setFailure(true)
+        #expect(await session.apply(mode: .dark, palette: .sage) == false)
+        await store.setFailure(false)
+        await session.retry()
+        #expect(session.value.mode == .dark)
+        #expect(session.value.palette == .sage)
+        #expect(!session.failed)
+    }
+
     @Test func failedChoiceKeepsAcceptedRenderingAndCanRetry() async {
         let store = AppearanceTestStore()
         let session = NativeAppearanceSession(store: store)

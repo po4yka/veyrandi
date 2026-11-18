@@ -8224,6 +8224,23 @@
         }
       }
     },
+    "Archived · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В архиве · %@"
+          }
+        }
+      }
+    },
     "Archived category · %@" : {
       "extractionState" : "manual",
       "localizations" : {

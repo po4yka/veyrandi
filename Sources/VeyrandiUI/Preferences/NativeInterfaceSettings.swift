@@ -27,7 +27,7 @@
                         )
                         .accessibilityIdentifier("native.settings.interfaceFailure")
                         Button {
-                            Task { await session.load() }
+                            Task { await session.retry() }
                         } label: {
                             Text.shell("Retry")
                         }
