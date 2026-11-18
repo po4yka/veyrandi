@@ -6,9 +6,16 @@ public import VeyrandiCore
 
 extension SwiftDataLedgerRepository: NativeSyncLedger {
     public func syncCommands(spaceID: SpaceID) async throws -> [(command: NativeSyncCommand, events: Set<UUID>)] {
-        let book = try await read(spaceID: spaceID).ledger
-        return try book.journal.map { record in
-            (try Self.syncCommand(record, units: book.units), Self.events(of: record))
+        let (book, commands) = try orderedJournal(spaceID: spaceID)
+        return zip(commands, book.journal).map { ($0, Self.events(of: $1)) }
+    }
+
+    /// The book and its journal as sync commands, in the fixed order, from one read of the store.
+    nonisolated private func orderedJournal(spaceID: SpaceID) throws -> (LedgerBook, [NativeSyncCommand]) {
+        try gate.criticalSection.withLock { _ in
+            _ = try readLocked(spaceID: spaceID)
+            let current = try load(makeContext())
+            return (current.book, try Self.syncCommands(current.book, orders: current.record?.orders))
         }
     }
 
@@ -26,8 +33,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
     /// Throws when the book holds records that its command history cannot rebuild, such as a restored archive
     /// without its full history. Sync rebuilds books, so such a book cannot sync without data loss.
     public func requireRebuildable(spaceID: SpaceID) async throws {
-        let book = try await read(spaceID: spaceID).ledger
-        let commands = try book.journal.map { try Self.syncCommand($0, units: book.units) }
+        let (book, commands) = try orderedJournal(spaceID: spaceID)
         let rebuilt = try Self.rebuild(commands, spaceID: spaceID).book
         guard Self.sameRecords(rebuilt, book) else { throw NativeSyncError.notRebuildable }
     }
@@ -64,8 +70,11 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         guard allowsWrites, storageAllowsSave else { throw LedgerPersistenceError.readOnly }
         let context = makeContext()
         let current = try load(context)
-        let local = try current.book.journal.map { try Self.syncCommand($0, units: current.book.units) }
+        let local = try Self.syncCommands(current.book, orders: current.record?.orders)
         let known = Set(local.map(\.operationID))
+        guard (incoming + held).allSatisfy({ $0.order <= NativeSyncCommand.maximumOrder }) else {
+            throw NativeSyncError.damaged
+        }
         let fresh = Self.unique(incoming.filter { !known.contains($0.operationID) }).sorted(
             by: NativeSyncCommand.precedes)
         guard !fresh.isEmpty else { return .init(rejected: held.map(\.operationID), replayed: false) }
@@ -90,23 +99,29 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let identity = current.identity ?? makeIdentity()
         // A rebuilt book can repeat an earlier generation, so a new access generation voids every older read.
         if !appendable { identity.accessGeneration += 1 }
-        try save(result.book, record: current.record, identity: identity, isNew: current.identity == nil, in: context)
+        var orders = Dictionary(uniqueKeysWithValues: local.map { ($0.operationID, $0.order) })
+        for command in fresh + retry { orders[command.operationID] = command.order }
+        let journal = Set(result.book.journal.map(\.command.identity.operationID))
+        try save(
+            result.book, orders: orders.filter { journal.contains($0.key) }, record: current.record,
+            identity: identity, isNew: current.identity == nil, in: context)
         return .init(rejected: result.rejected, replayed: !appendable)
     }
 
     nonisolated private func save(
-        _ book: LedgerBook, record: StoredLedgerSnapshot?, identity: StoredLocalLedgerIdentity, isNew: Bool,
-        in context: ModelContext
+        _ book: LedgerBook, orders: [UUID: UInt64], record: StoredLedgerSnapshot?,
+        identity: StoredLocalLedgerIdentity, isNew: Bool, in context: ModelContext
     ) throws {
         let encoded = try LedgerArchive.encode(book)
         guard try LedgerArchive.decode(encoded, spaceID: spaceID) == book else {
             throw LedgerPersistenceError.invalidArchive
         }
+        let encodedOrders = try Self.encode(orders)
         if isNew { context.insert(identity) }
         if let record {
-            record.contents = encoded
+            record.contents = encoded; record.orders = encodedOrders
         } else {
-            context.insert(StoredLedgerSnapshot(spaceID: spaceID.rawValue, contents: encoded))
+            context.insert(StoredLedgerSnapshot(spaceID: spaceID.rawValue, contents: encoded, orders: encodedOrders))
         }
         do {
             try Task.checkCancellation()
@@ -117,10 +132,43 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         }
     }
 
-    static func syncCommand(_ record: LedgerCommandRecord, units: [AccountUnit]) throws -> NativeSyncCommand {
-        .init(
-            operationID: record.command.identity.operationID, committedAt: record.result.metadata.createdAt,
-            payload: try NativeSyncPayloadWire.encode(record.command, units: units))
+    static func syncCommands(_ book: LedgerBook, orders stored: Data?) throws -> [NativeSyncCommand] {
+        let known = try orders(stored, journal: book.journal)
+        return try book.journal.map { record in
+            let identity = record.command.identity.operationID
+            guard let order = known[identity] else { throw LedgerPersistenceError.invalidArchive }
+            return .init(
+                operationID: identity, order: order, committedAt: record.result.metadata.createdAt,
+                payload: try NativeSyncPayloadWire.encode(record.command, units: book.units))
+        }
+    }
+
+    /// The order of each journal command. A command without a stored order takes the next number after the
+    /// commands before it, so a book that never had an order keeps its journal order.
+    static func orders(_ stored: Data?, journal: [LedgerCommandRecord]) throws -> [UUID: UInt64] {
+        var known: [String: UInt64] = [:]
+        if let stored, !stored.isEmpty {
+            guard let decoded = try? JSONDecoder().decode([String: UInt64].self, from: stored),
+                decoded.values.allSatisfy({ $0 <= NativeSyncCommand.maximumOrder })
+            else { throw LedgerPersistenceError.invalidArchive }
+            known = decoded
+        }
+        var orders: [UUID: UInt64] = [:]
+        var newest: UInt64 = 0
+        for record in journal {
+            let identity = record.command.identity.operationID
+            guard newest < NativeSyncCommand.maximumOrder else { throw LedgerPersistenceError.invalidArchive }
+            let order = known[identity.uuidString] ?? newest + 1
+            orders[identity] = order
+            newest = max(newest, order)
+        }
+        return orders
+    }
+
+    static func encode(_ orders: [UUID: UInt64]) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(Dictionary(uniqueKeysWithValues: orders.map { ($0.key.uuidString, $0.value) }))
     }
 
     private static func events(of record: LedgerCommandRecord) -> Set<UUID> {

@@ -133,11 +133,15 @@ Turn on SHALL create a recovery kit that the person confirms. Another device SHA
 - **THEN** the join fails with a wrong-kit message and sync stays off
 
 ### Requirement: Convergent order and visible conflicts
-Every device SHALL apply commands in the order of commit time, then command identity. A command that the order rejects SHALL be skipped on every device and shown as a sync conflict.
+Every device SHALL apply commands in the order of order number, then commit time, then command identity. A device SHALL give a new command the next order number after the newest command that it has, so a command sorts after each command that its device knew, whatever the device clocks say. A command that the order rejects SHALL be skipped on every device and shown as a sync conflict.
 
 #### Scenario: Two offline edits
 - **WHEN** device A edits a record at 10 s and device B edits the same record at 20 s, both offline, and both then sync
 - **THEN** both devices keep A's edit, B shows a conflict for its own change, and A shows a conflict for the other device's change
+
+#### Scenario: A device clock ahead of another
+- **WHEN** device B, with a clock 200 s ahead, saves an account, device A receives it, and device A then saves a record that needs that account at an earlier time by its own clock
+- **THEN** the command of A sorts after the command of B on every device, and both devices keep both records
 
 ### Requirement: Waiting-to-sync marker
 A record row SHALL show "Waiting to sync" while iCloud has not acknowledged its command, and no marker after the acknowledgement.

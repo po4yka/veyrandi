@@ -137,8 +137,12 @@ per book. Saving a record never waits for iCloud; a row shows "Waiting to sync"
 until iCloud acknowledges its command. The app syncs when it becomes active,
 after a save, and every two minutes while it is active.
 
-Every device applies all commands in one fixed order: commit time, then command
-identity. A command that sorts after the local ones is appended. A command that
+Every device applies all commands in one fixed order: order number, then commit
+time, then command identity. A device gives a new command the next order number
+after the newest command that it has, so the clock of a device cannot put a
+command before a command that its device knew. The commit time orders only
+commands with one number, such as two offline edits, and it stays the instant at
+which a command applies. A command that sorts after the local ones is appended. A command that
 sorts before a local one rebuilds the book from all commands in that order; the
 rebuild raises the store access generation, so every older read and prepared
 review becomes stale. A command that the order rejects (for example, two offline

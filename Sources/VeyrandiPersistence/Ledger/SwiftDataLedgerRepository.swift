@@ -8,7 +8,12 @@ public import VeyrandiCore
 final class StoredLedgerSnapshot {
     @Attribute(.unique) var spaceID: UUID
     var contents: Data
-    init(spaceID: UUID, contents: Data) { self.spaceID = spaceID; self.contents = contents }
+    /// The sync order of each journal command. Empty for a book that never had one, such as a restored book;
+    /// the journal position then gives the order.
+    var orders: Data
+    init(spaceID: UUID, contents: Data, orders: Data = Data()) {
+        self.spaceID = spaceID; self.contents = contents; self.orders = orders
+    }
 }
 
 /// Local-only storage of one validated ledger aggregate and its complete replay/recovery state.
@@ -105,11 +110,17 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         guard try LedgerArchive.decode(encoded, spaceID: spaceID) == application.book else {
             throw LedgerPersistenceError.invalidArchive
         }
+        // The new command takes the next order after the newest command that this device has.
+        var orders = try Self.orders(current.record?.orders, journal: current.book.journal)
+        let newest = orders.values.max() ?? 0
+        guard newest < NativeSyncCommand.maximumOrder else { throw DomainValidationError.outOfRange("sync order") }
+        orders[command.identity.operationID] = newest + 1
+        let encodedOrders = try Self.encode(orders)
         if current.identity == nil { context.insert(identity) }
         if let record = current.record {
-            record.contents = encoded
+            record.contents = encoded; record.orders = encodedOrders
         } else {
-            context.insert(StoredLedgerSnapshot(spaceID: spaceID.rawValue, contents: encoded))
+            context.insert(StoredLedgerSnapshot(spaceID: spaceID.rawValue, contents: encoded, orders: encodedOrders))
         }
         do {
             try commitObserver?(.beforeSave)
