@@ -92,4 +92,55 @@ struct PlanActualLinkCostTests {
         #expect(result.gaps.isEmpty)
         #expect(result.value?.grossPaid.value == ExactRational(try ExactDecimal("30")))
     }
+
+    // Owner decision 1: a link to a removed record stays, pays nothing, and is reported.
+    @Test func linkToARemovedRecordIsInactiveAndNamed() throws {
+        let setup = try Setup()
+        let link = try setup.link(setup.selected, share: "30")
+        let finance = setup.fixture.finance
+        // The record is trashed through the ledger command, which accepts it although the link exists.
+        func command(_ label: String, _ operations: [LedgerCommandOperation], _ revisions: [ExpectedLedgerRevision])
+            throws -> LedgerCommand
+        {
+            try LedgerCommand(
+                identity: CommandIdentity(payloadDigest: label, expectedRevisions: revisions),
+                operations: operations, authorDeviceID: UUID())
+        }
+        let instant = finance.metadata.createdAt.addingTimeInterval(60)
+        let target = LedgerEntityReference.event(.init(spaceID: setup.space, id: setup.event.id))
+        let created = try finance.book.applying(command("create", [.event(setup.event)], []), at: instant).book
+        let trashed = try created.applying(
+            command("remove", [.trashEvents([setup.event.id])], [.init(target: target, revision: .initial)]),
+            at: instant
+        ).book
+        #expect(trashed.events.first?.metadata.state.hasFinancialEffect == false)
+
+        let basis = try finance.read(ledger: trashed).basis
+        let context = try FinancialCalculationContext(
+            basis: basis, cutoff: setup.fixture.context.cutoff,
+            reportingCurrency: setup.fixture.context.reportingCurrency)
+        let estimate = try PlanCostEngine.evaluate(
+            .init(
+                plan: setup.fixture.plan, variants: [setup.fixture.variant], selected: [setup.fixture.variant.id],
+                components: [setup.selected]),
+            context: context, current: basis)
+        var records = PlanActualRecords()
+        records.costs = [setup.selected]
+        records.links = [link]
+        let result = try PlanActualEngine.evaluate(
+            .init(estimate: estimate, ledger: trashed, records: records), context: context, current: basis)
+        #expect(result.gaps == ["plan link to a removed record \(link.id.rawValue)"])
+        #expect(result.value?.grossPaid.value == .zero)
+    }
+
+    // Owner decision 1: a record corrected below the total of its links leaves every link inactive.
+    @Test func linksAboveTheRecordAmountAreInactiveAndNamed() throws {
+        let setup = try Setup()
+        let links = [try setup.link(setup.selected, share: "40"), try setup.link(setup.selected, share: "30")]
+        let result = try setup.evaluate(
+            costs: [setup.selected], estimateOf: [setup.selected], variants: [setup.fixture.variant], links: links)
+        #expect(result.gaps.count == 2)
+        #expect(links.allSatisfy { link in result.gaps.contains { $0.contains(link.id.rawValue.uuidString) } })
+        #expect(result.value?.grossPaid.value == .zero)
+    }
 }

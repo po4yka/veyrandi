@@ -60,6 +60,7 @@ extension FundingEngine {
         let read = try FundingRead(
             basis: next, cutoff: run.read.cutoff, reportingCurrency: run.read.reportingCurrency, records: records)
         let candidate = try evaluate(read: read, currentReadBasis: next)
+        try FundingAcceptanceValidation.countedConsumption(candidate: candidate, mutation: mutation)
         let releaseWithoutNewGaps = mutation.isConfirmedRelease && candidate.gaps.isSubset(of: run.gaps)
         guard candidate.isComplete || releaseWithoutNewGaps else {
             throw DomainValidationError.invalidState("incomplete funding backing")
@@ -122,6 +123,15 @@ enum FundingAcceptanceValidation {
         for use in mutation.uses {
             if case .consumed(let reference) = use.kind, !effective.contains(reference.id) {
                 throw DomainValidationError.missingReference("funding consumption actual")
+            }
+        }
+    }
+
+    /// A stored use above a corrected record does not count, but a new use cannot exceed the record amount.
+    static func countedConsumption(candidate: FundingRun, mutation: FundingMutation) throws {
+        for use in mutation.uses {
+            if case .consumed(let reference) = use.kind, candidate.inactiveConsumption.contains(reference) {
+                throw DomainValidationError.outOfRange("funding actual consumption")
             }
         }
     }

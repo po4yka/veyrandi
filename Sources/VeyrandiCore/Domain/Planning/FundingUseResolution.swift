@@ -1,5 +1,9 @@
 enum FundingUseResolution {
-    static func effective(in read: FundingRead) throws -> (uses: [FundingUse], coverage: [FundingActualCoverage]) {
+    /// `inactive` names the records whose accepted consumption does not count: a removed record, or a record
+    /// that a correction lowered below its consumed total. Their money stays allocated.
+    static func effective(in read: FundingRead) throws -> (
+        uses: [FundingUse], coverage: [FundingActualCoverage], inactive: Set<ScopedReference<EventComponent>>
+    ) {
         try FundingReassignmentValidation.validate(read.records)
         let allocations = Set(read.records.allocations.map(\.id))
         let cardLookup = CardRepaymentLookup(read.records)
@@ -28,6 +32,7 @@ enum FundingUseResolution {
         }
         var consumed = FundingConsumptionState()
         var result: [FundingUse] = []
+        var inactive: Set<ScopedReference<EventComponent>> = []
         for use in read.records.uses {
             guard allocations.contains(use.allocation.id) else {
                 throw DomainValidationError.missingReference("funding use allocation")
@@ -35,12 +40,18 @@ enum FundingUseResolution {
             guard use.metadata.state.hasFinancialEffect else { continue }
             // A removed record spent nothing, so its consumption does not count and the money stays allocated.
             if case .consumed(let reference) = use.kind, components[reference] == nil, removed.contains(reference) {
+                inactive.insert(reference)
                 continue
             }
             if try consume(use, read: read, components: components, consumed: &consumed) { result.append(use) }
         }
+        let exceeded = try consumed.removeExceeded(components: components)
+        result.removeAll {
+            if case .consumed(let reference) = $0.kind { return exceeded.contains(reference) }
+            return false
+        }
         let coverage = try consumed.validate(components: components, cutoff: read.cutoff)
-        return (result, coverage)
+        return (result, coverage, inactive.union(exceeded))
     }
 
     private static func consume(

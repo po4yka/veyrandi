@@ -1,3 +1,5 @@
+import Foundation
+
 /// An obligation record together with its calendar item. The obligation owner names the plan of the commitment.
 public struct PlanCommitment: Hashable, Sendable {
     public let obligation: Obligation
@@ -67,6 +69,8 @@ public enum PlanActualEngine {
         var state = PlanActualState(context: context)
         let actuals = try actualComponents(input.ledger, cutoff: nil)
         let currentActuals = try actualComponents(input.ledger, cutoff: context.cutoff)
+        let (input, inactive) = try withoutInactiveLinks(input, actuals: actuals)
+        state.gaps = inactive
         try validateLinks(input, actuals: actuals, space: context.basis.spaceID)
         guard let estimate = input.estimate.value else {
             return try FinancialCalculationResult(
@@ -99,6 +103,32 @@ public enum PlanActualEngine {
         return try FinancialCalculationResult(
             context: context, formula: "plan-actual-v1",
             value: state.result(estimate: input.estimate.value), gaps: input.estimate.gaps + state.gaps)
+    }
+    /// A removed record, or a record corrected below the total of its links, keeps its links but they pay nothing.
+    /// Returns the input without those links and one gap for each.
+    static func withoutInactiveLinks(
+        _ input: PlanActualInput, actuals: Components
+    ) throws -> (PlanActualInput, gaps: [String]) {
+        let removed = Set(
+            input.ledger.events.filter { !$0.metadata.state.hasFinancialEffect }.flatMap { $0.components.map(\.id) })
+        var gaps: [EntityID<PlanActualLink>: String] = [:]
+        let grouped = Dictionary(
+            grouping: input.records.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.actual)
+        for (reference, links) in grouped {
+            if let actual = actuals[reference.id] {
+                let sum = try PlanningValidation.total(links.map(\.share), currency: actual.amount.currency)
+                guard sum.amount > actual.amount.amount else { continue }
+                for link in links { gaps[link.id] = "plan link above the record amount \(link.id.rawValue)" }
+            } else if removed.contains(reference.id) {
+                for link in links { gaps[link.id] = "plan link to a removed record \(link.id.rawValue)" }
+            }
+        }
+        var records = input.records
+        records.links.removeAll { gaps[$0.id] != nil }
+        return (
+            .init(estimate: input.estimate, ledger: input.ledger, records: records),
+            gaps.keys.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.compactMap { gaps[$0] }
+        )
     }
     static func requireBounded(_ records: PlanActualRecords) throws {
         let sizes = [
