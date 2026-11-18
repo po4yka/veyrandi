@@ -35,6 +35,54 @@ struct NativeSubscriptionStatusTests {
         }
     }
 
+    private func change(_ plan: SubscriptionPlan, _ amount: String, from: FinancialDate) throws
+        -> NativeSubscriptionDatedChange
+    {
+        .init(
+            name: plan.subscription.name, currency: .eur, charge: try EstimateRange(target: fixture.money(amount)),
+            settings: plan.recurrences[0].terms.settings, anchor: plan.recurrences[0].anchor,
+            dates: try .init(start: from, end: plan.horizon.end), priceID: .init(), recurrenceID: .init())
+    }
+
+    @Test("An edit before an announced price keeps that price; an edit on its day replaces it")
+    func datedChangeKeepsLaterTerms() throws {
+        let announced = try fixture.day(2026, 11, 22)
+        let plan = try fixture.plan(
+            "Video", .monthly(every: 1, day: 22), anchor: fixture.day(2026, 9, 22), through: fixture.day(2027, 8, 31),
+            prices: [
+                .init(first: fixture.day(2026, 9, 1), last: fixture.day(2026, 11, 21), amount: "12.99"),
+                .init(first: announced, last: fixture.day(2027, 8, 31), amount: "15.99"),
+            ],
+            horizon: .init(start: fixture.day(2026, 9, 1), end: fixture.day(2027, 8, 31)))
+        func prices(_ plan: SubscriptionPlan) -> [String] {
+            plan.terms.filter(\.metadata.state.hasFinancialEffect).sorted { $0.effective.start < $1.effective.start }
+                .map { "\($0.effective.start.month)-\($0.effective.start.day) \($0.charge.target?.amount.canonicalString ?? "")" }
+        }
+        let edited = try NativeSubscriptionEditing.datedChange(
+            plan, change: change(plan, "13.99", from: fixture.today), at: instant)
+        #expect(prices(edited) == ["9-1 12.99", "9-24 13.99", "11-22 15.99"])
+        #expect(edited.terms.first { $0.effective.start == fixture.today }?.effective.end == (try fixture.day(2026, 11, 21)))
+        let replaced = try NativeSubscriptionEditing.datedChange(
+            plan, change: change(plan, "16.99", from: announced), at: instant)
+        #expect(prices(replaced) == ["9-1 12.99", "11-22 16.99"])
+    }
+
+    @Test("An edit keeps a later pause, and overlapping pauses become one")
+    func pausesSurviveAnEditAndMerge() throws {
+        let plan = try engine.monthly("Gym", "30.00")
+        let first = try FinancialDateRange(start: fixture.day(2026, 12, 1), end: fixture.day(2026, 12, 31))
+        let paused = try NativeSubscriptionEditing.lifecycle(plan, action: .pause(first), at: instant)
+        let edited = try NativeSubscriptionEditing.datedChange(
+            paused, change: change(paused, "35.00", from: fixture.today), at: instant)
+        let active = edited.recurrences.filter(\.terms.metadata.state.hasFinancialEffect)
+        #expect(active.flatMap(\.terms.pauses) == [first])
+        let second = try FinancialDateRange(start: fixture.day(2026, 12, 15), end: fixture.day(2027, 1, 15))
+        let again = try NativeSubscriptionEditing.lifecycle(paused, action: .pause(second), at: instant)
+        #expect(
+            again.recurrences.flatMap(\.terms.pauses)
+                == [try FinancialDateRange(start: fixture.day(2026, 12, 1), end: fixture.day(2027, 1, 15))])
+    }
+
     @Test("Only an archived subscription is deleted, and no group lists it")
     func deletePermanently() throws {
         let plan = try engine.monthly("Cloud", "2.99")

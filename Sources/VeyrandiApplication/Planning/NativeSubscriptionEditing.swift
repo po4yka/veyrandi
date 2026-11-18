@@ -60,21 +60,33 @@ public enum NativeSubscriptionEditing {
         let owner = original.subscription
         let metadata = try RecordMetadata(spaceID: owner.metadata.spaceID, createdAt: instant)
         let reference = ScopedReference<Subscription>(spaceID: owner.metadata.spaceID, id: owner.id)
-        var terms = try original.terms.map { term in
-            try trim(term, through: term.effective.start < from ? from.adding(days: -1) : nil, at: instant)
+        // Terms that start on the day of the change are replaced. Terms that start later stay, as an announced
+        // price does: the change applies up to the day before the first of them.
+        func through(_ start: FinancialDate) throws -> FinancialDate? {
+            start < from ? try from.adding(days: -1) : (start > from ? end : nil)
         }
+        func last(_ starts: [FinancialDate]) throws -> FinancialDate {
+            try starts.filter { $0 > from && $0 <= end }.min().map { try $0.adding(days: -1) } ?? end
+        }
+        let priceEnd = try last(
+            original.terms.filter(\.metadata.state.hasFinancialEffect).map(\.effective.start))
+        var terms = try original.terms.map { try trim($0, through: through($0.effective.start), at: instant) }
         terms.append(
             try .init(
                 id: priceID, metadata: metadata, subscription: reference,
-                effective: .init(start: from, end: end), currency: change.currency, charge: change.charge))
+                effective: .init(start: from, end: priceEnd), currency: change.currency, charge: change.charge))
+        let effective = original.recurrences.map(\.terms).filter(\.metadata.state.hasFinancialEffect)
+        let dates = try FinancialDateRange(start: from, end: last(effective.map(\.effective.start)))
         var recurrences = try original.recurrences.map { item in
-            try trim(item, through: item.terms.effective.start < from ? from.adding(days: -1) : nil, at: instant)
+            try trim(item, through: through(item.terms.effective.start), at: instant)
         }
+        // A pause is the person's decision, so an edit keeps the part of each pause that is inside the new terms.
+        let pauses = try merged(effective.flatMap(\.pauses).compactMap { intersection($0, dates) })
         recurrences.append(
             .init(
                 terms: try .init(
-                    id: recurrenceID, metadata: metadata,
-                    effective: .init(start: from, end: end), settings: change.settings), anchor: change.anchor))
+                    id: recurrenceID, metadata: metadata, effective: dates, settings: change.settings,
+                    pauses: pauses), anchor: change.anchor))
         let subscription = try Subscription(
             id: owner.id, metadata: owner.metadata, name: change.name,
             recurrence: owner.recurrence, counterparty: owner.counterparty, profile: owner.profile)
@@ -139,7 +151,7 @@ public enum NativeSubscriptionEditing {
             guard item.terms.metadata.state.isActive, let overlap = intersection(item.terms.effective, range) else {
                 return item
             }
-            return try replacing(item, pauses: item.terms.pauses + [overlap])
+            return try replacing(item, pauses: merged(item.terms.pauses + [overlap]))
         }
     }
     private static func resume(_ original: SubscriptionPlan, from: FinancialDate) throws -> [AnchoredRecurrenceTerms] {
@@ -157,6 +169,18 @@ public enum NativeSubscriptionEditing {
         try .init(
             spaceID: old.spaceID, revision: old.revision, createdAt: old.createdAt,
             updatedAt: instant, state: .trashed(removedAt: instant))
+    }
+    /// Pauses that overlap or touch become one pause.
+    private static func merged(_ pauses: [FinancialDateRange]) throws -> [FinancialDateRange] {
+        var result: [FinancialDateRange] = []
+        for pause in pauses.sorted(by: { $0.start < $1.start }) {
+            if let last = result.last, try pause.start <= last.end.adding(days: 1) {
+                result[result.count - 1] = try .init(start: last.start, end: max(last.end, pause.end))
+            } else {
+                result.append(pause)
+            }
+        }
+        return result
     }
     private static func intersection(_ first: FinancialDateRange, _ second: FinancialDateRange) -> FinancialDateRange? {
         let start = max(first.start, second.start); let end = min(first.end, second.end)
