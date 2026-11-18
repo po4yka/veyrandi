@@ -20,7 +20,7 @@ public enum NativeBankFileReader {
         case .delimited: return try NativeDelimitedReader.read(data, name: name, encoding: encoding)
         case .xlsx: return try NativeXLSXReader.read(data)
         case .xls: return try NativeXLSReader.read(data)
-        case .ofx: return try NativeOFXReader.read(data, name: name)
+        case .ofx: return try NativeOFXReader.read(data, name: name, encoding: encoding)
         case .qif: return try NativeQIFReader.read(data, name: name, encoding: encoding)
         }
     }
