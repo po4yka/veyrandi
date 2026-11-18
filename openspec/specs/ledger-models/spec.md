@@ -1086,7 +1086,7 @@ A record row SHALL show "Waiting to sync" only while a sync transport has marked
 - **THEN** its row shows no marker
 
 ### Requirement: Native bank-file readers
-The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF files into text tables with stable row identities. A protected workbook, a statement without transactions, a history without records, an empty file, and an unknown type SHALL each fail with their own reason. An OFX account number SHALL NOT be read. A text file that states no character set SHALL be read as UTF-16 when it has a byte order mark, as UTF-8 when its bytes are valid UTF-8, and otherwise in the more likely of Windows-1251 and Windows-1252; the map step SHALL offer the other one, and another choice SHALL NOT change the row identities. Date cells that fit day first and month first SHALL carry a mark, and the map step SHALL name the other pattern. A workbook sheet SHALL be read up to 100,000 rows and 256 columns: the read SHALL stop at the row limit and give no sheet, and a cell past the column limit SHALL NOT be kept.
+The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF files into text tables with stable row identities. A protected workbook, a statement without transactions, a history without records, an empty file, and an unknown type SHALL each fail with their own reason. An OFX account number SHALL NOT be read. A text file that states no character set SHALL be read as UTF-16 when it has a byte order mark or the zero bytes of its ASCII characters on one side of its units, as UTF-8 when its bytes are valid UTF-8, and otherwise in the most likely of Windows-1250, Windows-1251, Windows-1252, Windows-1253 and Windows-1257; the map step SHALL offer each other page that can read the bytes, and another choice SHALL NOT change the row identities. Date cells that fit day first and month first SHALL carry a mark, and the map step SHALL name the other pattern. A workbook sheet SHALL be read up to 100,000 rows and 256 columns: the read SHALL stop at the row limit and give no sheet, and a cell past the column limit SHALL NOT be kept. Each workbook part SHALL inflate as a stream into its reader and SHALL NOT be held as a whole.
 
 #### Scenario: Bank statement with two accounts
 - **WHEN** an OFX file holds a savings and a card statement
@@ -1099,7 +1099,23 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 
 #### Scenario: Western text file
 - **WHEN** a CSV file holds `Müller Café` in Windows-1252 bytes
-- **THEN** the table shows `Müller Café`, and the map step offers Windows-1251 as the other choice
+- **THEN** the table shows `Müller Café`, and the map step offers the other code pages
+
+#### Scenario: Central European text file
+- **WHEN** a CSV file holds `zapłata kartą` in Windows-1250 bytes
+- **THEN** the table shows `zapłata kartą`, because `ł` before a letter is a sign in Windows-1252
+
+#### Scenario: Page that the bytes cannot tell apart
+- **WHEN** a CSV file holds `Kavinė Žalia` in Windows-1257 bytes
+- **THEN** the first reading is Windows-1252, and the choice of Windows-1257 on the map step shows `Kavinė Žalia`
+
+#### Scenario: UTF-16 without a byte order mark
+- **WHEN** a CSV file is UTF-16 in either byte order and has no mark
+- **THEN** the table shows its text, and the map step offers no other character set
+
+#### Scenario: Large sheet part
+- **WHEN** a workbook has a sheet part of 150,000 rows and a second sheet inside the limits
+- **THEN** the read leaves the large part at the row limit without inflating its rest, and the table holds the second sheet
 
 #### Scenario: Day and month in either order
 - **WHEN** every date cell of a file fits `dd/MM/yyyy` and `MM/dd/yyyy`
