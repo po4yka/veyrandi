@@ -206,3 +206,7 @@ A model reply SHALL only propose a change. A proposed change SHALL apply only af
 #### Scenario: Partial failure
 - **WHEN** one included change saves and a later one fails
 - **THEN** the first row shows Saved and the later row shows Not saved with its reason
+
+#### Scenario: Apply is cancelled
+- **WHEN** the Apply task is cancelled after the first of two included rows was saved
+- **THEN** the second row sends no command and shows no result, and the first row stays Saved

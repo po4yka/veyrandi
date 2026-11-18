@@ -45,6 +45,7 @@ public struct NativeChangeRow: Hashable, Sendable, Identifiable {
 /// The only path from a proposed change to a write. The person's Apply calls it; generation has no route here.
 public enum NativeConversationApply {
     /// Each row is one reviewed command against the current book, so a failed row never hides a saved one.
+    /// Cancellation stops before the next row; the rows that were saved keep their result.
     public static func apply(  // swiftlint:disable:this function_parameter_count
         _ rows: [NativeChangeRow], record: NativeAnalysisRecord, deviceID: UUID, at instant: Date,
         read: () async throws -> FinancialEngineRead,
@@ -53,6 +54,8 @@ public enum NativeConversationApply {
     ) async -> [String: NativeChangeResult] {
         var results: [String: NativeChangeResult] = [:]
         for row in rows {
+            // A cancelled task writes no further row. A row that was not reached has no result.
+            if Task.isCancelled { break }
             guard row.included else {
                 results[row.id] = .notChanged(.excluded)
                 continue
