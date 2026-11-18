@@ -11,6 +11,10 @@ Remove device SHALL revoke the device in the book's signed rotation chain and SH
 - **WHEN** an editor signed in to another iCloud account writes a removal for device B of a shared book
 - **THEN** B keeps sync on and reports one unreadable record
 
+#### Scenario: Removed device with a waiting command
+- **WHEN** device B has one waiting command, device A removes B, and B then syncs
+- **THEN** B stops sync, iCloud holds no record of that command, and the record stays on B
+
 #### Scenario: Join after a removal
 - **WHEN** a removed device joins again with the kit that the latest removal showed
 - **THEN** it syncs under a new sync device ID, and the other devices list it again

@@ -11,6 +11,10 @@ Remove device SHALL stop sync on the removed device at its next download, even w
 - **WHEN** an editor signed in to another iCloud account writes a removal for device B of a shared book
 - **THEN** B keeps sync on and reports one unreadable record
 
+#### Scenario: Removed device with a waiting command
+- **WHEN** device B has one waiting command, device A removes B, and B then syncs
+- **THEN** B stops sync, iCloud holds no record of that command, and the record stays on B
+
 #### Scenario: Join after a removal
 - **WHEN** a removed device joins again with the kit of the book
 - **THEN** it syncs, and the other devices list it again
