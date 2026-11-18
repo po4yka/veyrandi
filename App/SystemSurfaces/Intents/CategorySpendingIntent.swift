@@ -71,11 +71,12 @@ struct CategorySpendingIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
         let categoryID = category.id == CategorySpendingEntity.uncategorized ? nil : UUID(uuidString: category.id)
-        let snapshot = SystemSurfaceIntentAnswer.current(
-            SystemSurfaceSnapshotReader.read(), for: .categorySpending(categoryID: categoryID))
+        let name = category.name ?? String(localized: LocalizedStringResource("Uncategorized", table: "AppIntents"))
+        let kind = SystemSurfaceSnippetView.Kind.categorySpending(categoryID: categoryID, name: name)
+        let snapshot = SystemSurfaceIntentAnswer.current(SystemSurfaceSnapshotReader.read(), for: kind)
         return .result(
             dialog: dialog(snapshot),
-            view: SystemSurfaceSnippetView(snapshot: snapshot, kind: .categorySpending(categoryID: categoryID)))
+            view: SystemSurfaceSnippetView(snapshot: snapshot, kind: kind))
     }
 
     private func dialog(_ stored: SystemSurfaceSnapshot?) -> IntentDialog {

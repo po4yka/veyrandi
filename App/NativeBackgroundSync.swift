@@ -1,9 +1,12 @@
 import BackgroundTasks
 import Foundation
+import Observation
+import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 import VeyrandiPersistence
+import VeyrandiUI
 
 /// Sync while the app is in the background: a refresh task that the system runs about every 15 minutes or later,
 /// and a silent push that iCloud sends when another device saves. Each run syncs every book with sync on. Low
@@ -47,9 +50,37 @@ enum NativeBackgroundSync {
         return synced
     }
 
+    /// Counts the runs that changed a book. A run uses its own repository, so the mounted sessions read again.
+    @MainActor @Observable
+    final class Signal {
+        static let shared = Signal()
+        fileprivate(set) var changed = 0
+    }
+
+    /// The run of a silent push, which also arrives while the app is open.
+    static func runForPush() async -> Bool {
+        let synced = await run()
+        if synced { Signal.shared.changed += 1 }
+        return synced
+    }
+
     /// Asks iCloud to send a silent push when a zone of the private database changes.
     static func subscribe() async {
         guard (try? NativeStoreConfiguration.current())?.isolatedNamespace == nil else { return }
         try? await CloudKitSyncTransport().subscribeToChanges()
+    }
+}
+
+extension View {
+    /// Reads the open book and its sync state again after a background run changed a book. Without it the screen
+    /// would show the earlier records until the next sync of the session, up to two minutes later.
+    @MainActor
+    func nativeBackgroundSyncReload(ledger: NativeLedgerSession?, sync: NativeSyncSession?) -> some View {
+        onChange(of: NativeBackgroundSync.Signal.shared.changed) {
+            Task {
+                await ledger?.load()
+                await sync?.load()
+            }
+        }
     }
 }
