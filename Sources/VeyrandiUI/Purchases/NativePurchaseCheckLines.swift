@@ -331,6 +331,11 @@
             caption(rate, text) { Text.shell("Spent not available: No \($0) to \($1) rate for \($2)") }
         }
 
+        /// The forecast of a cap whose planned payment lacks a rate; the spent amount of the line stays.
+        static func forecast(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
+            caption(rate, text) { Text.shell("Forecast not available: No \($0) to \($1) rate for \($2)") }
+        }
+
         /// A caption from the sources, the target, and the day. VoiceOver reads the day in full.
         private static func caption(
             _ rate: NativeMissingRate, _ text: NativePurchaseText, _ phrase: (String, String, String) -> Text

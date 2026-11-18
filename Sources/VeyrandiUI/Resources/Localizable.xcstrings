@@ -19767,19 +19767,19 @@
         }
       }
     },
-    "Enter a name, choose a category or a payee, and an allowance." : {
+    "Enter a name, choose a category, a payee, or a tag, and an allowance." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a name, choose a category or a payee, and an allowance."
+            "value" : "Enter a name, choose a category, a payee, or a tag, and an allowance."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите название, выберите категорию или получателя и лимит."
+            "value" : "Введите название, выберите категорию, получателя или тег и лимит."
           }
         }
       }
@@ -22076,6 +22076,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Еда"
+          }
+        }
+      }
+    },
+    "Forecast not available: No %@ to %@ rate for %@" : {
+      "comment" : "Cap forecast without a rate; the arguments are the source currency, the target currency, and the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forecast not available: No %@ to %@ rate for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз недоступен: нет курса %@ к %@ на %@"
+          }
+        }
+      }
+    },
+    "Forecast over by %@" : {
+      "comment" : "A spending cap that planned payments will cross; the argument is the amount above the cap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forecast over by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По прогнозу превышение на %@"
           }
         }
       }

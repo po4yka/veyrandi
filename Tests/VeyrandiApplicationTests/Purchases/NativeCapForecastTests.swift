@@ -1,0 +1,112 @@
+import Foundation
+import Testing
+import VeyrandiCore
+
+@testable import VeyrandiApplication
+
+/// The cap crossing of `docs/purchase-decisions/calculation-rules.md`, rule 6: a weekly Shopping cap of 100.00 in the
+/// week of Mon 12 Oct to Sun 18 Oct 2026.
+@Suite("Native cap forecast: the actual crossing and the planned payments of the period")
+struct NativeCapForecastTests {
+    let fixture: NativePurchaseFixture
+
+    init() throws { fixture = try NativePurchaseFixture() }
+
+    /// One planned payment of `amount` on `day` in `category`.
+    private func planned(
+        _ amount: String, on day: FinancialDate, category: VeyrandiCore.Category?, currency: Currency = .eur
+    ) throws -> RepeatingPaymentPlan {
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.entry.instant)
+        let terms = try RecurrenceTerms(
+            metadata: metadata, effective: .init(start: day, end: day),
+            settings: .init(
+                schedule: .monthly(every: 1, day: day.day), clock: .init(timeZoneIdentifier: "Europe/Berlin")))
+        let rule = try RecurrenceRule(
+            metadata: metadata, name: "Jacket", terms: [.init(spaceID: fixture.space, id: terms.id)])
+        return try RepeatingPaymentPlan(
+            payment: .init(metadata: metadata, rule: .init(spaceID: fixture.space, id: rule.id)), rule: rule,
+            terms: [
+                .init(
+                    recurrence: .init(terms: terms, anchor: day), amount: Money(amount, currency: currency),
+                    isEstimate: false, account: .init(spaceID: fixture.space, id: fixture.unit(currency).id),
+                    category: category.map { .init(spaceID: fixture.space, id: $0.id) }, note: nil)
+            ])
+    }
+
+    private func status(
+        spent: String, plans: [RepeatingPaymentPlan], rates: [ExchangeRateBasis]? = []
+    ) throws -> NativeCapStatus {
+        let (base, _) = try fixture.book([
+            .init(amount: spent, day: fixture.day(10, 12), category: fixture.shopping)
+        ])
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: base.accounts, units: base.units, openings: base.openings,
+            events: base.events, catalog: base.catalog, planning: .init(repeatingPayments: plans))
+        return try NativeCommitments.status(
+            fixture.shopping.id, period: .weekly, limit: fixture.money("100.00"), read: fixture.entry.read(book),
+            rates: rates, today: fixture.day(10, 14))
+    }
+
+    @Test("80.00 spent and a planned 30.00 Shopping payment that week: 80.00 + 30.00 − 100.00 = forecast over by 10.00")
+    func forecastOver() throws {
+        let status = try status(
+            spent: "80.00", plans: [planned("30.00", on: fixture.day(10, 16), category: fixture.shopping)])
+        #expect(status.period == (try FinancialDateRange(start: fixture.day(10, 12), end: fixture.day(10, 18))))
+        #expect(status.spent == .value(try fixture.money("80.00")))
+        #expect(status.over == nil)
+        #expect(status.left == (try fixture.money("20.00")))
+        #expect(status.forecast == .value(try fixture.money("110.00")))
+        #expect(status.forecastOver == (try fixture.money("10.00")))
+    }
+
+    @Test("92.00 + 15.00 − 100.00 = over by 7.00 (actual); an actual crossing shows no forecast line")
+    func actualOver() throws {
+        let (base, _) = try fixture.book([
+            .init(amount: "92.00", day: fixture.day(10, 12), category: fixture.shopping),
+            .init(amount: "15.00", day: fixture.day(10, 14), category: fixture.shopping),
+        ])
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: base.accounts, units: base.units, openings: base.openings,
+            events: base.events, catalog: base.catalog,
+            planning: .init(repeatingPayments: [planned("30.00", on: fixture.day(10, 16), category: fixture.shopping)]))
+        let status = try NativeCommitments.status(
+            fixture.shopping.id, period: .weekly, limit: fixture.money("100.00"), read: fixture.entry.read(book),
+            rates: [], today: fixture.day(10, 14))
+        #expect(status.over == (try fixture.money("7.00")))
+        #expect(status.forecastOver == nil)
+    }
+
+    @Test("A payment of a subcategory counts; one of another category, of the next week, or within the cap does not")
+    func scope() throws {
+        let clothes = try status(
+            spent: "80.00", plans: [planned("30.00", on: fixture.day(10, 18), category: fixture.clothes)])
+        #expect(clothes.forecastOver == (try fixture.money("10.00")))
+        let other = try status(
+            spent: "80.00",
+            plans: [
+                planned("30.00", on: fixture.day(10, 16), category: fixture.eatingOut),
+                planned("30.00", on: fixture.day(10, 16), category: nil),
+                planned("30.00", on: fixture.day(10, 19), category: fixture.shopping),
+            ])
+        #expect(other.forecast == nil)
+        #expect(other.forecastOver == nil)
+        // 80.00 + 20.00 = 100.00: equal to the cap is not over.
+        let equal = try status(
+            spent: "80.00", plans: [planned("20.00", on: fixture.day(10, 16), category: fixture.shopping)])
+        #expect(equal.forecast == .value(try fixture.money("100.00")))
+        #expect(equal.forecastOver == nil)
+    }
+
+    @Test("A planned payment in a currency with no rate makes the forecast not available; the spent amount stays")
+    func missingRate() throws {
+        let today = try fixture.day(10, 14)
+        let plan = try planned("30.00", on: fixture.day(10, 16), category: fixture.shopping, currency: .usd)
+        let none = try status(spent: "80.00", plans: [plan])
+        #expect(none.spent == .value(try fixture.money("80.00")))
+        #expect(none.forecast == .missingRate(.init(sources: [.usd], target: .eur, asOf: today)))
+        #expect(none.forecastOver == nil)
+        // 30.00 USD at 0.92 EUR for each USD is 27.60 EUR: 80.00 + 27.60 − 100.00 = 7.60.
+        let rated = try status(spent: "80.00", plans: [plan], rates: [fixture.rate(.usd, .eur, "0.92", on: today)])
+        #expect(rated.forecastOver == (try fixture.money("7.60")))
+    }
+}
