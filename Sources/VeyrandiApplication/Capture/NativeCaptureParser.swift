@@ -71,7 +71,8 @@ public enum NativeCaptureParser {
         var notUnderstood: [String] = []
         for segment in segments(of: input.text) {
             let quote = String(input.text[segment]).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !quote.isEmpty else { continue }
+            // A balance that a bank message states after the amount is not a record.
+            guard !quote.isEmpty, !isBalance(quote) else { continue }
             // The repeat words leave the text first, so "100/month" reads as an amount and the name stays clean.
             let (values, repeatRule) = withoutRepeat(quote)
             let dates = dates(in: values, today: input.today, reading: reading)
@@ -103,7 +104,11 @@ public enum NativeCaptureParser {
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
         let patterns: [(String, NativeCaptureRepeat)] = [
             ("regularly|from time to time|every few weeks|регулярно|время от времени", .unclear),
-            ("each month|every month|monthly|a month|per month|ежемесячно|каждый месяц|раз в месяц|в месяц", .monthly),
+            // "a month ago" is a time, not a repeat.
+            (
+                "each month|every month|monthly|a month(?!\\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц"
+                    + "|в месяц", .monthly
+            ),
             ("every week|each week|weekly|каждую неделю|еженедельно", .weekly),
             ("every year|each year|yearly|annually|ежегодно|каждый год", .yearly),
         ]
@@ -120,7 +125,8 @@ public enum NativeCaptureParser {
     }
 
     static func segments(of text: String) -> [Range<String.Index>] {
-        let pattern = #"\n|;|,(?=\s)|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
+        // A comma before a year is inside a date, as in "Nov 17, 2026".
+        let pattern = #"\n|;|,(?=\s)(?!\s+(?:19|20)\d{2}(?!\d))|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
             return [text.startIndex..<text.endIndex]
         }
@@ -200,6 +206,11 @@ public enum NativeCaptureParser {
             in: text)
     }
 
+    /// The words that name a balance, not a payment.
+    static func isBalance(_ text: String) -> Bool {
+        matches(#"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#, in: text)
+    }
+
     static func isIncome(_ text: String) -> Bool {
         matches(
             #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|"#
@@ -227,8 +238,10 @@ extension NativeCaptureParser {
         in text: String, excluding excluded: [Range<String.Index>], reading: Reading
     ) -> [AmountMatch] {
         // The atomic group keeps "12.5%" and "4.50/kg" from backtracking into a shorter amount.
-        let groups = reading.spaceGroups ? #"(?:[ \u00A0\u202F]\d{3})*"# : ""
-        let pattern = #"(?<![\p{L}\d.,:/])(?>\d+"# + groups + #"(?:[.,]\d+)*)(?![\d:/%])"#
+        // A space joins groups only after one to three digits, so "2026 500" is two numbers. A card mask such as
+        // "*1234" is not a number.
+        let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
+        let pattern = #"(?<![\p{L}\d.,:/*•])(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         var result: [AmountMatch] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
@@ -382,8 +395,12 @@ extension NativeCaptureParser {
             let year = parts[3].count == 2 ? "20" + parts[3] : parts[3]
             return monthFirst ? day(year, parts[1], parts[2]) : day(year, parts[2], parts[1])
         }
-        add(#"(?<!\d)(\d{1,2})\s+(\p{L}{3,9})\.?,?\s+(\d{4})(?!\d)"#) { parts, _ in
+        // The year is a recent one, so "12 мая 1500" keeps 1500 as an amount.
+        add(#"(?<!\d)(\d{1,2})\s+(\p{L}{3,9})\.?,?\s+((?:19|20)\d{2})(?!\d)"#) { parts, _ in
             month(parts[2]).flatMap { day(parts[3], String($0), parts[1]) }
+        }
+        add(#"(?<!\p{L})(\p{L}{3,9})\.?\s+(\d{1,2}),?\s+((?:19|20)\d{2})(?!\d)"#) { parts, _ in
+            month(parts[1]).flatMap { day(parts[3], String($0), parts[2]) }
         }
         add(#"(?<!\p{L})(today|сегодня)(?!\p{L})"#) { _, today in today }
         add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})"#) { _, today in try? today.adding(days: -2) }
@@ -400,13 +417,24 @@ extension NativeCaptureParser {
         return try? FinancialDate(year: year, month: month, day: day)
     }
 
+    /// A month name or its start: `nov`, `sept`, `november`, `ноя`, `ноября`. A word that only begins like a month,
+    /// such as `market` or `маркера`, is not one.
     private static func month(_ word: String) -> Int? {
-        let prefixes = [
-            ["jan", "янв"], ["feb", "фев"], ["mar", "мар"], ["apr", "апр"], ["may", "мая", "май"], ["jun", "июн"],
-            ["jul", "июл"], ["aug", "авг"], ["sep", "сен"], ["oct", "окт"], ["nov", "ноя"], ["dec", "дек"],
+        let english = [
+            "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+            "november", "december",
+        ]
+        let russian = [
+            "январ", "феврал", "март", "апрел", "май", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр",
         ]
         let lowered = word.lowercased()
-        return prefixes.firstIndex { $0.contains { lowered.hasPrefix($0) } }.map { $0 + 1 }
+        guard lowered.count >= 3 else { return nil }
+        if ["мая", "мае"].contains(lowered) { return 5 }
+        if let index = english.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
+        return russian.indices.first { index in
+            let stem = russian[index]
+            return stem.hasPrefix(lowered) || (lowered.hasPrefix(stem) && lowered.count <= stem.count + 2)
+        }.map { $0 + 1 }
     }
 
 }

@@ -2,7 +2,9 @@ import Foundation
 
 extension NativeCaptureParser {
     /// A statement lists dated rows with one amount each. Two or more dated rows make one draft per row; a row
-    /// without a date asks for it, and the balance and total lines are not records. A receipt is always one draft.
+    /// without a date asks for it, and the balance and total lines are not records. A dated row with two or more
+    /// amounts, such as an amount and a running balance, asks for its amount. A plus sign before the amount is
+    /// money in. A receipt is always one draft.
     static func statementRows(_ input: NativeCaptureInput) -> NativeCaptureResult? {
         let reading = Reading(input)
         let lines = input.text.split(whereSeparator: \.isNewline).map {
@@ -13,14 +15,17 @@ extension NativeCaptureParser {
             let found = dates(in: line, today: input.today, reading: reading)
             let amounts = amounts(in: line, excluding: found.map(\.range), reading: reading)
             let name = cleanName(line, removing: amounts.map(\.range) + found.map(\.range))
-            guard amounts.count == 1, name.contains(where: \.isLetter) else { continue }
             let date = found.first?.date
-            let issues: [NativeCaptureIssue] =
-                if let date { date > input.today ? [.futureDate] : [] } else { [.missingDate] }
+            guard amounts.count == 1 || (amounts.count > 1 && date != nil), name.contains(where: \.isLetter)
+            else { continue }
+            let single = amounts.count == 1 ? amounts[0] : nil
+            var issues: [NativeCaptureIssue] = single == nil ? [.severalAmounts] : []
+            if let date { if date > input.today { issues.append(.futureDate) } } else { issues.append(.missingDate) }
+            let credited = single.map { $0.range.lowerBound > line.startIndex && line[..<$0.range.lowerBound].last == "+" }
             items.append(
                 .init(
-                    kind: isIncome(line) ? .income : .expense, name: name, amount: amounts[0].value,
-                    currencyCode: amounts[0].currencyCode, date: date, quote: String(line.prefix(200)),
+                    kind: credited == true || isIncome(line) ? .income : .expense, name: name, amount: single?.value,
+                    currencyCode: single?.currencyCode, date: date, quote: String(line.prefix(200)),
                     categoryHint: categoryHint(line, names: input.categoryNames), issues: issues))
         }
         return items.filter { $0.date != nil }.count >= 2 ? .init(items: items) : nil
