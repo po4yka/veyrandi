@@ -114,7 +114,10 @@
                     Text.shell("Add price")
                 }
                 .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addPrice").nativeWriteControl()
-            } else {
+            } else if (capital.assets + capital.liabilities).contains(where: { $0.amount == nil && $0.gap != .notOpened })
+                || !(capital.assets + capital.liabilities).contains(where: { $0.gap == .notOpened })
+            {
+                // A holding that opens after the cutoff has no value yet, and no rate can give it one.
                 Button {
                     addingRate = true
                 } label: {
