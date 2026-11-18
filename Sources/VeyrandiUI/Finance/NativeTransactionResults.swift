@@ -101,7 +101,7 @@ extension NativeTransactionQuery {
         guard state == .planned, tag == nil, payee == nil, !bounded, purpose == nil || purpose == .expense
         else { return [] }
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let numeric = Self.isAmountText(term)
+        let numeric = isAmountText(term, in: book, locale: locale)
         if amountsHidden && numeric { return [] }
         let window = try FinancialDateRange(
             start: day ?? start ?? today.adding(days: -400), end: day ?? end ?? today.adding(days: 92))

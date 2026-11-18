@@ -122,7 +122,8 @@
             case .income, .refund, .depositReturn: return (component.amount, true)
             default:
                 let own = event.movements.filter { $0.component.id == component.id }
-                guard own.count == 1 else { return (component.amount, false) }
+                // A retained deposit has one movement of zero: no money moves, so it has no direction.
+                guard own.count == 1, !own[0].amount.isZero else { return (component.amount, false) }
                 return (own[0].amount.isNegative ? outflow : component.amount, true)
             }
         }

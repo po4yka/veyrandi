@@ -10,13 +10,14 @@
     struct NativeRecordRefundSheet: View {
         let purchase: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
 
         var body: some View {
             NavigationStack {
                 if let book = ledger.book, let money = try? NativePurchaseRefund.remaining(of: purchase, in: book) {
                     NativeRecordRefundForm(
                         purchase: purchase, remaining: money,
-                        creditCurrency: NativePurchaseRefund.creditCurrency(of: purchase, in: book))
+                        creditCurrency: NativePurchaseRefund.creditCurrency(of: purchase, in: book), locale: locale)
                 }
             }
         }
@@ -41,11 +42,12 @@
         @State private var chosen: [Int: EntityID<VeyrandiCore.Category>?] = [:]
         @FocusState private var focused: Field?
 
-        init(purchase: LedgerEvent, remaining: Money, creditCurrency: Currency?) {
+        /// `locale` is the locale that the form parses with, so the first amount reads back as written.
+        init(purchase: LedgerEvent, remaining: Money, creditCurrency: Currency?, locale: Locale) {
             self.purchase = purchase
             self.remaining = remaining
             self.creditCurrency = creditCurrency
-            _amount = State(initialValue: NativeOverviewInputText.number(remaining.amount, locale: .current))
+            _amount = State(initialValue: NativeOverviewInputText.number(remaining.amount, locale: locale))
             _date = State(
                 initialValue: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, Date()) }
                     ?? Date())
@@ -69,7 +71,8 @@
 
         var body: some View {
             Form {
-                NativeRecordCommitFailure(commit: commit) { Task { await finish(commit.retry(ledger: ledger)) } }
+                // Retry reads the form again, so an edit after a failed save is not replaced by the older input.
+                NativeRecordCommitFailure(commit: commit) { save() }
                 Section {
                     TextField(text: binding(.amount, $amount)) { Text.shell("Amount") }
                         .keyboardType(.decimalPad)

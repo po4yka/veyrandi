@@ -77,7 +77,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         try validate(in: book)
         if state == .draft || state == .planned { return [] }
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let numeric = Self.isAmountText(term)
+        let numeric = isAmountText(term, in: book, locale: locale)
         // Hidden mode cannot disclose amounts through the result set or result count.
         if amountsHidden && numeric { return [] }
         let accountNames = Dictionary(uniqueKeysWithValues: book.accounts.map { ($0.id, $0.name) })
@@ -159,13 +159,8 @@ public struct NativeTransactionQuery: Hashable, Sendable {
     }
 
     func matchesAmount(_ term: String, money: Money, locale: Locale) -> Bool {
-        var value = term
-        for marker in [money.currency.code, Self.currencySymbol(money.currency, locale: locale)]
-        where !marker.isEmpty {
-            if value.hasPrefix(marker) { value.removeFirst(marker.count) }
-            if value.hasSuffix(marker) { value.removeLast(marker.count) }
-            value = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        }
+        let value = Self.strippingMarkers(
+            [money.currency.code, Self.currencySymbol(money.currency, locale: locale)], from: term)
         guard let parsed = try? LocalizedMoneyInput.parse(value, currency: money.currency, locale: locale) else {
             return false
         }
@@ -189,15 +184,33 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         return symbol
     }
 
-    static func isAmountText(_ text: String) -> Bool {
+    /// Removes a currency code or symbol at either end, in any letter case, as the person can type it.
+    static func strippingMarkers(_ markers: [String], from text: String) -> String {
+        var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        for marker in markers where !marker.isEmpty {
+            if let range = value.range(of: marker, options: [.anchored, .caseInsensitive]) {
+                value.removeSubrange(range)
+            }
+            if let range = value.range(of: marker, options: [.anchored, .backwards, .caseInsensitive]) {
+                value.removeSubrange(range)
+            }
+            value = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return value
+    }
+
+    /// `symbols` are the currency symbols of the book in the locale: a symbol with letters, such as "kr", is not
+    /// search text.
+    static func isAmountText(_ text: String, symbols: [String] = []) -> Bool {
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard term.contains(where: { $0.isNumber }) else { return false }
-        var value = term.uppercased()
-        for code in Currency.supportedCodes {
-            if value.hasPrefix(code) { value.removeFirst(code.count) }
-            if value.hasSuffix(code) { value.removeLast(code.count) }
-        }
+        let value = strippingMarkers(Currency.supportedCodes + symbols, from: term)
         return !value.unicodeScalars.contains { CharacterSet.letters.contains($0) }
+    }
+
+    func isAmountText(_ text: String, in book: LedgerBook, locale: Locale) -> Bool {
+        Self.isAmountText(
+            text, symbols: Set(book.units.map(\.currency)).map { Self.currencySymbol($0, locale: locale) })
     }
 
     private func validateDates() throws {

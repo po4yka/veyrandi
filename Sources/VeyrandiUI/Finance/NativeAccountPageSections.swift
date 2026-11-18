@@ -97,7 +97,12 @@
             NavigationStack {
                 List {
                     if failed {
-                        Text.shell("Changes were not saved").foregroundStyle(.secondary)
+                        // An unknown outcome can be a saved change, so it does not say that nothing was saved.
+                        Text.shell(
+                            ledger.failure == .unknownOutcome
+                                ? "The outcome is not confirmed. Check the original receipt before retrying."
+                                : "Changes were not saved"
+                        ).foregroundStyle(.secondary)
                     }
                     ForEach(order.filter { $0.metadata.state.isActive }, id: \.id) { account in
                         Text(verbatim: account.name).accessibilityIdentifier("native.accounts.order.\(account.name)")
