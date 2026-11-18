@@ -143,7 +143,26 @@ struct NativeSyncDevicesTests {
         #expect(status.damaged == 1)
     }
 
-    /// A share link starts a fresh state without the kit; its first sync still clears the earlier removal.
+    /// Another account of a shared book holds the book key and writes a device record with the identifier of the
+    /// iPad. The list of the person keeps the iPad as its own account announced it.
+    @Test func aDeviceRecordThatAnotherAccountWroteOverDoesNotReplaceTheDevice() async throws {
+        let (first, second) = try await pair()
+        let other = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Other person")
+        defer { first.remove(); second.remove(); other.remove() }
+        let kit = try #require(try await first.engine.recoveryKit())
+        await cloud.signIn("account-b")
+        let forged = NativeSyncEngine(
+            spaceID: records.space,
+            services: .init(
+                ledger: other.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: other.keys,
+                state: other.state, device: .init(id: second.deviceID, name: "Forged", participant: { nil })))
+        try await forged.join(kit)
+        _ = try await forged.sync(at: records.start.addingTimeInterval(150))
+        await cloud.signIn("account-a")
+        let status = try await first.engine.sync(at: records.start.addingTimeInterval(180))
+        #expect(status.devices.map(\.name) == ["Synthetic iPhone", "Synthetic iPad"])
+    }
+
     @Test func aFreshStateClearsTheRemovalOnItsFirstSync() async throws {
         let (first, second) = try await pair()
         defer { first.remove(); second.remove() }
