@@ -41,9 +41,9 @@
                 Text(verbatim: challenge.name).font(.headline)
                 Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                     .font(.footnote).foregroundStyle(.secondary)
-                if let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) {
-                    NativeChallengeStatusText(session: session, challenge: challenge, book: book, today: today)
-                    days(challenge, book: book, today: today)
+                if let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) {
+                    NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
+                    days(challenge, book: read.ledger, today: today)
                 }
             }
             .swipeActions {
@@ -74,16 +74,19 @@
     struct NativeChallengeStatusText: View {
         let session: NativePurchaseSession
         let challenge: NativeSpendingChallenge
-        let book: LedgerBook
+        let read: FinancialEngineRead
         let today: FinancialDate
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeCurrencySession) private var currency
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
         var body: some View {
-            let captures = session.book.captures
-            switch try? NativeChallenges.status(challenge, ledger: book, captures: captures, today: today) {
+            let status = try? NativeChallenges.status(
+                challenge, read: read, rates: currency?.value?.activeRates, captures: session.book.captures,
+                today: today)
+            switch status {
             case .over(let spent, let records)?:
                 Text.shell("Over · records: \(records.count)").font(.subheadline)
                 if !hidden { Text.shell("Spent \(text.money(spent))").font(.footnote) }
@@ -95,6 +98,10 @@
                 } else {
                     Text.shell("On track · \(text.money(left)) left").font(.subheadline)
                 }
+            case .unavailable(.missingRate(let rate))?:
+                NativeCheckGapText.spent(rate, text).font(.subheadline)
+            case .unavailable(let gap)?:
+                NativeCheckGapText.text(gap, text).font(.subheadline)
             case nil:
                 Text.shell("Unavailable")
             }

@@ -19,10 +19,13 @@
 
         var body: some View {
             List {
-                if let challenge, let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) {
+                if let challenge, let read = ledger.financialRead,
+                    let today = NativeFinancialDay.current(referenceDate)
+                {
+                    let book = read.ledger
                     Section {
                         Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
-                        NativeChallengeStatusText(session: session, challenge: challenge, book: book, today: today)
+                        NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
                         let expenses = (try? NativeChallenges.expenses(challenge, ledger: book)) ?? []
                         NavigationLink {
                             NativeOverviewSourceRecords(eventIDs: Set(expenses.map(\.event)), title: "Source records")

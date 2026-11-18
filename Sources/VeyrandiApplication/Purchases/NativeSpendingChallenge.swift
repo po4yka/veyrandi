@@ -34,40 +34,60 @@ public enum NativeChallengeStatus: Hashable, Sendable {
     /// No overrun yet, but in-scope drafts wait for review.
     case unknown(drafts: Int, left: Money)
     case onTrack(left: Money)
+    /// Spending in scope is in a currency that has no conversion to the allowance currency, so the total is unknown.
+    case unavailable(NativeCheckGap)
 }
 
 public enum NativeChallengeDay: Hashable, Sendable { case avoided, consumed, unknown, upcoming }
 
-/// One in-scope expense of a challenge.
+/// One in-scope record of a challenge.
 public struct NativeChallengeExpense: Hashable, Sendable {
     public let event: EntityID<LedgerEvent>
     public let day: FinancialDate
-    public let amount: Money
+    /// Expenses less refunds in scope, one amount for each currency of the record; no amount is zero.
+    public let amounts: [Money]
+
+    /// False for a record that only refunds.
+    public var isSpending: Bool { amounts.contains { $0.isPositive } }
 }
 
 public enum NativeChallenges {
-    /// Over before Unknown before On track. Refund components in scope lower the spent amount.
+    /// Not available before Over before Unknown before On track. Refund components in scope lower the spent amount.
+    /// Spending in another currency converts to the allowance currency with the rate of today, and the sum rounds
+    /// once. Without a rate the status is not available and names the rate: a partial sum never reads as complete.
     public static func status(
-        _ challenge: NativeSpendingChallenge, ledger: LedgerBook, captures: [NativeWalletCapture], today: FinancialDate
+        _ challenge: NativeSpendingChallenge, read: FinancialEngineRead, rates: [ExchangeRateBasis]?,
+        captures: [NativeWalletCapture], today: FinancialDate
     ) throws -> NativeChallengeStatus {
-        let expenses = try self.expenses(challenge, ledger: ledger)
-        var spent = Money(.zero, currency: challenge.allowance.currency)
-        for expense in expenses { spent = try spent.adding(expense.amount) }
+        let currency = challenge.allowance.currency
+        let today = try NativeRatesToday(read: read, rates: rates, today: today, reportingCurrency: currency)
+        let expenses = try self.expenses(challenge, ledger: read.ledger)
+        var sum = MoneyCalculations.quantity(Money(.zero, currency: currency))
+        var missing: Set<Currency> = []
+        for amount in expenses.flatMap(\.amounts) {
+            guard let converted = try today.exact(amount, in: currency) else {
+                missing.insert(amount.currency)
+                continue
+            }
+            sum = try sum.adding(converted)
+        }
+        guard missing.isEmpty else { return .unavailable(today.gap(Array(missing), to: currency)) }
+        let spent = try today.rounded(sum, to: currency)
         if spent.amount > challenge.allowance.amount {
             // A refund lowers the total but is not a purchase, so it is not listed as one.
-            return .over(spent: spent, records: expenses.filter { $0.amount.isPositive }.map(\.event))
+            return .over(spent: spent, records: expenses.filter(\.isSpending).map(\.event))
         }
         let left = try challenge.allowance.subtracting(spent)
-        let drafts = pendingDrafts(challenge, captures: captures, ledger: ledger).count
+        let drafts = pendingDrafts(challenge, captures: captures, ledger: read.ledger).count
         return drafts > 0 ? .unknown(drafts: drafts, left: left) : .onTrack(left: left)
     }
 
-    /// The state of each day of the period, from actuals and pending drafts.
+    /// The state of each day of the period, from actuals and pending drafts. A day state needs no conversion.
     public static func days(
         _ challenge: NativeSpendingChallenge, ledger: LedgerBook, captures: [NativeWalletCapture], today: FinancialDate
     ) throws -> [(day: FinancialDate, state: NativeChallengeDay)] {
         // A day with only a refund was not a spending day.
-        let spentDays = Set(try expenses(challenge, ledger: ledger).filter { $0.amount.isPositive }.map(\.day))
+        let spentDays = Set(try expenses(challenge, ledger: ledger).filter(\.isSpending).map(\.day))
         let draftDays = Set(pendingDrafts(challenge, captures: captures, ledger: ledger).compactMap(\.day))
         var result: [(day: FinancialDate, state: NativeChallengeDay)] = []
         var day = challenge.period.start
@@ -88,8 +108,8 @@ public enum NativeChallenges {
         return result
     }
 
-    /// Active expense actuals in scope inside the period, in the allowance currency. A part paid to a payee in scope
-    /// counts whole; otherwise only its splits of a challenge category or a subcategory of one count.
+    /// Active expense actuals in scope inside the period, in each currency. A part paid to a payee in scope counts
+    /// whole; otherwise only its splits of a challenge category or a subcategory of one count.
     public static func expenses(
         _ challenge: NativeSpendingChallenge, ledger: LedgerBook
     ) throws -> [NativeChallengeExpense] {
@@ -97,16 +117,16 @@ public enum NativeChallenges {
         var result: [NativeChallengeExpense] = []
         for event in ledger.events
         where event.metadata.state.isActive && challenge.period.contains(event.dates.financialDate) {
-            var amount = Money(.zero, currency: challenge.allowance.currency)
-            for component in event.components
-            where component.amount.currency == challenge.allowance.currency
-                && [.expense, .refund].contains(component.purpose)
-            {
+            var totals: [String: Money] = [:]
+            for component in event.components where [.expense, .refund].contains(component.purpose) {
                 let scoped = try scopedAmount(component, event: event, challenge: challenge, records: records)
-                amount = try component.purpose == .refund ? amount.subtracting(scoped) : amount.adding(scoped)
+                let code = scoped.currency.code
+                let total = totals[code] ?? Money(.zero, currency: scoped.currency)
+                totals[code] = try component.purpose == .refund ? total.subtracting(scoped) : total.adding(scoped)
             }
-            if !amount.isZero {
-                result.append(.init(event: event.id, day: event.dates.financialDate, amount: amount))
+            let amounts = totals.keys.sorted().compactMap { totals[$0] }.filter { !$0.isZero }
+            if !amounts.isEmpty {
+                result.append(.init(event: event.id, day: event.dates.financialDate, amounts: amounts))
             }
         }
         return result.sorted { $0.day < $1.day }
@@ -130,7 +150,7 @@ public enum NativeChallenges {
         return sum
     }
 
-    /// Pending Wallet drafts in the period. A draft has no category yet, so it is in scope for a category
+    /// Pending Wallet drafts in the period, in any currency. A draft has no category yet, so it is in scope for a category
     /// challenge; for a payee-only challenge its merchant must name a payee in scope.
     static func pendingDrafts(
         _ challenge: NativeSpendingChallenge, captures: [NativeWalletCapture], ledger: LedgerBook
@@ -138,9 +158,9 @@ public enum NativeChallenges {
         let names = Set(
             ledger.catalog.counterparties.filter { challenge.payees.contains($0.id) }.map { $0.name.lowercased() })
         return captures.filter { capture in
-            guard capture.state == .pending, let day = capture.day, challenge.period.contains(day),
-                capture.amount.currency == challenge.allowance.currency
-            else { return false }
+            guard capture.state == .pending, let day = capture.day, challenge.period.contains(day) else {
+                return false
+            }
             return !challenge.categories.isEmpty || names.contains(capture.merchant.lowercased())
         }
     }
