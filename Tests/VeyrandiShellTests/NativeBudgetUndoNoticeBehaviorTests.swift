@@ -114,6 +114,24 @@ struct NativeBudgetUndoNoticeBehaviorTests {
         #expect(fixture.plan(id)?.budget.metadata.state.isActive == false)
     }
 
+    @Test("A notice that goes away takes back its failed Undo, so Unfinished changes cannot save it later")
+    func clearedNoticeAbandonsFailedUndo() async throws {
+        let fixture = try await UndoNoticeFixture.make()
+        let id = try await fixture.create("Household")
+        let notice = NativeBudgetUndoNotice()
+        notice.postSave(original: nil, budgetID: id, read: fixture.ledger.financialRead)
+        await fixture.repository.rejectNextCommit()
+        await notice.runUndo(ledger: fixture.ledger, at: fixture.instant.addingTimeInterval(60))
+        #expect(notice.message == .couldNotSave && fixture.ledger.pendingReviews.count == 1)
+        notice.clear()
+        #expect(notice.message == nil && notice.undo == nil)
+        for _ in 0..<200 where !fixture.ledger.pendingReviews.isEmpty {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(fixture.ledger.pendingReviews.isEmpty)
+        #expect(fixture.plan(id)?.budget.metadata.state.isActive == true)
+    }
+
     @Test("A write by another device between review and save checks again and then restores")
     func concurrentUnrelatedWriteRestores() async throws {
         let fixture = try await UndoNoticeFixture.make()

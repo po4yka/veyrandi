@@ -38,7 +38,7 @@
                 .accessibilityIdentifier("native.budget.envelope.add").nativeWriteControl()
                 // Presentations sit on the buttons: on a form section they do not present reliably.
                 .sheet(isPresented: $choosing) {
-                    NativeBudgetEnvelopeCategoryPicker(options: available) {
+                    NativeBudgetEnvelopeCategoryPicker(options: available, taken: takenNames) {
                         add($0)
                     } create: {
                         addTyped($0)
@@ -105,6 +105,13 @@
             return NativeBudgetEnvelopeCategories.available(read: read, excluding: Set(envelopes.map(\.categoryID)))
         }
 
+        /// The names that a typed category cannot take, in lower case: each active category and each typed name
+        /// of this draft. The save refuses them (`NativeBudgetPreparation`), so the picker does not offer them.
+        private var takenNames: Set<String> {
+            let saved = ledger.book?.catalog.categories.filter { $0.metadata.state.isActive }.map(\.name) ?? []
+            return Set((saved + envelopes.compactMap(\.newCategoryName)).map { $0.lowercased() })
+        }
+
         private func name(_ category: EntityID<VeyrandiCore.Category>) -> String {
             ledger.book?.catalog.categories.first { $0.id == category }?.name
                 ?? envelopes.first { $0.categoryID == category }?.newCategoryName ?? ""
@@ -138,6 +145,8 @@
     /// The categories that can get a new envelope. Choosing one closes the list.
     struct NativeBudgetEnvelopeCategoryPicker: View {
         let options: [NativeBudgetEnvelopeCategories.Option]
+        /// Lower-case names that a new category cannot take.
+        var taken: Set<String> = []
         let choose: (EntityID<VeyrandiCore.Category>) -> Void
         /// Adds an envelope for a new category with the typed name.
         let create: (String) -> Void
@@ -146,7 +155,7 @@
 
         private var typedName: String? {
             let name = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty, name.count <= 80,
+            guard !name.isEmpty, name.count <= 80, !taken.contains(name.lowercased()),
                 !options.contains(where: { $0.name.lowercased() == name.lowercased() })
             else { return nil }
             return name

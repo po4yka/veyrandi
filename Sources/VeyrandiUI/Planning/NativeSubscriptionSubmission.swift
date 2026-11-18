@@ -24,7 +24,9 @@ public final class NativeSubscriptionSubmission {
     }
 
     public func submit(at instant: Date) async {
-        guard !isSubmitting, !saved, !ledger.isSaving, !ledger.isLoading, let pending else { return }
+        guard !isSubmitting, !saved, let pending else { return }
+        // Another save or a reload holds the session. Nothing was sent, so the failure shows and a retry sends it.
+        guard !ledger.isSaving, !ledger.isLoading else { failure = .save; return }
         isSubmitting = true
         defer { isSubmitting = false }
         saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: instant)
@@ -49,7 +51,14 @@ public final class NativeSubscriptionSubmission {
             saved = true; failure = nil
             accepted = ledger.book?.planning.subscriptions.first { $0.subscription.id == review.plan.subscription.id }
             return false
-        case .blocked: failure = ledger.failure ?? .unknownOutcome; return false
+        case .blocked:
+            // A conflict for a command that the ledger does not keep means that it was never retained, for
+            // example when its stage failed. Nothing can apply it, so the owner may prepare again or close.
+            let operation = review.command.identity.operationID
+            if ledger.failure == .conflict, !ledger.pendingReviews.contains(where: { $0.operationID == operation }) {
+                pending = nil; failure = nil; return true
+            }
+            failure = ledger.failure ?? .unknownOutcome; return false
         }
     }
 }

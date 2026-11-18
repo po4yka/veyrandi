@@ -182,7 +182,8 @@ struct NativePlanningDraftSessionBehaviorTests {
     @Test("Discard removes a plain draft, abandons a staged review, and refuses an unresolved pointer")
     func discardPaths() async throws {
         let fixture = try await DraftBehaviorFixture.make()
-        #expect(!(await fixture.session.discard()))
+        // A session without a draft has nothing to discard, so the form that owns it can close.
+        #expect(await fixture.session.discard())
         #expect(await fixture.session.start(content: fixture.content, locale: englishLocale))
         #expect(await fixture.session.discard())
         #expect(fixture.session.draft == nil && fixture.session.failure == nil)
@@ -205,6 +206,43 @@ struct NativePlanningDraftSessionBehaviorTests {
         #expect(!(await reopened.discard()))
         #expect(reopened.failure == .unresolved)
         #expect(try await orphan.store.read(spaceID: orphan.ledger.spaceID).count == 1)
+    }
+
+    @Test("A draft that the store never accepted, or accepted in an older form, can still be discarded")
+    func discardWithoutStoredDraft() async throws {
+        let failing = try await DraftBehaviorFixture.make()
+        await failing.store.setFailure(save: true)
+        #expect(!(await failing.session.start(content: failing.content, locale: englishLocale)))
+        #expect(failing.session.draft == nil)
+        await failing.store.setFailure()
+        #expect(await failing.session.discard())
+
+        let ahead = try await DraftBehaviorFixture.make()
+        #expect(await ahead.session.start(content: ahead.content, locale: englishLocale))
+        await ahead.store.setFailure(save: true)
+        ahead.session.updateInput(.budget(ahead.input, limitText: "30", capText: ""))
+        #expect(!(await ahead.session.pause()))
+        #expect(ahead.session.failure == .storage)
+        await ahead.store.setFailure()
+        #expect(await ahead.session.discard())
+        #expect(ahead.session.draft == nil && ahead.session.failure == nil)
+        #expect(try await ahead.store.read(spaceID: ahead.ledger.spaceID).isEmpty)
+    }
+
+    @Test("A command that was never retained is cleared for a new review; a retained one is abandoned")
+    func reviewAgainWithoutRetainedCommand() async throws {
+        let fixture = try await DraftBehaviorFixture.make()
+        let unstaged = NativeBudgetSubmission(ledger: fixture.ledger)
+        #expect(unstaged.prepare(try fixture.prepare(limit: "20")))
+        #expect(await unstaged.reviewAgain())
+        #expect(unstaged.pending == nil && unstaged.failure == nil && !unstaged.saved)
+
+        let prepared = try await fixture.stage(limit: "20")
+        let staged = NativeBudgetSubmission(ledger: fixture.ledger)
+        #expect(staged.prepare(prepared))
+        #expect(await staged.reviewAgain())
+        #expect(staged.pending == nil && fixture.ledger.pendingReviews.isEmpty)
+        #expect(await fixture.repository.dispatchCount() == 0)
     }
 
     @Test("Discard after the staged command saved keeps the record, and a later discard clears the draft")

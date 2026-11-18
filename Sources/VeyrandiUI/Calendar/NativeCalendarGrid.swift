@@ -126,7 +126,7 @@
         @ViewBuilder private var actions: some View {
             if !events.isEmpty {
                 Button {
-                    shell.showRecords(on: day.date)
+                    leave { shell.showRecords(on: day.date) }
                 } label: {
                     Text.shell("Show in Transactions")
                 }

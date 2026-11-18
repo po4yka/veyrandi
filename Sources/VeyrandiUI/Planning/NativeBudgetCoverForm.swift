@@ -26,10 +26,7 @@
         init(input: NativeBudgetCoverInput, suggested: Money?, today: FinancialDate, locale: Locale) {
             _input = State(initialValue: input); self.today = today
             _amountText = State(
-                initialValue: suggested.map {
-                    $0.amount.decimalValue.formatted(
-                        .number.locale(locale).grouping(.never).precision(.fractionLength($0.currency.minorUnits)))
-                } ?? "")
+                initialValue: suggested.map { LocalizedMoneyInput.text($0, locale: locale) } ?? "")
         }
 
         var body: some View {
@@ -45,7 +42,7 @@
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
-                            dismiss()
+                            close()
                         } label: {
                             Text.shell("Cancel")
                         }
@@ -56,11 +53,11 @@
             .interactiveDismissDisabled(busy || submission?.failure == .unknownOutcome)
             // Cover tells amounts, so hidden mode closes it before the person confirms.
             .onChange(of: hidden) { _, isHidden in
-                if isHidden, !busy, submission?.failure != .unknownOutcome { dismiss() }
+                if isHidden, !busy, submission?.failure != .unknownOutcome { close() }
             }
             // A removed envelope or budget leaves nothing to cover: the sheet closes without an error.
             .onChange(of: targetGone) { _, gone in
-                if gone, !busy, submission?.failure != .unknownOutcome { dismiss() }
+                if gone, !busy, submission?.failure != .unknownOutcome { close() }
             }
             .onAppear {
                 if targetGone { dismiss() }
@@ -237,6 +234,19 @@
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("native.budget.cover.failure")
+        }
+
+        /// Closes the sheet. A move that failed is still kept as a reviewed command, which Unfinished changes can
+        /// save later; a person who closes the sheet did not ask for that, so the command is taken back first. A
+        /// move that the store saved after all still tells its notice.
+        private func close() {
+            guard let model = submission, model.pending != nil, !model.saved else { dismiss(); return }
+            Task {
+                await model.reviewAgain()
+                guard model.failure != .unknownOutcome else { return }
+                if model.saved { notice?.post(.allocationChanged) }
+                dismiss()
+            }
         }
 
         private func confirm(_ value: NativeBudgetCoverPrepared) async {

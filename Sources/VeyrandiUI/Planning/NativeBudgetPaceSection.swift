@@ -125,9 +125,10 @@
                 try? await Task.sleep(for: Self.patience)
                 if !Task.isCancelled { slow = true }
             }
+            // A cancelled load ends after its successor started: only the current load clears the progress flag.
             defer {
                 timer.cancel()
-                slow = false
+                if !Task.isCancelled { slow = false }
             }
             let outcome = await offMainActor {
                 NativeBudgetPaceOutcome.load(

@@ -29,6 +29,9 @@ struct NativeBudgetFormAmountsBehaviorTests {
         value.rollover = .positiveOnly
         let capped = try #require(NativeBudgetFormAmounts.save(value, texts: texts, locale: englishLocale))
         #expect(capped.cap == (try eur("100")))
+        // The preparation refuses a cap that is not positive, so Save does not offer it.
+        let zeroCap = NativeBudgetFormAmounts.Texts(limit: "250.75", cap: "0", envelopes: [:])
+        #expect(NativeBudgetFormAmounts.save(value, texts: zeroCap, locale: englishLocale) == nil)
         let uncapped = NativeBudgetFormAmounts.Texts(limit: "250.75", cap: "", envelopes: [:])
         #expect(NativeBudgetFormAmounts.save(value, texts: uncapped, locale: englishLocale)?.cap == nil)
         let russian = NativeBudgetFormAmounts.Texts(limit: "1234,50", cap: "", envelopes: [:])

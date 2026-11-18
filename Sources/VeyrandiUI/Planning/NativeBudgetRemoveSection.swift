@@ -62,10 +62,9 @@
                 locked.wrappedValue = value == .unknown
                 if let value { announce(value) }
             }
-            // A page that leaves on the removal takes this section with it: settle an unknown outcome first.
-            .onDisappear {
-                if problem == .unknown { settleOnLeave() }
-            }
+            // A page that leaves takes this section with it. A removal that failed or has an unknown outcome is
+            // still kept as a reviewed command, which Unfinished changes can save later: settle it first.
+            .onDisappear { settleOnLeave() }
         }
 
         private enum Problem: Hashable { case failed, reservedCash, changed, unknown }
@@ -181,10 +180,11 @@
 
         /// The task keeps the session and the notice after the page closes, so a stored removal still posts its Undo.
         private func settleOnLeave() {
-            guard let model = submission, let receipt else { return }
+            guard let model = submission, model.pending != nil, !model.saved else { return }
             let notice = notice
+            let receipt = receipt
             Task {
-                if !(await model.reviewAgain()), model.saved { notice?.post(receipt) }
+                if !(await model.reviewAgain()), model.saved, let receipt { notice?.post(receipt) }
             }
         }
     }

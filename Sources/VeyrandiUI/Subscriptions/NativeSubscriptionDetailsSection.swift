@@ -13,6 +13,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var confirmWebsite = false
         @State private var answering = false
+        @State private var answerFailed = false
 
         private var profile: SubscriptionProfile { plan.subscription.profile }
 
@@ -94,8 +95,9 @@
                     }
                     .buttonStyle(.bordered)
                 }
-                .disabled(answering)
+                .disabled(answering || ledger.isSaving)
                 .accessibilityIdentifier("native.subscription.usage")
+                if answerFailed { Text.shell("Could not save the answer. Try again.") }
             }
         }
 
@@ -134,8 +136,9 @@
             guard let today = NativeFinancialDay.current(referenceDate) else { return }
             answering = true
             Task {
-                _ = await NativeSubscriptionQuickSave.answerUsage(
+                let saved = await NativeSubscriptionQuickSave.answerUsage(
                     plan, inUse: inUse, ledger: ledger, today: today, at: NativeFinancialDay.instant(referenceDate))
+                answerFailed = !saved
                 answering = false
             }
         }

@@ -119,20 +119,16 @@
                 Text.shell("Price and access history").foregroundStyle(Color.primary)
             }
         }
+        /// The words of the state that the Application layer owns, so this page and the list name one state.
         @ViewBuilder private var localState: some View {
-            if plan.subscription.metadata.state == .archived {
+            let day = calculation?.context.cutoff
+            let state = day.map { NativeSubscriptionStatus.state(plan, on: $0) }
+            if plan.subscription.metadata.state == .archived || state == .archived {
                 Text.shell("Archived local tracking")
-            } else if let cutoff = calculation?.context.cutoff {
-                let terms = plan.recurrences.filter { $0.terms.metadata.state.hasFinancialEffect }
-                if terms.first(where: { $0.terms.effective.contains(cutoff) })?.terms.pauses.contains(where: {
-                    $0.contains(cutoff)
-                }) == true {
-                    Text.shell("Renewals paused")
-                } else if !terms.isEmpty && terms.allSatisfy({ $0.terms.effective.end < cutoff }) {
-                    Text.shell("Local tracking ended")
-                } else {
-                    Text.shell("Local subscription tracking")
-                }
+            } else if state == .paused {
+                Text.shell("Renewals paused")
+            } else if state == .ended || state == .deleted {
+                Text.shell("Local tracking ended")
             } else {
                 Text.shell("Local subscription tracking")
             }
