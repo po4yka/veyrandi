@@ -175,7 +175,7 @@
                         if case .event(let value) = operation { return value.id }
                         return nil
                     }).first,
-                    await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
+                    await ledger.commitOnce(prepared.command, expectedBasis: prepared.basis, at: Date())
                 else {
                     failed = true
                     return

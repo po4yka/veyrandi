@@ -51886,6 +51886,23 @@
         }
       }
     },
+    "The linked expense is in Trash. Reverse the checkout to finish." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The linked expense is in Trash. Reverse the checkout to finish."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанный расход в корзине. Отмените покупку, чтобы закончить."
+          }
+        }
+      }
+    },
     "The linked expense moves to Trash. The list keeps the reason." : {
       "comment" : "Life tools: Shopping checkout reversal footer.",
       "extractionState" : "manual",

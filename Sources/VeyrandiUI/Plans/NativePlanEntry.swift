@@ -95,7 +95,7 @@
             else { return false }
             guard await life.updatePlan(payment.plan, { $0.payments = link.plan.payments }) else { return false }
             if let command = link.command {
-                guard await ledger.commit(command, expectedBasis: read.basis, at: instant) else { return false }
+                guard await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) else { return false }
             }
             return await abandonOverviewLink()
         }

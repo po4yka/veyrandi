@@ -154,7 +154,9 @@
                         let owner = try NativePlanFundingPreparation.owner(
                             plan, read: read, deviceID: ledger.deviceID, at: instant)
                     {
-                        guard await ledger.commit(owner, expectedBasis: read.basis, at: instant) else { return false }
+                        guard await ledger.commitOnce(owner, expectedBasis: read.basis, at: instant) else {
+                            return false
+                        }
                     }
                     guard let read = ledger.financialRead else { return false }
                     let prepared =
@@ -287,7 +289,7 @@
                     plans: life.book?.plans ?? [plan], read: read, context: context)
                 message = nil
                 if let command = link.command {
-                    guard await ledger.commit(command, expectedBasis: read.basis, at: instant) else { return false }
+                    guard await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) else { return false }
                 }
                 pendingLink = link.plan
                 return await write(link.plan)
@@ -380,7 +382,7 @@
                 guard
                     let prepared = try? NativePlanFundingPreparation.release(
                         plan, amount: held, read: read, context: context),
-                    await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
+                    await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
                 else { return false }
                 released = true
             }

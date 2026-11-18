@@ -21,7 +21,7 @@
                 command = try NativePurchasePlans.sync(wait, in: &book, read: read, context: context)
             }
             guard planSaved else { return false }
-            if let command, await !ledger.commit(command, expectedBasis: read.basis, at: instant) { return false }
+            if let command, await !ledger.commitOnce(command, expectedBasis: read.basis, at: instant) { return false }
             return await update { book in
                 if let index = book.waits.firstIndex(where: { $0.id == wait.id }) {
                     book.waits[index] = wait
