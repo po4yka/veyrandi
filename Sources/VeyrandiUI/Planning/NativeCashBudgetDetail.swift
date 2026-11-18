@@ -10,6 +10,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeCurrencySession) private var rateSession
         @State private var editor: CashBudgetEditorRoute?
         @State private var assignment: CashBudgetAssignmentRoute?
         @State private var use: CashBudgetUseRoute?
@@ -29,7 +30,8 @@
         private var evaluation: NativeBudgetEvaluation? {
             guard let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate)
             else { return nil }
-            return try? NativeBudgetAnalysis.evaluate(source.plan, read: read, cutoff: day)
+            return try? NativeBudgetAnalysis.evaluate(
+                source.plan, read: read, cutoff: day, rates: rateSession?.value?.activeRates ?? [])
         }
 
         var body: some View {
