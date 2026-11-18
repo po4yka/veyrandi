@@ -54,8 +54,12 @@ enum NativeWorkbookCell: Hashable, Sendable {
         var plain = ""
         var inQuote = false
         var inBracket = false
+        var literal = false
         for character in code {
+            // `\d` and `_d` are a literal and a padding character, not a day part.
+            if literal { literal = false; continue }
             switch character {
+            case "\\" where !inQuote, "_" where !inQuote, "*" where !inQuote: literal = true
             case "\"": inQuote.toggle()
             case "[" where !inQuote: inBracket = true
             case "]" where !inQuote: inBracket = false

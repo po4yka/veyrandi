@@ -40,6 +40,29 @@ struct NativeEntryDuplicateTests {
         #expect(NativeEntryDuplicate.match(income, book: book) == nil)
     }
 
+    /// The typed digits are in the chosen currency, so 12.50 USD is not the saved 12.50 EUR.
+    @Test func aForeignAmountIsComparedInItsOwnCurrency() throws {
+        var foreign = draft("12.50")
+        foreign.foreignCurrency = .usd
+        foreign.amountCurrency = .usd
+        #expect(NativeEntryDuplicate.match(foreign, book: book) == nil)
+
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("20", currency: .usd))
+        let move = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: fixture.space, id: component.id), unit: fixture.sourceUnit,
+            amount: Money("-18.30", currency: .eur))
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.915"),
+            provenance: .init(source: "Accepted", date: fixture.day))
+        let purchase = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
+            content: .init(components: [component], movements: [move], annotations: .init(conversionRates: [rate])))
+        let withForeign = try book.applying(fixture.command("foreign", [.event(purchase)]), at: fixture.instant).book
+        foreign.amountText = "20"
+        #expect(NativeEntryDuplicate.match(foreign, book: withForeign)?.id == purchase.id)
+    }
+
     @Test func anEditOfTheRecordAndAnUntouchedRepeatRaiseNoHint() throws {
         var edit = draft("12.50"); edit.original = existing
         #expect(NativeEntryDuplicate.match(edit, book: book) == nil)

@@ -22,10 +22,11 @@ public enum NativeQIFReader {
         let blocks = parse(try NativeDelimitedReader.decode(data)).filter { !$0.records.isEmpty }
         guard !blocks.isEmpty else { throw NativeBankFileError.noRecords }
         let many = blocks.count > 1
+        let dayFirst = blocks.contains { $0.records.contains { isDayFirst($0.fields["D"] ?? "") } }
         var rows: [[String]] = []
         for block in blocks {
             for record in block.records {
-                rows += self.rows(record).map { $0 + (many ? [block.account, block.type] : []) }
+                rows += self.rows(record, dayFirst: dayFirst).map { $0 + (many ? [block.account, block.type] : []) }
             }
         }
         let columns = many ? headers : Array(headers.prefix(5))
@@ -39,8 +40,8 @@ public enum NativeQIFReader {
             hints: .init(fieldColumns: fields, dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative))
     }
 
-    static func rows(_ record: Record) -> [[String]] {
-        let date = self.date(record.fields["D"] ?? "")
+    static func rows(_ record: Record, dayFirst: Bool = false) -> [[String]] {
+        let date = self.date(record.fields["D"] ?? "", dayFirst: dayFirst)
         let payee = record.fields["P"] ?? ""
         let memo = record.fields["M"] ?? ""
         guard !record.splits.isEmpty else {

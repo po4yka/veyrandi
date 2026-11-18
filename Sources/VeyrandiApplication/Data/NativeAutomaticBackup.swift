@@ -103,13 +103,15 @@ public actor NativeAutomaticBackupService {
             }
             throw error
         }
-        // The backup is kept, so a settings file that cannot be read now does not turn it into a failure.
+        // The backup is kept, so a settings file that cannot be read or written now does not turn it into a failure.
         if var value = try? await store.settings() {
             value.lastBackup = instant
             value.lastFailure = nil
-            try await store.save(value)
+            try? await store.save(value)
         }
-        for old in try await store.backups().dropFirst(Self.kept) { try await store.remove(old.id) }
+        // The new backup always stays, also when the device clock moved back and its time is the oldest.
+        let earlier = try await store.backups().filter { $0.id != made.id }
+        for old in earlier.dropFirst(Self.kept - 1) { try await store.remove(old.id) }
         return made
     }
 }

@@ -109,10 +109,12 @@ public enum NativeDeposit {
             id: replacing?.id ?? .init(), metadata: metadata,
             dates: .init(financialDate: day, recordedAt: stamp.instant),
             content: .init(
-                components: [component], movements: [movement],
+                // A new amount is a correction: the settlement keeps its tags, its exclusion and its own note.
+                components: [component], movements: [movement], tagLinks: replacing?.content.tagLinks ?? [],
                 annotations: .init(
-                    note: replacing?.content.note ?? deposit.content.note,
+                    note: replacing.map(\.content.note) ?? deposit.content.note,
                     conversionRates: amount.currency == unit.currency ? [] : deposit.content.conversionRates,
+                    excludedFromReports: replacing?.content.annotations.excludedFromReports ?? false,
                     place: replacing?.content.annotations.place,
                     settles: .init(spaceID: metadata.spaceID, id: deposit.id))))
     }
