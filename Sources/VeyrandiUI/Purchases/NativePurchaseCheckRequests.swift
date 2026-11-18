@@ -26,6 +26,9 @@
         /// The preview of a request from the open book. Nil until the shell shows a book with its purchases; the
         /// intent then answers with generic text.
         @ObservationIgnored public var preview: ((NativePurchaseCheckPrefill) -> NativePurchaseSnippet)?
+        /// The shell that set `preview`. A shell that leaves clears only its own preview, so the shell of the next
+        /// book keeps the one that it set.
+        @ObservationIgnored var previewOwner: UUID?
         public func receive(_ request: NativePurchaseCheckPrefill) { pending = request }
     }
 
@@ -38,23 +41,37 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.applicationLockSession) private var lock
+        @State private var owner = UUID()
 
         func body(content: Content) -> some View {
             content.sheet(item: purchases == nil ? .constant(nil) : $requests.pending) { request in
                 if let purchases { NativePurchaseCheckForm(session: purchases, prefill: request) }
             }
-            .onAppear { requests.preview = preview }
-            .onChange(of: hidden) { requests.preview = preview }
-            .onChange(of: purchases.map(ObjectIdentifier.init)) { requests.preview = preview }
-            .onDisappear { requests.preview = nil }
+            .onAppear(perform: register)
+            .onChange(of: hidden) { register() }
+            .onChange(of: referenceDate) { register() }
+            .onChange(of: purchases.map(ObjectIdentifier.init)) { register() }
+            .onChange(of: currency.map(ObjectIdentifier.init)) { register() }
+            .onDisappear {
+                guard requests.previewOwner == owner else { return }
+                requests.preview = nil
+                requests.previewOwner = nil
+            }
+        }
+
+        private func register() {
+            requests.preview = preview
+            requests.previewOwner = owner
         }
 
         /// The check of a request with the values of now; the closure keeps the sessions, not their values.
         private var preview: ((NativePurchaseCheckPrefill) -> NativePurchaseSnippet)? {
             guard let purchases else { return nil }
-            let (ledger, currency, hidden, referenceDate) = (ledger, currency, hidden, referenceDate)
+            let (ledger, currency, hidden, referenceDate, lock) = (ledger, currency, hidden, referenceDate, lock)
             return { request in
-                guard let price = request.price, let read = ledger.financialRead,
+                // The app lock covers the screen, so the answer names no amount either.
+                guard lock?.isLocked != true, let price = request.price, let read = ledger.financialRead,
                     let today = NativeFinancialDay.current(referenceDate)
                 else { return .generic }
                 let input = NativePurchaseCheckInput(

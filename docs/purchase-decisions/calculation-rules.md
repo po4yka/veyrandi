@@ -191,7 +191,7 @@ Code status: implemented, with one deferred surface. The App Intent (`App/Purcha
 - Tap Wait in the sheet: one wait starts. Close: nothing is written. Running the intent again writes nothing.
 - Missing price: the intent asks "What is the price?" and never assumes a value; a price is never 0, so 0 or a negative price asks again. Missing category: the intent asks "Which category?". If the user gives no category, the budget line is unavailable: "Budget not available: Choose a category."
 - A missing rate names the rate: "Budget not available: No USD to EUR rate."
-- Amount hiding, or a book that is not open yet: the preview is generic, "Your check is ready in Veyrandi." The intent needs an unlocked device.
+- Amount hiding, the app lock, or a book that is not open yet: the preview is generic, "Your check is ready in Veyrandi." The intent needs an unlocked device.
 - An "App is opened" run is not evidence of spending. If the user dismisses it, no record or draft exists.
 
 **Wallet tap.** The trigger can time out, repeat, or fire for a declined payment. Feedback uses the draft and says "Not confirmed". Totals use confirmed actuals only. The budget preview of a draft converts as the check does. Without a rate it names the rate, such as "Budget not available: No USD to EUR rate for 22 Oct".

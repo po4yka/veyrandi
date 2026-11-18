@@ -60,7 +60,8 @@
 
         /// A reminder whose time has passed sends no late notification; the row says so.
         @ViewBuilder private func remindLine(_ reminder: NativeReturnReminder) -> some View {
-            let hour = Calendar.current.component(.hour, from: Date())
+            // The hour of the same instant that gives `today`, so the example book does not read the real clock.
+            let hour = Calendar.current.component(.hour, from: NativeFinancialDay.instant(referenceDate))
             if let today, NativePurchaseReviews.reminderPassed(reminder, today: today, hour: hour) {
                 Text.shell("Reminder time passed")
             } else {
