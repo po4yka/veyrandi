@@ -78,13 +78,13 @@ struct SystemSurfaceSnippetAnswer {
     private var isHidden: Bool { snapshot?.amountsHidden == true }
 
     /// Today in the time zone of the snapshot.
-    static func today(_ snapshot: SystemSurfaceSnapshot, now: Date = Date()) -> FinancialDate? {
+    nonisolated static func today(_ snapshot: SystemSurfaceSnapshot, now: Date = Date()) -> FinancialDate? {
         SystemSurfaceDisplay.financialDay(now, timeZone: TimeZone(identifier: snapshot.timeZoneID) ?? .current)
     }
 
     /// The next occurrence with this title that is still ahead today. The snapshot can be older than today, so a
     /// day that has passed is not the answer to "When is rent due?".
-    static func nextDue(
+    nonisolated static func nextDue(
         _ title: String, in content: SystemSurfaceContent, snapshot: SystemSurfaceSnapshot?, now: Date = Date()
     ) -> SystemSurfaceUpcoming.Item? {
         guard let snapshot, let today = today(snapshot, now: now) else { return nil }

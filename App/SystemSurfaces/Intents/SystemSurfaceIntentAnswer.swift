@@ -1,6 +1,7 @@
 import AppIntents
 import Foundation
 import VeyrandiApplication
+import VeyrandiCore
 
 /// The common privacy gate of the read-only intents. They read the snapshot that the host app wrote and never write.
 enum SystemSurfaceIntentAnswer {
