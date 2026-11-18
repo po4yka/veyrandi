@@ -124,6 +124,9 @@ enum FundingAcceptanceValidation {
             guard let minimum = target.definition.minimumReserve else { continue }
             let reference = ScopedReference(spaceID: after.read.basis.spaceID, id: target.id)
             if mutation.confirmedReserveReductions.contains(reference) { continue }
+            // A target that the mutation leaves unchanged keeps its reserve, so it needs no rate.
+            let allocations = after.read.records.allocations.filter { $0.target == reference }
+            if allocations.allSatisfy({ before.outstanding[$0.id] == after.outstanding[$0.id] }) { continue }
             let old = try funded(target: reference, currency: minimum.currency, run: before)
             let next = try funded(target: reference, currency: minimum.currency, run: after)
             let floor = try FundingArithmetic.minimum(old, ExactRational(minimum.amount))
