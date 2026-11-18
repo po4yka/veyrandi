@@ -61,7 +61,12 @@ extension NativePlanningDraftContent {
     }
 
     private func expenseBudgetMatches(_ input: NativeBudgetInput, command: LedgerCommand) -> Bool {
-        guard command.operations.count == 1, case .budget(let plan) = command.operations[0] else { return false }
+        // A category typed by name in an envelope is created before the budget, in envelope order.
+        let typed = input.envelopes.filter { $0.newCategoryName != nil }.map(\.categoryID)
+        let created = command.operations.dropLast().map { operation -> EntityID<VeyrandiCore.Category>? in
+            if case .category(let category) = operation { category.id } else { nil }
+        }
+        guard case .budget(let plan)? = command.operations.last, created == typed else { return false }
         let envelopes = plan.rules.filter { $0.limit != nil }.sorted { $0.rank < $1.rank }
         let shaped =
             input.envelopes.isEmpty

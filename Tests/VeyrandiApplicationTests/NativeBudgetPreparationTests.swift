@@ -80,6 +80,15 @@ struct NativeBudgetPreparationTests {
         let category = try #require(accepted.catalog.categories.first { $0.id == typed.categoryID })
         #expect(category.name == "Pets" && category.applicability == .expense)
         #expect(prepared.plan.rules.first?.selection.categories.first?.id == typed.categoryID)
+        // The draft review accepts the command that also creates the typed category, so Save can stage it.
+        try NativePlanningDraftContent.budget(input, limitText: "", capText: "")
+            .requireMatchingReview(prepared.command)
+        var chosen = input
+        chosen.envelopes = [.init(categoryID: typed.categoryID)]
+        #expect(throws: DomainValidationError.conflict) {
+            try NativePlanningDraftContent.budget(chosen, limitText: "", capText: "")
+                .requireMatchingReview(prepared.command)
+        }
         // A name that an active category has is refused, so the envelope chooses that category instead.
         let again = NativeBudgetEnvelopeInput(categoryID: .init(), newCategoryName: "pets")
         var second = NativeBudgetInput(
