@@ -282,5 +282,14 @@ struct NativePurchaseDecisionTests {
         #expect(added.components.first?.amount == (try fixture.money("42.80")))
         #expect(added.dates.financialDate == (try fixture.day(10, 14)))
         #expect(added.content.annotations.note == "Cafe Lumen")
+        // The mark of the payment was lost after the expense was saved: the payment is still pending. The ledger
+        // names the expense of the payment, and a second confirmation adds none.
+        #expect(NativeWalletConfirmation.recorded(capture, in: book) == nil)
+        #expect(NativeWalletConfirmation.recorded(capture, in: after) == added.id)
+        #expect(throws: DomainValidationError.conflict) {
+            try NativeWalletConfirmation.prepare(
+                capture, unit: .init(spaceID: fixture.space, id: unit.id), category: nil,
+                read: fixture.entry.read(after), stamp: (fixture.entry.device, fixture.entry.instant))
+        }
     }
 }
