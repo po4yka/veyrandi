@@ -15,9 +15,10 @@
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         private var suggestions: [NativeAskAISuggestion] {
-            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(Date()), let period,
+            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(referenceDate ?? Date()), let period,
                 !units.isEmpty
             else { return [] }
             let preferences = currencySession?.value

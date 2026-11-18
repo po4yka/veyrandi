@@ -139,8 +139,9 @@
         private var templateHint: LocalizedStringKey? {
             guard route.kind == .template else { return nil }
             if input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter a name to continue." }
-            if input.name.count > 40 { return "Use 40 characters or fewer." }
             let name = input.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            // The saved name is the trimmed name, so a space at the end does not count.
+            if name.count > 40 { return "Use 40 characters or fewer." }
             if source?.ledger.catalog.templates.contains(where: {
                 $0.id != route.template?.id
                     && $0.name.compare(

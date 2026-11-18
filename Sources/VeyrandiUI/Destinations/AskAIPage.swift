@@ -11,6 +11,7 @@
         @Environment(\.nativeAnalysisSession) private var session
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         /// A choice made on this page; without one, the page keeps the session choice or follows the interface.
@@ -330,7 +331,9 @@
         /// A periodic review from Settings starts its own thread over its period. The period's completed run opens
         /// instead, so one period never sends twice.
         private func takePendingReview() {
-            guard let pending = shell.pendingAIReview, let session, ready, !busy else { return }
+            guard let pending = shell.pendingAIReview, let session, ready else { return }
+            // A busy page drops the review, as it drops a question, so it is never sent later without a tap.
+            guard !busy else { shell.pendingAIReview = nil; return }
             shell.pendingAIReview = nil
             let mark = NativeAIReviewMark(policy: pending.policy, period: pending.period)
             if let done = session.history.first(where: {
@@ -404,7 +407,7 @@
         private func request(
             question: String, thread: EntityID<AIConversation>?, review: NativeAIReviewMark?
         ) throws -> NativeAccountAnalysisRequest {
-            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(Date()),
+            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(referenceDate ?? Date()),
                 let chosen = period.period(start: periodStart), case .available(let model) = session?.readiness
             else { throw NativeAnalysisFailure.invalidScope }
             let preferences = currencySession?.value
