@@ -1324,6 +1324,42 @@ The Plans page SHALL show All, Purchases, and Expenses views with search, filter
 - **WHEN** no plan matches the search text
 - **THEN** the page says "No matching plans" and offers Clear filters
 
+### Requirement: Native plan scenario counts each plan once
+A plan scenario SHALL count each unpaid stage that is not waived on its due date, or on the date that the scenario gives it. A plan with no stage to pay SHALL count its amount still to pay as one payment on its target date. The plan of the scenario SHALL use the option of the scenario, else its selected option. A plan with no amount SHALL add nothing. A missing date or an unknown amount SHALL leave the scenario incomplete.
+
+#### Scenario: Two options without stages
+- **WHEN** a plan has no stage, a target date, and options of 500 EUR and 5,000 EUR, and two scenarios differ only in the option
+- **THEN** the paths differ by 4,500 EUR from the target date
+
+#### Scenario: No target date
+- **WHEN** a plan with an estimate has no stage and no target date
+- **THEN** the path leaves the plan out and the scenario is incomplete
+
+### Requirement: Native plan scenario floor currency
+A scenario SHALL compare its floor in the reporting currency. A floor in another currency SHALL be converted with the rates of the run day. Without a rate the run SHALL fail with `missingReference("scenario floor rate")` and SHALL show no path.
+
+#### Scenario: Reporting currency changed after the floor was saved
+- **WHEN** a floor of 22 USD runs with EUR as the reporting currency and a rate of 0.5
+- **THEN** the shortfall is measured against 11.00 EUR
+
+### Requirement: Native plan status transitions
+A draft, active or on-hold plan MAY move to each other status, but to completed only through the completion check. A completed or cancelled plan SHALL move only to active or draft, which is a reopen (`docs/domain-model.md`: "Reopening is explicit"). Each other move, and a move to the current status, SHALL be refused with `invalidState("plan transition")`. A status change SHALL keep payments, funding and links.
+
+#### Scenario: Cancelled plan
+- **WHEN** a cancelled plan is moved to on hold or to completed
+- **THEN** the move is refused and the plan stays cancelled
+
+#### Scenario: Reopen
+- **WHEN** a completed plan is moved to active
+- **THEN** the plan is active, its history has the new entry, and its payments are the same
+
+### Requirement: Native plan completion counts each stage
+A stage that is not paid in full and not waived SHALL block the completion of its plan. This SHALL also hold when each cost of the plan is optional.
+
+#### Scenario: Only optional costs
+- **WHEN** a plan has one optional cost and one unpaid stage of 100 EUR that is not refundable
+- **THEN** the completion check names that stage and the plan cannot be completed
+
 ### Requirement: Native investment trade reversal
 
 A trade SHALL be reversible with a reason through one reviewed command that removes its holding effect and its cash record. The reversal SHALL be refused when the holding without the trade is invalid.

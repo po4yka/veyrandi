@@ -12,7 +12,9 @@ public enum NativePlanLifecycle {
     public static func transition(
         _ plan: NativePlan, to status: NativePlanStatus, reason: String?, at instant: Date
     ) throws -> NativePlan {
-        guard status != .completed, status != plan.status else {
+        // A completed or cancelled plan can only be reopened, as a draft or an active plan.
+        let closed = plan.status == .completed || plan.status == .cancelled
+        guard status != .completed, status != plan.status, !closed || status == .active || status == .draft else {
             throw DomainValidationError.invalidState("plan transition")
         }
         return try record(plan, status: status, reason: reason, at: instant)
@@ -50,9 +52,17 @@ public enum NativePlanLifecycle {
         guard let value = result.value else {
             throw DomainValidationError.invalidState("plan completion")
         }
+        // Core counts a stage through a required cost. A plan with only optional costs has none, so its stages
+        // that are not deposits are checked here.
+        let seen = Set(input.records.stages.map(\.id))
+        let loose = try plan.stages.filter { stage in
+            let paid = try plan.payments.filter { $0.stage == stage.id && $0.role == .payment }
+                .reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
+            return !seen.contains(stage.id) && !plan.waivedStages.contains(stage.id) && paid.amount < stage.amount.amount
+        }
         return .init(
-            canComplete: value.canComplete, missingCosts: value.missingFulfilment,
-            unsettledStages: value.unsettledStages)
+            canComplete: value.canComplete && loose.isEmpty, missingCosts: value.missingFulfilment,
+            unsettledStages: value.unsettledStages.union(loose.map(\.id)))
     }
 }
 

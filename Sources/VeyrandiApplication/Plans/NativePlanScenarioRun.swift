@@ -39,13 +39,26 @@ public enum NativePlanScenarioRun {
         market: NativePlanScenarioMarket
     ) throws -> NativePlanScenarioResult {
         let (cutoff, rates, reporting) = (market.cutoff, market.rates, market.reporting)
+        func money(_ quantity: ExactQuantity) throws -> Money {
+            try MoneyCalculations.quantize(quantity, using: .init(scale: reporting.minorUnits)).money
+        }
         let spaceID = read.ledger.spaceID
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: plan.createdAt)
         let end = try NativePayInPartsSchedule.month(cutoff, plus: scenario.horizonMonths)
         let horizon = try FinancialDateRange(start: cutoff, end: end)
         var records = ForecastRecords()
         records.rates = try NativeGoalAnalysis.selectedRates(rates, cutoff: cutoff)
+        let context = try FinancialCalculationContext(
+            basis: read.basis, cutoff: cutoff, reportingCurrency: reporting, rates: records.rates)
+        // The floor is entered in the reporting currency of that day; after a change of it, the rates convert it.
+        guard let floor = try context.converted(scenario.floor).map(money) else {
+            throw DomainValidationError.missingReference("scenario floor rate")
+        }
         var complete = try appendObligations(scenario, plan: plan, plans: plans, to: &records, metadata: metadata)
+        complete =
+            try appendUnstagedCosts(
+                scenario, plan: plan, plans: plans, to: &records, read: read, market: market, metadata: metadata)
+            && complete
         complete =
             try appendSubscriptions(
                 read.ledger.planning.subscriptions, to: &records, horizon: horizon, metadata: metadata) && complete
@@ -60,16 +73,13 @@ public enum NativePlanScenarioRun {
         let run = try ForecastRun.evaluate(
             read: read.forecastRead(
                 cutoff: cutoff, horizon: horizon, reportingCurrency: reporting, records: records,
-                balanceFloor: scenario.floor),
+                balanceFloor: floor),
             currentReadBasis: read.basis)
         let path = run.reportingPath
-        func money(_ quantity: ExactQuantity) throws -> Money {
-            try MoneyCalculations.quantize(quantity, using: .init(scale: reporting.minorUnits)).money
-        }
         let points = try path.points.map { NativePlanScenarioPoint(date: $0.date, balance: try money($0.balance)) }
         let start = try money(path.initial)
         let minimum = try money(path.minimum)
-        let floorGap = try scenario.floor.subtracting(minimum)
+        let floorGap = try floor.subtracting(minimum)
         return .init(
             start: start, points: points, minimum: minimum, end: points.last?.balance ?? start,
             shortfall: floorGap.amount.isNegative ? Money(.zero, currency: reporting) : floorGap,
@@ -100,6 +110,35 @@ public enum NativePlanScenarioRun {
                         id: .init(stage.id.rawValue), metadata: metadata,
                         terms: .init(direction: .payable, due: left, dueDate: due, owner: .plan(owner))))
             }
+        }
+        return complete
+    }
+
+    /// A plan with no stage to pay has no payment schedule, so its amount still to pay is one payment on its
+    /// target date. This plan counts the option of the scenario. False when the date or the amount is unknown.
+    private static func appendUnstagedCosts(  // swiftlint:disable:this function_parameter_count
+        _ scenario: NativePlanScenario, plan: NativePlan, plans: [NativePlan], to records: inout ForecastRecords,
+        read: FinancialEngineRead, market: NativePlanScenarioMarket, metadata: RecordMetadata
+    ) throws -> Bool {
+        var complete = true
+        var subject = plan
+        subject.selectedOption = scenario.option ?? plan.selectedOption
+        let others = plans.filter { $0.id != plan.id && $0.status == .active && !$0.archived }
+        for item in others + [subject] where item.stages.allSatisfy({ item.waivedStages.contains($0.id) }) {
+            // A plan with no amount at all has nothing to leave out.
+            guard item.estimate != nil || !item.selectedCosts.isEmpty else { continue }
+            let figures = try NativePlanAnalysis.evaluate(
+                item, read: read, cutoff: market.cutoff, rates: market.rates, reporting: market.reporting)
+            guard figures.cost.complete, let left = figures.stillToPay, let due = item.targetDate else {
+                complete = false
+                continue
+            }
+            guard !left.amount.isZero else { continue }
+            let owner = ScopedReference<PlannedSpending>(spaceID: metadata.spaceID, id: .init(item.id))
+            records.obligations.append(
+                try Obligation(
+                    id: .init(item.id), metadata: metadata,
+                    terms: .init(direction: .payable, due: left, dueDate: due, owner: .plan(owner))))
         }
         return complete
     }
