@@ -43,7 +43,15 @@
                 }
                 ForEach(returns) { reminder in
                     LabeledContent {
-                        Text.shell("Remind on \(text.day(reminder.remindOn))")
+                        // A reminder whose time has passed sends no late notification; the row says so.
+                        if let today,
+                            NativePurchaseReviews.reminderPassed(
+                                reminder, today: today, hour: Calendar.current.component(.hour, from: Date()))
+                        {
+                            Text.shell("Reminder time passed")
+                        } else {
+                            Text.shell("Remind on \(text.day(reminder.remindOn))")
+                        }
                     } label: {
                         Text(verbatim: NativePurchaseCatalog.title(of: reminder.event, in: ledger.book))
                         Text.shell("Return by \(text.day(reminder.returnBy))")
@@ -144,16 +152,17 @@
             }
         }
 
-        /// A recorded refund marks the purchase refunded and locks the toggle; the toggle is for a refund made
-        /// elsewhere.
+        /// A recorded refund, from this sheet or from the record page, marks the purchase refunded and locks the
+        /// toggle; the toggle is for a refund made elsewhere.
         private func refundToggle(_ binding: Binding<NativePurchaseReview>) -> some View {
-            Toggle(
+            let recorded = ledger.book.map { !$0.linkedRecords(of: purchase.event).isEmpty } ?? false
+            return Toggle(
                 isOn: Binding(
-                    get: { binding.wrappedValue.isRefunded }, set: { binding.wrappedValue.refunded = $0 })
+                    get: { recorded || binding.wrappedValue.isRefunded }, set: { binding.wrappedValue.refunded = $0 })
             ) {
                 Text.shell("Refunded")
             }
-            .disabled(binding.wrappedValue.refunds.isEmpty == false)
+            .disabled(recorded || binding.wrappedValue.refunds.isEmpty == false)
         }
 
         @ViewBuilder private var refunds: some View {
