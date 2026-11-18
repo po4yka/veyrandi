@@ -245,31 +245,18 @@
             await commit(prepared, at: instant)
         }
 
+        /// Each Save prepares a new command under the operation of the sheet, so a refused command must leave no
+        /// kept review: `commitOnce` takes it back. Only an unknown outcome keeps its command, and the next Save
+        /// sends that command again.
         private func commit(_ prepared: NativeGoalReleasePrepared, at instant: Date) async {
-            if await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) {
+            if await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) {
                 dismiss()
             } else if ledger.failure == .unknownOutcome {
                 unresolved = prepared
                 failure = "The save outcome is unknown. Retry the original command or check its outcome."
             } else {
-                // A failed command is still kept under this operation. It is taken back here: the next save
-                // prepares a new command for the same operation, and Unfinished changes must not hold the old one.
                 unresolved = nil
-                let identity = prepared.command.identity
-                switch await ledger.abandonReviewedCommand(
-                    operationID: identity.operationID, payloadDigest: identity.payloadDigest,
-                    expectedBasis: prepared.expectedBasis)
-                {
-                case .saved: dismiss()
-                case .discarded: failure = "Could not save"
-                case .blocked:
-                    if ledger.failure == .conflict {
-                        failure = "Could not save"
-                    } else {
-                        unresolved = prepared
-                        failure = "The save outcome is unknown. Retry the original command or check its outcome."
-                    }
-                }
+                failure = "Could not save"
             }
         }
     }
