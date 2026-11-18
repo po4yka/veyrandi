@@ -7,7 +7,7 @@ import VeyrandiCore
 public struct NativeRecordCSVEncoder: NativeRecordCSVEncoding {
     public init() {}
     public func encode(_ archive: NativeDataArchive) throws -> Data {
-        var bytes = Data()
+        var bytes = NativeCSVCell.byteOrderMark
         try append(Self.headers.map { .scalar($0) }, to: &bytes)
         for snapshot in archive.books {
             try Task.checkCancellation()
