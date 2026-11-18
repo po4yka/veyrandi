@@ -33,9 +33,16 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         }
         guard authorization.permitsScheduling else { return }
         let language = NativeUpcomingDueNotificationCodec.language(locale)
-        for reminder in reminders {
+        let planned = reminders.compactMap {
+            reminder -> (reminder: SystemSurfaceDueReminder, trigger: UNCalendarNotificationTrigger)? in
             guard let components = NativeUpcomingDueNotificationCodec.fireDate(reminder, timeZone: timeZone, now: now)
-            else { continue }
+            else { return nil }
+            return (reminder, UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+        }
+        let kept = NativeNotificationBudget.kept(planned, for: .upcomingDue) {
+            $0.trigger.nextTriggerDate() ?? .distantFuture
+        }
+        for (reminder, trigger) in kept {
             let content = UNMutableNotificationContent()
             content.title = NativeUpcomingDueNotificationCodec.title(
                 reminder.disclosure, language: language, leadDays: reminder.leadDays)
@@ -45,7 +52,7 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
             if let link = reminder.link { content.userInfo = ["link": link.url.absoluteString] }
             let request = UNNotificationRequest(
                 identifier: NativeUpcomingDueNotificationCodec.identifier(reminder, namespace: namespace),
-                content: content, trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+                content: content, trigger: trigger)
             try Task.checkCancellation()
             try await center.add(request)
         }

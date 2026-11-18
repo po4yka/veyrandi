@@ -10,25 +10,29 @@ public protocol NativeBudgetWarningCenter: Sendable {
 
 /// Real local OS delivery of budget warnings. An accepted request is not delivery evidence.
 public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
-    private let center = UNUserNotificationCenter.current()
     private let namespace: UUID?
     private let sent: NativeSentBudgetWarnings
+    private let system: any NativeNotificationSystem
 
     public init(isolatedTestNamespace: UUID? = nil, defaults: UserDefaults = .standard) {
         namespace = isolatedTestNamespace
         sent = NativeSentBudgetWarnings(namespace: isolatedTestNamespace, defaults: defaults)
+        system = UserNotificationsSystem()
     }
 
+    init(namespace: UUID?, defaults: UserDefaults, system: any NativeNotificationSystem) {
+        self.namespace = namespace
+        sent = NativeSentBudgetWarnings(namespace: namespace, defaults: defaults)
+        self.system = system
+    }
+
+    /// A warning is remembered only after the system accepted it, so a failed or refused send tries again. One call
+    /// sends no more than the share of the notification budget; the next call sends the others.
     public func send(_ warnings: [SystemSurfaceBudgetWarning], locale: Locale) async throws {
         let new = warnings.filter { !sent.contains($0.id) }
         guard !new.isEmpty else { return }
-        let authorization = try await NativeNotificationRead.value { reply in
-            UNUserNotificationCenter.current().getNotificationSettings { settings in
-                reply(NativeDailyLoggingNotificationCodec.authorization(settings))
-            }
-        }
-        guard authorization.permitsScheduling else { return }
-        for warning in new {
+        guard try await system.authorization().permitsScheduling else { return }
+        for warning in new.prefix(NativeNotificationBudget.Center.budgetWarning.share) {
             let content = UNMutableNotificationContent()
             content.title = NativeBudgetWarningNotificationCodec.title(warning.disclosure, locale: locale)
             content.body = NativeBudgetWarningNotificationCodec.body(warning.disclosure, locale: locale)
@@ -38,7 +42,7 @@ public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
                 identifier: NativeBudgetWarningNotificationCodec.identifier(warning, namespace: namespace),
                 content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false))
             try Task.checkCancellation()
-            try await center.add(request)
+            try await system.add(request)
             sent.insert(warning.id)
         }
     }
