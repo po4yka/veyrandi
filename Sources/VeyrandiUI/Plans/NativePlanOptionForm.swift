@@ -86,6 +86,7 @@
                         Text.shell("Remove option")
                     }
                     .accessibilityIdentifier("native.plan.option.remove")
+                    .disabled(life?.isSaving != false)
                 }
                 .confirmationDialog(Text.shell("Remove option"), isPresented: $removing) {
                     Button(role: .destructive) {
@@ -106,8 +107,11 @@
             message = nil
             let id = option?.id
             return await life.updatePlan(plan.id) { plan in
-                if let id, let index = plan.options.firstIndex(where: { $0.id == id }) {
-                    plan.options[index].name = trimmed
+                if let id {
+                    // An option that another window removed stays removed; an edit never adds it again as new.
+                    if let index = plan.options.firstIndex(where: { $0.id == id }) {
+                        plan.options[index].name = trimmed
+                    }
                 } else {
                     plan.options.append(.init(name: trimmed))
                 }
@@ -123,7 +127,7 @@
                     plan.scenarios[index].option = nil
                 }
             }
-            if removed { dismiss() }
+            if removed { dismiss() } else { message = "Could not save" }
         }
     }
 #endif
