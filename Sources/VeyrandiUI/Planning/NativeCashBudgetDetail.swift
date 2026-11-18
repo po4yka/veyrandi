@@ -37,7 +37,8 @@
     }
 
     extension NativeCashBudgetDetail {
-        var body: some View {
+        // The builder is not inferred here, because the View conformance is on the type declaration.
+        @ViewBuilder var body: some View {
             let captured = evaluation
             List {
                 if let source {
