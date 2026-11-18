@@ -36,7 +36,7 @@ OVERVIEW_COLORSET_SOURCES = {
     'OverviewWarning': ('status', 'warn'),
     # The Lumen foundation of docs/design/overview-visual-foundation.md.
     **{'Lumen' + role[0].upper() + role[1:]: ('lumen', role) for role in (
-        'page', 'card', 'surplusA', 'surplusB', 'surplusC', 'deficitA', 'deficitB', 'deficitC',
+        'page', 'card', 'surplusA', 'surplusB', 'surplusC', 'neutralC', 'deficitA', 'deficitB', 'deficitC',
         'arcSurplusA', 'arcSurplusB', 'arcDeficitA', 'arcDeficitB')},
 }
 SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity')) + r')\.colorset$')

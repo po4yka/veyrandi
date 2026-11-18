@@ -38,13 +38,13 @@ data is the light:
 | --- | --- | --- |
 | `surplus` | income is equal to or more than spending | mint, azure, violet |
 | `deficit` | spending is more than income | amber, coral, magenta |
-| `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet |
+| `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet, sky |
 
 The aurora is fixed to the screen; the page scrolls over it. Each color has
 a limit: 92 % of the alpha at which the secondary ink still has 4.5:1 on that
 color (`LumenMood.limits`). In light mode the limits are 61 %, 32 %, and 44 %
 for mint, azure, and violet, and 63 %, 32 %, and 46 % for amber, coral, and
-magenta. A curtain has two strengths. Under the bars it has the full limits
+magenta, and 52 % for sky. A curtain has two strengths. Under the bars it has the full limits
 (the crown). Below the bars it falls to 70 % of the limits, which it reaches
 420 pt below them. When the page scrolls 200 pt, that depth falls to 180 pt,
 so the cards have a calm ground. The tint between the curtains falls in
@@ -87,7 +87,8 @@ The values are in `color-tokens.json`, section `lumen`.
   expense); warning `OverviewWarning`; an overspend only uses
   `OverviewNegative`.
 - Aurora stops, dark: surplus `#19C3A6`, `#2F7BFF`, `#6B4BFF`; deficit
-  `#FF9F1C`, `#FF5A3C`, `#C2337A`. The light values are the pastel forms.
+  `#FF9F1C`, `#FF5A3C`, `#C2337A`; the sky of the neutral mood `#1E9BD8`.
+  The light values are the pastel forms.
 - A tile can carry a wash of the color of its subject (`lumenCard(hue:)`):
   the top category, income green for Net worth, warning for Liabilities, the
   tint for the others. The wash adds no meaning that the title does not give.

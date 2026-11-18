@@ -390,6 +390,12 @@
       "icl": "#E5DFFE",
       "icd": "#33247C"
     },
+    "neutralC": {
+      "light": "#9BD3F5",
+      "dark": "#1E9BD8",
+      "icl": "#D2ECFB",
+      "icd": "#10537A"
+    },
     "deficitA": {
       "light": "#FFC978",
       "dark": "#FF9F1C",
