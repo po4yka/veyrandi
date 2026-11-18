@@ -22,6 +22,22 @@ struct NativeAutomaticBackupRetentionTests {
         #expect(!kept.contains { $0.createdAt == date(12) })
     }
 
+    @Test("Two due runs at the same time make one backup")
+    func concurrentDueRuns() async throws {
+        let store = AutomaticBackupTestStore()
+        let service = NativeAutomaticBackupService(store: store) { instant in
+            try await Task.sleep(for: .milliseconds(50))
+            return try await AutomaticBackupTestSeal.seal(instant)
+        }
+        try await service.setEnabled(true)
+        let instant = date(5)
+        async let first = service.runIfDue(at: instant, calendar: Calendar(identifier: .gregorian))
+        async let second = service.runIfDue(at: instant, calendar: Calendar(identifier: .gregorian))
+        let made = try await [first, second]
+        #expect(made.filter { $0 }.count == 1)
+        #expect(await store.backups().count == 1)
+    }
+
     @Test("A settings file that cannot be written does not turn a kept backup into a failure")
     func settingsWriteFailure() async throws {
         let store = FailingSettingsStore()

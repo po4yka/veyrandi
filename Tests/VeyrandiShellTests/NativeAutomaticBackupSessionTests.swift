@@ -59,8 +59,7 @@ struct NativeAutomaticBackupSessionTests {
         #expect(bad.settings.lastFailure != nil)
         #expect(bad.backups.count == 1)
         #expect(!bad.busy)
-        // run() sets the failure, then load() clears it, so Settings shows no failure state.
-        withKnownIssue("load() after run() clears the failure flag") { #expect(bad.failed) }
+        #expect(bad.failed)
     }
 
     @Test("A due run at launch makes a backup only when the switch is on")
