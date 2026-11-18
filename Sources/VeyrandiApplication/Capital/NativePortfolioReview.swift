@@ -36,19 +36,20 @@ public struct NativePortfolioReview: Hashable, Sendable {
             guard let asset = assets.first(where: { $0.asset.id == plan.position.asset.id }),
                 plan.position.basis.asOf <= query.today
             else { continue }
-            if !valued.held.contains(asset.asset.id) { valued.held.append(asset.asset.id) }
-            let reference = ScopedReference<Asset>(spaceID: read.basis.spaceID, id: asset.asset.id)
-            guard
-                let holding = try AssetPositionRun.evaluate(
-                    plan.holdingInput(asset: asset, events: read.ledger.events, units: read.ledger.units),
-                    context: context, currentBasis: read.basis
-                ).value
-            else { valued.unpriced.append(reference); continue }
+            let found = try AssetPositionRun.evaluate(
+                plan.holdingInput(asset: asset, assets: assets, events: read.ledger.events, units: read.ledger.units),
+                context: context, currentBasis: read.basis
+            ).value
+            // After a conversion the holding is of the target asset, which is the asset held and priced.
+            let priced = found?.pricedAsset(source: asset, assets: assets) ?? asset
+            if !valued.held.contains(priced.asset.id) { valued.held.append(priced.asset.id) }
+            let reference = ScopedReference<Asset>(spaceID: read.basis.spaceID, id: priced.asset.id)
+            guard let holding = found else { valued.unpriced.append(reference); continue }
             let policy = try ValuationQuotePolicy(
-                asOfInstant: query.valuationInstant, maximumAgeBySource: asset.maximumAgeBySource,
-                explicitQuote: asset.selectedQuote)
+                asOfInstant: query.valuationInstant, maximumAgeBySource: priced.maximumAgeBySource,
+                explicitQuote: priced.selectedQuote)
             let valuation = try ValuationEngine.evaluate(
-                holding: holding, quotes: asset.selectedQuote == nil ? [] : asset.quotes, policy: policy,
+                holding: holding, quotes: priced.selectedQuote == nil ? [] : priced.quotes, policy: policy,
                 context: context, currentBasis: read.basis)
             guard let result = valuation.value, result.reportingValue != nil else {
                 valued.unpriced.append(reference); continue

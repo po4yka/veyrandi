@@ -27,12 +27,12 @@ extension LedgerBook {
     private func validateInvestment(_ plan: InvestmentHoldingPlan, asset: InvestmentAsset) throws {
         let dates =
             plan.records.movements.map { $0.definition.date } + plan.records.trades.map { $0.terms.date }
-            + asset.actions.map(\.date)
+            + plan.chainActions(asset: asset, assets: capital.assets).map(\.date)
         let cutoff = dates.max().map { max($0, plan.position.basis.asOf) } ?? plan.position.basis.asOf
-        let input = plan.holdingInput(asset: asset, events: events, units: units)
+        let input = plan.holdingInput(asset: asset, assets: capital.assets, events: events, units: units)
         try AssetPositionRun.validateInput(input, space: spaceID, cutoff: cutoff)
         try requireDistributionCash(asset)
-        let history = plan.costInput(asset: asset, events: events, units: units)
+        let history = plan.costInput(asset: asset, assets: capital.assets, events: events, units: units)
         try CostBasisHistoryValidation.validate(history, space: spaceID, cutoff: cutoff)
         guard plan.position.metadata.state.hasFinancialEffect else { return }
         var holding = AssetHoldingState(input: input)
