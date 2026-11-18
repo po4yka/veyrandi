@@ -24,7 +24,7 @@ struct ForecastRunPaths {
             let start = initial[currency] ?? .zero
             paths.append(
                 try path(
-                    currency: currency, initial: start, changes: changes, dates: dates,
+                    currency: currency, initial: start, changes: changes, dates: dates, floor: .zero,
                     coverage: ForecastRunCoverage.native(currency: currency, read: read, gaps: gaps)))
             guard
                 let factor = try FundingArithmetic.converted(
@@ -43,16 +43,17 @@ struct ForecastRunPaths {
         }
         let reporting = try path(
             currency: read.reportingCurrency, initial: reportingInitial, changes: reportingChanges,
-            dates: dates,
+            dates: dates, floor: ExactRational(read.balanceFloor.amount),
             coverage: ForecastRunCoverage.reporting(read: read, gaps: gaps))
         return (paths, reporting)
     }
 
+    /// The balance floor is one reporting amount for all money, so only the reporting path has a floor. A native
+    /// path holds part of the money, so its floor is zero.
     private func path(
         currency: Currency, initial: ExactRational, changes: [FinancialDate: ExactRational],
-        dates: [FinancialDate], coverage: CalculationCoverage
+        dates: [FinancialDate], floor: ExactRational, coverage: CalculationCoverage
     ) throws -> ForecastCurrencyPath {
-        let floor = currency == read.reportingCurrency ? ExactRational(read.balanceFloor.amount) : .zero
         var balance = initial
         var minimum = initial
         let points = try dates.map { date -> ForecastPoint in

@@ -11,7 +11,8 @@ extension BudgetEngine {
     ) throws -> FinancialCalculationResult<[FinancialDate: ExactQuantity]> {
         try context.requireCurrent(current)
         try validate(input, context: context)
-        guard input.periods.contains(where: { $0.id == period.id }) else {
+        // The stored period decides the dates and the state, not the copy that the caller holds.
+        guard let period = input.periods.first(where: { $0.id == period.id }) else {
             throw DomainValidationError.missingReference("budget period")
         }
         let context = try capturing(input, in: context)

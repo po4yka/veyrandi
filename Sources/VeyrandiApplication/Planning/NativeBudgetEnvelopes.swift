@@ -84,7 +84,9 @@ public enum NativeBudgetEnvelopeAnalysis {
             throw DomainValidationError.conflict
         }
         let names = Dictionary(read.ledger.catalog.categories.map { ($0.id, $0.name) }) { first, _ in first }
-        return try plan.rules.filter { $0.limit != nil }.sorted { $0.rank < $1.rank }.map { rule in
+        // A rule without financial effect is no envelope and has no capacity.
+        return try plan.rules.filter { $0.limit != nil && $0.metadata.state.hasFinancialEffect }
+            .sorted { $0.rank < $1.rank }.map { rule in
             guard let limit = rule.limit, let category = rule.selection.categories.first else {
                 throw DomainValidationError.invalidValue("budget envelope shape")
             }

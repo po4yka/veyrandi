@@ -35,6 +35,11 @@ struct ForecastRunBoundaryTests {
         #expect(end.balance == MoneyCalculations.quantity(try Money("-50", currency: .eur)))
         #expect(end.deficit == MoneyCalculations.quantity(try Money("50", currency: .eur)))
         #expect(end.floorShortage == MoneyCalculations.quantity(try Money("75", currency: .eur)))
+        // The floor is one reporting amount for all money, so a native path has a floor of zero: its floor
+        // shortage is its deficit, not the 75 of the reporting path.
+        let native = try #require(run.currencyPaths.first { $0.currency == .eur }?.points.last)
+        #expect(native.balance == end.balance)
+        #expect(native.floorShortage == native.deficit)
         let paymentDate = try executionDay(5)
         #expect(run.reportingPath.points.filter { $0.date == paymentDate }.count == 1)
     }
