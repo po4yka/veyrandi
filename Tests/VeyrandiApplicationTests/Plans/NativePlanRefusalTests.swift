@@ -140,6 +140,69 @@ struct NativePlanRefusalTests {
         }
     }
 
+    @Test(arguments: [NativePlanStatus.completed, .cancelled])
+    func aClosedPlanCanOnlyBeReopened(closed: NativePlanStatus) throws {
+        var target = plan()
+        target.status = closed
+        for status in [NativePlanStatus.onHold, .cancelled, .completed] where status != closed {
+            #expect(throws: DomainValidationError.invalidState("plan transition")) {
+                _ = try NativePlanLifecycle.transition(target, to: status, reason: nil, at: fixture.instant)
+            }
+        }
+        for status in [NativePlanStatus.active, .draft] {
+            #expect(try NativePlanLifecycle.transition(target, to: status, reason: nil, at: fixture.instant).status == status)
+        }
+    }
+
+    @Test func anUnpaidStageBlocksCompletionWhenEachCostIsOptional() throws {
+        let stage = NativePlanStage(name: "Payment", amount: try eur("100"))
+        let target = NativePlan(
+            name: "Move", kind: .relocation, status: .active,
+            costs: [.init(name: "Extra", required: false, price: try eur("100"))], stages: [stage],
+            createdAt: fixture.instant, updatedAt: fixture.instant)
+        let check = try NativePlanLifecycle.completion(target, read: fixture.read(book), cutoff: fixture.day)
+        #expect(check.unsettledStages == [stage.id])
+        #expect(!check.canComplete)
+    }
+
+    // MARK: Scenarios
+
+    private func run(_ scenario: NativePlanScenario, _ target: NativePlan, rates: [ExchangeRateBasis] = [])
+        throws -> NativePlanScenarioResult
+    {
+        try NativePlanScenarioRun.evaluate(
+            scenario, plan: target, plans: [target], read: fixture.read(book),
+            market: .init(cutoff: fixture.day, rates: rates, reporting: .eur))
+    }
+
+    @Test func anOptionWithoutStagesIsDueOnTheTargetDate() throws {
+        let cheap = NativePlanOption(name: "Cheap", costs: [.init(name: "Unit", price: try eur("500"))])
+        let dear = NativePlanOption(name: "Dear", costs: [.init(name: "Unit", price: try eur("5000"))])
+        var target = NativePlan(
+            name: "Move", kind: .relocation, status: .active, targetDate: try fixture.day.adding(days: 10),
+            options: [cheap, dear], selectedOption: cheap.id, createdAt: fixture.instant, updatedAt: fixture.instant)
+        let saved = try run(.init(name: "Saved", floor: eur("0")), target)
+        #expect(try saved.end == eur("100"))
+        #expect(saved.complete)
+        let other = try run(.init(name: "Dear", floor: eur("0"), option: dear.id), target)
+        #expect(try other.minimum == eur("-4400"))
+        #expect(try other.shortfall == eur("4400"))
+        target.targetDate = nil
+        let undated = try run(.init(name: "Undated", floor: eur("0")), target)
+        #expect(!undated.complete)
+        #expect(try undated.end == eur("600"))
+    }
+
+    @Test func aFloorInAnotherCurrencyIsConvertedOrRefused() throws {
+        let target = plan(stages: [.init(name: "Bill", amount: try eur("590"), dueDate: try fixture.day.adding(days: 5))])
+        let scenario = NativePlanScenario(name: "Floor", floor: try Money("22", currency: .usd))
+        #expect(throws: DomainValidationError.missingReference("scenario floor rate")) { _ = try run(scenario, target) }
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+            provenance: .init(source: "Manual", date: fixture.day, manualOverride: true))
+        #expect(try run(scenario, target, rates: [rate]).shortfall == eur("1"))
+    }
+
     // MARK: Reviewed use
 
     @Test func aReviewedPlanUseNeedsAKnownTimeZone() throws {

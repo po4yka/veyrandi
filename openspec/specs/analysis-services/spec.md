@@ -130,7 +130,7 @@ but not sent SHALL NOT start a request.
 
 ### Requirement: Free conversation prose and amount validation
 
-Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before any part of the reply shows. Application SHALL show the amount of the value, never model text. A reply with an unknown token, a digit, a currency symbol, a currency code, or an amount word outside its tokens SHALL be refused with no sentence shown.
+Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept.
 
 #### Scenario: Reply with a checked amount
 - **WHEN** a reply writes a token for a value of the run and names its evidence
@@ -140,11 +140,36 @@ Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL 
 #### Scenario: Reply with an unvalidated amount
 - **WHEN** a reply writes an amount in its text, or a token that the run does not hold
 - **THEN** the run state is refused with the failure `unverifiedAmount`
-- **AND** no sentence of the reply shows and no amount of the reply is stored as an answer
+- **AND** no sentence of the reply stays on the page and no amount of the reply is stored as an answer
 
 #### Scenario: Ledger changes during generation
 - **WHEN** a value of the run changes before the reply check finishes
 - **THEN** the run fails with `staleReview` and no sentence shows
+
+### Requirement: Counts and periods in digits
+
+A reply SHALL write a count or a period in digits, never in words (owner decision 2026-11-18). Application SHALL accept a number in the text only as a date in the form of the input (year-month-day) or as a whole number of at most four digits directly before the word that it counts, in the form that agrees with the number, or before its month name. Application SHALL refuse a number word in English or Russian, and each other number, as `unverifiedAmount`. The forms of `one` and `один` are also pronouns and are not number words here.
+
+#### Scenario: Count and period in digits
+- **WHEN** a reply writes "Spending rose over 3 days in 2 categories since 2026-10-01."
+- **THEN** the sentence passes the check and shows as written
+
+#### Scenario: Number word or bare number
+- **WHEN** a reply writes "You spent about fifty on food.", "Это заняло три дня.", "You spent 50 on food.", "There was a 1200 charge." or "It rose by 20%."
+- **THEN** the run state is refused with the failure `unverifiedAmount`
+
+### Requirement: Provisional streamed sentences
+
+While the model writes, the page MAY show the complete sentences that arrived, in order, marked as provisional. This follows `DESIGN.md` section 7 and `docs/architecture/ai-and-insights.md`. Each provisional sentence SHALL pass the same amount check as the final answer and SHALL show a placeholder in place of each amount. The first sentence that fails the check SHALL end the provisional text. A refused, stale or failed reply SHALL show its failure state in place of the provisional text.
+
+#### Scenario: Sentences arrive before the reply is complete
+- **WHEN** two complete sentences of a reply arrived and the second one names a value token
+- **THEN** the page shows both sentences as provisional, with a placeholder in place of the amount
+- **AND** the amount shows only after the complete reply passes the check
+
+#### Scenario: Streamed sentence with an unvalidated amount
+- **WHEN** a streamed sentence writes an amount in its text
+- **THEN** that sentence and each later one do not show as provisional text
 
 ### Requirement: Conversation threads
 
@@ -181,3 +206,7 @@ A model reply SHALL only propose a change. A proposed change SHALL apply only af
 #### Scenario: Partial failure
 - **WHEN** one included change saves and a later one fails
 - **THEN** the first row shows Saved and the later row shows Not saved with its reason
+
+#### Scenario: Apply is cancelled
+- **WHEN** the Apply task is cancelled after the first of two included rows was saved
+- **THEN** the second row sends no command and shows no result, and the first row stays Saved

@@ -237,8 +237,7 @@ struct NativePlanWorkflowTests {
             event.id, payment: payment, plans: [link.plan], read: fixture.read(consumed), context: linkContext)
         #expect(done.command == nil)
         #expect(done.plan.payments == link.plan.payments)
-        let held = try NativePlanFundingPreparation.held(
-            plan, currency: .eur, read: fixture.read(consumed), cutoff: linkContext.cutoff)
+        let held = try NativePlanFundingPreparation.held(plan, currency: .eur, read: fixture.read(consumed))
         #expect(held.amount.isZero)
 
         let keptBefore = NativePlanRecords.planWithoutNewRecord(

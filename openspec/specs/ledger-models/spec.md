@@ -1057,11 +1057,15 @@ The model SHALL receive only fact identifiers, change kinds, and change ranks, f
 - **THEN** the request has fact identifiers, kinds, and ranks, and no category name or amount
 
 ### Requirement: Native shared trip balance
-A trip with two or more people SHALL split each linked expense, less refunds, equally in minor units, with the remainder to the first people, and SHALL keep balances per currency. Settle up SHALL propose the fewest transfers and, on confirmation, store them as a settlement of the trip. It SHALL write no ledger transaction.
+A trip with two or more people SHALL split each linked expense, less refunds, equally in minor units, with the remainder to the first people, and SHALL keep balances per currency. The balance SHALL count the records that the trip "spent" figure counts: an expense, a fee or a retained deposit, less refunds, dated today or earlier and not excluded from reports. Settle up SHALL propose the fewest transfers and, on confirmation, store them as a settlement of the trip. It SHALL write no ledger transaction.
 
 #### Scenario: Uneven payments
 - **WHEN** three people share a trip, you pay 100.00 EUR and the second person pays 20.01 EUR
 - **THEN** the shares are 40.01, 40.00, and 40.00 EUR and the balances are 59.99, -19.99, and -40.00 EUR
+
+#### Scenario: Record that the spent figure leaves out
+- **WHEN** a linked expense is dated after today or is excluded from reports
+- **THEN** the balance and the spent figure both leave it out
 
 #### Scenario: Confirmed settlement
 - **WHEN** the proposed transfers are confirmed

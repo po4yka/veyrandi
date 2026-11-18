@@ -184,6 +184,9 @@ struct NativeLifeRecordsTests {
                     ExactRational(ExactDecimal(integer: 10)),
                     netPerHour: .init(value: ExactRational(ExactDecimal(integer: 9)), unit: .money(.eur)), terms: terms)
         )
+        // A deduction of 100 % has terms, so the reason is the net pay, not missing terms.
+        job.terms = [try hourly(deduction: "1", from: try fixture.day(9, 1))]
+        #expect(try NativeWorkRecords.purchaseHours(for: fixture.money("90.00"), job: job, on: day) == .noNetPay)
         var fixed = try NativeJobTerms(
             starts: try fixture.day(9, 1),
             definition: .init(basis: .fixed(fixture.money("1600.00")), adjustments: .init()))

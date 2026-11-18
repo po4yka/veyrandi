@@ -10,6 +10,11 @@ public enum NativeDebtAdjustmentPreparation {
         deviceID: UUID, at instant: Date
     ) throws -> NativeDebtPrepared {
         try amount.requirePositive()
+        guard date >= source.opened else { throw DomainValidationError.invalidValue("debt fee date") }
+        // As for a rate change: a fee on or before the last settlement would change amounts that are settled.
+        if let last = source.lastEffectiveSettlementDate, date <= last {
+            throw DomainValidationError.debtBasisSettled
+        }
         let fee = try DatedDebtFee(date: date, amount: amount)
         return try prepare(
             source: source, terms: source.terms, fees: source.fees + [fee], payload: "fee \(date) \(amount)",

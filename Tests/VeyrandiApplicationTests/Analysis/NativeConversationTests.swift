@@ -125,6 +125,11 @@ struct NativeConversationTests {
         "Это пять млн руб.", "Осталось полмиллиона.", "It was five hundred thousand.", "It costs 100 yen.",
         "Paid in eur.", "Paid in GBP.", "It was half-million.",
         "Groceries rose to {v999}.",
+        "You spent about fifty on food.", "It took three days.", "Потрачено около пятидесяти.", "Это заняло три дня.",
+        "You spent 50 on food.", "You spent 500 monthly.", "It rose by 20%.", "About 1,000 days.", "It was 0.5 days.",
+        "Потрачено 50 за 3 дня.", "It was v3 days.",
+        "There was a 1200 charge.", "Spending of 1500 may exceed it.", "Ушло 1500 разными покупками.",
+        "Оплачено 1500 платежом.", "It took 3 day.",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
@@ -142,6 +147,18 @@ struct NativeConversationTests {
             ])
         }
         #expect(try await harness.ask().state == .validated)
+    }
+
+    @Test(arguments: [
+        "Spending rose over 3 days in 2 categories since 2026-10-01.", "Рост за 3 дня в 2 категориях с 1 ноября.",
+        "This one is the largest of 12 records.", "Одна из 5 записей выше остальных.",
+        "3 of 5 categories rose in 24 hours.", "Было 3 платежа и 1 покупка.",
+    ])
+    func countsAndPeriodsInDigitsPass(text: String) async throws {
+        let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
+        let record = try await harness.ask()
+        #expect(record.state == .validated)
+        #expect(record.answer?.sentences.first?.parts == [.text(text)])
     }
 
     @Test func unknownCommitOutcomeClaimsNoResult() async throws {
@@ -302,7 +319,7 @@ struct NativeConversationTests {
             let taxi = records.filter { $0.category?.id == target?.category.id }
             let groceriesTarget = prepared?.conversation.categories.first { $0.name == "Groceries" }
             return .init(
-                sentences: [.init(text: "Two records look wrong.", evidence: (groceries + taxi).map(\.id))],
+                sentences: [.init(text: "2 records look wrong.", evidence: (groceries + taxi).map(\.id))],
                 changes: groceries.prefix(1).map { .init(record: $0.id, category: target?.id ?? "") }
                     + taxi.prefix(1).map { .init(record: $0.id, category: groceriesTarget?.id ?? "") })
         }
@@ -323,6 +340,21 @@ struct NativeConversationTests {
             })
         #expect(results[changes[0].id] == .saved)
         #expect(results[changes[1].id] == .notSaved)
+
+        // A cancelled task, for example a closed preview, stops before the next row. That row claims no result.
+        var cancelledBook = fixture.book
+        calls = 0
+        let stopped = await NativeConversationApply.apply(
+            changes.map { .init(change: $0) }, record: record, deviceID: fixture.entry.device,
+            at: fixture.entry.instant,
+            read: { try fixture.entry.read(cancelledBook) },
+            commit: { command, _ in
+                calls += 1
+                cancelledBook = try cancelledBook.applying(command, at: fixture.entry.instant).book
+                withUnsafeCurrentTask { $0?.cancel() }
+            })
+        #expect(stopped == [changes[0].id: .saved])
+        #expect(calls == 1)
     }
 
     @Test func editedCategoryIsTheOneThatIsSaved() async throws {

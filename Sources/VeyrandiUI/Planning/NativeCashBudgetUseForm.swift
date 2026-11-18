@@ -13,6 +13,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var displayLocale
+        @Environment(\.nativeCurrencySession) private var rateSession
         @State private var input: NativeCashBudgetUseInput
         @State private var amountText = ""
         @State private var actualKey: String?
@@ -320,7 +321,8 @@
         }
         private var evaluation: NativeBudgetEvaluation? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeBudgetAnalysis.evaluate(input.budget.plan, read: read, cutoff: input.cutoff)
+            return try? NativeBudgetAnalysis.evaluate(
+                input.budget.plan, read: read, cutoff: input.cutoff, rates: rateSession?.value?.activeRates ?? [])
         }
         private var eligibleActuals: [Actual] {
             guard let book = ledger.book, let currency else { return [] }

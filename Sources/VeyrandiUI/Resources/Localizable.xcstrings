@@ -29253,6 +29253,24 @@
         }
       }
     },
+    "Net pay is zero on these pay terms." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net pay is zero on these pay terms."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чистая оплата по этим условиям равна нулю."
+          }
+        }
+      }
+    },
     "Net worth" : {
       "extractionState" : "manual",
       "localizations" : {

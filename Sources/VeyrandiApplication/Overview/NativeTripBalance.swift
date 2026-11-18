@@ -27,11 +27,13 @@ public struct NativeTripCurrencyBalance: Hashable, Sendable {
     }
 }
 
-/// The balance of a shared trip (the Balance card and Settle up). Each linked expense is split equally among the
-/// members; the remainder in minor units goes to the first members, so the shares add up to the expense. Amounts
+/// The balance of a shared trip (the Balance card and Settle up). It counts the records that the trip "spent"
+/// figure counts. Each linked expense is split equally among the members; the remainder in minor units goes to the first members, so the shares add up to the expense. Amounts
 /// stay in their own currency; nothing is converted.
 public enum NativeTripBalance {
-    public static func balances(_ trip: NativeOverviewTrip, ledger: LedgerBook) throws -> [NativeTripCurrencyBalance] {
+    public static func balances(
+        _ trip: NativeOverviewTrip, ledger: LedgerBook, today: FinancialDate
+    ) throws -> [NativeTripCurrencyBalance] {
         let sharing = trip.extras.sharing
         guard sharing.isShared else { return [] }
         let count = sharing.members.count
@@ -39,7 +41,10 @@ public enum NativeTripBalance {
         var share: [String: [ExactDecimal]] = [:]
         var currencies: [String: Currency] = [:]
         for event in ledger.events
-        where event.metadata.state.hasFinancialEffect && trip.linkedEventIDs.contains(event.id.rawValue) {
+        where event.metadata.state.hasFinancialEffect && trip.linkedEventIDs.contains(event.id.rawValue)
+            // The report rule of the trip "spent" figure: no record after today or excluded from reports.
+            && !event.content.annotations.excludedFromReports && event.dates.financialDate <= today
+        {
             for (currency, amount) in try spending(event) where !amount.isZero {
                 let code = currency.code
                 currencies[code] = currency
@@ -97,7 +102,7 @@ public enum NativeTripBalance {
         for component in event.components {
             let signed: ExactDecimal? =
                 switch component.purpose {
-                case .expense, .fee: component.amount.amount
+                case .expense, .fee, .retainedDeposit: component.amount.amount
                 case .refund: try component.amount.amount.negated()
                 default: nil
                 }
