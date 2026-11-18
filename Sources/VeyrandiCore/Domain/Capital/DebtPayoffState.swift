@@ -159,7 +159,9 @@ struct DebtPayoffState {
             // A payment posts interest in whole minor units, so the minimum is capped by the posted total.
             let posted = try CapitalArithmetic.money(interests[index], currency: currency(index))
             let owed = try balances[index].adding(ExactRational(posted.amount)).adding(fees[index])
-            return try CapitalArithmetic.minimum(ExactRational(request.loans[index].minimum.amount), owed)
+            // Interest that posts as zero on a loan with nothing else owed is still paid, so that it is posted.
+            let cap = owed.isZero ? try total(index) : owed
+            return try CapitalArithmetic.minimum(ExactRational(request.loans[index].minimum.amount), cap)
                 .multiplied(by: reportingMultipliers[index])
         }
     }

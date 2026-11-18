@@ -46,6 +46,7 @@ extension FundingEngine {
         if mutation.allocations.isEmpty && mutation.uses.isEmpty && mutation.reassignments.isEmpty { return run.read }
         try FundingAcceptanceValidation.activeTargets(run: run, mutation: mutation)
         try FundingAcceptanceValidation.protectedReserves(run: run, mutation: mutation)
+        try FundingAcceptanceValidation.effectiveActuals(run: run, mutation: mutation)
         var records = run.read.records
         records.allocations += mutation.allocations
         records.uses += mutation.uses
@@ -113,6 +114,18 @@ enum FundingAcceptanceValidation {
         }
     }
 
+    /// A stored use of a removed record does not count, but a new use cannot name a record that spent nothing.
+    static func effectiveActuals(run: FundingRun, mutation: FundingMutation) throws {
+        let effective = Set(
+            run.read.records.events.filter { $0.metadata.state.hasFinancialEffect }
+                .flatMap { $0.components.map(\.id) })
+        for use in mutation.uses {
+            if case .consumed(let reference) = use.kind, !effective.contains(reference.id) {
+                throw DomainValidationError.missingReference("funding consumption actual")
+            }
+        }
+    }
+
     static func reserves(before: FundingRun, after: FundingRun, mutation: FundingMutation) throws {
         for reference in mutation.confirmedReserveReductions {
             try reference.require(spaceID: before.read.basis.spaceID)
@@ -124,9 +137,13 @@ enum FundingAcceptanceValidation {
             guard let minimum = target.definition.minimumReserve else { continue }
             let reference = ScopedReference(spaceID: after.read.basis.spaceID, id: target.id)
             if mutation.confirmedReserveReductions.contains(reference) { continue }
-            // A target that the mutation leaves unchanged keeps its reserve, so it needs no rate.
-            let allocations = after.read.records.allocations.filter { $0.target == reference }
-            if allocations.allSatisfy({ before.outstanding[$0.id] == after.outstanding[$0.id] }) { continue }
+            // A target that the mutation leaves unchanged keeps its reserve, so it needs no rate. An allocation
+            // counts when it names the target in either run, so a moved or removed allocation is a change.
+            let earlier = before.read.records.allocations.filter { $0.target == reference }.map(\.id)
+            let later = after.read.records.allocations.filter { $0.target == reference }.map(\.id)
+            if Set(earlier) == Set(later),
+                later.allSatisfy({ before.outstanding[$0] == after.outstanding[$0] })
+            { continue }
             let old = try funded(target: reference, currency: minimum.currency, run: before)
             let next = try funded(target: reference, currency: minimum.currency, run: after)
             let floor = try FundingArithmetic.minimum(old, ExactRational(minimum.amount))

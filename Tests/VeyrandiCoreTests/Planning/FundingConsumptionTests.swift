@@ -60,6 +60,18 @@ struct FundingConsumptionTests {
         #expect(trashed.outstanding[allocation.id] == (try Money("300", currency: .eur)))
         #expect(trashed.actualCoverage.isEmpty)
 
+        // A new use cannot name the removed record.
+        var mutation = FundingMutation()
+        mutation.uses = [
+            try FundingUse(
+                metadata: RecordMetadata(spaceID: basis.spaceID),
+                allocation: .init(spaceID: basis.spaceID, id: allocation.id),
+                money: Money("50", currency: .eur), kind: .consumed(reference))
+        ]
+        #expect(throws: DomainValidationError.missingReference("funding consumption actual")) {
+            try FundingEngine.accept(run: trashed, mutation: mutation, currentReadBasis: basis)
+        }
+
         // A use that names no record at all is still an error.
         records.events = []
         #expect(throws: DomainValidationError.missingReference("funding consumption actual")) {

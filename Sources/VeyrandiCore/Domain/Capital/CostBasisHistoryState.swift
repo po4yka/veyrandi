@@ -98,8 +98,9 @@ struct CostBasisHistoryState {
     }
 
     /// Buys come before sells inside one date, so a sell may draw from a same-day buy. Trades of one side apply in
-    /// the order they were recorded, because acceptance allocates a sell against what earlier sells left. The ID
-    /// is the last tiebreak.
+    /// the order of their creation time, because acceptance allocates a sell against what earlier sells left. The
+    /// creation time comes from the review, so it follows acceptance order only when reviews are accepted in the
+    /// order they were made. The ID is the last tiebreak.
     private static func sameDayOrder(_ first: Trade, _ second: Trade) -> Bool {
         if first.terms.side != second.terms.side { return first.terms.side == .buy }
         if first.metadata.createdAt != second.metadata.createdAt {
