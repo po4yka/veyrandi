@@ -19,16 +19,26 @@ public struct NativeTransactionTotals: Hashable, Sendable {
 
     public let lines: [Line]
 
-    public init(records: [LedgerEvent]) throws {
+    /// With a Category filter, a split record counts only its shares in that category, as the reports do
+    /// (`ReportRowSelection`): the total of "Food" is not the whole receipt.
+    public init(records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>? = nil) throws {
         var sides: [Currency: (income: ExactDecimal, expense: ExactDecimal)] = [:]
         for event in records where !event.content.annotations.excludedFromReports {
             for component in event.components {
                 let flow = try ReportFlow.kind(component: component, movements: event.movements)
                 guard flow.income || flow.expense || flow.refund else { continue }
+                var amount = component.amount.amount
+                if let category {
+                    let shares = event.content.classifications.filter {
+                        $0.component.id == component.id && $0.category == category
+                    }
+                    guard !shares.isEmpty else { continue }
+                    amount = try shares.reduce(ExactDecimal.zero) { try $0.adding($1.amount.amount) }
+                }
                 var side = sides[component.amount.currency] ?? (.zero, .zero)
-                if flow.income { side.income = try side.income.adding(component.amount.amount) }
-                if flow.expense { side.expense = try side.expense.adding(component.amount.amount) }
-                if flow.refund { side.expense = try side.expense.subtracting(component.amount.amount) }
+                if flow.income { side.income = try side.income.adding(amount) }
+                if flow.expense { side.expense = try side.expense.adding(amount) }
+                if flow.refund { side.expense = try side.expense.subtracting(amount) }
                 sides[component.amount.currency] = side
             }
         }
@@ -62,34 +72,41 @@ extension NativeTransactionQuery {
     ) throws -> NativeTransactionResults {
         let records = try results(in: book, locale: locale, amountsHidden: amountsHidden, today: today)
         return try .init(
-            days: Self.days(of: records),
+            days: Self.days(of: records, category: category),
             plans: plans(in: book, locale: locale, amountsHidden: amountsHidden, today: today),
-            totals: .init(records: records))
+            totals: .init(records: records, category: category))
     }
 
     public func days(
         in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate
     ) throws -> [NativeTransactionDay] {
-        try Self.days(of: results(in: book, locale: locale, amountsHidden: amountsHidden, today: today))
+        try Self.days(
+            of: results(in: book, locale: locale, amountsHidden: amountsHidden, today: today), category: category)
     }
 
     /// The records keep their result order, which is newest first.
-    private static func days(of records: [LedgerEvent]) throws -> [NativeTransactionDay] {
+    private static func days(
+        of records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>?
+    ) throws -> [NativeTransactionDay] {
         var result: [NativeTransactionDay] = []
         var current: [LedgerEvent] = []
         for event in records {
             if let last = current.last, last.dates.financialDate != event.dates.financialDate {
-                try result.append(day(current))
+                try result.append(day(current, category: category))
                 current = []
             }
             current.append(event)
         }
-        if !current.isEmpty { try result.append(day(current)) }
+        if !current.isEmpty { try result.append(day(current, category: category)) }
         return result
     }
 
-    private static func day(_ records: [LedgerEvent]) throws -> NativeTransactionDay {
-        .init(date: records[0].dates.financialDate, records: records, totals: try .init(records: records))
+    private static func day(
+        _ records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>?
+    ) throws -> NativeTransactionDay {
+        .init(
+            date: records[0].dates.financialDate, records: records,
+            totals: try .init(records: records, category: category))
     }
 
     /// The payments that still need a record, only under the Planned state: an overdue payment at any distance
