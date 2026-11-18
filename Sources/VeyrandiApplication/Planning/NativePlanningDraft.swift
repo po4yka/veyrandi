@@ -1,12 +1,26 @@
 public import Foundation
 public import VeyrandiCore
 
+/// The raw reserve and monthly fields of a goal draft. The goal input holds them only while both texts are valid,
+/// so a paused draft keeps the typed text and the switch here.
+public struct NativeGoalDraftExtras: Hashable, Sendable {
+    public var reserveText: String
+    public var monthlyText: String
+    public var monthlyEnabled: Bool
+
+    public init(reserveText: String, monthlyText: String, monthlyEnabled: Bool) {
+        self.reserveText = reserveText; self.monthlyText = monthlyText; self.monthlyEnabled = monthlyEnabled
+    }
+}
+
 /// Raw input provenance never grants financial execution authority.
 public enum NativePlanningDraftContent: Hashable, Sendable {
     case budget(
         NativeBudgetInput, limitText: String, capText: String, envelopeTexts: [EntityID<BudgetRule>: String] = [:])
     case cashBudget(NativeCashBudgetInput, categoryKey: String?, categoryName: String)
-    case goal(NativeGoalInput, amountText: String, deadlineEnabled: Bool, deadlineDate: FinancialDate)
+    case goal(
+        NativeGoalInput, amountText: String, deadlineEnabled: Bool, deadlineDate: FinancialDate,
+        extras: NativeGoalDraftExtras)
     case goalAssignment(NativeGoalAssignmentInput, amountText: String)
     case cashAssignment(NativeCashBudgetAssignmentInput, amountText: String)
     case cashUse(NativeCashBudgetUseInput, amountText: String)
@@ -17,7 +31,7 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
         switch self {
         case .budget(let input, _, _, _): input.spaceID
         case .cashBudget(let input, _, _): input.spaceID
-        case .goal(let input, _, _, _): input.spaceID
+        case .goal(let input, _, _, _, _): input.spaceID
         case .goalAssignment(let input, _): input.goal.goal.metadata.spaceID
         case .cashAssignment(let input, _): input.budget.plan.budget.metadata.spaceID
         case .cashUse(let input, _): input.budget.plan.budget.metadata.spaceID
@@ -29,7 +43,7 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
         switch self {
         case .budget(let input, _, _, _): input.operationID
         case .cashBudget(let input, _, _): input.operationID
-        case .goal(let input, _, _, _): input.operationID
+        case .goal(let input, _, _, _, _): input.operationID
         case .goalAssignment(let input, _): input.operationID
         case .cashAssignment(let input, _): input.operationID
         case .cashUse(let input, _): input.operationID
@@ -50,10 +64,10 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
                 input.name, key ?? "", name, input.rule.targetText, input.rule.contributionText,
                 input.rule.minimumText,
             ]
-        case .goal(let input, let amount, let enabled, let date):
+        case .goal(let input, let amount, let enabled, let date, let extras):
             guard !enabled || input.deadline == date else { throw DomainValidationError.conflict }
             guard enabled || input.deadline == nil else { throw DomainValidationError.conflict }
-            text = [input.name, amount]
+            text = [input.name, amount, extras.reserveText, extras.monthlyText]
         case .goalAssignment(_, let amount), .cashAssignment(_, let amount), .cashUse(_, let amount),
             .cashMove(_, let amount):
             text = [amount]

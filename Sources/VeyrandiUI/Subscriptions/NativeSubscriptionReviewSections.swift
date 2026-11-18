@@ -51,11 +51,14 @@
                 return Text.shell("The paying account \(name) expires.")
             case .priceChange(let old, let new, let from):
                 if hidden { return Text.shell("The price changes on \(text.day(from)).") }
-                let percent = point.percentChange.map {
-                    $0.formatted(.number.locale(text.locale).sign(strategy: .always()))
-                } ?? ""
+                // The whole percent with its sign, and the narrow space that Russian puts before the percent sign.
+                let percent =
+                    point.percentChange.map { value in
+                        value.formatted(.number.locale(text.locale).sign(strategy: .always()))
+                            + (text.locale.language.languageCode == .russian ? "\u{202F}%" : "%")
+                    } ?? ""
                 let (before, after, day) = (text.money(old), text.money(new), text.day(from))
-                return Text.shell("The price changes from \(before) to \(after) (\(percent)%) on \(day).")
+                return Text.shell("The price changes from \(before) to \(after) (\(percent)) on \(day).")
             case .largeRenewal(let charge, let day):
                 if hidden || charge == nil { return Text.shell("The plan renews on \(text.day(day)).") }
                 return Text.shell("The plan renews for \(text.money(charge)) on \(text.day(day)).")

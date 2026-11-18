@@ -89,7 +89,9 @@ struct NativePlanningContinuationBoundaryTests {
             operationID: original.content.operationID, spaceID: sample.fixture.space,
             original: nil, name: "Trip", currency: .eur, deadline: nil)
         var changed = original
-        changed.content = .goal(goal, amountText: "300", deadlineEnabled: false, deadlineDate: sample.fixture.day)
+        changed.content = .goal(
+            goal, amountText: "300", deadlineEnabled: false, deadlineDate: sample.fixture.day,
+            extras: .init(reserveText: "", monthlyText: "", monthlyEnabled: false))
         #expect(throws: DomainValidationError.conflict) { try changed.requireContinuation(of: original) }
     }
 }

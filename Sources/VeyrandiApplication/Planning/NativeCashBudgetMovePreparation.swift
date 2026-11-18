@@ -48,12 +48,29 @@ public struct NativeCashBudgetMoveInput: Hashable, Sendable {
         self.destinationPeriod = destinationPeriod; self.confirmedProtectedRelease = confirmedProtectedRelease
     }
 
-    public func startingFreshReview() throws -> Self {
-        try .init(
+    /// A new review of the same move from the current records and the current financial day. The stored budget,
+    /// period, and allocation can be older than the read, and Core refuses a review day that is not today. A
+    /// source that no longer exists is a conflict; a destination that no longer exists is chosen again.
+    public func startingFreshReview(
+        read: FinancialEngineRead, cutoff: FinancialDate, timeZoneIdentifier: String
+    ) throws -> Self {
+        let sources = NativeCashBudgetFunding.sources(in: read.ledger)
+        func current(_ old: NativeCashBudgetSource) -> NativeCashBudgetSource? {
+            sources.first { $0.plan.budget.id == old.plan.budget.id }
+        }
+        guard let budget = current(budget),
+            let period = budget.plan.periods.first(where: { $0.id == self.period.id }),
+            let allocation = read.ledger.planning.allocations.first(where: { $0.id == self.allocation.id })
+        else { throw DomainValidationError.conflict }
+        let destination = destinationBudget.flatMap(current)
+        let destinationPeriod = destinationPeriod.flatMap { old in
+            destination?.plan.periods.first { $0.id == old.id }
+        }
+        return try .init(
             restoringUseID: useID, destinationAllocationID: destinationAllocationID, operationID: UUID(),
             budget: budget, period: period, allocation: allocation, cutoff: cutoff,
-            timeZoneIdentifier: timeZoneIdentifier, destinationBudget: destinationBudget,
-            destinationPeriod: destinationPeriod, confirmedProtectedRelease: false)
+            timeZoneIdentifier: timeZoneIdentifier, destinationBudget: destination,
+            destinationPeriod: destination == nil ? nil : destinationPeriod, confirmedProtectedRelease: false)
     }
 }
 

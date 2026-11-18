@@ -40,9 +40,13 @@
             _reserveText = State(initialValue: Self.text(input.minimumReserve, locale: locale))
             _monthlyText = State(initialValue: Self.text(input.monthlyContribution, locale: locale))
             _deadlineDate = State(initialValue: input.deadline.flatMap(NativeFinancialDay.display) ?? Date())
-            if case .goal(_, let text, let enabled, let day) = draft?.content {
+            if case .goal(_, let text, let enabled, let day, let extras) = draft?.content {
                 _amountText = State(initialValue: text); _showDeadline = State(initialValue: enabled)
                 _deadlineDate = State(initialValue: NativeFinancialDay.display(day) ?? Date())
+                // The input holds the reserve and the contribution only while both texts are valid.
+                _reserveText = State(initialValue: extras.reserveText)
+                _monthlyText = State(initialValue: extras.monthlyText)
+                _showMonthly = State(initialValue: extras.monthlyEnabled)
             }
         }
 
@@ -270,7 +274,9 @@
         private var rawContent: NativePlanningDraftContent? {
             guard let date = day(deadlineDate) else { return nil }
             var value = completeInput; value.deadline = showDeadline ? date : nil
-            return .goal(value, amountText: amountText, deadlineEnabled: showDeadline, deadlineDate: date)
+            return .goal(
+                value, amountText: amountText, deadlineEnabled: showDeadline, deadlineDate: date,
+                extras: .init(reserveText: reserveText, monthlyText: monthlyText, monthlyEnabled: showMonthly))
         }
 
         private func reviewAgain() async {

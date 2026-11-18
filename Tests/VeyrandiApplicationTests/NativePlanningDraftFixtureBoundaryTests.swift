@@ -71,7 +71,9 @@ struct NativePlanningDraftBoundaryFixture {
         let prepared = try NativeGoalPreparation.prepare(
             input, amount: Money("300", currency: .eur), read: read, deviceID: fixture.device, at: fixture.instant)
         return .init(
-            content: .goal(input, amountText: "300", deadlineEnabled: true, deadlineDate: try #require(input.deadline)),
+            content: .goal(
+                input, amountText: "300", deadlineEnabled: true, deadlineDate: try #require(input.deadline),
+                extras: .init(reserveText: "", monthlyText: "", monthlyEnabled: false)),
             command: prepared.command, read: read, fixture: fixture)
     }
     private static func goalAssignment(

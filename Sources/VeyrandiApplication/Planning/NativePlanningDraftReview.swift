@@ -11,7 +11,7 @@ extension NativePlanningDraftContent {
         switch self {
         case .budget(let input, _, _, _): matches = expenseBudgetMatches(input, command: command)
         case .cashBudget(let input, _, _): matches = cashBudgetMatches(input, command: command)
-        case .goal(let input, _, _, _): matches = goalMatches(input, command: command)
+        case .goal(let input, _, _, _, _): matches = goalMatches(input, command: command)
         case .goalAssignment(let input, _):
             let transfer = command.operations.contains {
                 if case .event(let event) = $0 { return event.id == input.transferEventID }

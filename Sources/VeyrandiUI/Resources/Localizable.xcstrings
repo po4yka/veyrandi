@@ -19522,23 +19522,6 @@
         }
       }
     },
-    "End local tracking" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End local tracking"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завершить локальный учёт"
-          }
-        }
-      }
-    },
     "End of the period" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -52726,19 +52709,19 @@
         }
       }
     },
-    "The price changes from %@ to %@ (%@%%) on %@." : {
+    "The price changes from %@ to %@ (%@) on %@." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The price changes from %@ to %@ (%@%%) on %@."
+            "value" : "The price changes from %@ to %@ (%@) on %@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цена меняется с %@ на %@ (%@%%) с %@."
+            "value" : "Цена меняется с %@ на %@ (%@) с %@."
           }
         }
       }
@@ -56234,23 +56217,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дорожка"
-          }
-        }
-      }
-    },
-    "Track through" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Track through"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Учитывать до"
           }
         }
       }
