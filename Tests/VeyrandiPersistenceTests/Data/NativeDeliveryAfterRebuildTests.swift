@@ -22,7 +22,7 @@ struct NativeDeliveryAfterRebuildTests {
         let prepared = NativePreparedDataDelivery(
             id: UUID(), archive: archive, payload: .json(try NativeDataArchiveCodec.encode(archive)))
         _ = try await store.save(try .init(prepared: prepared, registry: registry.basis), expectedRevision: nil)
-        #expect(try await store.history(spaceIDs: [space], registry: registry).map(\.identity.artifactID) == [prepared.id])
+        #expect(try await history(store, space, registry) == [prepared.id])
 
         // Another device saved an earlier command, so this device rebuilds its book and raises its access generation.
         let before = try await fixture.disk.repository.read(spaceID: space)
@@ -42,9 +42,15 @@ struct NativeDeliveryAfterRebuildTests {
         let rebuilt = try await fixture.disk.repository.read(spaceID: space)
         #expect(rebuilt.basis.accessRevision != before.basis.accessRevision)
 
-        #expect(try await store.history(spaceIDs: [space], registry: registry).map(\.identity.artifactID) == [prepared.id])
+        #expect(try await history(store, space, registry) == [prepared.id])
         #expect(try await store.pending().map(\.prepared.id) == [prepared.id])
     }
+}
+
+private func history(
+    _ store: SwiftDataDeferredDeliveryStore, _ space: SpaceID, _ registry: NativeLocalRegistryRead
+) async throws -> [UUID] {
+    try await store.history(spaceIDs: [space], registry: registry).map(\.identity.artifactID)
 }
 
 /// Stores the payload as it is. These tests do not claim ciphertext or Keychain behavior.
