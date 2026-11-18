@@ -40,6 +40,14 @@ struct NativeTripBalanceTests {
         #expect(spent?.money == (try Money("120", currency: .eur)))
     }
 
+    /// A record cannot hold more decimals than its currency, so each split is in whole minor units.
+    @Test func aRecordAmountBelowTheMinorUnitIsRefusedBeforeASplit() throws {
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        #expect(throws: DomainValidationError.self) {
+            try EventComponent(metadata: metadata, purpose: .expense, amount: Money("10.005", currency: .eur))
+        }
+    }
+
     private func trip(
         _ events: [LedgerEvent], payers: [Int], settlements: [NativeTripSettlement] = []
     ) throws -> NativeOverviewTrip {

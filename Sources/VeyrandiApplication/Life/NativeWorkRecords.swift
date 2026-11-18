@@ -157,6 +157,8 @@ public enum NativeWorkRecords {
         /// A fixed or piece basis without stated reference hours.
         case noReferenceHours
         case otherCurrency
+        /// The terms apply, but the deduction leaves no pay for an hour.
+        case noNetPay
     }
 
     public static func problem(
@@ -248,7 +250,7 @@ public enum NativeWorkRecords {
         guard rate.currency == price.currency else { return .otherCurrency }
         let share = try ExactRational.one.subtracting(ExactRational(terms.definition.adjustments.userDeductionRate))
         let netPerHour = try ExactRational(rate.amount).multiplied(by: share).divided(by: hoursPerUnit)
-        guard netPerHour.isPositive else { return .noTerms }
+        guard netPerHour.isPositive else { return .noNetPay }
         return .hours(
             try ExactRational(price.amount).divided(by: netPerHour),
             netPerHour: .init(value: netPerHour, unit: .money(rate.currency)), terms: terms)
