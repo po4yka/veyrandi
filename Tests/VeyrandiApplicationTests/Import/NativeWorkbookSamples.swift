@@ -38,12 +38,14 @@ enum NativeWorkbookSamples {
     }
 
     /// Each entry is deflated; the reader ignores the CRC field, so it stays zero.
-    static func zip(_ entries: [(String, String)]) throws -> Data {
+    /// `packedPrefix` cuts the deflated bytes of the named entries, for an entry that is broken after that point.
+    static func zip(_ entries: [(String, String)], packedPrefix: [String: Double] = [:]) throws -> Data {
         var body: [UInt8] = []
         var directory: [UInt8] = []
         for (name, text) in entries {
             let raw = Array(text.utf8)
-            let packed = try deflate(raw)
+            var packed = try deflate(raw)
+            if let share = packedPrefix[name] { packed = Array(packed.prefix(Int(Double(packed.count) * share))) }
             let offset = body.count
             let common: [UInt8] =
                 le16(20) + le16(0) + le16(8) + le16(0) + le16(0) + le32(0) + le32(packed.count) + le32(raw.count)
