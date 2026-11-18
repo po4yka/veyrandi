@@ -46,6 +46,19 @@ struct NativeCaptureAmountContextTests {
         #expect(english.items.map(\.amount) == [try ExactDecimal("20.00")])
     }
 
+    @Test func aBalanceAfterAFullStopLeavesThePurchase() throws {
+        let result = try parse("Покупка 500 RUB. Баланс 12 345 RUB", locale: "ru_RU")
+        #expect(result.items.map(\.amount) == [try ExactDecimal("500")])
+        #expect(result.items.first?.issues == [])
+        let paid = try #require(try parse("paid 5000 off card balance").items.first)
+        #expect(paid.amount == (try ExactDecimal("5000")))
+    }
+
+    @Test func aCommaBeforeAnAmountThatLooksLikeAYearStillSplits() throws {
+        let result = try parse("500 кофе, 2000 такси", locale: "ru_RU")
+        #expect(result.items.map(\.amount) == [try ExactDecimal("500"), try ExactDecimal("2000")])
+    }
+
     @Test func anAmountAfterAMonthNameIsNotAYear() throws {
         let item = try #require(try parse("такси 12 мая 1500", locale: "ru_RU").items.first)
         #expect(item.date == (try today()))

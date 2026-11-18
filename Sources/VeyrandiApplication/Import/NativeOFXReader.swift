@@ -49,7 +49,7 @@ public enum NativeOFXReader {
     /// Text that is not UTF-8 is read in the character set of the header: `CHARSET:1252` or an ISO-8859-1 XML
     /// declaration is Western text, so `Café` does not become Cyrillic. Other files use the shared table decoding.
     static func decode(_ data: Data) throws -> String {
-        let header = String(decoding: data.prefix(512), as: UTF8.self).uppercased()
+        let header = (String(bytes: data.prefix(512), encoding: .isoLatin1) ?? "").uppercased()
         if header.contains("CHARSET:1252") || header.contains("ISO-8859-1"),
             String(data: data, encoding: .utf8) == nil, !data.contains(0),
             let text = String(data: data, encoding: .windowsCP1252)

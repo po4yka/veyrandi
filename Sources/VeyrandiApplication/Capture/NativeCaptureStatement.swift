@@ -21,7 +21,7 @@ extension NativeCaptureParser {
             let single = amounts.count == 1 ? amounts[0] : nil
             var issues: [NativeCaptureIssue] = single == nil ? [.severalAmounts] : []
             if let date { if date > input.today { issues.append(.futureDate) } } else { issues.append(.missingDate) }
-            let credited = single.map { $0.range.lowerBound > line.startIndex && line[..<$0.range.lowerBound].last == "+" }
+            let credited = single.map { line[..<$0.range.lowerBound].last == "+" }
             items.append(
                 .init(
                     kind: credited == true || isIncome(line) ? .income : .expense, name: name, amount: single?.value,

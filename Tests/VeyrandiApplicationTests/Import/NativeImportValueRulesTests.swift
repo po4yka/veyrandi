@@ -48,7 +48,8 @@ struct NativeImportValueRulesTests {
         let sheet = try #require(try NativeBankFileReader.read(Data(text.utf8), fileName: "uk.qif").sheets.first)
         #expect(sheet.rows.map { $0[0] } == ["2026-01-13", "2026-01-05"])
         let american = "!Type:Bank\nD01/13/2026\nT-5.00\nPFirst\n^\nD01/05/2026\nT-6.00\nPSecond\n^\n"
-        let monthFirst = try #require(try NativeBankFileReader.read(Data(american.utf8), fileName: "us.qif").sheets.first)
+        let monthFirst = try #require(
+            try NativeBankFileReader.read(Data(american.utf8), fileName: "us.qif").sheets.first)
         #expect(monthFirst.rows.map { $0[0] } == ["2026-01-13", "2026-01-05"])
     }
 

@@ -102,10 +102,10 @@ extension NativeImportEvaluation {
         // An earlier import of the same row saved the payee as a counterparty name or inside this note.
         var match: NativeRecordMatch?
         if let amount, let date = draft.date {
-            match = [payee, note].lazy.compactMap { name in
-                NativeRecordMatchIndex.Key(date: date, amount: amount, isIncome: income, name: name)
-                    .flatMap(matches.match)
-            }.first
+            let keys = [payee, note].compactMap {
+                NativeRecordMatchIndex.Key(date: date, amount: amount, isIncome: income, name: $0)
+            }
+            match = keys.lazy.compactMap(matches.match).first
         }
         return NativeImportRow(
             id: draft.id,
