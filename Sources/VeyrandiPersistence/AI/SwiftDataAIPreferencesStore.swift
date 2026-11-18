@@ -43,7 +43,10 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
                 throw DomainValidationError.conflict
             }
             let accepted = value.withRevision(try expectedRevision.advanced())
-            let bytes = try JSONEncoder().encode(AIWirePreferences(accepted))
+            // A value that the store cannot read back is refused; it would make every later read and save fail.
+            let wire = AIWirePreferences(accepted)
+            _ = try wire.value()
+            let bytes = try JSONEncoder().encode(wire)
             if let row {
                 row.contents = bytes
             } else {
@@ -150,7 +153,10 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
             try row.map { try JSONDecoder().decode(AIWireUsageTotal.self, from: $0.contents).value() }
             ?? NativeAIUsageTotal()
         edit(&total)
-        let bytes = try JSONEncoder().encode(AIWireUsageTotal(total))
+        let wire = AIWireUsageTotal(total)
+        // A total that the store cannot read back would block every later hold of the month.
+        _ = try wire.value()
+        let bytes = try JSONEncoder().encode(wire)
         if let row { row.contents = bytes } else { context.insert(StoredAIPreferences(id: id, contents: bytes)) }
     }
 
