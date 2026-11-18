@@ -101,9 +101,15 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
         endsAt = try NativeWaitTiers.end(of: endsAt, days: days, timeZoneIdentifier: timeZoneIdentifier)
     }
 
-    /// The whole days until the end, rounded up; zero once the wait has ended.
+    /// The whole days until the end, rounded up; zero once the wait has ended. A day is a calendar day in the zone
+    /// of the wait, so a clock change inside the wait adds no day.
     public func daysLeft(at now: Date) -> Int {
-        max(0, Int((endsAt.timeIntervalSince(now) / 86_400).rounded(.up)))
+        guard now < endsAt else { return 0 }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: timeZoneIdentifier) ?? .gmt
+        let whole = calendar.dateComponents([.day], from: now, to: endsAt).day ?? 0
+        let reached = calendar.date(byAdding: .day, value: whole, to: now) ?? endsAt
+        return whole + (reached < endsAt ? 1 : 0)
     }
 
     /// Takes back a skip, a removal, or a purchase without a record. Moved funding or a confirmed record keeps the

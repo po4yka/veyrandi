@@ -103,6 +103,8 @@ public enum NativeWaitDecisions {
     ) throws -> [NativePurchaseWait] {
         guard confirmed(event, in: book) == nil else { return [] }
         return try book.waits.filter { wait in
+            // A wait that already names its record takes no second one.
+            if case .bought(.some) = wait.outcome { return false }
             guard wait.outcome != .removed, !wait.rejected.contains(event) else { return false }
             return try candidates(for: wait, ledger: ledger, taken: []).contains { $0.event == event }
         }
