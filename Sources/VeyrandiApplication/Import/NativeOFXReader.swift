@@ -56,7 +56,7 @@ public enum NativeOFXReader {
         {
             return text
         }
-        return try NativeDelimitedReader.decode(data)
+        return try NativeDelimitedReader.decode(data).text
     }
 
     /// Tokens are `<TAG>value`, `<TAG>`, and `</TAG>`; SGML leaf elements have no end tag.

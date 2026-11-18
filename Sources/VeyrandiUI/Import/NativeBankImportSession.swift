@@ -15,6 +15,8 @@ final class NativeBankImportSession {
     private(set) var readFailure: NativeBankFileError?
     private(set) var isReading = false
     private(set) var preview: NativeImportPreview?
+    /// True while the preview is older than the map choices. The review and the import wait for it.
+    private(set) var isEvaluating = false
     private(set) var submission: NativeCorrectionSubmission?
     private(set) var imported: NativeImportPreview?
     private(set) var prepareFailed = false
@@ -25,6 +27,10 @@ final class NativeBankImportSession {
     private(set) var undoSubmission: NativeCorrectionSubmission?
     private(set) var undoPrepareFailed = false
     @ObservationIgnored private var importedCommand: LedgerCommand?
+    @ObservationIgnored private var evaluation: Task<Void, Never>?
+    @ObservationIgnored private var isCommitting = false
+    /// The bytes of the picked file, so another character set can read them again.
+    @ObservationIgnored private var bytes: Data?
     var settings = NativeImportSettings() { didSet { if settings != oldValue { evaluate() } } }
 
     init(ledger: NativeLedgerSession) { self.ledger = ledger }
@@ -49,17 +55,35 @@ final class NativeBankImportSession {
         defer { isReading = false }
         readFailure = nil
         do {
-            let opened = try await Self.load(url)
+            let data = try await Self.load(url)
+            let opened = try await Self.read(data, name: url.lastPathComponent, encoding: nil)
+            bytes = data
             file = opened
             var suggested = NativeImportSettings.suggested(
                 for: opened, target: units.count == 1 ? units.first?.unit.id : nil)
             suggested.currency = units.first?.unit.currency
             settings = suggested
             evaluate()
+            await settle()
             step = .map
         } catch {
             readFailure = error as? NativeBankFileError ?? .unreadable
         }
+    }
+
+    /// Reads the same bytes in another character set. The columns get other names, so the map starts again with
+    /// the same target account and currency.
+    func selectEncoding(_ encoding: NativeTextEncoding) async {
+        guard !isReading, submission == nil, let bytes, let current = file, encoding != current.table.encoding
+        else { return }
+        isReading = true
+        defer { isReading = false }
+        guard let opened = try? await Self.read(bytes, name: current.name, encoding: encoding) else { return }
+        file = opened
+        var suggested = NativeImportSettings.suggested(for: opened, target: settings.target)
+        suggested.currency = settings.currency
+        settings = suggested
+        evaluate()
     }
 
     func selectSheet(_ index: Int) {
@@ -69,19 +93,44 @@ final class NativeBankImportSession {
         settings = suggested
     }
 
+    /// Evaluates the rows off the main actor. A newer map choice cancels the evaluation of the older one, so the
+    /// preview is never that of an older choice once `isEvaluating` is false.
     func evaluate() {
-        guard let file, let book = ledger.book else { preview = nil; return }
-        preview = NativeImportEvaluation.evaluate(file, settings: settings, book: book)
+        evaluation?.cancel()
+        guard let file, let book = ledger.book else {
+            evaluation = nil; preview = nil; isEvaluating = false
+            return
+        }
+        isEvaluating = true
+        let settings = settings
+        evaluation = Task { [weak self] in
+            let result = try? await Self.evaluated(file, settings: settings, book: book)
+            guard let self, let result, !Task.isCancelled else { return }
+            preview = result
+            isEvaluating = false
+        }
+    }
+
+    /// Waits until the preview is that of the latest map choices.
+    func settle() async {
+        while isEvaluating, let evaluation { await evaluation.value }
     }
 
     /// Prepares one command against the current book, retains it, then commits it.
     func commit() async {
-        guard submission == nil, let file, let read = ledger.financialRead else { return }
+        guard submission == nil, !isCommitting, let file else { return }
+        isCommitting = true
+        defer { isCommitting = false }
         prepareFailed = false
+        await settle()
+        guard let read = ledger.financialRead else { return }
         let instant = Date()
-        let current = NativeImportEvaluation.evaluate(file, settings: settings, book: read.ledger)
+        let settings = settings, shown = preview
+        guard let current = try? await Self.evaluated(file, settings: settings, book: read.ledger) else { return }
+        // A map choice that changed during this check has its own evaluation, and the person reviews its rows.
+        guard settings == self.settings, shown == preview, submission == nil else { return }
         // The commit writes only what the person reviewed. A changed book shows the new rows first.
-        guard current == preview else {
+        guard current == shown else {
             preview = current
             prepareFailed = true
             return
@@ -165,13 +214,27 @@ final class NativeBankImportSession {
     }
 
     @concurrent
-    private static func load(_ url: URL) async throws -> NativeImportFile {
+    private static func load(_ url: URL) async throws -> Data {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size <= NativeBankFileReader.maximumBytes else { throw NativeBankFileError.unreadable }
         let data = try Data(contentsOf: url)
         try Task.checkCancellation()
-        return try NativeImportFile.open(data, fileName: url.lastPathComponent)
+        return data
+    }
+
+    @concurrent
+    private static func read(
+        _ data: Data, name: String, encoding: NativeTextEncoding?
+    ) async throws -> NativeImportFile {
+        try NativeImportFile.open(data, fileName: name, encoding: encoding)
+    }
+
+    @concurrent
+    private static func evaluated(
+        _ file: NativeImportFile, settings: NativeImportSettings, book: LedgerBook
+    ) async throws -> NativeImportPreview {
+        try NativeImportEvaluation.evaluate(file, settings: settings, book: book) { try Task.checkCancellation() }
     }
 }

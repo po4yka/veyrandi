@@ -121,7 +121,7 @@
                     } label: {
                         Text.shell("Import \(preview.readyRows.count) records")
                     }
-                    .disabled(!preview.canCommit || session.submission != nil)
+                    .disabled(!preview.canCommit || session.submission != nil || session.isEvaluating)
                     .accessibilityIdentifier("native.import.commit")
                 }
             } footer: {

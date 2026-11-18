@@ -81,16 +81,19 @@ public struct NativeBankFileTable: Hashable, Sendable {
     public let hints: NativeBankFileHints
     /// Formula cells that the reader took as their cached value.
     public let formulaCount: Int
+    /// The character set that the reader used, for a text file that states none. Other formats leave it nil.
+    public let encoding: NativeTextEncoding?
 
     public init(
         format: NativeBankFileFormat, sheets: [NativeBankFileSheet], hints: NativeBankFileHints = .init(),
-        formulaCount: Int = 0
+        formulaCount: Int = 0, encoding: NativeTextEncoding? = nil
     ) throws {
         guard !sheets.isEmpty else { throw NativeBankFileError.empty }
         self.format = format
         self.sheets = sheets
         self.hints = hints
         self.formulaCount = formulaCount
+        self.encoding = encoding
     }
 }
 

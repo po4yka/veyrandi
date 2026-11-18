@@ -7,18 +7,24 @@ public struct NativeImportFile: Hashable, Sendable {
     public let name: String
     public let digest: String
     public let table: NativeBankFileTable
+    /// The character sets that the person can choose on the map step. A file that states its character set, or
+    /// whose bytes fit one only, has fewer than two.
+    public let encodings: [NativeTextEncoding]
 
-    public init(name: String, digest: String, table: NativeBankFileTable) {
+    public init(name: String, digest: String, table: NativeBankFileTable, encodings: [NativeTextEncoding] = []) {
         self.name = name
         self.digest = digest
         self.table = table
+        self.encodings = encodings
     }
 
-    /// Reads the bytes with the reader for the file name extension. Call it off the main actor.
-    public static func open(_ data: Data, fileName: String) throws -> Self {
-        let table = try NativeBankFileReader.read(data, fileName: fileName)
+    /// Reads the bytes with the reader for the file name extension. Call it off the main actor. `encoding` is the
+    /// person's choice from `encodings`; nil takes the most likely character set.
+    public static func open(_ data: Data, fileName: String, encoding: NativeTextEncoding? = nil) throws -> Self {
+        let table = try NativeBankFileReader.read(data, fileName: fileName, encoding: encoding)
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        return .init(name: fileName, digest: digest, table: table)
+        let encodings = table.encoding == nil ? [] : NativeTextEncoding.choices(for: data)
+        return .init(name: fileName, digest: digest, table: table, encodings: encodings)
     }
 }
 
@@ -45,8 +51,23 @@ public struct NativeImportSettings: Hashable, Sendable {
     public var sheet: Int
     public var columns: [NativeImportTarget: String]
     public var dateFormat: String
+    /// Every pattern that reads all the date cells, when the patterns differ in the order of day and month:
+    /// `03/04/2026` is 3 April or 4 March. Empty when the cells state the order.
+    public var ambiguousDateFormats: [String] = []
+    /// A pattern that reads the date cells with the day and the month in the other order than `dateFormat`, with
+    /// the same separator when there is one. The map step names it, so the person checks the order. Nil when the
+    /// cells state the order, or when the person chose a pattern that does not read them.
+    public var otherDateOrder: String? {
+        guard ambiguousDateFormats.contains(dateFormat) else { return nil }
+        let order = { (format: String) in format.filter(\.isLetter) }
+        let others = ambiguousDateFormats.filter { order($0) != order(dateFormat) }
+        let marks = dateFormat.filter { !$0.isLetter }
+        return others.first { $0.filter { !$0.isLetter } == marks } ?? others.first
+    }
     public var decimalSeparator: String
     public var expenseSign: ImportExpenseSign
+    /// The character set that read the file, for a text file that states none.
+    public var encoding: NativeTextEncoding?
     /// The account unit for rows without an Account value, and for planned accounts with the choice `target`.
     public var target: EntityID<AccountUnit>?
     /// The currency of rows without a Currency value that go to a new account.

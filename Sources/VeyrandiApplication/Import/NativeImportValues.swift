@@ -69,11 +69,12 @@ public enum NativeImportValues {
         return try? FinancialDate(year: year, month: month, day: day)
     }
 
-    /// The first date pattern that reads every filled cell, or nil when none does.
-    public static func dateFormat(for values: [String]) -> String? {
+    /// Every date pattern that reads every filled cell, in the order of the map step. The formatter takes any
+    /// separator, so `03/04/2026` also fits `dd.MM.yyyy`.
+    public static func dateFormats(for values: [String]) -> [String] {
         let filled = values.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-        guard !filled.isEmpty else { return nil }
-        return ImportMapping.dateFormats.first { format in
+        guard !filled.isEmpty else { return [] }
+        return ImportMapping.dateFormats.filter { format in
             let formatter = formatter(format)
             return filled.allSatisfy { date($0, formatter: formatter) != nil }
         }

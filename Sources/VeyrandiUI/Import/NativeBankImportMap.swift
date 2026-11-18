@@ -31,7 +31,7 @@
                         } label: {
                             Text.shell("Review \(preview.readyRows.count) records")
                         }
-                        .disabled(preview.readyRows.isEmpty && preview.failedCount == 0)
+                        .disabled(session.isEvaluating || (preview.readyRows.isEmpty && preview.failedCount == 0))
                         .accessibilityIdentifier("native.import.next")
                     }
                 }
@@ -56,10 +56,32 @@
                         Text.shell("Sheet")
                     }
                 }
+                if file.encodings.count > 1, let encoding = file.table.encoding {
+                    Picker(
+                        selection: Binding(
+                            get: { encoding }, set: { choice in Task { await session.selectEncoding(choice) } })
+                    ) {
+                        ForEach(file.encodings, id: \.self) { Self.encodingName($0).tag($0) }
+                    } label: {
+                        Text.shell("Text encoding")
+                    }
+                    .disabled(session.isReading)
+                    .accessibilityIdentifier("native.import.encoding")
+                }
             } footer: {
                 if file.table.formulaCount > 0 {
                     Text.shell("Formula cells use the value saved in the workbook.")
                 }
+            }
+        }
+
+        /// A code page has a name in the catalog. The Unicode forms leave no choice, so the map never lists them.
+        static func encodingName(_ encoding: NativeTextEncoding) -> Text {
+            switch encoding {
+            case .windows1251: .shell("Cyrillic (Windows-1251)")
+            case .windows1252: .shell("Western (Windows-1252)")
+            case .utf8: Text(verbatim: "UTF-8")
+            case .utf16: Text(verbatim: "UTF-16")
             }
         }
 
@@ -102,6 +124,11 @@
                 }
             } header: {
                 Text.shell("Format")
+            } footer: {
+                if let other = session.settings.otherDateOrder {
+                    Text.shell("These dates also read as \(other). Check the date format.")
+                        .accessibilityIdentifier("native.import.dateAmbiguity")
+                }
             }
         }
 
