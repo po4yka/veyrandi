@@ -144,8 +144,8 @@ The values are in `color-tokens.json`, section `lumen`.
   threads to the trailing side. A light runs along each thread from the
   leading side: it goes out where the light of its thread goes out, and it
   reaches the head of a thread that keeps its light, so the motion shows the
-  direction of the money. The glow of the difference breathes slowly, and a
-  press and hold makes it stronger. The values of the period set the flow:
+  direction of the money. A press and hold makes the glow of the difference
+  stronger. The values of the period set the flow:
   more spending as a part of the income makes it faster, from about half of
   the base speed to about twice, and a larger difference has a stronger
   glow. On the light page a moving light has the color that its thread has
@@ -174,8 +174,12 @@ VoiceOver reads the spoken amount form
    them, then the summary sentence. At an accessibility text size the order
    is caption, figure, sentence, then the current. The current shows with no
    light when the totals are not complete, the amounts are hidden, or the
-   hero loads, so the hero keeps its height. One `Canvas` draws the current,
-   with no shader. Increase Contrast draws heavier threads
+   hero loads, so the hero keeps its height. Two `Canvas` layers draw the
+   current, with no shader. The glow is a layer of its own that changes only
+   with the difference and a press, so no frame of the flow has a blur. The
+   threads draw on a thread that is not the main thread, so the main thread
+   stays idle while the current flows. The lit head stops 14 pt before the
+   edge, so the edge of the hero does not cut its glow. Increase Contrast draws heavier threads
    with no glow. A press and hold on the current shows the exact amounts.
    Tap opens the cash flow detail; the context menu keeps its actions.
 2. **Cash flow charts.** Over time: capsule columns in ink, lit from the
