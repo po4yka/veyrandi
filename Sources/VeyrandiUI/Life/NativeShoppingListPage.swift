@@ -37,7 +37,10 @@
             }
             .navigationTitle(Text(verbatim: list?.name ?? ""))
             .accessibilityIdentifier("native.life.list")
-            .task(id: list?.pendingCheckout?.id) { await resolvePending(retry: false) }
+            // The ledger read is part of the key: a checkout that the ledger accepted later is finished without a tap.
+            .task(id: PendingKey(checkout: list?.pendingCheckout?.id, basis: ledger.financialRead?.basis)) {
+                await resolvePending(retry: false)
+            }
             .sheet(item: $itemEditor) { route in
                 if let life, let list {
                     NativeShoppingItemForm(session: life, list: list, existing: route.item)
@@ -56,6 +59,11 @@
         }
 
         private var saving: Bool { life?.isSaving ?? true }
+
+        private struct PendingKey<ID: Hashable>: Hashable {
+            let checkout: ID?
+            let basis: CalculationReadBasis?
+        }
 
         /// The pending checkout. The status is unknown only when the ledger reports an unknown outcome or is not
         /// read; otherwise the ledger holds no expense of the checkout. Review again abandons the retained review.
@@ -169,7 +177,8 @@
                 } else {
                     pendingFocused = true
                 }
-            } else if ledger.failure == nil {
+            } else if ledger.failure == nil, !ledger.reviewStorageUnavailable {
+                // An unreadable review store can still hold the reviewed expense, so the checkout stays pending.
                 _ = await life.update { try $0.discardPendingCheckout(listID: listID) }
             }
         }
@@ -196,7 +205,7 @@
                 }
             } else {
                 await ledger.load()
-                guard let book = ledger.book, ledger.failure == nil else {
+                guard let book = ledger.book, ledger.failure == nil, !ledger.reviewStorageUnavailable else {
                     pendingFocused = true
                     return
                 }
