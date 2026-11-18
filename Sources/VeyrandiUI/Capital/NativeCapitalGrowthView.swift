@@ -84,15 +84,17 @@
             }
         }
 
-        private func decimal(_ text: String) -> ExactDecimal? {
+        /// A percent keeps four fraction digits; an amount keeps the minor units of its currency.
+        private func decimal(_ text: String, digits: Int = 4) -> ExactDecimal? {
             guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return .zero }
             return try? NativeLocalizedDecimalInput.parse(
-                text, maximumFractionDigits: 4, localeIdentifier: locale.identifier)
+                text, maximumFractionDigits: digits, localeIdentifier: locale.identifier)
         }
 
         private var result: NativeCapitalGrowthResult? {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                let start = decimal(startText), let flow = decimal(contributionText),
+                let start = decimal(startText, digits: currency.minorUnits),
+                let flow = decimal(contributionText, digits: currency.minorUnits),
                 let rate = decimal(returnText), let inflation = decimal(inflationText), let fee = decimal(feeText),
                 let tax = decimal(taxText)
             else { return nil }

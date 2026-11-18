@@ -332,7 +332,7 @@
                 input = .init(spaceID: old.spaceID, cutoff: old.cutoff)
                 input.name = old.name; input.symbol = old.symbol; input.unitName = old.unitName
                 input.kind = old.kind; input.quantityPrecision = old.quantityPrecision; input.currency = old.currency
-                input.account = old.account; input.date = old.date
+                input.account = old.account; input.date = old.date; input.included = old.included
             }
         }
     }

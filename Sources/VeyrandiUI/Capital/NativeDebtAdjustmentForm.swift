@@ -16,8 +16,16 @@
         @State private var termID = EntityID<DebtTerms>()
         @State private var amountText = ""
         @State private var rateText = ""
-        @State private var date = Date()
+        @State private var date: Date
         @FocusState private var focused: String?
+
+        /// The date starts on the day of the book, which is the reference day in the example book.
+        init(kind: Kind, debtID: EntityID<Debt>, today: FinancialDate) {
+            self.kind = kind
+            self.debtID = debtID
+            self.today = today
+            _date = State(initialValue: NativeFinancialDay.display(today) ?? Date())
+        }
 
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
         private var identifier: String { kind == .fee ? "native.debt.fee" : "native.debt.rateChange" }
