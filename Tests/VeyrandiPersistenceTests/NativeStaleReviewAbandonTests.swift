@@ -49,9 +49,18 @@ struct NativeStaleReviewAbandonTests {
         #expect(try await fixture.reviews.read(spaceID: space).isEmpty)
         #expect(try await fixture.executor.cancelledCommands(spaceID: space).map(\.operationID) == [review.operationID])
         // A basis from a later access generation than the store never discards a review.
-        try await fixture.reviews.retain(
-            NativeReviewedLedgerCommand(
-                command: base.command("current", [.account(base.source)]), source: rebuilt, preparedAt: base.instant))
-        #expect(try await fixture.reviews.read(spaceID: space).count == 1)
+        let current = try NativeReviewedLedgerCommand(
+            command: base.command("current", [.account(base.source)]), source: rebuilt, preparedAt: base.instant)
+        try await fixture.reviews.retain(current)
+        let later = try CalculationReadBasis(
+            spaceID: space, principal: rebuilt.basis.principal, storeID: rebuilt.basis.storeID,
+            storeGeneration: rebuilt.basis.storeGeneration,
+            accessRevision: .init(spaceID: space, generation: rebuilt.basis.accessRevision.generation.advanced()))
+        await #expect(throws: DomainValidationError.conflict) {
+            try await fixture.executor.abandon(
+                operationID: current.operationID, payloadDigest: current.command.identity.payloadDigest,
+                expectedBasis: later, at: base.instant)
+        }
+        #expect(try await fixture.reviews.read(spaceID: space) == [current])
     }
 }
