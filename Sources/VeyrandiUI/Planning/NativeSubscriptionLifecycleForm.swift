@@ -5,7 +5,7 @@
     import VeyrandiCore
 
     enum SubscriptionLifecycleChoice: String, CaseIterable {
-        case pause = "Pause local renewals", resume = "Resume local renewals", end = "End local tracking"
+        case pause = "Pause local renewals", resume = "Resume local renewals"
         case archive = "Archive local tracking", restore = "Restore local tracking"
         case cancel = "Cancel subscription", keep = "Keep subscription", delete = "Delete permanently"
     }
@@ -116,9 +116,9 @@
                 }.accessibilityIdentifier("native.subscription.done")
             } else {
                 if submission?.pending == nil {
-                    if choice == .pause || choice == .resume || choice == .end {
+                    if choice == .pause || choice == .resume {
                         DatePicker(selection: date($start), displayedComponents: .date) {
-                            Text.shell(choice == .end ? "Track through" : "Apply from")
+                            Text.shell("Apply from")
                         }
                     }
                     if choice == .pause {
@@ -245,7 +245,6 @@
             switch choice {
             case .pause: .pause(try .init(start: start, end: end))
             case .resume: .resume(start)
-            case .end: .end(start)
             case .archive: .archive
             case .restore: .restore
             case .cancel: .cancel(cancelDay)
