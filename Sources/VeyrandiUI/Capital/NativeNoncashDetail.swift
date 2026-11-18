@@ -129,7 +129,14 @@
         let locale: Locale
         /// The valuation that a correction replaces; it stays in history.
         var corrected: NoncashValuation?
+        /// The valuation that this review adds; without one the review shows the current valuation.
+        var entered: NoncashValuation?
         @Environment(\.amountsHidden) private var hidden
+
+        /// The current valuation as Core defines it: the newest by date, not the last one in the list.
+        private var shown: NoncashValuation? {
+            entered ?? value.valuations.map(\.date).max().flatMap { value.valuation(asOf: $0) }
+        }
 
         var body: some View {
             Text(verbatim: hidden ? Localizer(locale: locale)("Account") : value.definition.name)
@@ -140,7 +147,7 @@
             } label: {
                 Text.shell("Ownership")
             }
-            if let latest = value.valuations.last {
+            if let latest = shown {
                 if let corrected {
                     LabeledContent {
                         OverviewAmount(money: corrected.value)

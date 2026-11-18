@@ -10,6 +10,8 @@ public struct NativeMonthStory: Hashable, Sendable {
         public let spending: ExactQuantity
         /// False when the week starts after the last covered day.
         public let covered: Bool
+        /// The expense and refund records of these days: the records that the spending counts.
+        public let records: Set<EntityID<LedgerEvent>>
     }
 
     public let period: FinancialDateRange
@@ -73,7 +75,11 @@ public enum NativeMonthStoryCalculation {
                 if let value = byDay[try period.start.adding(days: offset)] { sum = try sum.adding(value) }
             }
             let start = try period.start.adding(days: first - 1)
-            weeks.append(.init(firstDay: first, lastDay: last, spending: sum, covered: start <= today))
+            let end = try period.start.adding(days: last - 1)
+            let records = Set(
+                flowRows.filter { ($0.expense || $0.refund) && $0.date >= start && $0.date <= end }.map(\.event.id))
+            weeks.append(
+                .init(firstDay: first, lastDay: last, spending: sum, covered: start <= today, records: records))
             first = last + 1
         }
         let monthDays =

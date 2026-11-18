@@ -111,7 +111,7 @@ enum NativeOverviewCapitalSources {
                 rows.append(
                     .init(
                         id: "holding:\(plan.position.id.rawValue)", name: asset.asset.definition.name,
-                        route: .holding(plan.position.id), signed: nil))
+                        route: .holding(plan.position.id), signed: nil, gap: .notOpened))
                 continue
             }
             let holding = try AssetPositionRun.evaluate(
@@ -122,6 +122,7 @@ enum NativeOverviewCapitalSources {
             var value: ExactQuantity?
             var estimated = false
             var name = asset.asset.definition.name
+            var gap: NativeOverviewPosition.Gap?
             if let position = holding.value {
                 // After a conversion the holding is of the target asset, which names and prices it.
                 let asset = position.pricedAsset(source: asset, assets: read.ledger.capital.assets)
@@ -138,6 +139,8 @@ enum NativeOverviewCapitalSources {
                     holding: position, quotes: asset.selectedQuote == nil ? [] : asset.quotes, policy: policy,
                     context: context, currentBasis: read.basis)
                 value = valuation.value?.reportingValue
+                // A valuation with no reporting value has a price and lacks only the rate.
+                if value == nil { gap = valuation.value == nil ? .price : .rate }
                 if let result = valuation.value, case .money(let originalCurrency) = result.originalValue.unit {
                     estimated = originalCurrency != context.reportingCurrency
                 }
@@ -145,7 +148,7 @@ enum NativeOverviewCapitalSources {
             rows.append(
                 .init(
                     id: "holding:\(plan.position.id.rawValue)", name: name,
-                    route: .holding(plan.position.id), signed: value, isEstimated: estimated))
+                    route: .holding(plan.position.id), signed: value, isEstimated: estimated, gap: gap))
         }
         return (rows, quantities)
     }

@@ -8,7 +8,6 @@
         let report: NativePlacesReport
         let access: NativeLocationAccess
         let session: NativePlacesSession
-        let analytics: NativeAnalyticsSession
         @Environment(\.locale) private var locale
 
         var body: some View {
