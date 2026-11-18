@@ -47,7 +47,9 @@ for mint, azure, and violet, and 63 %, 32 %, and 46 % for amber, coral, and
 magenta. A curtain has two strengths. Under the bars it has the full limits
 (the crown). Below the bars it falls to 70 % of the limits, which it reaches
 420 pt below them. When the page scrolls 200 pt, that depth falls to 180 pt,
-so the cards have a calm ground. Dark mode uses 75 % of these strengths,
+so the cards have a calm ground. The tint between the curtains falls in
+the same way, from 70 % of a curtain under the bars to 25 % below, so the
+top is always the strongest part. Dark mode uses 75 % of these strengths,
 because a color shows more on the near-black page. The neutral mood uses
 40 % in dark mode, so a root that tells no state of the month is quieter
 than the Overview root.
@@ -61,8 +63,8 @@ mode. Only marks and deltas take color.
 
 Noise makes the curtains, and a random seed moves the noise at each launch,
 so no two launches show the same pattern. A screen shows two or three
-curtains on a weak tint of the same colors: a quarter of the strength is at
-each place, so no launch shows an empty page. A curtain is about 2.5 times
+curtains on a weak tint of the same colors: a quarter of the strength or
+more is at each place, so no launch shows an empty page. A curtain is about 2.5 times
 longer down the page than across it, and it leans. The layers of noise go in
 different directions at about 40 pt each second, so the curtains change
 their form and the field has no common drift. A second noise bends
