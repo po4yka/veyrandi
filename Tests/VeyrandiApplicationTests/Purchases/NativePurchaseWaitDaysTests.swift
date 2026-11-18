@@ -21,4 +21,20 @@ struct NativePurchaseWaitDaysTests {
         #expect(wait.daysLeft(at: wait.endsAt.addingTimeInterval(-60)) == 1)
         #expect(wait.daysLeft(at: wait.endsAt) == 0)
     }
+
+    /// Clocks in Berlin go from 02:00 to 03:00 on 28 March 2027, so 02:30 does not exist on the end date.
+    @Test func aWaitThatEndsInAClockGapEndsAtTheFirstValidMinuteAfterIt() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
+        func local(_ day: Int, _ hour: Int, _ minute: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2027, month: 3, day: day, hour: hour, minute: minute)))
+        }
+        let end = try NativeWaitTiers.end(of: local(21, 2, 30), days: 7, timeZoneIdentifier: "Europe/Berlin")
+        #expect(end == (try local(28, 3, 0)))
+        // A local time that exists is not moved.
+        let later = try NativeWaitTiers.end(of: local(21, 3, 30), days: 7, timeZoneIdentifier: "Europe/Berlin")
+        #expect(later == (try local(28, 3, 30)))
+        let before = try NativeWaitTiers.end(of: local(21, 1, 30), days: 7, timeZoneIdentifier: "Europe/Berlin")
+        #expect(before == (try local(28, 1, 30)))
+    }
 }

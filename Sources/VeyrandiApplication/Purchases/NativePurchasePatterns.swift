@@ -19,12 +19,12 @@ public struct NativePatternGroup: Hashable, Sendable {
     public let answered: Int
     public let notWorthIt: Int
     public let records: [EntityID<LedgerEvent>]
-    /// The whole percent of Not worth it among the answers, rounded half to even, only with five or more answers.
+    /// The whole percent of Not worth it among the answers, rounded half up as the calculation rules state, only
+    /// with five or more answers.
     public var percent: Int? {
         guard answered >= NativePurchasePatterns.minimumAnswers else { return nil }
         let (quotient, remainder) = (notWorthIt * 100).quotientAndRemainder(dividingBy: answered)
-        let twice = remainder * 2
-        return twice > answered || (twice == answered && !quotient.isMultiple(of: 2)) ? quotient + 1 : quotient
+        return remainder * 2 >= answered ? quotient + 1 : quotient
     }
 }
 
