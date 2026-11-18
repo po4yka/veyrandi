@@ -152,6 +152,7 @@
     struct NativeGoalReleaseForm: View {
         let route: NativeGoalReleaseRoute
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @State private var amountText = ""
@@ -159,6 +160,8 @@
         @State private var confirmed = false
         @State private var failure: LocalizedStringKey?
         @State private var busy = false
+        /// The command of a save with an unknown outcome. A retry sends this command again, not a new one.
+        @State private var unresolved: NativeGoalReleasePrepared?
 
         var body: some View {
             NavigationStack {
@@ -179,6 +182,7 @@
                     } footer: {
                         Text.shell("The cash stays in its account. Only the goal reservation ends.")
                     }
+                    .disabled(unresolved != nil)
                     if let failure { Text.shell(failure).accessibilityIdentifier("native.goal.release.failure") }
                 }
                 .navigationTitle(Text.shell(route.reversal ? "Reverse contribution" : "Withdraw from goal"))
@@ -206,7 +210,14 @@
         }
 
         private func save() async {
-            guard !ledger.isSaving else { return }
+            guard !busy, !ledger.isSaving else { return }
+            let instant = NativeFinancialDay.instant(referenceDate)
+            if let unresolved {
+                busy = true
+                defer { busy = false }
+                await commit(unresolved, at: instant)
+                return
+            }
             guard let read = ledger.financialRead else { failure = "Unavailable"; return }
             var input = route.input
             input.reason = route.reversal ? NativeLifeFormat.optionalText(reason) : nil
@@ -226,18 +237,39 @@
             defer { busy = false }
             guard
                 let prepared = try? NativeGoalReleasePreparation.prepare(
-                    input, amount: amount, read: read, deviceID: ledger.deviceID, at: Date())
+                    input, amount: amount, read: read, deviceID: ledger.deviceID, at: instant)
             else {
                 failure = "Check the amount, the protection, and the minimum reserve."
                 return
             }
-            if await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: Date()) {
+            await commit(prepared, at: instant)
+        }
+
+        private func commit(_ prepared: NativeGoalReleasePrepared, at instant: Date) async {
+            if await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) {
                 dismiss()
+            } else if ledger.failure == .unknownOutcome {
+                unresolved = prepared
+                failure = "The save outcome is unknown. Retry the original command or check its outcome."
             } else {
-                failure =
-                    ledger.failure == .unknownOutcome
-                    ? "The save outcome is unknown. Retry the original command or check its outcome."
-                    : "Could not save"
+                // A failed command is still kept under this operation. It is taken back here: the next save
+                // prepares a new command for the same operation, and Unfinished changes must not hold the old one.
+                unresolved = nil
+                let identity = prepared.command.identity
+                switch await ledger.abandonReviewedCommand(
+                    operationID: identity.operationID, payloadDigest: identity.payloadDigest,
+                    expectedBasis: prepared.expectedBasis)
+                {
+                case .saved: dismiss()
+                case .discarded: failure = "Could not save"
+                case .blocked:
+                    if ledger.failure == .conflict {
+                        failure = "Could not save"
+                    } else {
+                        unresolved = prepared
+                        failure = "The save outcome is unknown. Retry the original command or check its outcome."
+                    }
+                }
             }
         }
     }
