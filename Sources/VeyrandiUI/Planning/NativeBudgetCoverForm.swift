@@ -9,6 +9,7 @@
     /// the confirmed save, and a failed save keeps the input for Retry.
     struct NativeBudgetCoverForm: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeCurrencySession) private var currency
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
@@ -88,7 +89,8 @@
         private var target: NativeBudgetEnvelopeFigures? {
             guard let context else { return nil }
             return try? NativeBudgetEnvelopeAnalysis.envelopes(
-                context.plan, period: context.period, read: context.read, cutoff: today
+                context.plan, period: context.period, read: context.read, cutoff: today,
+                rates: currency?.value?.activeRates ?? []
             ).first { $0.ruleID == input.destination }
         }
 
@@ -97,7 +99,7 @@
             return
                 (try? NativeBudgetCoverPreparation.donors(
                     context.plan, period: context.period, destination: input.destination, read: context.read,
-                    cutoff: today)) ?? []
+                    cutoff: today, rates: currency?.value?.activeRates ?? [])) ?? []
         }
 
         @ViewBuilder private var form: some View {
@@ -172,7 +174,7 @@
                 amount.isPositive,
                 let value = try? NativeBudgetCoverPreparation.prepare(
                     input, source: source, amount: amount, read: context.read, deviceID: ledger.deviceID, at: Date(),
-                    cutoff: today)
+                    cutoff: today, rates: currency?.value?.activeRates ?? [])
             else {
                 invalid = true
                 AccessibilityNotification.Announcement(Localizer(locale: locale)(Self.invalidText)).post()

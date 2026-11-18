@@ -77,7 +77,8 @@ extension NativeBudgetAnalysis {
 public enum NativeBudgetEnvelopeAnalysis {
     /// The envelopes of `plan` in rank order, for `period`, from the spending of `read` through `cutoff`.
     public static func envelopes(
-        _ plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, cutoff: FinancialDate
+        _ plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, cutoff: FinancialDate,
+        rates: [ExchangeRateBasis] = []
     ) throws -> [NativeBudgetEnvelopeFigures] {
         guard read.ledger.planning.budgets.contains(plan), plan.periods.contains(period) else {
             throw DomainValidationError.conflict
@@ -88,7 +89,7 @@ public enum NativeBudgetEnvelopeAnalysis {
                 throw DomainValidationError.invalidValue("budget envelope shape")
             }
             let capacity = try plan.envelopeCapacity(rule: rule.id, period: period.id)
-            let spending = try spending(plan, rule: rule, period: period, read: read, cutoff: cutoff)
+            let spending = try spending(plan, rule: rule, period: period, read: read, cutoff: cutoff, rates: rates)
             let remaining = try spending.map { try MoneyCalculations.quantity(capacity).subtracting($0) }
             return NativeBudgetEnvelopeFigures(
                 ruleID: rule.id, categoryID: category.id, name: names[category.id] ?? "", limit: limit,
@@ -107,10 +108,11 @@ public enum NativeBudgetEnvelopeAnalysis {
     /// The exact spending of one envelope category, through the same budget engine and conversion rules as the
     /// budget total. Nil when a gap affects the period.
     private static func spending(
-        _ plan: BudgetPlan, rule: BudgetRule, period: BudgetPeriod, read: FinancialEngineRead, cutoff: FinancialDate
+        _ plan: BudgetPlan, rule: BudgetRule, period: BudgetPeriod, read: FinancialEngineRead, cutoff: FinancialDate,
+        rates: [ExchangeRateBasis]
     ) throws -> ExactQuantity? {
         let context = try FinancialCalculationContext(
-            basis: read.basis, cutoff: cutoff, reportingCurrency: plan.budget.definition.currency)
+            basis: read.basis, cutoff: cutoff, reportingCurrency: plan.budget.definition.currency, rates: rates)
         var selection = BudgetCalculationSelection()
         selection.rules = [rule]
         let result = try BudgetEngine.evaluate(

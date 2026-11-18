@@ -22,14 +22,19 @@
         @Binding var bars: NativeBudgetBars
         let today: FinancialDate?
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeCurrencySession) private var currency
 
         private struct Key: Hashable {
             let basis: CalculationReadBasis?
             let today: FinancialDate?
+            let rates: [ExchangeRateBasis]
         }
 
         func body(content: Content) -> some View {
-            content.task(id: Key(basis: ledger.financialRead?.basis, today: today)) { await reload() }
+            let rates = currency?.value?.activeRates ?? []
+            return content.task(id: Key(basis: ledger.financialRead?.basis, today: today, rates: rates)) {
+                await reload()
+            }
         }
 
         private func reload() async {
@@ -37,7 +42,10 @@
                 bars = [:]
                 return
             }
-            let task = Task.detached(priority: .userInitiated) { NativeBudgetBarShares.rows(read: read, today: today) }
+            let rates = currency?.value?.activeRates ?? []
+            let task = Task.detached(priority: .userInitiated) {
+                NativeBudgetBarShares.rows(read: read, today: today, rates: rates)
+            }
             let result = await withTaskCancellationHandler {
                 await task.value
             } onCancel: {

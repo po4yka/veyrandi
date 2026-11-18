@@ -17,6 +17,7 @@
         let plan: BudgetPlan
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.amountsHidden) private var hidden
         @State private var selected: EntityID<BudgetPeriod>?
         @State private var pace: NativeBudgetPace?
@@ -32,6 +33,7 @@
             let basis: CalculationReadBasis?
             let period: EntityID<BudgetPeriod>?
             let today: FinancialDate?
+            var rates: [ExchangeRateBasis] = []
         }
 
         /// How long a load may take before the section shows the progress indicator.
@@ -73,7 +75,7 @@
             .task(
                 id: LoadKey(
                     basis: ledger.financialRead?.basis, period: period?.id,
-                    today: NativeFinancialDay.current(referenceDate))
+                    today: NativeFinancialDay.current(referenceDate), rates: currency?.value?.activeRates ?? [])
             ) {
                 await load()
             }
@@ -118,6 +120,7 @@
             }
             let budgetID = plan.budget.id
             let periodID = period.id
+            let rates = currency?.value?.activeRates ?? []
             let timer = Task {
                 try? await Task.sleep(for: Self.patience)
                 if !Task.isCancelled { slow = true }
@@ -127,7 +130,8 @@
                 slow = false
             }
             let outcome = await offMainActor {
-                NativeBudgetPaceOutcome.load(budget: budgetID, period: periodID, read: read, today: today)
+                NativeBudgetPaceOutcome.load(
+                    budget: budgetID, period: periodID, read: read, today: today, rates: rates)
             }
             guard !Task.isCancelled, ledger.financialRead?.basis == read.basis else { return }
             switch outcome {

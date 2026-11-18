@@ -12,6 +12,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeCurrencySession) private var currency
         /// The page presents the sheet: a sheet on a list section does not present reliably.
         @Binding var cover: NativeBudgetCoverRoute?
 
@@ -19,7 +20,8 @@
             guard plan.hasEnvelopes, plan.budget.metadata.state.isActive, let read = ledger.financialRead,
                 let today = NativeFinancialDay.current(referenceDate),
                 let period = NativeBudgetEnvelopeAnalysis.currentPeriod(plan, today: today),
-                let rows = try? NativeBudgetEnvelopeAnalysis.envelopes(plan, period: period, read: read, cutoff: today)
+                let rows = try? NativeBudgetEnvelopeAnalysis.envelopes(
+                    plan, period: period, read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])
             else { return nil }
             return (period, rows, today)
         }

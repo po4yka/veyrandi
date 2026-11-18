@@ -11,6 +11,7 @@
         /// The root of the stack that holds the page, which the pages it pushes inherit.
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var editor: BudgetEditorRoute?
@@ -149,7 +150,10 @@
             guard let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate) else {
                 return nil
             }
-            return (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: day))?.calculation.value
+            return
+                (try? NativeBudgetAnalysis.evaluate(
+                    plan, read: read, cutoff: day, rates: currency?.value?.activeRates ?? []))?
+                .calculation.value
         }
 
         @ViewBuilder private func dateRange(_ range: FinancialDateRange) -> some View {

@@ -8,6 +8,7 @@
     struct PlanningRoot: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var draftRecovery: NativePlanningDraftSession?
@@ -66,7 +67,11 @@
             .onChange(of: ledger.spaceID) { _, _ in notice?.clear() }
             .task(id: ledger.spaceID) { await reloadDrafts() }
             .budgetBars($bars, today: NativeFinancialDay.current(referenceDate))
-            .task(id: LeadKey(basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate))) {
+            .task(
+                id: LeadKey(
+                    basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate),
+                    rates: currency?.value?.activeRates ?? [])
+            ) {
                 await reloadLead()
             }
             .onChange(of: ledger.financialRead?.basis) { _, _ in Task { await reloadDrafts() } }
@@ -146,6 +151,7 @@
         fileprivate struct LeadKey: Hashable {
             let basis: CalculationReadBasis?
             let today: FinancialDate?
+            let rates: [ExchangeRateBasis]
         }
 
         /// Evaluates the lead off the main actor; a newer basis or day cancels the older task.
@@ -154,7 +160,10 @@
                 lead = nil
                 return
             }
-            let task = Task.detached(priority: .userInitiated) { NativePlanningLead.make(read: read, today: today) }
+            let rates = currency?.value?.activeRates ?? []
+            let task = Task.detached(priority: .userInitiated) {
+                NativePlanningLead.make(read: read, today: today, rates: rates)
+            }
             let result = await withTaskCancellationHandler {
                 await task.value
             } onCancel: {
