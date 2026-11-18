@@ -1,0 +1,295 @@
+#if canImport(CloudKit)
+    import CloudKit
+    import Foundation
+    import Testing
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    @testable import VeyrandiIntegrations
+
+    /// The decisions of the CloudKit transport on results that CloudKit can give. Nothing here makes a request.
+    struct CloudKitSyncDecisionTests {
+        private typealias Transport = CloudKitSyncTransport
+        private typealias Page = CloudKitSyncTransport.ZonePage<Int>
+
+        private let space = SpaceID(UUID())
+        private let zone = CKRecordZone.ID(zoneName: "book-test", ownerName: CKCurrentUserDefaultName)
+
+        private func record(_ name: String = UUID().uuidString, type: String = "SyncEnvelope") -> CKRecord {
+            let record = CKRecord(recordType: type, recordID: .init(recordName: name, zoneID: zone))
+            record["format"] = "command-1"
+            record["epoch"] = 3
+            record["sealed"] = Data([1, 2, 3])
+            return record
+        }
+
+        private func partial(_ codes: [CKError.Code]) -> CKError {
+            var items: [AnyHashable: any Error] = [:]
+            for (index, code) in codes.enumerated() {
+                items[CKRecord.ID(recordName: "item-\(index)", zoneID: zone)] = CKError(code)
+            }
+            return CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: items])
+        }
+
+        private func envelope(_ record: CKRecord, _ object: UUID) -> NativeSyncEnvelope {
+            Transport.envelope(record, object: object, spaceID: space, creator: nil, writer: nil)
+        }
+
+        // MARK: Upload
+
+        @Test func aSavedRecordAndARecordThatICloudAlreadyHasAreAcknowledged() throws {
+            let saved = record()
+            let known = record()
+            let refused = record()
+            let acknowledged = try Transport.acknowledged([
+                saved.recordID: .success(saved),
+                known.recordID: .failure(CKError(.serverRecordChanged)),
+                refused.recordID: .failure(CKError(.networkFailure)),
+            ])
+            #expect(acknowledged == [UUID(uuidString: saved.recordID.recordName), UUID(uuidString: known.recordID.recordName)])
+        }
+
+        @Test func aRecordThatFailedStaysOutSoTheEngineSendsItAgain() throws {
+            let first = record()
+            let second = record()
+            let acknowledged = try Transport.acknowledged([
+                first.recordID: .failure(CKError(.zoneBusy)),
+                second.recordID: .failure(CKError(.requestRateLimited)),
+            ])
+            #expect(acknowledged.isEmpty)
+        }
+
+        @Test func oneRecordOverTheQuotaMakesTheWholeUploadStorageFull() {
+            let saved = record()
+            let refused = record()
+            #expect(throws: NativeSyncError.storageFull) {
+                try Transport.acknowledged([
+                    saved.recordID: .success(saved), refused.recordID: .failure(CKError(.quotaExceeded)),
+                ])
+            }
+        }
+
+        @Test func aSavedRecordWithANameThatIsNoCommandIsNotAcknowledged() throws {
+            let key = record("book-key", type: "SyncKey")
+            #expect(try Transport.acknowledged([key.recordID: .success(key)]).isEmpty)
+        }
+
+        @Test(arguments: [CKError.Code.zoneNotFound, .userDeletedZone])
+        func recordsRefusedBecauseTheZoneIsGoneReportTheRemovedCopy(code: CKError.Code) {
+            let first = record()
+            let second = record()
+            #expect(throws: NativeSyncError.cloudCopyRemoved) {
+                try Transport.acknowledged([
+                    first.recordID: .failure(CKError(code)), second.recordID: .failure(CKError(code)),
+                ])
+            }
+        }
+
+        @Test func aFailedUploadRequestMapsToTheStateOfTheEngine() {
+            #expect(Transport.uploadError(NativeSyncError.storageFull) == .storageFull)
+            #expect(Transport.uploadError(CKError(.zoneNotFound)) == .cloudCopyRemoved)
+            #expect(Transport.uploadError(CKError(.userDeletedZone)) == .cloudCopyRemoved)
+            #expect(Transport.uploadError(partial([.zoneNotFound])) == .cloudCopyRemoved)
+            #expect(Transport.uploadError(CKError(.quotaExceeded)) == .storageFull)
+            #expect(Transport.uploadError(CKError(.networkUnavailable)) == .transport)
+            #expect(Transport.uploadError(CKError(.limitExceeded)) == .transport)
+            #expect(Transport.uploadError(URLError(.timedOut)) == .transport)
+        }
+
+        // MARK: Key record
+
+        @Test func aKeyThatAnotherDeviceMadeFirstMeansSyncIsAlreadyOn() {
+            #expect(throws: NativeSyncError.alreadyEnabled) {
+                try Transport.keyCreation(.failure(CKError(.serverRecordChanged)))
+            }
+            #expect(throws: NativeSyncError.transport) { try Transport.keyCreation(.failure(CKError(.networkFailure))) }
+            #expect(throws: Never.self) { try Transport.keyCreation(.success(record("book-key", type: "SyncKey"))) }
+        }
+
+        @Test func aKeySaveWithNoResultIsNotConfirmed() {
+            #expect(throws: NativeSyncError.transport) { try Transport.keyCreation(nil) }
+        }
+
+        // MARK: Fetch
+
+        @Test func pagesAreReadUntilNoMoreComeAndTheLastTokenIsKept() async throws {
+            let first = record()
+            let second = record()
+            var asked: [Int?] = []
+            let result = try await Transport.collect(after: 7) { token in
+                asked.append(token)
+                return token == 7
+                    ? Page(records: [first.recordID: .success(first)], token: 8, moreComing: true)
+                    : Page(records: [second.recordID: .success(second)], token: 9, moreComing: false)
+            } envelope: { envelope($0, $1) }
+            #expect(asked == [7, 8])
+            #expect(result.token == 9)
+            #expect(Set(result.envelopes.map(\.header.objectID.uuidString)) == [
+                first.recordID.recordName, second.recordID.recordName,
+            ])
+        }
+
+        @Test func theKeyRecordAndOtherRecordTypesAreNotCommands() async throws {
+            let key = record("book-key", type: "SyncKey")
+            let other = record(type: "ShareDirectory")
+            let result = try await Transport.collect(after: nil as Int?) { _ in
+                Page(
+                    records: [key.recordID: .success(key), other.recordID: .success(other)], token: 1,
+                    moreComing: false)
+            } envelope: { envelope($0, $1) }
+            #expect(result.envelopes.isEmpty)
+            #expect(result.token == 1)
+        }
+
+        @Test func aRecordThatFailedToArriveStopsTheFetchBeforeTheTokenMoves() async {
+            let good = record()
+            let lost = record()
+            await #expect(throws: NativeSyncError.transport) {
+                _ = try await Transport.collect(after: 1) { _ in
+                    Page(
+                        records: [good.recordID: .success(good), lost.recordID: .failure(CKError(.networkFailure))],
+                        token: 2, moreComing: false)
+                } envelope: { envelope($0, $1) }
+            }
+        }
+
+        @Test func aFailureOnALaterPageGivesNoPartResult() async {
+            let first = record()
+            await #expect(throws: NativeSyncError.transport) {
+                _ = try await Transport.collect(after: 1) { token -> Page in
+                    guard token == 1 else { throw CKError(.networkUnavailable) }
+                    return Page(records: [first.recordID: .success(first)], token: 2, moreComing: true)
+                } envelope: { envelope($0, $1) }
+            }
+        }
+
+        @Test(arguments: [CKError.Code.zoneNotFound, .userDeletedZone])
+        func aZoneThatIsGoneReportsTheRemovedCopy(code: CKError.Code) async {
+            await #expect(throws: NativeSyncError.cloudCopyRemoved) {
+                _ = try await Transport.collect(after: 1) { _ -> Page in throw CKError(code) } envelope: {
+                    envelope($0, $1)
+                }
+            }
+        }
+
+        @Test func aFailedAccountLookupIsATransportFailure() async {
+            let first = record()
+            await #expect(throws: NativeSyncError.transport) {
+                _ = try await Transport.collect(after: 1) { _ in
+                    Page(records: [first.recordID: .success(first)], token: 2, moreComing: false)
+                } envelope: { _, _ in throw CKError(.notAuthenticated) }
+            }
+        }
+
+        @Test func anExpiredTokenStartsOnceFromTheBeginning() async throws {
+            var asked: [Int?] = []
+            let value = try await Transport.restarting(after: 5) { token -> String in
+                asked.append(token)
+                return try await Transport.collect(after: token) { token -> Page in
+                    if token != nil { throw CKError(.changeTokenExpired) }
+                    return Page(records: [:], token: 1, moreComing: false)
+                } envelope: { envelope($0, $1) }.token.map(String.init) ?? "none"
+            }
+            #expect(asked == [5, nil])
+            #expect(value == "1")
+        }
+
+        @Test func aTokenThatExpiresAgainIsATransportFailure() async {
+            var runs = 0
+            await #expect(throws: NativeSyncError.transport) {
+                try await Transport.restarting(after: 5) { _ -> Int in
+                    runs += 1
+                    throw CKError(.changeTokenExpired)
+                }
+            }
+            #expect(runs == 2)
+        }
+
+        @Test func anotherFailureDoesNotStartAgain() async {
+            var runs = 0
+            await #expect(throws: NativeSyncError.cloudCopyRemoved) {
+                try await Transport.restarting(after: 5) { _ -> Int in
+                    runs += 1
+                    throw NativeSyncError.cloudCopyRemoved
+                }
+            }
+            #expect(runs == 1)
+        }
+
+        // MARK: Records and accounts
+
+        @Test func aRecordBecomesAnEnvelopeWithItsHeaderFields() {
+            let source = record()
+            let object = UUID()
+            let result = Transport.envelope(source, object: object, spaceID: space, creator: "a", writer: "b")
+            #expect(result.header == NativeSyncHeader(spaceID: space, objectID: object, epoch: 3, format: "command-1"))
+            #expect(result.sealed == Data([1, 2, 3]))
+            #expect(result.creator == "a")
+            #expect(result.writer == "b")
+        }
+
+        @Test func aRecordWithMissingOrOversizedFieldsIsUnreadableAndNotSkipped() {
+            let object = UUID()
+            let empty = CKRecord(recordType: "SyncEnvelope", recordID: .init(recordName: object.uuidString, zoneID: zone))
+            let header = NativeSyncHeader(spaceID: space, objectID: object, epoch: 0, format: "")
+            #expect(envelope(empty, object) == .unreadable(header: header))
+
+            let large = record(object.uuidString)
+            large["sealed"] = Data(count: NativeSyncEnvelope.maximumSize + 1)
+            let largeHeader = NativeSyncHeader(spaceID: space, objectID: object, epoch: 3, format: "command-1")
+            #expect(envelope(large, object) == .unreadable(header: largeHeader))
+        }
+
+        @Test func thePlaceholderOfTheCurrentUserBecomesTheRealAccountName() {
+            let mine = Transport.accounts(creator: CKCurrentUserDefaultName, writer: "_other", own: "_me")
+            #expect(mine.creator == "_me")
+            #expect(mine.writer == "_other")
+            let unknown = Transport.accounts(creator: nil, writer: CKCurrentUserDefaultName, own: nil)
+            #expect(unknown.creator == nil)
+            #expect(unknown.writer == nil)
+        }
+
+        // MARK: Zone errors
+
+        @Test func aPartialFailureReadsAsTheErrorOfItsItem() {
+            #expect(Transport.zoneError(partial([.zoneNotFound]))?.code == .zoneNotFound)
+            #expect(Transport.zoneError(CKError(.networkFailure))?.code == .networkFailure)
+            #expect(Transport.zoneError(URLError(.timedOut)) == nil)
+        }
+
+        @Test func aPartialFailureWithDifferentItemErrorsIsNotAnAbsentZone() {
+            for _ in 0..<20 {
+                let mixed = partial([.unknownItem, .networkFailure, .serverRecordChanged, .zoneBusy])
+                #expect(!Transport.isAbsent(mixed))
+                #expect(Transport.copyFailure(for: mixed) == .unknown)
+            }
+        }
+
+        @Test func absenceIsAZoneOrRecordThatIsGone() {
+            for code in [CKError.Code.zoneNotFound, .userDeletedZone, .unknownItem] {
+                #expect(Transport.isAbsent(CKError(code)))
+            }
+            for code in [CKError.Code.networkFailure, .notAuthenticated, .serverRecordChanged, .changeTokenExpired] {
+                #expect(!Transport.isAbsent(CKError(code)))
+            }
+            #expect(!Transport.isAbsent(NativeSyncError.transport))
+        }
+
+        @Test func aDeletionThatWasNotConfirmedReadsByItsCause() {
+            #expect(Transport.copyFailure(for: NativeSyncCopyFailure.denied) == .denied)
+            for code in [CKError.Code.networkUnavailable, .serviceUnavailable, .requestRateLimited, .zoneBusy] {
+                #expect(Transport.copyFailure(for: CKError(code)) == .waiting)
+            }
+            for code in [
+                CKError.Code.notAuthenticated, .managedAccountRestricted, .permissionFailure,
+                .accountTemporarilyUnavailable,
+            ] { #expect(Transport.copyFailure(for: CKError(code)) == .denied) }
+            for code in [CKError.Code.networkFailure, .serverResponseLost, .operationCancelled, .internalError] {
+                #expect(Transport.copyFailure(for: CKError(code)) == .unknown)
+            }
+            #expect(Transport.copyFailure(for: URLError(.timedOut)) == .unknown)
+            #expect(Transport.copyFailure(for: CKError(.quotaExceeded)) == .failed)
+            #expect(Transport.copyFailure(for: partial([.zoneBusy])) == .waiting)
+        }
+    }
+#endif
