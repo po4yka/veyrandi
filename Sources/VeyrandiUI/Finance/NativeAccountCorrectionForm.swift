@@ -34,9 +34,7 @@
             _expires = State(initialValue: source.account.expiry != nil)
             _funding = State(initialValue: source.account.inclusion.liquidFunding)
             _expiry = State(initialValue: source.account.expiry.flatMap(NativeFinancialDay.display) ?? Date())
-            _amount = State(
-                initialValue: source.opening.amount.amount.decimalValue.formatted(
-                    .number.locale(locale).precision(.fractionLength(source.opening.amount.currency.minorUnits))))
+            _amount = State(initialValue: LocalizedMoneyInput.text(source.opening.amount, locale: locale))
             _date = State(initialValue: NativeFinancialDay.display(source.opening.date) ?? Date())
         }
 

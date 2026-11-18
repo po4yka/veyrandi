@@ -253,6 +253,9 @@
         let referenceDate: Date?
         let capture: NativeCaptureServices?
         let attachments: (any NativeAttachmentStore)?
+        /// The attachments section of the form reads both: without them a missing store shows no explanation.
+        let attachmentsUnavailable: Bool
+        let writable: Bool
 
         init(_ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState) {
             self.ledger = ledger
@@ -268,6 +271,8 @@
             referenceDate = values.nativeOverviewReferenceDate
             capture = values.nativeCaptureServices
             attachments = values.nativeAttachmentStore
+            attachmentsUnavailable = values.nativeAttachmentsUnavailable
+            writable = values.nativeBookWritable
         }
 
         func content(_ sheet: AddSheet) -> AnyView {
@@ -284,6 +289,8 @@
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
                     .environment(\.nativeCaptureServices, capture)
                     .environment(\.nativeAttachmentStore, attachments)
+                    .environment(\.nativeAttachmentsUnavailable, attachmentsUnavailable)
+                    .environment(\.nativeBookWritable, writable)
                     .tint(ShellTint.color(for: palette))
             )
         }

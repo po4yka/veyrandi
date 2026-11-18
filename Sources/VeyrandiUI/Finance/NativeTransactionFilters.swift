@@ -193,8 +193,12 @@
             .accessibilityIdentifier("native.transactions.filter.state")
         }
 
-        /// The bounds are in the chosen currency, or in the first currency of the space. A record never converts.
-        fileprivate var amountCurrency: Currency? { draft.currency ?? ledger.book?.units.first?.currency }
+        /// The bounds are in the chosen currency, then in the currency of a bound that is already applied, then in
+        /// the first currency of the space. A record never converts, and an applied bound keeps its currency.
+        fileprivate var amountCurrency: Currency? {
+            draft.currency ?? draft.minimumAmount?.currency ?? draft.maximumAmount?.currency
+                ?? ledger.book?.units.first?.currency
+        }
 
         fileprivate func amountFields(_ currency: Currency) -> some View {
             Section {

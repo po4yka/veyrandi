@@ -70,11 +70,16 @@
         }
 
         /// While amounts are hidden, a field shows only what the person types into it while it has focus.
+        /// A binding of a removed part can still be read once, so each closure checks that its part is there.
         private func amountBinding(_ index: Int) -> Binding<String> {
             let id = parts[index].id
             return Binding(
-                get: { !hidden || (focused == .amount(id) && typed.contains(id)) ? parts[index].amount : "" },
+                get: {
+                    guard parts.indices.contains(index), parts[index].id == id else { return "" }
+                    return !hidden || (focused == .amount(id) && typed.contains(id)) ? parts[index].amount : ""
+                },
                 set: { value in
+                    guard parts.indices.contains(index), parts[index].id == id else { return }
                     guard !hidden || focused == .amount(id) else { return }
                     typed.insert(id)
                     parts[index].amount = value
@@ -83,7 +88,8 @@
 
         @ViewBuilder private var stackContent: some View {
             Form {
-                NativeRecordCommitFailure(commit: commit) { Task { await finish(commit.retry(ledger: ledger)) } }
+                // Retry reads the form again, so an edit after a failed save is not replaced by the older input.
+                NativeRecordCommitFailure(commit: commit) { confirm() }
                 Section {
                     NativeTransactionRow(event: event)
                 } header: {
@@ -275,8 +281,12 @@
 
         private func use(_ index: Int) -> Binding<Use> {
             Binding(
-                get: { parts[index].transfer.map(Use.transfer) ?? .category(parts[index].category) },
+                get: {
+                    guard parts.indices.contains(index) else { return .category(nil) }
+                    return parts[index].transfer.map(Use.transfer) ?? .category(parts[index].category)
+                },
                 set: { value in
+                    guard parts.indices.contains(index) else { return }
                     switch value {
                     case .category(let id): parts[index].category = id; parts[index].transfer = nil
                     case .transfer(let id): parts[index].transfer = id; parts[index].category = nil
@@ -309,7 +319,12 @@
                     Text.shell("Note")
                 }
             } else {
-                TextField(text: $parts[index].note, axis: .vertical) { Text.shell("Note") }
+                TextField(
+                    text: Binding(
+                        get: { parts.indices.contains(index) ? parts[index].note : "" },
+                        set: { if parts.indices.contains(index) { parts[index].note = $0 } }),
+                    axis: .vertical
+                ) { Text.shell("Note") }
                     .focused($focused, equals: .note(parts[index].id))
                     .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
                     .accessibilityIdentifier("native.record.split.note.\(index)")

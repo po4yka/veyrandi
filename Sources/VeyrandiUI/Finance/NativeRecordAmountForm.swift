@@ -41,7 +41,8 @@
 
         var body: some View {
             Form {
-                NativeRecordCommitFailure(commit: commit) { Task { await finish(commit.retry(ledger: ledger)) } }
+                // Retry reads the form again, so an edit after a failed save is not replaced by the older input.
+                NativeRecordCommitFailure(commit: commit) { save() }
                 Section {
                     TextField(text: shownAmount) { Text.shell("Amount") }
                         .keyboardType(.decimalPad)

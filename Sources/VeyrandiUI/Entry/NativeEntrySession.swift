@@ -27,7 +27,12 @@ public final class NativeEntrySession {
     @ObservationIgnored private var pendingInput: NativeEntryDraft?
     @ObservationIgnored private var inputWriter: Task<Void, Never>?
     public let ledger: NativeLedgerSession
-    public init(ledger: NativeLedgerSession) { self.ledger = ledger }
+    /// The attachments of the book. Discard uses it: a file added to a record that was never saved has no owner.
+    private let attachments: (any NativeAttachmentStore)?
+    public init(ledger: NativeLedgerSession, attachments: (any NativeAttachmentStore)? = nil) {
+        self.ledger = ledger
+        self.attachments = attachments
+    }
 
     @discardableResult
     public func loadDefaults() async -> Bool {
@@ -159,7 +164,7 @@ public final class NativeEntrySession {
     }
 
     public func save(amounts: NativeEntryAmounts?) async {
-        guard !busy, !saved, var value = draft, let read = ledger.financialRead else { return }
+        guard !busy, !saved, var value = draft, ledger.financialRead != nil else { return }
         busy = true
         saveWasBlocked = false
         defer {
@@ -167,6 +172,8 @@ public final class NativeEntrySession {
             saveWasBlocked = !saved && failure != nil
         }
         await flushInput()
+        // The book can change while the last input is written; prepare from the read that is current now.
+        guard let read = ledger.financialRead else { failure = .changedSource; return }
         do {
             if value.prepared == nil {
                 guard let amounts else { failure = .invalidInput; return }
@@ -251,19 +258,28 @@ extension NativeEntrySession {
         do {
             try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
             draft = nil
+            if !saved, value.original == nil { await removeAttachments(of: value.eventID) }
             return true
         } catch { failure = .draftStorage; return false }
     }
 
+    /// The record of a discarded new draft never reaches the book, so its files would stay with no owner.
+    private func removeAttachments(of event: EntityID<LedgerEvent>) async {
+        guard let attachments, let items = try? await attachments.attachments(for: .event(event)) else { return }
+        for item in items { try? await attachments.remove(item.id) }
+    }
 }
 
 extension NativeEntrySession {
     /// Deletes a saved draft from the list through the same path as Discard, so a reviewed command is abandoned first.
     public func deleteRetained(_ value: NativeEntryDraft) async -> Bool {
         guard draft == nil || saved else { return false }
+        let prior = (draft: draft, saved: saved, mode: inputMode)
         await resume(value)
         guard draft?.id == value.id else { return false }
         let removed = await discard()
+        // The draft was opened only to delete it. When that fails it must not stay as the form in progress.
+        if !removed { draft = prior.draft; saved = prior.saved; inputMode = prior.mode }
         await loadDrafts()
         return removed
     }
@@ -354,16 +370,16 @@ extension NativeEntrySession {
         guard !busy, let book = ledger.book, draft == nil || saved else { return }
         do {
             var value = try NativeEntryDraft.editing(event, book: book, inputLocaleIdentifier: locale.identifier)
-            func amountText(_ money: Money) -> String {
-                money.amount.decimalValue.formatted(
-                    .number.locale(locale).precision(.fractionLength(money.currency.minorUnits)))
-            }
+            func amountText(_ money: Money) -> String { LocalizedMoneyInput.text(money, locale: locale) }
             if let principal = event.components.first(where: { $0.purpose != .fee }) {
                 value.amountText = amountText(principal.amount)
             }
-            if let received = event.movements.first(where: {
-                $0.component.id == value.componentID && $0.amount.isPositive
-            }) {
+            // Only a transfer has a received amount. The incoming movement of an income is its own amount.
+            if value.kind == .transfer,
+                let received = event.movements.first(where: {
+                    $0.component.id == value.componentID && $0.amount.isPositive
+                })
+            {
                 value.receivedText = amountText(received.amount)
             }
             if let fee = event.components.first(where: { $0.purpose == .fee }) {
@@ -413,10 +429,7 @@ extension NativeEntrySession {
     ) throws -> NativeEntryDraft {
         var value = try NativeEntryDraft.repeating(
             operation, book: book, date: date, inputLocaleIdentifier: locale.identifier)
-        func amountText(_ money: Money) -> String {
-            money.amount.decimalValue.formatted(
-                .number.locale(locale).precision(.fractionLength(money.currency.minorUnits)))
-        }
+        func amountText(_ money: Money) -> String { LocalizedMoneyInput.text(money, locale: locale) }
         value.amountText = amountText(operation.amount)
         value.receivedText = operation.received.map(amountText) ?? ""
         value.feeText = operation.fee.map(amountText) ?? ""

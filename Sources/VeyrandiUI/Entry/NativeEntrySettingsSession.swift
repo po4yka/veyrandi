@@ -24,12 +24,10 @@ public final class NativeEntrySettingsSession {
         await save { try $0.with(mode: mode) }
     }
 
-    /// Saves one other entry preference, such as the date or the keypad, on the newest stored preferences: the
-    /// mode page saves through its own session.
+    /// Saves one other entry preference, such as the date or the keypad.
     @discardableResult
     public func apply(_ change: (NativeEntryDefaults) throws -> NativeEntryDefaults) async -> Bool {
-        await load()
-        return await save(change)
+        await save(change)
     }
 
     @discardableResult
@@ -37,12 +35,19 @@ public final class NativeEntrySettingsSession {
         await save { try $0.selecting(unit, in: book) }
     }
 
+    /// Each change sets its own fields on the newest stored preferences. The settings page holds more than one
+    /// session over the same row, so a change through one session must not make the next save of another fail.
     private func save(_ proposal: (NativeEntryDefaults) throws -> NativeEntryDefaults) async -> Bool {
-        guard !busy, let value else { return false }
+        guard !busy, value != nil else {
+            // A change that cannot start is a failed change, not a silent one.
+            failed = true
+            return false
+        }
         busy = true
         defer { busy = false }
         do {
-            self.value = try await store.save(proposal(value), expectedRevision: value.revision)
+            let current = try await store.read()
+            self.value = try await store.save(proposal(current), expectedRevision: current.revision)
             failed = false
             return true
         } catch {

@@ -52,7 +52,7 @@
                     if hidden {
                         Text.shell("Amounts are hidden")
                     } else if let basis {
-                        Text(verbatim: "1 \(foreign.code) = \(basis.rate.canonicalString) \(account.code)")
+                        Text(verbatim: "1 \(foreign.code) = \(basis.rate.inputText(inputLocale)) \(account.code)")
                             .monospacedDigit()
                     } else {
                         Text.shell("Enter a rate")
@@ -205,12 +205,19 @@
 
         private func savedCaption(_ basis: ExchangeRateBasis) -> some View {
             HStack(spacing: 4) {
-                Text(verbatim: "1 \(foreign.code) = \(basis.rate.canonicalString) \(account.code) ·")
+                Text(verbatim: "1 \(foreign.code) = \(basis.rate.inputText(inputLocale)) \(account.code) ·")
                 Text(verbatim: basis.provenance.source)
                 if let day = NativeFinancialDay.display(basis.provenance.date) {
                     Text(day, format: .dateTime.year().month().day())
                 }
             }
+        }
+    }
+
+    extension ExactDecimal {
+        /// A rate as the rate field reads it: the field accepts only the decimal separator of the input locale.
+        fileprivate func inputText(_ locale: Locale) -> String {
+            canonicalString.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
         }
     }
 #endif

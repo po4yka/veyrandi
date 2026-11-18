@@ -22,6 +22,7 @@
         /// The running add or remove. It finishes even when its row scrolls away or the page closes, because the
         /// person chose to add or remove the file; the handle keeps a second run from starting.
         @State private var work: Task<Void, Never>?
+        @State private var runs = 0
 
         var body: some View {
             if let store {
@@ -93,7 +94,11 @@
         }
 
         private func reload(_ store: any NativeAttachmentStore) async {
-            do { items = try await store.attachments(for: .event(event)) } catch { failure = .storeUnavailable }
+            do { items = try await store.attachments(for: .event(event)) } catch {
+                // The rows of an earlier record must not stay under this one.
+                items = []
+                failure = .storeUnavailable
+            }
         }
 
         private func add(_ item: PhotosPickerItem?, to store: any NativeAttachmentStore) {
@@ -120,10 +125,14 @@
         }
 
         private func run(_ store: any NativeAttachmentStore, _ work: @escaping () async throws -> Void) {
-            guard self.work == nil else { return }
+            // A confirmed removal during a slow add is not dropped: it runs after the work in progress.
+            let prior = self.work
+            runs += 1
+            let run = runs
             busy = true; failure = nil
             self.work = Task {
-                defer { busy = false; self.work = nil }
+                await prior?.value
+                defer { if runs == run { busy = false; self.work = nil } }
                 do {
                     try await work()
                 } catch is CancellationError {
@@ -247,7 +256,8 @@
                             .accessibilityLabel(Text.shell("Attached photo"))
                     } else if let data, let document = PDFDocument(data: data) {
                         NativePDFView(document: document)
-                    } else if damaged {
+                    } else if damaged || data != nil {
+                        // Stored content that is neither a photo nor a PDF cannot load later either.
                         Text.shell("This attachment could not be read.")
                     } else {
                         ProgressView()

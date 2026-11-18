@@ -118,7 +118,7 @@
             .onDisappear { overview?.clearPendingEntry() }
             .onChange(of: shell.reviewDraftID) { Task { _ = await openReviewDraft() } }
             .task {
-                if entry == nil { entry = NativeEntrySession(ledger: ledger) }
+                if entry == nil { entry = NativeEntrySession(ledger: ledger, attachments: attachmentStore) }
                 await entry?.loadDrafts()
                 if await openReviewDraft() { return }
                 if let initial, entry?.draft == nil {

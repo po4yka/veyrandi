@@ -242,11 +242,14 @@
             let change = change
             let selected = selected
             let device = ledger.deviceID
+            let shown = Set((self.plan?.changed ?? []).map(\.id))
             Task {
                 let accepted = await commit.submit(ledger: ledger) { read, instant, id in
                     let plan = try NativeRecordEdit.prepare(
                         change, records: selected.map { .init(spaceID: read.ledger.spaceID, id: $0) },
                         book: read.ledger, deviceID: device, operationID: id, at: instant)
+                    // The write must change the records that the review lists, not a set that formed later.
+                    guard Set(plan.changed.map(\.id)) == shown else { throw DomainValidationError.conflict }
                     // The reviewed change no longer applies, so nothing would be written.
                     guard let command = plan.command else { throw DomainValidationError.conflict }
                     return command

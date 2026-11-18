@@ -55,7 +55,8 @@
                 let instant = Date()
                 let command = try NativeCatalogPreparation.prepare(
                     .categoryOrder(ids), read: read, deviceID: ledger.deviceID, at: instant, operationID: UUID())
-                _ = await model.prepare(command, source: read, at: instant)
+                // A refused review has no pending command; without this the sheet would wait with no end.
+                if await !model.prepare(command, source: read, at: instant), model.pending == nil { invalid = true }
             } catch { invalid = true }
         }
     }

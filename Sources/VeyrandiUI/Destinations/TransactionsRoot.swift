@@ -10,6 +10,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.nativeAttachmentStore) private var attachmentStore
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         /// True beside the detail pane. The list column of a split view has a compact width class, so the panes
         /// say it.
@@ -126,7 +127,8 @@
                 }
             }
             .nativeAddSheet(isPresented: $rowEditing, initial: rowAdd)
-            .onChange(of: query) { _, _ in shell.transactions.selected.removeAll() }
+            // The month and Search also change the listed records, so a selection never names a record off the list.
+            .onChange(of: resultsKey?.query) { _, _ in shell.transactions.selected.removeAll() }
             .onChange(of: resultsKey, initial: true) { _, key in
                 guard let key, let book = ledger.book else {
                     memo = nil
@@ -153,7 +155,7 @@
                     spaceID: ledger.spaceID, generation: ledger.book?.generation, sheet: shell.sheet,
                     rowEditing: rowEditing)
             ) {
-                let session = NativeEntrySession(ledger: ledger)
+                let session = NativeEntrySession(ledger: ledger, attachments: attachmentStore)
                 await session.loadDrafts()
                 drafts = session
             }
@@ -264,6 +266,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.transactions.dayAdd")
+                .nativeWriteControl()
             } else {
                 ContentUnavailableView {
                     if verticalSizeClass == .compact && textSize.isAccessibilitySize {

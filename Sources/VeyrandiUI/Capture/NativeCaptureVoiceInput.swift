@@ -114,7 +114,10 @@
             }
             .onDisappear { recorder.cancel() }
             .onChange(of: recorder.state) { _, state in
-                if state == .stopped { session.text = String(recorder.transcript.prefix(NativeCaptureInput.textLimit)) }
+                // A recording that gave no words, or that did not start, keeps the earlier text.
+                if state == .stopped, !recorder.transcript.isEmpty {
+                    session.text = String(recorder.transcript.prefix(NativeCaptureInput.textLimit))
+                }
             }
         }
 
@@ -183,7 +186,6 @@
                     Text.shell("Transcript")
                     Spacer()
                     Button {
-                        session.text = ""
                         if let transcriber = services?.transcriber { recorder.start(transcriber, locale: locale) }
                     } label: {
                         Text.shell("Record again")

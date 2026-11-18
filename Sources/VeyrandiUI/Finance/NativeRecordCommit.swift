@@ -48,11 +48,12 @@
         }
 
         func retry(ledger: NativeLedgerSession) async -> Bool {
-            guard let pending, !saving, !ledger.isSaving, !ledger.isLoading else { return false }
+            guard let pending, !saving else { return false }
             saving = true
             defer { saving = false }
             let accepted = await ledger.commit(pending.command, expectedBasis: pending.basis, at: pending.instant)
-            failure = accepted ? nil : ledger.failure
+            // A save that the busy ledger refused changed nothing; it still needs a visible outcome.
+            failure = accepted ? nil : ledger.failure ?? .save
             return accepted
         }
     }

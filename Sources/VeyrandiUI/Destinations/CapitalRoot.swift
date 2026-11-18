@@ -12,6 +12,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.scenePhase) private var scenePhase
         @State private var creating = false
         @State private var investmentRoute: InvestmentRoute?
         @State private var noncashRoute: NativeNoncashRoute?
@@ -37,7 +38,7 @@
                 let today = NativeFinancialDay.from(day),
                 let query = try? NativeOverviewQuery(
                     period: period, today: today,
-                    firstWeekday: referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1,
+                    firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
                     valuationInstant: valuationInstant ?? now, timeZone: .current)
             else { return nil }
@@ -71,6 +72,10 @@
             }
             .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
             .task(id: input) { await reload() }
+            // As Overview does: an app that stays open past midnight must not keep the figures of the old day.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { now = Date() }
+            }
             .sheet(item: $investmentRoute) { route in NativeInvestmentForm(input: route.input, locale: locale) }
             .sheet(item: $noncashRoute) { route in NativeNoncashForm(route: route, locale: locale) }
             .sheet(isPresented: $creating) {

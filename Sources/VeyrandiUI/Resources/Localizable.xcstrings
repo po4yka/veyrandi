@@ -15349,6 +15349,23 @@
         }
       }
     },
+    "Could not save the planned payment. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save the planned payment. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить плановый платёж. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
     "Could not save. The record that failed stays in Drafts. Try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -51191,6 +51208,23 @@
         }
       }
     },
+    "The document has too much text. Use a shorter document, or use the form." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The document has too much text. Use a shorter document, or use the form."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В документе слишком много текста. Возьмите документ короче или заполните форму."
+          }
+        }
+      }
+    },
     "The draft cannot be restored." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -51221,6 +51255,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Источник черновика изменился. Откройте текущую запись для новой проверки."
+          }
+        }
+      }
+    },
+    "The draft was not deleted. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The draft was not deleted. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черновик не удалён. Повторите попытку."
           }
         }
       }
@@ -53401,6 +53452,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранённые данные изменились. Проверьте текущий счёт перед повторной попыткой."
+          }
+        }
+      }
+    },
+    "The saved rates could not be read. Enter a rate below." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved rates could not be read. Enter a rate below."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать сохранённые курсы. Введите курс ниже."
           }
         }
       }

@@ -63,7 +63,12 @@
             } message: {
                 Text.shell("Its records stay. New records cannot use it until you restore it.")
             }
-            .alert(Text.shell("Changes were not saved"), isPresented: $failed) {
+            .alert(
+                Text.shell(
+                    ledger.failure == .unknownOutcome
+                        ? "The outcome is not confirmed. Check the original receipt before retrying."
+                        : "Changes were not saved"),
+                isPresented: $failed) {
                 Button {
                 } label: {
                     Text.shell("OK")
@@ -195,7 +200,12 @@
                     }
                     if let check, !hidden { checkSection(check) }
                     if failed {
-                        Text.shell("Changes were not saved").foregroundStyle(.secondary)
+                        // An unknown outcome can be a saved change, so it does not say that nothing was saved.
+                        Text.shell(
+                            ledger.failure == .unknownOutcome
+                                ? "The outcome is not confirmed. Check the original receipt before retrying."
+                                : "Changes were not saved"
+                        ).foregroundStyle(.secondary)
                     }
                 }
                 .navigationTitle(Text.shell("Reconcile")).toolbarTitleDisplayMode(.inline)
@@ -281,7 +291,12 @@
             NavigationStack {
                 List {
                     if failed {
-                        Text.shell("Changes were not saved").foregroundStyle(.secondary)
+                        // An unknown outcome can be a saved change, so it does not say that nothing was saved.
+                        Text.shell(
+                            ledger.failure == .unknownOutcome
+                                ? "The outcome is not confirmed. Check the original receipt before retrying."
+                                : "Changes were not saved"
+                        ).foregroundStyle(.secondary)
                     }
                     ForEach(codes, id: \.self) { code in
                         Button {

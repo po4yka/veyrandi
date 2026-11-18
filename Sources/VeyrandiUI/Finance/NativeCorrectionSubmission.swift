@@ -39,11 +39,12 @@ public final class NativeCorrectionSubmission {
         return isRetained
     }
     public func submit(at instant: Date) async {
-        guard !isSubmitting, !saved, isRetained, !ledger.isSaving, !ledger.isLoading, let pending else { return }
+        // The ledger waits for a load in progress. A save that it refuses is shown, not dropped.
+        guard !isSubmitting, !saved, isRetained, let pending else { return }
         isSubmitting = true
         defer { isSubmitting = false }
         saved = await ledger.commit(pending.command, expectedBasis: pending.basis, at: instant, origin: origin)
-        failure = saved ? nil : ledger.failure
+        failure = saved ? nil : ledger.failure ?? .save
     }
     @discardableResult
     public func reviewAgain() async -> Bool {

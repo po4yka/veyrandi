@@ -11,6 +11,7 @@
         let openCalendar: () -> Void
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
             ScrollView(.horizontal) {
@@ -63,7 +64,8 @@
         }
 
         private func token(_ filter: NativeTransactionQuery.Filter) -> some View {
-            let text = NativeTransactionTokenText(book: book, locale: locale)
+            let text = NativeTransactionTokenText(
+                book: book, locale: locale, today: NativeFinancialDay.current(referenceDate))
             let value = text.value(filter, in: query)
             let label = text.title(filter) + ": " + value
             return HStack(spacing: 0) {
@@ -93,6 +95,8 @@
     struct NativeTransactionTokenText {
         let book: LedgerBook
         let locale: Locale
+        /// The day that the list calls Today: the reference day of the example data when one is set.
+        var today: FinancialDate? = NativeFinancialDay.current()
         private var localizer: Localizer { Localizer(locale: locale) }
 
         func title(_ filter: NativeTransactionQuery.Filter) -> String {
@@ -122,7 +126,7 @@
                 .amount: amounts(query),
                 .state: query.state.map(stateTitle),
                 .day: query.day.map {
-                    NativeTransactionDayText(locale: locale).label($0, today: NativeFinancialDay.current())
+                    NativeTransactionDayText(locale: locale).label($0, today: today)
                 },
             ]
             return values[filter].flatMap { $0 } ?? localizer("Unavailable")
