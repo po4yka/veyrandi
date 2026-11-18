@@ -40,7 +40,8 @@ struct NativePurchaseRestoreMap {
             id: value.id, plan: value.plan, name: value.name, price: value.price,
             category: value.category.flatMap { id($0) },
             payee: value.payee, startedAt: value.startedAt, tierDays: value.tierDays,
-            timeZoneIdentifier: value.timeZoneIdentifier, desireAtStart: value.desireAtStart, note: value.note)
+            timeZoneIdentifier: value.timeZoneIdentifier, desireAtStart: value.desireAtStart, note: value.note,
+            endsAt: value.endsAt)
         start.parts = value.parts
         start.reasons = value.reasons
         start.decisionReasons = value.decisionReasons

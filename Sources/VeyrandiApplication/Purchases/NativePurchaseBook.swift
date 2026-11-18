@@ -50,7 +50,7 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
         id: UUID = UUID(), plan: UUID = UUID(), name: String, price: Money,
         category: EntityID<VeyrandiCore.Category>? = nil,
         payee: String = "", startedAt: Date, tierDays: Int, timeZoneIdentifier: String, desireAtStart: Int? = nil,
-        note: String = ""
+        note: String = "", endsAt stored: Date? = nil
     ) throws {
         guard DomainText.label(name, maximumLength: 120) != nil, (0...365).contains(tierDays),
             desireAtStart.map({ (1...5).contains($0) }) ?? true
@@ -67,14 +67,23 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
         self.timeZoneIdentifier = timeZoneIdentifier
         self.desireAtStart = desireAtStart
         self.note = note
-        endsAt = try NativeWaitTiers.end(of: startedAt, days: tierDays, timeZoneIdentifier: timeZoneIdentifier)
+        // A saved wait keeps its saved end. A new calculation can differ after a change of time zone data, and the
+        // end of a wait never moves by itself.
+        if let stored {
+            guard stored >= startedAt else { throw DomainValidationError.invalidValue("purchase wait end") }
+            endsAt = stored
+        } else {
+            endsAt = try NativeWaitTiers.end(of: startedAt, days: tierDays, timeZoneIdentifier: timeZoneIdentifier)
+        }
     }
 
-    /// A stored wait with its saved end and decision. The store checks nothing else.
+    /// A stored wait with its saved end and decision. The end is the saved one and is not calculated again.
     public static func restored(
         _ start: Self, endsAt: Date, outcome: NativeWaitOutcome?, decidedAt: Date?, desireAtDecision: Int?
     ) throws -> Self {
-        guard endsAt >= start.endsAt, (outcome == nil) == (decidedAt == nil) else {
+        guard endsAt >= start.startedAt, (outcome == nil) == (decidedAt == nil),
+            desireAtDecision.map({ (1...5).contains($0) }) ?? true
+        else {
             throw DomainValidationError.invalidValue("stored purchase wait")
         }
         var value = start
