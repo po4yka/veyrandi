@@ -88,7 +88,7 @@
             }
             saving = true
             defer { saving = false }
-            guard await ledger.commit(command, expectedBasis: read.basis, at: Date()) else {
+            guard await ledger.commitOnce(command, expectedBasis: read.basis, at: Date()) else {
                 failed = true
                 return
             }

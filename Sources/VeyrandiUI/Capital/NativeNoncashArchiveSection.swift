@@ -66,7 +66,7 @@
                 let prepared = try NativeNoncashArchivePreparation.prepare(
                     position: position.id, on: archiveDay, cutoff: day, read: read, deviceID: ledger.deviceID,
                     operationID: UUID(), at: instant)
-                failed = await !ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
+                failed = await !ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
             } catch {
                 failed = true
             }

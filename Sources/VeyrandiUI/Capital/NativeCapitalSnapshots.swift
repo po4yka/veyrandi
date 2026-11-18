@@ -81,7 +81,7 @@
                     capital: snapshot.capital, today: snapshot.query.today,
                     currency: snapshot.query.reportingCurrency, read: read, deviceID: ledger.deviceID,
                     operationID: UUID(), at: instant)
-                failed = await !ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
+                failed = await !ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
             } catch {
                 failed = true
             }
@@ -94,7 +94,7 @@
                     currency: snapshot.query.reportingCurrency, read: read, deviceID: ledger.deviceID,
                     at: NativeFinancialDay.instant(referenceDate))
             else { return }
-            _ = await ledger.commit(
+            _ = await ledger.commitOnce(
                 prepared.command, expectedBasis: prepared.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
         }
     }

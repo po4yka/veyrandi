@@ -49,7 +49,7 @@
                 let prepared = try NativeHoldingInclusionPreparation.prepare(
                     position: source.position.id, included: included, read: read, deviceID: ledger.deviceID,
                     operationID: UUID(), at: instant)
-                failed = await !ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
+                failed = await !ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
             } catch {
                 failed = true
             }

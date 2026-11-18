@@ -51,7 +51,7 @@
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
-                            dismiss()
+                            Task { await close() }
                         } label: {
                             Text.shell("Cancel")
                         }
@@ -60,7 +60,30 @@
                 }
                 .onChange(of: error) { _, new in errorFocused = new != nil }
             }
-            .interactiveDismissDisabled(busy || unknown)
+            // A kept trash command is released by Cancel, so the sheet does not close around it.
+            .interactiveDismissDisabled(busy || unknown || prepared != nil)
+        }
+
+        /// Releases the trash command that a failed save kept, so it does not stay in Unfinished changes with no
+        /// sheet behind it. A command that the ledger accepted after all, or whose outcome is unknown, keeps the
+        /// sheet open: Reverse checkout then finishes from the receipt.
+        private func close() async {
+            guard !busy else { return }
+            if let prepared {
+                busy = true
+                defer { busy = false }
+                switch await ledger.releaseUnsaved(prepared.command, expectedBasis: prepared.basis) {
+                case .discarded: break
+                case .saved:
+                    unknown = false
+                    error = "The linked expense is in Trash. Reverse the checkout to finish."
+                    return
+                case .blocked:
+                    unknown = true
+                    return
+                }
+            }
+            dismiss()
         }
 
         private func reverse() async {
