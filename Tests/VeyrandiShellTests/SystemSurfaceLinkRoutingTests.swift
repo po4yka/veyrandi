@@ -98,6 +98,29 @@ struct SystemSurfaceLinkRoutingTests {
         }
     }
 
+    @Test("A link to a record, account or budget that the book lacks opens the tab root and pushes nothing")
+    func missingTargetOpensTheRoot() throws {
+        let day = try FinancialDate(year: 2026, month: 10, day: 15)
+        let setup = NativeAccountSetup()
+        let command = try setup.command(
+            .init(name: "Cash", type: .cash, opening: Money("5", currency: Currency(code: "USD")), date: day),
+            spaceID: SpaceID(space), deviceID: UUID(), instant: Date(timeIntervalSince1970: 0))
+        let book = try LedgerBook(spaceID: SpaceID(space)).applying(command, at: Date(timeIntervalSince1970: 0)).book
+        let state = makeShellState()
+        state.open(.account(spaceID: space, unitID: setup.unitID.rawValue), mountedSpaceID: space, book: book)
+        #expect(state.selection == .capital && state.path(for: .capital).count == 1)
+        let missing: [(SystemSurfaceLink, RootDestination)] = [
+            (.account(spaceID: space, unitID: item), .capital),
+            (.record(spaceID: space, eventID: item), .transactions),
+            (.budget(spaceID: space, budgetID: item), .planning),
+        ]
+        for (link, root) in missing {
+            state.selection = .overview
+            state.open(link, mountedSpaceID: space, book: book)
+            #expect(state.selection == root && state.path(for: root).isEmpty)
+        }
+    }
+
     @Test("An Upcoming link returns to the root of Planning, where the agenda is")
     func upcomingOpensTheAgenda() {
         let state = makeShellState()

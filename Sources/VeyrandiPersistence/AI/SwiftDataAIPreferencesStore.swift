@@ -263,7 +263,7 @@ struct AIWirePreferences: Codable {
                 id: $0.id, spaceID: .init($0.space), name: $0.name, cadence: cadence, paused: $0.paused)
         }
         let limit = try monthlyLimitUSD.map {
-            guard let value = NativeAILimit.parse($0, decimalSeparator: ".") else {
+            guard let value = NativeAILimit.parse($0) else {
                 throw LedgerPersistenceError.invalidArchive
             }
             return value

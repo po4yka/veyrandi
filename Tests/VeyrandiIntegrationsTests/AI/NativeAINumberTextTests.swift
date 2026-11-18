@@ -50,6 +50,13 @@ struct NativeAINumberTextTests {
         #expect(parsed.usage?.reportedCostUSD == Self.long)
     }
 
+    @Test func aResponseThatReportsNoUsageHasNoUsage() throws {
+        let body = #"{"id":"g","choices":[{"message":{"content":"{}"},"finish_reason":"stop"}]}"#
+        let parsed = try OpenRouterChatAdapter(requested: nil).parseGeneration(
+            SecureHTTPResponse(status: 200, data: Data(body.utf8)))
+        #expect(parsed.usage == nil)
+    }
+
     @Test func aCostThatIsNotANumberIsNotRead() {
         #expect(NativeAIJSON.numberText(in: Data(#"{"usage":{"cost":true}}"#.utf8), path: ["usage", "cost"]) == nil)
         #expect(NativeAIJSON.numberText(in: Data(#"{"usage":[1],"cost":2}"#.utf8), path: ["usage", "cost"]) == nil)

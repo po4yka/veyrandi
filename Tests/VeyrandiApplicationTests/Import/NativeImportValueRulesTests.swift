@@ -63,6 +63,27 @@ struct NativeImportValueRulesTests {
         #expect(sheet.rows.first?[3] == "Café")
     }
 
+    @Test("An OFX file that states ISO-8859-15 reads the euro sign, and one that states no set offers the choice")
+    func latin9AndChosenCharacterSet() throws {
+        func file(_ header: String, name: [UInt8]) -> Data {
+            var data = Data(header.utf8)
+            data.append(Data("<OFX><STMTRS><CURDEF>EUR<STMTTRN><DTPOSTED>20261005<TRNAMT>-5.00<FITID>1<NAME>".utf8))
+            data.append(contentsOf: name)
+            data.append(Data("</STMTTRN></STMTRS></OFX>".utf8))
+            return data
+        }
+        let euro = file("<?xml version=\"1.0\" encoding=\"ISO-8859-15\"?>\n", name: [0x35, 0x20, 0xA4])
+        let stated = try NativeImportFile.open(euro, fileName: "bank.ofx")
+        #expect(stated.table.sheets.first?.rows.first?[3] == "5 €" && stated.encodings.isEmpty)
+        // `Kavinė Žalia` in Windows-1257; the header names no character set.
+        let baltic = try #require("Kavinė Žalia".data(using: NativeTextEncoding.windows1257.encoding))
+        let plain = file("OFXHEADER:100\nDATA:OFXSGML\n\n", name: [UInt8](baltic))
+        let detected = try NativeImportFile.open(plain, fileName: "bank.ofx")
+        #expect(detected.table.encoding == .windows1252 && detected.encodings.contains(.windows1257))
+        let chosen = try NativeImportFile.open(plain, fileName: "bank.ofx", encoding: .windows1257)
+        #expect(chosen.table.sheets.first?.rows.first?[3] == "Kavinė Žalia")
+    }
+
     @Test("A row with a payee and a note matches the record that an earlier file made from it")
     func overlappingStatements() throws {
         let fixture = try NativeEntryFixture()

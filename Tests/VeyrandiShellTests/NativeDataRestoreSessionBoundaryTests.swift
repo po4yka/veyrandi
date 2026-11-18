@@ -117,6 +117,21 @@ extension NativeDataRestoreSessionBoundaryTests {
         #expect(await fixture.store.executions == 1)
     }
 
+    @Test func aRetryThatFindsNoIntentAfterALostAnswerKeepsTheOutcomeUnknown() async throws {
+        let fixture = try await RestoreBoundaryFixture.make()
+        await fixture.store.setOutcome(.loseAcknowledgement)
+        let session = fixture.session()
+        await session.prepare(atURL: fixture.url, recoveryText: fixture.code.displayText, name: "Private copy")
+        #expect(await session.accept() == false)
+        #expect(session.unknown)
+        // The restore was accepted, so the retained intent is gone and a second try is a conflict.
+        await fixture.store.setOutcome(.reject)
+        #expect(await session.accept() == false)
+        #expect(session.unknown && session.failed)
+        await session.checkOriginalResult()
+        #expect(!session.unknown && session.accepted != nil)
+    }
+
     @Test func aRejectedRestoreIsAKnownFailure() async throws {
         let fixture = try await RestoreBoundaryFixture.make()
         await fixture.store.setOutcome(.reject)
@@ -184,6 +199,17 @@ extension NativeDataRestoreSessionBoundaryTests {
         await fixture.registry.publish(before)
         await session.openAccepted()
         #expect(session.failed && opened.values.isEmpty && session.accepted == accepted)
+    }
+
+    @Test func aFailedRenameOfTheReplacedSpaceStillOpensTheRestoreAndReportsIt() async throws {
+        let fixture = try await RestoreBoundaryFixture.make()
+        let opened = RestoreBoundaryCallbacks()
+        let session = fixture.session(onAccepted: { opened.values.append($0) })
+        await session.prepare(atURL: fixture.url, recoveryText: fixture.code.displayText, name: "Private copy")
+        #expect(await session.accept())
+        session.replacing = (fixture.source.book.spaceID, "Earlier copy")
+        await session.openAccepted()
+        #expect(opened.values.count == 1 && session.failed)
     }
 }
 

@@ -149,6 +149,10 @@ struct NativePlanRefusalTests {
                 _ = try NativePlanLifecycle.transition(target, to: status, reason: nil, at: fixture.instant)
             }
         }
+        #expect(throws: DomainValidationError.invalidState("plan transition")) {
+            _ = try NativePlanLifecycle.complete(
+                target, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+        }
         for status in [NativePlanStatus.active, .draft] {
             #expect(try NativePlanLifecycle.transition(target, to: status, reason: nil, at: fixture.instant).status == status)
         }

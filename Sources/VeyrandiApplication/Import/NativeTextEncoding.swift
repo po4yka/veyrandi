@@ -1,6 +1,6 @@
 public import Foundation
 
-/// The character set of a text file that states none: CSV, TSV, TAB, TXT, and QIF.
+/// The character set of a text file that states none: CSV, TSV, TAB, TXT, QIF, and an OFX file with no `CHARSET`.
 public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
     case utf8, utf16, windows1250, windows1251, windows1252, windows1253, windows1257
 

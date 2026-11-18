@@ -142,13 +142,7 @@
                 record["body"] = try JSONEncoder().encode(directory)
                 let result = try await container.privateCloudDatabase.modifyRecords(
                     saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: true)
-                // No result for the record means that the save is not confirmed.
-                guard let saved = result.saveResults[record.recordID] else { throw NativeSharingError.transport }
-                do {
-                    _ = try saved.get()
-                } catch let error as CKError where error.code == .serverRecordChanged {
-                    throw NativeSharingError.directoryChanged
-                }
+                try Self.directorySave(result.saveResults[record.recordID])
             }
         }
 
@@ -170,13 +164,13 @@
         public func preview(shareURL: URL) async throws -> NativeSharePreview {
             try await mapped {
                 let metadata = try await metadata(shareURL)
-                guard let role = Self.role(metadata.participantPermission), metadata.participantRole != .owner else {
-                    throw NativeSharingError.revoked
-                }
+                let invitation = try Self.invited(
+                    role: metadata.participantRole, status: metadata.participantStatus,
+                    permission: metadata.participantPermission)
                 let name = metadata.ownerIdentity.nameComponents.map {
                     PersonNameComponentsFormatter.localizedString(from: $0, style: .default)
                 }
-                return .init(role: role, accepted: metadata.participantStatus == .accepted, ownerName: name)
+                return .init(role: invitation.role, accepted: invitation.accepted, ownerName: name)
             }
         }
 
@@ -191,10 +185,8 @@
             try await mapped {
                 do {
                     let share = try await container.sharedCloudDatabase.record(for: shareID(spaceID, owner: zoneOwner))
-                    guard let person = (share as? CKShare)?.currentUserParticipant,
-                        person.acceptanceStatus == .accepted
-                    else { return nil }
-                    return Self.role(person.permission)
+                    guard let person = (share as? CKShare)?.currentUserParticipant else { return nil }
+                    return Self.held(status: person.acceptanceStatus, permission: person.permission)
                 } catch  where CloudKitSyncTransport.isAbsent(error) {
                     return nil
                 }
@@ -238,23 +230,12 @@
             }
         }
 
-        private static func permission(_ role: NativeSpaceRole) -> CKShare.ParticipantPermission {
-            role == .viewer ? .readOnly : .readWrite
-        }
-
-        private static func role(_ permission: CKShare.ParticipantPermission) -> NativeSpaceRole? {
-            switch permission {
-            case .readOnly: .viewer
-            case .readWrite: .editor
-            default: nil
-            }
-        }
-
         /// A removed person and the owner are not on the list. A pending invitation has no name until it is accepted,
         /// unless iCloud found one.
         private static func person(_ participant: CKShare.Participant) -> NativeShareParticipant? {
-            guard participant.role != .owner, participant.acceptanceStatus != .removed,
-                let role = role(participant.permission)
+            guard
+                let listed = listed(
+                    role: participant.role, status: participant.acceptanceStatus, permission: participant.permission)
             else { return nil }
             let lookup = participant.userIdentity.lookupInfo
             let name =
@@ -262,8 +243,7 @@
                     PersonNameComponentsFormatter.localizedString(from: $0, style: .default)
                 } ?? lookup?.emailAddress ?? lookup?.phoneNumber
             return .init(
-                id: participant.participantID, name: name, role: role,
-                accepted: participant.acceptanceStatus == .accepted)
+                id: participant.participantID, name: name, role: listed.role, accepted: listed.accepted)
         }
     }
 #endif

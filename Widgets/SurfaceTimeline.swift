@@ -37,7 +37,9 @@ struct SurfaceProvider<Intent: SurfaceConfigurationIntent>: AppIntentTimelinePro
         let entries = dates.map {
             SurfaceEntry(date: $0, snapshot: snapshot, isPlaceholder: false, selection: configuration.selection)
         }
-        return Timeline(entries: entries, policy: .never)
+        // The system asks for the next entries at the last midnight, so the day counts stay true when the app
+        // is not opened for days.
+        return Timeline(entries: entries, policy: .atEnd)
     }
 }
 

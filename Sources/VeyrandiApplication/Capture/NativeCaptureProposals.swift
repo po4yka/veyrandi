@@ -35,12 +35,13 @@ public enum NativeCaptureProposals {
 
     /// Accepts a proposal for one card only: its passage is in the text, it contains that card's passage or the
     /// reverse, and it contains no other card's passage. A name must be in the card's passage and have no digits,
-    /// so it never carries an amount; a category must be in the list. A document has one card and uses the text.
+    /// so it never carries an amount; a category must be in the list. A document with one card uses the whole text.
+    /// A statement file has one card for each row, and each row takes its own proposal, as typed text does.
     public static func merge(
         _ baseline: NativeCaptureResult, proposals: [NativeCaptureProposal], input: NativeCaptureInput
     ) -> NativeCaptureResult {
         var result = baseline
-        let document = input.source == .receipt || input.source == .document
+        let document = (input.source == .receipt || input.source == .document) && baseline.items.count == 1
         let valid = proposals.filter { !$0.quote.isEmpty && input.text.localizedStandardContains($0.quote) }
         for index in result.items.indices {
             let item = result.items[index]

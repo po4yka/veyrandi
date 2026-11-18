@@ -43,6 +43,10 @@ struct VeyrandiCLI {
             rest.removeSubrange(index...index + 1)
         }
         let book = URL(filePath: folder, directoryHint: .isDirectory)
+        // `read` and `commit` take no other argument. A misspelled option must not send a command to another book.
+        if let verb = rest.first, verb == "read" || verb == "commit", rest.count > 1 {
+            throw Failure(description: usage)
+        }
         switch rest.first {
         case "read":
             let (repository, identity) = try Book.open(book)

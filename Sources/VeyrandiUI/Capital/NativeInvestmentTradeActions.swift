@@ -18,8 +18,10 @@
                     pending = try NativeInvestmentTradePreparation.prepare(
                         reviewedInput, amounts: amounts, read: read, deviceID: ledger.deviceID,
                         at: NativeFinancialDay.instant(referenceDate))
-                    failed = false; focused = nil
-                } catch { failed = true }
+                    failed = false; blocked = false; focused = nil
+                } catch {
+                    failed = true; blocked = error as? DomainValidationError == .investmentTradeBlocked
+                }
             }
             guard let pending else { return }
             if !retained {

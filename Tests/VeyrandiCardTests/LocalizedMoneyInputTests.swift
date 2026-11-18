@@ -39,6 +39,17 @@ struct LocalizedMoneyInputTests {
         }
     }
 
+    @Test(
+        "The text of a saved amount parses back to the same amount", arguments: ["en_IN", "de_DE", "ru_RU", "en_US"])
+    func prefillRoundTrip(locale identifier: String) throws {
+        let locale = Locale(identifier: identifier)
+        for amount in ["1234567.5", "0.05", "100000", "-1234.56"] {
+            let money = try Money(amount, currency: .eur)
+            let text = LocalizedMoneyInput.text(money, locale: locale)
+            #expect(try LocalizedMoneyInput.parse(text, currency: .eur, locale: locale) == money)
+        }
+    }
+
     @Test("Fraction limits come from currency, not locale")
     func currencyPrecision() throws {
         let jpy = try Currency(code: "JPY")

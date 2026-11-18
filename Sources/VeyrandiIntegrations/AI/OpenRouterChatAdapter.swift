@@ -59,9 +59,9 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
         return .init(
             json: try Self.answer(message?["content"] as? String), returnedModel: returned,
             upstream: body["provider"] as? String,
-            usage: .init(
+            usage: .reported(
                 inputTokens: usage?["prompt_tokens"] as? Int, outputTokens: usage?["completion_tokens"] as? Int,
-                reportedCostUSD: Self.text(usage?["cost"])),
+                costUSD: Self.text(usage?["cost"])),
             requestID: body["id"] as? String)
     }
 

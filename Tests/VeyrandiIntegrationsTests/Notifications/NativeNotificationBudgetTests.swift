@@ -209,3 +209,30 @@ struct UserNotificationsDailyLoggingCenterTests {
         #expect(system.added.map(\.identifier) == Array(repeating: "dev.po4yka.veyrandi.daily-logging", count: 2))
     }
 }
+
+/// How many gate bodies run at once.
+private final class OverlapCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var active = 0
+    private(set) var peak = 0
+    func enter() { lock.withLock { active += 1; peak = max(peak, active) } }
+    func leave() { lock.withLock { active -= 1 } }
+}
+
+extension NativeNotificationBudgetTests {
+    @Test func twoReplacementsStartedTogetherDoNotOverlap() async {
+        let counter = OverlapCounter()
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<3 {
+                group.addTask {
+                    await NativeNotificationGate.shared.run {
+                        counter.enter()
+                        try? await Task.sleep(for: .milliseconds(30))
+                        counter.leave()
+                    }
+                }
+            }
+        }
+        #expect(counter.peak == 1)
+    }
+}

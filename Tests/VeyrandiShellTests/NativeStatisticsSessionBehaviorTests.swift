@@ -48,6 +48,20 @@ private final class ReentrantReader: NativeStatisticalSourceReader, @unchecked S
     }
 }
 
+/// A Eurostat reader that runs an action inside its first read.
+private final class AreaChangeReader: NativeStatisticalSourceReader, @unchecked Sendable {
+    var during: (@MainActor () async -> Void)?
+    private(set) var reads = 0
+    func latest(_ source: NativeStatisticalSource, geography: String) async throws -> NativeStatisticalTable {
+        reads += 1
+        if reads == 1, let during { await during() }
+        let cuts = try (1...9).map { try ExactDecimal("\($0 * 1000)") }
+        return try .init(
+            source: source, geography: geography, year: 2025, values: .deciles(cuts), release: "r\(reads)",
+            retrievedAt: Date())
+    }
+}
+
 @Suite("Native statistics session behavior")
 @MainActor
 struct NativeStatisticsSessionBehaviorTests {
@@ -120,6 +134,19 @@ struct NativeStatisticsSessionBehaviorTests {
         await session.refreshIfOld(now: checked.addingTimeInterval(2 * 24 * 60 * 60))
         #expect(await reader.reads == 2)
         #expect(session.value?.state(.geostat)?.table?.release == "r2")
+    }
+
+    @Test("An area chosen while the first read waits gets its own table and no failure")
+    func areaChangeDuringRead() async throws {
+        let reader = AreaChangeReader()
+        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader)
+        await session.load()
+        reader.during = { await session.turnOn(.eurostat, geography: "DE") }
+        #expect(await session.turnOn(.eurostat, geography: "EU27_2020"))
+        let state = try #require(session.value?.state(.eurostat))
+        #expect(state.geography == "DE" && state.table?.geography == "DE")
+        #expect(session.readFailures.isEmpty && !session.failed)
+        #expect(reader.reads == 2 && session.reading.isEmpty)
     }
 
     @Test("A second read of a source during its read is refused")

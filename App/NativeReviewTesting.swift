@@ -40,5 +40,11 @@
             try await SwiftDataReviewedCommandExecutor(ledger: writable, reviews: reviews).abandon(
                 operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: instant)
         }
+        func cancelLostReview(
+            operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, at instant: Date
+        ) async throws -> NativeReviewedCommandAbandonment {
+            try await SwiftDataReviewedCommandExecutor(ledger: writable, reviews: reviews).cancelLostReview(
+                operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: instant)
+        }
     }
 #endif

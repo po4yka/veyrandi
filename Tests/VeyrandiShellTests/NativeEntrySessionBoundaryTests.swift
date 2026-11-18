@@ -174,6 +174,13 @@ extension NativeEntrySessionBoundaryTests {
 }
 
 extension NativeEntrySessionBoundaryTests {
+    @Test func aFailedLedgerSaveIsNotSavedAndIsNotAChangedSource() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        await harness.repository.rejectOriginalSave(true)
+        await harness.entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(harness.entry.failure == .notSaved && !harness.entry.saved && harness.entry.draft?.prepared != nil)
+    }
+
     @Test func choosingAnotherCurrencyAccountClearsTheTypedAmount() async throws {
         let harness = try await EntryBoundaryHarness.make()
         let entry = harness.entry

@@ -8277,6 +8277,24 @@
         }
       }
     },
+    "Archived goals" : {
+      "comment" : "Planning page: the section of goals that are not active.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived goals"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивные цели"
+          }
+        }
+      }
+    },
     "Archived items keep their history and are not offered for new records." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -50613,19 +50631,19 @@
         }
       }
     },
-    "The account or record changed, or the save failed. Review before changing this command." : {
+    "The account or record changed. Review before changing this command." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The account or record changed, or the save failed. Review before changing this command."
+            "value" : "The account or record changed. Review before changing this command."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить не удалось. Проверьте счёт или операцию."
+            "value" : "Счёт или операция изменились. Проверьте запись перед изменением."
           }
         }
       }

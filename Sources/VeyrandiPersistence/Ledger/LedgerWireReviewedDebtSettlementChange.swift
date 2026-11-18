@@ -19,12 +19,10 @@ struct LedgerWireReviewedDebtSettlementChange: Codable {
     }
     func value() throws -> ReviewedDebtSettlementChange {
         let change: DebtSettlementChange
-        if let waiver {
-            change = .waiver(try waiver.value())
-        } else if let reversal {
-            change = .reversal(.init(reversal))
-        } else {
-            throw LedgerPersistenceError.invalidArchive
+        switch (waiver, reversal) {
+        case (let waiver?, nil): change = .waiver(try waiver.value())
+        case (nil, let reversal?): change = .reversal(.init(reversal))
+        default: throw LedgerPersistenceError.invalidArchive
         }
         return try .init(
             basis: basis.value(), source: source.value(), change: change, reason: reason, cutoff: cutoff.value(),

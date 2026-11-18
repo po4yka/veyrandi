@@ -156,23 +156,22 @@ struct NativeAILimitTests {
     }
 
     @Test(arguments: [
-        ("2.50", ".", "2.5"), ("2,50", ",", "2.5"), ("10", ",", "10"), ("0.01", ".", "0.01"), (" 3 ", ".", "3"),
+        ("2.50", "2.5"), ("2,50", "2.5"), ("10", "10"), ("0.01", "0.01"), (" 3 ", "3"), ("1.5", "1.5"), ("1,5", "1.5"),
     ])
-    func aLimitIsDollarsAndCents(_ text: String, separator: String, value: String) {
-        #expect(NativeAILimit.parse(text, decimalSeparator: separator) == decimal(value))
+    func aLimitIsDollarsAndCentsWithEitherDecimalSeparator(_ text: String, value: String) {
+        #expect(NativeAILimit.parse(text) == decimal(value))
     }
 
     @Test(arguments: [
-        ("1.5", ","), ("1,000", "."), ("2.500", "."), ("12abc", "."), ("1e5", "."), ("0.001", "."), ("0", "."),
-        ("-1", "."), ("", "."), ("1 000", ","), (".5", "."), ("5.", "."),
+        "1,000", "2.500", "12abc", "1e5", "0.001", "0", "-1", "", "1 000", ".5", "5.", "1.234,5", "1,234.5", "1,2,3",
     ])
-    func anythingElseIsNotALimit(_ text: String, separator: String) {
-        #expect(NativeAILimit.parse(text, decimalSeparator: separator) == nil)
+    func anythingElseIsNotALimit(_ text: String) {
+        #expect(NativeAILimit.parse(text) == nil)
     }
 
     @Test(arguments: [(",", "12,5"), (".", "12.5")])
     func aStoredLimitOpensInTheSameFormat(_ separator: String, text: String) {
         #expect(NativeAILimit.text(decimal("12.50"), decimalSeparator: separator) == text)
-        #expect(NativeAILimit.parse(text, decimalSeparator: separator) == decimal("12.5"))
+        #expect(NativeAILimit.parse(text) == decimal("12.5"))
     }
 }

@@ -23,6 +23,10 @@ public enum NativePlanLifecycle {
     public static func complete(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate, at instant: Date
     ) throws -> NativePlan {
+        // A closed plan is reopened first; a second completion would add a second history entry.
+        guard plan.status != .completed, plan.status != .cancelled else {
+            throw DomainValidationError.invalidState("plan transition")
+        }
         guard try completion(plan, read: read, cutoff: cutoff).canComplete else {
             throw DomainValidationError.invalidState("plan completion")
         }

@@ -110,7 +110,11 @@ enum LedgerWireRevisionSnapshot: Codable {
         case .fundingAllocation(let value): return try .fundingAllocation(value.value())
         case .event(let content, let dates):
             return try .event(content.value(units: units), dates.value())
-        case .opening(let money, let day): return try .opening(money.value(), day.value())
+        case .opening(let money, let day):
+            // The rule of an account opening. The snapshot does not name its account, so the currency is not checked.
+            let amount = try money.value()
+            try amount.requireEntryPrecision()
+            return try .opening(amount, day.value())
         case .account(let name, let type, let liquid, let inTotals, let expiry):
             guard let kind = AccountType(rawValue: type) else { throw LedgerPersistenceError.invalidArchive }
             let record = try Account(

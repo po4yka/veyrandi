@@ -155,8 +155,17 @@ public final class NativePlanningDraftSession {
             case .saved: saved = true; failure = nil; return false
             case .discarded: break
             }
-        } else if value.preparedReference != nil, !saved {
-            failure = .unresolved; return false
+        } else if let pointer = value.preparedReference, !saved {
+            // The review of this pointer is lost. The executor checks the receipt under the store lock: only a
+            // command with no financial outcome is cancelled, and the draft can then go.
+            let outcome = await ledger.abandonReviewedCommand(
+                operationID: pointer.operationID, payloadDigest: pointer.payloadDigest,
+                expectedBasis: value.sourceBasis, lostReview: true)
+            switch outcome {
+            case .blocked: failure = .unresolved; return false
+            case .saved: saved = true; failure = nil; return false
+            case .discarded: break
+            }
         }
         do {
             guard let actual = stored ?? draft else { return false }

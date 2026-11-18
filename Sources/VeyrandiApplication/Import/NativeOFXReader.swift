@@ -14,8 +14,11 @@ public enum NativeOFXReader {
         var transactions: [[String: String]] = []
     }
 
-    public static func read(_ data: Data, name: String) throws -> NativeBankFileTable {
-        let text = try decode(data)
+    /// `encoding` is the person's choice for a file whose header states no character set.
+    public static func read(
+        _ data: Data, name: String, encoding: NativeTextEncoding? = nil
+    ) throws -> NativeBankFileTable {
+        let (text, encoding) = try decode(data, encoding: encoding)
         let statements = parse(text).filter { !$0.transactions.isEmpty }
         guard !statements.isEmpty else { throw NativeBankFileError.noTransactions }
         let many = statements.count > 1
@@ -43,20 +46,29 @@ public enum NativeOFXReader {
         if many { fields[.account] = "Account"; fields[.accountType] = "Account type" }
         return try NativeBankFileTable(
             format: .ofx, sheets: [sheet],
-            hints: .init(fieldColumns: fields, dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative))
+            hints: .init(fieldColumns: fields, dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative),
+            encoding: encoding)
     }
 
     /// Text that is not UTF-8 is read in the character set of the header: `CHARSET:1252` or an ISO-8859-1 XML
-    /// declaration is Western text, so `Café` does not become Cyrillic. Other files use the shared table decoding.
-    static func decode(_ data: Data) throws -> String {
+    /// declaration is Western text, so `Café` does not become Cyrillic, and ISO-8859-15 has the euro sign at 0xA4.
+    /// Such a file leaves no choice, so its encoding is nil. Other files use the shared table decoding.
+    static func decode(
+        _ data: Data, encoding: NativeTextEncoding? = nil
+    ) throws -> (text: String, encoding: NativeTextEncoding?) {
         let header = (String(bytes: data.prefix(512), encoding: .isoLatin1) ?? "").uppercased()
-        if header.contains("CHARSET:1252") || header.contains("ISO-8859-1"),
-            String(data: data, encoding: .utf8) == nil, !data.contains(0),
-            let text = String(data: data, encoding: .windowsCP1252)
+        let latin9 = String.Encoding(
+            rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.isoLatin9.rawValue)))
+        let stated: String.Encoding? =
+            header.contains("ISO-8859-15")
+            ? latin9 : header.contains("CHARSET:1252") || header.contains("ISO-8859-1") ? .windowsCP1252 : nil
+        if let stated, String(data: data, encoding: .utf8) == nil, !data.contains(0),
+            let text = String(data: data, encoding: stated)
         {
-            return text
+            return (text, nil)
         }
-        return try NativeDelimitedReader.decode(data).text
+        let decoded = try NativeDelimitedReader.decode(data, encoding: encoding)
+        return (decoded.text, decoded.encoding)
     }
 
     /// Tokens are `<TAG>value`, `<TAG>`, and `</TAG>`; SGML leaf elements have no end tag.

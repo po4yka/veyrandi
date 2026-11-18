@@ -132,6 +132,10 @@ struct LedgerWireHistoryArchiveTests {
         let fraction = try WireArchiveJSON.replacing(
             ["classification", "_0", "amount"], with: "12.305", in: classification)
         #expect(throws: DomainValidationError.precisionLoss) { try fraction.value(units: units(fixture), space: space) }
+        let opening = LedgerWireRevisionSnapshot(
+            .opening(try Money("10", currency: .eur), try FinancialDate(year: 2026, month: 1, day: 1)))
+        let fine = try WireArchiveJSON.replacing(["opening", "_0", "amount"], with: "10.005", in: opening)
+        #expect(throws: DomainValidationError.precisionLoss) { try fine.value(units: units(fixture), space: space) }
     }
 
     private func units(_ fixture: NativeLedgerFixture) -> [UUID: AccountUnit] {

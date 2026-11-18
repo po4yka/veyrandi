@@ -14,8 +14,11 @@ public enum NativeTemplatePreparation {
         try NativeCatalogCommandContext.requireName(
             value.name, others: read.ledger.catalog.templates.filter { $0.id != value.id }.map(\.name))
         if let amount = value.candidate.amount { try amount.requirePositive(); try amount.requireEntryPrecision() }
+        let old = read.ledger.catalog.templates.first { $0.id == value.id }
         if let reference = value.candidate.category {
+            // An archived category is not offered for new records, so a template can keep one but not take one.
             guard let category = read.ledger.catalog.categories.first(where: { $0.id == reference.id }),
+                category.metadata.state.isActive || old?.candidate.category == reference,
                 category.applicability.permits(
                     purpose,
                     direction: value.candidate.purpose == .income ? .incoming : .outgoing)
@@ -23,7 +26,6 @@ public enum NativeTemplatePreparation {
                 throw DomainValidationError.invalidValue("template category applicability")
             }
         }
-        let old = read.ledger.catalog.templates.first { $0.id == value.id }
         let expected = try NativeCatalogCommandContext.revision(
             .template(.init(spaceID: read.ledger.spaceID, id: value.id)), value.metadata, old?.metadata)
         return try NativeCatalogCommandContext(

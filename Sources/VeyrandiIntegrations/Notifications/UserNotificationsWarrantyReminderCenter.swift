@@ -28,7 +28,7 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
         let previous = last
         let task = Task {
             _ = await previous?.value
-            return await self.replaceNow(requests)
+            return await NativeNotificationGate.shared.run { await self.replaceNow(requests) }
         }
         last = task
         return await task.value
