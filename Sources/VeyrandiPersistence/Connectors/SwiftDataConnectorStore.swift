@@ -17,12 +17,13 @@ public actor SwiftDataConnectorStore: NativeConnectorStore {
     private let container: ModelContainer
     private let clock: @Sendable () -> Date
     private let observer: (@Sendable (LedgerCommitStage) throws -> Void)?
+    private let receiptLimit: Int
     public init(
         storeURL: URL, ledger: SwiftDataLedgerRepository, spaceID: SpaceID,
         options: NativeConnectorStoreOptions = .init()
     ) throws {
         url = storeURL.standardizedFileURL.resolvingSymlinksInPath(); self.ledger = ledger; self.spaceID = spaceID
-        self.observer = options.observer; self.clock = options.clock
+        self.observer = options.observer; self.clock = options.clock; receiptLimit = options.receiptLimit
         let schema = Schema([StoredNativeConnections.self])
         let configuration = ModelConfiguration(
             "NativeConnections", schema: schema, url: url,
@@ -63,6 +64,13 @@ public actor SwiftDataConnectorStore: NativeConnectorStore {
                 return prior
             }
             let current = try ledger.readLocked(spaceID: spaceID)
+            // A grant continues only inside the access revision of its last receipt. After an access change, such
+            // as a sync rebuild, the connection stays as evidence and the person starts a new connection.
+            if let prior = state.receipts.last(where: { $0.connection.id == mutation.connection.id }) {
+                guard prior.original.basis.accessRevision == mutation.basis.accessRevision else {
+                    throw DomainValidationError.conflict
+                }
+            }
             try NativeConnectorAcceptance.validate(
                 mutation, connections: state.connections, source: current, at: clock())
             guard mutation.connection.revision < .max else {
@@ -78,9 +86,8 @@ public actor SwiftDataConnectorStore: NativeConnectorStore {
             state.connections.removeAll { $0.id == accepted.id }; state.connections.append(accepted)
             state.connections.sort { $0.id.uuidString < $1.id.uuidString }
             state.receipts.append(receipt)
-            guard state.connections.count <= 1024, state.receipts.count <= 4096 else {
-                throw DomainValidationError.outOfRange("connection receipts")
-            }
+            state.retainNewestReceipts(limit: receiptLimit)
+            guard state.connections.count <= 1024 else { throw DomainValidationError.outOfRange("connections") }
             let bytes = try JSONEncoder().encode(ConnectorWireState(basis: mutation.basis, value: state))
             guard bytes.count <= 16 * 1024 * 1024 else { throw DomainValidationError.outOfRange("connection storage") }
             if let row = loaded.row {
@@ -143,6 +150,8 @@ public struct NativeConnectorStoreOptions: Sendable {
     public let storageAllowsSave: Bool
     public let observer: (@Sendable (LedgerCommitStage) throws -> Void)?
     public let clock: @Sendable () -> Date
+    /// Smaller only in a test of the retention rule.
+    var receiptLimit = ConnectorState.receiptLimit
     public init(
         storageAllowsSave: Bool = true, observer: (@Sendable (LedgerCommitStage) throws -> Void)? = nil,
         clock: @escaping @Sendable () -> Date = { Date() }

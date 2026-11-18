@@ -54,10 +54,14 @@ public extension NativeConnectorProvenance {
         guard latest.count == connections.count, connections.allSatisfy({ latest[$0.connectionID] == $0 })
         else { throw DomainValidationError.invalidValue("source evidence history") }
     }
+    /// A receipt is an earlier or equal read of the same store. A sync rebuild raises the access generation and
+    /// can repeat a store generation, so the store generation orders reads only inside one access generation.
     private func requireOriginalAuthority(_ original: CalculationReadBasis) throws {
         guard original.spaceID == basis.spaceID, original.storeID == basis.storeID,
-            original.principal == basis.principal, original.accessRevision == basis.accessRevision,
-            original.storeGeneration <= basis.storeGeneration
+            original.principal == basis.principal, original.accessRevision.spaceID == basis.accessRevision.spaceID,
+            original.accessRevision.generation < basis.accessRevision.generation
+                || (original.accessRevision.generation == basis.accessRevision.generation
+                    && original.storeGeneration <= basis.storeGeneration)
         else { throw DomainValidationError.scopeMismatch }
     }
     private func requireBindings(_ evidence: NativeConnectorEvidence, source: FinancialEngineRead) throws {
@@ -71,12 +75,9 @@ public extension NativeConnectorProvenance {
         _ receipt: NativeConnectorReceiptEvidence, prior: NativeConnectorEvidence?
     ) throws {
         let next = receipt.reviewed
-        guard let prior else {
-            guard receipt.expectedRevision == nil, next.phase == .authorizing,
-                next.revision == 0, next.generation == 0
-            else { throw DomainValidationError.conflict }
-            return
-        }
+        // The store keeps the newest receipts only, so the first receipt of a connection in this evidence either
+        // starts the connection or continues receipts that left the store. Its own construction checked both forms.
+        guard let prior else { return }
         guard receipt.expectedRevision == prior.revision, next.revision == prior.revision,
             next.connectorID == prior.connectorID, next.manifestRevision == prior.manifestRevision,
             next.recipient == prior.recipient, next.region == prior.region, next.scopes == prior.scopes
