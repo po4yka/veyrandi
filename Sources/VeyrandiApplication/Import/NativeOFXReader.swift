@@ -15,7 +15,7 @@ public enum NativeOFXReader {
     }
 
     public static func read(_ data: Data, name: String) throws -> NativeBankFileTable {
-        let text = try NativeDelimitedReader.decode(data)
+        let text = try decode(data)
         let statements = parse(text).filter { !$0.transactions.isEmpty }
         guard !statements.isEmpty else { throw NativeBankFileError.noTransactions }
         let many = statements.count > 1
@@ -44,6 +44,19 @@ public enum NativeOFXReader {
         return try NativeBankFileTable(
             format: .ofx, sheets: [sheet],
             hints: .init(fieldColumns: fields, dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative))
+    }
+
+    /// Text that is not UTF-8 is read in the character set of the header: `CHARSET:1252` or an ISO-8859-1 XML
+    /// declaration is Western text, so `Café` does not become Cyrillic. Other files use the shared table decoding.
+    static func decode(_ data: Data) throws -> String {
+        let header = String(decoding: data.prefix(512), as: UTF8.self).uppercased()
+        if header.contains("CHARSET:1252") || header.contains("ISO-8859-1"),
+            String(data: data, encoding: .utf8) == nil, !data.contains(0),
+            let text = String(data: data, encoding: .windowsCP1252)
+        {
+            return text
+        }
+        return try NativeDelimitedReader.decode(data)
     }
 
     /// Tokens are `<TAG>value`, `<TAG>`, and `</TAG>`; SGML leaf elements have no end tag.
