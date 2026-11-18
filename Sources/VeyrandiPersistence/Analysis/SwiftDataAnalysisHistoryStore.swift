@@ -70,6 +70,7 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
                 let samePayload =
                     current.prepared == record.prepared && current.state == record.state
                     && current.selection == record.selection && current.failure == record.failure
+                    && current.withheldUsage == record.withheldUsage
                 if samePayload { return current }
                 guard current.prepared == record.prepared, current.state == .generating,
                     current.revision == expectedRevision, record.state != .generating, record.state != .unknown,
@@ -77,7 +78,8 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
                 else { throw DomainValidationError.conflict }
                 let accepted = NativeAnalysisRecord(
                     prepared: record.prepared, state: record.state, selection: record.selection,
-                    failure: record.failure, revision: try current.revision.advanced())
+                    failure: record.failure, withheldUsage: record.withheldUsage,
+                    revision: try current.revision.advanced())
                 row.contents = try encode(accepted)
                 try commit(context)
                 return accepted

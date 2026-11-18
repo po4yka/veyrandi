@@ -45,10 +45,20 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         return (id, url)
     }
 
-    func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) {
+    func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) throws {
+        if !roleFailures.isEmpty { throw roleFailures.removeFirst() }
         people[participantID]?.role = role
     }
-    func removeParticipant(_ participantID: String, spaceID: SpaceID) { people[participantID] = nil }
+    func removeParticipant(_ participantID: String, spaceID: SpaceID) throws {
+        if !removalFailures.isEmpty { throw removalFailures.removeFirst() }
+        people[participantID] = nil
+    }
+    private var roleFailures: [any Error] = []
+    private var removalFailures: [any Error] = []
+    /// The next role changes fail with these errors, in order, and change nothing on the share.
+    func failRoleChanges(_ failures: [any Error]) { roleFailures = failures }
+    /// The next removals fail with these errors, in order, and leave the person on the share.
+    func failRemovals(_ failures: [any Error]) { removalFailures = failures }
 
     func directory(spaceID: SpaceID, zoneOwner: String?) throws -> NativeShareDirectory? {
         if zoneOwner != nil { guard current()?.person.accepted == true else { throw NativeSyncError.cloudCopyRemoved } }

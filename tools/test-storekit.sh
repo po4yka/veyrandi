@@ -14,4 +14,8 @@ xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiStoreKit -configu
     -resultBundlePath "$output_root/storekit-$stamp.xcresult" \
     CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
     test >"$output_root/storekit-$stamp.log" 2>&1 || { echo "StoreKit tests failed: $output_root/storekit-$stamp.log" >&2; exit 1; }
+# The exit code of xcodebuild is zero also when no test ran. The result summary must show tests, all passed.
+summary_path="$output_root/storekit-$stamp-summary.json"
+xcrun xcresulttool get test-results summary --path "$output_root/storekit-$stamp.xcresult" > "$summary_path"
+python3 tools/verify-test-results.py unit "$summary_path"
 echo "StoreKit tests passed: $output_root/storekit-$stamp.log"

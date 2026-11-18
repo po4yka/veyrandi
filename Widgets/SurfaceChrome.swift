@@ -73,6 +73,9 @@ struct SurfacePage {
     /// Permitted figures on a surface that others can see while the iPhone is locked.
     var isSensitive: Bool { disclosure == .shown && audience != .homeScreen }
     var isStale: Bool { SystemSurfaceDisplay.isStale(snapshot, on: day) }
+    /// The caption for the day of the values. The values are those of the snapshot day; an entry of a later day
+    /// names that day and never calls old values today.
+    var valuesDay: String { snapshot.day == day ? text("Today") : text.dayMonth(snapshot.day) }
     var time: String { text.time(snapshot.generatedAt, timeZoneID: snapshot.timeZoneID) }
     var space: String { content.spaceName }
     /// The compact space identifier of a small widget.

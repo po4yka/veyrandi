@@ -16,13 +16,16 @@ private actor ConversationModel: NativeAnalysisModel {
         self.reply = reply; self.onCall = onCall
     }
     func set(_ value: NativeAnalysisPrepared) { prepared = value }
+    /// The usage that the synthetic provider reports with each reply.
+    private var usage: NativeAIUsage?
+    func report(_ value: NativeAIUsage) { usage = value }
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
         prompts.append(String(bytes: try input.prompt(), encoding: .utf8) ?? "")
         await onCall?()
-        return .init(reply: reply(prepared))
+        return .init(reply: reply(prepared), usage: usage)
     }
 }
 
@@ -117,6 +120,25 @@ struct NativeConversationTests {
         #expect(prompt.contains("Why did I spend more?"))
         #expect(prompt.contains("Groceries"))
         #expect(prompt.contains("70"))
+    }
+
+    @Test func aWithheldReplyKeepsTheUsageThatTheProviderReported() async throws {
+        let usage = NativeAIUsage(inputTokens: 120, outputTokens: 40, reportedCostUSD: "0.0042")
+        // A reply with an amount that the app did not calculate is refused after it arrived.
+        let refused = try ConversationHarness { _ in .init(sentences: [.init(text: "You spent 50 on food.", evidence: [])]) }
+        await refused.model.report(usage)
+        let hidden = try await refused.ask()
+        #expect(hidden.state == .refused)
+        #expect(hidden.selection == nil)
+        #expect(hidden.withheldUsage == usage)
+        // Records that change while the model answers make the reply stale.
+        let stale = try ConversationHarness(onCall: { repository, changed in await repository.replace(changed) }) { _ in
+            .init(sentences: [.init(text: "Nothing stands out.", evidence: [])])
+        }
+        await stale.model.report(usage)
+        let late = try await stale.ask()
+        #expect(late.failure == .staleReview)
+        #expect(late.usage?.chargeUSD == Decimal(string: "0.0042"))
     }
 
     @Test(arguments: [

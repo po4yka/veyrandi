@@ -25,7 +25,7 @@ struct AccountsView: View {
                 let lines = AccountsLines(page: page, accounts: accounts)
                 if page.isGeneric {
                     SurfaceGenericSmall(
-                        page: page, block: .accounts, title: lines.countPhrase, period: page.text("Today"),
+                        page: page, block: .accounts, title: lines.countPhrase, period: page.valuesDay,
                         label: page.text("\(SurfaceBlock.accounts.name(page.text)), \(lines.countPhrase), open to view")
                     )
                 } else {
@@ -53,11 +53,11 @@ struct AccountsLines {
     private var facts: [String] {
         var facts: [String] = []
         if page.family == .systemSmall {
-            facts = [text("Today"), countPhrase]
+            facts = [page.valuesDay, countPhrase]
         } else if let date = accounts.ratesDate {
             facts = [text("Rates of \(text.dayMonth(date))")]
         } else {
-            facts = [text("Today")]
+            facts = [page.valuesDay]
         }
         if page.family == .systemMedium { facts.append(page.space) }
         if accounts.missingRates > 0 { facts.append(text("Incomplete")) }

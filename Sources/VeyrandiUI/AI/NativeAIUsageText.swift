@@ -74,7 +74,7 @@
             }
             .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
             .accessibilityIdentifier("native.analysis.turn.estimate")
-            if let usage = record.selection?.usage {
+            if let usage = record.usage {
                 NativeAIUsageText(usage: usage)
             } else {
                 Text.shell("Use not reported. The charge is unknown; see your provider account.")

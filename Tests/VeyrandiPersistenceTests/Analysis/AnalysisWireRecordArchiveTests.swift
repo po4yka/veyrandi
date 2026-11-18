@@ -149,6 +149,30 @@ struct AnalysisWireRecordArchiveTests {
         #expect(completed.selection?.usage?.chargeUSD == nil)
     }
 
+    @Test("A withheld reply keeps the usage that the provider reported, across a history reopen")
+    func withheldUsageSurvivesReopen() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let prepared = try await prepare(fixture, history: history)
+        let usage = NativeAIUsage(inputTokens: 120, outputTokens: 40, reportedCostUSD: "0.0042")
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let failed = try await history.save(
+            .init(prepared: prepared, state: .failed, failure: .staleReview, withheldUsage: usage),
+            expectedRevision: started.revision)
+        let rows = try await SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space).records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [failed])
+        #expect(rows.first?.selection == nil)
+        #expect(rows.first?.usage?.chargeUSD == Decimal(string: "0.0042"))
+        // A run that still generates has no reply, so it cannot hold a usage.
+        #expect(throws: NativeAnalysisFailure.invalidOutput) {
+            try NativeAnalysisRecord(prepared: prepared, state: .generating, withheldUsage: usage).validate()
+        }
+    }
+
     @Test("A usage that reports nothing is saved as it is")
     func emptyReportedUsageIsSaved() async throws {
         let fixture = try await NativeAnalysisDiskFixture.make()

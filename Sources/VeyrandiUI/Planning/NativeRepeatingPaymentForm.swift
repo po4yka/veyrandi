@@ -62,6 +62,8 @@
         @State private var loadedSchedule: RecurrenceSchedule?
         /// The time zone of the rule that the form edits. An edit keeps it; the device zone is for a new rule only.
         @State private var loadedZone: String?
+        /// The account of the rule that the form edits.
+        @State private var loadedUnit: EntityID<AccountUnit>?
         @State private var savedEarlier = false
         @State private var amountText = ""
         @State private var isEstimate = false
@@ -78,8 +80,10 @@
         @FocusState private var focus: String?
 
         private var startDay: FinancialDate? { NativeFinancialDay.from(start) }
+        /// The active accounts, and the account of the rule that the form edits when it is archived: the rule
+        /// stays editable on its account. A new rule takes an active account only.
         private var units: [AccountUnit] {
-            ledger.book?.units.filter { $0.metadata.state.isActive } ?? []
+            ledger.book?.units.filter { $0.metadata.state.isActive || $0.id == loadedUnit } ?? []
         }
         private var categories: [VeyrandiCore.Category] {
             ledger.book?.catalog.categories.filter { $0.metadata.state.isActive && $0.applicability != .income } ?? []
@@ -217,7 +221,11 @@
         private var accountPicker: some View {
             Picker(selection: accountBinding) {
                 ForEach(units, id: \.id) { unit in
-                    Text(verbatim: accountName(unit)).tag(Optional(unit.id))
+                    if unit.metadata.state.isActive {
+                        Text(verbatim: accountName(unit)).tag(Optional(unit.id))
+                    } else {
+                        Text.shell("Archived · \(accountName(unit))").tag(Optional(unit.id))
+                    }
                 }
             } label: {
                 Text.shell("Account")
@@ -282,6 +290,7 @@
             amountText = LocalizedMoneyInput.text(input.amount, locale: locale)
             isEstimate = input.isEstimate
             unitID = input.account.id
+            loadedUnit = input.account.id
             categoryID = input.category?.id
             note = input.note ?? ""
             frequency = input.repeats ? .init(input.schedule) : .never

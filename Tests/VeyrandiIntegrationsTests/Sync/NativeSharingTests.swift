@@ -333,6 +333,41 @@ struct NativeSharingTests {
         owner.remove(); member.remove()
     }
 
+    @Test("A role change that iCloud refuses fails, and the same change goes through on the next try")
+    func refusedRoleChangeCanBeRepeated() async throws {
+        try await ownerBook()
+        let member = try await joined(.editor)
+        let person = try #require(await cloud.people.first?.key)
+        await cloud.failRoleChanges([NativeSharingError.transport])
+        await #expect(throws: NativeSharingError.transport) {
+            try await owner.service.setRole(.viewer, participantID: person, spaceID: records.space, at: now)
+        }
+        #expect(await cloud.people[person]?.role == .editor)
+
+        try await owner.service.setRole(.viewer, participantID: person, spaceID: records.space, at: now)
+        #expect(await cloud.people[person]?.role == .viewer)
+        _ = try await member.engine.sync(at: now)
+        #expect(try member.access.read(spaceID: records.space)?.role == .viewer)
+        owner.remove(); member.remove()
+    }
+
+    @Test("A removal that iCloud refuses fails, and the same removal goes through on the next try")
+    func refusedRemovalCanBeRepeated() async throws {
+        try await ownerBook()
+        let member = try await joined(.editor)
+        let person = try #require(await cloud.people.first?.key)
+        await cloud.failRemovals([NativeSharingError.transport])
+        await #expect(throws: NativeSharingError.transport) {
+            try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
+        }
+        #expect(await cloud.people[person] != nil)
+
+        try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
+        #expect(await cloud.people[person] == nil)
+        await #expect(throws: NativeSyncError.accessEnded) { try await member.engine.sync(at: now) }
+        owner.remove(); member.remove()
+    }
+
     @Test("Remove person rotates the key on an owner device that has no access record")
     func removeWithoutAnAccessRecordStillRotates() async throws {
         try await ownerBook()

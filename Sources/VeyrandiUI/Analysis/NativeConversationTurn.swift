@@ -62,6 +62,8 @@
                     Text.shell(LocalizedStringKey(record.statusKey))
                         .accessibilityIdentifier("native.analysis.status")
                     if let failure = record.failure { NativeAnalysisCloudFailureText(failure: failure) }
+                    // A reply that arrived and is hidden still states what the provider reported for it.
+                    if let usage = record.withheldUsage { NativeAIUsageText(usage: usage) }
                     if record.mayStillCharge {
                         Text.shell("The provider may still charge for work already done.")
                             .font(.footnote).accessibilityIdentifier("native.analysis.mayCharge")
