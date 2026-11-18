@@ -77,7 +77,9 @@ public enum NativeChallenges {
             // A refund lowers the total but is not a purchase, so it is not listed as one.
             return .over(spent: spent, records: expenses.filter(\.isSpending).map(\.event))
         }
-        let left = try challenge.allowance.subtracting(spent)
+        // Refunds above the expenses are not negative spending, so the amount left never exceeds the allowance.
+        let counted = spent.amount.isNegative ? Money(.zero, currency: currency) : spent
+        let left = try challenge.allowance.subtracting(counted)
         let drafts = pendingDrafts(challenge, captures: captures, ledger: read.ledger).count
         return drafts > 0 ? .unknown(drafts: drafts, left: left) : .onTrack(left: left)
     }

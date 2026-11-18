@@ -29,9 +29,13 @@ public final class NativePurchaseSession {
     }
 
     /// Replaces the system reminders when the planned reminders change. It never asks for permission.
-    public func reschedule(ledger: LedgerBook, today: FinancialDate) async {
+    public func reschedule(
+        ledger: LedgerBook, currency: NativeCurrencyPreferences?, today: FinancialDate
+    ) async {
         guard loaded, let reminders,
-            let requests = try? NativePurchaseReminders.requests(ledger: ledger, book: book, today: today),
+            let requests = try? NativePurchaseReminders.requests(
+                ledger: ledger, book: book, reportingCurrency: currency?.reportingCurrency,
+                rates: currency?.activeRates ?? [], today: today),
             requests != scheduled
         else { return }
         // Remember the plan only when it was scheduled; without permission, a later call tries again.

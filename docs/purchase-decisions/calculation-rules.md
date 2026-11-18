@@ -114,6 +114,7 @@ States: Waiting → Ready to decide → Bought, Skipped, or Removed. Ready to de
 ## 4. Review and return window (F-263)
 
 - Eligible: an actual linked to a wait or check plan is always eligible, at any amount. An expense in a category the user selected is eligible at or above a minimum amount (selected default 50.00); the minimum applies only to this branch. In a selected category, a 50.00 expense is eligible and a 49.99 expense is not. A 30.00 actual linked to a wait plan is eligible.
+- The minimum is an amount of the reporting currency, so the number alone does not decide for another currency. An expense in another currency compares at the rate of today, rounded as other converted money. With 0.50 EUR for each USD and 1.25 EUR for each GBP, a 60.00 USD expense is 30.00 EUR and is not eligible, and a 49.00 GBP expense is 61.25 EUR and is eligible. With no rate the expense is eligible, so a review is never skipped silently. With no reporting currency selected, the amount compares in its own currency.
 - Review time: financial date + 14 days (selected default), at the reminder time of day. A 120.00 expense on 10 Oct gets its review on 24 Oct at 09:00.
 - Answers: Worth it, Not sure, Not worth it, and an optional reason. All three count as answered.
 - Return window: an optional return-by date on the actual. The reminder is 2 days before it, at the reminder time of day. A return-by date of 24 Oct sends the reminder on 22 Oct at 09:00.
@@ -159,6 +160,7 @@ A challenge has a period, a scope (categories, payees, tags), and an allowance (
 - The user deletes the 12.50 record. The status goes back to "On track".
 - One unreviewed 8.00 Wallet draft in scope makes the status "Unknown · 1 draft to review". If the user confirms it, the status is "Over". If the user rejects it, the status is "On track".
 - Capped period with a 50.00 allowance: a 60.00 expense and a 15.00 refund give 60.00 − 15.00 = 45.00, "On track · 5.00 left". Net spending of exactly 50.00 is "On track · 0.00 left"; 50.01 is "Over by 0.01".
+- For the amount left, net spending floors at 0.00, as cap spent does in rule 6, so the amount left never exceeds the allowance. Refunds net through the period, and only the final sum floors. With a 50.00 allowance, a 15.00 refund and no expense give "On track · 50.00 left", not 65.00. A 15.00 refund and a later 60.00 expense give 60.00 − 15.00 = 45.00, "On track · 5.00 left".
 - Corrections, deletions, refunds, and capture reviews calculate the status and the day states again. An avoided day is not money, and a challenge creates no not-spent amount. There are no badges.
 
 ## 8. Platform routes (F-267, F-268)

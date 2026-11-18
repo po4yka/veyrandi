@@ -8,11 +8,14 @@
         let ledger: NativeLedgerSession?
         let purchases: NativePurchaseSession?
         @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.nativeCurrencySession) private var currency
 
         private struct Trigger: Equatable {
             let generation: Revision?
             let revision: Revision?
             let today: FinancialDate?
+            /// The review minimum compares at the rates of the currency settings.
+            let currency: Revision?
             let active: Bool
         }
 
@@ -20,10 +23,11 @@
             content.task(
                 id: Trigger(
                     generation: ledger?.book?.generation, revision: purchases?.book.revision,
-                    today: NativeFinancialDay.current(nil), active: scenePhase == .active)
+                    today: NativeFinancialDay.current(nil), currency: currency?.value?.revision,
+                    active: scenePhase == .active)
             ) {
                 guard let book = ledger?.book, let today = NativeFinancialDay.current(nil) else { return }
-                await purchases?.reschedule(ledger: book, today: today)
+                await purchases?.reschedule(ledger: book, currency: currency?.value, today: today)
             }
         }
     }

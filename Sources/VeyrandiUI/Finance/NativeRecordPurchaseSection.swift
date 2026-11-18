@@ -13,6 +13,7 @@
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
@@ -81,9 +82,11 @@
         }
 
         @ViewBuilder private func review(_ session: NativePurchaseSession) -> some View {
-            if let book = ledger.book,
-                let purchase = try? NativePurchaseReviews.eligible(ledger: book, book: session.book)
-                    .first(where: { $0.event == event.id })
+            if let book = ledger.book, let today = NativeFinancialDay.current(referenceDate),
+                let purchase = try? NativePurchaseReviews.eligible(
+                    ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
+                    rates: currency?.value?.activeRates ?? [], today: today
+                ).first(where: { $0.event == event.id })
             {
                 let stored = session.book.review(for: event.id)
                 Section {

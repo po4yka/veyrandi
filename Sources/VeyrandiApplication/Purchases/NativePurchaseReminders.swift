@@ -36,10 +36,13 @@ public enum NativePurchaseReminders {
     /// before it closes, and a wait that has ended, on the first day at the fire hour that is not before its end. A
     /// reminder day that has passed is not planned.
     public static func requests(
-        ledger: LedgerBook, book: NativePurchaseBook, today: FinancialDate
+        ledger: LedgerBook, book: NativePurchaseBook, reportingCurrency: Currency?, rates: [ExchangeRateBasis],
+        today: FinancialDate
     ) throws -> [NativePurchaseReminderRequest] {
         let space = ledger.spaceID.rawValue
-        let reviews = try NativePurchaseReviews.eligible(ledger: ledger, book: book).filter {
+        let reviews = try NativePurchaseReviews.eligible(
+            ledger: ledger, book: book, reportingCurrency: reportingCurrency, rates: rates, today: today
+        ).filter {
             $0.reviewOn >= today && book.review(for: $0.event).answer == nil
         }.map {
             NativePurchaseReminderRequest(
