@@ -36,7 +36,13 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
         try LedgerStoreGate.withOrderedStores([ledger.storeURL, reviews.storeURL, reviews.cancellationURL]) {
             let current = try ledger.readLocked(spaceID: expectedBasis.spaceID)
             // A sync rebuild raises the access generation. Such a review can never run, so it must stay discardable.
-            guard expectedBasis.isSameStoreNotNewer(than: current.basis) else { throw DomainValidationError.conflict }
+            // A review of another store or another person can never run here either: `execute` refuses its identity.
+            let foreign =
+                expectedBasis.spaceID == current.basis.spaceID
+                && (expectedBasis.storeID != current.basis.storeID || expectedBasis.principal != current.basis.principal)
+            guard foreign || expectedBasis.isSameStoreNotNewer(than: current.basis) else {
+                throw DomainValidationError.conflict
+            }
             let retained = try reviews.lookupLocked(operationID: operationID, spaceID: expectedBasis.spaceID)
             if let prior = try cancellationDisk.lookup(operationID, spaceID: expectedBasis.spaceID) {
                 guard prior.payloadDigest == payloadDigest, prior.basis == expectedBasis else {
@@ -60,6 +66,12 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             }
             guard let retained else { throw DomainValidationError.conflict }
             try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
+            if foreign {
+                // The cancellation rows belong to this store and person, so this removal writes none. Without the
+                // review, and with another identity, the command still cannot run.
+                try reviews.removeLocked(retained)
+                return .init(read: current, disposition: .discarded)
+            }
             let cancellation = try NativeCancelledLedgerCommand(
                 operationID: operationID, payloadDigest: payloadDigest, basis: expectedBasis, cancelledAt: instant)
             // Cancellation is durable before the review is removed. A failed removal cannot revive execution.

@@ -2,6 +2,15 @@ public import VeyrandiCore
 
 public struct NativeOverviewPosition: Hashable, Sendable {
     public enum Kind: Hashable, Sendable { case account, debt, holding, noncash }
+    /// Why a holding has no amount, so a screen offers the action that closes the gap.
+    public enum Gap: Hashable, Sendable {
+        /// No price that counts at the valuation instant.
+        case price
+        /// A price exists; the rate to the reporting currency is missing.
+        case rate
+        /// The holding opens after the cutoff.
+        case notOpened
+    }
     public let id: String
     public let name: String
     public let kind: Kind
@@ -13,6 +22,8 @@ public struct NativeOverviewPosition: Hashable, Sendable {
     public let share: ExactRational?
     public let compactPercent: ExactDecimal?
     public let isEstimated: Bool
+    /// Nil for a position with an amount, and for a position whose gap has another cause.
+    public var gap: Gap?
 }
 
 public struct NativeOverviewCapitalPoint: Hashable, Sendable {

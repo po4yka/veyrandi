@@ -76,6 +76,8 @@
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { now = Date() }
             }
+            // A price counts from the instant of its observation, so a new record needs a new valuation instant.
+            .onChange(of: ledger.financialRead?.basis) { _, _ in now = Date() }
             .sheet(item: $investmentRoute) { route in NativeInvestmentForm(input: route.input, locale: locale) }
             .sheet(item: $noncashRoute) { route in NativeNoncashForm(route: route, locale: locale) }
             .sheet(isPresented: $creating) {

@@ -96,6 +96,8 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var recorder = NativeCaptureVoiceRecorder()
+        /// The last recording was longer than the text limit, so its end is not in the transcript.
+        @State private var cut = false
         @FocusState private var editing: Bool
 
         var body: some View {
@@ -116,6 +118,7 @@
             .onChange(of: recorder.state) { _, state in
                 // A recording that gave no words, or that did not start, keeps the earlier text.
                 if state == .stopped, !recorder.transcript.isEmpty {
+                    cut = recorder.transcript.count > NativeCaptureInput.textLimit
                     session.text = String(recorder.transcript.prefix(NativeCaptureInput.textLimit))
                 }
             }
@@ -198,6 +201,10 @@
                 }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
+                    if cut {
+                        Text.shell("The recording was longer than 600 characters. The end was not kept.")
+                            .accessibilityIdentifier("native.capture.voice.cut")
+                    }
                     if let saves = savesTo {
                         Text.shell("Saves to \(saves)").accessibilityIdentifier("native.capture.voice.savesTo")
                     }

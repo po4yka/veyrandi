@@ -104,11 +104,9 @@
             .font(.footnote).foregroundStyle(.secondary)
         }
 
-        /// A position without a value needs a price; otherwise a conversion needs a rate.
+        /// A holding without a price needs a price; a priced holding or another position needs a rate.
         @ViewBuilder private func completion(_ capital: NativeOverviewCapital) -> some View {
-            if let holding = (capital.assets + capital.liabilities).first(where: {
-                $0.amount == nil && $0.holdingID != nil
-            })?.holdingID {
+            if let holding = (capital.assets + capital.liabilities).first(where: { $0.gap == .price })?.holdingID {
                 Button {
                     shell.open(
                         .investment(root: .capital, spaceID: ledger.spaceID.rawValue, positionID: holding.rawValue))

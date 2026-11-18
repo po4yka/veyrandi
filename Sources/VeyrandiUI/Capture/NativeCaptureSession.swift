@@ -133,6 +133,29 @@ public final class NativeCaptureSession {
         }
     }
 
+    /// The pages of one scan, read in order. The first page is the image that the review shows and can keep.
+    /// A page with no text is left out; a scan with no text at all is unreadable.
+    public func readImages(_ pages: [Data], today: FinancialDate, locale: Locale) {
+        guard let first = pages.first else { return }
+        start(.reading) { [services] in
+            var texts: [String] = []
+            var count = 0
+            for page in pages {
+                do {
+                    let result = try await services.recognizer.recognize(imageData: page, crop: .full)
+                    try Task.checkCancellation()
+                    texts.append(result.text); count += result.pageCount
+                } catch NativeCaptureFailure.unreadable {
+                    continue
+                }
+            }
+            guard !texts.isEmpty else { throw NativeCaptureFailure.unreadable }
+            self.image = first; self.imageCrop = .full
+            self.accept(.init(text: texts.joined(separator: "\n"), pageCount: count), name: nil)
+            self.analyze(today: today, locale: locale)
+        }
+    }
+
     public func readFile(_ url: URL, today: FinancialDate, locale: Locale) {
         start(.reading) { [services] in
             let result = try await services.recognizer.read(fileAt: url)

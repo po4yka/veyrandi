@@ -266,6 +266,16 @@ extension NativeLedgerSessionTests {
         #expect(other.failure == .conflict)
         #expect(await repository.attemptCount() == 1)
         #expect(try await reviews.read(spaceID: fixture.space).count == 1)
+        // The review of the earlier store can never run here. It is listed apart, and the person can discard it.
+        let kept = try #require(other.foreignReviews.first)
+        #expect(other.foreignReviews.count == 1)
+        let outcome = await other.abandonReviewedCommand(
+            operationID: kept.operationID, payloadDigest: kept.command.identity.payloadDigest,
+            expectedBasis: kept.basis)
+        #expect(outcome == .discarded)
+        #expect(other.foreignReviews.isEmpty)
+        #expect(try await reviews.read(spaceID: fixture.space).isEmpty)
+        #expect(await repository.attemptCount() == 1)
     }
 }
 

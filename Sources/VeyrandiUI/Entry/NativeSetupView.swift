@@ -167,6 +167,11 @@
                     .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
                 }
             }
+            // A setup that closes with a refused attempt leaves no kept review of that attempt.
+            .onDisappear {
+                guard let last = lastAttempt, ledger.failure != .unknownOutcome else { return }
+                Task { await ledger.releaseUnsaved(last.command, expectedBasis: last.basis) }
+            }
             .onChange(of: name) { pending = nil }
             .onChange(of: opening) { pending = nil }
             .onChange(of: date) { pending = nil }

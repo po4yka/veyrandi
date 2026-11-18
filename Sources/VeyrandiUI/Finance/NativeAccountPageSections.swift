@@ -144,7 +144,7 @@
             do {
                 let command = try NativeAccountManagement.reorder(
                     order.map(\.id), book: read.ledger, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
-                if await ledger.commit(command, expectedBasis: read.basis, at: instant) {
+                if await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) {
                     dismiss()
                 } else {
                     failed = true

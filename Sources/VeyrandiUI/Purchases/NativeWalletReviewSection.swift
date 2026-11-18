@@ -8,6 +8,7 @@
     struct NativeWalletReviewSection: View {
         let session: NativePurchaseSession
         let present: (NativePurchaseSheet) -> Void
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
@@ -55,9 +56,11 @@
         }
 
         private func reject(_ capture: NativeWalletCapture) async {
+            // A payment whose expense is in the ledger lost only its mark; it is confirmed, not rejected.
+            let recorded = ledger.book.flatMap { NativeWalletConfirmation.recorded(capture, in: $0) }
             await session.update { book in
                 guard let index = book.captures.firstIndex(where: { $0.id == capture.id }) else { return }
-                book.captures[index].state = .rejected
+                book.captures[index].state = recorded.map { .confirmed($0) } ?? .rejected
             }
         }
     }
@@ -155,7 +158,11 @@
             guard !saving else { return }
             saving = true
             defer { saving = false }
-            // A retry after a failed mark adds no second expense.
+            // A retry after a failed mark adds no second expense, also after the app was closed in between: the
+            // ledger names the expense of this payment.
+            if recorded == nil, let book = ledger.book {
+                recorded = NativeWalletConfirmation.recorded(capture, in: book)
+            }
             if recorded == nil {
                 guard let unit, let read = ledger.financialRead else { return }
                 let space = ledger.spaceID

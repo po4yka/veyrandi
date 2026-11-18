@@ -53286,6 +53286,23 @@
         }
       }
     },
+    "The recording was longer than 600 characters. The end was not kept." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recording was longer than 600 characters. The end was not kept."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись длиннее 600 символов. Её конец не сохранён."
+          }
+        }
+      }
+    },
     "The request did not finish. Try again." : {
       "extractionState" : "manual",
       "localizations" : {

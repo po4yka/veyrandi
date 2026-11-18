@@ -8,6 +8,7 @@
     struct NativeStoryBody: View {
         let story: NativeMonthStory
         @Environment(\.locale) private var locale
+        @Environment(\.nativeAnalytics) private var analytics
 
         private var localizer: Localizer { Localizer(locale: locale) }
 
@@ -45,11 +46,13 @@
                 }
                 .padding(.vertical, 8)
                 .accessibilityIdentifier("native.story.daysCovered")
-                if let week = story.busiestWeek, let start = try? story.period.start.adding(days: week.firstDay - 1),
-                    let end = try? story.period.start.adding(days: week.lastDay - 1)
-                {
+                if let week = story.busiestWeek {
                     Divider()
-                    NavigationLink(value: ShellRoute.analytics(.periodRecords(start: start, end: end))) {
+                    // The records of the story week. An Analytics period route reads the Analytics scope, whose
+                    // weeks are calendar weeks of another period.
+                    NavigationLink {
+                        NativeOverviewSourceRecords(eventIDs: week.records, title: "Operations")
+                    } label: {
                         LabeledContent {
                             span(week.spending)
                         } label: {
@@ -63,6 +66,13 @@
                 NavigationLink(value: ShellRoute.analytics(.cashFlow)) {
                     Text.shell("Cash flow").frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)
                 }
+                // Cash flow reads the Analytics scope, so the scope moves to the story month with the tap.
+                .simultaneousGesture(
+                    TapGesture().onEnded {
+                        analytics?.range = .month
+                        analytics?.anchor = story.period.start
+                    }
+                )
                 .accessibilityIdentifier("native.story.cashFlow")
             }
             .foregroundStyle(.primary)

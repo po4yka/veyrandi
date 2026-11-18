@@ -132,7 +132,9 @@
         private var editor: some View {
             Form {
                 if let pending {
-                    NativeNoncashFacts(value: pending.owner, locale: locale, corrected: pending.corrected)
+                    NativeNoncashFacts(
+                        value: pending.owner, locale: locale, corrected: pending.corrected,
+                        entered: pending.owner.valuations.first { $0.id == input.valuationID })
                 } else {
                     fields
                 }

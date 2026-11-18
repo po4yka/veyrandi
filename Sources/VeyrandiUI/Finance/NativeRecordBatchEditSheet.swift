@@ -226,6 +226,8 @@
             .navigationTitle(Text.shell("Review changes"))
             .navigationBarBackButtonHidden(commit.locked)
             .interactiveDismissDisabled(commit.locked)
+            // A refused save leaves no kept review after the form closes.
+            .onDisappear { Task { await commit.release(ledger: ledger) } }
             .task { if plan == nil { prepare() } }
         }
 
