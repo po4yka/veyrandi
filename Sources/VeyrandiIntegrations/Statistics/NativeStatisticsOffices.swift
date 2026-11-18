@@ -89,7 +89,7 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
         guard let quantiles = set.dimension["quant_inc"]?.category.index,
             let geo = set.dimension["geo"]?.category.index, geo.keys.sorted() == [geography],
             let time = set.dimension["time"]?.category.index, time.count == 1, let label = time.keys.first,
-            let year = Int(label), set.id.count == set.size.count, set.size.reduce(1, *) == 9,
+            let year = Int(label), set.id.count == set.size.count, cells(set.size) == 9,
             let updated = set.updated
         else { throw NativeStatisticsError.invalidResponse }
         let cuts = try (1...9).map { decile -> ExactDecimal in
@@ -103,12 +103,23 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
             retrievedAt: instant)
     }
 
+    /// The cell count of the dimension sizes of a response, or nil for a size below one or a count too large for `Int`.
+    static func cells(_ sizes: [Int]) -> Int? {
+        var total = 1
+        for size in sizes {
+            let (product, overflow) = total.multipliedReportingOverflow(by: size)
+            guard size > 0, !overflow else { return nil }
+            total = product
+        }
+        return total
+    }
+
     /// JSON-stat 1.0 of `income.px` with one value for each year; the latest year with a value wins. The table gives
     /// no useful update stamp, so the release is the year and the value.
     static func geostat(_ data: Data, at instant: Date) throws -> NativeStatisticalTable {
         let body = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data[...]
         let set = try JSONDecoder().decode(GeostatResponse.self, from: Data(body)).dataset
-        guard let years = set.dimension.years?.category, set.dimension.size.reduce(1, *) == set.value.count else {
+        guard let years = set.dimension.years?.category, cells(set.dimension.size) == set.value.count else {
             throw NativeStatisticsError.invalidResponse
         }
         let ordered = years.index.sorted { $0.value < $1.value }

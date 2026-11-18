@@ -25,7 +25,8 @@ public struct NativeAnalysisModelInfo: Hashable, Sendable {
     public static let onDeviceModelID = "apple.system.on-device"
     public static let onDeviceServiceID = "apple.on-device"
     public let modelID: String
-    public let contextSize: Int
+    /// The input limit in tokens; nil when the provider does not list it. Unknown is not small.
+    public let contextSize: Int?
     public let runtime: String
     /// The cloud provider that runs the model, or nil for the on-device model.
     public let provider: NativeAIProvider?
@@ -33,7 +34,7 @@ public struct NativeAnalysisModelInfo: Hashable, Sendable {
     public let keyHandle: UUID?
     public let keyOrigin: NativeAIKeyOrigin?
     public init(
-        modelID: String = NativeAnalysisModelInfo.onDeviceModelID, contextSize: Int, runtime: String,
+        modelID: String = NativeAnalysisModelInfo.onDeviceModelID, contextSize: Int?, runtime: String,
         provider: NativeAIProvider? = nil, keyHandle: UUID? = nil, keyOrigin: NativeAIKeyOrigin? = nil
     ) {
         self.modelID = modelID; self.contextSize = contextSize; self.runtime = runtime; self.provider = provider

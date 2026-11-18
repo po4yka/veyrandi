@@ -66,7 +66,9 @@ struct CostBasisHistoryState {
             }
             for action in actions { try apply(action) }
             try append(openingLotsByDate[date] ?? [])
-            let trades = (tradesByDate[date] ?? []).sorted(by: Self.sameDayOrder)
+            // The grouping keeps the stored order of the trades, which is the order of their acceptance.
+            let trades = (tradesByDate[date] ?? []).enumerated()
+                .sorted { Self.sameDayOrder($0, $1) }.map(\.element)
             for trade in trades {
                 if trade.terms.side == .buy { try acquire(trade) } else { try dispose(trade) }
             }
@@ -97,10 +99,18 @@ struct CostBasisHistoryState {
         }
     }
 
-    /// Buys come before sells inside one date, so a sell may draw from a same-day buy. The ID is the last tiebreak.
-    private static func sameDayOrder(_ first: Trade, _ second: Trade) -> Bool {
-        if first.terms.side != second.terms.side { return first.terms.side == .buy }
-        return first.id.rawValue.uuidString < second.id.rawValue.uuidString
+    /// Buys come before sells inside one date, so a sell may draw from a same-day buy. Trades of one side apply in
+    /// the order of their creation time and then in their stored order, because acceptance allocates a sell
+    /// against what the sells before it left. Both keys follow acceptance, so no record ID decides the order.
+    private static func sameDayOrder(
+        _ first: (offset: Int, element: Trade), _ second: (offset: Int, element: Trade)
+    ) -> Bool {
+        let (left, right) = (first.element, second.element)
+        if left.terms.side != right.terms.side { return left.terms.side == .buy }
+        if left.metadata.createdAt != right.metadata.createdAt {
+            return left.metadata.createdAt < right.metadata.createdAt
+        }
+        return first.offset < second.offset
     }
     private mutating func acquire(_ trade: Trade) throws {
         try append(lotsByTrade[trade.id] ?? [])

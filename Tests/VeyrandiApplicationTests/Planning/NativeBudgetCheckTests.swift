@@ -48,6 +48,21 @@ struct NativeBudgetCheckTests {
             ])
     }
 
+    @Test func aRateHistoryWithTwoDaysOfOnePairKeepsTheCashWarning() throws {
+        let fixture = try NativeBudgetEnvelopeFixture()
+        let events = try fixture.spending() + [try fixture.event("350", fixture.salary, 9, 1, purpose: .income)]
+        let read = try fixture.read(fixture.book([], events: events, opening: "0"))
+        let (input, amounts) = try draft(fixture)
+        let rates = try [1, 2].map { day in
+            try ExchangeRateBasis(
+                pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
+                provenance: .init(source: "Manual", date: fixture.day(9, day), manualOverride: true))
+        }
+        let warnings = NativeBudgetCheck.warnings(
+            input: input, amounts: amounts, read: read, rates: rates, today: fixture.today)
+        #expect(warnings.map(\.kind).contains(.overCash(limits: try fixture.eur("400"), cash: try fixture.eur("0"))))
+    }
+
     @Test func noWarningsWhenLimitsFitIncomeCashAndSpending() throws {
         let fixture = try NativeBudgetEnvelopeFixture()
         let events = [

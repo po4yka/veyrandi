@@ -24,7 +24,7 @@ struct NativeProtectedCaptureTests {
             registry: registry, source: { _ in source }, preferences: preferences, restoreIntents: registry,
             deliveryHistory: deliveryHistory)
         let captured = try await service.capture(spaceIDs: [descriptor.spaceID], at: Date())
-        #expect(captured.protectedRestores == [intent])
+        #expect(captured.protectedRestores == [.init(intent)])
         #expect(captured.preferences.presentation.deviceAuthenticationEnabled)
         let backup = try CryptoKitNativeBackupProtection().seal(NativeDataArchiveEncoder().encode(captured))
         let decrypted = try CryptoKitNativeBackupProtection().open(backup.bytes, recoveryCode: backup.recoveryCode)
@@ -42,7 +42,7 @@ struct NativeProtectedCaptureTests {
             deliveryHistory: deliveryHistory)
         let next = try await reexport.capture(spaceIDs: [destination.spaceID], at: Date())
         #expect(next.protectedRestores.isEmpty)
-        #expect(next.books.first?.importedSources.first?.protectedRestores == [intent])
+        #expect(next.books.first?.importedSources.first?.protectedRestores == [.init(intent)])
         #expect(try await registry.pendingRestores() == [intent])
         #expect(try NativeDataArchiveCodec.decode(NativeDataArchiveCodec.encode(next)) == next)
     }

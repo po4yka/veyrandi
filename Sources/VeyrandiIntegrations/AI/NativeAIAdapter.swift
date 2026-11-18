@@ -64,10 +64,13 @@ extension NativeAIAdapter {
 
     static func suffix(_ key: String) -> String { String(key.suffix(4)) }
 
+    /// The decimal text of a JSON number. `stringValue` prints 16 digits of a fraction, so 0.07 reads as
+    /// 0.07000000000000001. The shortest text that gives the same value is the text of the provider for a number of
+    /// up to 15 significant digits.
     static func text(_ value: Any?) -> String? {
         switch value {
         case let text as String: text
-        case let number as NSNumber: number.stringValue
+        case let number as NSNumber: CFNumberIsFloatType(number) ? "\(number.doubleValue)" : number.stringValue
         default: nil
         }
     }

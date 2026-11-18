@@ -38,7 +38,7 @@ public actor NativeAnalysisService {
         guard info.modelID == request.authorization.profile.modelID,
             info.serviceID == request.authorization.provider.serviceID
         else { throw NativeAnalysisFailure.routeChanged }
-        guard info.contextSize > 0 else { throw NativeAnalysisFailure.invalidScope }
+        guard info.contextSize.map({ $0 > 0 }) ?? true else { throw NativeAnalysisFailure.invalidScope }
         let facts = try NativeAnalysisValidation.facts(request, read: read)
         let spending = try NativeSpendingCalculation.facts(request, read: read)
         let trimmed = request.conversation.question.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -67,7 +67,7 @@ public actor NativeAnalysisService {
         .filter { $0.prepared.request.run.conversation.id == request.run.conversation.id }
         .sorted { $0.prepared.capturedAt < $1.prepared.capturedAt }
         // A small on-device context cannot hold the full list; the person sees the count in the review.
-        let small = draft.model.contextSize < NativeConversationContext.smallModel
+        let small = draft.model.contextSize.map { $0 < NativeConversationContext.smallModel } ?? false
         let records = NativeConversationSource.records(
             draft.spending, read: read, limit: small ? 10 : NativeConversationContext.recordLimit)
         let categories = NativeConversationSource.categories(

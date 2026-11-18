@@ -14,13 +14,21 @@ public struct NativeAutomationRequestStore: Sendable {
     }
 
     public func add(_ request: NativeAutomationEntryRequest) throws {
-        try write(pending() + [request])
+        try write(stored() + [request])
     }
 
     /// Removes the requests whose drafts are saved.
     public func remove(_ done: [NativeAutomationEntryRequest]) throws {
         let saved = Set(done.map(\.id))
-        try write(pending().filter { !saved.contains($0.id) })
+        try write(stored().filter { !saved.contains($0.id) })
+    }
+
+    /// The requests for a change. A file that exists and cannot be read now, such as on a locked device, stops the
+    /// change: a write would replace the waiting requests with the new list.
+    private func stored() throws -> [NativeAutomationEntryRequest] {
+        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+        let data = try Data(contentsOf: url)
+        return (try? JSONDecoder().decode([NativeAutomationEntryRequest].self, from: data)) ?? []
     }
 
     private func write(_ requests: [NativeAutomationEntryRequest]) throws {

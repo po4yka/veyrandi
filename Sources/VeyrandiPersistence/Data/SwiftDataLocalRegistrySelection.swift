@@ -91,9 +91,13 @@ extension SwiftDataLocalDataRegistry {
         return .init(receipt: receipt, registry: next)
     }
 
+    /// A replay returns the accepted receipt for the same stores. A sync rebuild since then raises the access
+    /// generation and can repeat a store generation, so only a later access generation is refused.
     private func requireReplayIdentity(_ current: CalculationReadBasis, expected: CalculationReadBasis) throws {
         guard current.spaceID == expected.spaceID, current.storeID == expected.storeID,
-            current.principal == expected.principal, current.accessRevision == expected.accessRevision
+            current.principal == expected.principal,
+            current.accessRevision.spaceID == expected.accessRevision.spaceID,
+            expected.accessRevision.generation <= current.accessRevision.generation
         else { throw DomainValidationError.conflict }
     }
 }

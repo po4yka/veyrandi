@@ -128,6 +128,47 @@ extension FundingAcceptanceBoundaryTests {
         _ = try FundingEngine.accept(run: run, mutation: release, currentReadBasis: basis)
     }
 
+    /// The reserve holds GBP and its minimum is in USD, with no GBP to USD rate. A mutation that leaves the
+    /// reserve unchanged needs no such rate.
+    @Test func untouchedReserveWithoutARateDoesNotBlockAnotherTarget() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
+        let first = try #require(records.targets.first)
+        let reserve = try FundingTarget(
+            metadata: metadata, name: "Reserve",
+            definition: FundingDefinition(purpose: .goal, minimumReserve: Money("100", currency: .usd)))
+        let reference = ScopedReference(spaceID: basis.spaceID, id: reserve.id)
+        let gbp = try Currency(code: "GBP")
+        let held = try FundingAllocation(
+            metadata: metadata, target: reference,
+            assignment: FundingAssignment(money: Money("50", currency: gbp)))
+        records.targets.append(reserve)
+        records.allocations.append(held)
+        records.rates = [try rate(gbp, .eur, "1.2")]
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.isComplete)
+
+        var other = FundingMutation()
+        other.allocations = [
+            try FundingAllocation(
+                metadata: metadata, target: ScopedReference(spaceID: basis.spaceID, id: first.id),
+                assignment: FundingAssignment(money: Money("10", currency: .eur)))
+        ]
+        _ = try FundingEngine.accept(run: run, mutation: other, currentReadBasis: basis)
+
+        // A release from the reserve itself still needs the rate.
+        var release = FundingMutation()
+        release.uses = [
+            try FundingUse(
+                metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: held.id),
+                money: Money("10", currency: gbp), kind: .released(confirmedProtectedRelease: true))
+        ]
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try FundingEngine.accept(run: run, mutation: release, currentReadBasis: basis)
+        }
+    }
+
     @Test func acceptanceRequiresAnActiveTargetForNewAllocationsAndReassignments() throws {
         let basis = try executionBasis()
         let metadata = try RecordMetadata(spaceID: basis.spaceID)

@@ -415,6 +415,7 @@
                 .overloaded: "The provider is busy. Try again in a minute.",
                 .timedOut: "The provider did not answer. Check the connection and try again.",
                 .offline: "The provider did not answer. Check the connection and try again.",
+                .connectionLost: "The provider did not answer. Check the connection and try again.",
                 .modelUnavailable: "This model is not available to your account. Choose another model.",
                 .noPermittedEndpoint: "No endpoint that keeps no data can run this model now. Choose another model.",
                 .signInFailed: "Sign-in did not finish. Paste a key instead.",

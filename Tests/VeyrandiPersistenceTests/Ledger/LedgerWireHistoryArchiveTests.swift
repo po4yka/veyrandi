@@ -65,10 +65,13 @@ struct LedgerWireHistoryArchiveTests {
         let transfer = try fixture.transfer()
         let snapshots: [LedgerRevisionSnapshot] = try [
             .goal(goal), .fundingAllocation(allocation), .event(transfer.content, transfer.dates),
-            .account(name: "Synthetic wallet", type: .cash, inclusion: .init(liquidFunding: true)),
+            .account(
+                name: "Synthetic wallet", type: .cash, inclusion: .init(liquidFunding: true),
+                expiry: FinancialDate(year: 2030, month: 1, day: 31)),
+            .account(name: "Synthetic wallet", type: .cash, inclusion: .init(liquidFunding: true), expiry: nil),
             .unit(account: .init(spaceID: space, id: fixture.source.id), currency: .usd),
-            .category(name: "Coffee", parent: parent, applicability: .both),
-            .category(name: "Salary", parent: nil, applicability: .income),
+            .category(name: "Coffee", parent: parent, applicability: .both, icon: .plane, color: .travel),
+            .category(name: "Salary", parent: nil, applicability: .income, icon: .tag, color: .housing),
             .counterparty(name: "Synthetic cafe", roles: [.merchant, .person]),
             .classification(amount: Money("12.30", currency: .eur), category: parent),
             .classification(amount: Money("4", currency: .eur), category: nil),
@@ -86,12 +89,15 @@ struct LedgerWireHistoryArchiveTests {
     func unknownSnapshotCodeIsRefused() throws {
         let fixture = try NativeLedgerFixture()
         let account = LedgerWireRevisionSnapshot(
-            .account(name: "Synthetic wallet", type: .cash, inclusion: .init(liquidFunding: false)))
-        let category = LedgerWireRevisionSnapshot(.category(name: "Coffee", parent: nil, applicability: .expense))
+            .account(name: "Synthetic wallet", type: .cash, inclusion: .init(liquidFunding: false), expiry: nil))
+        let category = LedgerWireRevisionSnapshot(
+            .category(name: "Coffee", parent: nil, applicability: .expense, icon: .tag, color: .housing))
         let counterparty = LedgerWireRevisionSnapshot(.counterparty(name: "Synthetic cafe", roles: [.merchant]))
         let damaged = try [
             WireArchiveJSON.replacing(["account", "_1"], with: "wallet", in: account),
             WireArchiveJSON.replacing(["category", "_2"], with: "neither", in: category),
+            WireArchiveJSON.replacing(["category", "_3"], with: "no-icon", in: category),
+            WireArchiveJSON.replacing(["category", "_4"], with: "no-color", in: category),
             WireArchiveJSON.replacing(["counterparty", "_1"], with: ["merchant", "landlord"], in: counterparty),
             WireArchiveJSON.replacing(["counterparty", "_1"], with: ["merchant", "merchant"], in: counterparty),
         ]
@@ -107,7 +113,7 @@ struct LedgerWireHistoryArchiveTests {
         let fixture = try NativeLedgerFixture()
         let space = fixture.space
         let account = LedgerWireRevisionSnapshot(
-            .account(name: "Synthetic wallet", type: .cash, inclusion: .init(liquidFunding: true)))
+            .account(name: "Synthetic wallet", type: .cash, inclusion: .init(liquidFunding: true), expiry: nil))
         let credit = try WireArchiveJSON.replacing(["account", "_1"], with: "credit", in: account)
         #expect(throws: DomainValidationError.invalidValue("account liquid funding")) {
             try credit.value(units: units(fixture), space: space)

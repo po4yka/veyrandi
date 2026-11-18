@@ -17,6 +17,55 @@ struct SubscriptionNormalizationTests {
                 == Money("97.00", currency: .eur))
     }
 
+    /// A schedule of every N months or years visits only the slots on its stride from the anchor.
+    @Test func skippedSlotsFollowTheStrideFromTheAnchor() throws {
+        let hundred = try Money("100.00", currency: .eur)
+        let january = try FinancialDate(year: 2026, month: 1, day: 31)
+        // January, April, July, October: April has no day 31, so three charges a year.
+        #expect(
+            try SubscriptionNormalization.yearly(
+                hundred, schedule: .monthly(every: 3, day: 31), missingDay: .skip, anchor: january)
+                == Money("300.00", currency: .eur))
+        #expect(
+            try SubscriptionNormalization.monthly(
+                hundred, schedule: .monthly(every: 3, day: 31), missingDay: .skip, anchor: january)
+                == Money("25.00", currency: .eur))
+        // Every January has day 31, so one charge a year.
+        #expect(
+            try SubscriptionNormalization.yearly(
+                hundred, schedule: .monthly(every: 12, day: 31), missingDay: .skip, anchor: january)
+                == Money("100.00", currency: .eur))
+        // Every April lacks day 31, so the schedule never charges.
+        #expect(
+            try SubscriptionNormalization.yearly(
+                hundred, schedule: .monthly(every: 12, day: 31), missingDay: .skip,
+                anchor: FinancialDate(year: 2026, month: 4, day: 30))
+                == Money("0.00", currency: .eur))
+        // Every fourth year from 2028 is a leap year except 2100, 2200 and 2300: 97 charges in 400 years.
+        #expect(
+            try SubscriptionNormalization.yearly(
+                Money("400.00", currency: .eur), schedule: .yearly(every: 4, month: 2, day: 29), missingDay: .skip,
+                anchor: FinancialDate(year: 2028, month: 2, day: 29))
+                == Money("97.00", currency: .eur))
+        // Every fourth year from 2027 never has a leap day.
+        #expect(
+            try SubscriptionNormalization.yearly(
+                Money("400.00", currency: .eur), schedule: .yearly(every: 4, month: 2, day: 29), missingDay: .skip,
+                anchor: FinancialDate(year: 2027, month: 3, day: 1))
+                == Money("0.00", currency: .eur))
+        // The last-valid-day policy keeps every slot, with or without an anchor.
+        #expect(
+            try SubscriptionNormalization.yearly(hundred, schedule: .monthly(every: 3, day: 31), anchor: january)
+                == Money("400.00", currency: .eur))
+    }
+
+    /// The cost engine passes the anchor of the recurrence terms: quarterly on day 31 from January skips April.
+    @Test func costEngineNormalizesASkippingQuarterlyScheduleFromItsAnchor() throws {
+        let scenario = try Scenario(schedule: .monthly(every: 3, day: 31), missingDay: .skip)
+        let expected = ExactRational(try ExactDecimal("30"))
+        #expect(try scenario.evaluate()?.normalizedMonthly.target?.value == expected)
+    }
+
     struct Row: Sendable, CustomTestStringConvertible {
         let name: String
         let schedule: RecurrenceSchedule
@@ -48,14 +97,15 @@ struct SubscriptionNormalizationTests {
         let records: SubscriptionCostRecords
         let period: FinancialDateRange
 
-        init(schedule: RecurrenceSchedule) throws {
+        init(schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay) throws {
             finance = try FinancialEngineFixture()
             let space = finance.metadata.spaceID
             period = try FinancialDateRange(
                 start: FinancialDate(year: 2026, month: 1, day: 1), end: FinancialDate(year: 2026, month: 12, day: 31))
             let terms = try RecurrenceTerms(
                 metadata: finance.metadata, effective: period,
-                settings: .init(schedule: schedule, clock: .init(timeZoneIdentifier: "UTC")))
+                settings: .init(
+                    schedule: schedule, clock: .init(timeZoneIdentifier: "UTC"), missingDay: missingDay))
             rule = try RecurrenceRule(
                 metadata: finance.metadata, name: "Rule", terms: [.init(spaceID: space, id: terms.id)])
             subscription = try Subscription(

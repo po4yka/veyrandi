@@ -41,6 +41,7 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
 private struct NativeSyncStateWire: Codable {
     struct Command: Codable {
         let operation: UUID
+        let order: UInt64
         let committed: Date
         let payload: Data
     }
@@ -63,12 +64,14 @@ private struct NativeSyncStateWire: Codable {
     let clearedRemoval: Bool
 
     init(_ value: NativeSyncState) {
-        format = "veyrandi-sync-state-4"
+        format = "veyrandi-sync-state-5"
         uploaded = value.uploaded.sorted { $0.uuidString < $1.uuidString }
         received = value.received.sorted { $0.uuidString < $1.uuidString }
         unreadable = value.unreadable.sorted { $0.uuidString < $1.uuidString }
         token = value.token
-        held = value.held.map { .init(operation: $0.operationID, committed: $0.committedAt, payload: $0.payload) }
+        held = value.held.map {
+            .init(operation: $0.operationID, order: $0.order, committed: $0.committedAt, payload: $0.payload)
+        }
         conflicts = value.conflicts.map {
             .init(operation: $0.operationID, origin: $0.origin.rawValue, committed: $0.committedAt)
         }
@@ -80,10 +83,12 @@ private struct NativeSyncStateWire: Codable {
     }
 
     func value() throws -> NativeSyncState {
-        guard format == "veyrandi-sync-state-4" else { throw LedgerPersistenceError.invalidArchive }
+        guard format == "veyrandi-sync-state-5" else { throw LedgerPersistenceError.invalidArchive }
         return .init(
             uploaded: Set(uploaded), received: Set(received), unreadable: Set(unreadable), token: token,
-            held: held.map { .init(operationID: $0.operation, committedAt: $0.committed, payload: $0.payload) },
+            held: held.map {
+                .init(operationID: $0.operation, order: $0.order, committedAt: $0.committed, payload: $0.payload)
+            },
             conflicts: try conflicts.map { conflict in
                 guard let origin = NativeSyncConflict.Origin(rawValue: conflict.origin) else {
                     throw LedgerPersistenceError.invalidArchive

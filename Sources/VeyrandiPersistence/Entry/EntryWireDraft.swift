@@ -62,6 +62,10 @@ struct EntryWirePlaceChoice: Codable {
     }
 
     func value() throws -> NativeRecordPlaceChoice {
+        // Half a coordinate, or a result field without its result, is a damaged draft, not a missing location.
+        guard (latitude == nil) == (longitude == nil), latitude != nil || accuracyMeters == nil,
+            resultName != nil || (latitude == nil && address == nil)
+        else { throw LedgerPersistenceError.invalidArchive }
         let location = try latitude.flatMap { latitude in
             try longitude.map { try GeoLocation(latitude: latitude, longitude: $0, accuracyMeters: accuracyMeters) }
         }

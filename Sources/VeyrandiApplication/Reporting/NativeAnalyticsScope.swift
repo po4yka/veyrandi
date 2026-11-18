@@ -93,7 +93,10 @@ public struct NativeAnalyticsBounds: Hashable, Sendable {
 
     public init(read: FinancialEngineRead, today: FinancialDate) throws {
         let book = read.ledger
-        let days = book.events.map(\.dates.financialDate) + book.openings.map(\.date)
+        // A record in Trash is in no report, so it opens no period.
+        let days =
+            book.events.filter { $0.metadata.state.hasFinancialEffect }.map(\.dates.financialDate)
+            + book.openings.filter { $0.metadata.state.hasFinancialEffect }.map(\.date)
         self.init(earliest: days.min(), latest: max(days.max() ?? today, today))
     }
 

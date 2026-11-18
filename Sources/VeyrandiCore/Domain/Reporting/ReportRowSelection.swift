@@ -69,7 +69,10 @@ enum ReportRowSelection {
                 throw DomainValidationError.missingReference("report movement unit")
             }
             let amount: ExactRational
-            if movement.amount.currency == component.amount.currency {
+            if movement.amount.isZero {
+                // A neutral movement moves no money, so no rate converts it.
+                amount = .zero
+            } else if movement.amount.currency == component.amount.currency {
                 amount = ExactRational(movement.amount.amount)
             } else {
                 guard
@@ -105,6 +108,8 @@ public struct ReportFlow {
         case .refund: return .init(income: false, expense: false, refund: true)
         case .interest:
             let related = movements.filter { $0.component.id == component.id }
+            // Without a movement there is no direction, and an empty list would satisfy both tests below.
+            guard !related.isEmpty else { throw DomainValidationError.missingReference("component movement") }
             let positive = related.allSatisfy { $0.amount.isPositive }
             let negative = related.allSatisfy { $0.amount.isNegative }
             guard positive || negative else { throw DomainValidationError.invalidValue("mixed interest direction") }

@@ -47,7 +47,7 @@
         var chargeUnknown: Bool {
             guard prepared.model.provider != nil, selection?.usage?.chargeUSD == nil else { return false }
             if mayStillCharge { return true }
-            return [.timedOut, .offline, .providerFailed, .invalidOutput].contains(failure)
+            return [.timedOut, .providerFailed, .invalidOutput].contains(failure)
         }
 
         var statusKey: String {

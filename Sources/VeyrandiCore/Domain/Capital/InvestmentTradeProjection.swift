@@ -17,8 +17,13 @@ public struct InvestmentTradeProjection: Hashable, Sendable {
             ? CostBasisEngine.dispose(
                 review.trade, inventory: history.inventory, policy: review.source.position.basis.costPolicy,
                 selected: review.selectedLots) : nil
-        let holding = try InvestmentTradeHistory.append(review, disposal: disposal)
         let book = read.ledger
+        guard let asset = book.capital.assets.first(where: { $0.asset.id == review.source.position.asset.id }) else {
+            throw DomainValidationError.conflict
+        }
+        // The new trade can lie before an accepted sale, so the cost of every sale comes from one replay.
+        let holding = try InvestmentMovementCosts.rebuilt(
+            InvestmentTradeHistory.append(review, disposal: disposal), asset: asset, blocked: .investmentTradeBlocked)
         let capital = LedgerCapitalCatalog(
             debts: book.capital.debts, assets: book.capital.assets,
             holdings: book.capital.holdings.map { $0.position.id == holding.position.id ? holding : $0 },

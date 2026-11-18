@@ -65,6 +65,8 @@ public struct NativeDataDeliveryPreparation: Sendable {
         try Task.checkCancellation()
         // Only the encrypted file holds attachment content. The retained preparation keeps the descriptors.
         let retained = try archive.withoutAttachmentContent()
+        // A backup without the content of its attachments cannot be restored, so no such file is made.
+        if format == .protectedBackup { try archive.requireAttachmentContent() }
         let encoded = format == .protectedBackup ? archive : retained
         let bytes = try encoder.encode(encoded)
         guard try encoder.decode(bytes) == encoded else { throw DomainValidationError.conflict }

@@ -219,7 +219,9 @@ extension NativeAppView {
         dataExport = nil
         try configureRestore(registry: registry, configuration: configuration)
         let deliveries = try configuration.deliveryStore()
-        configureDeletion(registry: registry, configuration: configuration, deliveries: deliveries)
+        configureDeletion(
+            registry: registry, configuration: configuration, deliveries: deliveries,
+            aiPreferences: preferences.aiPreferences)
         guard let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }) else {
             guard value.books.isEmpty, value.selectedSpaceID == nil else { throw DomainValidationError.conflict }
             emptyLocalRegistry = true
@@ -345,13 +347,14 @@ extension NativeAppView {
 
     private func configureDeletion(
         registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration,
-        deliveries: SwiftDataDeferredDeliveryStore
+        deliveries: SwiftDataDeferredDeliveryStore, aiPreferences: SwiftDataAIPreferencesStore
     ) {
         dataDeletion = NativeDataDeletionSession(
             services: .init(
                 registry: registry,
                 cleanup: NativeDataAggregateDeletionRecovery(
-                    registry: registry, files: registry, deliveries: deliveries),
+                    registry: registry, files: registry, deliveries: deliveries,
+                    aiPreferences: aiPreferences),
                 source: { spaceID in
                     let current = try await registry.read()
                     guard let descriptor = current.books.first(where: { $0.spaceID == spaceID }) else {

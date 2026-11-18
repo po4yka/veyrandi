@@ -103,7 +103,8 @@ public enum NativeBudgetCheck {
         read: FinancialEngineRead, rates: [ExchangeRateBasis], currency: Currency, today: FinancialDate
     ) throws -> ExactQuantity? {
         var records = FundingRecords()
-        records.rates = rates
+        // Funding accepts one rate for each pair; the rate history holds one for each day.
+        records.rates = try NativeGoalAnalysis.selectedRates(rates, cutoff: today)
         let run = try FundingEngine.evaluate(
             read: read.fundingRead(cutoff: today, reportingCurrency: currency, records: records),
             currentReadBasis: read.basis)

@@ -17,6 +17,7 @@ public struct BillSettlement: DomainEntity, Hashable, Sendable {
     ) throws {
         try share.require(spaceID: metadata.spaceID)
         try amount.requirePositive()
+        try amount.requireEntryPrecision()
         if case .received(let actual) = kind { try actual.require(spaceID: metadata.spaceID) }
         if case .forgiven(let reason) = kind { try PlanningValidation.name(reason) }
         self.id = id; self.metadata = metadata; self.share = share; self.date = date; self.amount = amount

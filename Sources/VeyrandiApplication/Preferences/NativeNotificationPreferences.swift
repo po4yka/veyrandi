@@ -20,8 +20,10 @@ public struct NativeNotificationPreferences: Hashable, Sendable {
         self.revision = revision
     }
 
-    public static func fresh() throws -> Self {
-        try .init(dailyLoggingEnabled: false, time: .init(hour: 20, minute: 0), timeZoneID: "UTC")
+    /// The reminder before the person saves one. The store passes the time zone of the device; `UTC` is for
+    /// synthetic values only.
+    public static func fresh(timeZoneID: String = "UTC") throws -> Self {
+        try .init(dailyLoggingEnabled: false, time: .init(hour: 20, minute: 0), timeZoneID: timeZoneID)
     }
 }
 

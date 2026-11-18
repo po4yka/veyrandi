@@ -39,8 +39,9 @@ extension LedgerRestoreMapper {
         case .event(let value, let dates): try .event(content(value), dates)
         case .opening, .account, .counterparty: value
         case .unit(let account, let currency): try .unit(account: reference(account), currency: currency)
-        case .category(let name, let parent, let applicability):
-            try .category(name: name, parent: parent.map(reference), applicability: applicability)
+        case .category(let name, let parent, let applicability, let icon, let color):
+            try .category(
+                name: name, parent: parent.map(reference), applicability: applicability, icon: icon, color: color)
         case .classification(let money, let category):
             try .classification(amount: money, category: category.map(reference))
         }

@@ -14,7 +14,8 @@ enum InvestmentOpeningValidation {
         try requireOpeningOnly(review.source.records)
         guard
             !asset.actions.contains(where: {
-                $0.applies(to: .init(spaceID: review.basis.spaceID, id: review.source.position.id))
+                $0.metadata.state.hasFinancialEffect
+                    && $0.applies(to: .init(spaceID: review.basis.spaceID, id: review.source.position.id))
             })
         else {
             throw DomainValidationError.invalidState("investment opening has corporate history")
@@ -25,10 +26,11 @@ enum InvestmentOpeningValidation {
             }
         }
     }
-    /// Reversed trades stay as removed history, so only effective trade records block an opening change.
+    /// Reversed trades and reversed corporate actions stay as removed history, so only effective records block an
+    /// opening change. A lot that a reversed correction added is removed history too.
     private static func requireOpeningOnly(_ history: InvestmentHoldingRecords) throws {
         let removed: (RecordMetadata) -> Bool = { !$0.state.hasFinancialEffect }
-        guard history.lots.filter({ history.acquisitionTrades[$0.id] == nil }).count <= 1,
+        guard history.lots.filter({ history.acquisitionTrades[$0.id] == nil && !removed($0.metadata) }).count <= 1,
             history.lots.allSatisfy({ history.acquisitionTrades[$0.id] == nil || removed($0.metadata) }),
             history.movements.allSatisfy({ removed($0.metadata) }), history.trades.allSatisfy({ removed($0.metadata) }),
             history.disposals.allSatisfy({ removed($0.metadata) }), history.corporateLots.isEmpty,

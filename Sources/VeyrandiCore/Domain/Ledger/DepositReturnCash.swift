@@ -1,6 +1,6 @@
 /// The cash of a deposit return that moves another currency. The exact converted shares of one deposit are summed and
 /// quantized once, half even at the cash minor unit, so the returns of a whole deposit move exactly the cash it took.
-/// Each return records the difference from the cash of the other active returns. The check runs when a command changes
+/// Each return records the difference from the cash of the other returns with financial effect. The check runs when a command changes
 /// a return, and not on a read, because Trash removes a return with its rounding. A read checks the deposit limits.
 public enum DepositReturnCash {
     /// The cash that a return of `share` moves. It is zero or negative when the rounded total adds no cash.
@@ -20,7 +20,7 @@ public enum DepositReturnCash {
         var shares = share
         var cash = Money(.zero, currency: currency)
         let linked = events.filter {
-            $0.id != excluded && $0.metadata.state.isActive && $0.content.annotations.settles?.id == deposit.id
+            $0.id != excluded && $0.metadata.state.hasFinancialEffect && $0.content.annotations.settles?.id == deposit.id
         }
         for event in linked {
             for part in event.components where part.purpose == .depositReturn {
@@ -50,7 +50,7 @@ public enum DepositReturnCash {
             && previous?.content.annotations.settles == reference
             && previous?.content.conversionRates == value.content.conversionRates
         if sameMoney { return }
-        guard let deposit = events.first(where: { $0.id == reference.id && $0.metadata.state.isActive }) else {
+        guard let deposit = events.first(where: { $0.id == reference.id && $0.metadata.state.hasFinancialEffect }) else {
             throw DomainValidationError.invalidState("deposit source")
         }
         let source = try exposure(of: deposit)
@@ -78,7 +78,7 @@ public enum DepositReturnCash {
             guard let source = event.content.annotations.settles, !seen.contains(source.id),
                 let part = event.components.first(where: { $0.purpose == .depositReturn }),
                 let movement = event.movements.first, movement.amount.currency != part.amount.currency,
-                let deposit = events.first(where: { $0.id == source.id && $0.metadata.state.isActive }),
+                let deposit = events.first(where: { $0.id == source.id && $0.metadata.state.hasFinancialEffect }),
                 let unit = units.first(where: { $0.id == movement.accountUnit.id })
             else { continue }
             seen.insert(source.id)
@@ -111,7 +111,7 @@ extension LedgerBook {
     /// The settlements of a deposit stay inside its amount and its cash. Trash can only lower both totals.
     func validateDepositSettlements() throws {
         let settlements = events.filter { event in
-            event.metadata.state.isActive && event.content.annotations.settles != nil
+            event.metadata.state.hasFinancialEffect && event.content.annotations.settles != nil
                 && event.components.contains { [.depositReturn, .retainedDeposit].contains($0.purpose) }
         }
         guard !settlements.isEmpty else { return }
@@ -122,7 +122,7 @@ extension LedgerBook {
                 throw DomainValidationError.invalidState("deposit source")
             }
             let source = try DepositReturnCash.exposure(of: deposit)
-            guard deposit.metadata.state.isActive else { continue }
+            guard deposit.metadata.state.hasFinancialEffect else { continue }
             var left = source.component.amount
             var cash = try source.movement.amount.negated()
             for event in linked {

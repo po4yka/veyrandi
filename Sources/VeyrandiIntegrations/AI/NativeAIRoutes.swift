@@ -122,7 +122,8 @@ extension NativeAnalysisFailure {
         .missingKey: .cloudNotConfigured, .keyStoreUnavailable: .cloudNotConfigured,
         .keyRejected: .keyRejected, .permissionDenied: .keyRejected, .signInFailed: .keyRejected,
         .creditExhausted: .creditExhausted, .spendLimit: .creditExhausted,
-        .rateLimited: .rateLimited, .overloaded: .rateLimited, .timedOut: .timedOut, .offline: .offline,
+        .rateLimited: .rateLimited, .overloaded: .rateLimited, .timedOut: .timedOut, .connectionLost: .timedOut,
+        .offline: .offline,
         .refused: .refused, .modelUnavailable: .modelUnavailable, .noPermittedEndpoint: .modelUnavailable,
         .truncated: .invalidOutput, .invalidOutput: .invalidOutput, .cancelled: .cancelled,
         .routeChanged: .routeChanged, .overLimit: .overLimit, .limitUnchecked: .limitUnchecked,
@@ -170,7 +171,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             }
             return .available(
                 .init(
-                    modelID: cloud.model, contextSize: listed.contextTokens ?? 1, runtime: provider.name + " API",
+                    modelID: cloud.model, contextSize: listed.contextTokens, runtime: provider.name + " API",
                     provider: provider, keyHandle: cloud.credential.handle, keyOrigin: cloud.credential.origin))
         }
     }

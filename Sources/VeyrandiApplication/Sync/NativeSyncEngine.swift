@@ -156,6 +156,9 @@ public actor NativeSyncEngine {
             try await saveWhileEnabled(state)
         }
         state = try await download(state, ring: ring)
+        // The merge is already in the ledger, and a rejected command is now only in this state. It is saved before
+        // the next request and apart from the cancellation of this task, so a later failure does not lose it.
+        try await Task { [state] in try await self.saveWhileEnabled(state) }.value
         if state.devices.contains(where: { $0.id == state.deviceID && $0.removed }) {
             try await stopped()
             throw NativeSyncError.deviceRemoved
@@ -310,7 +313,9 @@ extension NativeSyncEngine {
 
     private func seal(_ command: NativeSyncCommand, key: NativeSyncKey, epoch: Int) throws -> NativeSyncEnvelope {
         var plaintext = Data()
-        withUnsafeBytes(of: command.committedAt.timeIntervalSince1970.bitPattern.bigEndian) {
+        withUnsafeBytes(of: command.order.bigEndian) { plaintext.append(contentsOf: $0) }
+        // The reference-date interval is the stored value of a `Date`, so every device applies at the same instant.
+        withUnsafeBytes(of: command.committedAt.timeIntervalSinceReferenceDate.bitPattern.bigEndian) {
             plaintext.append(contentsOf: $0)
         }
         plaintext.append(command.payload)
@@ -324,14 +329,15 @@ extension NativeSyncEngine {
     private func open(_ envelope: NativeSyncEnvelope, ring: [Int: NativeSyncKey]) -> NativeSyncCommand? {
         guard envelope.header.spaceID == spaceID, envelope.header.format == NativeSyncHeader.format,
             let key = ring[envelope.header.epoch], let plaintext = try? services.crypto.open(envelope, key: key),
-            plaintext.count > 8
+            plaintext.count > 16
         else { return nil }
-        let bits = plaintext.prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
+        let order = plaintext.prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
+        let bits = plaintext.dropFirst(8).prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
         let seconds = Double(bitPattern: bits)
-        guard seconds.isFinite else { return nil }
+        guard seconds.isFinite, order <= NativeSyncCommand.maximumOrder else { return nil }
         return .init(
-            operationID: envelope.header.objectID, committedAt: Date(timeIntervalSince1970: seconds),
-            payload: Data(plaintext.dropFirst(8)))
+            operationID: envelope.header.objectID, order: order,
+            committedAt: Date(timeIntervalSinceReferenceDate: seconds), payload: Data(plaintext.dropFirst(16)))
     }
 }
 

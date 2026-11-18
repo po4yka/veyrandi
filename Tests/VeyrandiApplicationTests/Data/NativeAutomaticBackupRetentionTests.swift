@@ -1,0 +1,61 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+
+@Suite("Automatic backup retention and result")
+struct NativeAutomaticBackupRetentionTests {
+    private func date(_ day: Int) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: 4)) ?? .distantPast
+    }
+
+    @Test("A backup made after the clock moved back is kept")
+    func clockMovedBack() async throws {
+        let store = AutomaticBackupTestStore()
+        let service = NativeAutomaticBackupService(store: store, seal: AutomaticBackupTestSeal.seal)
+        for day in 12...18 { _ = try await service.backUpNow(at: date(day)) }
+        let made = try await service.backUpNow(at: date(1))
+        let kept = await store.backups()
+        #expect(kept.contains { $0.id == made.id })
+        #expect(kept.count == NativeAutomaticBackupService.kept)
+        #expect(!kept.contains { $0.createdAt == date(12) })
+    }
+
+    @Test("Two due runs at the same time make one backup")
+    func concurrentDueRuns() async throws {
+        let store = AutomaticBackupTestStore()
+        let service = NativeAutomaticBackupService(store: store) { instant in
+            try await Task.sleep(for: .milliseconds(50))
+            return try await AutomaticBackupTestSeal.seal(instant)
+        }
+        try await service.setEnabled(true)
+        let instant = date(5)
+        async let first = service.runIfDue(at: instant, calendar: Calendar(identifier: .gregorian))
+        async let second = service.runIfDue(at: instant, calendar: Calendar(identifier: .gregorian))
+        let made = try await [first, second]
+        #expect(made.filter { $0 }.count == 1)
+        #expect(await store.backups().count == 1)
+    }
+
+    @Test("A settings file that cannot be written does not turn a kept backup into a failure")
+    func settingsWriteFailure() async throws {
+        let store = FailingSettingsStore()
+        let service = NativeAutomaticBackupService(store: store, seal: AutomaticBackupTestSeal.seal)
+        for day in 1...8 { _ = try await service.backUpNow(at: date(day)) }
+        #expect(await store.backups().count == NativeAutomaticBackupService.kept)
+    }
+}
+
+private actor FailingSettingsStore: NativeAutomaticBackupStore {
+    struct Full: Error {}
+    private let inner = AutomaticBackupTestStore()
+    func settings() async -> NativeAutomaticBackupSettings { await inner.settings() }
+    func save(_ settings: NativeAutomaticBackupSettings) throws { throw Full() }
+    func backups() async -> [NativeAutomaticBackup] { await inner.backups() }
+    func keep(_ backup: NativeProtectedBackup, at instant: Date) async -> NativeAutomaticBackup {
+        await inner.keep(backup, at: instant)
+    }
+    func recoveryCode(for id: UUID) async -> NativeBackupRecoveryCode? { await inner.recoveryCode(for: id) }
+    func remove(_ id: UUID) async { await inner.remove(id) }
+}

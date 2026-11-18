@@ -83,6 +83,37 @@ struct NativeLocalRegistrySelectionTests {
             try await fixture.registry().select(changed, at: Date())
         }
     }
+    @Test("A replay of an accepted selection returns its receipt after a sync rebuild of the selected book")
+    func replayAfterRebuildReturnsTheAcceptedReceipt() async throws {
+        let fixture = try await RegistryRecoveryFixture.make()
+        let otherFolder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: otherFolder, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: fixture.disk.directory)
+            try? FileManager.default.removeItem(at: otherFolder)
+        }
+        let registry = try fixture.registry(), space = fixture.source.basis.spaceID
+        let restored = try await registry.restore(fixture.review, at: Date())
+        let active = try await restoredRead(restored.receipt, fixture: fixture)
+        let review = try await registry.prepareSelection(spaceID: space, source: active.basis)
+        let accepted = try await registry.select(review, at: Date())
+
+        // Another device saved an earlier command, so the selected book rebuilds and raises its access generation.
+        let earlierInstant = Date(timeIntervalSince1970: 1_000_000)
+        let other = try SwiftDataLedgerRepository(
+            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: fixture.owner)
+        let earlier = try Account(
+            metadata: RecordMetadata(spaceID: space, createdAt: earlierInstant), name: "Earlier", type: .cash)
+        _ = try await other.commit(
+            LedgerCommand(
+                identity: .init(payloadDigest: "earlier"), operations: [.account(earlier)], authorDeviceID: UUID()),
+            expectedBasis: other.read(spaceID: space).basis, at: earlierInstant)
+        let merge = try await fixture.disk.repository.merge(
+            other.syncCommands(spaceID: space).map(\.command), held: [], spaceID: space)
+        #expect(merge.replayed)
+
+        #expect(try await registry.select(review, at: Date()) == accepted)
+    }
     private func restoredRead(
         _ receipt: NativeLocalRestoreReceipt, fixture: RegistryRecoveryFixture
     ) async throws -> FinancialEngineRead {

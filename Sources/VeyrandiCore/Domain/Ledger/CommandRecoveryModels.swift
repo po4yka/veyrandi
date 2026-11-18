@@ -201,9 +201,11 @@ public enum LedgerRevisionSnapshot: Hashable, Sendable {
     case fundingAllocation(FundingAllocation)
     case event(LedgerEventContent, DateRoles)
     case opening(Money, FinancialDate)
-    case account(name: String, type: AccountType, inclusion: AccountInclusionPolicy)
+    case account(name: String, type: AccountType, inclusion: AccountInclusionPolicy, expiry: FinancialDate?)
     case unit(account: ScopedReference<Account>, currency: Currency)
-    case category(name: String, parent: ScopedReference<Category>?, applicability: CategoryApplicability)
+    case category(
+        name: String, parent: ScopedReference<Category>?, applicability: CategoryApplicability, icon: CategoryIcon,
+        color: CategoryColor)
     case counterparty(name: String, roles: Set<CounterpartyRole>)
     case classification(amount: Money, category: ScopedReference<Category>?)
 }

@@ -182,6 +182,16 @@ struct NativePurchasePlanTests {
         #expect(NativeWaitDecisions.confirmed(event.id, in: book)?.id == first.id)
     }
 
+    /// The page offers Confirm for each match, and a wait with a record refuses a second one.
+    @Test func aWaitThatAlreadyNamesARecordMatchesNoOtherRecord() throws {
+        let (ledger, record) = try expense("240", note: "Desk")
+        let bought = try decided(.bought(event: EntityID()), from: wait())
+        let book = NativePurchaseBook(waits: [bought])
+        #expect(try NativeWaitDecisions.matches(for: record.id, book: book, ledger: ledger).isEmpty)
+        let noRecord = NativePurchaseBook(waits: [try decided(.bought(event: nil), from: wait())])
+        #expect(try NativeWaitDecisions.matches(for: record.id, book: noRecord, ledger: ledger).count == 1)
+    }
+
     @Test func aRemovedWaitOrAFarPriceIsNoMatch() throws {
         let (ledger, event) = try expense("300", note: "Desk")
         let far = NativePurchaseBook(waits: [try wait()])

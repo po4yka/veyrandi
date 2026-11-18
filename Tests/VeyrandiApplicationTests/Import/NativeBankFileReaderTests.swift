@@ -109,7 +109,7 @@ struct NativeBankFileReaderTests {
             TCCard
             ^
             !Type:CCard
-            D25/10/2026
+            D10/25/2026
             T-30.00
             PHotel
             SLodging

@@ -41,7 +41,8 @@ public struct NativeWaitTiers: Hashable, Sendable {
     /// The days for a price under the standard tiers.
     public static func days(for price: ExactRational) throws -> Int { try standard.days(for: price) }
 
-    /// The same local time `days` later in the zone of the wait, across clock changes.
+    /// The same local time `days` later in the zone of the wait, across clock changes. When a clock change skips
+    /// that local time on the end date, the wait ends at the first valid minute after it.
     public static func end(of start: Date, days: Int, timeZoneIdentifier: String) throws -> Date {
         guard let zone = TimeZone(identifier: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("wait time zone")
@@ -50,6 +51,14 @@ public struct NativeWaitTiers: Hashable, Sendable {
         calendar.timeZone = zone
         guard let end = calendar.date(byAdding: .day, value: days, to: start) else {
             throw DomainValidationError.invalidValue("wait end")
+        }
+        let clock: Set<Calendar.Component> = [.hour, .minute, .second]
+        if calendar.dateComponents(clock, from: end) != calendar.dateComponents(clock, from: start),
+            // The search starts before the day, because a change at midnight is the start of the day itself.
+            let change = zone.nextDaylightSavingTimeTransition(
+                after: calendar.startOfDay(for: end).addingTimeInterval(-1)), change <= end
+        {
+            return change
         }
         return end
     }
@@ -103,6 +112,8 @@ public enum NativeWaitDecisions {
     ) throws -> [NativePurchaseWait] {
         guard confirmed(event, in: book) == nil else { return [] }
         return try book.waits.filter { wait in
+            // A wait that already names its record takes no second one.
+            if case .bought(.some) = wait.outcome { return false }
             guard wait.outcome != .removed, !wait.rejected.contains(event) else { return false }
             return try candidates(for: wait, ledger: ledger, taken: []).contains { $0.event == event }
         }

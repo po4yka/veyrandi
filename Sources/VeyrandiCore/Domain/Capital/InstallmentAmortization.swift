@@ -23,6 +23,8 @@ extension InstallmentEngine {
         }
         let exactPayment = try annuity(principal: principal, rate: periodRate, periods: dates.count)
         let regular = try CapitalArithmetic.money(exactPayment, currency: principal.currency)
+        // A payment below half a minor unit would give lines that pay nothing.
+        guard regular.isPositive else { throw DomainValidationError.invalidValue("installment equal share") }
         var balance = principal
         var lines: [AmortizationInstallment] = []
         for (index, date) in dates.enumerated() {

@@ -6,6 +6,7 @@ import VeyrandiCore
 @Suite("Spreadsheet destination in a folder that the person picks")
 struct NativeSpreadsheetDeliveryTests {
     private let folder = FileManager.default.temporaryDirectory.appending(path: "sheets-\(UUID().uuidString)")
+    private let book = UUID()
     private let row = NativePersonalAPIRecord(
         id: "1", date: "2026-11-02", kind: "expense", amount: "-12.5", currency: "EUR", account: "Synthetic bank",
         category: nil, note: "=SUM(A1)")
@@ -14,8 +15,8 @@ struct NativeSpreadsheetDeliveryTests {
     func csv() {
         let text = String(bytes: NativeSpreadsheetDelivery.csv([row]), encoding: .utf8) ?? ""
         let lines = text.split(separator: "\n")
-        #expect(lines.first == "\"Date\",\"Kind\",\"Amount\",\"Currency\",\"Account\",\"Note\"")
-        let expected = #""2026-11-02","expense","-12.5","EUR","[text] Synthetic bank","[text] =SUM(A1)""#
+        #expect(lines.first == "\"Date\",\"Kind\",\"Amount\",\"Currency\",\"Account\",\"Category\",\"Note\"")
+        let expected = #""2026-11-02","expense","-12.5","EUR","[text] Synthetic bank","","[text] =SUM(A1)""#
         #expect(lines.last.map(String.init) == expected)
     }
 
@@ -24,9 +25,10 @@ struct NativeSpreadsheetDeliveryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let first = try NativeSpreadsheetDelivery.deliver(
-            [row], space: "Home", period: "2026-11", to: folder, at: Date(timeIntervalSince1970: 1))
+            [row], book: ("Home", book), period: "2026-11", to: folder, at: Date(timeIntervalSince1970: 1))
         let second = try NativeSpreadsheetDelivery.deliver(
-            [row, row], space: "Home", period: "2026-11", to: folder, at: Date(timeIntervalSince1970: 2))
+            [row, row], book: ("Home", book), period: "2026-11", to: folder,
+            at: Date(timeIntervalSince1970: 2))
         #expect(first.fileName == second.fileName)
         #expect(second.rows == 2)
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == [second.fileName])
@@ -34,12 +36,27 @@ struct NativeSpreadsheetDeliveryTests {
         #expect(written == NativeSpreadsheetDelivery.csv([row, row]))
     }
 
+    @Test("Two books with one name write two files")
+    func sameName() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let other = try #require(UUID(uuidString: "0A1B0000-0000-4000-8000-000000000001"))
+        let mine = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000002"))
+        let first = try NativeSpreadsheetDelivery.deliver(
+            [row], book: ("Home", mine), period: "2026-11", to: folder, at: Date())
+        let second = try NativeSpreadsheetDelivery.deliver(
+            [row, row], book: ("Home", other), period: "2026-11", to: folder, at: Date())
+        #expect(first.fileName == "Veyrandi Home 2026-11 F00D.csv")
+        #expect(second.fileName == "Veyrandi Home 2026-11 0A1B.csv")
+        #expect(try Data(contentsOf: folder.appending(path: first.fileName)) == NativeSpreadsheetDelivery.csv([row]))
+    }
+
     @Test("A name with a path character stays inside the folder")
     func safeName() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let delivered = try NativeSpreadsheetDelivery.deliver(
-            [row], space: "../Home/x", period: "2026-11", to: folder, at: Date())
+            [row], book: ("../Home/x", book), period: "2026-11", to: folder, at: Date())
         #expect(!delivered.fileName.contains("/"))
         #expect(FileManager.default.fileExists(atPath: folder.appending(path: delivered.fileName).path))
     }

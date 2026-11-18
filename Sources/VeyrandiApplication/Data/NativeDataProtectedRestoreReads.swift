@@ -4,7 +4,7 @@ import VeyrandiCore
 extension NativeDataSnapshotService {
     func readProtectedRestores(
         spaceIDs: [SpaceID], registry: NativeLocalRegistryRead
-    ) async throws -> [NativeProtectedLocalRestore] {
+    ) async throws -> [NativePendingRestoreEvidence] {
         let pending = try await restoreIntents.pendingRestores()
         guard Set(pending.map { $0.identity.operationID }).count == pending.count,
             pending.allSatisfy({
@@ -14,8 +14,9 @@ extension NativeDataSnapshotService {
             })
         else { throw DomainValidationError.conflict }
         let selected = Set(spaceIDs)
+        // The archive keeps the evidence of each waiting restore, never the bytes of its backup.
         return pending.filter { $0.sourceSpaceID.map(selected.contains) ?? true }.sorted {
             $0.identity.operationID.uuidString < $1.identity.operationID.uuidString
-        }
+        }.map(NativePendingRestoreEvidence.init)
     }
 }

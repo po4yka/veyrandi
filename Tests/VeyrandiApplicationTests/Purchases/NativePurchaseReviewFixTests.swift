@@ -96,12 +96,12 @@ struct NativePurchaseReviewFixTests {
         #expect(line.total == (try fixture.money("5.00")))
     }
 
-    @Test("The not-worth-it percent rounds half to even")
-    func percentHalfEven() {
+    @Test("The not-worth-it percent rounds half up, as the calculation rules state")
+    func percentHalfUp() {
         func group(_ bad: Int, of answered: Int) -> NativePatternGroup {
             .init(key: .noTime, answered: answered, notWorthIt: bad, records: [])
         }
-        #expect(group(1, of: 8).percent == 12)  // 12.5
+        #expect(group(1, of: 8).percent == 13)  // 12.5
         #expect(group(3, of: 8).percent == 38)  // 37.5
         #expect(group(4, of: 6).percent == 67)
     }

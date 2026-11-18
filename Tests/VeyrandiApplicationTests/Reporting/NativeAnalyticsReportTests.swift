@@ -221,6 +221,25 @@ struct NativeAnalyticsReportTests {
         #expect(ranged.expense?.value == (try rational("75")))
     }
 
+    @Test func theWeekComparisonFollowsTheCategoryFilterAndACustomPeriodHasNone() throws {
+        let ledger = try twoWeeks()
+        var filter = NativeAnalyticsFilter()
+        filter.category = ledger.travel.id
+        let filtered = try NativeAnalyticsProjection.calculate(
+            ledger.input(.month, today: day(9, 22), filter: filter))
+        let comparison = try #require(filtered.comparison)
+        #expect(comparison.firstTotal.value == (try rational("20")))
+        #expect(comparison.secondTotal.value == (try rational("60")))
+        #expect(comparison.change.value == (try rational("40")))
+        #expect(comparison.contributions.map(\.name) == ["Travel"])
+
+        var custom = NativeAnalyticsFilter()
+        custom.period = try .init(start: day(9, 1), end: day(9, 7))
+        let ranged = try NativeAnalyticsProjection.calculate(
+            ledger.input(.month, today: day(9, 22), filter: custom))
+        #expect(ranged.comparison == nil, "The weeks of the scope lie outside a custom period.")
+    }
+
     @Test func anUpcomingPeriodShowsItsFutureDatedRecordsAndNoComparison() throws {
         var ledger = try Ledger()
         try ledger.expense("7", on: day(10, 5), category: ledger.food)

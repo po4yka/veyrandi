@@ -4,7 +4,12 @@ enum FundingUseResolution {
         let allocations = Set(read.records.allocations.map(\.id))
         let cardLookup = CardRepaymentLookup(read.records)
         var components: [ScopedReference<EventComponent>: (EventComponent, FinancialDate, Bool)] = [:]
-        for event in read.records.events where event.metadata.state.hasFinancialEffect {
+        var removed: Set<ScopedReference<EventComponent>> = []
+        for event in read.records.events {
+            guard event.metadata.state.hasFinancialEffect else {
+                removed.formUnion(event.components.map { .init(spaceID: read.basis.spaceID, id: $0.id) })
+                continue
+            }
             for component in event.components {
                 let reference = ScopedReference(spaceID: read.basis.spaceID, id: component.id)
                 guard components[reference] == nil else { throw DomainValidationError.duplicateIdentity }
@@ -28,6 +33,10 @@ enum FundingUseResolution {
                 throw DomainValidationError.missingReference("funding use allocation")
             }
             guard use.metadata.state.hasFinancialEffect else { continue }
+            // A removed record spent nothing, so its consumption does not count and the money stays allocated.
+            if case .consumed(let reference) = use.kind, components[reference] == nil, removed.contains(reference) {
+                continue
+            }
             if try consume(use, read: read, components: components, consumed: &consumed) { result.append(use) }
         }
         let coverage = try consumed.validate(components: components, cutoff: read.cutoff)

@@ -76,6 +76,9 @@ extension NativeSyncEngine {
                 continue
             }
             state.unreadable.remove(envelope.header.objectID)
+            // A device writes only its own record. In a shared book another account holds the book key, so a record
+            // that an account other than its creator wrote last does not replace the listed device.
+            if let creator = envelope.creator, let writer = envelope.writer, creator != writer { continue }
             let listed = state.devices.first { $0.id == record.id }
             state.devices =
                 state.devices.filter { $0.id != record.id } + [

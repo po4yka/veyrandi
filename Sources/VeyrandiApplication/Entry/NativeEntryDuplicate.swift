@@ -7,11 +7,12 @@ public enum NativeEntryDuplicate {
         guard draft.kind != .transfer, let source = draft.source,
             let unit = book.units.first(where: { $0.id == source.id }),
             let value = try? NativeLocalizedDecimalInput.parse(
-                draft.amountText, maximumFractionDigits: unit.currency.minorUnits,
+                draft.amountText, maximumFractionDigits: (draft.foreignCurrency ?? unit.currency).minorUnits,
                 localeIdentifier: draft.inputLocaleIdentifier),
             value.isPositive
         else { return nil }
-        let amount = Money(value, currency: unit.currency)
+        // The typed digits are in the chosen currency, as the record keeps them.
+        let amount = Money(value, currency: draft.foreignCurrency ?? unit.currency)
         let excluded = Set([draft.original?.id, draft.repeatedEvent?.id].compactMap { $0 })
         func same(_ component: EventComponent) -> Bool {
             guard component.purpose == draft.kind.purpose, component.amount == amount else { return false }

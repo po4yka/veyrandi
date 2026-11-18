@@ -17,18 +17,42 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
     }
 
     /// The on-device reader finds the amounts. A message with no amount gives no draft, so nothing waits empty.
+    /// The message is read on the day it came, so a draft that waited keeps that day and "yesterday" counts from it.
     public func drafts(
-        in book: LedgerBook, unit: AccountUnit?, today: FinancialDate, locale: Locale
+        in book: LedgerBook, unit: AccountUnit?, today: FinancialDate, locale: Locale, calendar: Calendar = .current
     ) throws -> [NativeEntryDraft] {
         if let spaceID, spaceID != book.spaceID.rawValue { throw DomainValidationError.scopeMismatch }
+        let parts = calendar.dateComponents([.year, .month, .day], from: receivedAt)
+        let came = try? FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
+        // A device clock that was ahead when the message came does not date a draft after today.
+        let day = came.map { min($0, today) } ?? today
         let input = try NativeCaptureInput(
-            source: .text, text: String(text.prefix(NativeCaptureInput.textLimit)), today: today,
+            source: .text, text: String(text.prefix(NativeCaptureInput.textLimit)), today: day,
             localeIdentifier: locale.identifier,
             categoryNames: NativeCaptureReview.categories(for: .expense, in: book).map(\.name))
         let cards = NativeCaptureReview.cards(NativeCaptureParser.parse(input), book: book)
         guard !cards.isEmpty else { throw NativeCaptureFailure.empty }
         return cards.map {
-            NativeCaptureReview.formDraft($0, spaceID: book.spaceID, unit: unit, today: today, locale: locale)
+            NativeCaptureReview.formDraft($0, spaceID: book.spaceID, unit: unit, today: day, locale: locale)
+        }
+    }
+}
+
+extension NativeMessageCaptureRequest {
+    /// Saves all drafts of one message or none. When a later draft fails, the earlier ones leave the store, so
+    /// the next try of the waiting message does not make them a second time.
+    public static func save(_ drafts: [NativeEntryDraft], to store: any NativeEntryDraftStore) async throws {
+        var saved: [NativeEntryDraft] = []
+        do {
+            for draft in drafts {
+                try await store.save(draft)
+                saved.append(draft)
+            }
+        } catch {
+            // A new task, so the removal also runs when the failure was a cancellation of this one.
+            let made = saved
+            await Task { for draft in made { try? await store.remove(id: draft.id, spaceID: draft.spaceID) } }.value
+            throw error
         }
     }
 }
@@ -56,7 +80,15 @@ public struct NativeMessageCaptureStore: Sendable {
         var failure: NSError?
         var written: (any Error)?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &failure) { _ in
-            do { try write(edit(pending())) } catch { written = error }
+            do {
+                var current: [NativeMessageCaptureRequest] = []
+                if FileManager.default.fileExists(atPath: url.path) {
+                    // A file that is there but cannot be read now, as before the first unlock, is not replaced.
+                    let data = try Data(contentsOf: url)
+                    current = (try? JSONDecoder().decode([NativeMessageCaptureRequest].self, from: data)) ?? []
+                }
+                try write(edit(current))
+            } catch { written = error }
         }
         if let error = failure ?? written { throw error }
     }

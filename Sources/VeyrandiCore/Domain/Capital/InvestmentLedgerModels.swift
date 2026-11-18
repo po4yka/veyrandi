@@ -91,8 +91,12 @@ public struct InvestmentHoldingRecords: Hashable, Sendable {
         self.movementCosts = movementCosts; self.basisTreatments = basisTreatments
         self.adjustmentCosts = adjustmentCosts
     }
-    /// The lot of the opening facts: the first lot that no trade acquired.
-    public var openingLot: CostLot? { lots.first { acquisitionTrades[$0.id] == nil } }
+    /// The lot of the opening facts: the first effective lot that no trade acquired. Without an effective one it
+    /// is the first such lot, which is the opening lot that a correction to zero removed.
+    public var openingLot: CostLot? {
+        let candidates = lots.filter { acquisitionTrades[$0.id] == nil }
+        return candidates.first { $0.metadata.state.hasFinancialEffect } ?? candidates.first
+    }
 }
 
 public struct InvestmentHoldingPlan: Hashable, Sendable {

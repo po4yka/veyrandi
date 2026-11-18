@@ -64,10 +64,12 @@ struct SystemSurfaceContentParts {
 
     private func budget(_ plan: BudgetPlan) throws -> SystemSurfaceBudget? {
         guard let period = NativeBudgetPace.currentPeriod(in: plan, today: today) else { return nil }
-        let pace = try NativeBudgetPace.make(plan: plan, period: period, read: read, today: today)
+        let pace = try NativeBudgetPace.make(
+            plan: plan, period: period, read: read, today: today, rates: query.rates)
         let ready = pace.state == .ready
         let estimated = pace.remaining?.isEstimated ?? false
-        let envelopes = try NativeBudgetEnvelopeAnalysis.envelopes(plan, period: period, read: read, cutoff: today)
+        let envelopes = try NativeBudgetEnvelopeAnalysis.envelopes(
+            plan, period: period, read: read, cutoff: today, rates: query.rates)
         let even = ready ? pace.even : nil
         let ahead: SystemSurfaceAmount? =
             if case .ahead(let amount) = even?.status { Self.amount(amount) } else { nil }

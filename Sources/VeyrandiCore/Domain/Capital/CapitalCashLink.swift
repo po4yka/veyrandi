@@ -50,6 +50,19 @@ public enum CapitalReconciliation {
         }
         try requireMatching(quantity: holding.quantity, inventory: history.inventory)
     }
+    /// A known holding basis must equal the cost of the lots that the history still holds. An unknown basis or a
+    /// lot of unknown cost is a gap of its own, so it is not compared.
+    static func requireMatching(basis: ExactQuantity?, inventory: CostBasisInventory) throws {
+        guard let basis else { return }
+        var total = ExactRational.zero
+        for lot in inventory.lots where lot.quantity.isPositive {
+            guard let cost = lot.cost else { return }
+            total = try total.adding(cost.value)
+        }
+        guard basis.value == total else {
+            throw DomainValidationError.invalidValue("holding basis disagrees with cost history")
+        }
+    }
     static func requireMatching(quantity: ExactDecimal, inventory: CostBasisInventory) throws {
         let total = try inventory.lots.reduce(ExactDecimal.zero) { try $0.adding($1.quantity) }
         guard quantity == total else { throw DomainValidationError.conflict }

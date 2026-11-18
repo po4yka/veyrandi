@@ -1,3 +1,5 @@
+import Foundation
+
 /// One live subscription with its normalized costs in its own currency.
 public struct SubscriptionCostLine: Hashable, Sendable {
     public let subscription: EntityID<Subscription>
@@ -33,27 +35,25 @@ public enum SubscriptionPortfolio {
     public static func lines(_ plans: [SubscriptionPlan], today: FinancialDate) throws -> [SubscriptionCostLine] {
         try plans.filter { $0.isLive(on: today) }.sorted { $0.subscription.name < $1.subscription.name }.map { plan in
             let day =
-                plan.terms.first { $0.metadata.state.hasFinancialEffect && $0.effective.end >= today }
+                plan.terms.filter { $0.metadata.state.hasFinancialEffect && $0.effective.end >= today }
+                .min { $0.effective.start < $1.effective.start }
                 .map { max($0.effective.start, today) } ?? today
             let charge = plan.terms(on: day)?.charge.target
-            let settings = plan.recurrence(on: day)?.terms.settings
+            let recurrence = plan.recurrence(on: day)
             return .init(
                 subscription: plan.subscription.id, name: plan.subscription.name, kind: plan.subscription.profile.kind,
-                monthly: try normalized(charge, settings) {
-                    try SubscriptionNormalization.monthly($0, schedule: $1.schedule, missingDay: $1.missingDay)
-                },
-                yearly: try normalized(charge, settings) {
-                    try SubscriptionNormalization.yearly($0, schedule: $1.schedule, missingDay: $1.missingDay)
-                })
+                monthly: try normalized(charge, recurrence, SubscriptionNormalization.monthly),
+                yearly: try normalized(charge, recurrence, SubscriptionNormalization.yearly))
         }
     }
 
     private static func normalized(
-        _ charge: Money?, _ settings: RecurrenceSettings?,
-        _ scale: (Money, RecurrenceSettings) throws -> Money
+        _ charge: Money?, _ recurrence: AnchoredRecurrenceTerms?,
+        _ scale: (Money, RecurrenceSchedule, MissingDayPolicy, FinancialDate?) throws -> Money
     ) throws -> Money? {
-        guard let charge, let settings else { return nil }
-        return try scale(charge, settings)
+        guard let charge, let recurrence else { return nil }
+        let settings = recurrence.terms.settings
+        return try scale(charge, settings.schedule, settings.missingDay, recurrence.anchor)
     }
 
     /// Live subscriptions without an answer, or with a yes older than the usage interval.
@@ -92,7 +92,9 @@ public enum SubscriptionPortfolio {
         return try grouped.keys.sorted { lhs, rhs in
             let left = lhs.flatMap { order.firstIndex(of: $0) } ?? Int.max
             let right = rhs.flatMap { order.firstIndex(of: $0) } ?? Int.max
-            return left < right
+            if left != right { return left < right }
+            // Groups outside the account list keep a stable order: by account identifier, then no account.
+            return (lhs?.rawValue.uuidString ?? "~") < (rhs?.rawValue.uuidString ?? "~")
         }.map { key in
             let group = grouped[key] ?? []
             var totals: [String: Money] = [:]

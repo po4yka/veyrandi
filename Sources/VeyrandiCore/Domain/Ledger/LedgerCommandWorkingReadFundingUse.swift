@@ -11,7 +11,7 @@ extension LedgerCommandWorkingRead {
         let value = review.use
         let use = try FundingUse(
             id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant),
-            allocation: value.allocation, money: value.money, kind: value.kind)
+            allocation: value.allocation, money: value.money, kind: value.kind, reason: value.reason)
         var records = FundingRecords()
         records.targets = sourceBook.planning.targets; records.allocations = sourceBook.planning.allocations
         records.uses = sourceBook.planning.uses; records.reassignments = sourceBook.planning.reassignments

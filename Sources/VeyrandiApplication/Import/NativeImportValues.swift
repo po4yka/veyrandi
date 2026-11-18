@@ -17,17 +17,29 @@ public enum NativeImportValues {
             }
             negative = true
         }
-        if value.hasSuffix("-") { negative.toggle(); value.removeLast() }
-        if value.hasPrefix("-") || value.hasPrefix("−") { negative.toggle(); value.removeFirst() }
-        if value.hasPrefix("+") { value.removeFirst() }
+        var signs = 0
+        if value.hasSuffix("-") { negative.toggle(); value.removeLast(); signs += 1 }
+        if value.hasPrefix("-") || value.hasPrefix("−") {
+            negative.toggle(); value.removeFirst(); signs += 1
+        } else if value.hasPrefix("+") {
+            value.removeFirst(); signs += 1
+        }
+        // Two signs are ambiguous, so the row fails.
+        guard signs <= 1 else { throw DomainValidationError.invalidValue("import amount") }
         let group = decimalSeparator == "," ? "." : ","
-        for mark in [" ", "\u{00A0}", "\u{202F}", "'", group] { value = value.replacingOccurrences(of: mark, with: "") }
+        for mark in [" ", "\u{00A0}", "\u{202F}", "'"] { value = value.replacingOccurrences(of: mark, with: "") }
         let parts = value.components(separatedBy: decimalSeparator)
-        guard (1...2).contains(parts.count), !parts[0].isEmpty || parts.count == 2,
-            parts.allSatisfy({ $0.allSatisfy { $0.isASCII && $0.isNumber } }),
+        // The group mark stands only before groups of three digits. `12,50` with a decimal full stop is not 1250.
+        let groups = (parts.first ?? "").components(separatedBy: group)
+        guard (1...2).contains(parts.count),
+            groups.count == 1 || ((1...3).contains(groups[0].count) && groups.dropFirst().allSatisfy { $0.count == 3 })
+        else { throw DomainValidationError.invalidValue("import amount") }
+        let integer = groups.joined()
+        guard !integer.isEmpty || parts.count == 2,
+            (integer + parts.dropFirst().joined()).allSatisfy({ $0.isASCII && $0.isNumber }),
             !(parts.count == 2 && parts[1].isEmpty)
         else { throw DomainValidationError.invalidValue("import amount") }
-        let canonical = (parts[0].isEmpty ? "0" : parts[0]) + (parts.count == 2 ? "." + parts[1] : "")
+        let canonical = (integer.isEmpty ? "0" : integer) + (parts.count == 2 ? "." + parts[1] : "")
         let decimal = try ExactDecimal(canonical)
         return negative ? try decimal.negated() : decimal
     }
@@ -72,7 +84,7 @@ public enum NativeImportValues {
     public static func decimalSeparator(for values: [String]) -> String {
         var commas = 0
         var stops = 0
-        for value in values {
+        for value in values.map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) }) {
             let comma = value.lastIndex(of: ","), stop = value.lastIndex(of: ".")
             switch (comma, stop) {
             case (let comma?, let stop?): if comma > stop { commas += 1 } else { stops += 1 }

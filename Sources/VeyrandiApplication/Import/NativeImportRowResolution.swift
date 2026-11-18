@@ -99,13 +99,14 @@ extension NativeImportEvaluation {
         let counterparty = payee.isEmpty ? nil : counterparties[NativeImportValues.key(payee)]
         let note = [counterparty == nil ? payee : "", NativeImportValues.plain(cell(.note, draft.index))]
             .filter { !$0.isEmpty }.joined(separator: "; ")
-        let match = amount.flatMap { amount in
-            draft.date.flatMap { date in
-                NativeRecordMatchIndex.Key(
-                    date: date, amount: amount, isIncome: income,
-                    name: payee.isEmpty ? NativeImportValues.plain(cell(.note, draft.index)) : payee)
+        // An earlier import of the same row saved the payee as a counterparty name or inside this note.
+        var match: NativeRecordMatch?
+        if let amount, let date = draft.date {
+            let keys = [payee, note].compactMap {
+                NativeRecordMatchIndex.Key(date: date, amount: amount, isIncome: income, name: $0)
             }
-        }.flatMap(matches.match)
+            match = keys.lazy.compactMap(matches.match).first
+        }
         return NativeImportRow(
             id: draft.id,
             state: state(draft, issues: issues, skipped: resolved.skipped, generation: generation, match: match),

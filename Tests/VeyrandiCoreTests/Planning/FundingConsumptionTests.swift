@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -22,6 +23,58 @@ struct FundingConsumptionTests {
             money: Money("400", currency: .eur), kind: .consumed(reference))
         records.uses = [use]
         #expect(throws: DomainValidationError.outOfRange("funding use")) {
+            try fundingRun(basis: basis, records: records)
+        }
+    }
+
+    /// A trashed expense spent nothing, so the funding that paid it is held again and the run stays readable.
+    @Test func consumptionOfATrashedActualReturnsToTheAllocation() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, assigned: "300")
+        let unit = try #require(records.units.first)
+        let allocation = try #require(records.allocations.first)
+        let componentID = EntityID<EventComponent>()
+        let reference = ScopedReference(spaceID: basis.spaceID, id: componentID)
+        records.uses = [
+            try FundingUse(
+                metadata: RecordMetadata(spaceID: basis.spaceID),
+                allocation: .init(spaceID: basis.spaceID, id: allocation.id),
+                money: Money("200", currency: .eur), kind: .consumed(reference))
+        ]
+        func run(_ state: LifecycleState) throws -> FundingRun {
+            let metadata = try RecordMetadata.fixture(
+                spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
+            let component = try EventComponent(
+                id: componentID, metadata: metadata, purpose: .expense, amount: Money("200", currency: .eur))
+            let movement = try AccountMovement(
+                metadata: metadata, component: reference, unit: unit, amount: Money("-200", currency: .eur))
+            records.events = [
+                try LedgerEvent(
+                    metadata: metadata, dates: .init(financialDate: executionDay(3)),
+                    content: .init(components: [component], movements: [movement]))
+            ]
+            return try fundingRun(basis: basis, records: records)
+        }
+        #expect(try run(.active).outstanding[allocation.id] == (try Money("100", currency: .eur)))
+        let trashed = try run(.trashed(removedAt: Date(timeIntervalSince1970: 100)))
+        #expect(trashed.outstanding[allocation.id] == (try Money("300", currency: .eur)))
+        #expect(trashed.actualCoverage.isEmpty)
+
+        // A new use cannot name the removed record.
+        var mutation = FundingMutation()
+        mutation.uses = [
+            try FundingUse(
+                metadata: RecordMetadata(spaceID: basis.spaceID),
+                allocation: .init(spaceID: basis.spaceID, id: allocation.id),
+                money: Money("50", currency: .eur), kind: .consumed(reference))
+        ]
+        #expect(throws: DomainValidationError.missingReference("funding consumption actual")) {
+            try FundingEngine.accept(run: trashed, mutation: mutation, currentReadBasis: basis)
+        }
+
+        // A use that names no record at all is still an error.
+        records.events = []
+        #expect(throws: DomainValidationError.missingReference("funding consumption actual")) {
             try fundingRun(basis: basis, records: records)
         }
     }

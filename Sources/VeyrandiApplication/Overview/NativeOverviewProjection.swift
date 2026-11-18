@@ -15,7 +15,7 @@ public enum NativeOverviewProjection {
         let budgets = try read.ledger.planning.budgets.filter { $0.budget.metadata.state.isActive }.map {
             try NativeOverviewBudget(
                 id: $0.budget.id, name: $0.budget.definition.name,
-                evaluation: NativeBudgetAnalysis.evaluate($0, read: read, cutoff: query.today))
+                evaluation: NativeBudgetAnalysis.evaluate($0, read: read, cutoff: query.today, rates: query.rates))
         }
         return try .init(
             query: query, basis: read.basis, report: report,

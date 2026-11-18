@@ -23,6 +23,36 @@ public struct NativeProtectedLocalRestore: Hashable, Sendable {
     }
 }
 
+/// What a backup keeps of a restore that waits: its identity, the digest of its review, and the size and SHA-256
+/// checksum of the earlier backup. It holds no backup bytes and no protected review, so one backup never holds
+/// another.
+public struct NativePendingRestoreEvidence: Hashable, Sendable {
+    public let identity: NativeRestoreIntentIdentity
+    public let registryBasis: NativeLocalRegistryBasis
+    public let sourceSpaceID: SpaceID?
+    public let canonicalDigest: Data
+    public let backupByteCount: Int
+    public let backupChecksum: String
+
+    public init(_ intent: NativeProtectedLocalRestore) {
+        identity = intent.identity; registryBasis = intent.registryBasis; sourceSpaceID = intent.sourceSpaceID
+        canonicalDigest = intent.canonicalDigest; backupByteCount = intent.backupCiphertext.count
+        backupChecksum = NativeAttachmentContent.checksum(intent.backupCiphertext)
+    }
+
+    public init(
+        identity: NativeRestoreIntentIdentity, registryBasis: NativeLocalRegistryBasis, sourceSpaceID: SpaceID?,
+        canonicalDigest: Data, backupByteCount: Int, backupChecksum: String
+    ) throws {
+        guard canonicalDigest.count == 32, (1...NativeBackupLimits.artifactBytes).contains(backupByteCount),
+            backupChecksum.count == 64
+        else { throw DomainValidationError.invalidValue("pending restore evidence") }
+        self.identity = identity; self.registryBasis = registryBasis; self.sourceSpaceID = sourceSpaceID
+        self.canonicalDigest = canonicalDigest; self.backupByteCount = backupByteCount
+        self.backupChecksum = backupChecksum
+    }
+}
+
 public protocol NativeLocalRestoreIntentEncoding: Sendable {
     func encode(_ review: NativeReviewedLocalRestore) throws -> Data
     func decode(_ bytes: Data, archive: NativeDataArchive) throws -> NativeReviewedLocalRestore

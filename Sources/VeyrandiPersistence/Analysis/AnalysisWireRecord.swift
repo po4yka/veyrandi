@@ -67,7 +67,7 @@ struct AnalysisWireRecord: Codable {
     let manifest: UUID
     let model: String
     let provider: String?
-    let contextSize: Int
+    let contextSize: Int?
     let runtime: String
     let state: String
     let spending: AnalysisWireSpending
@@ -108,7 +108,8 @@ struct AnalysisWireRecord: Codable {
             guard let value = NativeAIProvider(rawValue: $0) else { throw LedgerPersistenceError.invalidArchive }
             return value
         }
-        guard format == 1, contextSize > 0, cloud != nil || model == NativeAnalysisModelInfo.onDeviceModelID,
+        guard format == 1, contextSize.map({ $0 > 0 }) ?? true,
+            cloud != nil || model == NativeAnalysisModelInfo.onDeviceModelID,
             !model.isEmpty, !runtime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else { throw LedgerPersistenceError.invalidArchive }
         let decodedFailure: NativeAnalysisFailure?

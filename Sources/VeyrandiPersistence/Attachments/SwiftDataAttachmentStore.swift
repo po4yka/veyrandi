@@ -40,11 +40,16 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         let schema = Schema([StoredAttachment.self])
         let configuration = ModelConfiguration(
             "Attachments", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        let gate = gate
+        container = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try ModelContainer(for: schema, configurations: [configuration])
+        }
     }
 
     public func attachments(for owner: NativeAttachmentOwner) async throws -> [NativeAttachment] {
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             let id = owner.rawID, kind = owner.kind
             let rows = try makeContext().fetch(
                 FetchDescriptor<StoredAttachment>(
@@ -56,6 +61,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
 
     public func content(of attachment: EntityID<Attachment>) async throws -> Data {
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             guard let row = try row(attachment.rawValue, in: makeContext()),
                 row.body.count == row.byteCount, NativeAttachmentContent.checksum(row.body) == row.checksum
             else { throw NativeAttachmentFailure.damaged }
@@ -71,6 +77,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
             metadata: try RecordMetadata(spaceID: spaceID, createdAt: instant), descriptor: descriptor)
         let value = NativeAttachment(attachment: attachment, owner: owner)
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             let context = makeContext()
             context.insert(StoredAttachment(value, body: data))
             do { try context.save() } catch { context.rollback(); throw NativeAttachmentFailure.storeUnavailable }
@@ -80,6 +87,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
 
     public func remove(_ attachment: EntityID<Attachment>) async throws {
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             let context = makeContext()
             guard let row = try row(attachment.rawValue, in: context) else { return }
             context.delete(row)
@@ -91,14 +99,14 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         of owners: Set<NativeAttachmentOwner>, includingContent: Bool
     ) async throws -> [NativeArchivedAttachment] {
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             var descriptor = FetchDescriptor<StoredAttachment>()
             descriptor.propertiesToFetch = [
                 \.id, \.ownerKind, \.ownerID, \.blobReference, \.contentType, \.byteCount, \.checksum, \.createdAt,
             ]
+            // A row with an unknown owner kind fails the read; a backup must not omit it silently.
             let rows = try makeContext().fetch(descriptor)
-                .filter { row in
-                    (try? NativeAttachmentOwner(kind: row.ownerKind, id: row.ownerID)).map(owners.contains) ?? false
-                }
+                .filter { row in try owners.contains(NativeAttachmentOwner(kind: row.ownerKind, id: row.ownerID)) }
                 .sorted { $0.id.uuidString < $1.id.uuidString }
             // The archive holds content as Base64 text, so check the encoded size before any body loads.
             guard !includingContent || rows.reduce(0, { $0 + $1.byteCount }) / 3 * 4 <= NativeBackupLimits.archiveBytes
