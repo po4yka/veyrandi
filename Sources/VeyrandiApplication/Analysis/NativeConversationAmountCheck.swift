@@ -6,6 +6,8 @@ struct NativeConversationAmountCheck {
     private let values: [String: NativeConversationValue]
     private let records: [String: NativeConversationRecord]
     private let currencies: Set<String>
+    private let limits: [Counted: Int]
+    private let years: ClosedRange<Int>
 
     /// Whole words: an abbreviation or a currency name that also occurs inside ordinary words.
     private static let exactWords: Set<String> = [
@@ -39,15 +41,36 @@ struct NativeConversationAmountCheck {
         "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
         "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
     ]
-    /// What a number in digits can count, singular to plural. The form must agree with the number, so
-    /// "a 900 payment" is refused while "3 payments" passes.
-    private static let units: [String: String] = [
-        "day": "days", "week": "weeks", "month": "months", "year": "years", "hour": "hours", "record": "records",
-        "transaction": "transactions", "payment": "payments", "purchase": "purchases", "category": "categories",
-        "account": "accounts", "subscription": "subscriptions", "budget": "budgets", "charge": "charges",
-        "item": "items", "merchant": "merchants", "goal": "goals", "plan": "plans", "time": "times",
+    /// What a number in digits can count. The context of the request bounds each kind, so an amount cannot pass as
+    /// a count: the input holds no more records, categories or days than these.
+    private enum Counted { case day, week, month, year, hour, record, category, account, subscription, budget, plan }
+    /// The English units, singular to plural. The form must agree with the number, so "a 900 payment" is refused
+    /// while "3 payments" passes.
+    private static let units: [String: (plural: String, kind: Counted)] = [
+        "day": ("days", .day), "week": ("weeks", .week), "month": ("months", .month), "year": ("years", .year),
+        "hour": ("hours", .hour), "record": ("records", .record), "transaction": ("transactions", .record),
+        "payment": ("payments", .record), "purchase": ("purchases", .record), "charge": ("charges", .record),
+        "item": ("items", .record), "merchant": ("merchants", .record), "time": ("times", .record),
+        "category": ("categories", .category), "account": ("accounts", .account),
+        "subscription": ("subscriptions", .subscription), "budget": ("budgets", .budget), "plan": ("plans", .plan),
     ]
-    /// A day number before its month. "may" stays out: it is also an ordinary verb.
+    /// The start of each Russian counted form, longest first where two starts overlap.
+    private static let countedStarts: [(String, Counted)] = [
+        ("недел", .week), ("месяц", .month), ("год", .year), ("лет", .year), ("час", .hour), ("дн", .day),
+        ("день", .day), ("категори", .category), ("подписк", .subscription), ("бюджет", .budget), ("счёт", .account),
+        ("счет", .account),
+    ]
+    /// The words that can follow a year: "2026 года", "the 2026 year".
+    private static let yearWords: Set<String> = ["год", "года", "году", "годом", "годе", "year"]
+    /// The words that can stand before a year: "in 2026", "в 2026". A month name can stand there too.
+    private static let yearLeads: Set<String> = [
+        "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
+        "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
+        "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
+    ]
+    /// The endings of a Russian number in digits: "3-х месяцев", "1-го ноября".
+    private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
+    /// A day number before or after its month. "may" stays out: it is also an ordinary verb.
     private static let months: Set<String> = [
         "january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
         "december", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
@@ -69,10 +92,30 @@ struct NativeConversationAmountCheck {
     /// An upper-case ISO code is a currency in any run. Lower-case codes are ordinary words, such as "all" or "try".
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
 
-    init(values: [NativeConversationValue], records: [NativeConversationRecord]) {
+    init(values: [NativeConversationValue], context: NativeConversationContext, window: NativeSpendingWindow) {
+        let records = context.records
         self.values = Dictionary(uniqueKeysWithValues: values.map { ($0.id, $0) })
         self.records = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
         currencies = Set(values.map(\.money.currency.code) + records.map(\.amount.currency.code))
+        let dates =
+            [window.previous.start, window.previous.end, window.current.start, window.current.end]
+            + records.map(\.date) + context.budgets.flatMap { [$0.period.start, $0.period.end] }
+            + (context.subscriptions + context.planned).map(\.date)
+        let first = dates.min() ?? window.current.start, last = dates.max() ?? window.current.end
+        let days = first.days(to: last) + 1
+        func named(_ kinds: Set<NativeConversationValueKind>) -> Int {
+            Set(values.filter { kinds.contains($0.kind) }.map(\.name)).count
+        }
+        years = first.year...last.year
+        limits = [
+            .day: days, .week: (days + 6) / 7, .month: (days + 27) / 28, .year: (days + 364) / 365, .hour: days * 24,
+            .record: records.count + context.subscriptions.count + context.planned.count,
+            .category: max(
+                context.categories.count, named([.spendingCurrent, .spendingPrevious, .spendingChange])),
+            .account: max(context.accounts.count, named([.balance])),
+            .subscription: context.subscriptions.count, .budget: context.budgets.count,
+            .plan: context.planned.count,
+        ]
     }
 
     func sentence(_ sentence: NativeConversationReply.Sentence) throws -> NativeConversationSentence {
@@ -131,9 +174,10 @@ struct NativeConversationAmountCheck {
         }
     }
 
-    /// A number in digits is a count or a period only as a date of the input (2026-11-01) or as a whole number of
-    /// at most four digits before the word that it counts ("3 days", "2 категории", "3 of 5 records") or before
-    /// its month. Any other number can be an amount.
+    /// A number in digits passes only in four forms. A date of the input (2026-11-01). A year inside the dates of
+    /// the context, after a word that leads to a year or before a word for a year ("in 2026", "2026 года"). A day beside its month ("1 ноября", "November 1"). A whole number before the word
+    /// that it counts ("3 days", "2 категории", "3-х месяцев", "3 of 5 records"), when the context holds that
+    /// many. Any other number can be an amount.
     private func containsUncountedNumber(_ text: Substring) -> Bool {
         let plain = text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b/#, with: " ")
         var rest = Substring(plain)
@@ -141,17 +185,53 @@ struct NativeConversationAmountCheck {
             let digits = rest[start...].prefix(while: \.isNumber)
             var tail = rest[digits.endIndex...]
             if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-" { tail = tail.dropFirst() }
-            let unit = tail.prefix(while: \.isLetter).lowercased()
-            let joined = start > plain.startIndex && plain[plain.index(before: start)].isLetter
+            var unit = tail.prefix(while: \.isLetter).lowercased()
+            let afterUnit = tail.dropFirst(unit.count)
+            if rest[digits.endIndex...].first == "-", Self.numberEndings.contains(unit), afterUnit.first == " " {
+                tail = afterUnit.dropFirst()
+                unit = tail.prefix(while: \.isLetter).lowercased()
+            }
+            let before = plain[..<start]
+            let joined = before.last?.isLetter == true
             guard !joined, digits.count <= 4, digits.allSatisfy(\.isASCII), let count = Int(digits) else { return true }
-            let next = tail.dropFirst(unit.count).drop(while: { $0 == " " }).first
-            let counted =
-                count == 1 ? Self.units[unit] != nil : Self.units.values.contains(unit)
-            let part = (unit == "of" || unit == "из") && next?.isNumber == true
-            guard counted || part || Self.countedForms.contains(unit) || (count <= 31 && Self.months.contains(unit))
-            else { return true }
+            let kind = Self.kind(of: unit, count: count)
+            // The word before a year, past a day and its comma: "September 1, 2026".
+            let lead = String(
+                before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
+                    .reversed()
+            ).lowercased()
+            let dated = Self.yearLeads.contains(lead) || Self.months.contains(lead)
+            let year =
+                digits.count == 4 && years.contains(count)
+                && (Self.yearWords.contains(unit) || (kind == nil && dated))
+            let previous = String(before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed())
+                .lowercased()
+            let day = (1...31).contains(count) && (Self.months.contains(unit) || Self.months.contains(previous))
+            let counted = kind.map { count <= limits[$0, default: 0] } ?? false
+            guard year || day || counted || isPart(count, unit: unit, rest: tail.dropFirst(unit.count)) else {
+                return true
+            }
             rest = tail
         }
         return false
+    }
+
+    /// "3 of 5 records": the first number is a part of the second, and the second must be a count that the context
+    /// holds. A year or a day after "of" does not make the first number a part.
+    private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
+        guard unit == "of" || unit == "из" else { return false }
+        let tail = rest.drop(while: { $0 == " " })
+        let digits = tail.prefix(while: \.isNumber)
+        guard let whole = Int(digits), count <= whole else { return false }
+        let word = tail.dropFirst(digits.count).drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter)
+        guard let kind = Self.kind(of: word.lowercased(), count: whole) else { return false }
+        return whole <= limits[kind, default: 0]
+    }
+
+    private static func kind(of unit: String, count: Int) -> Counted? {
+        if let entry = units[unit] { return count == 1 ? entry.kind : nil }
+        if let entry = units.values.first(where: { $0.plural == unit }) { return entry.kind }
+        guard countedForms.contains(unit) else { return nil }
+        return countedStarts.first { unit.hasPrefix($0.0) }?.1 ?? .record
     }
 }

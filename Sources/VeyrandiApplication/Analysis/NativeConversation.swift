@@ -209,7 +209,8 @@ public struct NativeConversationInput: Hashable, Sendable {
         Write each amount only as a token: the id of a value or a record in braces, such as {v3} or {r2}. The app \
         replaces the token with the amount. Never write an amount, a currency symbol, a currency code, a currency \
         name or a number word in the text. Write a count or a period in digits before its unit, such as 3 days or \
-        2 categories, and a date as in the input, such as 2026-11-01. Write no other number.
+        2 categories, and only when the input holds that many. Write a date as in the input, such as 2026-11-01; a \
+        year of the input, or a day beside its month name, is also accepted. Write no other number.
         Budgets, subscriptions and planned payments, when present, name their amounts by value ids: a budget has the \
         limit and the spending of its current period, a subscription its next charge, a planned payment its next due \
         payment.
@@ -317,7 +318,7 @@ public extension NativeAnalysisPrepared {
         }
         let values = conversationValues
         let checker = NativeConversationAmountCheck(
-            values: values, records: conversation.records)
+            values: values, context: conversation, window: spending.window)
         let sentences = try reply.sentences.map { try checker.sentence($0) }
         return .init(sentences: sentences, changes: try changes(reply.changes, context: conversation))
     }

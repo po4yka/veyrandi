@@ -99,7 +99,8 @@ public extension NativeAnalysisPrepared {
     /// The provisional text of streamed sentences, in order. Each sentence passes the same amount check as the
     /// final answer; the first sentence that fails it ends the provisional text, so nothing unchecked shows.
     func provisional(_ raw: [NativeConversationReply.Sentence]) -> [String] {
-        let checker = NativeConversationAmountCheck(values: conversationValues, records: conversation.records)
+        let checker = NativeConversationAmountCheck(
+            values: conversationValues, context: conversation, window: spending.window)
         var shown: [String] = []
         for sentence in raw.prefix(24) {
             guard let checked = try? checker.sentence(sentence) else { break }
