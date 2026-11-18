@@ -128,9 +128,11 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         let kit = try await ownerKit(spaceID)
         try await mapped {
             try await services.authority.removeParticipant(participantID, spaceID: spaceID)
-            guard var record = try services.access.read(spaceID: spaceID) else { return }
-            record.rotationPending = true
-            try services.access.save(record)
+            // A device without an access record still rotates: the removed person holds the current key.
+            if var record = try services.access.read(spaceID: spaceID) {
+                record.rotationPending = true
+                try services.access.save(record)
+            }
             let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
             let grants = (directory?.grants ?? [:]).filter { id, grant in
                 openOwnerPart(grant, id: id, kit: kit)?.participantID == participantID

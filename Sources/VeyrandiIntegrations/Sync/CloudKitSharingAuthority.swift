@@ -142,8 +142,10 @@
                 record["body"] = try JSONEncoder().encode(directory)
                 let result = try await container.privateCloudDatabase.modifyRecords(
                     saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: true)
+                // No result for the record means that the save is not confirmed.
+                guard let saved = result.saveResults[record.recordID] else { throw NativeSharingError.transport }
                 do {
-                    _ = try result.saveResults[record.recordID]?.get()
+                    _ = try saved.get()
                 } catch let error as CKError where error.code == .serverRecordChanged {
                     throw NativeSharingError.directoryChanged
                 }
