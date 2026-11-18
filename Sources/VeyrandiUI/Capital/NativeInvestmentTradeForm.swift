@@ -23,6 +23,8 @@
         @State var busy = false
         @State var saved = false
         @State var failed = false
+        /// A later trade already uses these units, so no retry of this review can pass.
+        @State var blocked = false
         @State var unknown = false
         @State var askDiscard = false
         @State var typed: String?
@@ -104,7 +106,9 @@
         private var inlineFeedback: Bool { failed && textSize.isAccessibilitySize }
         @ViewBuilder private var feedback: some View {
             if failed {
-                Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+                Text.shell(
+                    unknown
+                        ? "Save status is unknown" : blocked ? "Reverse later trades first." : "Changes were not saved")
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("native.investment.trade.failure")
                 if !unknown {
