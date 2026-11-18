@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Check XcodeGen output without changing the working tree, or write it with --write."""
 import filecmp
+import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -15,6 +17,13 @@ if sys.argv[1:] not in ([], ["--write"]):
     raise SystemExit("Usage: python3 tools/verify-project.py [--write]")
 write = sys.argv[1:] == ["--write"]
 root = pathlib.Path(__file__).resolve().parents[1]
+# The scratch folder is outside the checkout, so `.mise.toml` does not apply there and another installed
+# XcodeGen can run. Its output differs between versions, so the run names the pinned version.
+environment = dict(os.environ)
+tools = root / ".mise.toml"
+pinned = re.search(r'^xcodegen = "([^"]+)"$', tools.read_text(), re.MULTILINE) if tools.is_file() else None
+if pinned:
+    environment["MISE_XCODEGEN_VERSION"] = pinned[1]
 with tempfile.TemporaryDirectory(prefix="veyrandi-project-") as directory:
     scratch = pathlib.Path(directory) / CHECKOUT_NAME
     scratch.mkdir()
@@ -25,7 +34,8 @@ with tempfile.TemporaryDirectory(prefix="veyrandi-project-") as directory:
             shutil.copytree(source, scratch / name)
         else:
             shutil.copy2(source, scratch / name)
-    xcodegen = subprocess.run(["xcodegen", "generate"], cwd=scratch, capture_output=True, text=True, check=False)
+    xcodegen = subprocess.run(["xcodegen", "generate"], cwd=scratch, env=environment, capture_output=True,
+                              text=True, check=False)
     if xcodegen.returncode:
         raise SystemExit(f"xcodegen generate failed:\n{(xcodegen.stderr or xcodegen.stdout).strip()}")
     for name in ("project.pbxproj", "xcshareddata/xcschemes/Veyrandi.xcscheme",
