@@ -48,8 +48,7 @@
         @ViewBuilder private var content: some View {
             if let report {
                 if session.showsList {
-                    NativePlacesList(
-                        report: report, access: monitor.access, session: session, analytics: analytics)
+                    NativePlacesList(report: report, access: monitor.access, session: session)
                 } else {
                     NativePlacesMap(
                         report: report, access: monitor.access, session: session,
