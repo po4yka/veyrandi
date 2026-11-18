@@ -37,10 +37,14 @@ struct NativePurchaseRestoreMap {
 
     func wait(_ value: NativePurchaseWait) throws -> NativePurchaseWait {
         var start = try NativePurchaseWait(
-            id: value.id, name: value.name, price: value.price, category: value.category.flatMap { id($0) },
+            id: value.id, plan: value.plan, name: value.name, price: value.price,
+            category: value.category.flatMap { id($0) },
             payee: value.payee, startedAt: value.startedAt, tierDays: value.tierDays,
             timeZoneIdentifier: value.timeZoneIdentifier, desireAtStart: value.desireAtStart, note: value.note)
         start.parts = value.parts
+        start.reasons = value.reasons
+        start.decisionReasons = value.decisionReasons
+        start.rejected = Set(value.rejected.compactMap { id($0) })
         start.movedToGoal = value.movedToGoal.flatMap { moved in
             id(moved.allocation).map { NativeMovedToGoal(allocation: $0, amount: moved.amount) }
         }

@@ -55,6 +55,25 @@ struct NativePurchaseRestoreReferenceTests {
         #expect(moved.waits[3].outcome == .bought(event: nil))
     }
 
+    @Test("A wait keeps its plan, its reasons, and the restored records that the person answered Not this for")
+    func waitPlanAndAnswers() throws {
+        let (book, events) = try fixture.book([
+            .init(amount: "80.00", day: fixture.day(10, 10), category: fixture.shopping)
+        ])
+        var open = try wait("Headphones", "80.00", category: fixture.shopping.id)
+        open.reasons = [.need, .sale]
+        open.decisionReasons = [.want]
+        open.rejected = [events[0], EntityID()]
+        let restored = try LedgerRestore.rebuild(book, destination: SpaceID())
+        let moved = try NativePurchaseBook(waits: [open]).restoring(from: fixture.space, using: restored)
+        let newEvent = try #require(restored.book.events.first)
+        // The life book keeps the plan under the same identifier, so a new one would add a second plan.
+        #expect(moved.waits[0].plan == open.plan)
+        #expect(moved.waits[0].reasons == [.need, .sale])
+        #expect(moved.waits[0].decisionReasons == [.want])
+        #expect(moved.waits[0].rejected == [newEvent.id])
+    }
+
     @Test("The goal funding that a skip moved follows its restored allocation with the same amount")
     func movedToGoal() throws {
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.entry.instant)
