@@ -333,6 +333,18 @@ struct NativeSharingTests {
         owner.remove(); member.remove()
     }
 
+    @Test("Remove person rotates the key on an owner device that has no access record")
+    func removeWithoutAnAccessRecordStillRotates() async throws {
+        try await ownerBook()
+        let member = try await joined(.editor)
+        let person = try #require(await cloud.people.first?.key)
+        // A book without a record is private to its local person, so this device may still remove a person.
+        try owner.access.remove(spaceID: records.space)
+        try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
+        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
+        owner.remove(); member.remove()
+    }
+
     @Test("A removed member keeps the local copy, cannot write, and their waiting work is not reported as synced")
     func removedMember() async throws {
         try await ownerBook()

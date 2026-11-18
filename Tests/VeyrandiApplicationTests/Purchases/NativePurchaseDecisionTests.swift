@@ -220,19 +220,22 @@ struct NativePurchaseDecisionTests {
             timeZoneIdentifier: "Europe/Berlin")
         let (empty, _) = try fixture.book([])
         #expect(
-            try NativeChallenges.status(noSpend, ledger: empty, captures: [draft], today: fixture.day(10, 20))
+            try NativeChallenges.status(
+                noSpend, read: fixture.entry.read(empty), rates: [], captures: [draft], today: fixture.day(10, 20))
                 == .unknown(drafts: 1, left: fixture.money("0")))
         let (spent, events) = try fixture.book([
             .init(amount: "12.50", day: fixture.day(10, 14), category: fixture.eatingOut)
         ])
         #expect(
-            try NativeChallenges.status(noSpend, ledger: spent, captures: [draft], today: fixture.day(10, 20))
+            try NativeChallenges.status(
+                noSpend, read: fixture.entry.read(spent), rates: [], captures: [draft], today: fixture.day(10, 20))
                 == .over(spent: fixture.money("12.50"), records: events))
         let capped = try NativeSpendingChallenge(
             name: "Cafe cap", period: october, categories: [fixture.eatingOut.id], allowance: fixture.money("50.00"))
         let (some, _) = try fixture.book([.init(amount: "32.00", day: fixture.day(10, 3), category: fixture.eatingOut)])
         #expect(
-            try NativeChallenges.status(capped, ledger: some, captures: [], today: fixture.day(10, 20))
+            try NativeChallenges.status(
+                capped, read: fixture.entry.read(some), rates: [], captures: [], today: fixture.day(10, 20))
                 == .onTrack(left: fixture.money("18.00")))
         let days = try NativeChallenges.days(capped, ledger: some, captures: [], today: fixture.day(10, 4))
         #expect(days.prefix(5).map(\.state) == [.avoided, .avoided, .consumed, .avoided, .upcoming])
@@ -247,7 +250,8 @@ struct NativePurchaseDecisionTests {
             "80.00", of: fixture.shopping, "20.00", of: fixture.eatingOut, day: fixture.day(10, 3))
         let (book, _) = try fixture.book([], extra: [receipt])
         #expect(
-            try NativeChallenges.status(capped, ledger: book, captures: [], today: fixture.day(10, 20))
+            try NativeChallenges.status(
+                capped, read: fixture.entry.read(book), rates: [], captures: [], today: fixture.day(10, 20))
                 == .onTrack(left: fixture.money("30.00")))
     }
 

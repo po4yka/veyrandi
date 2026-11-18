@@ -109,7 +109,7 @@ public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
         case .creditExhausted, .spendLimit: self = .cloudCredit
         case .rateLimited, .overloaded: self = .cloudRateLimited
         case .timedOut: self = .cloudTimedOut
-        case .offline: self = .cloudOffline
+        case .offline, .connectionLost: self = .cloudOffline
         case .refused, .truncated, .invalidOutput: self = .cloudRefused
         case .cancelled: self = .cancelled
         case .overLimit: self = .cloudOverLimit

@@ -182,7 +182,8 @@ public actor NativeAIClient: NativeAIService {
         } catch let error as SecureHTTPError {
             switch error {
             case .timedOut: throw NativeAIFailure.timedOut
-            case .offline, .transport: throw NativeAIFailure.offline
+            case .offline: throw NativeAIFailure.offline
+            case .transport: throw NativeAIFailure.connectionLost
             case .invalidRequest: throw NativeAIFailure.requestRejected
             case .responseTooLarge, .invalidResponse: throw NativeAIFailure.invalidOutput
             }

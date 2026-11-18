@@ -122,15 +122,18 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         try await mapped { try await services.authority.setRole(role, participantID: participantID, spaceID: spaceID) }
     }
 
-    /// iCloud access ends first. The rotation then runs, and it runs again before the next sync if it fails here.
+    /// iCloud access ends first. The rotation then runs. With an access record it runs again before the next sync if
+    /// it fails here; a device without a record has no place to keep that, so the failure is the only notice.
     public func remove(participantID: String, spaceID: SpaceID, at instant: Date) async throws {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         let kit = try await ownerKit(spaceID)
         try await mapped {
             try await services.authority.removeParticipant(participantID, spaceID: spaceID)
-            guard var record = try services.access.read(spaceID: spaceID) else { return }
-            record.rotationPending = true
-            try services.access.save(record)
+            // A device without an access record still rotates: the removed person holds the current key.
+            if var record = try services.access.read(spaceID: spaceID) {
+                record.rotationPending = true
+                try services.access.save(record)
+            }
             let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
             let grants = (directory?.grants ?? [:]).filter { id, grant in
                 openOwnerPart(grant, id: id, kit: kit)?.participantID == participantID

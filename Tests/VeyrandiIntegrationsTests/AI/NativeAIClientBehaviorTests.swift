@@ -47,7 +47,7 @@ private func structured(_ id: String) -> [String: Any] { ["id": id, "capabilitie
 
 struct NativeAIClientTransportTests {
     @Test(arguments: [
-        (SecureHTTPError.timedOut, NativeAIFailure.timedOut), (.offline, .offline), (.transport, .offline),
+        (SecureHTTPError.timedOut, NativeAIFailure.timedOut), (.offline, .offline), (.transport, .connectionLost),
         (.invalidRequest, .requestRejected), (.responseTooLarge, .invalidOutput), (.invalidResponse, .invalidOutput),
     ])
     func transportErrorBecomesAProviderFailure(error: SecureHTTPError, expected: NativeAIFailure) async {

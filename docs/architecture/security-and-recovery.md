@@ -211,7 +211,12 @@ observation is still necessary before this design can be accepted.
   Administrator and own-record edit scope do not ship: an administrator cannot
   add a key grant without the recovery kit, and a zone share cannot limit an editor
   to the records of that editor. An editor can delete or overwrite records in the zone.
-  Authentication detects an overwrite. It does not detect a deletion.
+  Authentication detects an overwrite by a person who does not hold the book key.
+  It does not detect an overwrite by an editor, because an editor holds the key
+  and can seal a valid record, and it does not detect a deletion. The app limits
+  two effects of such an overwrite: a device record counts only when the account
+  that wrote it last also created it, and a device removal counts only from the
+  account that created the device record.
 - **Key delivery.** Each invitation has a new 256-bit secret, in the fragment of
   a `veyrandi://join` link. The share URL alone gives no key. The link goes through a
   channel that the owner selects, so the secret and the book name in the link are as

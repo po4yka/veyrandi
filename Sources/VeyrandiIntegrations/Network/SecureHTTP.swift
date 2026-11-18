@@ -226,7 +226,8 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Se
             switch (error as? URLError)?.code {
             case .cancelled: finish(.failure(CancellationError()))
             case .timedOut: finish(.failure(SecureHTTPError.timedOut))
-            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
+            // Offline means that nothing was sent. A connection lost on the way may have delivered the request.
+            case .notConnectedToInternet, .dataNotAllowed:
                 finish(.failure(SecureHTTPError.offline))
             default: finish(.failure(SecureHTTPError.transport))
             }
