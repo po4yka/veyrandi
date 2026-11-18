@@ -6,7 +6,7 @@ Provide direct-device currency rate acquisition with exact values, retained sour
 ## Requirements
 
 ### Requirement: Complete source registry and supported reads
-The system SHALL expose every source in the research report with its rate kind, authentication, attribution, rights status and supported query modes. It SHALL implement direct HTTPS reads for ECB, CBR, NBG, Frankfurter, ExchangeRate-API open and keyed, Open Exchange Rates, currencyapi, exchangerate.host, Federal Reserve H.10, US Treasury and TBC. Unsupported modes SHALL fail before a request. Public network queries MUST contain no private financial amounts.
+The system SHALL expose every source in the research report with its rate kind, authentication, attribution, rights status and supported query modes. It SHALL implement direct HTTPS reads for ECB, CBR, NBG, Frankfurter, ExchangeRate-API open and keyed, Open Exchange Rates, currencyapi, exchangerate.host, US Treasury and TBC. Unsupported modes SHALL fail before a request. Public network queries MUST contain no private financial amounts.
 
 #### Scenario: All sources available to composition
 - **WHEN** application composition reads the source registry
@@ -199,31 +199,6 @@ An accepted basis SHALL record the source identifier, the rate kind and the prov
 - **WHEN** the same conversion is accepted twice with the same identifier
 - **THEN** the two bases are equal.
 
-### Requirement: Windowed dated and range reads
-For sources that publish a table per observation day, a dated read SHALL return the latest observation at or before the requested date, even when that date is a weekend or holiday. A source that can return a window in one request (Federal Reserve H.10, US Treasury, ECB) SHALL be read with one windowed request per range, not one request per calendar day. A Federal Reserve dated read SHALL request the 10 calendar days that end at the date. A range read SHALL NOT request calendar days after the UTC retrieval day, except NBG and CBR, which publish the next day's table early and MAY be read for one more day. If a range lies entirely after the last allowed day, the result SHALL be an empty table without network traffic. A failure on any request SHALL fail the whole read without a partial table.
-
-#### Scenario: Federal Reserve date on a weekend
-- **WHEN** a Federal Reserve read asks for a Saturday and the CSV window holds rows for the preceding Thursday and Friday
-- **THEN** the table holds the Friday observation with its own date
-- **AND** the request window starts 10 days before the Saturday and ends on it.
-
-#### Scenario: Federal Reserve range
-- **WHEN** a Federal Reserve read asks for a 30-day range and the request budget is 4
-- **THEN** exactly one request is sent and the table holds only observations inside the range.
-
-#### Scenario: Range with future days
-- **WHEN** an NBG read asks for a range whose end is 20 days after the retrieval day
-- **THEN** no request is sent for a calendar day after the next UTC day
-- **AND** a range that starts after that day returns an empty table with no request.
-
-#### Scenario: Range with future days for a source that cannot publish ahead
-- **WHEN** an Open Exchange Rates, currencyAPI, exchangerate.host or Frankfurter read asks for a range that ends after the retrieval day
-- **THEN** no request is sent for a calendar day after the UTC retrieval day.
-
-#### Scenario: One failed day
-- **WHEN** one of several daily requests in a range returns an HTTP error
-- **THEN** the read fails with the typed error and returns no table.
-
 ### Requirement: Next-day publication keeps the rate in force
 A latest read of a source that publishes the next day's rate before it takes effect (NBG, CBR) SHALL return, besides the future-dated table, the table in force on the day before that table's date. The extra request SHALL count against the request budget. When the latest table is dated on or before the retrieval UTC day, no extra request SHALL be sent.
 
@@ -315,21 +290,6 @@ Each request SHALL send an `Accept` header that matches the source format. A `da
 #### Scenario: Treasury dated request
 - **WHEN** a dated Treasury request is built
 - **THEN** it holds no `date` parameter and holds a record-date filter.
-
-### Requirement: Bounded chunked response reading
-The transport SHALL read response bodies in chunks and SHALL stop when the byte limit is exceeded, when the declared length is over the limit or when the task is cancelled. It SHALL refuse every redirect, so a 3xx response is returned as an HTTP failure and its target is not requested. It SHALL invalidate its URL session when released. The response size limit of each source SHALL be defined once and used by the transport factory, the response check and the parsers. CSV parsing SHALL take time linear in the input size.
-
-#### Scenario: Redirect
-- **WHEN** a source answers 302 with a Location header
-- **THEN** the Location target receives no request and the read fails with an HTTP failure.
-
-#### Scenario: Streamed overflow
-- **WHEN** a body without a length header exceeds the limit
-- **THEN** the read fails with response too large and publishes no table.
-
-#### Scenario: Long CSV line
-- **WHEN** a CSV line of 200,000 non-ASCII characters is parsed
-- **THEN** parsing fails with a resource limit in under two seconds.
 
 ### Requirement: Deterministic table order
 The order of observations and unmapped currencies in a table SHALL be a total order over date, base, quote, kind, provider, value, nominal and publication fields, so equal input gives an equal table in every process and for every input order.
@@ -480,10 +440,34 @@ A dated request SHALL NOT ask a provider for a calendar day after the retrieval 
 - **WHEN** an NBG read asks for 6 October and the retrieval day in UTC is 3 October
 - **THEN** the request asks for 4 October.
 
-### Requirement: Federal Reserve download link parameters
-A Federal Reserve request with a window SHALL send `from` and `to` as month/day/year with a two-digit month and day and a four-digit year, SHALL send an empty `lastobs`, and SHALL NOT send a `type` parameter, as the published direct download link does.
+### Requirement: Dated and range reads in one window
+For sources that publish a table per observation day, a dated read SHALL return the latest observation at or before the requested date, even when that date is a weekend or holiday. A source that can return a window in one request (US Treasury, ECB) SHALL be read with one windowed request per range, not one request per calendar day. A range read SHALL NOT request calendar days after the UTC retrieval day, except NBG and CBR, which publish the next day's table early and MAY be read for one more day. If a range lies entirely after the last allowed day, the result SHALL be an empty table without network traffic. A failure on any request SHALL fail the whole read without a partial table.
 
-#### Scenario: Federal Reserve range
-- **WHEN** a Federal Reserve read asks for 4 September 2026 to 3 October 2026
-- **THEN** the request has `from=09/04/2026`, `to=10/03/2026` and an empty `lastobs`
-- **AND** the request has no `type` parameter.
+#### Scenario: ECB range
+- **WHEN** an ECB read asks for a range of two days and the history file holds three days
+- **THEN** one request is sent
+- **AND** the table holds only the observations inside the range.
+
+#### Scenario: Range with future days
+- **WHEN** an NBG read asks for a range whose end is 20 days after the retrieval day
+- **THEN** no request is sent for a calendar day after the next UTC day
+- **AND** a range that starts after that day returns an empty table with no request.
+
+#### Scenario: Range with future days for a source that cannot publish ahead
+- **WHEN** an Open Exchange Rates, currencyAPI, exchangerate.host or Frankfurter read asks for a range that ends after the retrieval day
+- **THEN** no request is sent for a calendar day after the UTC retrieval day.
+
+#### Scenario: One failed day
+- **WHEN** one of several daily requests in a range returns an HTTP error
+- **THEN** the read fails with the typed error and returns no table.
+
+### Requirement: Bounded response reading in chunks
+The transport SHALL read response bodies in chunks and SHALL stop when the byte limit is exceeded, when the declared length is over the limit or when the task is cancelled. It SHALL refuse every redirect, so a 3xx response is returned as an HTTP failure and its target is not requested. It SHALL invalidate its URL session when released. The response size limit of each source SHALL be defined once and used by the transport factory, the response check and the parsers.
+
+#### Scenario: Redirect
+- **WHEN** a source answers 302 with a Location header
+- **THEN** the Location target receives no request and the read fails with an HTTP failure.
+
+#### Scenario: Streamed overflow
+- **WHEN** a body without a length header exceeds the limit
+- **THEN** the read fails with response too large and publishes no table.
