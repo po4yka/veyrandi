@@ -365,7 +365,23 @@ struct NativeCashBudgetFundingTests {
         (book, allocation) = try assign(reserve, amount: "100", in: book)
         var input = move(reserve, allocation: allocation, to: reserve, period: 1)
         input.confirmedProtectedRelease = true
-        #expect(!(try input.startingFreshReview().confirmedProtectedRelease))
+        let later = try fixture.day.adding(days: 1)
+        let fresh = try input.startingFreshReview(read: try basis(book), cutoff: later, timeZoneIdentifier: timeZone)
+        #expect(!fresh.confirmedProtectedRelease)
+        // The new review is for the current day and the current records, under a new operation.
+        #expect(fresh.cutoff == later && fresh.operationID != input.operationID)
+        #expect(fresh.allocation == allocation && fresh.destinationBudget?.plan.budget.id == reserve.plan.budget.id)
+        #expect(fresh.useID == input.useID && fresh.destinationAllocationID == input.destinationAllocationID)
+    }
+
+    @Test func aFreshMoveReviewRefusesASourceThatIsGone() throws {
+        var (book, food) = try budget("Food", in: opened())
+        let allocation: FundingAllocation
+        (book, allocation) = try assign(food, amount: "100", in: book)
+        let input = move(food, allocation: allocation, to: food, period: 1)
+        #expect(throws: DomainValidationError.conflict) {
+            try input.startingFreshReview(read: try basis(try opened()), cutoff: fixture.day, timeZoneIdentifier: timeZone)
+        }
     }
 
     @Test func restoreRebindsTheMoveLink() throws {
