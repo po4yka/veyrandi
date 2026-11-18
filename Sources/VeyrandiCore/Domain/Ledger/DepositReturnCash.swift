@@ -1,7 +1,8 @@
 /// The cash of a deposit return that moves another currency. The exact converted shares of one deposit are summed and
 /// quantized once, half even at the cash minor unit, so the returns of a whole deposit move exactly the cash it took.
-/// Each return records the difference from the cash of the other returns with financial effect. The check runs when a command changes
-/// a return, and not on a read, because Trash removes a return with its rounding. A read checks the deposit limits.
+/// Each return records the difference from the cash of the other returns with financial effect. The check runs
+/// when a command changes a return, and not on a read, because Trash removes a return with its rounding. A read
+/// checks the deposit limits.
 public enum DepositReturnCash {
     /// The cash that a return of `share` moves. It is zero or negative when the rounded total adds no cash.
     public static func next(
@@ -20,7 +21,8 @@ public enum DepositReturnCash {
         var shares = share
         var cash = Money(.zero, currency: currency)
         let linked = events.filter {
-            $0.id != excluded && $0.metadata.state.hasFinancialEffect && $0.content.annotations.settles?.id == deposit.id
+            $0.id != excluded && $0.metadata.state.hasFinancialEffect
+                && $0.content.annotations.settles?.id == deposit.id
         }
         for event in linked {
             for part in event.components where part.purpose == .depositReturn {
@@ -50,7 +52,8 @@ public enum DepositReturnCash {
             && previous?.content.annotations.settles == reference
             && previous?.content.conversionRates == value.content.conversionRates
         if sameMoney { return }
-        guard let deposit = events.first(where: { $0.id == reference.id && $0.metadata.state.hasFinancialEffect }) else {
+        guard let deposit = events.first(where: { $0.id == reference.id && $0.metadata.state.hasFinancialEffect })
+        else {
             throw DomainValidationError.invalidState("deposit source")
         }
         let source = try exposure(of: deposit)

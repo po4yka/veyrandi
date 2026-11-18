@@ -76,17 +76,7 @@ public enum PlanCompletionEngine {
                 !input.records.selectedVariants.contains($0.id) || $0.metadata.state.hasFinancialEffect
             })
         else { throw DomainValidationError.invalidState("selected variant") }
-        let context = try context.capturing(
-            [FinancialInputCapture.record(input.plan.id, metadata: input.plan.metadata)]
-                + input.records.descendants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.variants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.costs.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.stages.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.obligations.map {
-                    FinancialInputCapture.record($0.obligation.id, metadata: $0.obligation.metadata)
-                }
-                + input.records.fulfilment.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.milestones.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) })
+        let context = try capturedContext(context, input: input)
         let counted = countedCosts(input)
         let missing = missingCosts(input, counted: counted)
         let unsettled = unsettledStages(input, counted: counted)
@@ -106,6 +96,22 @@ public enum PlanCompletionEngine {
     }
 }
 extension PlanCompletionEngine {
+    private static func capturedContext(
+        _ context: FinancialCalculationContext, input: PlanCompletionInput
+    ) throws -> FinancialCalculationContext {
+        return try context.capturing(
+            [FinancialInputCapture.record(input.plan.id, metadata: input.plan.metadata)]
+                + input.records.descendants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.variants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.costs.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.stages.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.obligations.map {
+                    FinancialInputCapture.record($0.obligation.id, metadata: $0.obligation.metadata)
+                }
+                + input.records.fulfilment.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.milestones.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) })
+    }
+
     /// The required costs that count for completion: active costs of active selected variants of an active,
     /// not cancelled plan.
     static func countedCosts(_ input: PlanCompletionInput) -> Set<EntityID<CostComponent>> {

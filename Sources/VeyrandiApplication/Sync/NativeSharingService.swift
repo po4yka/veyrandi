@@ -132,8 +132,9 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         try await mapped {
             // An invitation states its role in its link and in its sealed terms, so a changed role makes the join
             // fail. A pending invitation is revoked and sent again with the new role.
-            guard try await services.authority.participants(spaceID: spaceID)
-                .contains(where: { $0.id == participantID && $0.accepted })
+            guard
+                try await services.authority.participants(spaceID: spaceID)
+                    .contains(where: { $0.id == participantID && $0.accepted })
             else { throw NativeSharingError.notAllowed }
             try await services.authority.setRole(role, participantID: participantID, spaceID: spaceID)
         }

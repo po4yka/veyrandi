@@ -51,9 +51,8 @@ enum InvestmentMovementCosts {
     ) throws -> InvestmentHoldingPlan {
         do {
             return try rebuilt(plan, asset: asset, assets: assets)
-        } catch let error as DomainValidationError
-            where error == .invalidValue("actual lot allocation disagrees with selected policy")
-        {
+        } catch let error as DomainValidationError {
+            guard error == .invalidValue("actual lot allocation disagrees with selected policy") else { throw error }
             throw blocked
         }
     }

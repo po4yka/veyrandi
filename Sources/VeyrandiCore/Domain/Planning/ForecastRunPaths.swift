@@ -50,7 +50,7 @@ struct ForecastRunPaths {
 
     /// The balance floor is one reporting amount for all money, so only the reporting path has a floor. A native
     /// path holds part of the money, so its floor is zero.
-    private func path(
+    private func path(  // swiftlint:disable:this function_parameter_count
         currency: Currency, initial: ExactRational, changes: [FinancialDate: ExactRational],
         dates: [FinancialDate], floor: ExactRational, coverage: CalculationCoverage
     ) throws -> ForecastCurrencyPath {

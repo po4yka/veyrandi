@@ -69,7 +69,8 @@
             pending = nil
             var saved = false
             for item in commands {
-                if await ledger.releaseUnsaved(item.command, expectedBasis: item.basis) == .saved { saved = true }
+                let outcome = await ledger.releaseUnsaved(item.command, expectedBasis: item.basis)
+                if outcome == .saved { saved = true }
             }
             return saved
         }

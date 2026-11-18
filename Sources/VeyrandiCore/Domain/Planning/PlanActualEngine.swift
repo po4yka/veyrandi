@@ -57,15 +57,7 @@ public enum PlanActualEngine {
         else { throw DomainValidationError.conflict }
         try requireBounded(input.records)
         let relatedContext = try PlanningEngineCapture.merge(context, input.estimate.context)
-        let context = try relatedContext.capturing(
-            FinancialLedgerCapture.records(input.ledger)
-                + input.records.costs.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.links.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.exposures.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.depositSettlements.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + input.records.commitments.map {
-                    FinancialInputCapture.record($0.obligation.id, metadata: $0.obligation.metadata)
-                })
+        let context = try capturedContext(relatedContext, input: input)
         var state = PlanActualState(context: context)
         let actuals = try actualComponents(input.ledger, cutoff: nil)
         let currentActuals = try actualComponents(input.ledger, cutoff: context.cutoff)
@@ -103,6 +95,19 @@ public enum PlanActualEngine {
         return try FinancialCalculationResult(
             context: context, formula: "plan-actual-v1",
             value: state.result(estimate: input.estimate.value), gaps: input.estimate.gaps + state.gaps)
+    }
+    private static func capturedContext(
+        _ related: FinancialCalculationContext, input: PlanActualInput
+    ) throws -> FinancialCalculationContext {
+        return try related.capturing(
+            FinancialLedgerCapture.records(input.ledger)
+                + input.records.costs.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.links.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.exposures.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.depositSettlements.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.commitments.map {
+                    FinancialInputCapture.record($0.obligation.id, metadata: $0.obligation.metadata)
+                })
     }
     /// A removed record, or a record corrected below the total of its links, keeps its links but they pay nothing.
     /// Returns the input without those links and one gap for each.

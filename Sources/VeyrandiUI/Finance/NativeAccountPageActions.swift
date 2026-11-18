@@ -68,7 +68,8 @@
                     ledger.failure == .unknownOutcome
                         ? "The outcome is not confirmed. Check the original receipt before retrying."
                         : "Changes were not saved"),
-                isPresented: $failed) {
+                isPresented: $failed
+            ) {
                 Button {
                 } label: {
                     Text.shell("OK")

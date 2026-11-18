@@ -194,7 +194,8 @@ struct AnalysisWirePricing: Codable, Equatable {
         case (let threshold?, let prompt?, let completion?):
             guard threshold > 0 else { throw LedgerPersistenceError.invalidArchive }
             long = .init(
-                threshold: threshold, rates: .init(prompt: try Self.price(prompt), completion: try Self.price(completion)))
+                threshold: threshold,
+                rates: .init(prompt: try Self.price(prompt), completion: try Self.price(completion)))
         default: throw LedgerPersistenceError.invalidArchive
         }
         let origin: NativeAIPricing.Source

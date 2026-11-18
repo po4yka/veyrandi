@@ -19,15 +19,20 @@ public enum NativeSyncBanner: Hashable, Sendable {
         if failure == .deviceRemoved, !status.enabled { self = .removed; return }
         guard status.enabled else { return nil }
         if !status.conflicts.isEmpty { self = .needsReview(status.conflicts.count); return }
+        guard let banner = Self.banner(for: failure, waiting: status.waitingCommands) else { return nil }
+        self = banner
+    }
+
+    private static func banner(for failure: NativeSyncError?, waiting: Int) -> NativeSyncBanner? {
         switch failure {
-        case .storageFull: self = .storageFull(waiting: status.waitingCommands)
-        case .accountUnavailable: self = .signedOut
-        case .keyReplaced: self = .keyReplaced
+        case .storageFull: return .storageFull(waiting: waiting)
+        case .accountUnavailable: return .signedOut
+        case .keyReplaced: return .keyReplaced
         // Each of these stops sync until the person acts, so a root screen says so.
-        case .missingKey: self = .keyMissing
-        case .cloudCopyRemoved: self = .copyRemoved
-        case .notRebuildable: self = .cannotSync
-        case .transport where status.waitingCommands > 0: self = .offline(waiting: status.waitingCommands)
+        case .missingKey: return .keyMissing
+        case .cloudCopyRemoved: return .copyRemoved
+        case .notRebuildable: return .cannotSync
+        case .transport where waiting > 0: return .offline(waiting: waiting)
         default: return nil
         }
     }

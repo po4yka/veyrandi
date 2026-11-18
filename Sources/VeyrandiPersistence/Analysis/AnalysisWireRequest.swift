@@ -118,22 +118,18 @@ struct AnalysisWireRequest: Codable {
         }
     }
 
-    func value() throws -> NativeAccountAnalysisRequest {
-        guard let language = NativeAnalysisLanguage(rawValue: language),
-            Set(units).count == units.count
-        else { throw LedgerPersistenceError.invalidArchive }
-        let owner = EntityID<LocalIdentity>(consentOwner)
-        let funding: ServicePayer = userFunded ? .userAccount(owner) : .application
-        let route: ServiceRoute
+    private func serviceRoute() throws -> ServiceRoute {
         switch providerRoute {
-        case "local": route = .local
-        case "direct": route = .direct
-        case "provider-hosted": route = .providerHosted
+        case "local": return .local
+        case "direct": return .direct
+        case "provider-hosted": return .providerHosted
         default: throw LedgerPersistenceError.invalidArchive
         }
-        let credential: CredentialReference?
+    }
+
+    private func credentialReference(owner: EntityID<LocalIdentity>) throws -> CredentialReference? {
         switch (credentialHandle, credentialAuthentication) {
-        case (nil, nil): credential = nil
+        case (nil, nil): return nil
         case (let handle?, let name?):
             let authentication: ServiceAuthentication
             switch name {
@@ -143,10 +139,20 @@ struct AnalysisWireRequest: Codable {
             case "local-only": authentication = .localOnly
             default: throw LedgerPersistenceError.invalidArchive
             }
-            credential = try CredentialReference(
+            return try CredentialReference(
                 handle: handle, serviceID: providerService, owner: owner, authentication: authentication)
         default: throw LedgerPersistenceError.invalidArchive
         }
+    }
+
+    func value() throws -> NativeAccountAnalysisRequest {
+        guard let language = NativeAnalysisLanguage(rawValue: language),
+            Set(units).count == units.count
+        else { throw LedgerPersistenceError.invalidArchive }
+        let owner = EntityID<LocalIdentity>(consentOwner)
+        let funding: ServicePayer = userFunded ? .userAccount(owner) : .application
+        let route = try serviceRoute()
+        let credential = try credentialReference(owner: owner)
         let provider = try ProviderProfile(
             id: .init(providerID), serviceID: providerService, label: providerLabel, route: route,
             credential: credential)

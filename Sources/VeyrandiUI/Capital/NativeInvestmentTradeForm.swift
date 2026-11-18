@@ -108,9 +108,10 @@
             if failed {
                 Text.shell(
                     unknown
-                        ? "Save status is unknown" : blocked ? "Reverse later trades first." : "Changes were not saved")
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("native.investment.trade.failure")
+                        ? "Save status is unknown" : blocked ? "Reverse later trades first." : "Changes were not saved"
+                )
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("native.investment.trade.failure")
                 if !unknown {
                     Button {
                         Task { await discard(close: false) }

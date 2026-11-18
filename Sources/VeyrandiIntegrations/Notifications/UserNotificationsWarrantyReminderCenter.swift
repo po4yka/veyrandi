@@ -40,16 +40,17 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
         let settings = await center.notificationSettings()
         guard UserNotificationsPurchaseReminderCenter.permits(settings.authorizationStatus) else { return false }
         let russian = locale.language.languageCode?.identifier == "ru"
-        let planned = requests.compactMap {
-            request -> (request: NativeWarrantyReminderRequest, trigger: UNCalendarNotificationTrigger, date: Date)? in
-            var components = DateComponents(
-                calendar: Calendar(identifier: .gregorian), timeZone: timeZone, year: request.day.year,
-                month: request.day.month, day: request.day.day, hour: UserNotificationsPurchaseReminderCenter.fireHour,
-                minute: 0)
-            components.calendar?.timeZone = timeZone
-            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            return trigger.nextTriggerDate().map { (request, trigger, $0) }
-        }
+        let planned: [(request: NativeWarrantyReminderRequest, trigger: UNCalendarNotificationTrigger, date: Date)] =
+            requests.compactMap { request in
+                var components = DateComponents(
+                    calendar: Calendar(identifier: .gregorian), timeZone: timeZone, year: request.day.year,
+                    month: request.day.month, day: request.day.day,
+                    hour: UserNotificationsPurchaseReminderCenter.fireHour,
+                    minute: 0)
+                components.calendar?.timeZone = timeZone
+                let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+                return trigger.nextTriggerDate().map { (request, trigger, $0) }
+            }
         let pending = await NativeNotificationBudget.pending()
         for (request, trigger, _) in NativeNotificationBudget.kept(
             planned, for: .warranty, pending: pending, fireDate: \.date)

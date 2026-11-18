@@ -28,7 +28,11 @@
                 List {
                     NativeRecordCommitFailure(commit: commit) {
                         // Tags can change after a failed save; Retry then sends the tags that the list shows now.
-                        if field == .tags { save(.tags(tags)) } else { Task { await finish(commit.retry(ledger: ledger)) } }
+                        if field == .tags {
+                            save(.tags(tags))
+                        } else {
+                            Task { await finish(commit.retry(ledger: ledger)) }
+                        }
                     }
                     if commit.rejected {
                         Text.shell("The records changed. Close this review and check the current records.")

@@ -71,6 +71,20 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         }
         try ObligationCalendar.validateExpansion(
             rule: rule, terms: terms.map(\.recurrence), existing: occurrences, overrides: overrides, limit: 10000)
+        try Self.requireOverrideCurrencies(overrides, terms: terms)
+        try Self.requireRecords(obligations: obligations, coverage: coverage, occurrences: occurrences, space: space)
+        self.payment = payment
+        self.rule = rule
+        self.terms = terms
+        self.overrides = overrides
+        self.occurrences = occurrences
+        self.obligations = obligations
+        self.coverage = coverage
+    }
+
+    private static func requireOverrideCurrencies(
+        _ overrides: [CalendarOverride], terms: [RepeatingPaymentTerms]
+    ) throws {
         // An override amount replaces the amount of the terms of its slot, so it has their currency.
         for override in overrides {
             guard let amount = override.amount else { continue }
@@ -79,6 +93,11 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
                 throw DomainValidationError.currencyMismatch
             }
         }
+    }
+
+    private static func requireRecords(
+        obligations: [Obligation], coverage: [PaidCoverage], occurrences: [Occurrence], space: SpaceID
+    ) throws {
         try PlanningValidation.unique(obligations.map(\.id))
         try PlanningValidation.unique(coverage.map(\.id))
         let obligationIDs = Set(obligations.map(\.id))
@@ -106,13 +125,6 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
             default: throw DomainValidationError.invalidValue("repeating payment outcome")
             }
         }
-        self.payment = payment
-        self.rule = rule
-        self.terms = terms
-        self.overrides = overrides
-        self.occurrences = occurrences
-        self.obligations = obligations
-        self.coverage = coverage
     }
 
     /// The terms that apply last. Terms that start after the last day make no payment.
@@ -280,9 +292,7 @@ extension LedgerCommandWorkingRead {
             obligation: value.obligation, actualComponent: value.actualComponent, amounts: value.amounts)
     }
 
-    /// Only a new or changed link or approved record is checked. A later correction of a record must stay possible,
-    /// so a read limits a link to what the record holds at that time.
-    private func requireCoverageFits(_ plan: RepeatingPaymentPlan, old: RepeatingPaymentPlan?) throws {
+    private func requireOccurrenceRecordsFit(_ plan: RepeatingPaymentPlan, old: RepeatingPaymentPlan?) throws {
         let earlierOccurrences = Set(old?.occurrences ?? [])
         for occurrence in plan.occurrences
         where occurrence.metadata.state.hasFinancialEffect && !earlierOccurrences.contains(occurrence) {
@@ -297,6 +307,12 @@ extension LedgerCommandWorkingRead {
                 }
             }
         }
+    }
+
+    /// Only a new or changed link or approved record is checked. A later correction of a record must stay possible,
+    /// so a read limits a link to what the record holds at that time.
+    private func requireCoverageFits(_ plan: RepeatingPaymentPlan, old: RepeatingPaymentPlan?) throws {
+        try requireOccurrenceRecordsFit(plan, old: old)
         let earlier = Set(old?.coverage ?? [])
         for link in plan.coverage where link.metadata.state.hasFinancialEffect && !earlier.contains(link) {
             guard

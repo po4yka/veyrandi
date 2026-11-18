@@ -173,6 +173,7 @@
             }
         }
 
+        // swiftlint:disable:next cyclomatic_complexity
         static func key(_ failure: NativeAnalysisFailure) -> LocalizedStringKey? {
             switch failure {
             case .keyRejected: "Key rejected. Replace the key in Settings > AI analysis."

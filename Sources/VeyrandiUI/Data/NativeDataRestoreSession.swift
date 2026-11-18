@@ -111,6 +111,7 @@ public final class NativeDataRestoreSession {
             return false
         }
     }
+    // swiftlint:disable:next cyclomatic_complexity
     public func openAccepted() async {
         guard let accepted, !isBusy, mayDisclose() else { return }
         isBusy = true

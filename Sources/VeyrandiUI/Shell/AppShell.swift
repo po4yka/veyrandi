@@ -43,7 +43,9 @@
             .environment(ledger)
             .environment(budgetNotice)
             .environment(recordNotice)
-            .onChange(of: ledger.spaceID) { _, _ in recordNotice.clear(); budgetNotice.clear() }
+            .onChange(of: ledger.spaceID) { _, _ in
+                recordNotice.clear(); budgetNotice.clear()
+            }
             .shellEnvironment(state)
             .modifier(NativeWindowWidthReader())
             .task { if ledger.book == nil { await ledger.load() } }

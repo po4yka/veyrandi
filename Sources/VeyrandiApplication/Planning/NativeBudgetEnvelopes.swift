@@ -87,19 +87,19 @@ public enum NativeBudgetEnvelopeAnalysis {
         // A rule without financial effect is no envelope and has no capacity.
         return try plan.rules.filter { $0.limit != nil && $0.metadata.state.hasFinancialEffect }
             .sorted { $0.rank < $1.rank }.map { rule in
-            guard let limit = rule.limit, let category = rule.selection.categories.first else {
-                throw DomainValidationError.invalidValue("budget envelope shape")
+                guard let limit = rule.limit, let category = rule.selection.categories.first else {
+                    throw DomainValidationError.invalidValue("budget envelope shape")
+                }
+                let capacity = try plan.envelopeCapacity(rule: rule.id, period: period.id)
+                let spending = try spending(plan, rule: rule, period: period, read: read, cutoff: cutoff, rates: rates)
+                let remaining = try spending.map { try MoneyCalculations.quantity(capacity).subtracting($0) }
+                return NativeBudgetEnvelopeFigures(
+                    ruleID: rule.id, categoryID: category.id, name: names[category.id] ?? "", limit: limit,
+                    capacity: capacity, spent: try spending.map { try NativeBudgetAnalysis.displayAmount($0).money },
+                    remaining: try remaining.map { try NativeBudgetAnalysis.displayAmount($0).money },
+                    available: try remaining.map(NativeBudgetAnalysis.availableAmount),
+                    isOver: remaining?.value.isNegative ?? false, exactRemaining: remaining)
             }
-            let capacity = try plan.envelopeCapacity(rule: rule.id, period: period.id)
-            let spending = try spending(plan, rule: rule, period: period, read: read, cutoff: cutoff, rates: rates)
-            let remaining = try spending.map { try MoneyCalculations.quantity(capacity).subtracting($0) }
-            return NativeBudgetEnvelopeFigures(
-                ruleID: rule.id, categoryID: category.id, name: names[category.id] ?? "", limit: limit,
-                capacity: capacity, spent: try spending.map { try NativeBudgetAnalysis.displayAmount($0).money },
-                remaining: try remaining.map { try NativeBudgetAnalysis.displayAmount($0).money },
-                available: try remaining.map(NativeBudgetAnalysis.availableAmount),
-                isOver: remaining?.value.isNegative ?? false, exactRemaining: remaining)
-        }
     }
 
     /// The period that contains `today`, else the first period before it starts, else the last one.
@@ -109,7 +109,7 @@ public enum NativeBudgetEnvelopeAnalysis {
 
     /// The exact spending of one envelope category, through the same budget engine and conversion rules as the
     /// budget total. Nil when a gap affects the period.
-    private static func spending(
+    private static func spending(  // swiftlint:disable:this function_parameter_count
         _ plan: BudgetPlan, rule: BudgetRule, period: BudgetPeriod, read: FinancialEngineRead, cutoff: FinancialDate,
         rates: [ExchangeRateBasis]
     ) throws -> ExactQuantity? {

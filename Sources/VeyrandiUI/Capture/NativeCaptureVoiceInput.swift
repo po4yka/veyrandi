@@ -281,6 +281,9 @@
             }
         }
 
+    }
+
+    extension NativeCaptureVoiceInput {
         /// Final text in the label color and provisional text in the secondary color. On the device route each
         /// candidate amount and date word has a neutral mark; a cloud route and hidden mode show plain text.
         private var live: AttributedString {

@@ -379,8 +379,7 @@
             input = .init(
                 budget: owner, period: period, allocation: allocation, cutoff: day,
                 timeZoneIdentifier: TimeZone.current.identifier)
-            if isRelease { input.choice = .released(confirmedProtectedRelease: false) }
-            invalid = false
+            if isRelease { input.choice = .released(confirmedProtectedRelease: false) }; invalid = false
             if let rawContent {
                 let model = NativePlanningDraftSession(ledger: ledger)
                 recovery = model
@@ -405,9 +404,8 @@
                 Task {
                     guard let recovery, let review = model.pending else { invalid = true; return }
                     if let rawContent { recovery.updateInput(rawContent) }
-                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: clock) else {
-                        invalid = true; return
-                    }
+                    let staged = await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: clock)
+                    guard staged else { invalid = true; return }
                     await model.submit(at: clock)
                     if model.saved { await recovery.finishAccepted() }
                 }

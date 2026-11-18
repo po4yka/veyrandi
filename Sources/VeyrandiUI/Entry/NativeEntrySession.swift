@@ -165,6 +165,7 @@ public final class NativeEntrySession {
         await flushInput()
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     public func save(amounts: NativeEntryAmounts?) async {
         guard !busy, !saved, var value = draft, ledger.financialRead != nil else { return }
         busy = true
@@ -212,6 +213,9 @@ public final class NativeEntrySession {
         }
     }
 
+}
+
+extension NativeEntrySession {
     /// A changed payload is enabled only after a fresh lookup proves the original command was not accepted.
     public func reviewAgain() async {
         guard !busy, var value = draft, let prepared = value.prepared else { return }

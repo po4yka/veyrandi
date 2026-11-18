@@ -153,7 +153,9 @@ enum FundingAcceptanceValidation {
             let later = after.read.records.allocations.filter { $0.target == reference }.map(\.id)
             if Set(earlier) == Set(later),
                 later.allSatisfy({ before.outstanding[$0] == after.outstanding[$0] })
-            { continue }
+            {
+                continue
+            }
             let old = try funded(target: reference, currency: minimum.currency, run: before)
             let next = try funded(target: reference, currency: minimum.currency, run: after)
             let floor = try FundingArithmetic.minimum(old, ExactRational(minimum.amount))

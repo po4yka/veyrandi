@@ -33,6 +33,26 @@
             _originalDate = State(initialValue: initialDate)
         }
 
+        @ToolbarContentBuilder private var toolbarItems: some ToolbarContent {
+            ToolbarItem(placement: .cancellationAction) {
+                Button {
+                    if dirty { discard = true } else { dismiss() }
+                } label: {
+                    Text.shell("Cancel")
+                }
+                .disabled(session.isSaving)
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button {
+                    Task { await save() }
+                } label: {
+                    Text.shell("Save")
+                }
+                .disabled(prepared == nil || session.isSaving || session.isLoading)
+                .accessibilityIdentifier("native.settings.manualRate.save")
+            }
+        }
+
         var body: some View {
             NavigationStack {
                 form
@@ -49,25 +69,7 @@
                         Text.shell(selection.previous == nil ? "Add a manual rate" : "Edit the manual rate")
                     )
                     .toolbarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button {
-                                if dirty { discard = true } else { dismiss() }
-                            } label: {
-                                Text.shell("Cancel")
-                            }
-                            .disabled(session.isSaving)
-                        }
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button {
-                                Task { await save() }
-                            } label: {
-                                Text.shell("Save")
-                            }
-                            .disabled(prepared == nil || session.isSaving || session.isLoading)
-                            .accessibilityIdentifier("native.settings.manualRate.save")
-                        }
-                    }
+                    .toolbar { toolbarItems }
                     .interactiveDismissDisabled(dirty || session.isSaving)
                     .confirmationDialog(Text.shell("Discard manual rate changes?"), isPresented: $discard) {
                         Button(role: .destructive) {

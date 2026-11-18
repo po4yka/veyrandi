@@ -62,7 +62,8 @@ public enum NativePlanLifecycle {
         let loose = try plan.stages.filter { stage in
             let paid = try plan.payments.filter { $0.stage == stage.id && $0.role == .payment }
                 .reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
-            return !seen.contains(stage.id) && !plan.waivedStages.contains(stage.id) && paid.amount < stage.amount.amount
+            return !seen.contains(stage.id) && !plan.waivedStages.contains(stage.id)
+                && paid.amount < stage.amount.amount
         }
         return .init(
             canComplete: value.canComplete && loose.isEmpty, missingCosts: value.missingFulfilment,
@@ -71,6 +72,17 @@ public enum NativePlanLifecycle {
 }
 
 extension NativePlanProjection {
+    private static func paidCoverage(
+        _ links: [NativePlanPayment], metadata: RecordMetadata, obligation: ScopedReference<Obligation>
+    ) throws -> [PaidCoverage] {
+        try links.map { link in
+            try PaidCoverage(
+                metadata: metadata, obligation: obligation,
+                actualComponent: .init(spaceID: metadata.spaceID, id: link.component),
+                amounts: .init(obligationMoney: link.amount, actualMoney: link.amount))
+        }
+    }
+
     static func completionInput(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> PlanCompletionInput {
@@ -108,18 +120,14 @@ extension NativePlanProjection {
                 available[actual] = part.amount
                 dates[actual] = event.dates.financialDate
             }
-            let coverage = try links.map { link in
-                try PaidCoverage(
-                    metadata: metadata, obligation: reference,
-                    actualComponent: .init(spaceID: spaceID, id: link.component),
-                    amounts: .init(obligationMoney: link.amount, actualMoney: link.amount))
-            }
+            let coverage = try paidCoverage(links, metadata: metadata, obligation: reference)
             let counted = links.filter { !removed.contains(.init(spaceID: spaceID, id: $0.component)) }
             let paid = try counted.reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
             let open = try stage.amount.subtracting(paid)
             let waived = plan.waivedStages.contains(stage.id) && !open.amount.isNegative && !open.amount.isZero
             let item = try ObligationCalendar.status(
-                obligation: obligation, coverage: coverage, actuals: .init(available: available, dates: dates, removed: removed),
+                obligation: obligation, coverage: coverage,
+                actuals: .init(available: available, dates: dates, removed: removed),
                 settlement: .init(waived: waived ? open : nil), asOf: cutoff)
             records.obligations.append(try .init(obligation: obligation, item: item))
             records.stages.append(

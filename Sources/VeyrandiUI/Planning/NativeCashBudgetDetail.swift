@@ -34,6 +34,9 @@
                 source.plan, read: read, cutoff: day, rates: rateSession?.value?.activeRates ?? [])
         }
 
+    }
+
+    extension NativeCashBudgetDetail {
         var body: some View {
             let captured = evaluation
             List {
@@ -153,6 +156,24 @@
                 }
             }
         }
+        private func moveButton(
+            _ allocation: FundingAllocation, source: NativeCashBudgetSource, period: BudgetPeriod, day: FinancialDate
+        ) -> some View {
+            Button {
+                move = .init(
+                    input: .init(
+                        budget: source, period: period, allocation: allocation, cutoff: day,
+                        timeZoneIdentifier: TimeZone.current.identifier))
+            } label: {
+                Text.shell("Move assigned money")
+            }
+            .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
+            .accessibilityIdentifier(
+                "native.budget.cash.move." + period.id.rawValue.uuidString + "."
+                    + allocation.id.rawValue.uuidString
+            )
+            .nativeWriteControl()
+        }
         private func consumeActions(
             source: NativeCashBudgetSource, period: BudgetPeriod, day: FinancialDate
         ) -> some View {
@@ -175,7 +196,8 @@
                 .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
                 .accessibilityIdentifier(
                     "native.budget.cash.consume." + period.id.rawValue.uuidString + "."
-                        + allocation.id.rawValue.uuidString)
+                        + allocation.id.rawValue.uuidString
+                )
                 .nativeWriteControl()
                 Button {
                     var input = NativeCashBudgetUseInput(
@@ -189,21 +211,10 @@
                 .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
                 .accessibilityIdentifier(
                     "native.budget.cash.release." + period.id.rawValue.uuidString + "."
-                        + allocation.id.rawValue.uuidString)
+                        + allocation.id.rawValue.uuidString
+                )
                 .nativeWriteControl()
-                Button {
-                    move = .init(
-                        input: .init(
-                            budget: source, period: period, allocation: allocation, cutoff: day,
-                            timeZoneIdentifier: TimeZone.current.identifier))
-                } label: {
-                    Text.shell("Move assigned money")
-                }
-                .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
-                .accessibilityIdentifier(
-                    "native.budget.cash.move." + period.id.rawValue.uuidString + "."
-                        + allocation.id.rawValue.uuidString)
-                .nativeWriteControl()
+                moveButton(allocation, source: source, period: period, day: day)
             }
         }
     }

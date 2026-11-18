@@ -115,7 +115,8 @@ enum NativeUpcomingDueNotificationCodec {
         let latest = now.addingTimeInterval(lateDelay + 60)
         let minutes = (now.addingTimeInterval(lateDelay).timeIntervalSinceReferenceDate / 60).rounded(.up)
         let date =
-            pending.flatMap { $0 > now && $0 <= latest ? $0 : nil } ?? Date(timeIntervalSinceReferenceDate: minutes * 60)
+            pending.flatMap { $0 > now && $0 <= latest ? $0 : nil }
+            ?? Date(timeIntervalSinceReferenceDate: minutes * 60)
         guard date < dueStart else { return nil }
         var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         components.calendar = calendar; components.timeZone = timeZone

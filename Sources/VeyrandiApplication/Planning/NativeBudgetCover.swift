@@ -39,7 +39,7 @@ public struct NativeBudgetCoverPrepared: Hashable, Sendable {
 
 public enum NativeBudgetCoverPreparation {
     /// The envelopes with an available amount above zero, in envelope order, without the destination.
-    public static func donors(
+    public static func donors(  // swiftlint:disable:this function_parameter_count
         _ plan: BudgetPlan, period: BudgetPeriod, destination: EntityID<BudgetRule>, read: FinancialEngineRead,
         cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
     ) throws -> [NativeBudgetEnvelopeFigures] {

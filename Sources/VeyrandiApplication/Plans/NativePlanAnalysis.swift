@@ -145,7 +145,8 @@ public enum NativePlanAnalysis {
             let event = ledger.events.first { $0.id == payment.event }
             let removed = event.map { !$0.metadata.state.hasFinancialEffect } ?? true
             let unused = payment.role == .payment && consumption.contains(payment.component)
-            guard let reason = reasons[payment.id.rawValue] ?? (unused ? (removed ? .removedRecord : .aboveRecord) : nil)
+            guard
+                let reason = reasons[payment.id.rawValue] ?? (unused ? (removed ? .removedRecord : .aboveRecord) : nil)
             else { return nil }
             return .init(
                 id: payment.id.rawValue, amount: payment.amount, reason: reason,

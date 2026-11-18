@@ -112,7 +112,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         return .init(rejected: result.rejected, replayed: !appendable)
     }
 
-    nonisolated private func save(
+    nonisolated private func save(  // swiftlint:disable:this function_parameter_count
         _ book: LedgerBook, orders: [UUID: UInt64], record: StoredLedgerSnapshot?,
         identity: StoredLocalLedgerIdentity, isNew: Bool, in context: ModelContext
     ) throws {

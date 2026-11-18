@@ -264,23 +264,29 @@
             accountStep = true
         }
 
+        /// The earlier attempt can have a kept review with this operation identity. A new command under
+        /// the same identity would always conflict, so that review is removed and the identity replaced.
+        /// Returns false when the save must stop.
+        private func removeKeptReview(of last: (command: LedgerCommand, basis: CalculationReadBasis)) async -> Bool {
+            let operationID = last.command.identity.operationID
+            guard ledger.pendingReviews.contains(where: { $0.operationID == operationID }) else { return true }
+            let outcome = await ledger.abandonReviewedCommand(
+                operationID: operationID, payloadDigest: last.command.identity.payloadDigest,
+                expectedBasis: last.basis)
+            switch outcome {
+            case .saved:
+                onAccepted()
+                return false
+            case .blocked: return false
+            case .discarded: return true
+            }
+        }
+
         private func save() async {
             guard canSave, let opening = parsedOpening else { return }
             if pending == nil {
                 if let last = lastAttempt {
-                    // The earlier attempt can have a kept review with this operation identity. A new command under
-                    // the same identity would always conflict, so that review is removed and the identity replaced.
-                    let operationID = last.command.identity.operationID
-                    if ledger.pendingReviews.contains(where: { $0.operationID == operationID }) {
-                        switch await ledger.abandonReviewedCommand(
-                            operationID: operationID, payloadDigest: last.command.identity.payloadDigest,
-                            expectedBasis: last.basis)
-                        {
-                        case .saved: onAccepted(); return
-                        case .blocked: return
-                        case .discarded: break
-                        }
-                    }
+                    guard await removeKeptReview(of: last) else { return }
                     identity = NativeAccountSetup()
                     lastAttempt = nil
                 }

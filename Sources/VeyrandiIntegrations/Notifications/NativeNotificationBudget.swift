@@ -70,8 +70,8 @@ enum NativeNotificationBudget {
         _ requests: [Request], for center: Center, pending: [Center: Int] = [:], fireDate: (Request) -> Date
     ) -> [Request] {
         let nearest = requests.enumerated().sorted { first, second in
-            let (a, b) = (fireDate(first.element), fireDate(second.element))
-            return a == b ? first.offset < second.offset : a < b
+            let (firstDate, secondDate) = (fireDate(first.element), fireDate(second.element))
+            return firstDate == secondDate ? first.offset < second.offset : firstDate < secondDate
         }
         return nearest.prefix(allowance(for: center, pending: pending)).map(\.element)
     }

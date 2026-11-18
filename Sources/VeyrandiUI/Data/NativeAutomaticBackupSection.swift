@@ -19,16 +19,7 @@
 
         var body: some View {
             Section {
-                LabeledContent {
-                    if let last = session.settings.lastBackup {
-                        Text(last, format: .dateTime.day().month().hour().minute())
-                    } else {
-                        Text.shell("No backup yet")
-                    }
-                } label: {
-                    Text.shell("Encrypted backup")
-                }
-                .accessibilityIdentifier("native.backup.last")
+                lastBackup
                 Toggle(isOn: enabled) {
                     VStack(alignment: .leading) {
                         Text.shell("Automatic backup")
@@ -69,6 +60,19 @@
                     "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay.")
             }
             .task { await session.load() }
+        }
+
+        private var lastBackup: some View {
+            LabeledContent {
+                if let last = session.settings.lastBackup {
+                    Text(last, format: .dateTime.day().month().hour().minute())
+                } else {
+                    Text.shell("No backup yet")
+                }
+            } label: {
+                Text.shell("Encrypted backup")
+            }
+            .accessibilityIdentifier("native.backup.last")
         }
 
         private var enabled: Binding<Bool> {

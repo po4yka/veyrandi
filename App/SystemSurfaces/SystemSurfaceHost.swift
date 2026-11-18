@@ -265,7 +265,6 @@ final class SystemSurfacePublisher {
         SystemSurfaceSnapshotWriter.writeNow(publication)
     }
 
-
     func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {
         // One publication at a time: the newer one waits until the cancelled one has finished, so an older Live
         // Activity update or reminder replacement can never land after a newer, more private one.

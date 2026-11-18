@@ -327,9 +327,9 @@
                         set: { if parts.indices.contains(index) { parts[index].note = $0 } }),
                     axis: .vertical
                 ) { Text.shell("Note") }
-                    .focused($focused, equals: .note(parts[index].id))
-                    .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
-                    .accessibilityIdentifier("native.record.split.note.\(index)")
+                .focused($focused, equals: .note(parts[index].id))
+                .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
+                .accessibilityIdentifier("native.record.split.note.\(index)")
             }
         }
     }

@@ -200,6 +200,9 @@
             if ledger.book?.capital.holdings.isEmpty == false { investmentBlock }
         }
 
+    }
+
+    extension CapitalRoot {
         private var investmentBlock: some View {
             Section {
                 ForEach(ledger.book?.capital.holdings ?? [], id: \.position.id) { holding in

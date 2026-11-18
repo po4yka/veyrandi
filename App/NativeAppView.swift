@@ -341,11 +341,8 @@ extension NativeAppView {
 
     private func invalidateFinancialMount() {
         sync = nil; sharing = nil; ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
-        attachmentsUnavailable = false
-        localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil; life = nil
-        overviewSnapshots.publish(nil)
-        emptyLocalRegistry = false; shell.sheet = nil
+        attachmentsUnavailable = false; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        purchases = nil; life = nil; overviewSnapshots.publish(nil); emptyLocalRegistry = false; shell.sheet = nil
     }
 
     private func configureDeletion(

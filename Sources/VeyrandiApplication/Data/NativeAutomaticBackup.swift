@@ -93,7 +93,11 @@ public actor NativeAutomaticBackupService {
         dueRun = run
         defer { dueRun = nil }
         // The system can end the night task; the capture then stops too.
-        return try await withTaskCancellationHandler { try await run.value } onCancel: { run.cancel() }
+        return try await withTaskCancellationHandler {
+            try await run.value
+        } onCancel: {
+            run.cancel()
+        }
     }
 
     private func backUpIfDue(at instant: Date, calendar: Calendar) async throws -> Bool {

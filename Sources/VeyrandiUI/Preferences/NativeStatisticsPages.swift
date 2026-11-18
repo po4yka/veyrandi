@@ -186,7 +186,8 @@
                 .focused($focused)
                 .accessibilityIdentifier("native.statistics.income")
                 .accessibilityValue(
-                    hidden && !(focused && typedWhileFocused) ? Text.shell("Amounts are hidden") : Text(verbatim: income)
+                    hidden && !(focused && typedWhileFocused)
+                        ? Text.shell("Amounts are hidden") : Text(verbatim: income)
                 )
                 .onChange(of: focused) { _, active in if !active { typedWhileFocused = false } }
                 .onChange(of: hidden) { _, _ in typedWhileFocused = false }

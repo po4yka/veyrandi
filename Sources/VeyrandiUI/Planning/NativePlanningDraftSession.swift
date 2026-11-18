@@ -140,7 +140,7 @@ public final class NativePlanningDraftSession {
 
     /// True when no draft remains. A session whose draft was never stored has nothing to discard, so the form
     /// that owns it can close.
-    public func discard() async -> Bool {
+    public func discard() async -> Bool {  // swiftlint:disable:this cyclomatic_complexity
         guard !busy else { return false }
         guard let value = draft else { return true }
         busy = true

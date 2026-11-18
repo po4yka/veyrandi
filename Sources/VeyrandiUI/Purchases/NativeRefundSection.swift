@@ -44,7 +44,13 @@
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("native.purchases.refund.credited")
                     }
-                    DatePicker(selection: Binding { date } set: { chosenDate = $0 }, displayedComponents: .date) { Text.shell("Refund date") }
+                    DatePicker(
+                        selection: Binding {
+                            date
+                        } set: {
+                            chosenDate = $0
+                        }, displayedComponents: .date
+                    ) { Text.shell("Refund date") }
                     Button {
                         Task { await record() }
                     } label: {

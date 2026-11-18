@@ -15,33 +15,9 @@ enum NativeOverviewCapitalSources {
         var rows = try accounts(read: read, context: context, linked: linked)
         var debtValues: [EntityID<Debt>: ExactQuantity?] = [:]
         for plan in debts {
-            // A debt that cannot be evaluated is a row without a value, so the other rows still read and net
-            // worth shows the gap. A stale read is not a debt defect and still fails the whole read.
-            let value: ExactQuantity?
-            do {
-                let input = try plan.calculation(events: read.ledger.events)
-                let result = try DebtEngine.evaluate(input, context: context, currentBasis: read.basis)
-                value = try result.value.map {
-                    try $0.principal.adding($0.interest).adding($0.fees).subtracting($0.overpayment)
-                }
-            } catch let error as DomainValidationError where error != .conflict {
-                value = nil
-            }
-            let sourceSigned = try value.map {
-                try plan.debt.definition.direction == .owed ? $0.scaled(by: .one.negated()) : $0
-            }
-            let signed = try sourceSigned.flatMap { try convert($0, context: context) }
-            let liability =
-                sourceSigned.map {
-                    $0.value.isNegative || ($0.value.isZero && plan.debt.definition.direction == .owed)
-                } ?? (plan.debt.definition.direction == .owed)
-            debtValues[plan.debt.id] = .some(signed)
-            rows.append(
-                .init(
-                    id: "debt:\(plan.debt.id.rawValue)", name: plan.debt.definition.name,
-                    route: .debt(plan.debt.id), signed: signed,
-                    assumedLiability: liability, signKnown: sourceSigned != nil,
-                    isEstimated: plan.debt.definition.principal.currency != query.reportingCurrency))
+            let entry = try debtRow(plan, read: read, query: query, context: context)
+            debtValues[plan.debt.id] = .some(entry.signed)
+            rows.append(entry.row)
         }
         let holdings = try holdings(read: read, query: query, context: context)
         rows.append(contentsOf: holdings.rows)
@@ -61,6 +37,38 @@ enum NativeOverviewCapitalSources {
                 ? NativeOverviewCapitalRead.total(rows.filter(\.isLiability), currency: query.reportingCurrency) : nil,
             netWorth: netWorth, quantities: holdings.quantities, debts: debtValues, noncash: noncash,
             gaps: net.gaps)
+    }
+
+    private static func debtRow(
+        _ plan: DebtPlan, read: FinancialEngineRead, query: NativeOverviewQuery, context: FinancialCalculationContext
+    ) throws -> (row: NativeOverviewCapitalRow, signed: ExactQuantity?) {
+        // A debt that cannot be evaluated is a row without a value, so the other rows still read and net
+        // worth shows the gap. A stale read is not a debt defect and still fails the whole read.
+        let value: ExactQuantity?
+        do {
+            let input = try plan.calculation(events: read.ledger.events)
+            let result = try DebtEngine.evaluate(input, context: context, currentBasis: read.basis)
+            value = try result.value.map {
+                try $0.principal.adding($0.interest).adding($0.fees).subtracting($0.overpayment)
+            }
+        } catch let error as DomainValidationError where error != .conflict {
+            value = nil
+        }
+        let sourceSigned = try value.map {
+            try plan.debt.definition.direction == .owed ? $0.scaled(by: .one.negated()) : $0
+        }
+        let signed = try sourceSigned.flatMap { try convert($0, context: context) }
+        let liability =
+            sourceSigned.map {
+                $0.value.isNegative || ($0.value.isZero && plan.debt.definition.direction == .owed)
+            } ?? (plan.debt.definition.direction == .owed)
+        return (
+            NativeOverviewCapitalRow(
+                id: "debt:\(plan.debt.id.rawValue)", name: plan.debt.definition.name,
+                route: .debt(plan.debt.id), signed: signed,
+                assumedLiability: liability, signKnown: sourceSigned != nil,
+                isEstimated: plan.debt.definition.principal.currency != query.reportingCurrency), signed
+        )
     }
 
     private static func accounts(

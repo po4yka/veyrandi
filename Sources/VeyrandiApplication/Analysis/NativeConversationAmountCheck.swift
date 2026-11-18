@@ -175,7 +175,8 @@ struct NativeConversationAmountCheck {
     }
 
     /// A number in digits passes only in four forms. A date of the input (2026-11-01). A year inside the dates of
-    /// the context, after a word that leads to a year or before a word for a year ("in 2026", "2026 года"). A day beside its month ("1 ноября", "November 1"). A whole number before the word
+    /// the context, after a word that leads to a year or before a word for a year ("in 2026", "2026 года"). A day
+    /// beside its month ("1 ноября", "November 1"). A whole number before the word
     /// that it counts ("3 days", "2 категории", "3-х месяцев", "3 of 5 records"), when the context holds that
     /// many. Any other number can be an amount.
     private func containsUncountedNumber(_ text: Substring) -> Bool {
@@ -204,8 +205,10 @@ struct NativeConversationAmountCheck {
             let year =
                 digits.count == 4 && years.contains(count)
                 && (Self.yearWords.contains(unit) || (kind == nil && dated))
-            let previous = String(before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed())
-                .lowercased()
+            let previous = String(
+                before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
+            )
+            .lowercased()
             let day = (1...31).contains(count) && (Self.months.contains(unit) || Self.months.contains(previous))
             let counted = kind.map { count <= limits[$0, default: 0] } ?? false
             guard year || day || counted || isPart(count, unit: unit, rest: tail.dropFirst(unit.count)) else {
@@ -228,6 +231,9 @@ struct NativeConversationAmountCheck {
         return whole <= limits[kind, default: 0]
     }
 
+}
+
+extension NativeConversationAmountCheck {
     private static func kind(of unit: String, count: Int) -> Counted? {
         if let entry = units[unit] { return count == 1 ? entry.kind : nil }
         if let entry = units.values.first(where: { $0.plural == unit }) { return entry.kind }

@@ -28,8 +28,9 @@ public struct NativeTripCurrencyBalance: Hashable, Sendable {
 }
 
 /// The balance of a shared trip (the Balance card and Settle up). It counts the records that the trip "spent"
-/// figure counts. Each linked expense is split equally among the members; the remainder in minor units goes to the first members, so the shares add up to the expense. Amounts
-/// stay in their own currency; nothing is converted.
+/// figure counts. Each linked expense is split equally among the members; the remainder in minor units goes to
+/// the first members, so the shares add up to the expense. Amounts stay in their own currency; nothing is
+/// converted.
 public enum NativeTripBalance {
     public static func balances(
         _ trip: NativeOverviewTrip, ledger: LedgerBook, today: FinancialDate

@@ -267,8 +267,7 @@
                     .accessibilityIdentifier("native.analysis.composer")
                 if capture?.transcriber != nil {
                     Button {
-                        composing = false
-                        voiceSheet = true
+                        composing = false; voiceSheet = true
                     } label: {
                         Image(systemName: "mic").font(.title3).foregroundStyle(.secondary)
                             .frame(minWidth: 44, minHeight: 44)
@@ -379,8 +378,7 @@
             session?.startNewThread()
             chosenUnits = nil
             if let start = pending.start, let date = NativeFinancialDay.display(start) {
-                period = .since
-                periodStart = date
+                period = .since; periodStart = date
             } else {
                 period = .month
             }

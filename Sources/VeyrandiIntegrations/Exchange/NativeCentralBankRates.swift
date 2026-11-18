@@ -20,8 +20,9 @@ public struct NativeCentralBankRates: NativeRateFeedReader {
     }
 
     /// The latest official table of the bank, each row as the rate of one unit against the bank currency. A row
-    /// whose nominal has a prime factor other than 2 and 5 has no exact decimal rate and is left out. A latest table dated after the
-    /// local `day` (the bank day started in UTC, not yet here) is followed by a read of `day`; no rows is a failure.
+    /// whose nominal has a prime factor other than 2 and 5 has no exact decimal rate and is left out. A latest
+    /// table dated after the local `day` (the bank day started in UTC, not yet here) is followed by a read of
+    /// `day`; no rows is a failure.
     public func latest(_ feed: NativeRateFeed, asOf day: FinancialDate) async throws -> [ExchangeRateBasis] {
         guard let client = clients[feed] else { throw FXError.sourceDisabled }
         var rates = try Self.rates(

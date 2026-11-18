@@ -66,7 +66,9 @@ public enum NativeLocalizedDecimalInput {
         for scalar in value.unicodeScalars {
             if (48...57).contains(scalar.value) {
                 result.unicodeScalars.append(scalar)
-            } else if let zero, (zero...zero + 9).contains(scalar.value), let digit = Unicode.Scalar(scalar.value - zero + 48) {
+            } else if let zero, (zero...zero + 9).contains(scalar.value),
+                let digit = Unicode.Scalar(scalar.value - zero + 48)
+            {
                 result.unicodeScalars.append(digit)
             } else {
                 return nil

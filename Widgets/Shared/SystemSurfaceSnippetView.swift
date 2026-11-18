@@ -132,7 +132,9 @@ struct SystemSurfaceSnippetAnswer {
     var label: String {
         if case .locked = snapshot?.state { return text("locked") }
         guard let content else { return text("No data yet") }
-        if case .due(let title) = kind { return dueLabel(Self.nextDue(title, in: content, snapshot: snapshot), title: title) }
+        if case .due(let title) = kind {
+            return dueLabel(Self.nextDue(title, in: content, snapshot: snapshot), title: title)
+        }
         if let hero = hero(content) { return isHidden ? hero.hiddenSaid : hero.said }
         guard let sentence = sentence(content) else { return text("No data yet") }
         if isHidden { return text("\(sentence.category ?? text("Expense")) this month, amounts hidden") }
@@ -265,6 +267,9 @@ struct SystemSurfaceSnippetAnswer {
         return text("\(item.title) of \(text.spoken(amount)) is due on \(date)")
     }
 
+}
+
+extension SystemSurfaceSnippetAnswer {
     /// The sentence at Title 2 in Geist, with the category as a decorative chip on a light tint fill.
     private func sentenceText(value: String, category: String?, refundsExceed: Bool) -> AttributedString {
         let plain =
