@@ -51,9 +51,7 @@ extension NativeAIAdapter {
     }
 
     /// The JSON object of a body, or an empty object for a body that is not a JSON object.
-    static func object(_ data: Data) -> [String: Any] {
-        (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
-    }
+    static func object(_ data: Data) -> [String: Any] { NativeAIJSON.object(data) ?? [:] }
 
     /// Throws the classified failure for a non-success status.
     func requireSuccess(_ response: SecureHTTPResponse) throws -> [String: Any] {
