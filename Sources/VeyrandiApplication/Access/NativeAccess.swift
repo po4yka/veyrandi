@@ -128,6 +128,7 @@ public enum NativeAccessEvaluation {
         let (status, state, validUntil) = classify(transaction, at: instant)
         // The App Store sets the purchase date. A device clock that is behind it must not hold back a verified
         // purchase, so the right starts no later than the check.
+        _ = try GrantValidity(issuedAt: transaction.purchasedAt, expiresAt: validUntil)
         let validity = try GrantValidity(issuedAt: min(transaction.purchasedAt, instant), expiresAt: validUntil)
         return NativeProductAccess(
             status: status, ownership: transaction.ownership, isSubscription: transaction.renewal != nil,

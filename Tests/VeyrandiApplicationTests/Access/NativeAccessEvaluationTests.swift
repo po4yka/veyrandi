@@ -139,5 +139,8 @@ struct NativeAccessEvaluationTests {
         #expect(result.isGranted(at: now))
         let unverified = try access(transaction(verification: .unverified, purchasedAt: ahead, expiresAt: future))
         #expect(!unverified.isGranted(at: now))
+        // A transaction that ends before it starts still grants nothing.
+        let malformed = transaction(purchasedAt: now.addingTimeInterval(10), expiresAt: ahead, renewal: .subscribed)
+        #expect(NativeAccessEvaluation.access([malformed], owner: owner, at: now).isEmpty)
     }
 }
