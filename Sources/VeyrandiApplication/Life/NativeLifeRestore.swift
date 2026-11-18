@@ -11,7 +11,7 @@ extension NativeLifeBook {
         let map = NativeLifeRestoreMap(source: source, restored: restored)
         let book = Self(
             shoppingLists: shoppingLists.map(map.list), weekendWindows: weekendWindows.map(map.window),
-            plans: plans.map(map.plan), jobs: jobs.map(map.job),
+            plans: plans.map(map.plan), planTemplates: planTemplates.map(map.template), jobs: jobs.map(map.job),
             habits: habits.map(map.habit), ownedItems: ownedItems.map(map.ownedItem))
         try book.validate()
         return book
@@ -69,6 +69,12 @@ struct NativeLifeRestoreMap {
                 id: payment.id, event: event, component: component, amount: payment.amount, stage: payment.stage,
                 role: payment.role)
         }
+        return copy
+    }
+
+    func template(_ value: NativePlanTemplate) -> NativePlanTemplate {
+        var copy = value
+        copy.category = value.category.flatMap { id($0) }
         return copy
     }
 
