@@ -49,37 +49,14 @@ struct CheckPurchaseIntent: AppIntent {
     static func dialog(_ snippet: NativePurchaseSnippet, locale: Locale) -> IntentDialog {
         guard case .preview(let envelope, let allowance, let actions) = snippet else {
             return IntentDialog(
-                LocalizedStringResource("Your check is ready. Open Veyrandi to see it.", table: "AppIntents"))
+                LocalizedStringResource("Your check is ready in Veyrandi.", table: "AppIntents"))
         }
         func money(_ value: Money) -> String {
             value.amount.decimalValue.formatted(
                 .currency(code: value.currency.code).precision(.fractionLength(value.currency.minorUnits))
                     .locale(locale))
         }
-        let budget: LocalizedStringResource
-        switch envelope {
-        case .value(let value):
-            let (name, left) = (value.envelope.name, money(value.envelope.remaining))
-            if value.after.isNegative, let over = try? value.after.negated() {
-                budget = LocalizedStringResource(
-                    "\(name): \(left) left · Over by \(money(over)) after.", table: "AppIntents")
-            } else {
-                budget = LocalizedStringResource(
-                    "\(name): \(left) left · \(money(value.after)) left after.", table: "AppIntents")
-            }
-        case .unavailable(.chooseCategory):
-            budget = LocalizedStringResource("Budget not available: Choose a category.", table: "AppIntents")
-        case .unavailable(.noBudget):
-            budget = LocalizedStringResource(
-                "Budget not available: No budget covers this category.", table: "AppIntents")
-        case .unavailable(.missingRate(let rate)):
-            let sources = rate.sources.map(\.code).formatted(.list(type: .or).locale(locale))
-            budget = LocalizedStringResource(
-                "Budget not available: No \(sources) to \(rate.target.code) rate.", table: "AppIntents")
-        case .unavailable:
-            budget = LocalizedStringResource("Budget not available.", table: "AppIntents")
-        }
-        var lines = [String(localized: budget)]
+        var lines = [String(localized: budgetLine(envelope, money: money, locale: locale))]
         if case .value(let value) = allowance {
             if let short = value.shortBy {
                 lines.append(
@@ -100,5 +77,33 @@ struct CheckPurchaseIntent: AppIntent {
                     ? LocalizedStringResource("Buy now, Wait, or Skip in Veyrandi.", table: "AppIntents")
                     : LocalizedStringResource("Buy now or Skip in Veyrandi.", table: "AppIntents")))
         return IntentDialog(stringLiteral: lines.joined(separator: " "))
+    }
+
+    /// The budget line of the preview, or the reason that it is not available.
+    private static func budgetLine(
+        _ envelope: NativeCheckLine<NativeEnvelopeAfter>, money: (Money) -> String, locale: Locale
+    ) -> LocalizedStringResource {
+        switch envelope {
+        case .value(let value):
+            let (name, left) = (value.envelope.name, money(value.envelope.remaining))
+            if value.after.isNegative, let over = try? value.after.negated() {
+                return LocalizedStringResource(
+                    "\(name): \(left) left · Over by \(money(over)) after.", table: "AppIntents")
+            } else {
+                return LocalizedStringResource(
+                    "\(name): \(left) left · \(money(value.after)) left after.", table: "AppIntents")
+            }
+        case .unavailable(.chooseCategory):
+            return LocalizedStringResource("Budget not available: Choose a category.", table: "AppIntents")
+        case .unavailable(.noBudget):
+            return LocalizedStringResource(
+                "Budget not available: No budget covers this category.", table: "AppIntents")
+        case .unavailable(.missingRate(let rate)):
+            let sources = rate.sources.map(\.code).formatted(.list(type: .or).locale(locale))
+            return LocalizedStringResource(
+                "Budget not available: No \(sources) to \(rate.target.code) rate.", table: "AppIntents")
+        case .unavailable:
+            return LocalizedStringResource("Budget not available.", table: "AppIntents")
+        }
     }
 }

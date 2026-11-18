@@ -24,8 +24,9 @@ struct NativePurchaseSnippetTests {
 
     @Test("90.00 with 50.00 left: over by 40.00 after, 5.00 → 0.00 a day, then Buy now, Wait 1 day, and Skip")
     func preview() throws {
-        guard case .preview(let envelope, let allowance, let actions) = NativePurchaseSnippet(
-            try check("90.00"), amountsHidden: false)
+        guard
+            case .preview(let envelope, let allowance, let actions) = NativePurchaseSnippet(
+                try check("90.00"), amountsHidden: false)
         else {
             Issue.record("No preview")
             return
@@ -46,8 +47,9 @@ struct NativePurchaseSnippetTests {
 
     @Test("Below the first tier Wait is not offered: 24.99 leaves 25.01 and 5.00 → 2.50 a day")
     func belowTheFirstTier() throws {
-        guard case .preview(let envelope, let allowance, let actions) = NativePurchaseSnippet(
-            try check("24.99"), amountsHidden: false)
+        guard
+            case .preview(let envelope, let allowance, let actions) = NativePurchaseSnippet(
+                try check("24.99"), amountsHidden: false)
         else {
             Issue.record("No preview")
             return
@@ -64,8 +66,9 @@ struct NativePurchaseSnippetTests {
 
     @Test("With no category the budget line is not available; hidden amounts or no check give generic text")
     func gapsAndPrivacy() throws {
-        guard case .preview(let envelope, let allowance, let actions) = NativePurchaseSnippet(
-            try check("90.00", category: false), amountsHidden: false)
+        guard
+            case .preview(let envelope, let allowance, let actions) = NativePurchaseSnippet(
+                try check("90.00", category: false), amountsHidden: false)
         else {
             Issue.record("No preview")
             return

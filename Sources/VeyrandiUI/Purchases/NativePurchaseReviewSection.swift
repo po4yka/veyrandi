@@ -43,15 +43,7 @@
                 }
                 ForEach(returns) { reminder in
                     LabeledContent {
-                        // A reminder whose time has passed sends no late notification; the row says so.
-                        if let today,
-                            NativePurchaseReviews.reminderPassed(
-                                reminder, today: today, hour: Calendar.current.component(.hour, from: Date()))
-                        {
-                            Text.shell("Reminder time passed")
-                        } else {
-                            Text.shell("Remind on \(text.day(reminder.remindOn))")
-                        }
+                        remindLine(reminder)
                     } label: {
                         Text(verbatim: NativePurchaseCatalog.title(of: reminder.event, in: ledger.book))
                         Text.shell("Return by \(text.day(reminder.returnBy))")
@@ -63,6 +55,16 @@
                 Text.shell(
                     "Purchases from the waiting list, and purchases of \(minimum) or more in the categories you chose."
                 )
+            }
+        }
+
+        /// A reminder whose time has passed sends no late notification; the row says so.
+        @ViewBuilder private func remindLine(_ reminder: NativeReturnReminder) -> some View {
+            let hour = Calendar.current.component(.hour, from: Date())
+            if let today, NativePurchaseReviews.reminderPassed(reminder, today: today, hour: hour) {
+                Text.shell("Reminder time passed")
+            } else {
+                Text.shell("Remind on \(text.day(reminder.remindOn))")
             }
         }
 

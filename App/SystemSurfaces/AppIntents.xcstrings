@@ -2062,19 +2062,19 @@
         }
       }
     },
-    "Your check is ready. Open Veyrandi to see it." : {
+    "Your check is ready in Veyrandi." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your check is ready. Open Veyrandi to see it."
+            "value" : "Your check is ready in Veyrandi."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверка готова. Откройте Veyrandi, чтобы посмотреть."
+            "value" : "Проверка готова в Veyrandi."
           }
         }
       }

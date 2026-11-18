@@ -152,9 +152,9 @@ public struct NativePurchaseCheck: Hashable, Sendable {
     }
 
     /// The first rate that the check lacks, in the order of the sheet, for its one "Add a rate" action: the envelope
-    /// and the allowance, the work hours, the goal delay, the similar total, the saving time, then the wait. When that
-    /// rate is saved, the check names the next one. `includingTotal` is false when hidden amounts hide the similar total and
-    /// its caption.
+    /// and the allowance, the work hours, the goal delay, the similar total, the saving time, then the wait. When
+    /// that rate is saved, the check names the next one. `includingTotal` is false when hidden amounts hide the
+    /// similar total and its caption.
     public func missingRate(includingTotal: Bool) -> NativeMissingRate? {
         var total: NativeMissingRate?
         if includingTotal, case .value(let value) = similar, case .missingRate(let rate) = value.total { total = rate }

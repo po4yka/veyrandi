@@ -45,7 +45,8 @@ struct NativeWalletReplyTests {
             try NativeWalletReply.allowance(after: payment, in: budget("620.00"), today: today)
                 == (try Money("57.72", currency: .eur)))
         // 100.00 − 42.80 = 57.20 left, and 57.20 ÷ 10 = 5.72 a day.
-        #expect(try NativeWalletReply.left(after: payment, in: budget("100.00")) == (try Money("57.20", currency: .eur)))
+        #expect(
+            try NativeWalletReply.left(after: payment, in: budget("100.00")) == (try Money("57.20", currency: .eur)))
         #expect(
             try NativeWalletReply.allowance(after: payment, in: budget("100.00"), today: today)
                 == (try Money("5.72", currency: .eur)))

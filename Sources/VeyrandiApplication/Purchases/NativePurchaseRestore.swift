@@ -1,8 +1,8 @@
 public import VeyrandiCore
 
 extension NativePurchaseBook {
-    /// The book of a restored space. Each reference to a record, a category, a payee, a tag, or a goal allocation moves to
-    /// its restored identity; a reference that the restore did not keep is dropped, so it never attaches to an
+    /// The book of a restored space. Each reference to a record, a category, a payee, a tag, or a goal allocation
+    /// moves to its restored identity; a reference that the restore did not keep is dropped, so it never attaches to an
     /// unrelated record. Pending Wallet drafts stay pending.
     public func restoring(from source: SpaceID, using restored: LedgerRestoredBook) throws -> Self {
         guard restored.book.spaceID != source else { throw DomainValidationError.scopeMismatch }

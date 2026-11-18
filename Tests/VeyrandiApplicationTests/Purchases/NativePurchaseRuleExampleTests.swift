@@ -190,7 +190,7 @@ struct NativePurchaseRuleExampleTests {
         #expect(answered(.noIncome) == 1)
     }
 
-    @Test("Rule 9: 600.00 in 6 payments with 18.00 interest is 618.00, 103.00 a payment; 1, 121, or a negative fee fail")
+    @Test("Rule 9: 600.00 in 6 payments with 18.00 interest is 618.00, 103.00 a payment; 1, 121, a negative fee fail")
     func financing() throws {
         let first = try fixture.day(11, 5)
         let terms = try NativePayInParts(
