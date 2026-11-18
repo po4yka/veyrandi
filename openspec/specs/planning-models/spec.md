@@ -2007,6 +2007,10 @@ The native application SHALL retain scoped typed planning drafts in a local draf
 - **WHEN** the draft refers to a retained common review
 - **THEN** abandonment requires the exact review and a current authoritative receipt check
 - **AND** a known accepted receipt remains accepted, and an unresolved outcome cannot silently become a discarded or changed command
+- **WHEN** the draft refers to a common review that is no longer retained
+- **THEN** the discard runs the authoritative receipt check under the store lock with the operation identity and payload digest of the draft
+- **AND** a command with no accepted receipt gets a durable cancellation, so it can never run, and only then is the draft removed
+- **AND** an accepted receipt keeps the draft as saved, and a check that cannot run keeps the draft and its unresolved state
 
 #### Scenario: Old review context cannot authorize a new owner scope
 - **WHEN** the store, principal, access revision or book scope changes after a planning draft is retained

@@ -165,3 +165,41 @@ private func executorAttempt<Value: Sendable>(
 ) async -> Result<Value, any Error> {
     do { return .success(try await operation()) } catch { return .failure(error) }
 }
+
+extension NativeReviewExecutorRecoveryTests {
+    @Test("A lost review with no receipt is cancelled, and its command can never run after that")
+    func abandonWithoutARetainedReviewRecordsACancellation() async throws {
+        let fixture = try await ReviewedExecutorFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.folder) }
+        let review = fixture.review, space = fixture.base.space
+        // A form that still holds its command asks with `abandon`, which keeps the refusal.
+        await #expect(throws: DomainValidationError.conflict) {
+            try await fixture.executor.abandon(
+                operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+                expectedBasis: review.basis, at: fixture.base.instant)
+        }
+        #expect(try await fixture.executor.cancelledCommands(spaceID: space).isEmpty)
+        let outcome = try await fixture.executor.cancelLostReview(
+            operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+            expectedBasis: review.basis, at: fixture.base.instant)
+        #expect(outcome.disposition == .discarded && outcome.read == fixture.source)
+        #expect(try await fixture.executor.cancelledCommands(spaceID: space).map(\.operationID) == [review.operationID])
+        await #expect(throws: DomainValidationError.conflict) {
+            try await fixture.executor.execute(review, at: fixture.base.instant)
+        }
+    }
+
+    @Test("A lost review whose command has a receipt stays saved and gets no cancellation")
+    func abandonWithoutARetainedReviewKeepsAnAcceptedReceipt() async throws {
+        let fixture = try await ReviewedExecutorFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.folder) }
+        let review = fixture.review, space = fixture.base.space
+        try await fixture.reviews.retain(review)
+        _ = try await fixture.executor.execute(review, at: fixture.base.instant)
+        let outcome = try await fixture.executor.cancelLostReview(
+            operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+            expectedBasis: review.basis, at: fixture.base.instant)
+        #expect(outcome.disposition == .saved)
+        #expect(try await fixture.executor.cancelledCommands(spaceID: space).isEmpty)
+    }
+}
