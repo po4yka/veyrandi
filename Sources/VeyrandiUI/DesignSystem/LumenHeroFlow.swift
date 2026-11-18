@@ -59,10 +59,17 @@
         var body: some View {
             let flows = appeared && visible && scenePhase == .active && !reduceMotion && !lowPower
             KeyframeAnimator(initialValue: 1.0, trigger: refill) { progress in
-                TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !flows)) { timeline in
-                    LumenHeroCurrentBody(
-                        lit: Double(lit), progress: reduceMotion ? 1 : (shown ? progress : 0), press: pressed ? 1 : 0,
-                        time: reduceMotion ? 0 : flowTime(at: timeline.date, pace: pace), mood: mood, spent: spent)
+                let drawn = reduceMotion ? 1 : (shown ? progress : 0)
+                ZStack {
+                    // The glow is not in the frames of the flow: a blur for each frame costs too much.
+                    LumenHeroCurrentGlow(
+                        lit: Double(lit), progress: drawn, press: pressed ? 1 : 0, time: reduceMotion ? 0 : nil,
+                        mood: mood)
+                    TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !flows)) { timeline in
+                        LumenHeroCurrentBody(
+                            lit: Double(lit), progress: drawn,
+                            time: reduceMotion ? 0 : flowTime(at: timeline.date, pace: pace), mood: mood, spent: spent)
+                    }
                 }
             } keyframes: { _ in
                 KeyframeTrack {
@@ -148,19 +155,18 @@
         }
     }
 
-    /// The thread count, the drawn part, and the press are animatable, so a change lifts or lowers the threads
-    /// one after the other. One `Canvas` draws all threads in one layer.
-    private struct LumenHeroCurrentBody: View, Animatable {
-        /// The threads of the difference. A part of a thread shows only while the count changes.
+    /// The glow of the difference: its threads, wide and soft, under the sharp threads. It is a drawing of its own
+    /// that changes only with the difference, the drawn part, and a press, so no frame of the flow has a blur.
+    /// The threads of the flow move a few points around it. A larger difference has a stronger glow, and a press
+    /// makes it stronger. Increase Contrast has no glow.
+    private struct LumenHeroCurrentGlow: View, Animatable {
         var lit: Double
-        /// The part of the current that is drawn, from 0 to 1.
         var progress: Double
         /// The press on the hero, from 0 to 1.
         var press: Double
-        /// The time of the flow in seconds, at the speed of the flow.
-        let time: Double
+        /// The time of a current that does not flow; nil gives the middle form of a current that flows.
+        let time: Double?
         let mood: LumenMood
-        let spent: [LumenHeroPart]
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
@@ -173,58 +179,114 @@
         }
 
         var body: some View {
-            let count = LumenHeroThreads.count
+            let shape = LumenHeroCurrentShape(lit: lit, progress: progress, time: time, mood: mood)
+            let glow = LumenHeroCurrentPaint.glow(mood: mood, color: mood.arc(tint: Lumen.tint(palette))[1])
+            let strength = colorScheme == .dark ? 0.8 : 0.3
+            return Canvas { context, size in
+                guard size.width > 0, shape.litCount > 0, contrast != .increased else { return }
+                var threads = Path()
+                for index in 0..<shape.litCount { threads.addPath(shape.thread(index, width: size.width)) }
+                let share = 0.7 + 0.3 * Double(shape.litCount) / Double(LumenHeroThreads.count)
+                context.opacity = min(strength * share * (1 + 0.4 * press), 1)
+                context.addFilter(.blur(radius: 8))
+                context.stroke(
+                    threads, with: .linearGradient(glow, startPoint: .zero, endPoint: CGPoint(x: size.width, y: 0)),
+                    style: StrokeStyle(lineWidth: line * 2.6, lineCap: .round))
+            }
+            .frame(height: LumenHeroCurrentShape.height)
+            .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
+        }
+    }
+
+    /// The threads of the current and the light that runs along them. The thread count and the drawn part are
+    /// animatable, so a change lifts or lowers the threads one after the other. One `Canvas` draws all threads in
+    /// one layer; threads with the same light are one stroke, so a frame of the flow has few strokes.
+    private struct LumenHeroCurrentBody: View, Animatable {
+        /// The threads of the difference. A part of a thread shows only while the count changes.
+        var lit: Double
+        /// The part of the current that is drawn, from 0 to 1.
+        var progress: Double
+        /// The time of the flow in seconds, at the speed of the flow.
+        let time: Double
+        let mood: LumenMood
+        let spent: [LumenHeroPart]
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.layoutDirection) private var direction
+        @Environment(\.nativePalette) private var palette
+        @ScaledMetric(relativeTo: .body) private var line: CGFloat = 1.4
+
+        var animatableData: AnimatablePair<Double, Double> {
+            get { .init(lit, progress) }
+            set { (lit, progress) = (newValue.first, newValue.second) }
+        }
+
+        var body: some View {
             let plain = contrast == .increased
             let dark = colorScheme == .dark
             let shape = LumenHeroCurrentShape(lit: lit, progress: progress, time: time, mood: mood)
-            let paint = LumenHeroCurrentPaint(
-                mood: mood, tint: Lumen.tint(palette), dark: dark, plain: plain, lit: shape.litCount, spent: spent)
-            return Canvas { context, size in
-                // A current with no width has no place for a thread.
-                guard size.width > 0 else { return }
-                let across = CGPoint(x: size.width, y: 0)
-                let threads = (0..<count).map { shape.thread($0, width: size.width) }
-                // Increase Contrast keeps the sharp threads only.
-                if shape.litCount > 0, !plain {
-                    context.drawLayer { layer in
-                        layer.addFilter(.blur(radius: 8))
-                        // A larger difference has a stronger glow. The glow breathes slowly, and a press makes
-                        // it stronger.
-                        let share = 0.7 + 0.3 * Double(shape.litCount) / Double(count)
-                        let breath = (1 + 0.1 * sin(time * 1.3)) * (1 + 0.4 * press)
-                        layer.opacity = min((dark ? 0.8 : 0.3) * share * breath, 1)
-                        for path in threads.prefix(shape.litCount) {
-                            layer.stroke(
-                                path, with: .linearGradient(paint.glow, startPoint: .zero, endPoint: across),
-                                style: StrokeStyle(lineWidth: line * 2.6, lineCap: .round))
-                        }
-                    }
-                }
-                for (index, path) in threads.enumerated() {
-                    let light = paint.light(index)
-                    let width = (index < shape.litCount ? line + 0.2 : line) + (plain ? 0.5 : 0)
-                    context.stroke(
-                        path, with: .linearGradient(light, startPoint: .zero, endPoint: across),
-                        style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
-                    drawRun(index, shape: shape, light: light, width: size.width, in: &context)
-                }
+            let frame = LumenHeroCurrentFrame(
+                shape: shape,
+                paint: LumenHeroCurrentPaint(
+                    mood: mood, tint: Lumen.tint(palette), dark: dark, plain: plain, lit: shape.litCount, spent: spent),
+                time: time, line: line, dark: dark, plain: plain)
+            // A canvas shows each drawing on the main thread and waits for it. At 30 frames each second the main
+            // thread then has no idle time, so the canvas draws on another thread. The frame is a value with no
+            // main actor state, and the closure is `@Sendable`, so the drawing has no place on the main actor.
+            return Canvas(rendersAsynchronously: true) { @Sendable context, size in
+                frame.draw(in: &context, size: size)
             }
             .frame(height: LumenHeroCurrentShape.height)
             // The current runs with the reading direction: it draws left to right and mirrors as one image.
             .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
         }
+    }
+
+    /// One frame of the threads as values, for a drawing on a thread that is not the main thread.
+    private struct LumenHeroCurrentFrame: Sendable {
+        let shape: LumenHeroCurrentShape
+        let paint: LumenHeroCurrentPaint
+        /// The time of the flow in seconds, at the speed of the flow.
+        let time: Double
+        let line: CGFloat
+        let dark: Bool
+        let plain: Bool
+
+        func draw(in context: inout GraphicsContext, size: CGSize) {
+            // A current with no width has no place for a thread.
+            guard size.width > 0 else { return }
+            let across = CGPoint(x: size.width, y: 0)
+            var strokes: [(light: Gradient, lit: Bool, threads: Path)] = []
+            for index in 0..<LumenHeroThreads.count {
+                let light = paint.light(index)
+                let lit = index < shape.litCount
+                let thread = shape.thread(index, width: size.width)
+                if let last = strokes.indices.last, strokes[last].light == light, strokes[last].lit == lit {
+                    strokes[last].threads.addPath(thread)
+                } else {
+                    strokes.append((light, lit, thread))
+                }
+            }
+            for stroke in strokes {
+                let weight = (stroke.lit ? line + 0.2 : line) + (plain ? 0.5 : 0)
+                context.stroke(
+                    stroke.threads, with: .linearGradient(stroke.light, startPoint: .zero, endPoint: across),
+                    style: StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
+            }
+            for index in 0..<LumenHeroThreads.count {
+                drawRun(index, light: paint.light(index), width: size.width, in: &context)
+            }
+        }
 
         /// The run of thread `index`: a short brighter part that moves from the leading side to the trailing
         /// side, so the eye sees the direction of the money. It goes out where the light of its thread goes out,
         /// and it stays to the head of a thread that keeps its light.
-        private func drawRun(
-            _ index: Int, shape: LumenHeroCurrentShape, light: Gradient, width: CGFloat,
-            in context: inout GraphicsContext
-        ) {
+        private func drawRun(_ index: Int, light: Gradient, width: CGFloat, in context: inout GraphicsContext) {
+            let mood = shape.mood
             guard mood != .neutral else { return }
             // Each thread has its own speed and its own start, so the runs do not move as one line.
             let seed = Double((index * 37) % LumenHeroThreads.count) / Double(LumenHeroThreads.count)
-            let turn = (shape.time * (0.12 + 0.06 * seed) + seed * 7).truncatingRemainder(dividingBy: 1)
+            let turn = (time * (0.12 + 0.06 * seed) + seed * 7).truncatingRemainder(dividingBy: 1)
             // The run is past the trailing edge before its turn starts again.
             let head = CGFloat(turn) * 1.35 - 0.1
             let lit = index < shape.litCount
@@ -242,9 +304,8 @@
             guard strength > 0.02, end - start > 3 else { return }
             // White shows on the dark page only. On the light page the run is a heavier part in the color that
             // its thread has at that place, so a run never has a color that its thread does not have.
-            let dark = colorScheme == .dark
             let color = dark ? Color.white : LumenHeroCurrentPaint.color(of: light, at: min(max(head - 0.05, 0), 1))
-            strength *= dark ? 0.6 : 1
+            strength *= dark ? 0.6 : 0.8
             let run = Gradient(stops: [
                 .init(color: color.opacity(0), location: 0), .init(color: color.opacity(strength), location: 0.8),
                 .init(color: color.opacity(0), location: 1),
@@ -253,12 +314,12 @@
             context.stroke(
                 shape.part(index, width: width, from: start, to: end),
                 with: .linearGradient(run, startPoint: CGPoint(x: tail, y: 0), endPoint: CGPoint(x: front, y: 0)),
-                style: StrokeStyle(lineWidth: line + (dark ? 0.7 : 1.2), lineCap: .butt, lineJoin: .round))
+                style: StrokeStyle(lineWidth: line + 0.7, lineCap: .butt, lineJoin: .round))
         }
     }
 
     /// The colors of the current at one moment: the light of each thread along the width.
-    private struct LumenHeroCurrentPaint {
+    private struct LumenHeroCurrentPaint: Sendable {
         let mood: LumenMood
         /// The two colors of the mood, from the start of a lit thread to its head.
         let stops: [Color]
@@ -285,10 +346,9 @@
             out = zip(spent, counts).flatMap { part, count in Array(repeating: part.color, count: count) }
         }
 
-        /// The glow of the difference along the width: the same threads, wide and soft, under the sharp ones.
-        var glow: Gradient {
-            let color = stops[1]
-            return Gradient(
+        /// The glow of the difference along the width: strong where the threads keep their light.
+        static func glow(mood: LumenMood, color: Color) -> Gradient {
+            Gradient(
                 stops: mood == .surplus
                     ? [.init(color: color.opacity(0), location: 0.28), .init(color: color, location: 0.7)]
                     : [.init(color: color, location: 0.25), .init(color: color.opacity(0), location: 0.62)])
@@ -348,13 +408,13 @@
     }
 
     /// The form of the current at one moment: where each thread runs.
-    private struct LumenHeroCurrentShape {
+    private struct LumenHeroCurrentShape: Sendable {
         /// The threads of the difference, as the count changes.
         let lit: Double
         /// The part of the current that is drawn, from 0 to 1.
         let progress: Double
-        /// The time of the flow in seconds, at the speed of the flow.
-        let time: Double
+        /// The time of the flow in seconds, at the speed of the flow; nil gives the middle form, with no wave.
+        let time: Double?
         let mood: LumenMood
 
         private static let pitch: CGFloat = 2.3
@@ -387,7 +447,8 @@
                 // The count as it changes, so the head keeps its form with no step.
                 let middle = max(CGFloat(lit) - 1, 0) / 2
                 let away = litCount > 1 ? abs(CGFloat(index) - middle) / max(middle, 1) : 0
-                let inset = 2 + pow(away, 1.4) * min(CGFloat(litCount) * Self.pitch, 30)
+                // The head stops before the edge, so the edge of the hero does not cut its glow.
+                let inset = 14 + pow(away, 1.4) * min(CGFloat(litCount) * Self.pitch, 30)
                 if mood == .deficit { start = inset } else { end = width - inset }
             }
             let drawn = min(max(progress * 1.3 - 0.3 * Double(index) / Double(LumenHeroThreads.count), 0), 1)
@@ -415,15 +476,18 @@
         private func level(_ index: Int, at offset: CGFloat, width: CGFloat) -> CGFloat {
             let part = offset / width
             let threads = CGFloat(LumenHeroThreads.count)
-            let flow = CGFloat(time)
-            // The whole current sways, and it turns as a ribbon does: its threads come closer and part again.
-            // The two waves move to the trailing side with the time.
-            let turn = 1 + 0.14 * sin(part * .pi * 2.1 + 2.2 - flow * 0.3)
             var top = Self.lift + Self.pad + Self.sway + threads * Self.pitch * 0.57
-            top += Self.sway * sin(part * .pi * 1.6 + 0.3 - flow * 0.45)
+            var turn: CGFloat = 1
+            if let time {
+                let flow = CGFloat(time)
+                // The whole current sways, and it turns as a ribbon does: its threads come closer and part
+                // again. The two waves move to the trailing side with the time.
+                turn += 0.14 * sin(part * .pi * 2.1 + 2.2 - flow * 0.3)
+                top += Self.sway * sin(part * .pi * 1.6 + 0.3 - flow * 0.45)
+                // Each thread has a small wave of its own, so the current moves as water does.
+                top += 0.5 * sin(part * .pi * 5 - flow * 1.1 + CGFloat(index) * 0.4)
+            }
             top += (CGFloat(index) - (threads - 1) / 2) * Self.pitch * turn
-            // Each thread has a small wave of its own, so the current moves as water does.
-            top += 0.5 * sin(part * .pi * 5 - flow * 1.1 + CGFloat(index) * 0.4)
             if index < litCount {
                 // The threads leave the current one after the other, the outer thread first.
                 let leave = width * 0.14 + CGFloat(index) * min(width * 0.013, width * 0.24 / CGFloat(max(lit, 1)))

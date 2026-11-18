@@ -49,7 +49,7 @@
                     }
                     .accessibilityIdentifier("native.purchases.open")
                 } header: {
-                    Text.shell("Waiting")
+                    Text.shell("Waiting").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

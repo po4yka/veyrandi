@@ -47,7 +47,7 @@ static float lumenGrain(float2 pixel) {
 /// The alpha of each color is the strongest field that keeps the contrast of the text on that color, so the mix
 /// is never stronger than its colors permit. A curtain has the part `crown` of that strength from the top of
 /// the screen to `top` points (the bars). Below that line it falls to the part `base`, which it reaches at
-/// `reach` points. `time` is in seconds; a fixed time gives the still form for Reduce Motion. `scale` is the number of
+/// `reach` points. The weak tint between the curtains falls in the same way, from 70 % to 25 % of a curtain. `time` is in seconds; a fixed time gives the still form for Reduce Motion. `scale` is the number of
 /// pixels in a point. Five noise reads for each pixel; no texture read.
 [[ stitchable ]] half4 lumenAurora(
     float2 position, half4 color, float time, half4 first, half4 second, half4 third, float2 seed,
@@ -65,16 +65,19 @@ static float lumenGrain(float2 pixel) {
     float wide = lumenNoise(float2(1.2 * q.x - 0.9 * q.y, 0.9 * q.x + 1.2 * q.y) + time * float2(0.245, 0.088));
     float fine = lumenNoise(float2(1.38 * q.x + 1.84 * q.y, -1.84 * q.x + 1.38 * q.y)
                             + float2(0.0, 53.0) + time * float2(-0.208, 0.189));
-    // A quarter of the strength is at each place, so no launch shows an empty page.
-    float light = 0.25 + 0.75 * smoothstep(0.3, 0.75, 0.65 * wide + 0.35 * fine);
+    float depth = max(position.y - top, 0.0) / max(reach, 1.0);
+    float fall = 1.0 - smoothstep(0.0, 1.0, depth);
+    // A quarter of the strength is at each place, so no launch shows an empty page. Under the bars the
+    // weakest place has 70 %: the noise there cannot be weaker than the field below, so the top is always
+    // the strongest part.
+    float least = 0.25 + 0.45 * fall;
+    float light = least + (1.0 - least) * smoothstep(0.3, 0.75, 0.65 * wide + 0.35 * fine);
     float hue = 9.4248 * lumenNoise(float2(0.5 * q.x + 0.3 * q.y, -0.3 * q.x + 0.5 * q.y)
                                     + float2(11.7, 0.0) + time * float2(-0.08, 0.064));
     float3 weight = 0.5 + 0.5 * cos(hue - float3(0.0, 2.0944, 4.1888));
     // The squares make each color zone clear; their sum is constant, so the division keeps the brightness.
     weight = weight * weight / 1.125;
     half4 mixed = first * half(weight.x) + second * half(weight.y) + third * half(weight.z);
-    float depth = max(position.y - top, 0.0) / max(reach, 1.0);
-    float fall = 1.0 - smoothstep(0.0, 1.0, depth);
     half4 lit = mixed * half(clamp((base + (crown - base) * fall) * light, 0.0, 1.0));
     // A dither of one step of 8 bits with a triangular spread, as the last step, so the weak field shows no
     // bands. It fades out with the field, so a page with no field gets no grain.

@@ -27,7 +27,7 @@
                         Text.shell("Changes were not saved").accessibilityIdentifier("native.capital.snapshot.failure")
                     }
                 } header: {
-                    Text.shell("Snapshots")
+                    Text.shell("Snapshots").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

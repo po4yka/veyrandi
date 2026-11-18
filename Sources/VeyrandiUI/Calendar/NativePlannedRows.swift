@@ -79,6 +79,7 @@
                     } amount: {
                         if let total = text.total(group) { Text(verbatim: total).monospacedDigit() }
                     }
+                    .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused(focus, equals: group.date)

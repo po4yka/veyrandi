@@ -59,13 +59,14 @@
         /// No values to judge: empty, future, hidden, loading, or an error.
         case neutral
 
-        /// The three stops of the light. The neutral mood has no mint, because mint tells a surplus.
+        /// The three stops of the light. The neutral mood has no mint, because mint tells a surplus; its third
+        /// stop is a sky blue that no other mood has.
         var stops: [Color] {
             let names =
                 switch self {
                 case .surplus: ["LumenSurplusA", "LumenSurplusB", "LumenSurplusC"]
                 case .deficit: ["LumenDeficitA", "LumenDeficitB", "LumenDeficitC"]
-                case .neutral: ["LumenSurplusB", "LumenSurplusC", "LumenSurplusB"]
+                case .neutral: ["LumenSurplusB", "LumenSurplusC", "LumenNeutralC"]
                 }
             return names.map { Color($0, bundle: .module) }
         }
@@ -78,8 +79,8 @@
             case (.surplus, _): [0.61, 0.32, 0.44]
             case (.deficit, .dark): [0.32, 0.40, 0.53]
             case (.deficit, _): [0.63, 0.32, 0.46]
-            case (.neutral, .dark): [0.45, 0.53, 0.45]
-            case (.neutral, _): [0.32, 0.44, 0.32]
+            case (.neutral, .dark): [0.45, 0.53, 0.40]
+            case (.neutral, _): [0.32, 0.44, 0.52]
             }
         }
     }

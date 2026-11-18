@@ -38,7 +38,7 @@
                             .accessibilityIdentifier("native.analytics.trips")
                         }
                     } header: {
-                        Text.shell("Reports")
+                        Text.shell("Reports").foregroundStyle(Lumen.secondaryInk)
                     }
                     NativeAnalyticsPurchaseRows()
                 }

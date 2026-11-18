@@ -182,7 +182,7 @@
                 Section {
                     ForEach(missing, id: \.id) { position in row(position) }
                 } header: {
-                    Text.shell("Without a value")
+                    Text.shell("Without a value").foregroundStyle(Lumen.secondaryInk)
                 } footer: {
                     Text.shell("Add a price or a rate to complete net worth.")
                 }
@@ -193,7 +193,7 @@
                 Section {
                     ForEach(converted, id: \.id) { position in row(position) }
                 } header: {
-                    Text.shell("Converted values")
+                    Text.shell("Converted values").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
@@ -212,7 +212,7 @@
                     Text.shell("Currency and rates")
                 }
             } header: {
-                Text.shell("Rates")
+                Text.shell("Rates").foregroundStyle(Lumen.secondaryInk)
             }
         }
         private func row(_ position: NativeOverviewPosition) -> some View {

@@ -208,7 +208,7 @@
                     )
                 }
             } header: {
-                Text.shell("Budgets")
+                Text.shell("Budgets").foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -241,7 +241,7 @@
                 }
                 subscriptionListLinks
             } header: {
-                Text.shell("Subscriptions")
+                Text.shell("Subscriptions").foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -333,7 +333,7 @@
                     .accessibilityIdentifier("native.goal.row.\(goal.id.rawValue.uuidString)")
                 }
             } header: {
-                Text.shell("Goals")
+                Text.shell("Goals").foregroundStyle(Lumen.secondaryInk)
             }
         }
 

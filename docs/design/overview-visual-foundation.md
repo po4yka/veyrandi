@@ -38,17 +38,21 @@ data is the light:
 | --- | --- | --- |
 | `surplus` | income is equal to or more than spending | mint, azure, violet |
 | `deficit` | spending is more than income | amber, coral, magenta |
-| `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet |
+| `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet, sky |
 
 The aurora is fixed to the screen; the page scrolls over it. Each color has
 a limit: 92 % of the alpha at which the secondary ink still has 4.5:1 on that
 color (`LumenMood.limits`). In light mode the limits are 61 %, 32 %, and 44 %
 for mint, azure, and violet, and 63 %, 32 %, and 46 % for amber, coral, and
-magenta. A curtain has two strengths. Under the bars it has the full limits
+magenta, and 52 % for sky. A curtain has two strengths. Under the bars it has the full limits
 (the crown). Below the bars it falls to 70 % of the limits, which it reaches
 420 pt below them. When the page scrolls 200 pt, that depth falls to 180 pt,
-so the cards have a calm ground. Dark mode uses 75 % of these strengths,
-because a color shows more on the near-black page.
+so the cards have a calm ground. The tint between the curtains falls in
+the same way, from 70 % of a curtain under the bars to 25 % below, so the
+top is always the strongest part. Dark mode uses 75 % of these strengths,
+because a color shows more on the near-black page. The neutral mood uses
+40 % in dark mode, so a root that tells no state of the month is quieter
+than the Overview root.
 
 Page text can be at each place below the bars, so no strength goes above the
 limits. A mix of two colors is darker than each of them, so the lowest
@@ -59,8 +63,8 @@ mode. Only marks and deltas take color.
 
 Noise makes the curtains, and a random seed moves the noise at each launch,
 so no two launches show the same pattern. A screen shows two or three
-curtains on a weak tint of the same colors: a quarter of the strength is at
-each place, so no launch shows an empty page. A curtain is about 2.5 times
+curtains on a weak tint of the same colors: a quarter of the strength or
+more is at each place, so no launch shows an empty page. A curtain is about 2.5 times
 longer down the page than across it, and it leans. The layers of noise go in
 different directions at about 40 pt each second, so the curtains change
 their form and the field has no common drift. A second noise bends
@@ -83,7 +87,8 @@ The values are in `color-tokens.json`, section `lumen`.
   expense); warning `OverviewWarning`; an overspend only uses
   `OverviewNegative`.
 - Aurora stops, dark: surplus `#19C3A6`, `#2F7BFF`, `#6B4BFF`; deficit
-  `#FF9F1C`, `#FF5A3C`, `#C2337A`. The light values are the pastel forms.
+  `#FF9F1C`, `#FF5A3C`, `#C2337A`; the sky of the neutral mood `#1E9BD8`.
+  The light values are the pastel forms.
 - A tile can carry a wash of the color of its subject (`lumenCard(hue:)`):
   the top category, income green for Net worth, warning for Liabilities, the
   tint for the others. The wash adds no meaning that the title does not give.
@@ -139,8 +144,8 @@ The values are in `color-tokens.json`, section `lumen`.
   threads to the trailing side. A light runs along each thread from the
   leading side: it goes out where the light of its thread goes out, and it
   reaches the head of a thread that keeps its light, so the motion shows the
-  direction of the money. The glow of the difference breathes slowly, and a
-  press and hold makes it stronger. The values of the period set the flow:
+  direction of the money. A press and hold makes the glow of the difference
+  stronger. The values of the period set the flow:
   more spending as a part of the income makes it faster, from about half of
   the base speed to about twice, and a larger difference has a stronger
   glow. On the light page a moving light has the color that its thread has
@@ -169,8 +174,12 @@ VoiceOver reads the spoken amount form
    them, then the summary sentence. At an accessibility text size the order
    is caption, figure, sentence, then the current. The current shows with no
    light when the totals are not complete, the amounts are hidden, or the
-   hero loads, so the hero keeps its height. One `Canvas` draws the current,
-   with no shader. Increase Contrast draws heavier threads
+   hero loads, so the hero keeps its height. Two `Canvas` layers draw the
+   current, with no shader. The glow is a layer of its own that changes only
+   with the difference and a press, so no frame of the flow has a blur. The
+   threads draw on a thread that is not the main thread, so the main thread
+   stays idle while the current flows. The lit head stops 14 pt before the
+   edge, so the edge of the hero does not cut its glow. Increase Contrast draws heavier threads
    with no glow. A press and hold on the current shows the exact amounts.
    Tap opens the cash flow detail; the context menu keeps its actions.
 2. **Cash flow charts.** Over time: capsule columns in ink, lit from the

@@ -46,7 +46,7 @@
                         }
                     }
                 } header: {
-                    Text.shell("Accounts")
+                    Text.shell("Accounts").foregroundStyle(Lumen.secondaryInk)
                 } footer: {
                     NativeBalanceDate(cutoff: cutoff)
                 }

@@ -84,7 +84,7 @@
                 .accessibilityHint(Text.shell("Subscriptions a year"))
                 .accessibilityIdentifier("native.analytics.subscriptions.ask")
             } header: {
-                Text.shell("Insights")
+                Text.shell("Insights").foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
@@ -167,7 +167,7 @@
                     }
                     .accessibilityIdentifier("native.analytics.patterns")
                 } header: {
-                    Text.shell("Purchase decisions")
+                    Text.shell("Purchase decisions").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

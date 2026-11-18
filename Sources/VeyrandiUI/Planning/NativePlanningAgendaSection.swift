@@ -83,13 +83,13 @@
                         Text.shell("No upcoming payments").accessibilityIdentifier("native.planning.agenda.empty")
                     }
                 } header: {
-                    Text.shell("Upcoming")
+                    Text.shell("Upcoming").foregroundStyle(Lumen.secondaryInk)
                 }
                 let groups = Self.groups(agenda.groups, adding: chosen)
                 if !groups.isEmpty {
                     Section {
                         Text.shell("Planned payments are not paid yet")
-                            .font(.footnote).foregroundStyle(.secondary).listRowBackground(Color.clear)
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk).listRowBackground(Color.clear)
                     }
                     NativePlannedDaySections(groups: groups, today: today, focus: $focusedDay) { item in
                         let destination = NativePlannedDestination(

@@ -82,6 +82,7 @@
                 }
             }
             .font(.footnote.weight(.semibold))
+            .foregroundStyle(Lumen.secondaryInk)
             .textCase(nil)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("native.transactions.day.\(day.date.year)-\(day.date.month)-\(day.date.day)")

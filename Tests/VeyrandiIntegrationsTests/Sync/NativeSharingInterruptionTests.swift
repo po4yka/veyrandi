@@ -72,10 +72,10 @@ struct NativeSharingInterruptionTests {
             try await service.remove(participantID: person, spaceID: space, at: moment)
         }
         #expect(await cloud.people.isEmpty, "iCloud access of the person ended")
-        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] == nil)
+        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] == nil)
 
         _ = try await owner.engine.sync(at: now)
-        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
+        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
         #expect(try owner.access.read(spaceID: records.space)?.rotationPending == false)
         #expect(await cloud.storedDirectory()?.grants.isEmpty == true)
     }
@@ -96,7 +96,7 @@ struct NativeSharingInterruptionTests {
         _ = try await owner.engine.sync(at: now)
         #expect(try owner.access.read(spaceID: records.space)?.rotationPending == false)
         let directory = try #require(await cloud.storedDirectory())
-        let held = try await owner.keys.epochKeys(spaceID: records.space)
+        let held = await owner.keys.epochKeys(spaceID: records.space)
         #expect(!directory.epochs.isEmpty)
         #expect(Set(held.keys) == Set(directory.epochs.keys))
     }
@@ -120,6 +120,6 @@ struct NativeSharingInterruptionTests {
         let grant = try #require(directory.grants[link.invitationID])
         #expect(Set(grant.keys.keys) == Set(directory.epochs.keys).union([1]))
         let granted = try CryptoKitSyncCrypto().open(try #require(grant.keys[2]), with: link.secret)
-        #expect(try await other.keys.epochKeys(spaceID: records.space)[2] == granted)
+        #expect(await other.keys.epochKeys(spaceID: records.space)[2] == granted)
     }
 }
