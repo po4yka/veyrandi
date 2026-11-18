@@ -48,4 +48,21 @@ struct SwiftDataPurchaseDecisionStoreTests {
             _ = try await reopened.save(book, expectedRevision: .initial)
         }
     }
+
+    @Test("A book that the store cannot read back is refused and leaves the stored book readable")
+    func unreadableBookIsRefusedBeforeItReplacesTheStoredBook() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try SwiftDataPurchaseDecisionStore(
+            storeURL: folder.appendingPathComponent("purchase-decisions.sqlite"), spaceID: SpaceID())
+        var wait = try NativePurchaseWait(
+            name: "Headphones", price: Money("240.00", currency: .eur),
+            startedAt: Date(timeIntervalSince1970: 1_792_000_000), tierDays: 7, timeZoneIdentifier: "Europe/Berlin")
+        wait.name = ""
+        await #expect(throws: DomainValidationError.self) {
+            _ = try await store.save(NativePurchaseBook(waits: [wait]), expectedRevision: .initial)
+        }
+        #expect(try await store.read() == NativePurchaseBook())
+    }
 }

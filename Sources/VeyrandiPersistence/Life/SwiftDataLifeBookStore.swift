@@ -17,22 +17,32 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
     private let key: String
+    private let spaceID: SpaceID
 
     public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
         gate = LedgerStoreGate.forStore(storeURL)
         key = spaceID.rawValue.uuidString
+        self.spaceID = spaceID
         let schema = Schema([StoredLifeBook.self])
         let configuration = ModelConfiguration(
             "LifeTools", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        let gate = gate
+        container = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try ModelContainer(for: schema, configurations: [configuration])
+        }
     }
 
     public func read() async throws -> NativeLifeBook {
-        try gate.criticalSection.withLock { _ in try load(makeContext()).value }
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try load(makeContext()).value
+        }
     }
 
     public func save(_ book: NativeLifeBook, expectedRevision: Int) async throws -> NativeLifeBook {
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             try Task.checkCancellation()
             let context = makeContext()
             let current = try load(context)
@@ -41,7 +51,7 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
             }
             let accepted = book.with(revision: expectedRevision + 1)
             try accepted.validate()
-            let bytes = try JSONEncoder().encode(LifeWireBook(accepted))
+            let bytes = try Self.encode(accepted)
             if let row = current.row {
                 row.contents = bytes
             } else {
@@ -62,9 +72,16 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
             }
             let initial = book.with(revision: 0)
             try initial.validate()
-            context.insert(StoredLifeBook(id: store.key, contents: try JSONEncoder().encode(LifeWireBook(initial))))
+            context.insert(StoredLifeBook(id: store.key, contents: try encode(initial)))
             try context.save()
         }
+    }
+
+    /// A book that the store cannot read back is refused, so one invalid value never makes every later read fail.
+    private static func encode(_ book: NativeLifeBook) throws -> Data {
+        let wire = LifeWireBook(book)
+        _ = try wire.value()
+        return try JSONEncoder().encode(wire)
     }
 
     nonisolated private func makeContext() -> ModelContext {

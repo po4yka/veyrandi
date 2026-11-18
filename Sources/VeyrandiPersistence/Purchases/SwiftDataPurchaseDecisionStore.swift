@@ -17,22 +17,32 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
     private let key: String
+    private let spaceID: SpaceID
 
     public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
         gate = LedgerStoreGate.forStore(storeURL)
         key = spaceID.rawValue.uuidString
+        self.spaceID = spaceID
         let schema = Schema([StoredPurchaseBook.self])
         let configuration = ModelConfiguration(
             "PurchaseDecisions", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        let gate = gate
+        container = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try ModelContainer(for: schema, configurations: [configuration])
+        }
     }
 
     public func read() async throws -> NativePurchaseBook {
-        try gate.criticalSection.withLock { _ in try load(makeContext()).value }
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try load(makeContext()).value
+        }
     }
 
     public func save(_ book: NativePurchaseBook, expectedRevision: Revision) async throws -> NativePurchaseBook {
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             try Task.checkCancellation()
             let context = makeContext()
             let current = try load(context)
@@ -40,7 +50,7 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
                 throw DomainValidationError.conflict
             }
             let accepted = book.with(revision: try current.value.revision.advanced())
-            let bytes = try JSONEncoder().encode(PurchaseWireBook(accepted))
+            let bytes = try Self.encode(accepted)
             if let row = current.row {
                 row.contents = bytes
             } else {
@@ -59,10 +69,17 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
             guard try context.fetch(FetchDescriptor<StoredPurchaseBook>()).isEmpty else {
                 throw DomainValidationError.conflict
             }
-            let bytes = try JSONEncoder().encode(PurchaseWireBook(book.with(revision: .initial)))
+            let bytes = try encode(book.with(revision: .initial))
             context.insert(StoredPurchaseBook(id: store.key, contents: bytes))
             try context.save()
         }
+    }
+
+    /// A book that the store cannot read back is refused, so one invalid value never makes every later read fail.
+    private static func encode(_ book: NativePurchaseBook) throws -> Data {
+        let wire = PurchaseWireBook(book)
+        _ = try wire.value()
+        return try JSONEncoder().encode(wire)
     }
 
     nonisolated private func makeContext() -> ModelContext {

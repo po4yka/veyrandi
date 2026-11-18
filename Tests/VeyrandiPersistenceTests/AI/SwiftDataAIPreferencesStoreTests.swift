@@ -93,4 +93,20 @@ struct SwiftDataAIPreferencesStoreTests {
         #expect(try await store.usageTotal(for: .openRouter, month: december)?.requests == 1)
         #expect(try await store.usageTotal(for: .openAI, month: november) == nil)
     }
+
+    @Test("Values that the store cannot read back are refused and leave the stored state readable")
+    func unreadableLimitAndUsageAreRefused() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        await #expect(throws: LedgerPersistenceError.invalidArchive) {
+            _ = try await store.save(NativeAIPreferences(monthlyLimitUSD: 0), expectedRevision: .initial)
+        }
+        #expect(try await store.read() == NativeAIPreferences())
+        let month = NativeAIUsageMonth(Date(timeIntervalSince1970: 1_790_000_000))
+        await #expect(throws: LedgerPersistenceError.invalidArchive) {
+            try await store.recordUnknownCharge(approximateUSD: -1, provider: .openRouter, month: month)
+        }
+        #expect(try await store.usageTotal(for: .openRouter, month: month) == nil)
+        #expect(try await store.hold(1, provider: .openRouter, month: month, limit: 5))
+    }
 }
