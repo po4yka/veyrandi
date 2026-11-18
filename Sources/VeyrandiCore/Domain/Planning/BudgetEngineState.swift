@@ -44,12 +44,13 @@ struct BudgetCalculationState {
         var periodGaps = BudgetEngine.tagged(found, period: period)
         if effective == nil { periodGaps.append("\(BudgetPeriodCalculation.capacityGap)\(period.id.rawValue)") }
         gaps.append(contentsOf: periodGaps.filter { !gaps.contains($0) })
+        // A threshold needs a positive stated capacity, so carry alone gives no ratio.
+        let stated = capacity?.value.isPositive ?? false
         let ratio =
-            try spendingKnown
+            try spendingKnown && stated
             ? effective.flatMap { $0.value.isPositive ? try spending.value.divided(by: $0.value) : nil } : nil
         let exhausted =
-            spendingKnown && spending.value.isPositive && (capacity?.value.isPositive ?? false)
-            && !(effective?.value.isPositive ?? true)
+            spendingKnown && spending.value.isPositive && stated && !(effective?.value.isPositive ?? true)
         if let closed { try closed.unit.requireMatching(spending.unit) }
         results.append(
             BudgetPeriodCalculation(
