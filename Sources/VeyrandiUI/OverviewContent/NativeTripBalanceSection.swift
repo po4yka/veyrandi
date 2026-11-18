@@ -13,12 +13,13 @@
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var failed = false
 
         private var sharing: NativeTripSharing { trip.extras.sharing }
         private var balances: [NativeTripCurrencyBalance]? {
-            guard let book = ledger.book else { return nil }
-            return try? NativeTripBalance.balances(trip, ledger: book)
+            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            return try? NativeTripBalance.balances(trip, ledger: book, today: today)
         }
 
         var body: some View {
