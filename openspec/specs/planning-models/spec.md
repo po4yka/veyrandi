@@ -1848,6 +1848,17 @@ A Wallet draft SHALL show the daily allowance after the payment next to its budg
 - **WHEN** a 42.80 payment arrives with 100.00 left in the budget and 10 days left
 - **THEN** the preview is 57.20 left and 5.72 a day, and the budget stays 100.00 until the draft is confirmed
 
+### Requirement: Native stored purchase book checks
+A stored purchase book SHALL be refused as damaged when a field group is stored in part, a desire is outside 1 to 5, a list repeats an item, or two waits, reviews, commitments, challenges, or drafts share an identity. The stored end of a wait SHALL be read back and SHALL NOT be calculated again. A save that failed SHALL stay shown until the next change saves.
+
+#### Scenario: New time zone data
+- **WHEN** a stored wait has an end that differs from the end that the current time zone data gives
+- **THEN** the book loads and the wait keeps its stored end
+
+#### Scenario: Two reviews of one record
+- **WHEN** a stored book holds two reviews of one record with two return-by dates
+- **THEN** the book is refused as a damaged archive
+
 ### Requirement: Native purchase follow-up marks
 A record that got "Not this" SHALL NOT be a candidate of that wait again. A refund saved from the record page SHALL mark the review refunded. An open return window whose reminder day and hour have passed SHALL say so in the review list, and no late notification SHALL be sent.
 

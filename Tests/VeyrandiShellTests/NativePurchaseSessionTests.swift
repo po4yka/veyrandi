@@ -164,13 +164,16 @@ struct NativePurchaseSessionTests {
         #expect(session.book.settings.smallPurchaseThreshold == (try eur("10")))
         #expect(session.book.settings.payPerHour == nil)
         #expect(session.book.revision == Revision(1))
-        #expect(!session.failed && !session.isSaving)
+        // The reload was good, but the change was not kept: the failure stays until the next change saves.
+        #expect(session.failed && session.loaded && !session.isSaving)
+        #expect(await session.update { $0.settings.payPerHour = try eur("18.00") })
+        #expect(!session.failed)
 
         try await store.saveElsewhere(other)
         await store.failReadsAfterConflict()
-        #expect(await session.update { $0.settings.payPerHour = try eur("18.00") } == false)
+        #expect(await session.update { $0.settings.payPerHour = try eur("20.00") } == false)
         #expect(session.failed)
-        #expect(session.book.revision == Revision(1))
+        #expect(session.book.revision == Revision(2))
     }
 
     @Test("Reminders are replaced only when the plan changes, and again after the scheduler declined")

@@ -10,6 +10,7 @@ public import VeyrandiCore
 public final class NativePurchaseSession {
     public private(set) var book = NativePurchaseBook()
     public private(set) var loaded = false
+    /// True after a read that failed, and after a save that failed until the next change saves.
     public private(set) var failed = false
     public private(set) var isSaving = false
     private let store: any NativePurchaseDecisionStore
@@ -65,8 +66,10 @@ public final class NativePurchaseSession {
             failed = false
             return true
         } catch {
-            failed = true
+            // The reload brings the stored book back, but the change was not kept. The failure stays until the next
+            // change saves, so a page can say so; a good reload alone does not clear it.
             await load()
+            failed = true
             return false
         }
     }
