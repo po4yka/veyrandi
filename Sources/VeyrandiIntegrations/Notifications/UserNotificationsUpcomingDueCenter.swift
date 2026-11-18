@@ -27,20 +27,26 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
     public func replaceUpcomingDue(
         _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
     ) async throws {
+        // Before the removal the record also holds the times of the pending requests. A late reminder keeps its
+        // time, so a new publication does not move it later.
+        let recorded = fired.times
         try await removeOwned(now: now)
         let authorization = try await NativeNotificationRead.value { reply in
             UNUserNotificationCenter.current().getNotificationSettings { settings in
                 reply(NativeDailyLoggingNotificationCodec.authorization(settings))
             }
         }
-        guard authorization.permitsScheduling else { return }
+        guard authorization.permitsScheduling else {
+            fired.forgetUndelivered()
+            return
+        }
+        fired.setPermitted(at: now)
         let language = NativeUpcomingDueNotificationCodec.language(locale)
-        // After the removal the record holds only times that have come. A payment that left the list leaves it.
-        let earlier = fired.times
+        // The record keeps only times that have come. A payment that left the list leaves it.
         let listed = Set(reminders.map(\.id))
-        var times = earlier.filter { listed.contains($0.key) }
+        var times = recorded.filter { listed.contains($0.key) && $0.value <= now }
         let planned = NativeUpcomingDueNotificationCodec.schedule(
-            reminders, fired: earlier, timeZone: timeZone, now: now)
+            reminders, fired: recorded, timeZone: timeZone, now: now)
         let kept = NativeNotificationBudget.kept(planned, for: .upcomingDue) { $0.fire.date }
         for (reminder, fire) in kept {
             let content = UNMutableNotificationContent()
