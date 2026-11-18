@@ -111,4 +111,18 @@ struct NativeWhatsNewTests {
         #expect(NativeReleaseNotes.notes(for: "0.1.0").count == 8)
         #expect(NativeReleaseNotes.notes(for: "9.9.9").isEmpty)
     }
+
+    @Test func anUpdateThatSkipsAVersionShowsTheNotesOfTheSkippedVersion() {
+        func note(_ title: String) -> NativeReleaseNote { .init(titleKey: title, detailKey: title, symbol: "book") }
+        let catalog = ["0.9.0": [note("nine")], "0.10.0": [note("ten")], "0.11.0": [note("eleven")]]
+        func titles(_ last: String?, _ current: String) -> [String] {
+            NativeReleaseNotes.notes(after: last, through: current, in: catalog).map(\.titleKey)
+        }
+        #expect(titles("0.8.0", "0.10.1") == ["ten", "nine"], "Newest first, and 0.9.0 is before 0.10.0")
+        #expect(titles("0.9.0", "0.10.1") == ["ten"])
+        #expect(titles("0.10.0", "0.10.1").isEmpty)
+        #expect(titles("0.10.1", "0.10.1").isEmpty)
+        #expect(titles(nil, "0.10.0") == ["ten"], "Settings shows the notes of the running version")
+        #expect(NativeReleaseNotes.notes(after: "0.0.9", through: "0.2.0").count == 8, "0.1.0 was skipped")
+    }
 }
