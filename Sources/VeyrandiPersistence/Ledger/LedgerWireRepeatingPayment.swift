@@ -88,16 +88,23 @@ struct LedgerWirePaymentCoverage: Codable {
     let metadata: LedgerWireMetadata
     let obligation: LedgerWireReference
     let component: LedgerWireReference
+    /// The part of the obligation that the link settles, in the currency of the obligation.
+    let obligationMoney: LedgerWireMoney
+    /// The amount of the payment, in its own currency.
     let money: LedgerWireMoney
+    /// The rate between the two amounts, when the payment has another currency.
+    let rate: LedgerWireRate?
     init(_ value: PaidCoverage) {
         id = value.id.rawValue; metadata = .init(value.metadata); obligation = .init(value.obligation)
-        component = .init(value.actualComponent); money = .init(value.amounts.actualMoney)
+        component = .init(value.actualComponent); obligationMoney = .init(value.amounts.obligationMoney)
+        money = .init(value.amounts.actualMoney); rate = value.amounts.exchangeRate.map(LedgerWireRate.init)
     }
     func value() throws -> PaidCoverage {
-        let money = try money.value()
-        return try .init(
+        try .init(
             id: .init(id), metadata: metadata.value(), obligation: obligation.value(),
-            actualComponent: component.value(), amounts: .init(obligationMoney: money, actualMoney: money))
+            actualComponent: component.value(),
+            amounts: .init(
+                obligationMoney: obligationMoney.value(), actualMoney: money.value(), exchangeRate: rate?.value()))
     }
 }
 
