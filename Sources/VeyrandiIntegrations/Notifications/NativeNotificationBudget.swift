@@ -10,6 +10,20 @@ import UserNotifications
 ///
 /// The three centers that schedule ahead lend their unused shares to each other. The shares of the daily logging
 /// reminder and of the budget warnings are never lent, because those centers add a request without a replacement.
+/// Runs bodies one after another for the whole process. A center that replaces its requests removes them, reads the
+/// pending requests of the others and adds; two centers that did this together could borrow the same free requests.
+actor NativeNotificationGate {
+    static let shared = NativeNotificationGate()
+    private var busy = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func run<T: Sendable>(_ body: @Sendable () async throws -> T) async rethrows -> T {
+        if busy { await withCheckedContinuation { waiters.append($0) } } else { busy = true }
+        defer { if waiters.isEmpty { busy = false } else { waiters.removeFirst().resume() } }
+        return try await body()
+    }
+}
+
 enum NativeNotificationBudget {
     static let systemLimit = 64
 

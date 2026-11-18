@@ -27,6 +27,14 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
     public func replaceUpcomingDue(
         _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
     ) async throws {
+        try await NativeNotificationGate.shared.run {
+            try await self.replaceNow(reminders, locale: locale, timeZone: timeZone, now: now)
+        }
+    }
+
+    private func replaceNow(
+        _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
+    ) async throws {
         // Before the removal the record also holds the times of the pending requests. A late reminder keeps its
         // time, so a new publication does not move it later.
         let recorded = fired.times
