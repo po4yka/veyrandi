@@ -156,7 +156,12 @@ struct DebtPayoffState {
     private func activeMinima(_ date: FinancialDate) throws -> [ExactRational] {
         try request.loans.indices.map { index in
             if request.loans[index].pauses.contains(where: { $0.contains(date) }) { return .zero }
-            return try CapitalArithmetic.minimum(ExactRational(request.loans[index].minimum.amount), total(index))
+            // A payment posts interest in whole minor units, so the minimum is capped by the posted total.
+            let posted = try CapitalArithmetic.money(interests[index], currency: currency(index))
+            let owed = try balances[index].adding(ExactRational(posted.amount)).adding(fees[index])
+            // Interest that posts as zero on a loan with nothing else owed is still paid, so that it is posted.
+            let cap = owed.isZero ? try total(index) : owed
+            return try CapitalArithmetic.minimum(ExactRational(request.loans[index].minimum.amount), cap)
                 .multiplied(by: reportingMultipliers[index])
         }
     }

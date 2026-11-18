@@ -1,19 +1,31 @@
 /// Normalized subscription cost: a charge times the number of charges in an average month. The month is the mean
 /// Gregorian month of 146097 / 4800 days. With `.skip`, a month or year too short for the day has no charge, so the
-/// average counts only the slots that the 400-year Gregorian cycle keeps.
+/// average counts only the slots that the 400-year Gregorian cycle keeps. A schedule of every N months or years
+/// visits only the months or years on its stride from the anchor, so the anchor selects the slots that count.
+/// Without an anchor the average is over all months or years.
 public enum SubscriptionNormalization {
     public static func monthlyFactor(
-        _ schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay
+        _ schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay, anchor: FinancialDate? = nil
     ) throws -> ExactRational {
         let interval: Int
         let daysPerMonth = try ExactRational(numerator: ExactDecimal("146097"), denominator: ExactDecimal("4800"))
         switch schedule {
         case .monthly(let every, let day):
+            if let anchor, missingDay == .skip, day > 28 {
+                return try strideMean(every: every, period: 4800, start: (anchor.year - 1) * 12 + anchor.month - 1) {
+                    day <= GregorianDay.monthLength(year: $0 / 12 + 1, month: $0 % 12 + 1)
+                }
+            }
             return try kept(monthlySlots(day: day, missingDay: missingDay), of: 4800)
                 .divided(by: ExactRational(ExactDecimal(String(every))))
         case .yearly(let every, let month, let day):
-            // shortcut: the 400-year mean; a multiple of 4 years from a leap year keeps Feb 29 more often.
-            let years = missingDay == .skip && month == 2 && day == 29 ? 97 : 400
+            let leapDay = missingDay == .skip && month == 2 && day == 29
+            if let anchor, leapDay {
+                return try strideMean(every: every, period: 400, start: anchor.year - 1) {
+                    GregorianDay.monthLength(year: $0 + 1, month: 2) == 29
+                }.divided(by: ExactRational(ExactDecimal("12")))
+            }
+            let years = leapDay ? 97 : 400
             return try kept(years, of: 400).divided(
                 by: ExactRational(ExactDecimal(String(every))).multiplied(by: ExactRational(ExactDecimal("12"))))
         case .daily(let every), .interval(let every): interval = every
@@ -27,23 +39,26 @@ public enum SubscriptionNormalization {
 
     /// The charges in an average year.
     public static func yearlyFactor(
-        _ schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay
+        _ schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay, anchor: FinancialDate? = nil
     ) throws -> ExactRational {
-        try monthlyFactor(schedule, missingDay: missingDay).multiplied(by: ExactRational(ExactDecimal("12")))
+        try monthlyFactor(schedule, missingDay: missingDay, anchor: anchor)
+            .multiplied(by: ExactRational(ExactDecimal("12")))
     }
 
     /// A charge as a monthly amount, rounded half-even to the minor units of its currency.
     public static func monthly(
-        _ charge: Money, schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay
+        _ charge: Money, schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay,
+        anchor: FinancialDate? = nil
     ) throws -> Money {
-        try scaled(charge, by: monthlyFactor(schedule, missingDay: missingDay))
+        try scaled(charge, by: monthlyFactor(schedule, missingDay: missingDay, anchor: anchor))
     }
 
     /// A charge as a yearly amount, rounded half-even to the minor units of its currency.
     public static func yearly(
-        _ charge: Money, schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay
+        _ charge: Money, schedule: RecurrenceSchedule, missingDay: MissingDayPolicy = .lastValidDay,
+        anchor: FinancialDate? = nil
     ) throws -> Money {
-        try scaled(charge, by: yearlyFactor(schedule, missingDay: missingDay))
+        try scaled(charge, by: yearlyFactor(schedule, missingDay: missingDay, anchor: anchor))
     }
 
     /// The months of the 4800 in a 400-year cycle that have a charge on `day`: all of them unless short months skip.
@@ -55,6 +70,25 @@ public enum SubscriptionNormalization {
         case 30: return 4800 - 400  // Every February.
         default: return 400 * 7  // Only the seven months of 31 days.
         }
+    }
+
+    /// The kept slots per unit of a stride of `every` units from `start`, over one full cycle of the Gregorian
+    /// `period` (4800 months or 400 years). The cycle has at most `period` slots.
+    private static func strideMean(
+        every: Int, period: Int, start: Int, keeps: (Int) -> Bool
+    ) throws -> ExactRational {
+        var divisor = every
+        var remainder = period
+        while remainder != 0 { (divisor, remainder) = (remainder, divisor % remainder) }
+        let slots = period / divisor
+        let step = every % period
+        var index = start % period
+        var count = 0
+        for _ in 0..<slots {
+            if keeps(index) { count += 1 }
+            index = (index + step) % period
+        }
+        return try kept(count, of: slots).divided(by: ExactRational(ExactDecimal(String(every))))
     }
 
     private static func kept(_ slots: Int, of total: Int) throws -> ExactRational {
