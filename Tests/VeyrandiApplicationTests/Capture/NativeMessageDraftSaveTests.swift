@@ -12,11 +12,11 @@ struct NativeMessageDraftSaveTests {
         await #expect(throws: DraftStore.Full.self) {
             try await NativeMessageCaptureRequest.save(drafts, to: store)
         }
-        #expect(try await store.read(spaceID: fixture.space).isEmpty)
+        #expect(await store.read(spaceID: fixture.space).isEmpty)
 
         let working = DraftStore(failing: nil)
         try await NativeMessageCaptureRequest.save(drafts, to: working)
-        #expect(try await working.read(spaceID: fixture.space).map(\.id) == drafts.map(\.id))
+        #expect(await working.read(spaceID: fixture.space).map(\.id) == drafts.map(\.id))
     }
 }
 
