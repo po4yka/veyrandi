@@ -82,7 +82,7 @@ struct FXDatedRequestTests {
 
     @Test func federalReserveAndTreasuryDatedReadsBoundTheWindowByTheDate() async throws {
         let fed = try await request(.federalReserve, on: fxDay(2026, 10, 1))
-        #expect(fed.parameter("to") == "2026-10-01")
+        #expect(fed.parameter("to") == "10/01/2026")
         let treasury = try await request(.treasury, on: fxDay(2026, 10, 1))
         #expect(treasury.parameter("filter") == "record_date:lte:2026-10-01")
     }

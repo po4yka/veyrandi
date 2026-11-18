@@ -20,7 +20,7 @@ public struct NativeCentralBankRates: NativeRateFeedReader {
     }
 
     /// The latest official table of the bank, each row as the rate of one unit against the bank currency. A row
-    /// whose nominal is not a power of ten has no exact decimal rate and is left out. A latest table dated after the
+    /// whose nominal has a prime factor other than 2 and 5 has no exact decimal rate and is left out. A latest table dated after the
     /// local `day` (the bank day started in UTC, not yet here) is followed by a read of `day`; no rows is a failure.
     public func latest(_ feed: NativeRateFeed, asOf day: FinancialDate) async throws -> [ExchangeRateBasis] {
         guard let client = clients[feed] else { throw FXError.sourceDisabled }
@@ -51,10 +51,12 @@ public struct NativeCentralBankRates: NativeRateFeedReader {
         }
     }
 
-    /// `value / nominal` when the nominal is 1, 10, 100 and so on, which keeps the rate exact.
+    /// `value / nominal`. The quotient is an exact decimal when the nominal has no prime factor other than 2 and 5:
+    /// 1, 10 and 100, and also 5, 20 and 250. Another nominal (3, 7) has no exact decimal rate.
     static func perUnit(_ quote: FXQuote) -> ExactDecimal? {
-        let nominal = quote.nominal.canonicalString
-        guard nominal.first == "1", nominal.dropFirst().allSatisfy({ $0 == "0" }) else { return nil }
+        guard var rest = Int(quote.nominal.canonicalString), rest > 0 else { return nil }
+        for factor in [2, 5] { while rest % factor == 0 { rest /= factor } }
+        guard rest == 1 else { return nil }
         return try? ExactDecimal("\(quote.value.decimalValue / quote.nominal.decimalValue)")
     }
 }

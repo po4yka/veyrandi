@@ -101,7 +101,7 @@ public actor FXRateService {
             let fetched = try await sharedFetch(provider, query)
             try Task.checkCancellation()
             guard fetched.source == query.source else { throw FXError.invalidResponse }
-            table = fetched
+            table = try await inForce(fetched, provider: provider, query: query, asOf: asOf)
             failure = nil
         } catch is CancellationError { throw CancellationError() } catch {
             try Task.checkCancellation()
@@ -119,6 +119,40 @@ public actor FXRateService {
             try? await cache.save(table, for: query)
         }
         return try result(table: table, query: query, asOf: asOf, policy: policy, failure: failure)
+    }
+
+    /// The bank day of a dated source can start before the caller's day, so its latest table can hold only rows
+    /// after `asOf`. The read then adds the table in force on `asOf`: a caller in any time zone gets a rate, and
+    /// the cutoff still keeps every later row out. When the extra read fails, the latest table stays the result.
+    private func inForce(
+        _ latest: FXTable, provider: any FXRateProvider, query: FXQuery, asOf: FinancialDate
+    ) async throws -> FXTable {
+        let capabilities = FXCapabilities.describe(query.source)
+        guard case .latest = query.period, !capabilities.stampsUTCDay(variant: query.variant),
+            capabilities.supportsHistory(variant: query.variant), !latest.observations.isEmpty,
+            latest.observations.allSatisfy({ $0.evidence.referenceDate > asOf })
+        else { return latest }
+        let dated: FXTable
+        do {
+            dated = try await sharedFetch(
+                provider,
+                FXQuery(
+                    source: query.source, period: .date(asOf), currencies: query.currencies, variant: query.variant))
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            // The latest table is good evidence. A failed extra read must not discard it.
+            try Task.checkCancellation()
+            return latest
+        }
+        try Task.checkCancellation()
+        guard dated.source == query.source else { return latest }
+        // The rows keep their order, so the same two tables give the same merged table.
+        return try FXTable(
+            source: latest.source,
+            observations: latest.observations + dated.observations.filter { !latest.observations.contains($0) },
+            retrievedAt: latest.retrievedAt, nextUpdateAt: latest.nextUpdateAt,
+            unmapped: latest.unmapped + dated.unmapped.filter { !latest.unmapped.contains($0) })
     }
 
     /// Rejects a period that starts after `asOf` and clamps a range end to it, so no request asks for the future.
