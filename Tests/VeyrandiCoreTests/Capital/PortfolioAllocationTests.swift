@@ -134,7 +134,7 @@ struct PortfolioAllocationTests {
         let result = try allocate(
             [valuation(priced, price: "60")], targets: [target(priced, "0.5"), target(missing, "0.5")])
         #expect(result.value == nil)
-        #expect(result.gaps == ["missing portfolio valuation"])
+        #expect(result.gaps == ["missing portfolio valuation \(missing.id.rawValue.uuidString)"])
     }
 
     @Test func listedUnpricedHoldingGivesAGapAndNoWeights() throws {
@@ -143,7 +143,7 @@ struct PortfolioAllocationTests {
         let result = try allocate(
             [valuation(priced, price: "60")], targets: [target(priced, "1")], unpriced: [unpriced])
         #expect(result.value == nil)
-        #expect(result.gaps == ["missing portfolio valuation"])
+        #expect(result.gaps == ["missing portfolio valuation \(unpriced.id.rawValue.uuidString)"])
     }
 
     @Test func fullyPricedAllocationIgnoresAnEmptyUnpricedList() throws {

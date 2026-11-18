@@ -70,6 +70,12 @@ public enum PlanCompletionEngine {
                 ),
                 formula: "plan-completion-v1", value: nil, gaps: ["trashed plan"])
         }
+        // The same rule as the plan cost engine: an effective plan cannot select a variant without effect.
+        guard
+            input.records.variants.allSatisfy({
+                !input.records.selectedVariants.contains($0.id) || $0.metadata.state.hasFinancialEffect
+            })
+        else { throw DomainValidationError.invalidState("selected variant") }
         let context = try context.capturing(
             [FinancialInputCapture.record(input.plan.id, metadata: input.plan.metadata)]
                 + input.records.descendants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
