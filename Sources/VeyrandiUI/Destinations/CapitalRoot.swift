@@ -129,6 +129,7 @@
                 }
             } header: {
                 Text.shell(direction == .asset ? "Other assets" : "Other liabilities")
+                    .foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -152,7 +153,7 @@
                     .accessibilityIdentifier("native.debt.row.\(plan.debt.id.rawValue.uuidString)")
                 }
             } header: {
-                Text.shell("Debts")
+                Text.shell("Debts").foregroundStyle(Lumen.secondaryInk)
             }
             .task(id: debtTimelineKey) { debtTimelines = currentDebtTimelines }
         }
@@ -218,7 +219,7 @@
                     .accessibilityIdentifier("native.portfolio.open")
                 }
             } header: {
-                Text.shell("Investments")
+                Text.shell("Investments").foregroundStyle(Lumen.secondaryInk)
             }
         }
     }

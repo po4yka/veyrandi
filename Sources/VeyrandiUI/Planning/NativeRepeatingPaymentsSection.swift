@@ -35,7 +35,7 @@
                         .accessibilityIdentifier("native.repeating.row.\(row.id.rawValue.uuidString)")
                     }
                 } header: {
-                    Text.shell("Repeating payments")
+                    Text.shell("Repeating payments").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

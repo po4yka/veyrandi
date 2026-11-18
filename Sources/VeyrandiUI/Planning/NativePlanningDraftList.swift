@@ -22,7 +22,9 @@
                 }
                 NativePlanningDraftFailure(recovery: recovery)
             } header: {
-                if recovery?.retained.isEmpty == false { Text.shell("Planning drafts") }
+                if recovery?.retained.isEmpty == false {
+                    Text.shell("Planning drafts").foregroundStyle(Lumen.secondaryInk)
+                }
             }
         }
 
