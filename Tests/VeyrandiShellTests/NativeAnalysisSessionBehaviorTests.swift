@@ -505,7 +505,8 @@ private actor AnalysisBehaviorHistory: NativeAnalysisHistoryStore {
             guard stored[index].revision == expectedRevision else { throw DomainValidationError.conflict }
             accepted = NativeAnalysisRecord(
                 prepared: record.prepared, state: record.state, selection: record.selection,
-                failure: record.failure, withheldUsage: record.withheldUsage, revision: try stored[index].revision.advanced())
+                failure: record.failure, withheldUsage: record.withheldUsage,
+                revision: try stored[index].revision.advanced())
             stored[index] = accepted
         } else {
             accepted = record

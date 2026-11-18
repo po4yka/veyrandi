@@ -71,7 +71,8 @@ struct NativeTripBalanceTests {
     @Test func unevenPaymentsSplitEquallyWithRemainderCentsToFirstMembers() throws {
         let events = [try expense("100"), try expense("20.01")]
         let ledger = try book(events)
-        let balances = try NativeTripBalance.balances(try trip(events, payers: [0, 1]), ledger: ledger, today: fixture.day)
+        let balances = try NativeTripBalance.balances(
+            try trip(events, payers: [0, 1]), ledger: ledger, today: fixture.day)
         let eur = try #require(balances.first)
         #expect(balances.count == 1)
         #expect(eur.paid.map(\.amount) == [try ExactDecimal("100"), try ExactDecimal("20.01"), .zero])
@@ -100,7 +101,8 @@ struct NativeTripBalanceTests {
     @Test func settledRowCountsSettledAgainstEverythingOwed() throws {
         let events = [try expense("90")]
         let ledger = try book(events)
-        let open = try #require(try NativeTripBalance.balances(try trip(events, payers: [2]), ledger: ledger, today: fixture.day).first)
+        let open = try #require(
+            try NativeTripBalance.balances(try trip(events, payers: [2]), ledger: ledger, today: fixture.day).first)
         #expect(open.settled.amount == .zero)
         #expect(open.owed.amount == (try ExactDecimal("60")))
         let first = try #require(open.transfers.first)
@@ -146,7 +148,8 @@ struct NativeTripBalanceTests {
         let event = try LedgerEvent(
             metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
             content: .init(components: [refund], movements: [move]))
-        let eur = try #require(try NativeTripBalance.balances(trip([event], payers: [0]), ledger: book([event]), today: fixture.day).first)
+        let eur = try #require(
+            try NativeTripBalance.balances(trip([event], payers: [0]), ledger: book([event]), today: fixture.day).first)
         let shares = [try ExactDecimal("-3.34"), try ExactDecimal("-3.33"), try ExactDecimal("-3.33")]
         #expect(eur.share.map(\.amount) == shares)
         var total = ExactDecimal.zero
@@ -157,8 +160,10 @@ struct NativeTripBalanceTests {
     @Test func settledCurrencyStaysAfterItsRecordsAreUnlinked() throws {
         let events = [try expense("90")]
         let ledger = try book(events)
-        let transfers = try #require(try NativeTripBalance.balances(trip(events, payers: [2]), ledger: ledger, today: fixture.day).first)
-            .transfers
+        let transfers = try #require(
+            try NativeTripBalance.balances(trip(events, payers: [2]), ledger: ledger, today: fixture.day).first
+        )
+        .transfers
         let settled = try trip(events, payers: [2], settlements: [.init(day: fixture.day, transfers: transfers)])
         let unlinked = try settled.with(linkedEventIDs: [])
         let eur = try #require(try NativeTripBalance.balances(unlinked, ledger: ledger, today: fixture.day).first)

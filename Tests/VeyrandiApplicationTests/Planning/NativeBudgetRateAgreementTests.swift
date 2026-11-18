@@ -37,7 +37,8 @@ struct NativeBudgetRateAgreementTests {
         // Without a rate every figure is unavailable, never a partial amount.
         #expect(NativePlanningLead.make(read: read, today: today) == nil)
         #expect(NativeBudgetBarShares.rows(read: read, today: today)[budget.budget.id]?.spent == nil)
-        #expect(try NativeBudgetEnvelopeAnalysis.envelopes(budget, period: period, read: read, cutoff: today)
-            .first?.spent == nil)
+        #expect(
+            try NativeBudgetEnvelopeAnalysis.envelopes(budget, period: period, read: read, cutoff: today)
+                .first?.spent == nil)
     }
 }

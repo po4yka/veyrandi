@@ -154,7 +154,9 @@ struct NativePlanRefusalTests {
                 target, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
         }
         for status in [NativePlanStatus.active, .draft] {
-            #expect(try NativePlanLifecycle.transition(target, to: status, reason: nil, at: fixture.instant).status == status)
+            #expect(
+                try NativePlanLifecycle.transition(target, to: status, reason: nil, at: fixture.instant).status
+                    == status)
         }
     }
 
@@ -198,7 +200,9 @@ struct NativePlanRefusalTests {
     }
 
     @Test func aFloorInAnotherCurrencyIsConvertedOrRefused() throws {
-        let target = plan(stages: [.init(name: "Bill", amount: try eur("590"), dueDate: try fixture.day.adding(days: 5))])
+        let target = plan(stages: [
+            .init(name: "Bill", amount: try eur("590"), dueDate: try fixture.day.adding(days: 5))
+        ])
         let scenario = NativePlanScenario(name: "Floor", floor: try Money("22", currency: .usd))
         #expect(throws: DomainValidationError.missingReference("scenario floor rate")) { _ = try run(scenario, target) }
         let rate = try ExchangeRateBasis(

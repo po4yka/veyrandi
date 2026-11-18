@@ -20,7 +20,9 @@ struct NativeLocalizedDecimalInputTests {
         let value = try NativeLocalizedDecimalInput.parse(text, maximumFractionDigits: 6, localeIdentifier: locale)
         #expect(value == (try ExactDecimal(canonical)))
     }
-    @Test(arguments: [("en_IN", "1,234,567"), ("en_IN", "12,34,56"), ("en_US", "12,34,567"), ("en_US", "١٢"), ("ar_EG", "१२")])
+    @Test(arguments: [
+        ("en_IN", "1,234,567"), ("en_IN", "12,34,56"), ("en_US", "12,34,567"), ("en_US", "١٢"), ("ar_EG", "१२"),
+    ])
     func groupsAndDigitsOfAnotherLocaleAreRefused(locale: String, text: String) {
         #expect(throws: DomainValidationError.self) {
             try NativeLocalizedDecimalInput.parse(text, maximumFractionDigits: 6, localeIdentifier: locale)

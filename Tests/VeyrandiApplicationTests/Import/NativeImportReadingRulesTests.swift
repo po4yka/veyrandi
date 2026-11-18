@@ -96,7 +96,8 @@ struct NativeImportReadingRulesTests {
         #expect(
             NativeTextEncoding.choices(for: polish)
                 == [.windows1250, .windows1252, .windows1257, .windows1251, .windows1253])
-        #expect(try NativeBankFileReader.read(polish, fileName: "Bank.csv").sheets[0].rows[0][2].hasSuffix("zapłata kartą"))
+        #expect(
+            try NativeBankFileReader.read(polish, fileName: "Bank.csv").sheets[0].rows[0][2].hasSuffix("zapłata kartą"))
         // `Ź` is the byte 0x8F, which Windows-1252 cannot read, so that page is not offered.
         let city = try #require("Date,Payee\n2026-10-01,Źródło\n".data(using: .windowsCP1250))
         #expect(NativeTextEncoding.choices(for: city).first == .windows1250)

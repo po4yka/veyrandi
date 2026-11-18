@@ -34,8 +34,9 @@ struct InvestmentConversionChainTests {
         #expect(holding.quantity == (try HoldingExpect.decimal("30")))
         #expect(holding.pricedAsset(source: source, assets: assets) == converted)
         #expect(holding.pricedAsset(source: source, assets: [source]) == source)
-        #expect(plan.costInput(asset: source, assets: assets, events: [], units: []).actions.map(\.id)
-            == [conversion.id, later.id])
+        #expect(
+            plan.costInput(asset: source, assets: assets, events: [], units: []).actions.map(\.id)
+                == [conversion.id, later.id])
     }
 
     @Test func anAssetBringsNoActionsFromAfterItConvertsAway() throws {

@@ -97,8 +97,11 @@ import VeyrandiPersistence
             #expect(try await resumed.snapshot().state == .cancelled)
         }
 
-        /// The state after the original in-flight attempt reports `outcome` late, to a job that a resume marked unknown.
-        private func stateAfterLateReport(_ outcome: NativeDataDeliveryOutcome) async throws -> NativeDataDeliveryState {
+        /// The state after the original in-flight attempt reports `outcome` late, to a job that a resume
+        /// marked unknown.
+        private func stateAfterLateReport(
+            _ outcome: NativeDataDeliveryOutcome
+        ) async throws -> NativeDataDeliveryState {
             let fixture = try await DataDeliveryFixture.make()
             defer { fixture.dispose() }
             let keychain = try DeferredTestKeychain()

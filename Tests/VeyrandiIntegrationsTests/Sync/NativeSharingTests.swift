@@ -488,6 +488,9 @@ struct NativeSharingTests {
         owner.remove(); member.remove()
     }
 
+}
+
+extension NativeSharingTests {
     @Test("The owner's other device uploads under the rotated key, even with nothing to download")
     func otherDeviceSealsUnderNewKey() async throws {
         let kit = try await owner.engine.enable()

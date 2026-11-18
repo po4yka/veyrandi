@@ -65,7 +65,9 @@ struct BudgetEnvelopeOpenFindingTests {
             metadata: fixture.metadata, name: "Bakery", parent: .init(spaceID: fixture.space, id: fixture.groceries.id),
             color: .housing)
         let lookup = Dictionary(uniqueKeysWithValues: (fixture.categories + [bakery]).map { ($0.id, $0) })
-        let nested = try fixture.plan(rules: [fixture.envelope(fixture.groceries, "250"), fixture.envelope(bakery, "150")])
+        let nested = try fixture.plan(rules: [
+            fixture.envelope(fixture.groceries, "250"), fixture.envelope(bakery, "150"),
+        ])
         #expect(throws: DomainValidationError.invalidValue("budget envelope category")) {
             try PlanningCatalog.validateEnvelopeLineage(nested, categories: lookup)
         }

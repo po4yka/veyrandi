@@ -3,7 +3,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-struct NativeAutomationRequestStoreUnreadableTests {
+struct NativeAutomationRequestUnreadableTests {
     private let url = FileManager.default.temporaryDirectory
         .appendingPathComponent(UUID().uuidString, isDirectory: true)
         .appendingPathComponent("requests.json")

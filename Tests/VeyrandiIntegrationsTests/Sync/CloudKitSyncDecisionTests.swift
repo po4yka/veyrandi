@@ -46,7 +46,10 @@
                 known.recordID: .failure(CKError(.serverRecordChanged)),
                 refused.recordID: .failure(CKError(.networkFailure)),
             ])
-            #expect(acknowledged == [UUID(uuidString: saved.recordID.recordName), UUID(uuidString: known.recordID.recordName)])
+            #expect(
+                acknowledged == [
+                    UUID(uuidString: saved.recordID.recordName), UUID(uuidString: known.recordID.recordName),
+                ])
         }
 
         @Test func aRecordThatFailedStaysOutSoTheEngineSendsItAgain() throws {
@@ -121,12 +124,15 @@
                 return token == 7
                     ? Page(records: [first.recordID: .success(first)], token: 8, moreComing: true)
                     : Page(records: [second.recordID: .success(second)], token: 9, moreComing: false)
-            } envelope: { envelope($0, $1) }
+            } envelope: {
+                envelope($0, $1)
+            }
             #expect(asked == [7, 8])
             #expect(result.token == 9)
-            #expect(Set(result.envelopes.map(\.header.objectID.uuidString)) == [
-                first.recordID.recordName, second.recordID.recordName,
-            ])
+            #expect(
+                Set(result.envelopes.map(\.header.objectID.uuidString)) == [
+                    first.recordID.recordName, second.recordID.recordName,
+                ])
         }
 
         @Test func theKeyRecordAndOtherRecordTypesAreNotCommands() async throws {
@@ -136,7 +142,9 @@
                 Page(
                     records: [key.recordID: .success(key), other.recordID: .success(other)], token: 1,
                     moreComing: false)
-            } envelope: { envelope($0, $1) }
+            } envelope: {
+                envelope($0, $1)
+            }
             #expect(result.envelopes.isEmpty)
             #expect(result.token == 1)
         }
@@ -149,7 +157,9 @@
                     Page(
                         records: [good.recordID: .success(good), lost.recordID: .failure(CKError(.networkFailure))],
                         token: 2, moreComing: false)
-                } envelope: { envelope($0, $1) }
+                } envelope: {
+                    envelope($0, $1)
+                }
             }
         }
 
@@ -159,14 +169,18 @@
                 _ = try await Transport.collect(after: 1) { token -> Page in
                     guard token == 1 else { throw CKError(.networkUnavailable) }
                     return Page(records: [first.recordID: .success(first)], token: 2, moreComing: true)
-                } envelope: { envelope($0, $1) }
+                } envelope: {
+                    envelope($0, $1)
+                }
             }
         }
 
         @Test(arguments: [CKError.Code.zoneNotFound, .userDeletedZone])
         func aZoneThatIsGoneReportsTheRemovedCopy(code: CKError.Code) async {
             await #expect(throws: NativeSyncError.cloudCopyRemoved) {
-                _ = try await Transport.collect(after: 1) { _ -> Page in throw CKError(code) } envelope: {
+                _ = try await Transport.collect(after: 1) { _ -> Page in
+                    throw CKError(code)
+                } envelope: {
                     envelope($0, $1)
                 }
             }
@@ -177,7 +191,9 @@
             await #expect(throws: NativeSyncError.transport) {
                 _ = try await Transport.collect(after: 1) { _ in
                     Page(records: [first.recordID: .success(first)], token: 2, moreComing: false)
-                } envelope: { _, _ in throw CKError(.notAuthenticated) }
+                } envelope: { _, _ in
+                    throw CKError(.notAuthenticated)
+                }
             }
         }
 
@@ -188,7 +204,9 @@
                 return try await Transport.collect(after: token) { token -> Page in
                     if token != nil { throw CKError(.changeTokenExpired) }
                     return Page(records: [:], token: 1, moreComing: false)
-                } envelope: { envelope($0, $1) }.token.map(String.init) ?? "none"
+                } envelope: {
+                    envelope($0, $1)
+                }.token.map(String.init) ?? "none"
             }
             #expect(asked == [5, nil])
             #expect(value == "1")
@@ -230,7 +248,8 @@
 
         @Test func aRecordWithMissingOrOversizedFieldsIsUnreadableAndNotSkipped() {
             let object = UUID()
-            let empty = CKRecord(recordType: "SyncEnvelope", recordID: .init(recordName: object.uuidString, zoneID: zone))
+            let empty = CKRecord(
+                recordType: "SyncEnvelope", recordID: .init(recordName: object.uuidString, zoneID: zone))
             let header = NativeSyncHeader(spaceID: space, objectID: object, epoch: 0, format: "")
             #expect(envelope(empty, object) == .unreadable(header: header))
 

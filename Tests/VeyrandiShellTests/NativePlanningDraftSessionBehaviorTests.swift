@@ -179,7 +179,9 @@ struct NativePlanningDraftSessionBehaviorTests {
         #expect(unreadableLedger.failure == .unresolved)
     }
 
-    @Test("Discard removes a plain draft, abandons a staged review, and removes a lost review only after the receipt check")
+    @Test(
+        "Discard removes a plain draft, abandons a staged review, removes a lost review only after the receipt check"
+    )
     func discardPaths() async throws {
         let fixture = try await DraftBehaviorFixture.make()
         // A session without a draft has nothing to discard, so the form that owns it can close.

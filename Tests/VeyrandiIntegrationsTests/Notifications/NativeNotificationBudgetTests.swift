@@ -119,7 +119,7 @@ struct NativeNotificationBudgetTests {
 }
 
 @Suite("Budget warning center")
-struct UserNotificationsBudgetWarningCenterTests {
+struct UserNotificationsBudgetCenterTests {
     private let suite = "dev.po4yka.veyrandi.tests.budget-warning-center.\(UUID().uuidString)"
     private let locale = Locale(identifier: "en_US")
 
@@ -215,7 +215,11 @@ private final class OverlapCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var active = 0
     private(set) var peak = 0
-    func enter() { lock.withLock { active += 1; peak = max(peak, active) } }
+    func enter() {
+        lock.withLock {
+            active += 1; peak = max(peak, active)
+        }
+    }
     func leave() { lock.withLock { active -= 1 } }
 }
 

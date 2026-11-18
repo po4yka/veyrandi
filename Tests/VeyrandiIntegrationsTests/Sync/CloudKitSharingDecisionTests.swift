@@ -15,7 +15,9 @@
             return CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [id: CKError(code)]])
         }
 
-        private func mapped(_ error: any Error) -> NativeSharingError? { Authority.failure(error) as? NativeSharingError }
+        private func mapped(_ error: any Error) -> NativeSharingError? {
+            Authority.failure(error) as? NativeSharingError
+        }
 
         @Test func ownErrorsAndCancellationPassUnchanged() {
             #expect(mapped(NativeSharingError.alreadyOnShare) == .alreadyOnShare)
@@ -31,7 +33,10 @@
             for code in [CKError.Code.permissionFailure, .tooManyParticipants] {
                 #expect(mapped(CKError(code)) == .notAllowed)
             }
-            for code in [CKError.Code.networkFailure, .networkUnavailable, .quotaExceeded, .zoneNotFound, .unknownItem] {
+            let transportCodes: [CKError.Code] = [
+                .networkFailure, .networkUnavailable, .quotaExceeded, .zoneNotFound, .unknownItem,
+            ]
+            for code in transportCodes {
                 #expect(mapped(CKError(code)) == .transport)
             }
             #expect(mapped(URLError(.timedOut)) == .transport)

@@ -380,7 +380,8 @@ struct NativeCashBudgetFundingTests {
         (book, allocation) = try assign(food, amount: "100", in: book)
         let input = move(food, allocation: allocation, to: food, period: 1)
         #expect(throws: DomainValidationError.conflict) {
-            try input.startingFreshReview(read: try basis(try opened()), cutoff: fixture.day, timeZoneIdentifier: timeZone)
+            try input.startingFreshReview(
+                read: try basis(try opened()), cutoff: fixture.day, timeZoneIdentifier: timeZone)
         }
     }
 
@@ -437,6 +438,9 @@ struct NativeCashBudgetFundingTests {
             input, amount: eur("20"), read: basis(book), deviceID: fixture.device, at: fixture.instant)
     }
 
+}
+
+extension NativeCashBudgetFundingTests {
     @Test func aMoveIsRefusedDuringShortage() throws {
         let shortage = try shortage()
         let book = shortage.book, food = shortage.food, allocation = shortage.allocation, rent = shortage.rent

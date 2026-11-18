@@ -56,12 +56,17 @@ struct NativeSubscriptionStatusTests {
             horizon: .init(start: fixture.day(2026, 9, 1), end: fixture.day(2027, 8, 31)))
         func prices(_ plan: SubscriptionPlan) -> [String] {
             plan.terms.filter(\.metadata.state.hasFinancialEffect).sorted { $0.effective.start < $1.effective.start }
-                .map { "\($0.effective.start.month)-\($0.effective.start.day) \($0.charge.target?.amount.canonicalString ?? "")" }
+                .map { term in
+                    let start = term.effective.start
+                    return "\(start.month)-\(start.day) \(term.charge.target?.amount.canonicalString ?? "")"
+                }
         }
         let edited = try NativeSubscriptionEditing.datedChange(
             plan, change: change(plan, "13.99", from: fixture.today), at: instant)
         #expect(prices(edited) == ["9-1 12.99", "9-24 13.99", "11-22 15.99"])
-        #expect(edited.terms.first { $0.effective.start == fixture.today }?.effective.end == (try fixture.day(2026, 11, 21)))
+        #expect(
+            edited.terms.first { $0.effective.start == fixture.today }?.effective.end == (try fixture.day(2026, 11, 21))
+        )
         let replaced = try NativeSubscriptionEditing.datedChange(
             plan, change: change(plan, "16.99", from: announced), at: instant)
         #expect(prices(replaced) == ["9-1 12.99", "11-22 16.99"])

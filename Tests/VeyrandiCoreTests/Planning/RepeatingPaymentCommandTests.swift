@@ -40,7 +40,8 @@ struct RepeatingPaymentCommandTests {
         }
 
         func obligation(_ due: Money) throws -> Obligation {
-            try Obligation(metadata: finance.metadata, terms: .init(direction: .payable, due: due, dueDate: finance.day))
+            try Obligation(
+                metadata: finance.metadata, terms: .init(direction: .payable, due: due, dueDate: finance.day))
         }
 
         /// A link from the first component of `event` to `obligation`, made `order` seconds after the fixture time.

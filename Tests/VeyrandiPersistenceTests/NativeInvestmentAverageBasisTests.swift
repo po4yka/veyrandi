@@ -133,7 +133,8 @@ struct NativeInvestmentAverageBasisTests {
                 input,
                 amounts: .init(
                     quantity: .init(quantity), gross: Money("60", currency: .eur), fees: Money("0", currency: .eur)),
-                read: start, deviceID: fixture.device, at: instant).command
+                read: start, deviceID: fixture.device, at: instant
+            ).command
         }
         let early = fixture.instant.addingTimeInterval(60)
         let late = fixture.instant.addingTimeInterval(120)
@@ -180,7 +181,7 @@ struct NativeInvestmentAverageBasisTests {
 }
 
 /// A reversed corporate action has no financial effect, so it does not block an opening correction.
-struct NativeInvestmentOpeningAfterReversalTests {
+struct NativeInvestmentOpeningReversalTests {
     private func reversed(
         _ kind: NativeInvestmentActionKind, fixture: NativeLedgerFixture
     ) throws -> FinancialEngineRead {
@@ -247,13 +248,13 @@ struct NativeInvestmentOpeningAfterReversalTests {
             read.ledger.applying(OpeningCorrectionFixture.command(zero, fixture: fixture), at: fixture.instant).book)
         let action = try InvestmentActionFixture.prepare(
             fixture, read: read, kind: .correction(quantity: .init("3"), addedCost: Money("30", currency: .eur)))
-        let up = try read.ledger.applying(action.command, at: fixture.instant).book
-        let current = try fixture.read(up)
+        let updated = try read.ledger.applying(action.command, at: fixture.instant).book
+        let current = try fixture.read(updated)
         let reversal = try NativeActionReversalPreparation.prepare(
-            position: up.capital.holdings[0].position.id, action: action.review.action.id,
+            position: updated.capital.holdings[0].position.id, action: action.review.action.id,
             reason: "Synthetic reversal", read: current, deviceID: fixture.device, operationID: UUID(),
             at: fixture.instant, cutoff: fixture.day, timeZoneIdentifier: "UTC")
-        read = try fixture.read(up.applying(reversal.command, at: fixture.instant).book)
+        read = try fixture.read(updated.applying(reversal.command, at: fixture.instant).book)
         let book = try correct(read, fixture: fixture)
         let lots = book.capital.holdings[0].records.lots
         #expect(Set(lots.map(\.id)).count == lots.count)

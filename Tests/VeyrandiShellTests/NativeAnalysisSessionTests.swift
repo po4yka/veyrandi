@@ -218,7 +218,8 @@ private actor AnalysisSessionHistory: NativeAnalysisHistoryStore {
             guard records[index].revision == expectedRevision else { throw DomainValidationError.conflict }
             let accepted = NativeAnalysisRecord(
                 prepared: record.prepared, state: record.state, selection: record.selection,
-                failure: record.failure, withheldUsage: record.withheldUsage, revision: try records[index].revision.advanced())
+                failure: record.failure, withheldUsage: record.withheldUsage,
+                revision: try records[index].revision.advanced())
             records[index] = accepted; return accepted
         }
         records.append(record); return record

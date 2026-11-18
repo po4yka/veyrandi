@@ -73,10 +73,11 @@ struct ObligationCalendarStatusTests {
         #expect(after.status == .partial)
         #expect(after.inactiveCoverage == [second.id])
         // Coverage of a record that does not exist is still an error.
+        let keptAmount = try #require(amounts[kept])
         #expect(throws: DomainValidationError.missingReference("actual coverage basis")) {
             try ObligationCalendar.status(
                 obligation: obligation, coverage: [first, second],
-                actuals: CalendarActuals(available: [kept: amounts[kept]!], dates: dates), asOf: cutoff)
+                actuals: CalendarActuals(available: [kept: keptAmount], dates: dates), asOf: cutoff)
         }
     }
 

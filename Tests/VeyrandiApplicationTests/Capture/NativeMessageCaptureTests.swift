@@ -48,6 +48,7 @@ struct NativeMessageCaptureTests {
         let now = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(NativeMessageCaptureRequest(spaceID: nil, text: "coffee 4.50", receivedAt: now).holdsAmount)
         #expect(!NativeMessageCaptureRequest(spaceID: nil, text: "hello", receivedAt: now).holdsAmount)
-        #expect(!NativeMessageCaptureRequest(spaceID: nil, text: "https://example.com/page", receivedAt: now).holdsAmount)
+        #expect(
+            !NativeMessageCaptureRequest(spaceID: nil, text: "https://example.com/page", receivedAt: now).holdsAmount)
     }
 }

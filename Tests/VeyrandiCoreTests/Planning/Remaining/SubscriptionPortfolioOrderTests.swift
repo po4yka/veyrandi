@@ -19,7 +19,8 @@ struct SubscriptionPortfolioOrderTests {
         let today = try FinancialDate(year: 2026, month: 11, day: 18)
         let current = try terms(
             fixture, "120", from: fixture.period.start, to: FinancialDate(year: 2026, month: 11, day: 30))
-        let later = try terms(fixture, "240", from: FinancialDate(year: 2026, month: 12, day: 1), to: fixture.period.end)
+        let later = try terms(
+            fixture, "240", from: FinancialDate(year: 2026, month: 12, day: 1), to: fixture.period.end)
         for stored in [[current, later], [later, current]] {
             let plan = try SubscriptionPlan(
                 subscription: fixture.subscription, rule: fixture.rule,

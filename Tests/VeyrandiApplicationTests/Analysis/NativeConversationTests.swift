@@ -125,16 +125,18 @@ struct NativeConversationTests {
     @Test func aWithheldReplyKeepsTheUsageThatTheProviderReported() async throws {
         let usage = NativeAIUsage(inputTokens: 120, outputTokens: 40, reportedCostUSD: "0.0042")
         // A reply with an amount that the app did not calculate is refused after it arrived.
-        let refused = try ConversationHarness { _ in .init(sentences: [.init(text: "You spent 50 on food.", evidence: [])]) }
+        let refused = try ConversationHarness { _ in
+            .init(sentences: [.init(text: "You spent 50 on food.", evidence: [])])
+        }
         await refused.model.report(usage)
         let hidden = try await refused.ask()
         #expect(hidden.state == .refused)
         #expect(hidden.selection == nil)
         #expect(hidden.withheldUsage == usage)
         // Records that change while the model answers make the reply stale.
-        let stale = try ConversationHarness(onCall: { repository, changed in await repository.replace(changed) }) { _ in
-            .init(sentences: [.init(text: "Nothing stands out.", evidence: [])])
-        }
+        let stale = try ConversationHarness(
+            onCall: { repository, changed in await repository.replace(changed) },
+            reply: { _ in .init(sentences: [.init(text: "Nothing stands out.", evidence: [])]) })
         await stale.model.report(usage)
         let late = try await stale.ask()
         #expect(late.failure == .staleReview)

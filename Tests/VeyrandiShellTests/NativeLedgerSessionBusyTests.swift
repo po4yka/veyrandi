@@ -26,7 +26,9 @@ private actor HeldRepository: LedgerRepository {
     func failReads(_ value: Bool) { failsReads = value }
     func failCommits(with error: (any Error)?) { commitFailure = error }
     /// A change from another writer, such as sync.
-    func apply(_ command: LedgerCommand, at instant: Date) throws { book = try book.applying(command, at: instant).book }
+    func apply(_ command: LedgerCommand, at instant: Date) throws {
+        book = try book.applying(command, at: instant).book
+    }
 
     func read(spaceID: SpaceID) async throws -> FinancialEngineRead {
         if holdsNextRead {
