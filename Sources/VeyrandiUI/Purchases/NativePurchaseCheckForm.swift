@@ -264,6 +264,7 @@
         private func fill() {
             if let prefill, name.isEmpty {
                 name = prefill.name
+                category = prefill.category
                 if let price = prefill.price {
                     currency = price.currency
                     if !hidden { amount = LocalizedMoneyInput.text(price, locale: locale) }

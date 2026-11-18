@@ -283,7 +283,9 @@ public enum NativePurchaseChecks {
         return .value(.init(envelope: envelope, after: try rates.rounded(after, to: currency), exactAfter: after))
     }
 
-    static func allowanceLine(
+    /// The allowance of each day left in the budget period before and after the price: the exact remaining amount of
+    /// the budget of the envelope line over those days, today included.
+    public static func allowanceLine(
         _ envelope: NativeCheckLine<NativeEnvelopeAfter>, today: FinancialDate
     ) throws -> NativeCheckLine<NativeAllowanceAfter> {
         guard case .value(let value) = envelope else {

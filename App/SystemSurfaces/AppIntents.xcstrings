@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ a day · Short by %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a day · Short by %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ в день · Не хватает %2$@."
+          }
+        }
+      }
+    },
+    "%@ at %@ · %@ left in %@ · %@ a day · Not confirmed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ at %2$@ · %3$@ left in %4$@ · %5$@ a day · Not confirmed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ в «%2$@» · осталось %3$@ в бюджете «%4$@» · %5$@ в день · Не подтверждено"
+          }
+        }
+      }
+    },
     "%@ at %@ · %@ left in %@ · Not confirmed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14,6 +48,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ в «%2$@» · осталось %3$@ в бюджете «%4$@» · Не подтверждено"
+          }
+        }
+      }
+    },
+    "%@ → %@ a day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ a day."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ в день."
+          }
+        }
+      }
+    },
+    "%@: %@ left · %@ left after." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ left · %3$@ left after."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@»: осталось %2$@ · после покупки останется %3$@."
+          }
+        }
+      }
+    },
+    "%@: %@ left · Over by %@ after." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ left · Over by %3$@ after."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@»: осталось %2$@ · после покупки превышение на %3$@."
+          }
+        }
+      }
+    },
+    "Amount not available. Nothing was saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount not available. Nothing was saved."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма недоступна. Ничего не сохранено."
+          }
+        }
+      }
+    },
+    "Budget not available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget not available."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет недоступен."
+          }
+        }
+      }
+    },
+    "Budget not available: Choose a category." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget not available: Choose a category."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет недоступен: выберите категорию."
+          }
+        }
+      }
+    },
+    "Budget not available: No %@ to %@ rate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget not available: No %1$@ to %2$@ rate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет недоступен: нет курса %1$@ к %2$@."
+          }
+        }
+      }
+    },
+    "Budget not available: No budget covers this category." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget not available: No budget covers this category."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет недоступен: для этой категории нет бюджета."
+          }
+        }
+      }
+    },
+    "Buy now or Skip in Veyrandi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy now or Skip in Veyrandi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Veyrandi: «Купить сейчас» или «Пропустить»."
+          }
+        }
+      }
+    },
+    "Buy now, Wait, or Skip in Veyrandi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy now, Wait, or Skip in Veyrandi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Veyrandi: «Купить сейчас», «Ждать» или «Пропустить»."
           }
         }
       }
@@ -1038,6 +1242,40 @@
         }
       }
     },
+    "What is the price?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is the price?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая цена?"
+          }
+        }
+      }
+    },
+    "Which category?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which category?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая категория?"
+          }
+        }
+      }
+    },
     "You have %lld active subscriptions." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1820,6 +2058,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возвращает операции открытой книги за период в формате JSON. Нужен токен с правом чтения."
+          }
+        }
+      }
+    },
+    "Your check is ready. Open Veyrandi to see it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your check is ready. Open Veyrandi to see it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка готова. Откройте Veyrandi, чтобы посмотреть."
           }
         }
       }

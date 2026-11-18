@@ -122,7 +122,6 @@ struct NativeAppView: View {
         .nativeOverviewContent(overview)
         .environment(\.nativeNotificationInbox, UserNotificationsInbox())
         .nativePurchases(purchases)
-        .nativePurchaseCheckRequests(purchases)
         .nativeLife(life)
         .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
