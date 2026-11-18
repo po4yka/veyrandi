@@ -43,4 +43,11 @@ struct NativeMessageCaptureTests {
         try store.remove([request])
         #expect(store.pending().isEmpty)
     }
+
+    @Test func aTextWithNoAmountHoldsNothingToKeep() {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        #expect(NativeMessageCaptureRequest(spaceID: nil, text: "coffee 4.50", receivedAt: now).holdsAmount)
+        #expect(!NativeMessageCaptureRequest(spaceID: nil, text: "hello", receivedAt: now).holdsAmount)
+        #expect(!NativeMessageCaptureRequest(spaceID: nil, text: "https://example.com/page", receivedAt: now).holdsAmount)
+    }
 }

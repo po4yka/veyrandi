@@ -26,7 +26,7 @@ struct NetWorthView: View {
         Group {
             if let worth = page.content.netWorth {
                 if page.isGeneric {
-                    let date = text.dayMonth(page.day)
+                    let date = text.dayMonth(page.snapshot.day)
                     SurfaceGenericSmall(
                         page: page, block: .netWorth, title: text("As of \(date)"),
                         label: text("\(name), as of \(date), open to view"))
@@ -48,8 +48,11 @@ struct NetWorthView: View {
                     trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
                 Spacer(minLength: 0)
                 SurfaceHero(page: page, amount: worth.value)
+                // The caption holds the change, which is an amount.
                 SurfaceCaption(
-                    text: text, facts: facts(worth), updated: page.updated, isCompact: page.family == .systemSmall)
+                    text: text, facts: facts(worth), updated: page.updated, isCompact: page.family == .systemSmall
+                )
+                .privacySensitive(page.isSensitive)
                 if page.family == .systemMedium, worth.value?.isEstimated == true {
                     Text(verbatim: text("Estimate")).font(.caption).foregroundStyle(.secondary)
                 }
@@ -66,7 +69,7 @@ struct NetWorthView: View {
 
     /// Hidden mode drops the change, which is an amount.
     private func facts(_ worth: SystemSurfaceNetWorth) -> [String] {
-        var facts = [text("Today")]
+        var facts = [page.valuesDay]
         if !page.isHidden, let change = worth.change, let since = worth.changeSince {
             let value = text.money(change, precision: page.precision, signed: true)
             facts.append(text("\(value) since \(text.monthShort(since))"))
