@@ -351,19 +351,24 @@ struct NativeConversationTests {
         #expect(results[changes[1].id] == .notSaved)
 
         // A cancelled task, for example a closed preview, stops before the next row. That row claims no result.
-        var cancelledBook = fixture.book
-        calls = 0
-        let stopped = await NativeConversationApply.apply(
-            changes.map { .init(change: $0) }, record: record, deviceID: fixture.entry.device,
-            at: fixture.entry.instant,
-            read: { try fixture.entry.read(cancelledBook) },
-            commit: { command, _ in
-                calls += 1
-                cancelledBook = try cancelledBook.applying(command, at: fixture.entry.instant).book
-                withUnsafeCurrentTask { $0?.cancel() }
-            })
-        #expect(stopped == [changes[0].id: .saved])
-        #expect(calls == 1)
+        // The cancellation runs in a child task: a cancelled test task counts as a skipped test on the Simulator.
+        let firstChange = changes[0].id
+        let (stopped, stoppedCalls) = await Task {
+            var cancelledBook = fixture.book
+            var calls = 0
+            let stopped = await NativeConversationApply.apply(
+                changes.map { .init(change: $0) }, record: record, deviceID: fixture.entry.device,
+                at: fixture.entry.instant,
+                read: { try fixture.entry.read(cancelledBook) },
+                commit: { command, _ in
+                    calls += 1
+                    cancelledBook = try cancelledBook.applying(command, at: fixture.entry.instant).book
+                    withUnsafeCurrentTask { $0?.cancel() }
+                })
+            return (stopped, calls)
+        }.value
+        #expect(stopped == [firstChange: .saved])
+        #expect(stoppedCalls == 1)
     }
 
     @Test func editedCategoryIsTheOneThatIsSaved() async throws {
