@@ -80,9 +80,11 @@ public final class NativeDataExportSession {
         do {
             let current = try await registry.read()
             let archive = try await capture(spaceIDs, Date(), format)
-            guard archive.books.map({ $0.source.basis.spaceID }) == spaceIDs,
-                ticket == generation
-            else { throw DomainValidationError.conflict }
+            // The person left the page during the capture: that is a cancellation, not a failed file.
+            guard ticket == generation else { throw CancellationError() }
+            guard archive.books.map({ $0.source.basis.spaceID }) == spaceIDs else {
+                throw DomainValidationError.conflict
+            }
             let preparation = services.preparation
             let task = Task { @concurrent in try preparation.prepare(archive, format: format) }
             preparationTask = task

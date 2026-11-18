@@ -42,6 +42,31 @@ struct NativeFileSyncSessionTests {
             })
     }
 
+    @MainActor private final class SessionBox { var session: NativeFileSyncSession? }
+
+    @Test("A folder that is forgotten during the seal gets no file and leaves no state")
+    func forgetDuringSeal() async throws {
+        let scratch = try Scratch()
+        let box = SessionBox()
+        let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
+        let session = NativeFileSyncSession(
+            services: .init(
+                seal: { _ in
+                    await MainActor.run { box.session?.forget() }
+                    return Data("sealed".utf8)
+                },
+                code: { code }),
+            defaults: scratch.defaults)
+        box.session = session
+        session.choose(scratch.folder)
+        await session.upload()
+        #expect(session.folder == nil)
+        #expect(session.state == nil)
+        #expect(!FileManager.default.fileExists(atPath: scratch.file.path))
+        #expect(!session.failed)
+        #expect(!session.busy)
+    }
+
     @Test("Without a folder nothing is uploaded and the status is never uploaded")
     func noFolder() async throws {
         let scratch = try Scratch()

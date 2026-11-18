@@ -95,9 +95,30 @@ public final class NativeLocalBooksSession {
 
     /// Creates a space next to the existing spaces and opens it. A failed save keeps the review for retry.
     public func create(name: String) async -> Bool {
+        // A review that a failed save kept has its own name, and the person can change the name before the retry.
+        // A save that did not land gets a new review. A save that landed without its answer made the space, so
+        // the retry finishes that operation and then gives the space the new name: no second space appears.
+        guard !isBusy else { return false }
+        if let kept = creationReview, kept.book.name != name {
+            isBusy = true
+            // An unreadable receipt counts as landed: the retry of the same operation is the safe one.
+            var landed = true
+            do {
+                if case .accepted = try await registry.creationReceipt(operationID: kept.operationID) {
+                    landed = true
+                } else {
+                    landed = false
+                }
+            } catch {}
+            isBusy = false
+            if !landed { creationReview = nil }
+        }
         if creationReview == nil { await prepareCreation(name: name) }
-        guard creationReview != nil else { return false }
-        return await acceptCreation()
+        guard let review = creationReview, await acceptCreation() else { return false }
+        // The space exists and is open now. A rename that fails shows as a failure and must not lead to a second
+        // space, so the creation is done either way.
+        if review.book.name != name { _ = await rename(spaceID: review.book.spaceID, to: name) }
+        return true
     }
 
     /// Renames a space other than Personal. The shell opens the renamed registry when the space is open.

@@ -71,7 +71,11 @@
                 }
             }
             .navigationTitle(Text.shell("Restore local backup")).toolbarTitleDisplayMode(.inline)
-            .task { await session.load() }
+            .task {
+                // The Replace choice of an earlier visit has no name on this page, so it does not apply here.
+                if name.isEmpty { session.replacing = nil }
+                await session.load()
+            }
             .fileImporter(
                 isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: false,
                 onCompletion: { result in
