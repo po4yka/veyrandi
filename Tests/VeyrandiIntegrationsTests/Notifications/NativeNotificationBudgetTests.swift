@@ -39,20 +39,82 @@ struct NativeNotificationBudgetTests {
         #expect(NativeNotificationBudget.systemLimit == 64)
     }
 
+    private typealias Budget = NativeNotificationBudget
+
+    /// The others are at their shares, so no share is lent.
+    private let full: [Budget.Center: Int] = [.upcomingDue: 32, .purchase: 16, .warranty: 8]
+
     @Test func aCenterKeepsTheRequestsThatFireFirst() {
         let start = Date(timeIntervalSince1970: 1_790_000_000)
         // 40 requests, the latest first.
         let requests = (0..<40).reversed().map { (id: $0, date: start.addingTimeInterval(Double($0) * 86_400)) }
-        let kept = NativeNotificationBudget.kept(requests, for: .warranty, fireDate: \.date)
+        let kept = Budget.kept(requests, for: .warranty, pending: full, fireDate: \.date)
         #expect(kept.map(\.id) == Array(0..<8))
-        #expect(NativeNotificationBudget.kept(requests, for: .upcomingDue, fireDate: \.date).count == 32)
-        #expect(NativeNotificationBudget.kept(Array(requests.prefix(3)), for: .purchase, fireDate: \.date).count == 3)
+        #expect(Budget.kept(requests, for: .upcomingDue, pending: full, fireDate: \.date).count == 32)
+        #expect(Budget.kept(Array(requests.prefix(3)), for: .purchase, pending: full, fireDate: \.date).count == 3)
     }
 
     @Test func requestsWithTheSameFireDateKeepTheirOrder() {
         let date = Date(timeIntervalSince1970: 1_790_000_000)
         let requests = (0..<20).map { (id: $0, date: date) }
-        #expect(NativeNotificationBudget.kept(requests, for: .warranty, fireDate: \.date).map(\.id) == Array(0..<8))
+        #expect(Budget.kept(requests, for: .warranty, pending: full, fireDate: \.date).map(\.id) == Array(0..<8))
+    }
+
+    // MARK: Lending
+
+    @Test func aCenterBorrowsTheUnusedSharesLessTheReserveOfEachOwner() {
+        // Purchase holds 3 of 16 and keeps a reserve of 4; warranty holds 0 of 8 and keeps a reserve of 2.
+        #expect(Budget.allowance(for: .upcomingDue, pending: [.purchase: 3, .warranty: 0]) == 56 - 7 - 2)
+        // An owner at its share lends nothing.
+        #expect(Budget.allowance(for: .upcomingDue, pending: [.purchase: 16, .warranty: 8]) == 32)
+        // The reserve never passes the share.
+        #expect(Budget.allowance(for: .upcomingDue, pending: [.purchase: 14, .warranty: 7]) == 56 - 16 - 8)
+    }
+
+    @Test func aCenterDoesNotBorrowWhileACenterOfHigherImportanceIsAtItsShare() {
+        #expect(Budget.allowance(for: .purchase, pending: [.upcomingDue: 32, .warranty: 0]) == 16)
+        #expect(Budget.allowance(for: .purchase, pending: [.upcomingDue: 31, .warranty: 0]) == 56 - 32 - 2)
+        #expect(Budget.allowance(for: .warranty, pending: [.upcomingDue: 10, .purchase: 16]) == 8)
+        #expect(Budget.allowance(for: .warranty, pending: [.upcomingDue: 10, .purchase: 2]) == 56 - 18 - 6)
+    }
+
+    @Test func anOwnerGrowsByItsReserveAndTheBorrowerGivesTheRestBack() {
+        // Due borrowed while purchase held 3. Purchase now needs 10: it gets the reserve first.
+        let due = Budget.allowance(for: .upcomingDue, pending: [.purchase: 3, .warranty: 8])
+        #expect(due == 41)
+        #expect(Budget.allowance(for: .purchase, pending: [.upcomingDue: due, .warranty: 8]) == 7)
+        // At its next replacement due sees 7 and leaves 11.
+        let next = Budget.allowance(for: .upcomingDue, pending: [.purchase: 7, .warranty: 8])
+        #expect(next == 37)
+        #expect(Budget.allowance(for: .purchase, pending: [.upcomingDue: next, .warranty: 8]) == 11)
+    }
+
+    @Test(arguments: [
+        [NativeNotificationBudget.Center.upcomingDue: 0, .purchase: 0, .warranty: 0],
+        [.upcomingDue: 50, .purchase: 4, .warranty: 2], [.upcomingDue: 12, .purchase: 40, .warranty: 0],
+        [.upcomingDue: 32, .purchase: 16, .warranty: 8], [.upcomingDue: 5, .purchase: 1, .warranty: 44],
+    ])
+    func theTotalNeverPassesTheSystemLimit(pending: [NativeNotificationBudget.Center: Int]) {
+        for center in Budget.lending {
+            let others = pending.filter { $0.key != center }
+            let total = Budget.allowance(for: center, pending: others) + others.values.reduce(0, +)
+            #expect(total + Budget.Center.dailyLogging.share + Budget.Center.budgetWarning.share <= 64)
+        }
+    }
+
+    @Test func theSharesThatAddARequestWithoutAReplacementAreNotLent() {
+        #expect(Budget.allowance(for: .dailyLogging, pending: [:]) == 1)
+        #expect(Budget.allowance(for: .budgetWarning, pending: [:]) == 7)
+        #expect(Budget.allowance(for: .upcomingDue, pending: [:]) == 56 - 4 - 2)
+    }
+
+    @Test func pendingRequestsAreCountedByTheirOwner() {
+        let identifiers = [
+            UserNotificationsPurchaseReminderCenter.prefix + "a", UserNotificationsPurchaseReminderCenter.prefix + "b",
+            UserNotificationsWarrantyReminderCenter.prefix + "c",
+            NativeUpcomingDueNotificationCodec.prefix(namespace: nil) + "due.d", "dev.po4yka.veyrandi.other",
+        ]
+        #expect(Budget.held(identifiers, dueNamespace: nil) == [.purchase: 2, .warranty: 1, .upcomingDue: 1])
     }
 }
 

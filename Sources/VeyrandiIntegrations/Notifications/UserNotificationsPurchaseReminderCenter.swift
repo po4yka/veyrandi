@@ -43,7 +43,10 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             return trigger.nextTriggerDate().map { (request, trigger, $0) }
         }
-        for (request, trigger, _) in NativeNotificationBudget.kept(planned, for: .purchase, fireDate: \.date) {
+        let pending = await NativeNotificationBudget.pending()
+        for (request, trigger, _) in NativeNotificationBudget.kept(
+            planned, for: .purchase, pending: pending, fireDate: \.date)
+        {
             let content = UNMutableNotificationContent()
             content.title = Self.title(request.kind, russian: russian)
             content.body = Self.body(request.kind, russian: russian)
