@@ -390,7 +390,11 @@ extension NativeSyncEngine {
     /// Keeps the version of the rejected command: it becomes a new command that every device applies.
     public func keepRejected(_ conflict: NativeSyncConflict, at instant: Date = Date()) async throws {
         try await queue.run {
-            guard let command = try await self.held(conflict) else { return }
+            // A closed conflict keeps its held command, so a second request must not apply the version again.
+            guard let command = try await self.held(conflict),
+                try await self.services.state.read(spaceID: self.spaceID)?.dismissed.contains(conflict.operationID)
+                    != true
+            else { return }
             try await self.ledger().reapply(command, spaceID: self.spaceID, at: instant)
             try await self.dismissed(conflict)
         }

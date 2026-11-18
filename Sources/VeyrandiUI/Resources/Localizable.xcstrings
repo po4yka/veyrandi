@@ -23890,6 +23890,23 @@
         }
       }
     },
+    "iCloud has no copy of this book" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud has no copy of this book"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud нет копии этой книги"
+          }
+        }
+      }
+    },
     "iCloud has no copy of this book yet. Turn on sync on the device that has it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -52743,6 +52760,23 @@
         }
       }
     },
+    "The provider answered with another model. Review the request again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider answered with another model. Review the request again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер ответил другой моделью. Проверьте запрос ещё раз."
+          }
+        }
+      }
+    },
     "The provider bills the actual use." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -52960,23 +52994,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Провайдер всё равно может взять плату за уже выполненную работу."
-          }
-        }
-      }
-    },
-    "The question and the period. Amounts and account names are hidden." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The question and the period. Amounts and account names are hidden."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вопрос и период. Суммы и названия счетов скрыты."
           }
         }
       }
@@ -54332,6 +54349,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось прочитать это вложение."
+          }
+        }
+      }
+    },
+    "This book cannot sync" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This book cannot sync"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эту книгу нельзя синхронизировать"
           }
         }
       }

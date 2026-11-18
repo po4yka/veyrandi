@@ -54,6 +54,16 @@ struct NativeSyncConflictChoiceTests {
         #expect(try await first.book().events == second.book().events)
     }
 
+    @Test func keepingTheRejectedVersionTwiceAppliesItOnce() async throws {
+        let (first, second, conflict) = try await conflicted()
+        defer { first.remove(); second.remove() }
+        try await second.engine.keepRejected(conflict, at: records.start.addingTimeInterval(30))
+        let kept = try await second.book()
+        try await second.engine.keepRejected(conflict, at: records.start.addingTimeInterval(40))
+        #expect(try await second.book().generation == kept.generation)
+        #expect(try await second.book().events == kept.events)
+    }
+
     @Test func keepingTheCurrentVersionOnlyClosesTheConflict() async throws {
         let (first, second, conflict) = try await conflicted()
         defer { first.remove(); second.remove() }

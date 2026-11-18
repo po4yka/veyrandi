@@ -39,6 +39,14 @@ struct NativeSyncBannerTests {
         #expect(NativeSyncBanner(status: .off, failure: .keyReplaced) == nil)
     }
 
+    @Test("Each state that stops sync until the person acts has a banner")
+    func stopped() {
+        #expect(NativeSyncBanner(status: status(), failure: .missingKey) == .keyMissing)
+        #expect(NativeSyncBanner(status: status(waiting: 3), failure: .cloudCopyRemoved) == .copyRemoved)
+        #expect(NativeSyncBanner(status: status(), failure: .notRebuildable) == .cannotSync)
+        #expect(NativeSyncBanner(status: .off, failure: .missingKey) == nil)
+    }
+
     @Test("A removed device states it once sync is off")
     func removed() {
         #expect(NativeSyncBanner(status: .off, failure: .deviceRemoved) == .removed)
