@@ -18,6 +18,16 @@ actor NativeTestReviewedExecutor: NativeReviewedCommandExecutor {
         operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, at instant: Date
     ) async throws -> NativeReviewedCommandAbandonment {
         let current = try await repository.read(spaceID: expectedBasis.spaceID)
+        // As the real executor: a review of another store or person can only be removed.
+        if current.basis.spaceID == expectedBasis.spaceID,
+            current.basis.storeID != expectedBasis.storeID || current.basis.principal != expectedBasis.principal
+        {
+            guard let review = try await reviews.lookup(operationID: operationID, spaceID: expectedBasis.spaceID),
+                review.command.identity.payloadDigest == payloadDigest, review.basis == expectedBasis
+            else { throw DomainValidationError.conflict }
+            try await reviews.discardForUITest(review, current: current)
+            return .init(read: current, disposition: .discarded)
+        }
         guard current.basis.spaceID == expectedBasis.spaceID, current.basis.storeID == expectedBasis.storeID,
             current.basis.principal == expectedBasis.principal,
             current.basis.accessRevision == expectedBasis.accessRevision

@@ -81,7 +81,7 @@
                             }
                             .buttonStyle(.bordered)
                         }
-                        .disabled(answering.contains(plan.subscription.id))
+                        .disabled(!answering.isEmpty || ledger.isSaving)
                         .accessibilityIdentifier(
                             "native.subscription.usage.\(plan.subscription.id.rawValue.uuidString)")
                     }

@@ -34,9 +34,7 @@
         init(input: NativeGoalInput, locale: Locale, draft: NativePlanningDraft?) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
             let amount = input.original?.target.definition.target
-            _amountText = State(
-                initialValue: amount?.amount.decimalValue.formatted(
-                    .number.locale(locale).precision(.fractionLength(amount?.currency.minorUnits ?? 2))) ?? "")
+            _amountText = State(initialValue: Self.text(amount, locale: locale))
             _showDeadline = State(initialValue: input.deadline != nil)
             _showMonthly = State(initialValue: input.monthlyContribution != nil)
             _reserveText = State(initialValue: Self.text(input.minimumReserve, locale: locale))
@@ -261,8 +259,8 @@
             return value
         }
         static func text(_ money: Money?, locale: Locale) -> String {
-            money?.amount.decimalValue.formatted(
-                .number.locale(locale).precision(.fractionLength(money?.currency.minorUnits ?? 2))) ?? ""
+            // The shared input text has no grouping, so the parser reads it in each locale.
+            money.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
         }
         private func day(_ date: Date) -> FinancialDate? {
             let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)

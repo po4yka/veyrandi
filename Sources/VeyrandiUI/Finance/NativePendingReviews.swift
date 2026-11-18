@@ -13,10 +13,11 @@
                 if ledger.reviewStorageUnavailable {
                     Text.shell("Saved reviews could not be opened. Your records are kept.")
                 }
-                if ledger.pendingReviews.isEmpty && !ledger.reviewStorageUnavailable {
+                if ledger.pendingReviews.isEmpty && ledger.foreignReviews.isEmpty && !ledger.reviewStorageUnavailable {
                     Text.shell("No unfinished changes")
                 }
-                ForEach(ledger.pendingReviews, id: \.operationID) { review in
+                // A review of another store or person is listed too, so that it can be discarded.
+                ForEach(ledger.pendingReviews + ledger.foreignReviews, id: \.operationID) { review in
                     Button {
                         selection = review
                     } label: {

@@ -14,6 +14,8 @@
         /// While the outcome is unknown, only Retry of the original operation can go on.
         var locked: Bool { saving || failure == .unknownOutcome }
         private var pending: (command: LedgerCommand, basis: CalculationReadBasis, instant: Date)?
+        /// Commands of failed attempts that an edit or a new attempt replaced. Each can have a kept review.
+        private var refused: [(command: LedgerCommand, basis: CalculationReadBasis)] = []
 
         /// `prepare` returns `nil` when nothing changes, which counts as done.
         func submit(
@@ -21,9 +23,14 @@
         ) async -> Bool {
             guard !saving else { return false }
             guard failure != .unknownOutcome else { return await retry(ledger: ledger) }
-            pending = nil
+            // A new attempt replaces the command of a failed one, so the kept review of that command is removed.
+            // The receipt is checked first: an earlier attempt that was saved after all ends the form.
+            saving = true
+            let earlierSaved = await releaseRefused(ledger: ledger)
+            saving = false
             failure = nil
             rejected = false
+            if earlierSaved { return true }
             guard let read = ledger.financialRead else {
                 failure = .conflict
                 return false
@@ -42,9 +49,29 @@
         /// A later edit replaces a failed save, so Retry cannot send the older input. An unknown outcome stays.
         func inputChanged() {
             guard failure != .unknownOutcome, !saving else { return }
+            if let pending, failure != nil { refused.append((pending.command, pending.basis)) }
             pending = nil
             failure = nil
             rejected = false
+        }
+
+        /// The form closes. A command that was not saved leaves no kept review; an unknown outcome keeps it.
+        func release(ledger: NativeLedgerSession) async {
+            guard !saving, failure != .unknownOutcome else { return }
+            _ = await releaseRefused(ledger: ledger)
+        }
+
+        /// True when a refused command was accepted after all.
+        private func releaseRefused(ledger: NativeLedgerSession) async -> Bool {
+            var commands = refused
+            if let pending, failure != nil { commands.append((pending.command, pending.basis)) }
+            refused = []
+            pending = nil
+            var saved = false
+            for item in commands {
+                if await ledger.releaseUnsaved(item.command, expectedBasis: item.basis) == .saved { saved = true }
+            }
+            return saved
         }
 
         func retry(ledger: NativeLedgerSession) async -> Bool {
@@ -52,6 +79,7 @@
             saving = true
             defer { saving = false }
             let accepted = await ledger.commit(pending.command, expectedBasis: pending.basis, at: pending.instant)
+            if accepted { self.pending = nil }
             // A save that the busy ledger refused changed nothing; it still needs a visible outcome.
             failure = accepted ? nil : ledger.failure ?? .save
             return accepted

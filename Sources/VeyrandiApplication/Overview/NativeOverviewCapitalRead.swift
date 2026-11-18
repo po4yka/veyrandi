@@ -14,6 +14,7 @@ struct NativeOverviewCapitalRow {
     var assumedLiability = false
     var signKnown = true
     var isEstimated = false
+    var gap: NativeOverviewPosition.Gap?
     var isLiability: Bool {
         guard let signed, signed.value != .zero else { return assumedLiability }
         return signed.value.isNegative
@@ -39,7 +40,8 @@ struct NativeOverviewCapitalRow {
         case .holding(let holding):
             return .init(
                 id: id, name: name, kind: .holding, amount: amount, accountUnitID: nil,
-                debtID: nil, holdingID: holding, share: share, compactPercent: percent, isEstimated: estimated)
+                debtID: nil, holdingID: holding, share: share, compactPercent: percent, isEstimated: estimated,
+                gap: amount == nil ? gap : nil)
         case .noncash(let noncash):
             return .init(
                 id: id, name: name, kind: .noncash, amount: amount, accountUnitID: nil, debtID: nil, holdingID: nil,

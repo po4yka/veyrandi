@@ -120,10 +120,10 @@
         private var documentCamera: some View {
             NativeDocumentCamera { pages in
                 camera = false
-                // The document camera crops while it captures, so its page skips the crop step.
-                if let data = pages.first?.jpegData(compressionQuality: 0.9) {
-                    session.readImage(data, crop: .full, today: today, locale: locale)
-                }
+                // The document camera crops while it captures, so its pages skip the crop step. A long receipt
+                // can take several pages, and each page is read.
+                let data = pages.compactMap { $0.jpegData(compressionQuality: 0.9) }
+                if !data.isEmpty { session.readImages(data, today: today, locale: locale) }
             } cancel: {
                 camera = false
             }

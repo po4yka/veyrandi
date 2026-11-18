@@ -35,6 +35,8 @@ enum NativeBudgetFormAmounts {
             let cap =
                 input.rollover == .none || texts.cap.isEmpty
                 ? nil : try LocalizedMoneyInput.parse(texts.cap, currency: currency, locale: locale)
+            // The preparation refuses a cap that is not positive, so Save does not offer it.
+            if let cap, !cap.isPositive { return nil }
             guard !input.envelopes.isEmpty else {
                 let limit = try LocalizedMoneyInput.parse(texts.limit, currency: currency, locale: locale)
                 return .init(limit: limit, cap: cap)

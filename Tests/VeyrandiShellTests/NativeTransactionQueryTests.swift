@@ -234,6 +234,39 @@ struct NativeTransactionQueryTests {
         #expect(try NativeTransactionTotals(records: [fixture.transfer]).lines.isEmpty)
     }
 
+    @Test("With a Category filter the totals count the share of that category in a split record")
+    func categoryShareTotals() throws {
+        let fixture = try TransactionQueryFixture()
+        let instant = Date(timeIntervalSince1970: 1_790_208_000)
+        let other = try VeyrandiCore.Category(
+            metadata: RecordMetadata(spaceID: fixture.space, createdAt: instant), name: "Food", color: .housing)
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [fixture.unit, fixture.usdUnit],
+            events: [fixture.expense],
+            catalog: .init(
+                categories: [fixture.category, other], counterparties: [fixture.payee], tags: [fixture.tag]))
+        let housing = ScopedReference<VeyrandiCore.Category>(spaceID: fixture.space, id: fixture.category.id)
+        let food = ScopedReference<VeyrandiCore.Category>(spaceID: fixture.space, id: other.id)
+        let command = try NativeRecordSplit.prepare(
+            fixture.expense,
+            parts: [
+                .init(amount: Money("7.50", currency: .eur), category: housing),
+                .init(amount: Money("5", currency: .eur), category: food),
+            ], book: book, deviceID: UUID(), operationID: UUID(), at: instant)
+        let split = try book.applying(command, at: instant).book
+        var query = NativeTransactionQuery()
+        query.category = housing
+        let results = try query.investigate(
+            in: split, locale: Locale(identifier: "en_US"), amountsHidden: false, today: fixture.today)
+        #expect(results.count == 1)
+        #expect(results.totals.lines.map(\.expense) == [try Money("7.50", currency: .eur)])
+        #expect(results.days.first?.totals.lines.map(\.expense) == [try Money("7.50", currency: .eur)])
+        query.category = nil
+        let all = try query.investigate(
+            in: split, locale: Locale(identifier: "en_US"), amountsHidden: false, today: fixture.today)
+        #expect(all.totals.lines.map(\.expense) == [try Money("12.50", currency: .eur)])
+    }
+
     @Test("Results group records by financial day, newest first, with each day's totals")
     func dayGroups() throws {
         let fixture = try TransactionQueryFixture()

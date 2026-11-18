@@ -14,7 +14,7 @@
         }
 
         func day(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year()) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
         }
     }
 
@@ -51,7 +51,9 @@
                 return Text.shell("The paying account \(name) expires.")
             case .priceChange(let old, let new, let from):
                 if hidden { return Text.shell("The price changes on \(text.day(from)).") }
-                let percent = point.percentChange.map { $0.formatted(.number.sign(strategy: .always())) } ?? ""
+                let percent = point.percentChange.map {
+                    $0.formatted(.number.locale(text.locale).sign(strategy: .always()))
+                } ?? ""
                 let (before, after, day) = (text.money(old), text.money(new), text.day(from))
                 return Text.shell("The price changes from \(before) to \(after) (\(percent)%) on \(day).")
             case .largeRenewal(let charge, let day):

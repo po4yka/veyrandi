@@ -20,6 +20,8 @@
         @State private var linkRefused = false
         @State private var submitting = false
         @State private var failure: NativeLedgerSession.Failure?
+        /// The command that was sent and not saved. Its kept review is removed when the sheet closes.
+        @State private var refused: Prepared?
         @State private var operationID = UUID()
 
         private struct Prepared {
@@ -75,6 +77,10 @@
                 }
             }
             .interactiveDismissDisabled(submitting || failure == .unknownOutcome)
+            .onDisappear {
+                guard let refused, failure != .unknownOutcome else { return }
+                Task { await ledger.releaseUnsaved(refused.command, expectedBasis: refused.basis) }
+            }
             .task {
                 if pending == nil {
                     prepare()
@@ -119,6 +125,7 @@
                 onAccepted()
             } else {
                 failure = ledger.failure
+                refused = prepared
             }
         }
 

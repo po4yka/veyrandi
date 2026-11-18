@@ -260,6 +260,18 @@
                 return
             }
             let instant = NativeFinancialDay.instant(referenceDate)
+            // A failed undo keeps its command. A retry sends that command again; only a conflict, which the store
+            // can never apply, is taken back and prepared again from the current read.
+            if let model = undoing, model.pending != nil {
+                undoFailed = false
+                Task {
+                    guard model.failure == .conflict else { return await model.submit(at: instant) }
+                    guard await model.reviewAgain() else { return }
+                    undoing = nil
+                    undo(accepted)
+                }
+                return
+            }
             do {
                 let plan = try NativeSubscriptionEditing.undo(accepted, restoring: original, at: instant)
                 let review = try NativeSubscriptionPreparation.prepare(

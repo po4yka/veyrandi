@@ -43,6 +43,8 @@
                 }
             }
             .interactiveDismissDisabled(submission?.saved != true)
+            // A review that was not saved does not stay in Unfinished changes after the form closes.
+            .onDisappear { Task { await submission?.close() } }
             .task { await prepare() }
         }
 

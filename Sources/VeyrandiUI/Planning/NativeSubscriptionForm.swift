@@ -68,7 +68,10 @@
                         }
                     }
             }
-            .onChange(of: fields.currency) { old, new in if old != new { fields.amount = "" } }
+            .onChange(of: fields.currency) { old, new in
+                guard old != new else { return }
+                fields.amount = ""; fields.lowest = ""; fields.highest = ""
+            }
             .interactiveDismissDisabled(submission?.saved != true)
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {

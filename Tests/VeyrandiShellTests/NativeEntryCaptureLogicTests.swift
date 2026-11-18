@@ -107,6 +107,16 @@ struct NativeEntryCaptureLogicTests {
         #expect(session.cards.isEmpty)
     }
 
+    @Test("Each page of a scan is read")
+    func eachPageOfAScanIsRead() async throws {
+        let session = await capture(try await book(), source: .receipt)
+        session.readImages([Data([1]), Data([2])], today: today, locale: locale)
+        for _ in 0..<200 where session.phase != .review { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(session.pageCount == 2)
+        #expect(session.text == "Cafe Lumen\nTotal 16.50\nCafe Lumen\nTotal 16.50")
+        #expect(session.image == Data([1]))
+    }
+
     @Test("A card whose save was refused can be saved after the book changed")
     func refusedCardSavesAfterTheBookChanged() async throws {
         let book = try await book()

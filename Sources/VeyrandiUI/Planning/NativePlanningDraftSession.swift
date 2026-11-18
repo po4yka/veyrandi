@@ -16,6 +16,9 @@ public final class NativePlanningDraftSession {
     public private(set) var failure: Failure?
     @ObservationIgnored private var pendingInput: NativePlanningDraftContent?
     @ObservationIgnored private var inputWriter: Task<Void, Never>?
+    /// The draft as the store last accepted it. `draft` can be ahead of it after a failed input write, and the
+    /// store removes only the value that it holds.
+    @ObservationIgnored private var stored: NativePlanningDraft?
 
     public init(ledger: NativeLedgerSession) { self.ledger = ledger }
 
@@ -38,16 +41,20 @@ public final class NativePlanningDraftSession {
                 content: content, source: source, inputLocaleIdentifier: locale.identifier)
             draft = value
             draft = try await ledger.planningDraftStore.save(value, expectedRevision: .initial)
+            stored = draft
             failure = nil
             return true
-        } catch { failure = .storage; return false }
+        } catch {
+            // The store holds nothing, so the session holds nothing: a later discard has no draft to remove.
+            draft = nil; stored = nil; failure = .storage; return false
+        }
     }
 
     public func resume(_ value: NativePlanningDraft) async {
         guard !busy, draft == nil else { return }
         busy = true
         defer { busy = false }
-        draft = value
+        draft = value; stored = value
         await ledger.load()
         guard ledger.failure == nil, let source = ledger.financialRead else { failure = .unresolved; return }
         do {
@@ -99,9 +106,10 @@ public final class NativePlanningDraftSession {
             if let review, draft?.preparedReference == nil { try await retainPointer(review) }
             if failure != nil, let value = draft {
                 draft = try await ledger.planningDraftStore.save(value, expectedRevision: value.revision)
+                stored = draft
             }
             guard failure != .unresolved, failure != .changedSource else { return false }
-            failure = nil; draft = nil
+            failure = nil; draft = nil; stored = nil
             await loadDrafts()
             return failure == nil
         } catch { failure = .storage; return false }
@@ -130,8 +138,11 @@ public final class NativePlanningDraftSession {
         }
     }
 
+    /// True when no draft remains. A session whose draft was never stored has nothing to discard, so the form
+    /// that owns it can close.
     public func discard() async -> Bool {
-        guard !busy, let value = draft else { return false }
+        guard !busy else { return false }
+        guard let value = draft else { return true }
         busy = true
         defer { busy = false }
         await flushInput()
@@ -148,9 +159,9 @@ public final class NativePlanningDraftSession {
             failure = .unresolved; return false
         }
         do {
-            guard let actual = draft else { return false }
+            guard let actual = stored ?? draft else { return false }
             try await ledger.planningDraftStore.discard(actual, expectedRevision: actual.revision)
-            draft = nil; failure = nil
+            draft = nil; stored = nil; failure = nil
             await loadDrafts()
             return failure == nil
         } catch { failure = .storage; return false }
@@ -166,8 +177,9 @@ public final class NativePlanningDraftSession {
         else { failure = .unresolved; return }
         saved = true
         do {
-            try await ledger.planningDraftStore.discard(value, expectedRevision: value.revision)
-            draft = nil; failure = nil
+            let actual = stored ?? value
+            try await ledger.planningDraftStore.discard(actual, expectedRevision: actual.revision)
+            draft = nil; stored = nil; failure = nil
             retained.removeAll { $0.id == value.id }
         } catch { failure = .storage }
     }
@@ -187,6 +199,7 @@ extension NativePlanningDraftSession {
         value.preparedReference = try .init(
             operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest)
         draft = try await ledger.planningDraftStore.save(value, expectedRevision: value.revision)
+        stored = draft
     }
     private func flushInput() async {
         while let writer = inputWriter { await writer.value }
@@ -198,6 +211,7 @@ extension NativePlanningDraftSession {
             value.content = content
             do {
                 var accepted = try await ledger.planningDraftStore.save(value, expectedRevision: value.revision)
+                stored = accepted
                 if let pendingInput { accepted.content = pendingInput }
                 draft = accepted; failure = nil
             } catch { failure = .storage; pendingInput = nil; break }

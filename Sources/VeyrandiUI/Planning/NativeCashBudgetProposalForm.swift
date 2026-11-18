@@ -215,9 +215,14 @@
         }
 
         private func reviewAgain() async {
-            guard let read = ledger.financialRead, let fresh = try? input.startingFreshReview(read: read) else {
-                invalid = true; return
-            }
+            // A new review takes the current financial day: Core refuses a proposal whose review day is not today,
+            // so a draft resumed on a later day could never save with its stored day.
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+                var fresh = try? NativeCashBudgetProposalInput(
+                    currency: input.currency, read: read, cutoff: today,
+                    timeZoneIdentifier: TimeZone.current.identifier)
+            else { invalid = true; return }
+            fresh.selected = input.selected.intersection(fresh.lines.map(\.id)); fresh.allowPartial = input.allowPartial
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             input = fresh; invalid = false

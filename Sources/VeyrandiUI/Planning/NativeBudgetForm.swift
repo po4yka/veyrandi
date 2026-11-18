@@ -35,9 +35,8 @@
         init(input: NativeBudgetInput, locale: Locale, draft: NativePlanningDraft?) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
             func text(_ money: Money?) -> String {
-                money?.amount.decimalValue.formatted(
-                    .number.locale(locale)
-                        .precision(.fractionLength(money?.currency.minorUnits ?? 2))) ?? ""
+                // The shared input text has no grouping, so the parser reads it in each locale.
+                money.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
             }
             _limitText = State(initialValue: text(input.original?.schedule.limit))
             _capText = State(initialValue: text(input.original?.schedule.rollover.cap))

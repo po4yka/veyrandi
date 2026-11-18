@@ -12,6 +12,8 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var chosen: Set<SubscriptionPattern> = []
+        /// A chosen pattern that left the found list after a refresh does not count: `add` cannot save it.
+        private var chosenCount: Int { found.filter { chosen.contains($0.id) }.count }
         /// Dismissed patterns stay out for this review only.
         @State private var dismissed: Set<SubscriptionPattern> = []
         @State private var saving = false
@@ -40,11 +42,11 @@
                 Button {
                     Task { await add() }
                 } label: {
-                    Text.shell(chosen.isEmpty ? "Choose subscriptions to add" : "Add \(chosen.count) subscriptions")
+                    Text.shell(chosenCount == 0 ? "Choose subscriptions to add" : "Add \(chosenCount) subscriptions")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(chosen.isEmpty || saving)
+                .disabled(chosenCount == 0 || saving)
                 .padding()
                 .accessibilityIdentifier("native.subscription.found.add")
             }
@@ -75,7 +77,7 @@
                         }
                         Text(
                             item.dates.compactMap(NativeFinancialDay.display).map {
-                                $0.formatted(.dateTime.day().month())
+                                $0.formatted(.dateTime.locale(locale).day().month())
                             }, format: .list(type: .and)
                         )
                         .font(.footnote).foregroundStyle(.secondary)

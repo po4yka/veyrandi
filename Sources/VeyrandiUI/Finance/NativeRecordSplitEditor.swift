@@ -56,6 +56,8 @@
                 stackContent
             }
             .interactiveDismissDisabled()
+            // A refused save leaves no kept review after the form closes.
+            .onDisappear { Task { await commit.release(ledger: ledger) } }
             .onChange(of: focused) { _, _ in typed.removeAll() }
             .onChange(of: hidden) { _, _ in
                 focused = nil; typed.removeAll()
@@ -372,6 +374,8 @@
                 }
             }
             .interactiveDismissDisabled(commit.saving || commit.failure == .unknownOutcome)
+            // A refused save leaves no kept review after the form closes.
+            .onDisappear { Task { await commit.release(ledger: ledger) } }
         }
 
         private func undo() {
