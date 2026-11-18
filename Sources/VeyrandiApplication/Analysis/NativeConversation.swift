@@ -207,8 +207,9 @@ public struct NativeConversationInput: Hashable, Sendable {
         Answer in the language of the input, in short sentences. Use only the input. Say so when the input does not \
         answer the question.
         Write each amount only as a token: the id of a value or a record in braces, such as {v3} or {r2}. The app \
-        replaces the token with the amount. Never write a digit, a currency symbol, a currency code, a currency \
-        name or a large number word in the text. Describe periods and counts in words.
+        replaces the token with the amount. Never write an amount, a currency symbol, a currency code, a currency \
+        name or a number word in the text. Write a count or a period in digits before its unit, such as 3 days or \
+        2 categories, and a date as in the input, such as 2026-11-01. Write no other number.
         Budgets, subscriptions and planned payments, when present, name their amounts by value ids: a budget has the \
         limit and the spending of its current period, a subscription its next charge, a planned payment its next due \
         payment.

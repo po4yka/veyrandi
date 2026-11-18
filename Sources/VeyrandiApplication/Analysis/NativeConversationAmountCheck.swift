@@ -18,7 +18,40 @@ struct NativeConversationAmountCheck {
         "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
         "доллар",
     ]
-    private static let wordStarts = ["сотн", "фунт", "копе", "центов"]
+    private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин"]
+    /// A count or a period is written in digits, so a number word can only stand for an amount. "one" and "один"
+    /// stay out: they are also ordinary pronouns. "семью" stays out: it is also a form of "семья".
+    private static let numberWords: Set<String> = [
+        "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
+        "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "dozen", "dozens",
+        "ноль", "нуль", "ноля", "нуля", "два", "две", "двух", "двум", "двумя", "три", "трёх", "трех", "трём", "трем",
+        "тремя", "четыре", "четырёх", "четырех", "четырём", "четырем", "четырьмя", "пять", "пяти", "пятью",
+        "шесть", "шести", "шестью", "семь", "семи", "восемь", "восьми", "восемью", "восьмью", "девять", "девяти",
+        "девятью", "десять", "десяти", "десятью", "сорок", "сорока", "девяносто", "девяноста", "сто", "ста",
+        "полтора", "полторы", "полутора",
+    ]
+    /// The Russian numbers from 11 to 900 start with one of these parts, in each case form.
+    private static let numberStarts = [
+        "одиннадцат", "двенадцат", "тринадцат", "четырнадцат", "пятнадцат", "шестнадцат", "семнадцат",
+        "восемнадцат", "девятнадцат", "двадцат", "тридцат", "пятьдесят", "пятидесят", "шестьдесят", "шестидесят",
+        "семьдесят", "семидесят", "восемьдесят", "восьмидесят", "двести", "двухсот", "двумстам", "триста", "трёхсот",
+        "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
+        "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
+    ]
+    /// The words that can follow a number in digits: what the number counts, or its month.
+    private static let units: Set<String> = [
+        "day", "days", "week", "weeks", "month", "months", "year", "years", "record", "records", "transaction",
+        "transactions", "payment", "payments", "purchase", "purchases", "category", "categories", "account",
+        "accounts", "subscription", "subscriptions", "budget", "budgets", "charge", "charges", "time", "times",
+        "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+        "november", "december",
+    ]
+    private static let unitStarts = [
+        "дн", "день", "недел", "месяц", "год", "лет", "запис", "операц", "транзакц", "платеж", "платёж", "покуп",
+        "категори", "счет", "счёт", "подпис", "бюджет", "списан", "раз", "январ", "феврал", "март", "апрел", "мая",
+        "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр",
+    ]
     /// An upper-case ISO code is a currency in any run. Lower-case codes are ordinary words, such as "all" or "try".
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
 
@@ -73,13 +106,33 @@ struct NativeConversationAmountCheck {
     }
 
     private func containsAmount(_ text: Substring) -> Bool {
-        if text.contains(where: { $0.isNumber || $0 == "}" }) { return true }
+        if text.contains("}") || containsUncountedNumber(text) { return true }
         if text.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
         return text.split(whereSeparator: { !$0.isLetter }).contains { word in
             let lower = word.lowercased()
             return Self.isoCodes.contains(String(word)) || currencies.contains(lower.uppercased())
                 || Self.exactWords.contains(lower) || Self.wordParts.contains { lower.contains($0) }
-                || Self.wordStarts.contains { lower.hasPrefix($0) }
+                || Self.wordStarts.contains { lower.hasPrefix($0) } || Self.numberWords.contains(lower)
+                || Self.numberStarts.contains { lower.hasPrefix($0) }
         }
+    }
+
+    /// A number in digits is a count or a period only as a date of the input (2026-11-01) or as a whole number of
+    /// at most four digits before its unit ("3 days", "2 категории"). Any other number can be an amount.
+    private func containsUncountedNumber(_ text: Substring) -> Bool {
+        let plain = text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b/#, with: " ")
+        var rest = Substring(plain)
+        while let start = rest.firstIndex(where: \.isNumber) {
+            let digits = rest[start...].prefix(while: \.isNumber)
+            var tail = rest[digits.endIndex...]
+            if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-" { tail = tail.dropFirst() }
+            let unit = tail.prefix(while: \.isLetter).lowercased()
+            let joined = start > plain.startIndex && plain[plain.index(before: start)].isLetter
+            guard !joined, digits.count <= 4, digits.allSatisfy(\.isASCII),
+                Self.units.contains(unit) || Self.unitStarts.contains(where: unit.hasPrefix)
+            else { return true }
+            rest = tail
+        }
+        return false
     }
 }
