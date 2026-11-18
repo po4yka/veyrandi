@@ -143,7 +143,7 @@ struct NativePurchaseRestoreReferenceTests {
         let october = try FinancialDateRange(start: fixture.day(10, 1), end: fixture.day(10, 31))
         let kept = try NativeSpendingChallenge(
             name: "Shopping", period: october, categories: [fixture.shopping.id], payees: [EntityID()],
-            allowance: fixture.money("100.00"))
+            tags: [EntityID()], allowance: fixture.money("100.00"))
         let lost = try NativeSpendingChallenge(
             name: "Gone", period: october, categories: [EntityID()], payees: [EntityID()],
             allowance: fixture.money("0"))
@@ -185,6 +185,7 @@ struct NativePurchaseRestoreReferenceTests {
         #expect(moved.challenges.map(\.id) == [kept.id])
         #expect(moved.challenges.first?.categories == [newShopping])
         #expect(moved.challenges.first?.payees.isEmpty == true)
+        #expect(moved.challenges.first?.tags.isEmpty == true)
         #expect(moved.captures.map(\.merchant) == ["Cafe", "Store", "Kiosk"])
         #expect(moved.captures.map(\.state) == [.pending, .confirmed(newPurchase), .rejected])
         #expect(moved.settings.reviewCategories == [newShopping])

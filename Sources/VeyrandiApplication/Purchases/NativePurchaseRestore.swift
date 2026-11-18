@@ -1,7 +1,7 @@
 public import VeyrandiCore
 
 extension NativePurchaseBook {
-    /// The book of a restored space. Each reference to a record, a category, a payee, or a goal allocation moves to
+    /// The book of a restored space. Each reference to a record, a category, a payee, a tag, or a goal allocation moves to
     /// its restored identity; a reference that the restore did not keep is dropped, so it never attaches to an
     /// unrelated record. Pending Wallet drafts stay pending.
     public func restoring(from source: SpaceID, using restored: LedgerRestoredBook) throws -> Self {
@@ -80,9 +80,10 @@ struct NativePurchaseRestoreMap {
     func challenge(_ value: NativeSpendingChallenge) throws -> NativeSpendingChallenge? {
         let categories = Set(value.categories.compactMap { id($0) })
         let payees = Set(value.payees.compactMap { id($0) })
-        guard !categories.isEmpty || !payees.isEmpty else { return nil }
+        let tags = Set(value.tags.compactMap { id($0) })
+        guard !categories.isEmpty || !payees.isEmpty || !tags.isEmpty else { return nil }
         return try .init(
-            id: value.id, name: value.name, period: value.period, categories: categories, payees: payees,
+            id: value.id, name: value.name, period: value.period, categories: categories, payees: payees, tags: tags,
             allowance: value.allowance)
     }
 

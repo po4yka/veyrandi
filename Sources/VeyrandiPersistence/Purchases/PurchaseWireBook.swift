@@ -194,12 +194,14 @@ struct PurchaseWireChallenge: Codable {
     let end: LedgerWireDay
     let categories: [UUID]
     let payees: [UUID]
+    let tags: [UUID]
     let allowance: PurchaseWireMoney
 
     init(_ value: NativeSpendingChallenge) {
         id = value.id; name = value.name; start = .init(value.period.start); end = .init(value.period.end)
         categories = value.categories.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         payees = value.payees.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
+        tags = value.tags.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         allowance = .init(value.allowance)
     }
 
@@ -207,7 +209,7 @@ struct PurchaseWireChallenge: Codable {
         try .init(
             id: id, name: name, period: .init(start: start.value(), end: end.value()),
             categories: Set(categories.map { .init($0) }), payees: Set(payees.map { .init($0) }),
-            allowance: allowance.value())
+            tags: Set(tags.map { .init($0) }), allowance: allowance.value())
     }
 }
 

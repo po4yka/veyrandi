@@ -52,7 +52,7 @@ struct PurchaseWireBookTests {
         raised.change(to: .cap(category: category, period: .monthly, limit: try eur("300")), paused: true, at: start)
         let challenge = try NativeSpendingChallenge(
             name: "Quiet month", period: .init(start: day(10, 1), end: day(10, 31)), categories: [.init(), .init()],
-            payees: [.init(), .init()], allowance: eur("50.00"))
+            payees: [.init(), .init()], tags: [.init(), .init()], allowance: eur("50.00"))
         func capture(_ merchant: String, _ state: NativeWalletCaptureState) throws -> NativeWalletCapture {
             try .init(
                 amount: eur("42.80"), merchant: merchant, card: "Card", capturedAt: start,
