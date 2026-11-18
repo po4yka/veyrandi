@@ -52,7 +52,7 @@ struct PurchaseWireBookTests {
         raised.change(to: .cap(category: category, period: .monthly, limit: try eur("300")), paused: true, at: start)
         let challenge = try NativeSpendingChallenge(
             name: "Quiet month", period: .init(start: day(10, 1), end: day(10, 31)), categories: [.init(), .init()],
-            payees: [.init(), .init()], allowance: eur("50.00"))
+            payees: [.init(), .init()], tags: [.init(), .init()], allowance: eur("50.00"))
         func capture(_ merchant: String, _ state: NativeWalletCaptureState) throws -> NativeWalletCapture {
             try .init(
                 amount: eur("42.80"), merchant: merchant, card: "Card", capturedAt: start,
@@ -158,5 +158,122 @@ struct PurchaseWireBookTests {
         #expect(throws: LedgerPersistenceError.invalidArchive) { try rejectedWithRecord.value() }
         let unknown = try edited(PurchaseWireCapture(pending)) { $0["state"] = "declined" }
         #expect(throws: LedgerPersistenceError.invalidArchive) { try unknown.value() }
+    }
+
+    private var invalid: LedgerPersistenceError { .invalidArchive }
+
+    @Test("A field group that is stored in part is a damaged record: parts, goal funding, and the bought record")
+    func incompleteGroups() throws {
+        var parts = try wait("Headphones")
+        parts.parts = try NativePayInParts(count: 4, firstPayment: day(11, 5), fees: eur("24.00"), interest: eur("0"))
+        for key in ["partsCount", "partsFirst", "partsEvery"] {
+            let damaged = try edited(PurchaseWireWait(parts)) { $0.removeValue(forKey: key) }
+            #expect(throws: invalid) { try damaged.value() }
+        }
+        let plain = try wait("Lamp")
+        let strayInterval = try edited(PurchaseWireWait(plain)) { $0["partsEvery"] = "month" }
+        #expect(throws: invalid) { try strayInterval.value() }
+        let strayFees = try edited(PurchaseWireWait(plain)) { $0["partsFees"] = ["amount": "5", "currency": "EUR"] }
+        #expect(throws: invalid) { try strayFees.value() }
+
+        var moved = try wait("Chair")
+        moved.movedToGoal = .init(allocation: .init(), amount: try eur("45.00"))
+        try moved.decide(.skipped, desire: nil, at: start.addingTimeInterval(3_600))
+        for key in ["movedAllocation", "movedAmount"] {
+            let damaged = try edited(PurchaseWireWait(moved)) { $0.removeValue(forKey: key) }
+            #expect(throws: invalid) { try damaged.value() }
+        }
+        // Only a bought wait names a record.
+        let record = UUID().uuidString
+        let skippedWithRecord = try edited(PurchaseWireWait(moved)) { $0["boughtEvent"] = record }
+        #expect(throws: invalid) { try skippedWithRecord.value() }
+        let waitingWithRecord = try edited(PurchaseWireWait(plain)) { $0["boughtEvent"] = record }
+        #expect(throws: invalid) { try waitingWithRecord.value() }
+    }
+
+    @Test("A stored desire outside 1 to 5 is refused, at the start and at the decision")
+    func desireRange() throws {
+        var decided = try wait("Headphones")
+        try decided.decide(.skipped, desire: 2, at: start.addingTimeInterval(3_600))
+        #expect(try roundTrip(PurchaseWireWait(decided)).value().desireAtDecision == 2)
+        for (key, value) in [
+            ("desireAtDecision", 0), ("desireAtDecision", 6), ("desireAtStart", 0), ("desireAtStart", 9),
+        ] {
+            let damaged = try edited(PurchaseWireWait(decided)) { $0[key] = value }
+            #expect(throws: invalid) { try damaged.value() }
+        }
+    }
+
+    @Test("A book with a repeated identity is refused: waits, reviews, commitments, challenges, drafts, bought records")
+    func repeatedIdentities() throws {
+        let first = try wait("Headphones")
+        let review = NativePurchaseReview(event: .init(), answer: .worthIt, returnBy: try day(10, 24))
+        var later = review
+        later.returnBy = try day(10, 30)
+        let commitment = NativeSpendingCommitment(rule: .waitAtOrAbove(try eur("50"), days: 1))
+        let challenge = try NativeSpendingChallenge(
+            name: "Quiet month", period: .init(start: day(10, 1), end: day(10, 31)), categories: [.init()],
+            allowance: eur("0"))
+        let draft = try NativeWalletCapture(
+            amount: eur("9.00"), merchant: "Cafe", card: "", capturedAt: start, timeZoneIdentifier: "Europe/Berlin")
+        let record = EntityID<LedgerEvent>()
+        var bought = try wait("Lamp")
+        try bought.decide(.bought(event: record), desire: nil, at: start)
+        var boughtAgain = try wait("Chair")
+        try boughtAgain.decide(.bought(event: record), desire: nil, at: start)
+        let books: [NativePurchaseBook] = [
+            .init(waits: [first, first]),
+            // Two stored reviews of one record hold two return dates; neither is the date.
+            .init(reviews: [review, later]),
+            .init(commitments: [commitment, commitment]),
+            .init(challenges: [challenge, challenge]),
+            .init(captures: [draft, draft]),
+            .init(waits: [bought, boughtAgain]),
+        ]
+        for book in books {
+            #expect(throws: invalid) { try roundTrip(PurchaseWireBook(book)).value() }
+        }
+        let single = NativePurchaseBook(
+            waits: [first, bought], reviews: [review], commitments: [commitment], challenges: [challenge],
+            captures: [draft])
+        #expect(try roundTrip(PurchaseWireBook(single)).value() == single)
+    }
+
+    @Test("A stored list that repeats an item is refused: rejected records, reasons, refunds, scope, categories")
+    func repeatedItems() throws {
+        let id = UUID().uuidString
+        let plain = try wait("Headphones")
+        let rejected = try edited(PurchaseWireWait(plain)) { $0["rejected"] = [id, id] }
+        #expect(throws: invalid) { try rejected.value() }
+        let reasons = try edited(PurchaseWireWait(plain)) { $0["reasons"] = ["need", "need"] }
+        #expect(throws: invalid) { try reasons.value() }
+        let review = NativePurchaseReview(event: .init(), answer: .worthIt)
+        let refunds = try edited(PurchaseWireReview(review)) { $0["refunds"] = [id, id] }
+        #expect(throws: invalid) { try refunds.value() }
+        let challenge = try NativeSpendingChallenge(
+            name: "Quiet month", period: .init(start: day(10, 1), end: day(10, 31)), categories: [.init()],
+            allowance: eur("0"))
+        for key in ["categories", "payees", "tags"] {
+            let repeated = try edited(PurchaseWireChallenge(challenge)) { $0[key] = [id, id] }
+            #expect(throws: invalid) { try repeated.value() }
+        }
+        let book = try edited(PurchaseWireBook(NativePurchaseBook())) { $0["reviewCategories"] = [id, id] }
+        #expect(throws: invalid) { try book.value() }
+    }
+
+    @Test("The stored end of a wait is read back and not calculated again; an end before the start is refused")
+    func storedEnd() throws {
+        let plain = try wait("Headphones")
+        // New time zone data can move the calculated end; the stored end stays the end of the wait.
+        let earlier = plain.endsAt.addingTimeInterval(-3_600)
+        let moved = try edited(PurchaseWireWait(plain)) { $0["endsAt"] = earlier.timeIntervalSinceReferenceDate }
+        #expect(try moved.value().endsAt == earlier)
+        // A zone that the device no longer knows does not make the book unreadable.
+        let unknownZone = try edited(PurchaseWireWait(plain)) { $0["timeZone"] = "Mars/Olympus" }
+        #expect(try unknownZone.value().endsAt == plain.endsAt)
+        let beforeStart = try edited(PurchaseWireWait(plain)) {
+            $0["endsAt"] = start.addingTimeInterval(-1).timeIntervalSinceReferenceDate
+        }
+        #expect(throws: invalid) { try beforeStart.value() }
     }
 }

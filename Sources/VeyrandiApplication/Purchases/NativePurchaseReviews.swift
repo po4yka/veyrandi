@@ -88,6 +88,18 @@ public enum NativePurchaseReviews {
         }
     }
 
+    /// True when the person marked the purchase refunded, or the ledger holds a refund of it: one recorded from the
+    /// review or from the record page.
+    public static func isRefunded(_ review: NativePurchaseReview, ledger: LedgerBook) -> Bool {
+        review.isRefunded || !ledger.linkedRecords(of: review.event).isEmpty
+    }
+
+    /// True when the reminder of a return window can no longer fire: its day is before today, or it is today at or
+    /// after the fire hour. The window stays listed with that fact, and no late notification is sent.
+    public static func reminderPassed(_ reminder: NativeReturnReminder, today: FinancialDate, hour: Int) -> Bool {
+        reminder.remindOn < today || (reminder.remindOn == today && hour >= NativePurchaseReminders.fireHour)
+    }
+
     /// Open return windows of active records that are not refunded, with the reminder two days before.
     public static func returnReminders(
         ledger: LedgerBook, book: NativePurchaseBook, today: FinancialDate
@@ -96,8 +108,8 @@ public enum NativePurchaseReviews {
             ledger.events.filter { $0.metadata.state.isActive }.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first })
         return try book.reviews.compactMap { review -> NativeReturnReminder? in
-            guard let returnBy = review.returnBy, !review.isRefunded, returnBy >= today,
-                let event = active[review.event], ledger.linkedRecords(of: review.event).isEmpty
+            guard let returnBy = review.returnBy, !isRefunded(review, ledger: ledger), returnBy >= today,
+                let event = active[review.event]
             else { return nil }
             return .init(
                 event: review.event, title: event.content.annotations.note ?? "", returnBy: returnBy,

@@ -75,8 +75,8 @@ public struct NativeWaitCandidate: Hashable, Sendable, Identifiable {
 
 public enum NativeWaitDecisions {
     /// Expenses on or after the start day, in the same currency, within 10 percent of the last price, with the
-    /// category, the payee, or the name of the wait in the note (F-262). Records that another wait already confirmed
-    /// are left out.
+    /// category, the payee, or a note that is the name of the wait (F-262). Records that another wait already
+    /// confirmed are left out, and so are the records that the person answered "Not this" for.
     public static func candidates(
         for wait: NativePurchaseWait, ledger: LedgerBook, taken: Set<EntityID<LedgerEvent>>
     ) throws -> [NativeWaitCandidate] {
@@ -86,7 +86,9 @@ public enum NativeWaitDecisions {
             ledger.catalog.counterparties.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         var result: [NativeWaitCandidate] = []
         for event in ledger.events
-        where event.metadata.state.isActive && event.dates.financialDate >= start && !taken.contains(event.id) {
+        where event.metadata.state.isActive && event.dates.financialDate >= start && !taken.contains(event.id)
+            && !wait.rejected.contains(event.id)
+        {
             for component in event.components where component.purpose == .expense {
                 guard component.amount.currency == wait.price.currency else { continue }
                 let difference = try ExactRational(component.amount.amount)

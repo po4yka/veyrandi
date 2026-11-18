@@ -106,13 +106,24 @@ public struct NativeSpendingCommitment: Hashable, Sendable, Identifiable {
     }
 }
 
-/// Spending against a cap in the current week or month (F-035 actual logic).
+/// Spending against a cap in the current week or month (F-035 actual and forecast logic).
 public struct NativeCapStatus: Hashable, Sendable {
     public let period: FinancialDateRange
     /// Net spending in the limit currency up to today, floored at zero so that `left` never exceeds the limit, or the
     /// reason that it is unknown.
     public let spent: NativeNetTotal
     public let limit: Money
+    /// The net spending up to today plus the open planned payments of the category that are due in the period, floored
+    /// at zero and rounded once, or the reason that it is unknown. Nil when the period has no such payment.
+    public let forecast: NativeNetTotal?
+    /// Positive when the spent amount is within the cap and the forecast is above it: "Forecast over by". Nil when
+    /// the cap is over already, when no payment is planned, or when the forecast is unavailable.
+    public var forecastOver: Money? {
+        guard over == nil, case .value(let total)? = forecast, let difference = try? total.subtracting(limit),
+            difference.amount > .zero
+        else { return nil }
+        return difference
+    }
     /// Positive when the spent amount is above the cap; nil when the spent amount is unavailable.
     public var over: Money? {
         guard case .value(let spent) = spent, let difference = try? spent.subtracting(limit),
@@ -186,7 +197,8 @@ public enum NativeCommitments {
     /// of the period that contains `today` up to today. Expenses, fees, retained deposits, and paid interest add,
     /// refunds subtract, each on its own date and converted to the limit currency with the rate of today. An actual
     /// after today does not count yet. Only the final sum floors at zero, so `left` never exceeds the limit. Weeks
-    /// start on Monday.
+    /// start on Monday. The forecast adds each open payment of a repeating or planned payment rule whose category is
+    /// the category or a subcategory and whose due date is in the period: the part that no record pays yet.
     public static func status(  // swiftlint:disable:this function_parameter_count
         _ category: EntityID<VeyrandiCore.Category>, period: NativeCapPeriod, limit: Money, read: FinancialEngineRead,
         rates: [ExchangeRateBasis]?, today: FinancialDate
@@ -209,7 +221,21 @@ public enum NativeCommitments {
                 }
             }
         }
-        return .init(period: range, spent: try net.total(), limit: limit)
+        var forecast = net
+        var planned = false
+        let plans = read.ledger.planning.repeatingPayments
+        for occurrence in try NativeOccurrenceAgenda.occurrences(in: read.ledger, window: range, asOf: today)
+        where occurrence.isOpen && occurrence.remaining.isPositive {
+            let terms = plans.first { $0.payment.id == occurrence.plan }?.terms
+                .first { $0.recurrence.terms.id == occurrence.key.terms.id }
+            guard let reference = terms?.category,
+                BudgetEngine.lineage(of: reference, records: records).contains(where: { $0.id == category })
+            else { continue }
+            try forecast.add(occurrence.remaining, refund: false)
+            planned = true
+        }
+        return .init(
+            period: range, spent: try net.total(), limit: limit, forecast: planned ? try forecast.total() : nil)
     }
 
     static func period(_ period: NativeCapPeriod, containing day: FinancialDate) throws -> FinancialDateRange {

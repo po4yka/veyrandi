@@ -1808,6 +1808,64 @@ A wait commitment SHALL hold its own days from 1 to 365. The wait for a price SH
 - **WHEN** the user changes "Wait 14 days at or above 200.00" to "Wait 7 days at or above 150.00"
 - **THEN** the change applies after 48 hours
 
+### Requirement: Native cap forecast crossing
+The status of a category cap SHALL add the open planned payments of the category and its subcategories that are due in the cap period to the net spending up to today, and SHALL round the sum once. A cap within its limit SHALL show "Forecast over by" when that sum is above the limit. A planned payment with no rate SHALL make the forecast not available and name the rate.
+
+#### Scenario: A planned payment crosses the cap
+- **WHEN** a weekly Shopping cap is 100.00, 80.00 is spent, and a 30.00 Shopping payment is planned that week
+- **THEN** the cap shows 20.00 left and "Forecast over by 10.00"
+
+#### Scenario: The actual crossing wins
+- **WHEN** 92.00 and 15.00 are spent against the cap of 100.00
+- **THEN** the cap shows "Over by 7.00 (actual)" and no forecast line
+
+### Requirement: Native challenge tag scope
+A challenge scope SHALL hold categories, payees, and tags, and SHALL need one of them. A tag on a record or on a part SHALL count the whole part; a tag on a split SHALL count that split. A pending Wallet draft SHALL be in scope of a challenge with a category or a tag.
+
+#### Scenario: A tag on one split
+- **WHEN** a challenge for one tag allows 50.00 and the tag is on the 20.00 split of a 60.00 part
+- **THEN** the status is On track with 30.00 left
+
+### Requirement: Native purchase check allowance capacity
+The daily allowance of a check and of a Wallet draft SHALL divide the exact remaining amount of the budget that covers the category by the days left in its period, today included, and SHALL round once. A price above that amount SHALL show 0.00 a day and the deficit.
+
+#### Scenario: Before and after
+- **WHEN** the budget has 620.00 left, 10 days remain, and the price is 90.00
+- **THEN** the line shows 62.00 → 53.00 a day
+
+### Requirement: Native purchase check action
+The "Check a purchase" action SHALL take an item, a price, and a category, SHALL ask for a missing price and never use 0, SHALL open the check in the app, and SHALL answer with the budget and the allowance after the price. It SHALL write nothing; with hidden amounts the answer SHALL be generic.
+
+#### Scenario: Over the budget
+- **WHEN** the action runs for 90.00 EUR in Shopping with 50.00 left and 10 days left
+- **THEN** the answer says 50.00 left, over by 40.00 after, and 0.00 a day short by 40.00
+- **AND** the check in the app offers Buy now, Wait 1 day, and Skip
+
+### Requirement: Native Wallet allowance preview and missing amount
+A Wallet draft SHALL show the daily allowance after the payment next to its budget preview, and both SHALL change no total. A Wallet event with no positive amount SHALL save no draft and SHALL answer "Amount not available. Nothing was saved."
+
+#### Scenario: Tap preview
+- **WHEN** a 42.80 payment arrives with 100.00 left in the budget and 10 days left
+- **THEN** the preview is 57.20 left and 5.72 a day, and the budget stays 100.00 until the draft is confirmed
+
+### Requirement: Native stored purchase book checks
+A stored purchase book SHALL be refused as damaged when a field group is stored in part, a desire is outside 1 to 5, a list repeats an item, or two waits, reviews, commitments, challenges, or drafts share an identity. The stored end of a wait SHALL be read back and SHALL NOT be calculated again. A save that failed SHALL stay shown until the next change saves.
+
+#### Scenario: New time zone data
+- **WHEN** a stored wait has an end that differs from the end that the current time zone data gives
+- **THEN** the book loads and the wait keeps its stored end
+
+#### Scenario: Two reviews of one record
+- **WHEN** a stored book holds two reviews of one record with two return-by dates
+- **THEN** the book is refused as a damaged archive
+
+### Requirement: Native purchase follow-up marks
+A record that got "Not this" SHALL NOT be a candidate of that wait again. A refund saved from the record page SHALL mark the review refunded. An open return window whose reminder day and hour have passed SHALL say so in the review list, and no late notification SHALL be sent.
+
+#### Scenario: Reminder time passed
+- **WHEN** a return-by date of 24 Oct is saved on 22 Oct at 09:00 or later
+- **THEN** the return window shows "Reminder time passed" and no late notification is sent
+
 ### Requirement: Cash budget and Subscription native input completion preserves financial authority
 
 The native Cash budget and Subscription editors SHALL expose one localized Done confirmation action only while their existing input focus is active. The whole native target SHALL be at least44 by44 points, enabled, hittable and show its complete label. Done SHALL clear only existing focus, dismiss the keyboard and disappear without saving, changing raw values or granting hidden-value access. These editors SHALL NOT contribute a keyboard toolbar host.

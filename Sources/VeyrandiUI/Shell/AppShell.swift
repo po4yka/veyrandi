@@ -38,6 +38,8 @@
                     tabs
                 }
             }
+            // Below the shell environment, so the check that Shortcuts or Siri asked for has the ledger of the book.
+            .nativePurchaseCheckRequests()
             .environment(ledger)
             .environment(budgetNotice)
             .environment(recordNotice)

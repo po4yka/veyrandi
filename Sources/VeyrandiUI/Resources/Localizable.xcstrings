@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ a day · Short by %@ if confirmed" : {
+      "comment" : "Daily allowance preview of a Wallet draft over the budget; the arguments are the allowance and the deficit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a day · Short by %2$@ if confirmed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ в день · Не хватит %2$@ после подтверждения"
+          }
+        }
+      }
+    },
     "%@ · %@ available" : {
       "comment" : "Source envelope option; the arguments are the envelope name and its available limit.",
       "extractionState" : "manual",
@@ -259,6 +277,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ → %@ a day if confirmed" : {
+      "comment" : "Daily allowance preview of a Wallet draft; the arguments are the allowance before and after the payment.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ a day if confirmed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ в день после подтверждения"
           }
         }
       }
@@ -19785,19 +19821,19 @@
         }
       }
     },
-    "Enter a name, choose a category or a payee, and an allowance." : {
+    "Enter a name, choose a category, a payee, or a tag, and an allowance." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a name, choose a category or a payee, and an allowance."
+            "value" : "Enter a name, choose a category, a payee, or a tag, and an allowance."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите название, выберите категорию или получателя и лимит."
+            "value" : "Введите название, выберите категорию, получателя или тег и лимит."
           }
         }
       }
@@ -22094,6 +22130,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Еда"
+          }
+        }
+      }
+    },
+    "Forecast not available: No %@ to %@ rate for %@" : {
+      "comment" : "Cap forecast without a rate; the arguments are the source currency, the target currency, and the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forecast not available: No %@ to %@ rate for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз недоступен: нет курса %@ к %@ на %@"
+          }
+        }
+      }
+    },
+    "Forecast over by %@" : {
+      "comment" : "A spending cap that planned payments will cross; the argument is the amount above the cap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forecast over by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По прогнозу превышение на %@"
           }
         }
       }
@@ -41724,6 +41796,24 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Reminder time passed" : {
+      "comment" : "An open return window whose reminder day and hour are in the past.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder time passed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время напоминания прошло"
           }
         }
       }

@@ -4,7 +4,8 @@
     import VeyrandiCore
 
     /// Commitments (F-265). A stricter change applies at once; a raise, a shorter wait, a pause, or a delete waits 48
-    /// hours and can be cancelled. A commitment never blocks an entry.
+    /// hours and can be cancelled. A cap shows its actual crossing, or the crossing that its planned payments forecast.
+    /// A commitment never blocks an entry.
     struct NativeCommitmentsSection: View {
         let session: NativePurchaseSession
         let present: (NativePurchaseSheet) -> Void
@@ -117,6 +118,12 @@
                     EmptyView()
                 } else if let left = status.left {
                     Text.shell("\(text.money(left)) left").font(.footnote)
+                    // The planned payments of the rest of the period: a crossing that has not happened yet.
+                    if let over = status.forecastOver {
+                        Text.shell("Forecast over by \(text.money(over))").font(.footnote)
+                    } else if case .missingRate(let rate)? = status.forecast {
+                        NativeCheckGapText.forecast(rate, text).font(.footnote)
+                    }
                 } else if case .missingRate(let rate) = status.spent {
                     NativeCheckGapText.spent(rate, text).font(.footnote)
                 } else if case .currencySettingsUnavailable = status.spent {

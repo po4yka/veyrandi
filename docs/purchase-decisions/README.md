@@ -1,6 +1,6 @@
 # Purchase decisions
 
-Status: Partly implemented. `Sources/VeyrandiApplication/Purchases` implements most of this family; [calculation-rules.md](calculation-rules.md) gives the code status of each section. It adds no new money concept: it reads the existing ledger, budgets, goals, plans, and pay basis.
+Status: Implemented, with the exceptions that [calculation-rules.md](calculation-rules.md) names in the code status of each section. `Sources/VeyrandiApplication/Purchases` implements this family. It adds no new money concept: it reads the existing ledger, budgets, goals, plans, and pay basis.
 
 ## Product purpose
 
@@ -10,7 +10,7 @@ Every result is a derived fact with its basis. The family gives no score, verdic
 
 Rules for the whole family:
 
-- A purchase check is a derived result. Only Wait, Skip, or Buy now writes a record. Skip or Buy now from a check that has no wait creates a purchase plan with a `PurchaseDecision` (origin: check).
+- A purchase check is a derived result. Only Wait, Skip, or Buy now writes a record. Skip or Buy now from a check that has no wait creates a purchase plan and a wait of zero days with that outcome.
 - Buy now first shows the existing match candidates. It opens the filled Expense form only on "Add new", so it creates no duplicate actual.
 - The check offers Buy now, Wait, and Skip with equal weight. No action is the default.
 - A not-spent amount is an estimate. It is not income, savings, or funding. Only a confirmed transfer or funding allocation changes a goal.
@@ -80,7 +80,7 @@ The [domain model](../domain-model.md), [logical data model](../data-model.md), 
 
 - No payment is blocked or made. A wait, a commitment, or a challenge changes only what the app shows, reminds, and asks. Buy now first shows match candidates and opens the filled Expense form only on "Add new"; the user saves it.
 - Selected defaults: wait tiers below 25 none, 25 to below 100 one day, 100 to below 500 seven days, 500 and above thirty days; review on day 14; review minimum 50; return reminder 2 days before; commitment loosening delay fixed at 48 hours for every commitment, with no user choice; commitment kinds: a wait at or above an amount and a weekly or monthly cap for a category (a no-spend period is a challenge with allowance 0); pattern minimum 5 answers; no gamification. A skip without a wait counts as a not-spent estimate.
-- App Intent (F-267): the intent takes item, price, currency, and category; it asks for a missing price or category and never assumes one. The snippet is read-only and offers Buy now, Wait, and Skip with equal weight. A write needs an explicit confirmation; Wait starts a wait only after the user confirms. Rendering a snippet again writes nothing. Snippet modes, the confirmation surface, and the "App is opened" trigger need runtime evidence on each supported iOS version. The app cannot create or turn on a personal automation. See [platform eligibility](../automation/platform-capabilities.md).
+- App Intent (F-267): the intent takes item, price, currency, and category; it asks for a missing price or category and never assumes one. Delivered: the intent opens the check in the app and answers with the check preview in words; the decisions stay in the check sheet. Deferred until the runtime evidence below exists: a snippet with its own buttons outside the app. The snippet is read-only and offers Buy now, Wait, and Skip with equal weight. A write needs an explicit confirmation; Wait starts a wait only after the user confirms. Rendering a snippet again writes nothing. Snippet modes, the confirmation surface, and the "App is opened" trigger need runtime evidence on each supported iOS version. The app cannot create or turn on a personal automation. See [platform eligibility](../automation/platform-capabilities.md).
 - Wallet tap (F-268): the Transaction trigger reacts to a selected card tap. It has no documented field or status schema and no universal coverage. It can time out, repeat, or fire for a declined payment. Feedback uses the draft and says "Not confirmed"; totals use confirmed actuals only.
 - Notifications are local only, scheduled on the device under F-066. Lock-screen text is generic by default, such as "A purchase decision is ready". Amounts show only with permission and never when amount hiding is on.
 - No automatic merchant lookup, price tracking, new dependency, bank connection, or platform target is selected. This catalog contains no implementation or runtime acceptance claim.

@@ -151,13 +151,15 @@ public struct NativePurchaseCheck: Hashable, Sendable {
         }
     }
 
-    /// The first rate that the check lacks, in the order of the sheet, for its one "Add a rate" action. When that rate
-    /// is saved, the check names the next one. `includingTotal` is false when hidden amounts hide the similar total and
-    /// its caption.
+    /// The first rate that the check lacks, in the order of the sheet, for its one "Add a rate" action: the envelope
+    /// and the allowance, the work hours, the goal delay, the similar total, the saving time, then the wait. When
+    /// that rate is saved, the check names the next one. `includingTotal` is false when hidden amounts hide the
+    /// similar total and its caption.
     public func missingRate(includingTotal: Bool) -> NativeMissingRate? {
         var total: NativeMissingRate?
         if includingTotal, case .value(let value) = similar, case .missingRate(let rate) = value.total { total = rate }
-        return envelope.missingRate ?? workHours.missingRate ?? total ?? waitDays.missingRate
+        return envelope.missingRate ?? workHours.missingRate ?? goalDelay.missingRate ?? total
+            ?? savingTime.missingRate ?? waitDays.missingRate
     }
 }
 
@@ -283,7 +285,9 @@ public enum NativePurchaseChecks {
         return .value(.init(envelope: envelope, after: try rates.rounded(after, to: currency), exactAfter: after))
     }
 
-    static func allowanceLine(
+    /// The allowance of each day left in the budget period before and after the price: the exact remaining amount of
+    /// the budget of the envelope line over those days, today included.
+    public static func allowanceLine(
         _ envelope: NativeCheckLine<NativeEnvelopeAfter>, today: FinancialDate
     ) throws -> NativeCheckLine<NativeAllowanceAfter> {
         guard case .value(let value) = envelope else {
