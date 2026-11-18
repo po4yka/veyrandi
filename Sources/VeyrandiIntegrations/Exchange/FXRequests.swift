@@ -26,7 +26,6 @@ extension FXProviderClient {
     private var accept: String {
         switch source {
         case .cbr, .ecb: return "application/xml"
-        case .federalReserve: return "text/csv"
         default: return "application/json"
         }
     }
@@ -37,7 +36,6 @@ extension FXProviderClient {
             return [FXQueryEncoding.item("base", "USD"), FXQueryEncoding.item("expand", "providers")]
         case .currencyAPI: return [FXQueryEncoding.item("base_currency", "USD")]
         case .exchangeRateHost: return [FXQueryEncoding.item("access_key", key ?? "")]
-        case .federalReserve: return try fedParameters(span: span)
         case .treasury: return treasuryParameters(span: span, page: page, pageSize: pageSize)
         default: return []
         }
@@ -63,7 +61,6 @@ extension FXProviderClient {
             .nbg: "https://nbg.gov.ge/gw/api/ct/monetarypolicy/currencies/en/json/",
             .cbr: "https://www.cbr.ru/scripts/XML_daily.asp",
             .exchangeRateOpen: "https://open.er-api.com/v6/latest/USD",
-            .federalReserve: "https://www.federalreserve.gov/datadownload/Output.aspx",
             .treasury:
                 "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange",
         ]
@@ -108,24 +105,7 @@ extension FXProviderClient {
     }
     private func dateValue(_ date: FinancialDate) -> String {
         if source == .cbr { return String(format: "%02d/%02d/%04d", date.day, date.month, date.year) }
-        // The download link that the Federal Reserve publishes has `from=01/01/2024`: month, day, year.
-        if source == .federalReserve { return String(format: "%02d/%02d/%04d", date.month, date.day, date.year) }
         return FXDateText.string(date)
-    }
-    /// A dated read asks for the ten days that end on the date, because the H.10 file has no row on days without
-    /// an observation; `filtered` then keeps the latest observation at or before the date. The parameters are those
-    /// of the published link "Direct download for automated systems", which has an empty `lastobs` with a window.
-    private func fedParameters(span: FXRequestSpan) throws -> [URLQueryItem] {
-        var values = [
-            "rel": "H10", "series": "60f32914ab61dfab590e0e470153e3ae", "filetype": "csv",
-            "label": "include", "layout": "seriescolumn", "lastobs": "",
-        ]
-        switch span {
-        case .latest: values["lastobs"] = "10"
-        case .day(let date): values["from"] = dateValue(try date.adding(days: -10)); values["to"] = dateValue(date)
-        case .span(let start, let end): values["from"] = dateValue(start); values["to"] = dateValue(end)
-        }
-        return values.sorted { $0.key < $1.key }.map { FXQueryEncoding.item($0.key, $0.value) }
     }
     private func treasuryParameters(span: FXRequestSpan, page: Int, pageSize: Int) -> [URLQueryItem] {
         var items = [

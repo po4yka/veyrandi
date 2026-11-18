@@ -215,7 +215,7 @@ neither is a good default for current four-currency conversion.
 [current table](https://www.federalreserve.gov/releases/h10/current/),
 [Treasury methodology](https://fiscal.treasury.gov/reports-statements/treasury-reporting-rates-exchange).
 
-A live check of the Data Download Program on 2026-10-07 (public GET requests, no credential) showed that it accepts both `from=2026-09-28` and `from=09/28/2026`, so the adapter sends ISO dates. The CSV writes every cell in quotes, and the identifier label is `Unique Identifier: ` with a trailing space, so the parser compares the trimmed label. A window that holds only a weekend returns the header rows and no data rows.
+Veyrandi has no Federal Reserve adapter. The adapter for the Data Download Program was removed on 2026-11-18: the download endpoint returned an empty body to each request form that was tried, and the H.10 release page (read on 2026-11-18) says that the preformatted data packages are retired on 31 March 2027 and the Data Download Program page is removed on 1 July 2027. The page names two replacements: FRED of the Federal Reserve Bank of St. Louis, whose documented API needs a key, and an XML archive (`FRB_h10_xml.zip`) "for users who wish to manually download" the data. No public source without a key is offered for automated reads.
 
 For a bank-specific estimate, TBC documents commercial GEL rates and separate
 NBG official-rate endpoints. Requests need a registered developer API key.

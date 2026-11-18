@@ -10,11 +10,6 @@ struct FXParsingTests {
         FXNormalization(source: source, query: try FXQuery(source: source), retrievedAt: Date(timeIntervalSince1970: 0))
     }
 
-    @Test func csvOverTheSharedLimitIsTooLarge() {
-        let oversized = Data(repeating: UInt8(ascii: "a"), count: 4_000_001)
-        #expect(throws: FXError.responseTooLarge) { try FXCSV.parse(oversized, source: .federalReserve) }
-    }
-
     @Test func jsonOverTheSharedLimitIsTooLarge() {
         let oversized = Data(repeating: UInt8(ascii: " "), count: 4_000_001)
         #expect(throws: FXError.responseTooLarge) { _ = try FXJSONParser(data: oversized, source: .nbg) }
@@ -53,29 +48,6 @@ struct FXParsingTests {
             dependencies: FXDependencies(transport: FXFixtureTransport(String(repeating: " ", count: 4_000_001))),
             options: try FXProviderOptions())
         await #expect(throws: FXError.invalidResponse) { try await client.fetch(FXQuery(source: .ecb)) }
-    }
-
-    @Test func csvFieldLimitIsEnforcedInLinearTime() {
-        let line = Data(String(repeating: "\u{E9}", count: 200_000).utf8)
-        let clock = ContinuousClock()
-        let elapsed = clock.measure {
-            #expect(throws: FXError.resourceLimit) { try FXCSV.parse(line, source: .federalReserve) }
-        }
-        #expect(elapsed < .seconds(2))
-    }
-
-    @Test func csvParsesQuotesNewlinesAndRowEndings() throws {
-        let text = "a,\"b,\"\"c\"\"\nd\",e\r\nf,g\n\"\u{E9}\",\u{44F}"
-        let rows = try FXCSV.parse(Data(text.utf8), source: .federalReserve)
-        #expect(rows == [["a", "b,\"c\"\nd", "e"], ["f", "g"], ["\u{E9}", "\u{44F}"]])
-    }
-
-    @Test func csvAllowsAFieldAtTheLimit() throws {
-        let rows = try FXCSV.parse(Data(String(repeating: "x", count: 100_000).utf8), source: .federalReserve)
-        #expect(rows.first?.first?.count == 100_000)
-        #expect(throws: FXError.resourceLimit) {
-            try FXCSV.parse(Data(String(repeating: "x", count: 100_001).utf8), source: .federalReserve)
-        }
     }
 
     // MARK: Strict numeric and date text (F192)
@@ -203,7 +175,7 @@ struct FXParsingTests {
         #expect(try root.required("d").array.isEmpty)
     }
 
-    // MARK: XML entity markers and CSV quotes (F198)
+    // MARK: XML entity markers (F198)
 
     private func xml(_ text: String, _ encoding: String.Encoding) -> Data {
         text.data(using: encoding) ?? Data()
@@ -227,22 +199,6 @@ struct FXParsingTests {
     @Test func xmlWithAnIncompleteValuteFails() {
         let text = "<ValCurs Date=\"03.10.2026\"><Valute><CharCode>USD</CharCode><Value>80,0</Value></Valute></ValCurs>"
         #expect(throws: FXError.invalidResponse) { try FXXMLRates(context: context(.cbr)).decode(Data(text.utf8)) }
-    }
-
-    @Test func csvWithAnUnterminatedQuoteFails() {
-        #expect(throws: FXError.invalidResponse) { try FXCSV.parse(Data("a,\"b,c\n".utf8), source: .federalReserve) }
-    }
-
-    @Test func csvWithInvalidUTF8Fails() {
-        #expect(throws: FXError.invalidResponse) {
-            try FXCSV.parse(Data([0x61, 0x2C, 0xFF, 0xFE]), source: .federalReserve)
-        }
-    }
-
-    @Test func csvKeepsEmptyCellsAndDropsTheFinalNewline() throws {
-        let rows = try FXCSV.parse(Data("a,,c\n,,\n".utf8), source: .federalReserve)
-        #expect(rows == [["a", "", "c"], ["", "", ""]])
-        #expect(try FXCSV.parse(Data(), source: .federalReserve).isEmpty)
     }
 
     // MARK: Date and numeric corners (F198)

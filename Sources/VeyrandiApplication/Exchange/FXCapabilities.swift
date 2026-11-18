@@ -14,7 +14,7 @@ public struct FXCapabilities: Hashable, Sendable {
         case (.frankfurter, _): return [.blendedReference]
         case (.treasury, _): return [.reporting]
         case (.currencyAPI, _): return [.unspecified]
-        case (.nbg, _), (.cbr, _), (.ecb, _), (.federalReserve, _): return [.officialReference]
+        case (.nbg, _), (.cbr, _), (.ecb, _): return [.officialReference]
         default: return [.indicativeMidpoint]
         }
     }
@@ -23,7 +23,7 @@ public struct FXCapabilities: Hashable, Sendable {
 
     public static func describe(_ source: FXSource) -> Self {
         let publicSources: Set<FXSource> = [
-            .nbg, .cbr, .ecb, .frankfurter, .exchangeRateOpen, .federalReserve, .treasury,
+            .nbg, .cbr, .ecb, .frankfurter, .exchangeRateOpen, .treasury,
         ]
         let links: [FXSource: String] = [
             .nbg: "https://nbg.gov.ge/en/monetary-policy/currency",
@@ -35,7 +35,6 @@ public struct FXCapabilities: Hashable, Sendable {
             .exchangeRatePaid: "https://www.exchangerate-api.com/",
             .openExchangeRates: "https://openexchangerates.org/",
             .currencyAPI: "https://currencyapi.com/", .exchangeRateHost: "https://exchangerate.host/",
-            .federalReserve: "https://www.federalreserve.gov/releases/h10/",
             .treasury: "https://fiscaldata.treasury.gov/", .tbc: "https://developers.tbcbank.ge/",
         ]
         return Self(

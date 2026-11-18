@@ -62,7 +62,7 @@ extension FXProviderClient {
         case .range(let range):
             let end = min(range.end, last)
             guard range.start <= end else { return [] }
-            if [.ecb, .federalReserve, .treasury].contains(source) { return [.span(range.start, end)] }
+            if [.ecb, .treasury].contains(source) { return [.span(range.start, end)] }
             return try (0...range.start.days(to: end)).map { .day(try range.start.adding(days: $0)) }
         }
     }
@@ -86,7 +86,6 @@ extension FXProviderClient {
     private func decode(_ data: Data, context: FXNormalization) throws -> FXTable {
         switch source {
         case .ecb, .cbr: return try FXXMLRates(context: context).decode(data)
-        case .federalReserve: return try context.federalReserve(data)
         case .treasury: return try context.treasury(data, mappings: options.treasuryMappings)
         default: return try context.json(data)
         }
