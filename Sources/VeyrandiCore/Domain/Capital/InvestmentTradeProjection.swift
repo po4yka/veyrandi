@@ -23,7 +23,8 @@ public struct InvestmentTradeProjection: Hashable, Sendable {
         }
         // The new trade can lie before an accepted sale, so the cost of every sale comes from one replay.
         let holding = try InvestmentMovementCosts.rebuilt(
-            InvestmentTradeHistory.append(review, disposal: disposal), asset: asset, blocked: .investmentTradeBlocked)
+            InvestmentTradeHistory.append(review, disposal: disposal), asset: asset, assets: book.capital.assets,
+            blocked: .investmentTradeBlocked)
         let capital = LedgerCapitalCatalog(
             debts: book.capital.debts, assets: book.capital.assets,
             holdings: book.capital.holdings.map { $0.position.id == holding.position.id ? holding : $0 },

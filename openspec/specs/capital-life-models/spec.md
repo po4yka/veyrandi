@@ -1090,7 +1090,7 @@ A portfolio allocation SHALL return no weights and a gap when a target asset has
 - **THEN** the allocation has no value and a gap names Z
 
 ### Requirement: Converted holding follows its new asset
-A holding SHALL follow the corporate actions of its asset and, after each effective conversion, the actions of the target asset that are dated after that conversion. After a conversion, the quotes and the quote policy of the target asset SHALL value the holding. When the catalog does not hold the target asset, the chain ends there and the holding reports a missing price.
+A holding SHALL follow the corporate actions of its asset and, after each effective conversion, the actions of the target asset that are dated after that conversion. After a conversion, the quotes and the quote policy of the target asset SHALL value the holding. When the catalog does not hold the target asset, the chain ends there and the holding reports a missing price. The replay that gives each accepted sale its cost SHALL follow the same chain, so a sale after a conversion uses the actions of the asset that the holding then holds.
 
 #### Scenario: Split of the target after a conversion
 - **WHEN** 3 units of A convert to B at ratio 2 on day 2, and B has splits of ratio 5 on day 1 and on day 3

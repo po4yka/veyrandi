@@ -135,7 +135,7 @@ enum InvestmentReversalHistory {
         let holding = try InvestmentMovementCosts.rebuilt(
             remove(trade, from: review.source) {
                 try work.rebasedMetadata($0, previous: $0, at: instant, state: removed)
-            }, asset: asset, blocked: .investmentReversalBlocked)
+            }, asset: asset, assets: book.capital.assets, blocked: .investmentReversalBlocked)
         let removedEvent = try work.rebasedEvent(event, previous: event, at: instant, state: removed)
         return .init(trade: trade, event: event, removedEvent: removedEvent, holding: holding)
     }
