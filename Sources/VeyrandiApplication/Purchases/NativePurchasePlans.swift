@@ -47,7 +47,8 @@ public enum NativePurchasePlans {
             }
         case .skipped, .removed:
             plan.wishlist = .removed
-            if plan.status != .cancelled {
+            // A completed plan stays completed; it can only be reopened.
+            if plan.status != .cancelled, plan.status != .completed {
                 plan = try NativePlanLifecycle.transition(plan, to: .cancelled, reason: nil, at: instant)
             }
         case .bought(let event):
