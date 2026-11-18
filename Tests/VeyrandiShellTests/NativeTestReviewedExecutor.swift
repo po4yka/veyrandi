@@ -32,14 +32,10 @@ actor NativeTestReviewedExecutor: NativeReviewedCommandExecutor {
         if current.basis.spaceID == expectedBasis.spaceID,
             current.basis.storeID != expectedBasis.storeID || current.basis.principal != expectedBasis.principal
         {
-            let review = try await reviews.lookup(operationID: operationID, spaceID: expectedBasis.spaceID)
-            guard review != nil || lostReview else { throw DomainValidationError.conflict }
-            if let review {
-                guard review.command.identity.payloadDigest == payloadDigest, review.basis == expectedBasis else {
-                    throw DomainValidationError.conflict
-                }
-                try await reviews.discardForUITest(review, current: current)
-            }
+            guard let review = try await reviews.lookup(operationID: operationID, spaceID: expectedBasis.spaceID),
+                review.command.identity.payloadDigest == payloadDigest, review.basis == expectedBasis
+            else { throw DomainValidationError.conflict }
+            try await reviews.discardForUITest(review, current: current)
             return .init(read: current, disposition: .discarded)
         }
         guard current.basis.spaceID == expectedBasis.spaceID, current.basis.storeID == expectedBasis.storeID,
@@ -51,7 +47,9 @@ actor NativeTestReviewedExecutor: NativeReviewedCommandExecutor {
             return .init(read: current, disposition: .saved)
         }
         if let prior = cancelled[operationID] {
-            guard prior.0 == payloadDigest, prior.1 == expectedBasis else { throw DomainValidationError.conflict }
+            guard prior.0 == payloadDigest, lostReview || prior.1 == expectedBasis else {
+                throw DomainValidationError.conflict
+            }
             return .init(read: current, disposition: .discarded)
         }
         let review = try await reviews.lookup(operationID: operationID, spaceID: expectedBasis.spaceID)

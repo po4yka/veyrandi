@@ -182,6 +182,15 @@ extension NativeReviewExecutorRecoveryTests {
         let outcome = try await fixture.executor.cancelLostReview(
             operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
             expectedBasis: review.basis, at: fixture.base.instant)
+        // Another store cannot prove that its command has no receipt, so its lost review keeps the refusal.
+        let foreign = try CalculationReadBasis(
+            spaceID: space, principal: review.basis.principal, storeID: UUID(),
+            storeGeneration: review.basis.storeGeneration, accessRevision: review.basis.accessRevision)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await fixture.executor.cancelLostReview(
+                operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+                expectedBasis: foreign, at: fixture.base.instant)
+        }
         #expect(outcome.disposition == .discarded && outcome.read == fixture.source)
         #expect(try await fixture.executor.cancelledCommands(spaceID: space).map(\.operationID) == [review.operationID])
         await #expect(throws: DomainValidationError.conflict) {

@@ -56,9 +56,11 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             }
             let retained = try reviews.lookupLocked(operationID: operationID, spaceID: expectedBasis.spaceID)
             if let prior = try cancellationDisk.lookup(operationID, spaceID: expectedBasis.spaceID) {
-                guard prior.payloadDigest == payloadDigest, prior.basis == expectedBasis else {
-                    throw DomainValidationError.conflict
-                }
+                // The pointer of a form can carry an older store generation than the review that was cancelled.
+                guard prior.payloadDigest == payloadDigest,
+                    lostReview
+                        ? !foreign && prior.basis.isSameStoreNotNewer(than: current.basis) : prior.basis == expectedBasis
+                else { throw DomainValidationError.conflict }
                 if let retained {
                     try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
                 }
@@ -75,7 +77,8 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
                 if let retained { try reviews.removeLocked(retained) }
                 return .init(read: current, disposition: .saved)
             }
-            guard retained != nil || lostReview else { throw DomainValidationError.conflict }
+            // Only this store can prove that no receipt exists; a lost review of another store keeps the refusal.
+            guard retained != nil || (lostReview && !foreign) else { throw DomainValidationError.conflict }
             if let retained {
                 try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
             }
