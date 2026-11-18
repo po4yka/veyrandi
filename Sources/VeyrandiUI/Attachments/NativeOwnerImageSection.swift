@@ -79,7 +79,8 @@
                 do {
                     try await change(to: added.id, removing: image?.id, in: store)
                 } catch {
-                    try? await store.remove(added.id)
+                    // An unknown outcome can be a saved change that names this file, so the file stays.
+                    if ledger.failure != .unknownOutcome { try? await store.remove(added.id) }
                     throw error
                 }
             }

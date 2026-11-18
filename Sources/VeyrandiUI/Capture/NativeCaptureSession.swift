@@ -8,7 +8,13 @@ public import VeyrandiCore
 @MainActor @Observable
 public final class NativeCaptureSession {
     public enum Phase: Hashable, Sendable { case input, reading, analyzing, review, saved }
-    public enum Failure: Hashable, Sendable { case capture(NativeCaptureFailure), save, unsaved, noAccount }
+    public enum Failure: Hashable, Sendable {
+        case capture(NativeCaptureFailure), save, unsaved, noAccount
+        /// A planned payment was not saved. A plan has no draft, so nothing waits in Drafts.
+        case planSave
+        /// The text of a receipt or a document is over its own limit, which is not the limit of typed text.
+        case documentTooLong
+    }
 
     public let source: NativeCaptureSource
     public let ledger: NativeLedgerSession
@@ -38,7 +44,11 @@ public final class NativeCaptureSession {
     /// unknown outcome cannot save the record twice.
     public private(set) var reviewed: [UUID: NativeEntryDraft] = [:]
     /// The prepared plan of each planned card that reached the acceptance boundary, for the same retry.
-    @ObservationIgnored private var plans: [UUID: NativeOccurrencePrepared] = [:]
+    private var plans: [UUID: NativeOccurrencePrepared] = [:]
+    /// A card with a command at the acceptance boundary keeps its values: a retry sends that exact command.
+    public func isLocked(_ card: NativeCaptureCard) -> Bool { reviewed[card.id] != nil || plans[card.id] != nil }
+    /// While a command waits for its retry, the account of the review cannot change.
+    public var hasRetainedCommand: Bool { !reviewed.isEmpty || !plans.isEmpty }
     /// The cards that may repeat a record or an earlier card, and the ones that the person keeps anyway.
     fileprivate var duplicates: [UUID: NativeCaptureDuplicate] = [:]
     fileprivate var keptDuplicates: Set<UUID> = []
@@ -115,6 +125,8 @@ public final class NativeCaptureSession {
     public func readImage(_ data: Data, crop: NativeCaptureCrop, today: FinancialDate, locale: Locale) {
         start(.reading) { [services] in
             let result = try await services.recognizer.recognize(imageData: data, crop: crop)
+            // A recognizer need not stop on Cancel. A late result must not restart a cancelled or replaced capture.
+            try Task.checkCancellation()
             self.image = data; self.imageCrop = crop
             self.accept(result, name: nil)
             self.analyze(today: today, locale: locale)
@@ -124,6 +136,7 @@ public final class NativeCaptureSession {
     public func readFile(_ url: URL, today: FinancialDate, locale: Locale) {
         start(.reading) { [services] in
             let result = try await services.recognizer.read(fileAt: url)
+            try Task.checkCancellation()
             self.image = nil
             self.accept(result, name: url.deletingPathExtension().lastPathComponent)
             self.analyze(today: today, locale: locale)
@@ -145,7 +158,10 @@ public final class NativeCaptureSession {
                     NativeCaptureReview.categories(for: .expense, in: book).map(\.name)
                 } ?? [], documentName: documentName, pageCount: pageCount)
         } catch {
-            failure = .capture(error as? NativeCaptureFailure ?? .failed); phase = .input; return
+            let reason = error as? NativeCaptureFailure ?? .failed
+            let typed = source == .text || source == .voice
+            failure = reason == .tooLong && !typed ? .documentTooLong : .capture(reason)
+            phase = .input; return
         }
         if route == .cloud, let cloud {
             if cloud.reviewsBeforeSending {
@@ -183,6 +199,7 @@ public final class NativeCaptureSession {
             try Task.checkCancellation()
             // The initial checks need the account, so wait for the defaults before the cards appear.
             await self.loadDefaults()
+            try Task.checkCancellation()
             guard let book = ledger.book else { throw NativeCaptureFailure.failed }
             self.cards = NativeCaptureReview.cards(result, book: book)
             self.notUnderstood = result.notUnderstood
@@ -223,7 +240,7 @@ public final class NativeCaptureSession {
 
     /// Back to the input with the same text, for another try.
     public func editInput() {
-        cancel(); phase = .input; cards = []; notUnderstood = []; selected = []; reviewed = [:]
+        cancel(); phase = .input; cards = []; notUnderstood = []; selected = []; reviewed = [:]; plans = [:]
         duplicates = [:]; keptDuplicates = []
         imageNotKept = false; tripLinkPending = false
     }
@@ -232,6 +249,7 @@ public final class NativeCaptureSession {
 
     public func remove(_ card: NativeCaptureCard) {
         cards.removeAll { $0.id == card.id }; selected.remove(card.id); reviewed[card.id] = nil
+        plans[card.id] = nil
         refreshDuplicates()
     }
 
@@ -241,14 +259,14 @@ public final class NativeCaptureSession {
     }
 
     public func setCategory(_ category: VeyrandiCore.Category?, for card: NativeCaptureCard) {
-        guard reviewed[card.id] == nil, let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
+        guard !isLocked(card), let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
         cards[index].category = category.map { .init(spaceID: ledger.spaceID, id: $0.id) }
         cards[index].categoryName = category?.name
     }
 
     /// Changing the account checks the cards again against its currency.
     public func selectUnit(_ id: EntityID<AccountUnit>?) {
-        guard reviewed.isEmpty else { return }
+        guard !hasRetainedCommand else { return }
         unitID = id
         refreshDuplicates()
         let ready = Set(
@@ -289,7 +307,7 @@ extension NativeCaptureSession {
     }
 
     private func answer(_ card: NativeCaptureCard, _ change: (NativeCaptureCard) -> NativeCaptureCard) {
-        guard reviewed[card.id] == nil, plans[card.id] == nil,
+        guard !isLocked(card),
             let index = cards.firstIndex(where: { $0.id == card.id })
         else { return }
         cards[index] = change(cards[index])
@@ -324,8 +342,15 @@ extension NativeCaptureSession {
             guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
                 let prepared = draft.prepared
             else { return }
-            guard await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) else {
-                failure = .save; return
+            if await !ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) {
+                switch await release(prepared.command, basis: prepared.basis) {
+                case .saved: break
+                case .kept: failure = .save; return
+                case .released:
+                    // The draft stays in Drafts. Its next save needs a command on the current book.
+                    await reviewAgain(draft, card: card, unit: unit, today: today, locale: locale)
+                    failure = .save; return
+                }
             }
             await keepImage(for: draft)
             // A record that waits for its trip link stays in Drafts, where opening it retries the link.
@@ -353,8 +378,13 @@ extension NativeCaptureSession {
             plans[card.id] = made
             prepared = made
         }
-        guard await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: Date()) else {
-            failure = .save; return false
+        if await !ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: Date()) {
+            switch await release(prepared.command, basis: prepared.expectedBasis) {
+            case .saved: break
+            case .kept: failure = .planSave; return false
+            // The next save prepares the plan again, from the current book and the values that the card shows.
+            case .released: plans[card.id] = nil; failure = .planSave; return false
+            }
         }
         plans[card.id] = nil
         remove(card); savedCount += 1; savedPlanCount += 1
@@ -377,6 +407,40 @@ extension NativeCaptureSession {
             return draft
         } catch {
             failure = .unsaved; return nil
+        }
+    }
+
+    private enum Refusal { case saved, released, kept }
+
+    /// After a refused save nothing is saved, and the refused command can never run on a changed book: its kept
+    /// review is removed. Only an unknown outcome keeps the command, for the exact retry.
+    private func release(_ command: LedgerCommand, basis: CalculationReadBasis) async -> Refusal {
+        guard ledger.failure != .unknownOutcome else { return .kept }
+        let operationID = command.identity.operationID
+        guard ledger.pendingReviews.contains(where: { $0.operationID == operationID }) else { return .released }
+        switch await ledger.abandonReviewedCommand(
+            operationID: operationID, payloadDigest: command.identity.payloadDigest, expectedBasis: basis)
+        {
+        case .saved: return .saved
+        case .discarded: return .released
+        case .blocked: return .kept
+        }
+    }
+
+    /// Prepares the same draft again on the current book, as Review again does in the form.
+    private func reviewAgain(
+        _ draft: NativeEntryDraft, card: NativeCaptureCard, unit: AccountUnit, today: FinancialDate, locale: Locale
+    ) async {
+        guard let read = ledger.financialRead else { return }
+        do {
+            var fresh = try draft.startingFreshReview()
+            let amounts = try NativeCaptureReview.draft(card, unit: unit, today: today, locale: locale).1
+            fresh.prepared = try NativeEntryPreparation.prepare(
+                fresh, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: Date())
+            try await ledger.draftStore.save(fresh)
+            reviewed[card.id] = fresh
+        } catch {
+            // The earlier draft stays in Drafts, where the form can review it again.
         }
     }
 

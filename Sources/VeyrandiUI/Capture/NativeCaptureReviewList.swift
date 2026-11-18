@@ -41,7 +41,7 @@
                         } label: {
                             Text.shell("Edit the source text")
                         }
-                        .disabled(session.busy || !session.reviewed.isEmpty)
+                        .disabled(session.busy || session.hasRetainedCommand)
                     }
                 } footer: {
                     NativeCaptureFailureText(failure: session.failure)
@@ -96,7 +96,7 @@
                 } label: {
                     Text.shell("Saves to")
                 }
-                .disabled(!session.reviewed.isEmpty)
+                .disabled(session.hasRetainedCommand)
                 .accessibilityIdentifier("native.capture.account")
                 if session.canKeepImage {
                     Toggle(isOn: $session.keepsImage) {
@@ -181,7 +181,7 @@
                 } label: {
                     Text.shell("Category")
                 }
-                .disabled(session.busy || session.reviewed[card.id] != nil)
+                .disabled(session.busy || session.isLocked(card))
                 Text(quote)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -249,7 +249,7 @@
                 if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) { answers }
                 edits
             }
-            .disabled(session.busy || session.reviewed[card.id] != nil)
+            .disabled(session.busy || session.isLocked(card))
         }
 
         /// The Planned and Recorded answers of an invoice, and the Planned answer of a clear repeat.
@@ -320,7 +320,11 @@
             } else if let money {
                 Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
             } else if let value = card.item.amount {
-                Text(verbatim: value.decimalValue.formatted(.number.locale(locale))).monospacedDigit()
+                // The exact extracted value with its currency: this card says that the amount cannot be saved as it is.
+                Text(
+                    verbatim: value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...38)))
+                        + (card.item.currencyCode.map { "\u{00A0}" + $0 } ?? "")
+                ).monospacedDigit()
             } else {
                 Text.shell("No amount")
             }

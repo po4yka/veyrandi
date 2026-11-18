@@ -207,6 +207,8 @@
             switch failure {
             case .noAccount: "Add an account before you save records."
             case .save: "Could not save. The record that failed stays in Drafts. Try again."
+            case .planSave: "Could not save the planned payment. Try again."
+            case .documentTooLong: "The document has too much text. Use a shorter document, or use the form."
             case .unsaved: "This item could not be saved. Edit it in the form."
             case .capture(let reason): Self.messages[reason] ?? "Analysis did not finish. Nothing was saved. Try again."
             }

@@ -105,8 +105,14 @@
         private func load(_ item: PhotosPickerItem?) {
             guard let item else { return }
             Task {
-                if let data = try? await item.loadTransferable(type: Data.self) {
+                let data = try? await item.loadTransferable(type: Data.self)
+                // A slow load of an earlier choice must not replace the photo that the person chose after it.
+                guard self.item == item else { return }
+                if let data {
                     imageData = data; crop = CGRect(x: 0, y: 0, width: 1, height: 1)
+                } else {
+                    // The same photo can be chosen again only after the failed choice is cleared.
+                    self.item = nil
                 }
             }
         }
