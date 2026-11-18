@@ -45,7 +45,7 @@ public final class NativeSharingSession {
         await run {
             createdLink = try await service.invite(
                 try NativeSharingContact(text), role: role, bookName: bookName, spaceID: spaceID, at: Date())
-            overview = try await service.overview(spaceID: spaceID, at: Date())
+            await refreshOverview()
         }
         await reloadAccess()
     }
@@ -55,22 +55,30 @@ public final class NativeSharingSession {
     public func revoke(_ invitation: NativeSharingOverview.Invitation) async {
         await run {
             try await service.revoke(invitationID: invitation.id, spaceID: spaceID, at: Date())
-            overview = try await service.overview(spaceID: spaceID, at: Date())
+            await refreshOverview()
         }
     }
 
     public func setRole(_ role: NativeSpaceRole, member: NativeShareParticipant) async {
         await run {
             try await service.setRole(role, participantID: member.id, spaceID: spaceID, at: Date())
-            overview = try await service.overview(spaceID: spaceID, at: Date())
+            await refreshOverview()
         }
     }
 
-    public func remove(_ member: NativeShareParticipant) async {
+    /// Returns true when the person is removed. False also when another action was in progress.
+    @discardableResult
+    public func remove(_ member: NativeShareParticipant) async -> Bool {
         await run {
             try await service.remove(participantID: member.id, spaceID: spaceID, at: Date())
-            overview = try await service.overview(spaceID: spaceID, at: Date())
+            await refreshOverview()
         }
+    }
+
+    /// The action before this read is done. A read that fails keeps the earlier list and is not a failure of the
+    /// action, so the page never says that nothing changed after a change.
+    private func refreshOverview() async {
+        if let current = try? await service.overview(spaceID: spaceID, at: Date()) { overview = current }
     }
 
     public func leave() async {
@@ -107,15 +115,21 @@ public final class NativeSharingSession {
         return true
     }
 
-    private func run(_ work: () async throws -> Void) async {
-        guard !busy else { return }
+    @discardableResult
+    private func run(_ work: () async throws -> Void) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
             try await work()
             failure = nil
+            return true
         } catch is CancellationError {
             // The page closed; nothing changed on this device.
-        } catch { failure = error as? NativeSharingError ?? .transport }
+            return false
+        } catch {
+            failure = error as? NativeSharingError ?? .transport
+            return false
+        }
     }
 }

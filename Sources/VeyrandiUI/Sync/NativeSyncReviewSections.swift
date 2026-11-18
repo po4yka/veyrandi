@@ -82,10 +82,7 @@
             }
             .navigationTitle(Text.shell("Choose a version")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.sync.conflictPage")
-            .task {
-                versions = await session.versions(of: conflict)
-                loaded = true
-            }
+            .task { await load() }
         }
 
         @ViewBuilder private var versionsContent: some View {
@@ -119,6 +116,17 @@
                     Text.shell("Every device gets the version that you keep.")
                 }
                 .disabled(session.busy)
+            } else if loaded, versions == nil {
+                // A failed read is not "the same version": closing the conflict here would drop a version unseen.
+                Section {
+                    Text.shell("The versions could not be read.")
+                    Button {
+                        Task { await load() }
+                    } label: {
+                        Text.shell("Retry")
+                    }
+                    .accessibilityIdentifier("native.sync.conflict.retry")
+                }
             } else if loaded {
                 Section {
                     Text.shell("Both devices have the same version now.")
@@ -138,9 +146,15 @@
             if let event { NativeTransactionRow(event: event) } else { Text.shell("Deleted") }
         }
 
+        private func load() async {
+            loaded = false
+            versions = await session.versions(of: conflict)
+            loaded = true
+        }
+
         private func keep(rejected: Bool) async {
-            if rejected { await session.keepRejected(conflict) } else { await session.dismiss(conflict) }
-            if session.failure == nil { dismiss() }
+            let closed = if rejected { await session.keepRejected(conflict) } else { await session.dismiss(conflict) }
+            if closed { dismiss() }
         }
     }
 
