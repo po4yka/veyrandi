@@ -51,7 +51,9 @@ public enum NativePlanScenarioRun {
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: cutoff, reportingCurrency: reporting, rates: records.rates)
         // The floor is entered in the reporting currency of that day; after a change of it, the rates convert it.
-        guard let floor = try context.converted(scenario.floor).map(money) else {
+        // A floor of zero needs no rate.
+        let stated = scenario.floor.amount.isZero ? Money(.zero, currency: reporting) : scenario.floor
+        guard let floor = try context.converted(stated).map(money) else {
             throw DomainValidationError.missingReference("scenario floor rate")
         }
         var complete = try appendObligations(scenario, plan: plan, plans: plans, to: &records, metadata: metadata)
@@ -114,7 +116,7 @@ public enum NativePlanScenarioRun {
         return complete
     }
 
-    /// A plan with no stage to pay has no payment schedule, so its amount still to pay is one payment on its
+    /// A plan with no stage has no payment schedule, so its amount still to pay is one payment on its
     /// target date. This plan counts the option of the scenario. False when the date or the amount is unknown.
     private static func appendUnstagedCosts(  // swiftlint:disable:this function_parameter_count
         _ scenario: NativePlanScenario, plan: NativePlan, plans: [NativePlan], to records: inout ForecastRecords,
@@ -124,7 +126,7 @@ public enum NativePlanScenarioRun {
         var subject = plan
         subject.selectedOption = scenario.option ?? plan.selectedOption
         let others = plans.filter { $0.id != plan.id && $0.status == .active && !$0.archived }
-        for item in others + [subject] where item.stages.allSatisfy({ item.waivedStages.contains($0.id) }) {
+        for item in others + [subject] where item.stages.isEmpty {
             // A plan with no amount at all has nothing to leave out.
             guard item.estimate != nil || !item.selectedCosts.isEmpty else { continue }
             let figures = try NativePlanAnalysis.evaluate(

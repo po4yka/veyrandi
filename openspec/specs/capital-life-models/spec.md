@@ -1325,7 +1325,7 @@ The Plans page SHALL show All, Purchases, and Expenses views with search, filter
 - **THEN** the page says "No matching plans" and offers Clear filters
 
 ### Requirement: Native plan scenario counts each plan once
-A plan scenario SHALL count each unpaid stage that is not waived on its due date, or on the date that the scenario gives it. A plan with no stage to pay SHALL count its amount still to pay as one payment on its target date. The plan of the scenario SHALL use the option of the scenario, else its selected option. A plan with no amount SHALL add nothing. A missing date or an unknown amount SHALL leave the scenario incomplete.
+A plan scenario SHALL count each unpaid stage that is not waived on its due date, or on the date that the scenario gives it. A plan with no stage SHALL count its amount still to pay as one payment on its target date. The plan of the scenario SHALL use the option of the scenario, else its selected option. A plan with no amount SHALL add nothing. A missing date or an unknown amount SHALL leave the scenario incomplete.
 
 #### Scenario: Two options without stages
 - **WHEN** a plan has no stage, a target date, and options of 500 EUR and 5,000 EUR, and two scenarios differ only in the option

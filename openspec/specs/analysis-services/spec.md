@@ -148,14 +148,14 @@ Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL 
 
 ### Requirement: Counts and periods in digits
 
-A reply SHALL write a count or a period in digits, never in words (owner decision 2026-11-18). Application SHALL accept a number in the text only as a date in the form of the input (year-month-day) or as a whole number of at most four digits directly before the word that it counts or its month name. Application SHALL refuse a number word in English or Russian, and each other number, as `unverifiedAmount`. The forms of `one` and `один` are also pronouns and are not number words here.
+A reply SHALL write a count or a period in digits, never in words (owner decision 2026-11-18). Application SHALL accept a number in the text only as a date in the form of the input (year-month-day) or as a whole number of at most four digits directly before the word that it counts, in the form that agrees with the number, or before its month name. Application SHALL refuse a number word in English or Russian, and each other number, as `unverifiedAmount`. The forms of `one` and `один` are also pronouns and are not number words here.
 
 #### Scenario: Count and period in digits
 - **WHEN** a reply writes "Spending rose over 3 days in 2 categories since 2026-10-01."
 - **THEN** the sentence passes the check and shows as written
 
 #### Scenario: Number word or bare number
-- **WHEN** a reply writes "You spent about fifty on food.", "Это заняло три дня.", "You spent 50 on food." or "It rose by 20%."
+- **WHEN** a reply writes "You spent about fifty on food.", "Это заняло три дня.", "You spent 50 on food.", "There was a 1200 charge." or "It rose by 20%."
 - **THEN** the run state is refused with the failure `unverifiedAmount`
 
 ### Requirement: Provisional streamed sentences

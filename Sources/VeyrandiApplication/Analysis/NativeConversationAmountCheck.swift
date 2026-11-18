@@ -39,18 +39,32 @@ struct NativeConversationAmountCheck {
         "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
         "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
     ]
-    /// The words that can follow a number in digits: what the number counts, or its month.
-    private static let units: Set<String> = [
-        "day", "days", "week", "weeks", "month", "months", "year", "years", "record", "records", "transaction",
-        "transactions", "payment", "payments", "purchase", "purchases", "category", "categories", "account",
-        "accounts", "subscription", "subscriptions", "budget", "budgets", "charge", "charges", "time", "times",
-        "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
-        "november", "december",
+    /// What a number in digits can count, singular to plural. The form must agree with the number, so
+    /// "a 900 payment" is refused while "3 payments" passes.
+    private static let units: [String: String] = [
+        "day": "days", "week": "weeks", "month": "months", "year": "years", "hour": "hours", "record": "records",
+        "transaction": "transactions", "payment": "payments", "purchase": "purchases", "category": "categories",
+        "account": "accounts", "subscription": "subscriptions", "budget": "budgets", "charge": "charges",
+        "item": "items", "merchant": "merchants", "goal": "goals", "plan": "plans", "time": "times",
     ]
-    private static let unitStarts = [
-        "дн", "день", "недел", "месяц", "год", "лет", "запис", "операц", "транзакц", "платеж", "платёж", "покуп",
-        "категори", "счет", "счёт", "подпис", "бюджет", "списан", "раз", "январ", "феврал", "март", "апрел", "мая",
-        "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр",
+    /// A day number before its month. "may" stays out: it is also an ordinary verb.
+    private static let months: Set<String> = [
+        "january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
+        "december", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
+        "ноября", "декабря",
+    ]
+    /// The Russian forms that follow a counted number. Whole words only; the instrumental singular stays out,
+    /// because "1500 платежом" states an amount.
+    private static let countedForms: Set<String> = [
+        "день", "дня", "дней", "дни", "днях", "дням", "неделя", "недели", "недель", "неделю", "неделях", "неделям",
+        "месяц", "месяца", "месяцев", "месяцах", "месяцам", "год", "года", "лет", "годах", "годам", "час", "часа",
+        "часов", "часах", "запись", "записи", "записей", "записях", "записям", "операция", "операции", "операций",
+        "операциях", "операциям", "транзакция", "транзакции", "транзакций", "транзакциях", "платёж", "платеж",
+        "платежа", "платежей", "платежах", "платежам", "покупка", "покупки", "покупок", "покупках", "покупкам",
+        "покупку", "категория", "категории", "категорий", "категориях", "категориям", "категорию", "счёт", "счет",
+        "счёта", "счета", "счетов", "счётах", "счетах", "подписка", "подписки", "подписок", "подписках",
+        "подпискам", "подписку", "бюджет", "бюджета", "бюджетов", "бюджетах", "бюджетам", "списание", "списания",
+        "списаний", "списаниях", "раз", "раза",
     ]
     /// An upper-case ISO code is a currency in any run. Lower-case codes are ordinary words, such as "all" or "try".
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
@@ -118,7 +132,8 @@ struct NativeConversationAmountCheck {
     }
 
     /// A number in digits is a count or a period only as a date of the input (2026-11-01) or as a whole number of
-    /// at most four digits before its unit ("3 days", "2 категории"). Any other number can be an amount.
+    /// at most four digits before the word that it counts ("3 days", "2 категории", "3 of 5 records") or before
+    /// its month. Any other number can be an amount.
     private func containsUncountedNumber(_ text: Substring) -> Bool {
         let plain = text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b/#, with: " ")
         var rest = Substring(plain)
@@ -128,8 +143,12 @@ struct NativeConversationAmountCheck {
             if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-" { tail = tail.dropFirst() }
             let unit = tail.prefix(while: \.isLetter).lowercased()
             let joined = start > plain.startIndex && plain[plain.index(before: start)].isLetter
-            guard !joined, digits.count <= 4, digits.allSatisfy(\.isASCII),
-                Self.units.contains(unit) || Self.unitStarts.contains(where: unit.hasPrefix)
+            guard !joined, digits.count <= 4, digits.allSatisfy(\.isASCII), let count = Int(digits) else { return true }
+            let next = tail.dropFirst(unit.count).drop(while: { $0 == " " }).first
+            let counted =
+                count == 1 ? Self.units[unit] != nil : Self.units.values.contains(unit)
+            let part = (unit == "of" || unit == "из") && next?.isNumber == true
+            guard counted || part || Self.countedForms.contains(unit) || (count <= 31 && Self.months.contains(unit))
             else { return true }
             rest = tail
         }
