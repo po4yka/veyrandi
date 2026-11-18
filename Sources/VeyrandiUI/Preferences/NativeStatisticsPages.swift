@@ -151,6 +151,10 @@
     struct NativeIncomeComparisonPage: View {
         @Environment(\.nativeStatisticsSession) private var session
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @FocusState private var focused: Bool
+        /// In hidden mode the stored income is not shown; a value that the person types now is.
+        @State private var typedWhileFocused = false
         @State private var income = ""
         @State private var currency: Currency = .eur
         @State private var adults = 1
@@ -171,9 +175,21 @@
 
         private func inputs(_ value: NativeStatisticsPreferences) -> some View {
             Section {
-                TextField(text: $income) { Text.shell("Household income a month, after tax") }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.statistics.income")
+                TextField(
+                    text: Binding(
+                        get: { hidden && !(focused && typedWhileFocused) ? "" : income },
+                        set: {
+                            income = $0; typedWhileFocused = true
+                        })
+                ) { Text.shell("Household income a month, after tax") }
+                .keyboardType(.decimalPad)
+                .focused($focused)
+                .accessibilityIdentifier("native.statistics.income")
+                .accessibilityValue(
+                    hidden && !(focused && typedWhileFocused) ? Text.shell("Amounts are hidden") : Text(verbatim: income)
+                )
+                .onChange(of: focused) { _, active in if !active { typedWhileFocused = false } }
+                .onChange(of: hidden) { _, _ in typedWhileFocused = false }
                 Picker(selection: $currency) {
                     ForEach([Currency.eur, .gel, .rub], id: \.code) { Text(verbatim: $0.code).tag($0) }
                 } label: {
