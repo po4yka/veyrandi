@@ -16,6 +16,8 @@
             let session = CLServiceSession(authorization: .whenInUse)
             defer { session.invalidate() }
             try await awaitConsent()
+            // A cancelled request reads no position and sends none to Apple Maps.
+            try Task.checkCancellation()
             guard let location = await NativePlaceTimeLimit.value({ try await position() }) else {
                 throw Failure.unavailable
             }
@@ -23,6 +25,7 @@
             let geo = try GeoLocation(
                 latitude: location.coordinate.latitude, longitude: location.coordinate.longitude,
                 accuracyMeters: accuracy)
+            try Task.checkCancellation()
             let named = await NativePlaceTimeLimit.value { () -> (name: String?, address: String?) in
                 let item = try await MKReverseGeocodingRequest(location: location)?.mapItems.first
                 let short = item?.address?.shortAddress
@@ -76,17 +79,32 @@
         }
 
         @MainActor
+        private final class Stop {
+            var run: (() -> Void)?
+        }
+
+        /// The work runs in its own task, so the limit can end the wait. A cancelled caller stops the work at once:
+        /// a request that the person cancelled must not go on to read or send a position.
+        @MainActor
         static func value<Value: Sendable>(
             within limit: Duration = .seconds(10), _ work: @escaping @MainActor () async throws -> Value
         ) async -> Value? {
-            await withCheckedContinuation { continuation in
-                let waiter = Waiter(continuation)
-                let task = Task { @MainActor in waiter.finish(try? await work()) }
-                Task { @MainActor in
-                    try? await Task.sleep(for: limit)
-                    task.cancel()
-                    waiter.finish(nil)
+            let stop = Stop()
+            return await withTaskCancellationHandler {
+                await withCheckedContinuation { continuation in
+                    let waiter = Waiter(continuation)
+                    let task = Task { @MainActor in waiter.finish(try? await work()) }
+                    stop.run = {
+                        task.cancel()
+                        waiter.finish(nil)
+                    }
+                    Task { @MainActor in
+                        try? await Task.sleep(for: limit)
+                        stop.run?()
+                    }
                 }
+            } onCancel: {
+                Task { @MainActor in stop.run?() }
             }
         }
     }
