@@ -38,6 +38,23 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
     }
 }
 
+extension NativeMessageCaptureRequest {
+    /// Saves all drafts of one message or none. When a later draft fails, the earlier ones leave the store, so
+    /// the next try of the waiting message does not make them a second time.
+    public static func save(_ drafts: [NativeEntryDraft], to store: any NativeEntryDraftStore) async throws {
+        var saved: [NativeEntryDraft] = []
+        do {
+            for draft in drafts {
+                try await store.save(draft)
+                saved.append(draft)
+            }
+        } catch {
+            for draft in saved { try? await store.remove(id: draft.id, spaceID: draft.spaceID) }
+            throw error
+        }
+    }
+}
+
 /// The messages that wait for their book, in one protected file. A message stays until its drafts are saved.
 public struct NativeMessageCaptureStore: Sendable {
     let url: URL
