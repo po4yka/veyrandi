@@ -161,7 +161,8 @@
             case .create: saved = await session.create(name: trimmed)
             case .rename(let book): saved = await session.rename(spaceID: book.spaceID, to: trimmed)
             }
-            if saved { dismiss() }
+            // A space that was made under an earlier name and could not take this one stays reported here.
+            if saved, !session.failed { dismiss() }
         }
     }
 #endif

@@ -127,11 +127,8 @@ public struct NativeAIMeteredService: NativeAIService {
         do { limit = try await store.read().monthlyLimitUSD } catch { throw NativeAIFailure.limitUnchecked }
         guard let limit else { return nil }
         guard let pricing else { throw NativeAIFailure.limitUnchecked }
-        // Every byte of the instructions, the schema and the input counts as one token.
-        let schema = (try? JSONEncoder().encode(request.schema).count) ?? 0
         let estimate = NativeAICostEstimate.maximum(
-            inputBytes: request.instructions.utf8.count + schema + request.input.utf8.count,
-            maxOutputTokens: request.maxOutputTokens, pricing: pricing)
+            inputBytes: request.estimateBytes, maxOutputTokens: request.maxOutputTokens, pricing: pricing)
         let held: Bool
         do { held = try await store.hold(estimate, provider: provider, month: month, limit: limit) } catch {
             throw NativeAIFailure.limitUnchecked

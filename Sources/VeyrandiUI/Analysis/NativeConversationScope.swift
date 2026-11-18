@@ -194,7 +194,7 @@
                         Text.shell("Paid by")
                     }
                     NativeAIEstimateText(
-                        pricing: pricing, inputBytes: (try? prepared.conversationInput.prompt().count) ?? 0)
+                        pricing: pricing, inputBytes: prepared.conversationInput.estimateBytes ?? 0)
                 } header: {
                     Text.shell("Where it goes")
                 }

@@ -86,7 +86,9 @@
                         return read
                     },
                     commit: { command, basis in
-                        guard await ledger.commit(command, expectedBasis: basis, at: Date()) else {
+                        // Each apply makes new commands, so a refused one is never sent again: its kept review
+                        // is released, and only an unknown outcome stays in Unfinished changes.
+                        guard await ledger.commitOnce(command, expectedBasis: basis, at: Date()) else {
                             throw ledger.failure == .unknownOutcome
                                 ? NativeAnalysisFailure.unknownOutcome : NativeAnalysisFailure.accessChanged
                         }

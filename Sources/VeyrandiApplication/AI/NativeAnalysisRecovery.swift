@@ -21,8 +21,8 @@ extension NativeAnalysisFailure {
             .limitUnchecked:
             .chooseRoute
         case .keyRejected: .replaceKey
-        case .timedOut, .offline, .providerFailed, .routeChanged, .staleReview, .invalidConsent, .invalidOutput,
-            .generationFailed, .unverifiedAmount:
+        case .timedOut, .offline, .providerFailed, .routeChanged, .answeredByAnotherModel, .staleReview,
+            .invalidConsent, .invalidOutput, .generationFailed, .unverifiedAmount:
             .reviewAgain
         case .refused, .guardrail, .capacityExceeded, .invalidScope, .mixedCurrencies, .threadChanged: .changeContext
         case .disabled, .resourcesNotReady, .unknownUnavailable, .modelListOutdated: .checkAgain

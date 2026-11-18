@@ -69,6 +69,15 @@ public struct NativeAIStructuredRequest: Hashable, Sendable {
     }
 }
 
+extension NativeAIStructuredRequest {
+    /// The input size of the upper estimate: every byte of the instructions, the schema and the input counts as one
+    /// token. The limit check and the estimate on screen both use it, so a request whose shown bound fits the
+    /// limit is not refused.
+    public var estimateBytes: Int {
+        instructions.utf8.count + ((try? JSONEncoder().encode(schema).count) ?? 0) + input.utf8.count
+    }
+}
+
 /// Reported usage. A local estimate is never presented as the provider charge.
 public struct NativeAIUsage: Hashable, Sendable {
     /// The reported usage, or nil when the response reports none of its fields.

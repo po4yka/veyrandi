@@ -108,6 +108,7 @@ struct NativeAppView: View {
         .nativeInterface(interface)
         .nativeCurrency(currencySettings).nativeStatistics(statistics)
         .nativeSync(sync, generation: ledger?.book?.generation.rawValue)
+        .nativeBackgroundSyncReload(ledger: ledger, sync: sync)
         .nativeSharing(sharing, syncedAt: sync?.status.lastSync, syncFailure: sync?.failure)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
@@ -303,7 +304,10 @@ extension NativeAppView {
         _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
         configuration: NativeStoreConfiguration
     ) async {
-        guard !opening, !leavingExample else { return }
+        // A switch that arrives during another mount waits for it. A silent return would leave the earlier book
+        // open after the registry selected this one.
+        while opening, !leavingExample { try? await Task.sleep(for: .milliseconds(50)) }
+        guard !leavingExample else { return }
         opening = true
         defer { opening = false }
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false

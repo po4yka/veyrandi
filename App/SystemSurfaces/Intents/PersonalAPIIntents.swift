@@ -19,6 +19,16 @@ enum NativePersonalAPILocation {
         default: IntentDialog(LocalizedStringResource("This token is not valid.", table: "AppIntents"))
         }
     }
+
+    /// While the app lock is on, no action returns records outside the app: a token or the device passcode does
+    /// not stand in for the lock of the app (F-094).
+    @MainActor static var appLocked: Bool { NativeLockComposition.storedAuthenticationEnabled(namespace: nil) }
+
+    static var lockedDialog: IntentDialog {
+        IntentDialog(
+            LocalizedStringResource(
+                "Open this book in Veyrandi, then try again. The app lock closes this action.", table: "AppIntents"))
+    }
 }
 
 struct ReadRecordsAPIIntent: AppIntent {
@@ -43,6 +53,9 @@ struct ReadRecordsAPIIntent: AppIntent {
             _ = try store.authorize(token, for: .read, at: Date())
         } catch {
             return .result(value: "", dialog: NativePersonalAPILocation.dialog(error))
+        }
+        guard !NativePersonalAPILocation.appLocked else {
+            return .result(value: "", dialog: NativePersonalAPILocation.lockedDialog)
         }
         guard let start = SystemSurfaceDisplay.financialDay(from, timeZone: .current),
             let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current),
@@ -125,6 +138,11 @@ struct ExportRecordsIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> & ProvidesDialog {
+        guard !NativePersonalAPILocation.appLocked else {
+            return .result(
+                value: IntentFile(data: Data(), filename: "Veyrandi.csv", type: .commaSeparatedText),
+                dialog: NativePersonalAPILocation.lockedDialog)
+        }
         guard let start = SystemSurfaceDisplay.financialDay(from, timeZone: .current),
             let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current),
             let book = try? await ReadRecordsAPIIntent.openBook()

@@ -8,8 +8,9 @@ import VeyrandiCore
 struct SystemSurfaceSnippetView: View {
     enum Kind: Hashable, Sendable {
         case budgetRemaining
-        /// Nil asks for the expense of the month in all categories.
-        case categorySpending(categoryID: UUID?)
+        /// The expense of one category this month. A nil identifier is the records without a category. `name`
+        /// is the name that the person chose, for a category that has no spending in the snapshot.
+        case categorySpending(categoryID: UUID?, name: String)
         case subscriptionCount
         /// "When is rent due?": the next occurrence with this title.
         case due(title: String)
@@ -68,6 +69,8 @@ struct SystemSurfaceSnippetAnswer {
         let category: String?
         /// True when refunds are larger than spending; `amount` then holds the excess as a positive value.
         var refundsExceed = false
+        /// The month has no spending in this category. That is an answer, not missing data.
+        var nothing = false
     }
 
     private var content: SystemSurfaceContent? {
@@ -133,6 +136,9 @@ struct SystemSurfaceSnippetAnswer {
         if let hero = hero(content) { return isHidden ? hero.hiddenSaid : hero.said }
         guard let sentence = sentence(content) else { return text("No data yet") }
         if isHidden { return text("\(sentence.category ?? text("Expense")) this month, amounts hidden") }
+        if sentence.nothing, let category = sentence.category {
+            return text("You spent nothing on \(category) this month")
+        }
         let value = sentence.amount.map { text.spoken($0) } ?? text("not available")
         if sentence.refundsExceed {
             return sentence.category.map { text("Refunds exceeded spending on \($0) this month by \(value)") }
@@ -179,16 +185,15 @@ struct SystemSurfaceSnippetAnswer {
     }
 
     private func sentence(_ content: SystemSurfaceContent) -> Sentence? {
-        guard case .categorySpending(let id) = kind, let flow = content.cashFlow else { return nil }
+        guard case .categorySpending(let id, let name) = kind, let flow = content.cashFlow else { return nil }
         let sentence: Sentence?
         if isHidden {
             // A hidden snapshot has no category rows, and the answer does not say which ones have spending.
             sentence = Sentence(amount: nil, category: nil)
-        } else if let id {
-            let category = flow.categories.first { $0.categoryID == id }
-            sentence = category.map { Sentence(amount: $0.amount, category: $0.name ?? text("Uncategorized")) }
+        } else if let category = flow.categories.first(where: { $0.categoryID == id }) {
+            sentence = Sentence(amount: category.amount, category: category.name ?? name)
         } else {
-            sentence = Sentence(amount: flow.expense, category: nil)
+            sentence = Sentence(amount: nil, category: name, nothing: true)
         }
         // Net spending is negative when refunds are larger than spending; say that instead of "spent −€20".
         guard let sentence, let amount = sentence.amount, amount.money.isNegative,
@@ -201,7 +206,10 @@ struct SystemSurfaceSnippetAnswer {
 
     @ViewBuilder private func sentenceView(_ sentence: Sentence) -> some View {
         let value = isHidden ? nil : sentence.amount.map { text.money($0, precision: .exact) }
-        if let value {
+        if sentence.nothing, let category = sentence.category {
+            Text(verbatim: text("You spent nothing on \(category) this month."))
+                .font(SystemSurfaceFigure.font(face: "Geist-SemiBold", size: 22))
+        } else if let value {
             Text(sentenceText(value: value, category: sentence.category, refundsExceed: sentence.refundsExceed))
         } else {
             Text(verbatim: sentence.category ?? text("Expense"))

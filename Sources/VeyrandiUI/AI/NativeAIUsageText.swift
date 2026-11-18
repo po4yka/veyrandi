@@ -60,14 +60,8 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
-        private var estimate: Decimal? {
-            guard let provider = record.prepared.model.provider,
-                let pricing = NativeAIPriceList.pricing(provider: provider, model: record.prepared.model.modelID),
-                let bytes = try? record.prepared.conversationInput.prompt().count
-            else { return nil }
-            return NativeAICostEstimate.maximum(
-                inputBytes: bytes, maxOutputTokens: NativeAIStructuredRequest.outputTokens, pricing: pricing)
-        }
+        /// The estimate that the run kept at its review, at the prices of that time.
+        private var estimate: Decimal? { record.prepared.estimateUSD }
 
         var body: some View {
             let dollars = NativeAIDollars(hidden: hidden, locale: locale)

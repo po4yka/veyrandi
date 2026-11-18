@@ -29,9 +29,14 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
 
     /// The on-device reader finds the amounts. A message with no amount gives no draft, so nothing waits empty.
     /// The message is read on the day it came, so a draft that waited keeps that day and "yesterday" counts from it.
+    /// `calendar` gives the day the message came; nil is the Gregorian calendar in the device time zone. A financial
+    /// day is a Gregorian day, so the calendar that the device shows must not date a draft.
     public func drafts(
-        in book: LedgerBook, unit: AccountUnit?, today: FinancialDate, locale: Locale, calendar: Calendar = .current
+        in book: LedgerBook, unit: AccountUnit?, today: FinancialDate, locale: Locale, calendar: Calendar? = nil
     ) throws -> [NativeEntryDraft] {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = .current
+        let calendar = calendar ?? gregorian
         if let spaceID, spaceID != book.spaceID.rawValue { throw DomainValidationError.scopeMismatch }
         let parts = calendar.dateComponents([.year, .month, .day], from: receivedAt)
         let came = try? FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)

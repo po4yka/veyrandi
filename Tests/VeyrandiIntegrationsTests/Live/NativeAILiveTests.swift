@@ -74,7 +74,7 @@ import VeyrandiApplication
             if live.provider.countsTokens {
                 let request = NativeAIStructuredRequest(
                     model: live.model, instructions: NativeConversationInput.instructions, input: #"{"values":[]}"#,
-                    schemaName: "conversation_reply", schema: CloudAnalysisModel.conversationSchema)
+                    schemaName: "conversation_reply", schema: NativeConversationInput.schema)
                 let counted = try await client.countInputTokens(request, provider: live.provider)
                 #expect((counted ?? 0) > 0, "The count endpoint accepted the request")
             }

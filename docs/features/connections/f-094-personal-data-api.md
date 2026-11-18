@@ -18,6 +18,8 @@ Read authorized financial data and submit records from personal tools. Make inte
 
 - A read-only token reads permitted records and cannot create, change, or delete them.
 - Revoking a token denies its next request while existing ledger data remains available.
+- While the app lock is on, the read actions (Read records with a token, Export records) return a locked failure
+  and no records. A valid token or device authentication does not replace the lock of the app.
 - A repeated submission or stale update reports its outcome without an unexplained duplicate or lost edit.
 
 ## Dependencies and decisions

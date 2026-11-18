@@ -9,6 +9,9 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     /// Cloud route states. None of them switches to another route.
     case analysisOff, cloudNotConfigured, keyRejected, creditExhausted, rateLimited, timedOut, offline
     case modelUnavailable, providerFailed, routeChanged
+    /// The provider answered with another model than the reviewed one. The answer is complete and paid for, and it
+    /// does not show. `routeChanged` is found before a send, so nothing was sent then.
+    case answeredByAnotherModel
     /// The model list is out of date and could not be read again, so the chosen model is not confirmed.
     case modelListOutdated
     /// The spending question needs accounts in one currency.
@@ -19,6 +22,14 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case threadChanged
     /// The person's monthly AI spending limit refused the send, or could not be checked. Nothing was sent.
     case overLimit, limitUnchecked
+}
+
+extension NativeAnalysisFailure {
+    /// The request of a cloud run reached the provider or may have reached it, so a charge is possible. The record
+    /// keeps the failure, so this is the one rule for "may still charge" on every screen.
+    public var mayHaveCharge: Bool {
+        [.timedOut, .providerFailed, .invalidOutput, .answeredByAnotherModel].contains(self)
+    }
 }
 
 public struct NativeAnalysisModelInfo: Hashable, Sendable {
@@ -181,12 +192,16 @@ public struct NativeAnalysisPrepared: Hashable, Sendable {
     public let spending: NativeSpendingFacts
     /// What the turn sends besides the facts.
     public let conversation: NativeConversationContext
+    /// The upper estimate of the send in US dollars at the dated prices of the review. The run keeps it, so a
+    /// later price change or a model that left the price table does not change what the turn shows. Nil on the
+    /// device route and for a model without known prices.
+    public let estimateUSD: Decimal?
     public init(
         request: NativeAccountAnalysisRequest, source: CalculationReadBasis, facts: [NativeAnalysisFact],
         capturedAt: Date, manifestID: EntityID<ContextManifest> = .init(), model: NativeAnalysisModelInfo,
-        spending: NativeSpendingFacts, conversation: NativeConversationContext
+        spending: NativeSpendingFacts, conversation: NativeConversationContext, estimateUSD: Decimal? = nil
     ) {
-        self.conversation = conversation
+        self.conversation = conversation; self.estimateUSD = estimateUSD
         self.request = request; self.source = source; self.facts = facts
         self.capturedAt = capturedAt; self.manifestID = manifestID; self.model = model; self.spending = spending
     }

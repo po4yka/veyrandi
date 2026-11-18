@@ -49,11 +49,23 @@ public actor NativeAnalysisService {
         let draft = NativeAnalysisPrepared(
             request: request, source: read.basis, facts: facts, capturedAt: capturedAt, model: info,
             spending: spending, conversation: .init(thread: [], records: [], categories: []))
-        let prepared = NativeAnalysisPrepared(
-            request: request, source: read.basis, facts: facts, capturedAt: capturedAt, model: info,
-            spending: spending, conversation: try await conversationContext(for: draft, read: read))
-        _ = try prepared.validatedContext()
-        return prepared
+        let context = try await conversationContext(for: draft, read: read)
+        let unpriced = NativeAnalysisPrepared(
+            request: request, source: read.basis, facts: facts, capturedAt: capturedAt,
+            manifestID: draft.manifestID, model: info, spending: spending, conversation: context)
+        _ = try unpriced.validatedContext()
+        // The estimate uses the prices that the send uses: the model list of the provider, then the price table.
+        var estimate: Decimal?
+        if let provider = info.provider, let bytes = unpriced.conversationInput.estimateBytes,
+            let pricing = await model.pricing(model: info.modelID, provider: provider)
+        {
+            estimate = NativeAICostEstimate.maximum(
+                inputBytes: bytes, maxOutputTokens: NativeAIStructuredRequest.outputTokens, pricing: pricing)
+        }
+        return NativeAnalysisPrepared(
+            request: request, source: read.basis, facts: facts, capturedAt: capturedAt,
+            manifestID: unpriced.manifestID, model: info, spending: spending, conversation: context,
+            estimateUSD: estimate)
     }
 
     /// The earlier turns join only under the same source, scope and route, so a thread never mixes contexts.

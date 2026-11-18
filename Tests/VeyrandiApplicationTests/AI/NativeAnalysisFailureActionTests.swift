@@ -41,6 +41,17 @@ struct NativeAnalysisFailureActionTests {
         #expect(!failure.statesRoutePromise)
     }
 
+    @Test func aFailureAfterTheRequestLeftMayStillCharge() {
+        for failure: NativeAnalysisFailure in [.timedOut, .providerFailed, .invalidOutput, .answeredByAnotherModel] {
+            #expect(failure.mayHaveCharge)
+        }
+        // A route change found before the send, a refused limit and no connection sent nothing.
+        for failure: NativeAnalysisFailure in [.routeChanged, .overLimit, .limitUnchecked, .offline, .keyRejected] {
+            #expect(!failure.mayHaveCharge)
+        }
+        #expect(NativeAnalysisFailure.answeredByAnotherModel.recovery(attempt: 1) == .reviewAgain)
+    }
+
     @Test func onlyAForwardingProviderHasAnUpstreamAuthor() {
         #expect(NativeAIProvider.openRouter.upstreamAuthor(model: "anthropic/claude-fable-5-1") == "anthropic")
         #expect(NativeAIProvider.openAI.upstreamAuthor(model: "gpt-6.1-terra") == nil)

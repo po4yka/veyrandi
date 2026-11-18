@@ -75,6 +75,8 @@ struct AnalysisWireRecord: Codable {
     let inputTokens: Int?
     let outputTokens: Int?
     let reportedCostUSD: String?
+    /// The upper estimate of the send at the prices of its review, as exact decimal text in US dollars.
+    let estimateUSD: String?
     let failure: String?
     let revision: UInt64
     init(_ value: NativeAnalysisRecord) {
@@ -90,6 +92,7 @@ struct AnalysisWireRecord: Codable {
         spending = .init(prepared.spending)
         inputTokens = value.selection?.usage?.inputTokens; outputTokens = value.selection?.usage?.outputTokens
         reportedCostUSD = value.selection?.usage?.reportedCostUSD
+        estimateUSD = prepared.estimateUSD.map { "\($0)" }
         failure = value.failure?.rawValue; revision = value.revision.rawValue
     }
     private var usage: NativeAIUsage? {
@@ -121,6 +124,12 @@ struct AnalysisWireRecord: Codable {
         } else {
             decodedFailure = nil
         }
+        let estimate = try estimateUSD.map { text -> Decimal in
+            guard let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")), !value.isNaN,
+                value >= 0, "\(value)" == text
+            else { throw LedgerPersistenceError.invalidArchive }
+            return value
+        }
         let request = try request.value()
         // The key reference of a cloud route is stored once, in the reviewed request.
         let credential = request.authorization.provider.credential
@@ -133,7 +142,7 @@ struct AnalysisWireRecord: Codable {
                 keyHandle: credential?.handle,
                 keyOrigin: credential.map { $0.authentication == .nativeOAuth ? .signIn : .pasted }),
             spending: spending.value(request: request, spaceID: basis.spaceID),
-            conversation: conversation.value(spaceID: basis.spaceID))
+            conversation: conversation.value(spaceID: basis.spaceID), estimateUSD: estimate)
         let record = try NativeAnalysisRecord(
             prepared: prepared, state: AnalysisWireState.value(state),
             selection: reply.map { .init(reply: $0.value(), usage: usage) },

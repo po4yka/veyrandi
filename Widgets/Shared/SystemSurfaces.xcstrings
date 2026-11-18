@@ -2977,6 +2977,42 @@
         }
       }
     },
+    "You spent nothing on %@ this month" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You spent nothing on %@ this month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом месяце на %@ расходов нет"
+          }
+        }
+      }
+    },
+    "You spent nothing on %@ this month." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You spent nothing on %@ this month."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом месяце на %@ расходов нет."
+          }
+        }
+      }
+    },
     "about %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
