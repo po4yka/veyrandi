@@ -166,9 +166,11 @@
                 while true {
                     let changes = try await database.recordZoneChanges(inZoneWith: zone(spaceID), since: current)
                     for (id, outcome) in changes.modificationResultsByID {
-                        guard let object = UUID(uuidString: id.recordName),
-                            let record = try? outcome.get().record, record.recordType == Self.envelopeType
-                        else { continue }
+                        guard let object = UUID(uuidString: id.recordName) else { continue }
+                        // A record that failed to arrive stops the fetch before the token moves past it. A skipped
+                        // record would never come again, and this device would miss its command.
+                        let record = try outcome.get().record
+                        guard record.recordType == Self.envelopeType else { continue }
                         // iCloud names the current user with a placeholder; the engine compares real account names.
                         let names = [record.creatorUserRecordID, record.lastModifiedUserRecordID].map { $0?.recordName }
                         if own == nil, names.contains(CKCurrentUserDefaultName) {
