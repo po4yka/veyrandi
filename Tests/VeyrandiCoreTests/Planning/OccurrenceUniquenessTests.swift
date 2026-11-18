@@ -31,6 +31,16 @@ struct OccurrenceUniquenessTests {
         try Occurrence.validateUniqueSlots([effective, nextDay])
     }
 
+    @Test func termsOfAnotherSpaceAreRejected() throws {
+        let rule = try rule()
+        let key = OccurrenceKey(
+            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
+            terms: ScopedReference(spaceID: SpaceID(), id: rule.terms[0].id), slot: try fixture.day(2024, 1, 1))
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try Occurrence(metadata: fixture.metadata(rule.metadata.spaceID), key: key)
+        }
+    }
+
     @Test func keysMustBeUniqueByIdAndByFullKey() throws {
         let rule = try rule()
         let slot = try fixture.day(2024, 1, 1)

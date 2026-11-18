@@ -174,14 +174,15 @@ extension LedgerBook {
         try PlanningValidation.unique(owners.flatMap { $0.occurrences.map(\.id) })
         try PlanningValidation.unique(owners.flatMap { $0.obligations.map(\.id) })
         try PlanningValidation.unique(owners.flatMap { $0.coverage.map(\.id) })
-        let unitIDs = Set(units.map(\.id))
+        let unitCurrencies = Dictionary(units.map { ($0.id, $0.currency) }, uniquingKeysWith: { first, _ in first })
         let categoryIDs = Set(catalog.categories.map(\.id))
         for owner in owners {
             try owner.payment.metadata.require(spaceID: spaceID)
             for terms in owner.terms {
-                guard unitIDs.contains(terms.account.id) else {
+                guard let currency = unitCurrencies[terms.account.id] else {
                     throw DomainValidationError.missingReference("repeating payment account")
                 }
+                try terms.amount.require(currency: currency)
                 if let category = terms.category, !categoryIDs.contains(category.id) {
                     throw DomainValidationError.missingReference("repeating payment category")
                 }
@@ -264,9 +265,23 @@ extension LedgerCommandWorkingRead {
             obligation: value.obligation, actualComponent: value.actualComponent, amounts: value.amounts)
     }
 
-    /// Only a new or changed link is checked. A later correction of a record must stay possible, so a read limits a
-    /// link to what the record holds at that time.
+    /// Only a new or changed link or approved record is checked. A later correction of a record must stay possible,
+    /// so a read limits a link to what the record holds at that time.
     private func requireCoverageFits(_ plan: RepeatingPaymentPlan, old: RepeatingPaymentPlan?) throws {
+        let earlierOccurrences = Set(old?.occurrences ?? [])
+        for occurrence in plan.occurrences
+        where occurrence.metadata.state.hasFinancialEffect && !earlierOccurrences.contains(occurrence) {
+            guard case .actual(let reference) = occurrence.outcome,
+                let event = events.first(where: { $0.id == reference.id && $0.metadata.state.hasFinancialEffect })
+            else { continue }
+            // An approved record is used in full, so it cannot also pay a link or a second occurrence.
+            for component in event.components {
+                let used = try RepeatingPaymentPlan.usedAmount(of: component, event: event, in: repeatingPayments)
+                guard used.amount <= component.amount.amount else {
+                    throw DomainValidationError.outOfRange("repeating payment record amount")
+                }
+            }
+        }
         let earlier = Set(old?.coverage ?? [])
         for link in plan.coverage where link.metadata.state.hasFinancialEffect && !earlier.contains(link) {
             guard
@@ -289,12 +304,16 @@ extension LedgerCommandWorkingRead {
             let active = plan.coverage.filter {
                 $0.metadata.state.hasFinancialEffect && $0.obligation.id == obligation.id
             }
-            let total = try PlanningValidation.total(
-                active.compactMap { value in
-                    paid[value.id].map { $0 == value.amounts.actualMoney ? value.amounts.obligationMoney : $0 }
-                },
-                currency: obligation.terms.due.currency)
-            guard total.amount <= obligation.terms.due.amount else {
+            // A link that its record pays in part counts for the same part of its obligation amount, so a link in
+            // another currency stays in the currency of the obligation.
+            var total = ExactRational.zero
+            for value in active {
+                try value.amounts.obligationMoney.require(currency: obligation.terms.due.currency)
+                guard let part = paid[value.id] else { continue }
+                let share = try ExactRational(part.amount).divided(by: ExactRational(value.amounts.actualMoney.amount))
+                total = try total.adding(ExactRational(value.amounts.obligationMoney.amount).multiplied(by: share))
+            }
+            guard try total.compared(to: ExactRational(obligation.terms.due.amount)) != .orderedDescending else {
                 throw DomainValidationError.outOfRange("repeating payment coverage")
             }
         }

@@ -145,6 +145,7 @@ public struct Occurrence: DomainEntity, Hashable, Sendable {
         outcome: OccurrenceOutcome = .pending
     ) throws {
         try key.rule.require(spaceID: metadata.spaceID)
+        try key.terms.require(spaceID: metadata.spaceID)
         switch outcome {
         case .pending, .skipped: break
         case .obligation(let ref): try ref.require(spaceID: metadata.spaceID)
