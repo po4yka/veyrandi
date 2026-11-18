@@ -15,6 +15,8 @@
         @State private var imageData: Data?
         @State private var crop = CGRect(x: 0, y: 0, width: 1, height: 1)
         @State private var camera = false
+        /// The chosen photo gave no data. The picker has closed, so the person needs a text.
+        @State private var loadFailed = false
 
         var body: some View {
             Form {
@@ -104,6 +106,7 @@
 
         private func load(_ item: PhotosPickerItem?) {
             guard let item else { return }
+            loadFailed = false
             Task {
                 let data = try? await item.loadTransferable(type: Data.self)
                 // A slow load of an earlier choice must not replace the photo that the person chose after it.
@@ -113,6 +116,7 @@
                 } else {
                     // The same photo can be chosen again only after the failed choice is cleared.
                     self.item = nil
+                    loadFailed = true
                 }
             }
         }
@@ -133,7 +137,7 @@
         private var footer: some View {
             VStack(alignment: .leading, spacing: 4) {
                 NativeCapturePathCaption(session: session)
-                NativeCaptureFailureText(failure: session.failure)
+                NativeCaptureFailureText(failure: loadFailed ? .capture(.unreadable) : session.failure)
             }
         }
     }
