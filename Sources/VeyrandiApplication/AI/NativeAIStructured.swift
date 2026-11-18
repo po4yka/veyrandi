@@ -133,13 +133,15 @@ public enum NativeAIFailure: String, Error, Hashable, Sendable {
     case limitUnchecked
 
     /// Only a short wait can help. A key, credit, spend, policy, refusal, or unknown failure never retries.
-    public var isTransient: Bool { [.rateLimited, .overloaded, .serverError].contains(self) }
+    /// A server error is not transient: its charge is unknown, so a second send could be a second charge.
+    public var isTransient: Bool { [.rateLimited, .overloaded].contains(self) }
 
     /// The request may have reached the provider, so a charge is possible and unknown.
     public var chargeUnknown: Bool { [.timedOut, .offline, .serverError, .truncated, .refused].contains(self) }
 
     /// The provider may have charged the request: it answered or may have answered before the failure.
-    public var mayHaveCharge: Bool { chargeUnknown || [.invalidOutput, .cancelled].contains(self) }
+    /// A changed route is found in a complete, paid answer.
+    public var mayHaveCharge: Bool { chargeUnknown || [.invalidOutput, .cancelled, .routeChanged].contains(self) }
 }
 
 /// What a key check shows. OpenRouter also reports the limit of the key.

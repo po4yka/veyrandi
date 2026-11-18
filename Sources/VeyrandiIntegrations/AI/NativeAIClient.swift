@@ -162,7 +162,12 @@ public actor NativeAIClient: NativeAIService {
             throw failure
         }
         do { try await sleep(wait) } catch { throw NativeAIFailure.cancelled }
-        return try await transmit(request, received: received)
+        // The second answer gets the same status check: a streamed error body has no events to show the failure.
+        let second = try await transmit(request, received: received)
+        guard (200..<300).contains(second.status) else {
+            throw adapter.failure(status: second.status, body: OpenAIResponsesAdapter.object(second.data))
+        }
+        return second
     }
 
     private func transmit(
