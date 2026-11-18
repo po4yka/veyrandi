@@ -10,10 +10,21 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
     public let text: String
     public let receivedAt: Date
 
-    /// Text past the capture limit is never read, so it is not kept.
+    /// Text past the capture limit is never read, so it is not kept. The cut is at white space, so it never
+    /// leaves the first digits of a number as another amount.
     public init(spaceID: UUID?, text: String, receivedAt: Date, id: UUID = UUID()) {
-        self.id = id; self.spaceID = spaceID; self.text = String(text.prefix(NativeCaptureInput.textLimit))
+        self.id = id; self.spaceID = spaceID; self.text = Self.limited(text)
         self.receivedAt = receivedAt
+    }
+
+    /// The text up to the capture limit. A longer text ends before its last started word; one word that is longer
+    /// than the limit has no white space, so it is cut at the limit.
+    static func limited(_ text: String) -> String {
+        guard text.count > NativeCaptureInput.textLimit else { return text }
+        let head = text.prefix(NativeCaptureInput.textLimit)
+        let next = text[head.endIndex]
+        guard !next.isWhitespace, let space = head.lastIndex(where: \.isWhitespace) else { return String(head) }
+        return String(head[..<space])
     }
 
     /// The on-device reader finds the amounts. A message with no amount gives no draft, so nothing waits empty.
@@ -27,7 +38,7 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         // A device clock that was ahead when the message came does not date a draft after today.
         let day = came.map { min($0, today) } ?? today
         let input = try NativeCaptureInput(
-            source: .text, text: String(text.prefix(NativeCaptureInput.textLimit)), today: day,
+            source: .text, text: Self.limited(text), today: day,
             localeIdentifier: locale.identifier,
             categoryNames: NativeCaptureReview.categories(for: .expense, in: book).map(\.name))
         let cards = NativeCaptureReview.cards(NativeCaptureParser.parse(input), book: book)

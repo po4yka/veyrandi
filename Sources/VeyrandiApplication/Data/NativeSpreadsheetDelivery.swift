@@ -21,7 +21,7 @@ public enum NativeSpreadsheetDelivery {
                 .text(row.category ?? ""), .text(row.note ?? ""),
             ])
         }
-        return Data(([header] + lines).joined(separator: "\n").appending("\n").utf8)
+        return NativeCSVCell.byteOrderMark + Data(([header] + lines).joined(separator: "\n").appending("\n").utf8)
     }
 
     /// Writes the file, reads it back, and returns the delivery only when the bytes match.

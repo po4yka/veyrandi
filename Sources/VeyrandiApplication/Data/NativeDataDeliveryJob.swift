@@ -76,6 +76,12 @@ public actor NativeDataDeliveryJob {
     }
     public func record(_ outcome: NativeDataDeliveryOutcome, operationID: UUID, attemptID: UUID) async throws {
         let current = try await original(operationID)
+        if current.state == .unknown, current.unknownAttemptID == attemptID, outcome != .complete {
+            // The attempt that a resume marked unknown can still report: the exporter was open when the resume
+            // came. A failure or a cancel of that attempt is then known; "unknown" changes nothing.
+            if outcome != .unknown { try await change(current, state: outcome == .failed ? .failed : .cancelled) }
+            return
+        }
         if current.state == .unknown || current.state == .ready {
             guard outcome == .complete, current.unknownAttemptID == attemptID else {
                 throw DomainValidationError.conflict

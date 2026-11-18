@@ -118,8 +118,13 @@ struct NativeBIFFSheetState {
     }
 
     private mutating func put(_ cell: NativeWorkbookCell, _ data: [UInt8]) {
-        let row = Int(NativeZipArchive.u16(data, 0))
-        result.grid[row, default: [:]][Int(NativeZipArchive.u16(data, 2))] = cell
+        put(cell, row: Int(NativeZipArchive.u16(data, 0)), column: Int(NativeZipArchive.u16(data, 2)))
+    }
+
+    /// A BIFF8 sheet has at most 65,536 rows, which is under the row limit; cells past the column limit are not kept.
+    private mutating func put(_ cell: NativeWorkbookCell, row: Int, column: Int) {
+        guard column < NativeWorkbookGrid.maximumColumns else { return }
+        result.grid[row, default: [:]][column] = cell
     }
 
     private func number(_ value: Double, style data: [UInt8]) -> NativeWorkbookCell {
@@ -133,8 +138,7 @@ struct NativeBIFFSheetState {
             let offset = 4 + item * 6
             let style = Int(NativeZipArchive.u16(data, offset))
             let value = NativeBIFFSheet.rk(NativeZipArchive.u32(data, offset + 2))
-            result.grid[row, default: [:]][column + item] =
-                globals.isDate(format: style) ? .date(value) : .number(value)
+            put(globals.isDate(format: style) ? .date(value) : .number(value), row: row, column: column + item)
         }
     }
 
@@ -155,6 +159,6 @@ struct NativeBIFFSheetState {
         guard let target = pendingFormula, let text = reader.string(count: Int(NativeZipArchive.u16(data, 0))) else {
             return
         }
-        result.grid[target.row, default: [:]][target.column] = .text(text)
+        put(.text(text), row: target.row, column: target.column)
     }
 }

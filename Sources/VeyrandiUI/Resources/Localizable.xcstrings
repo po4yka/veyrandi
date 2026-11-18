@@ -16310,6 +16310,24 @@
         }
       }
     },
+    "Cyrillic (Windows-1251)" : {
+      "comment" : "Import map step: a choice of the text encoding of the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyrillic (Windows-1251)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кириллица (Windows-1251)"
+          }
+        }
+      }
+    },
     "Daily" : {
       "comment" : "Life tools: jobs, habits, and owned items.",
       "extractionState" : "manual",
@@ -50299,6 +50317,24 @@
         }
       }
     },
+    "Text encoding" : {
+      "comment" : "Import map step: the label of the encoding choice for a text file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text encoding"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кодировка текста"
+          }
+        }
+      }
+    },
     "Text to send" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -51203,6 +51239,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл"
+          }
+        }
+      }
+    },
+    "The file also names %@ under %@. It becomes one category." : {
+      "comment" : "Import map step. The first value is a new category name; the second is a list of the other group names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file also names %@ under %@. It becomes one category."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле «%1$@» указана также в: %2$@. Будет одна категория."
           }
         }
       }
@@ -53767,6 +53821,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для этой пары нет сохранённого курса. Добавьте курс вручную или введите его ниже."
+          }
+        }
+      }
+    },
+    "These dates also read as %@. Check the date format." : {
+      "comment" : "Import map step. The value is a date pattern such as MM/dd/yyyy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These dates also read as %@. Check the date format."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти даты читаются и как %@. Проверьте формат даты."
           }
         }
       }
@@ -59320,6 +59392,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Недели"
+          }
+        }
+      }
+    },
+    "Western (Windows-1252)" : {
+      "comment" : "Import map step: a choice of the text encoding of the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Western (Windows-1252)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Западная Европа (Windows-1252)"
           }
         }
       }

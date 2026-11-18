@@ -3,13 +3,16 @@
     public import SwiftUI
     import VeyrandiApplication
 
-    /// The changes of one app version, as a list.
+    /// The changes of one app version, as a list. After an update the list also holds the changes of each version
+    /// that the update skipped.
     struct NativeWhatsNewList: View {
         let version: String
+        /// The last version whose notes the person saw, or nil for the notes of `version` only.
+        var lastSeen: String?
 
         var body: some View {
             List {
-                let notes = NativeReleaseNotes.notes(for: version)
+                let notes = NativeReleaseNotes.notes(after: lastSeen, through: version)
                 if notes.isEmpty {
                     Text.shell("This version has no changes to list.")
                 }
@@ -34,11 +37,12 @@
     /// The What's new sheet with a version title and a Done button.
     struct NativeWhatsNewSheet: View {
         let version: String
+        var lastSeen: String?
         let done: () -> Void
 
         var body: some View {
             NavigationStack {
-                NativeWhatsNewList(version: version)
+                NativeWhatsNewList(version: version, lastSeen: lastSeen)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button(action: done) { Text.shell("Done") }
@@ -69,7 +73,9 @@
         func body(content: Content) -> some View {
             content
                 .sheet(isPresented: .init(get: { version != nil }, set: { if !$0 { finish() } })) {
-                    if let version { NativeWhatsNewSheet(version: version, done: finish) }
+                    if let version {
+                        NativeWhatsNewSheet(version: version, lastSeen: store.lastSeenVersion, done: finish)
+                    }
                 }
                 .task { evaluate() }
                 .onChange(of: shell.sheet) { _, _ in evaluate() }
@@ -80,7 +86,8 @@
             guard version == nil, let current = NativeReleaseNotes.currentVersion else { return }
             let decision = NativeWhatsNewPolicy.decide(
                 currentVersion: current, lastSeenVersion: store.lastSeenVersion,
-                hasNotes: !NativeReleaseNotes.notes(for: current).isEmpty, entryOrSheetOpen: shell.sheet != nil,
+                hasNotes: !NativeReleaseNotes.notes(after: store.lastSeenVersion, through: current).isEmpty,
+                entryOrSheetOpen: shell.sheet != nil,
                 locked: lock.shouldCover || lock.isLocked)
             switch decision {
             case .recordSilently: store.record(current)

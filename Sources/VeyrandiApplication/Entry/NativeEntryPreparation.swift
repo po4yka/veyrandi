@@ -39,7 +39,9 @@ public enum NativeEntryPreparation {
             try NativePurchaseRefund.requireEdit(
                 of: original, isExpense: draft.kind == .expense, amount: amounts.amount, unit: draft.source, in: book)
         }
-        _ = try checkedOriginal(draft.repeatedEvent, book: book)
+        // A repeat draft copies the record as it was when the person chose it and changes nothing in it. A later
+        // edit or Trash of that record does not block the copy; Core checks each copied reference in this book.
+        if let repeated = draft.repeatedEvent { try NativeEntryReviewSupport.requireSimple(repeated) }
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,
             updatedAt: instant)

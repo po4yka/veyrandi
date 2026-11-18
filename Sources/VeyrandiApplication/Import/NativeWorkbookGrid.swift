@@ -76,7 +76,8 @@ enum NativeWorkbookCell: Hashable, Sendable {
 /// Builds a sheet from positioned cells. Title rows above the table are skipped: the header is the first row that
 /// has the highest count of filled cells among the first twenty rows.
 enum NativeWorkbookGrid {
-    /// A bank export is far below these limits; a larger sheet is not read, so memory stays bounded.
+    /// A bank export is far below these limits. The readers apply them while they read: the read of a sheet with
+    /// more rows stops at the limit and gives no sheet, and a cell past the column limit is not kept.
     static let maximumRows = 100_000
     static let maximumColumns = 256
 

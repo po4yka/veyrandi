@@ -69,12 +69,15 @@ extension NativeAggregateDeletionCleanupTests {
         #expect(try await fixture.aggregate.pendingDeletionCleanup().isEmpty)
     }
 
-    @Test func pendingKeyCleanupWithoutItsOriginalReceiptIsAConflict() async throws {
+    /// A key cleanup without a receipt has no retry. It does not hide the cleanups that have one.
+    @Test func pendingKeyCleanupWithoutItsOriginalReceiptLeavesTheOtherCleanups() async throws {
         let fixture = try await AggregateCleanupFixture.make()
         await fixture.keys.setPending([UUID()])
-        await #expect(throws: DomainValidationError.conflict) {
-            _ = try await fixture.aggregate.pendingDeletionCleanup()
-        }
+        #expect(try await fixture.aggregate.pendingDeletionCleanup().isEmpty)
+        let known = try AggregateCleanupFixture.receipt(UUID())
+        await fixture.registry.record(known)
+        await fixture.keys.setPending([UUID(), known.operationID])
+        #expect(try await fixture.aggregate.pendingDeletionCleanup() == [known])
     }
 
     @Test func pendingCleanupRejectsARegistryThatChangesDuringTheRead() async throws {

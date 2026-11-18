@@ -49,13 +49,18 @@ struct NativeImportCatalogPlanner {
         var order: [String] = []
         var directions: [String: Set<Bool>] = [:]
         var first: [String: Entry] = [:]
+        var groups: [String: [String]] = [:]
         // Ready rows come first, so a failed or excluded row never decides the name or the group.
         let ordered =
             rows.indices.filter { rows[$0].state == .ready } + rows.indices.filter { rows[$0].state != .ready }
         for index in ordered {
             guard case .planned(let key) = rows[index].category, let entry = entries[index] else { continue }
             if first[key] == nil { order.append(key); first[key] = entry }
-            if rows[index].state == .ready { directions[key, default: []].insert(rows[index].isIncome) }
+            guard rows[index].state == .ready else { continue }
+            directions[key, default: []].insert(rows[index].isIncome)
+            if let group = entry.group, !groups[key, default: []].contains(where: { Self.same($0, group) }) {
+                groups[key, default: []].append(group)
+            }
         }
         return order.compactMap { key in
             guard let entry = first[key] else { return nil }
@@ -65,8 +70,13 @@ struct NativeImportCatalogPlanner {
             let parent = entry.group.flatMap { categories[NativeImportValues.key($0)] }
             return .init(
                 key: key, name: entry.name, group: entry.group,
-                existingGroup: parent.map { .init(spaceID: book.spaceID, id: $0.id) }, applicability: applicability)
+                existingGroup: parent.map { .init(spaceID: book.spaceID, id: $0.id) }, applicability: applicability,
+                otherGroups: (groups[key] ?? []).filter { other in entry.group.map { !Self.same($0, other) } ?? true })
         }
+    }
+
+    private static func same(_ first: String, _ second: String) -> Bool {
+        NativeImportValues.key(first) == NativeImportValues.key(second)
     }
 
     static func newGroups(_ plans: [NativeImportCategoryPlan]) -> [String] {

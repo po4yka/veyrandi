@@ -85,6 +85,7 @@
     /// The groups and categories that the import creates. Existing categories keep their group.
     struct NativeBankImportCatalog: View {
         let preview: NativeImportPreview
+        @Environment(\.locale) private var locale
 
         var body: some View {
             if !preview.createdCategories.isEmpty || !preview.keptCategories.isEmpty {
@@ -106,8 +107,15 @@
                 } header: {
                     Text.shell("New categories")
                 } footer: {
-                    if !preview.keptCategories.isEmpty {
-                        Text.shell("Groups apply to new categories only.")
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !preview.keptCategories.isEmpty {
+                            Text.shell("Groups apply to new categories only.")
+                        }
+                        // A category name is unique, so one name under two groups makes one category.
+                        ForEach(preview.createdCategories.filter { !$0.otherGroups.isEmpty }) { plan in
+                            let groups = plan.otherGroups.formatted(.list(type: .and).locale(locale))
+                            Text.shell("The file also names \(plan.name) under \(groups). It becomes one category.")
+                        }
                     }
                 }
             }

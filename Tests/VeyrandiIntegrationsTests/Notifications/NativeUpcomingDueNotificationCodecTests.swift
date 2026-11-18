@@ -50,7 +50,8 @@ struct NativeUpcomingDueNotificationCodecTests {
         ).first
         let due = try #require(reminder)
         let now = try #require(ISO8601DateFormatter().date(from: "2026-09-25T05:00:00Z"))
-        let components = try #require(NativeUpcomingDueNotificationCodec.fireDate(due, timeZone: zone, now: now))
+        let components = try #require(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: now))
+            .components
         #expect(components.hour == 18 && components.minute == 0)
     }
 
@@ -97,11 +98,58 @@ struct NativeUpcomingDueNotificationCodecTests {
         ).first
         let due = try #require(reminder)
         let before = try #require(ISO8601DateFormatter().date(from: "2026-09-25T04:59:00Z"))
-        let components = try #require(NativeUpcomingDueNotificationCodec.fireDate(due, timeZone: zone, now: before))
+        let fire = try #require(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: before))
+        let components = fire.components
         #expect([components.year, components.month, components.day] == [2026, 9, 25])
         #expect(components.hour == 9 && components.minute == 0 && components.timeZone == zone)
+        #expect(fire.leadDays == 1)
         let after = try #require(ISO8601DateFormatter().date(from: "2026-09-25T05:00:00Z"))
-        #expect(NativeUpcomingDueNotificationCodec.fireDate(due, timeZone: zone, now: after) == nil)
+        #expect(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: after) == nil)
+    }
+
+    /// The payment is due on 26 September and the lead is three days, so the first fire day is 23 September.
+    @Test("A reminder whose hour is past fires on the next day before the due date, and only once")
+    func lateFireTime() throws {
+        let zone = try #require(TimeZone(identifier: "Asia/Tbilisi"))
+        let due = try #require(
+            SystemSurfaceDueReminder.reminders(
+                fixture(), day: FinancialDate(year: 2026, month: 9, day: 24), amountsHidden: false,
+                appLocked: false, showAmounts: false, plan: .init(leadDays: 3)
+            ).first)
+        #expect(due.fireDay == (try FinancialDate(year: 2026, month: 9, day: 24)))
+        // 10:00 in Tbilisi on 24 September: the hour of that day is past, so the reminder moves to 25 September.
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-09-24T06:00:00Z"))
+        let fire = try #require(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: now))
+        #expect([fire.components.month, fire.components.day, fire.components.hour] == [9, 25, 9])
+        #expect(fire.leadDays == 1)
+        let body = NativeUpcomingDueNotificationCodec.body(due.disclosure, locale: english, leadDays: fire.leadDays)
+        #expect(body == "Due tomorrow.")
+        // On 25 September after 09:00 no time before the due date is left.
+        let last = try #require(ISO8601DateFormatter().date(from: "2026-09-25T06:00:00Z"))
+        #expect(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: last) == nil)
+
+        // A request that was added for the reminder and whose time has come is not added again.
+        let none = NativeUpcomingDueNotificationCodec.schedule(
+            [due], fired: [due.id: now.addingTimeInterval(-3_600)], timeZone: zone, now: now)
+        #expect(none.isEmpty)
+        // A request whose time is still ahead is added again; a replace removed the pending one.
+        let again = NativeUpcomingDueNotificationCodec.schedule(
+            [due], fired: [due.id: fire.date], timeZone: zone, now: now)
+        #expect(again.map(\.fire) == [fire])
+    }
+
+    @Test("The fired record keeps the times in the defaults of its namespace")
+    func firedRecord() throws {
+        let suite = "veyrandi-fired-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let record = NativeFiredDueReminders(namespace: UUID(), defaults: defaults)
+        #expect(record.times.isEmpty)
+        let time = Date(timeIntervalSince1970: 1_790_000_000)
+        record.replace(["due.subscription.1": time])
+        #expect(record.times == ["due.subscription.1": time])
+        record.replace([:])
+        #expect(record.times.isEmpty)
     }
 
     @Test("Owned identifiers never match the daily logging request or another namespace")

@@ -52,9 +52,9 @@ public struct NativeDataAggregateDeletionRecovery: NativeLocalDeletionRecoverySt
         let current = try await registry.read()
         var receipts = try await files.pendingDeletionCleanup()
         for operation in try await deliveries.pendingKeyCleanup() {
-            guard let receipt = try await registry.deletionReceipt(operationID: operation) else {
-                throw DomainValidationError.conflict
-            }
+            // A key cleanup without its deletion receipt has no retry here. It must not hide the cleanups that
+            // have a receipt, so it is left out of the list.
+            guard let receipt = try await registry.deletionReceipt(operationID: operation) else { continue }
             if !receipts.contains(where: { $0.operationID == operation }) { receipts.append(receipt) }
         }
         guard try await registry.read() == current else { throw DomainValidationError.conflict }

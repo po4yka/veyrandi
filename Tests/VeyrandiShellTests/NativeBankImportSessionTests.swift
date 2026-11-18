@@ -100,6 +100,9 @@ struct NativeBankImportSessionTests {
         #expect(session.preview?.readyRows.map(\.id) == ["row 1", "row 2"])
         // A changed map choice evaluates the rows again.
         session.settings.excluded = ["row 1"]
+        #expect(session.isEvaluating, "The rows are evaluated off the main actor")
+        await session.settle()
+        #expect(!session.isEvaluating)
         #expect(session.preview?.rows.map(\.state) == [.excluded, .ready])
         #expect(session.canClose)
     }
@@ -169,15 +172,66 @@ struct NativeBankImportSessionTests {
         session.settings.columns = [:]
         session.settings.excluded = ["row 2"]
         session.settings.currency = gel
+        await session.settle()
         #expect(session.preview?.readyRows.isEmpty == true)
         // The file has one sheet, so a later index selects the first one.
         session.selectSheet(3)
+        await session.settle()
         #expect(session.settings.sheet == 0)
         #expect(session.settings.columns == [.date: "Date", .amount: "Amount", .payee: "Payee"])
         #expect(session.settings.excluded.isEmpty)
         #expect(session.settings.target == harness.units["Everyday"])
         #expect(session.settings.currency == gel)
         #expect(session.preview?.readyRows.count == 2)
+    }
+
+    @Test func aNewerMapChoiceReplacesTheEvaluationOfTheOlderOne() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let rows = (1...4_000).map { "2026-10-01,-\($0),Shop \($0)" }.joined(separator: "\n")
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file("Date,Amount,Payee\n" + rows + "\n"))
+        #expect(session.preview?.readyRows.count == 4_000)
+        session.settings.excluded = ["row 1"]
+        session.settings.excluded = ["row 1", "row 2"]
+        session.settings.excluded = ["row 3"]
+        await session.settle()
+        let file = try #require(session.file), book = try #require(harness.ledger.book)
+        #expect(session.preview == NativeImportEvaluation.evaluate(file, settings: session.settings, book: book))
+        #expect(session.preview?.readyRows.count == 3_999)
+    }
+
+    @Test func commitWaitsForTheRowsOfTheLatestMapChoice() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file())
+        session.settings.excluded = ["row 2"]
+        await session.commit()
+        #expect(session.step == .done)
+        #expect(session.imported?.readyRows.map(\.id) == ["row 1"])
+        #expect(try await harness.amounts(in: "Everyday") == [try Money("-12.50", currency: .eur)])
+    }
+
+    @Test func anotherCharacterSetReadsTheSameBytesAgain() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let url = harness.folder.appending(path: "Legacy.csv")
+        let text = "Date,Amount,Payee\n2026-10-01,-12.50,Müller Café\n"
+        try #require(text.data(using: .windowsCP1252)).write(to: url)
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(url)
+        #expect(session.file?.encodings == [.windows1252, .windows1251])
+        #expect(session.settings.encoding == .windows1252)
+        #expect(session.preview?.rows.first?.note == "Müller Café")
+        await session.selectEncoding(.windows1251)
+        await session.settle()
+        #expect(session.settings.encoding == .windows1251)
+        #expect(session.settings.target == harness.units["Everyday"])
+        #expect(session.preview?.rows.first?.note == "Mьller Cafй")
+        #expect(session.preview?.readyRows.map(\.id) == ["row 1"], "The row identity does not depend on the letters")
+        await session.selectEncoding(.utf8)
+        #expect(session.settings.encoding == .windows1251, "Bytes that are not UTF-8 keep the earlier choice")
     }
 
     @Test func commitWritesTheReviewedRowsOnce() async throws {

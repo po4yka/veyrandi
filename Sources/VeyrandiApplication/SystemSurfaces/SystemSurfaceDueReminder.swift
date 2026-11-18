@@ -44,6 +44,7 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
 
     /// A stable request identifier from the upcoming item. It holds only letters, digits, ".", and "-".
     public let id: String
+    /// The first day on which the reminder can fire: the lead day, or today when the lead day is past.
     public let fireDay: FinancialDate
     public let fireHour: Int
     public let dueDate: FinancialDate
@@ -52,7 +53,7 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
     /// Whole days from the fire day to the due date.
     public var leadDays: Int { fireDay.days(to: dueDate) }
 
-    /// The reminders that can still fire on `day` or later, by fire day and then identifier.
+    /// The reminders whose due date is after `day`, by fire day and then identifier.
     public static func reminders(  // swiftlint:disable:this function_parameter_count
         _ content: SystemSurfaceContent?, day: FinancialDate, amountsHidden: Bool, appLocked: Bool,
         showAmounts: Bool, plan: Plan = .init()
@@ -60,10 +61,12 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
         guard let content else { return [] }
         let due = content.upcoming.items.compactMap { item -> SystemSurfaceDueReminder? in
             let isRenewal = item.kind == .subscription
-            guard isRenewal ? plan.renewals : plan.upcoming,
-                let fireDay = try? item.date.adding(days: -(isRenewal ? renewalLeadDays : plan.leadDays)),
-                fireDay >= day
+            // A lead day that is already past moves to today, so a payment that the person added late still gets
+            // its reminder on a day before the due date. On the due date nothing is left to announce.
+            guard isRenewal ? plan.renewals : plan.upcoming, item.date > day,
+                let leadDay = try? item.date.adding(days: -(isRenewal ? renewalLeadDays : plan.leadDays))
             else { return nil }
+            let fireDay = max(leadDay, day)
             let disclosure: Disclosure =
                 appLocked || !showAmounts
                 ? .generic

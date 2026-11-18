@@ -25,7 +25,10 @@ public struct NativeEntryRecentOperation: Hashable, Sendable {
         }
         self.event = event; kind = draft.kind; self.source = source; self.destination = destination
         amount = principal.amount
-        received = event.movements.first { $0.component.id == principal.id && $0.amount.isPositive }?.amount
+        // Only a transfer has a second side. The positive movement of an income is the amount itself.
+        received =
+            draft.kind == .transfer
+            ? event.movements.first { $0.component.id == principal.id && $0.amount.isPositive }?.amount : nil
         fee = event.components.first { $0.purpose == .fee }?.amount
     }
 

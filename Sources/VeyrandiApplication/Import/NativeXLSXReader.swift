@@ -13,9 +13,7 @@ public enum NativeXLSXReader {
                 NativeXLSXParts.relationships(try NativeXMLEvents.read($0))
             } ?? [:]
         let strings =
-            try zip.data("xl/sharedStrings.xml").map {
-                NativeXLSXParts.sharedStrings(try NativeXMLEvents.read($0))
-            } ?? []
+            try zip.data("xl/sharedStrings.xml").map { try NativeXLSXParts.sharedStrings($0) } ?? []
         let dateStyles =
             try zip.data("xl/styles.xml").map {
                 NativeXLSXParts.dateStyles(try NativeXMLEvents.read($0))
@@ -26,8 +24,9 @@ public enum NativeXLSXReader {
             guard let target = targets[sheet.relationship],
                 let part = try zip.data(path(target))
             else { continue }
-            let cells = try NativeXLSXParts.cells(
-                NativeXMLEvents.read(part), strings: strings, dateStyles: dateStyles)
+            guard let cells = try NativeXLSXParts.cells(part, strings: strings, dateStyles: dateStyles) else {
+                continue
+            }
             formulas += cells.formulas
             if let value = NativeWorkbookGrid.sheet(name: sheet.name, cells: cells.grid, base1904: book.base1904) {
                 sheets.append(value)
@@ -70,12 +69,12 @@ enum NativeXLSXParts {
     }
 
     /// Each `si` item joins its `t` runs; phonetic runs (`rPh`) are left out.
-    static func sharedStrings(_ events: [NativeXMLEvent]) -> [String] {
+    static func sharedStrings(_ part: Data) throws -> [String] {
         var result: [String] = []
         var current = ""
         var inText = false
         var phonetic = false
-        for event in events {
+        try NativeXMLEvents.read(part) { event in
             switch event {
             case .start("si", _): current = ""
             case .end("si"): result.append(current)
@@ -86,6 +85,7 @@ enum NativeXLSXParts {
             case .text(let value) where inText && !phonetic: current += value
             default: break
             }
+            return true
         }
         return result
     }

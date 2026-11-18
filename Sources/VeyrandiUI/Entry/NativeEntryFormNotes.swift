@@ -48,7 +48,8 @@
 
         var body: some View {
             if let draft = entry.draft, draft.prepared == nil, let book = entry.ledger.book,
-                let match = NativeEntryDuplicate.match(draft, book: book)
+                let match = NativeEntryDuplicate.match(
+                    draft, book: book, arithmetic: entry.defaults?.arithmetic == true)
             {
                 Label {
                     Text.shell("Possible duplicate: a record with this amount is saved on this day.")

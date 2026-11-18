@@ -29,6 +29,9 @@ public struct NativeImportCategoryPlan: Hashable, Sendable, Identifiable {
     /// The existing group, or nil when the group is new or there is no group.
     public let existingGroup: ScopedReference<VeyrandiCore.Category>?
     public let applicability: CategoryApplicability
+    /// Other groups under which ready rows name this category. A category name is unique in a book, so
+    /// `Car:Insurance` and `Home:Insurance` make one category under `group`; the map step says so.
+    public let otherGroups: [String]
     public var id: String { key }
 }
 

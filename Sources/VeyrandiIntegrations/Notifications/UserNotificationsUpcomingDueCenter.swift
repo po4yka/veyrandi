@@ -17,15 +17,17 @@ public protocol NativeUpcomingDueCenter: Sendable {
 public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
     private let center = UNUserNotificationCenter.current()
     private let namespace: UUID?
+    private let fired: NativeFiredDueReminders
 
-    public init(isolatedTestNamespace: UUID? = nil) {
+    public init(isolatedTestNamespace: UUID? = nil, defaults: UserDefaults = .standard) {
         namespace = isolatedTestNamespace
+        fired = NativeFiredDueReminders(namespace: isolatedTestNamespace, defaults: defaults)
     }
 
     public func replaceUpcomingDue(
         _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
     ) async throws {
-        try await removeUpcomingDue()
+        try await removeOwned(now: now)
         let authorization = try await NativeNotificationRead.value { reply in
             UNUserNotificationCenter.current().getNotificationSettings { settings in
                 reply(NativeDailyLoggingNotificationCodec.authorization(settings))
@@ -33,25 +35,36 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         }
         guard authorization.permitsScheduling else { return }
         let language = NativeUpcomingDueNotificationCodec.language(locale)
-        for reminder in reminders {
-            guard let components = NativeUpcomingDueNotificationCodec.fireDate(reminder, timeZone: timeZone, now: now)
-            else { continue }
+        // After the removal the record holds only times that have come. A payment that left the list leaves it.
+        let earlier = fired.times
+        let listed = Set(reminders.map(\.id))
+        var times = earlier.filter { listed.contains($0.key) }
+        for (reminder, fire) in NativeUpcomingDueNotificationCodec.schedule(
+            reminders, fired: earlier, timeZone: timeZone, now: now)
+        {
             let content = UNMutableNotificationContent()
             content.title = NativeUpcomingDueNotificationCodec.title(
-                reminder.disclosure, language: language, leadDays: reminder.leadDays)
+                reminder.disclosure, language: language, leadDays: fire.leadDays)
             content.body = NativeUpcomingDueNotificationCodec.body(
-                reminder.disclosure, locale: locale, leadDays: reminder.leadDays)
+                reminder.disclosure, locale: locale, leadDays: fire.leadDays)
             content.sound = .default
             if let link = reminder.link { content.userInfo = ["link": link.url.absoluteString] }
             let request = UNNotificationRequest(
                 identifier: NativeUpcomingDueNotificationCodec.identifier(reminder, namespace: namespace),
-                content: content, trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+                content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: fire.components, repeats: false))
             try Task.checkCancellation()
             try await center.add(request)
+            times[reminder.id] = fire.date
+            fired.replace(times)
         }
+        fired.replace(times)
     }
 
-    public func removeUpcomingDue() async throws {
+    public func removeUpcomingDue() async throws { try await removeOwned(now: Date()) }
+
+    /// Removes the pending requests. A removed request never fires, so its time leaves the record with it.
+    private func removeOwned(now: Date) async throws {
         let namespace = self.namespace
         let owned = try await NativeNotificationRead.value { reply in
             UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
@@ -63,5 +76,6 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         }
         try Task.checkCancellation()
         center.removePendingNotificationRequests(withIdentifiers: owned)
+        fired.replace(fired.times.filter { $0.value <= now })
     }
 }

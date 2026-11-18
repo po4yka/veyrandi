@@ -88,6 +88,13 @@ import VeyrandiPersistence
             #expect(projection.state == .unknown && projection.attemptID == nil && projection.prepared == prepared)
             let pending = try #require(try await store.read(artifactID: prepared.id))
             #expect(pending.unknownAttemptID == originalAttempt && pending.revision > retained.revision)
+            // The exporter of the original attempt can still report. Its answer is about that attempt, so it
+            // replaces "unknown"; an answer for another attempt stays a conflict.
+            await #expect(throws: DomainValidationError.conflict) {
+                try await resumed.record(.cancelled, operationID: prepared.id, attemptID: UUID())
+            }
+            try await resumed.record(.cancelled, operationID: prepared.id, attemptID: originalAttempt)
+            #expect(try await resumed.snapshot().state == .cancelled)
         }
 
         @Test func persistedConsentAttemptsAndLateCallbacksKeepOneOriginalArtifact() async throws {

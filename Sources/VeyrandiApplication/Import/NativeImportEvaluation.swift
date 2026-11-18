@@ -18,9 +18,17 @@ public struct NativeImportEvaluation {
     public static func evaluate(
         _ file: NativeImportFile, settings: NativeImportSettings, book: LedgerBook
     ) -> NativeImportPreview {
+        evaluate(file, settings: settings, book: book, check: {})
+    }
+
+    /// `check` runs before each row. A caller in a task passes `Task.checkCancellation`, so a file with many rows
+    /// stops when a newer map choice replaces the evaluation.
+    public static func evaluate(
+        _ file: NativeImportFile, settings: NativeImportSettings, book: LedgerBook, check: () throws -> Void
+    ) rethrows -> NativeImportPreview {
         let index = file.table.sheets.indices.contains(settings.sheet) ? settings.sheet : 0
         let evaluation = Self(file: file, settings: settings, book: book, sheet: file.table.sheets[index])
-        return evaluation.preview()
+        return try evaluation.preview(check: check)
     }
 
     init(file: NativeImportFile, settings: NativeImportSettings, book: LedgerBook, sheet: NativeBankFileSheet) {
@@ -65,29 +73,40 @@ public struct NativeImportEvaluation {
         return sheet.rows[row][column].trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// The import of this file that the rows belong to. When every record of an import left the book, as Undo
-    /// import does, the rows start a new generation with new identities. A record that the person moved to Trash
-    /// alone keeps its generation, so another import of the file does not bring it back.
+    /// The import of this file that the rows belong to. When one Trash group holds every record of an import, as
+    /// Undo import makes it, the rows start a new generation with new identities. A record that the person moved to
+    /// Trash alone keeps its generation, so another import of the file does not bring it back. The same rule holds
+    /// when the person moved every record to Trash one by one: each move was a decision about that record, so the
+    /// rows stay imported. Restore from Trash, or Keep both for a row, brings such a record back.
     private func generation(of rows: [String]) -> Int {
         var generation = 0
         while true {
-            let known = rows.compactMap { row in
-                events[
-                    NativeImportIdentity.event(
-                        space: book.spaceID, digest: file.digest, row: row, generation: generation)]
+            let known = rows.compactMap { row -> EntityID<LedgerEvent>? in
+                let id = NativeImportIdentity.event(
+                    space: book.spaceID, digest: file.digest, row: row, generation: generation)
+                return events[id] == nil ? nil : id
             }
-            if known.isEmpty || known.contains(true) { return generation }
+            let removedTogether =
+                !known.isEmpty && !known.contains { events[$0] == true }
+                && book.trash.contains { Set($0.priorEvents.map(\.id)).isSuperset(of: known) }
+            guard removedTogether else { return generation }
             generation += 1
         }
     }
 
-    func preview() -> NativeImportPreview {
-        let drafts = sheet.rows.indices.map(draft)
+    func preview(check: () throws -> Void) rethrows -> NativeImportPreview {
+        var drafts: [NativeImportRowDraft] = []
+        drafts.reserveCapacity(sheet.rows.count)
+        for index in sheet.rows.indices {
+            try check()
+            drafts.append(draft(index))
+        }
         let generation = generation(of: drafts.map(\.id))
         let plans = accountPlans(drafts)
         let catalog = NativeImportCatalogPlanner(book: book, settings: settings, sheet: sheet)
         var rows: [NativeImportRow] = []
         for draft in drafts {
+            try check()
             rows.append(finish(draft, plans: plans, catalog: catalog, generation: generation))
         }
         let categories = catalog.plans(rows)

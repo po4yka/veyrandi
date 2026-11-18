@@ -80,7 +80,10 @@ struct NativeRecordCSVTests {
         let archive = try NativeDataArchive(
             capturedAt: Date(timeIntervalSince1970: 400), books: [book],
             preferences: fixture.archive.preferences, evidence: .init(protectedRestores: [], deliveryHistory: []))
-        let text = try #require(String(data: NativeRecordCSVEncoder().encode(archive), encoding: .utf8))
+        let bytes = try NativeRecordCSVEncoder().encode(archive)
+        // Excel reads Cyrillic names only when the file starts with a UTF-8 byte order mark.
+        #expect(bytes.starts(with: [0xEF, 0xBB, 0xBF]))
+        let text = try #require(String(data: bytes.dropFirst(3), encoding: .utf8))
         let rows = try CSVProjectionRows.read(text)
         #expect(rows.count == 1 && rows[0].count == 19)
         #expect(rows[0][0] == "space_id" && rows[0][18] == "note")

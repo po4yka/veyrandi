@@ -26,11 +26,16 @@ extension NativeImportSettings {
         let columns = hints.fieldColumns.isEmpty ? guessColumns(table.headers) : hints.fieldColumns
         let dates = columns[.date].map(table.column) ?? []
         let amounts = columns[.amount].map(table.column) ?? []
-        return .init(
+        let fitting = hints.dateFormat == nil ? NativeImportValues.dateFormats(for: dates) : []
+        var settings = Self(
             sheet: index, columns: columns,
-            dateFormat: hints.dateFormat ?? NativeImportValues.dateFormat(for: dates) ?? "yyyy-MM-dd",
+            dateFormat: hints.dateFormat ?? fitting.first ?? "yyyy-MM-dd",
             decimalSeparator: hints.decimalSeparator ?? NativeImportValues.decimalSeparator(for: amounts),
             expenseSign: hints.expenseSign ?? .negative, target: target)
+        // The formatter also reads another separator, so only another order of the parts is an ambiguity.
+        settings.ambiguousDateFormats = Set(fitting.map { $0.filter(\.isLetter) }).count > 1 ? fitting : []
+        settings.encoding = file.table.encoding
+        return settings
     }
 
     static func guessColumns(_ headers: [String]) -> [NativeImportTarget: String] {

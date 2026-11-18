@@ -5,8 +5,10 @@ public import Foundation
 public enum NativeDelimitedReader {
     static let delimiters: [Character] = ["\t", ";", "|", ","]
 
-    public static func read(_ data: Data, name: String) throws -> NativeBankFileTable {
-        let text = try decode(data)
+    public static func read(
+        _ data: Data, name: String, encoding: NativeTextEncoding? = nil
+    ) throws -> NativeBankFileTable {
+        let (text, encoding) = try decode(data, encoding: encoding)
         let delimiter = sniff(text)
         let records = split(text, delimiter: delimiter).filter { row in
             row.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -14,20 +16,18 @@ public enum NativeDelimitedReader {
         guard let header = records.first, records.count > 1 else { throw NativeBankFileError.empty }
         let headers = NativeTableHeaders.names(header)
         let sheet = try NativeBankFileSheet(name: name, headers: headers, rows: Array(records.dropFirst()))
-        return try NativeBankFileTable(format: .delimited, sheets: [sheet])
+        return try NativeBankFileTable(format: .delimited, sheets: [sheet], encoding: encoding)
     }
 
-    /// UTF-8 (with or without a byte order mark), UTF-16 with a byte order mark, then Windows-1251 for older bank
-    /// exports. Text with a zero byte is not a table.
-    static func decode(_ data: Data) throws -> String {
-        let wide = data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF])
-        if wide, let text = String(data: data, encoding: .utf16) { return text }
-        guard !data.contains(0) else { throw NativeBankFileError.unreadable }
-        if let text = String(data: data, encoding: .utf8) {
-            return text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
-        }
-        if let text = String(data: data, encoding: .windowsCP1251) { return text }
-        throw NativeBankFileError.unreadable
+    /// The text in the chosen character set, or in the most likely one when the person chose none. Bytes that fit
+    /// no offered character set, or that do not fit the chosen one, are not a table.
+    static func decode(
+        _ data: Data, encoding: NativeTextEncoding? = nil
+    ) throws -> (text: String, encoding: NativeTextEncoding) {
+        let choices = NativeTextEncoding.choices(for: data)
+        guard let encoding = encoding ?? choices.first, choices.contains(encoding), let text = encoding.text(data)
+        else { throw NativeBankFileError.unreadable }
+        return (text, encoding)
     }
 
     static func sniff(_ text: String) -> Character {

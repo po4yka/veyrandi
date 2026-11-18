@@ -18,8 +18,11 @@ public enum NativeQIFReader {
         var records: [Record] = []
     }
 
-    public static func read(_ data: Data, name: String) throws -> NativeBankFileTable {
-        let blocks = parse(try NativeDelimitedReader.decode(data)).filter { !$0.records.isEmpty }
+    public static func read(
+        _ data: Data, name: String, encoding: NativeTextEncoding? = nil
+    ) throws -> NativeBankFileTable {
+        let (text, encoding) = try NativeDelimitedReader.decode(data, encoding: encoding)
+        let blocks = parse(text).filter { !$0.records.isEmpty }
         guard !blocks.isEmpty else { throw NativeBankFileError.noRecords }
         let many = blocks.count > 1
         let dayFirst = blocks.contains { $0.records.contains { isDayFirst($0.fields["D"] ?? "") } }
@@ -37,7 +40,8 @@ public enum NativeQIFReader {
         if many { fields[.account] = "Account"; fields[.accountType] = "Account type" }
         return try NativeBankFileTable(
             format: .qif, sheets: [sheet],
-            hints: .init(fieldColumns: fields, dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative))
+            hints: .init(fieldColumns: fields, dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative),
+            encoding: encoding)
     }
 
     static func rows(_ record: Record, dayFirst: Bool = false) -> [[String]] {

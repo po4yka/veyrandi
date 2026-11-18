@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// One quoted CSV cell. Every cell is quoted with `"` doubled. Non-empty person text starts with `[text] `, so a
 /// leading formula character, whitespace, or newline cannot start a spreadsheet formula.
@@ -21,5 +21,8 @@ public enum NativeCSVCell: Hashable, Sendable {
         }
         return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
+    /// The first bytes of each CSV file of the app. With this UTF-8 mark Excel reads Cyrillic and accented names;
+    /// without it Excel takes the bytes as the code page of the device.
+    public static let byteOrderMark = Data([0xEF, 0xBB, 0xBF])
     public static func row(_ fields: [Self]) -> String { fields.map(\.quoted).joined(separator: ",") }
 }
