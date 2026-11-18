@@ -12,7 +12,10 @@
         @Environment(\.locale) private var locale
         @State private var amount = ""
         @State private var credited = ""
-        @State private var date = Date()
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        /// Nil until the person chooses a day; the form then starts on the day of the book, not of the device clock.
+        @State private var chosenDate: Date?
+        private var date: Date { chosenDate ?? NativeFinancialDay.instant(referenceDate) }
         @State private var saving = false
         @State private var failed = false
         @State private var saved = false
@@ -41,7 +44,7 @@
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("native.purchases.refund.credited")
                     }
-                    DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Refund date") }
+                    DatePicker(selection: Binding { date } set: { chosenDate = $0 }, displayedComponents: .date) { Text.shell("Refund date") }
                     Button {
                         Task { await record() }
                     } label: {
