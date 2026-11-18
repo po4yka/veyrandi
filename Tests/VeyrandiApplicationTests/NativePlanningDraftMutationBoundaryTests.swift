@@ -21,12 +21,13 @@ extension NativePlanningDraftBoundaryFixture {
                     original: nil, name: input.name, currency: input.currency, category: input.category,
                     anchor: input.anchor, horizonEnd: input.horizonEnd, cycle: input.cycle),
                 categoryKey: key, categoryName: name)
-        case .goal(let input, let amount, let enabled, let date):
+        case .goal(let input, let amount, let enabled, let date, let extras):
             return .goal(
                 try .init(
                     restoringGoalID: input.goalID, targetID: .init(), operationID: input.operationID,
                     spaceID: input.spaceID, original: nil, name: input.name, currency: input.currency,
-                    deadline: input.deadline), amountText: amount, deadlineEnabled: enabled, deadlineDate: date)
+                    deadline: input.deadline), amountText: amount, deadlineEnabled: enabled, deadlineDate: date,
+                extras: extras)
         case .goalAssignment(let input, let amount):
             return .goalAssignment(
                 try .init(
@@ -69,9 +70,9 @@ extension NativePlanningDraftBoundaryFixture {
             input.name = "Corrected fortnight"; return .budget(input, limitText: "12.", capText: cap)
         case .cashBudget(var input, let key, let name):
             input.name = "Corrected food"; return .cashBudget(input, categoryKey: key, categoryName: name)
-        case .goal(var input, _, let enabled, let date):
+        case .goal(var input, _, let enabled, let date, let extras):
             input.name = "Corrected trip"
-            return .goal(input, amountText: "12.", deadlineEnabled: enabled, deadlineDate: date)
+            return .goal(input, amountText: "12.", deadlineEnabled: enabled, deadlineDate: date, extras: extras)
         case .goalAssignment(var input, _):
             input.source = .pool; return .goalAssignment(input, amountText: "12.")
         case .cashAssignment(var input, _):

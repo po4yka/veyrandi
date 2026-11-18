@@ -31,7 +31,7 @@
             switch draft.content {
             case .budget(let input, _, _, _): value = input.name
             case .cashBudget(let input, _, _): value = input.name
-            case .goal(let input, _, _, _): value = input.name
+            case .goal(let input, _, _, _, _): value = input.name
             case .goalAssignment(let input, _): value = input.goal.target.name
             case .cashAssignment(let input, _): value = input.budget.target.name
             case .cashUse(let input, _): value = input.budget.target.name

@@ -15,7 +15,7 @@ enum PlanningWireStringChoice: Codable {
 enum PlanningWireContent: Codable {
     case budget(PlanningWireBudgetInput, String, String, [PlanningWireEnvelopeText])
     case cashBudget(PlanningWireCashInput, PlanningWireStringChoice, String)
-    case goal(PlanningWireGoalInput, String, Bool, LedgerWireDay)
+    case goal(PlanningWireGoalInput, String, Bool, LedgerWireDay, String, String, Bool)
     case goalAssignment(PlanningWireGoalAssignment, String)
     case cashAssignment(PlanningWireCashAssignment, String)
     case cashUse(PlanningWireCashUse, String)
@@ -30,8 +30,10 @@ enum PlanningWireContent: Codable {
                     $0.rule.uuidString < $1.rule.uuidString
                 })
         case .cashBudget(let input, let key, let name): self = .cashBudget(.init(input), .init(key), name)
-        case .goal(let input, let amount, let enabled, let date):
-            self = .goal(.init(input), amount, enabled, .init(date))
+        case .goal(let input, let amount, let enabled, let date, let extras):
+            self = .goal(
+                .init(input), amount, enabled, .init(date), extras.reserveText, extras.monthlyText,
+                extras.monthlyEnabled)
         case .goalAssignment(let input, let amount): self = .goalAssignment(.init(input), amount)
         case .cashAssignment(let input, let amount): self = .cashAssignment(.init(input), amount)
         case .cashUse(let input, let amount): self = .cashUse(.init(input), amount)
@@ -46,8 +48,10 @@ enum PlanningWireContent: Codable {
                 input.value(), limitText: limit, capText: cap, envelopeTexts: PlanningWireEnvelopeText.value(envelopes))
         case .cashBudget(let input, let key, let name):
             try .cashBudget(input.value(), categoryKey: key.value, categoryName: name)
-        case .goal(let input, let amount, let enabled, let date):
-            try .goal(input.value(), amountText: amount, deadlineEnabled: enabled, deadlineDate: date.value())
+        case .goal(let input, let amount, let enabled, let date, let reserve, let monthly, let monthlyEnabled):
+            try .goal(
+                input.value(), amountText: amount, deadlineEnabled: enabled, deadlineDate: date.value(),
+                extras: .init(reserveText: reserve, monthlyText: monthly, monthlyEnabled: monthlyEnabled))
         case .goalAssignment(let input, let amount): try .goalAssignment(input.value(), amountText: amount)
         case .cashAssignment(let input, let amount): try .cashAssignment(input.value(), amountText: amount)
         case .cashUse(let input, let amount): try .cashUse(input.value(units: units), amountText: amount)

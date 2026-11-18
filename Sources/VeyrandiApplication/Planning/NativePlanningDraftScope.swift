@@ -7,7 +7,7 @@ extension NativePlanningDraftContent {
         case .budget(let input, _, _, _): try input.original?.budget.metadata.require(spaceID: spaceID)
         case .cashBudget(let input, _, _):
             if case .existing(let category) = input.category { try category.metadata.require(spaceID: spaceID) }
-        case .goal(let input, _, _, _): try input.original?.goal.metadata.require(spaceID: spaceID)
+        case .goal(let input, _, _, _, _): try input.original?.goal.metadata.require(spaceID: spaceID)
         case .goalAssignment(let input, _): try require(input.source)
         case .cashAssignment(let input, _):
             try input.period.metadata.require(spaceID: spaceID); try require(input.source)

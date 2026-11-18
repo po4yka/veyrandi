@@ -20,7 +20,7 @@ extension NativePlanningDraftContent {
             current.budgetID == old.budgetID && current.targetID == old.targetID
                 && current.categoryID == old.categoryID && current.ruleID == old.ruleID
                 && current.original == old.original
-        case (.goal(let current, _, _, _), .goal(let old, _, _, _)):
+        case (.goal(let current, _, _, _, _), .goal(let old, _, _, _, _)):
             current.goalID == old.goalID && current.targetID == old.targetID && current.original == old.original
         case (.goalAssignment(let current, _), .goalAssignment(let old, _)):
             current.goal == old.goal && current.allocationID == old.allocationID

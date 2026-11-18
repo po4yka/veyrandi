@@ -53,9 +53,10 @@ struct NativePlanningFreshReviewBoundaryTests {
             return .budget(try input.startingFreshReview(), limitText: limit, capText: cap)
         case .cashBudget(let input, let key, let name):
             return .cashBudget(try input.startingFreshReview(), categoryKey: key, categoryName: name)
-        case .goal(let input, let amount, let enabled, let date):
+        case .goal(let input, let amount, let enabled, let date, let extras):
             return .goal(
-                try input.startingFreshReview(), amountText: amount, deadlineEnabled: enabled, deadlineDate: date)
+                try input.startingFreshReview(), amountText: amount, deadlineEnabled: enabled, deadlineDate: date,
+                extras: extras)
         default: throw DomainValidationError.invalidState("test owner review")
         }
     }
@@ -74,7 +75,7 @@ struct NativePlanningFreshReviewBoundaryTests {
             return try NativeCashBudgetPreparation.prepare(
                 input, read: read, deviceID: fixture.device, at: fixture.instant
             ).command
-        case .goal(let input, _, _, _):
+        case .goal(let input, _, _, _, _):
             return try NativeGoalPreparation.prepare(
                 input, amount: Money("300", currency: .eur), read: read,
                 deviceID: fixture.device, at: fixture.instant
@@ -99,7 +100,9 @@ struct NativePlanningFreshReviewBoundaryTests {
             let source = try NativeGoalSource(
                 goal: read.ledger.planning.goals[0], target: read.ledger.planning.targets[0])
             let input = try NativeGoalInput(editing: source)
-            return .goal(input, amountText: "300", deadlineEnabled: true, deadlineDate: try #require(input.deadline))
+            return .goal(
+                input, amountText: "300", deadlineEnabled: true, deadlineDate: try #require(input.deadline),
+                extras: .init(reserveText: "", monthlyText: "", monthlyEnabled: false))
         default: throw DomainValidationError.invalidState("test owner editing")
         }
     }
