@@ -15,10 +15,12 @@
 
         /// The pace of the period in `read`, as of `today`. It scans the records, so call it off the main actor.
         static func load(
-            budget: EntityID<Budget>, period: EntityID<BudgetPeriod>, read: FinancialEngineRead, today: FinancialDate
+            budget: EntityID<Budget>, period: EntityID<BudgetPeriod>, read: FinancialEngineRead, today: FinancialDate,
+            rates: [ExchangeRateBasis]
         ) -> NativeBudgetPaceOutcome {
             guard let held = NativeBudgetPace.resolve(budget: budget, period: period, in: read) else { return .absent }
-            let made = try? NativeBudgetPace.make(plan: held.plan, period: held.period, read: read, today: today)
+            let made = try? NativeBudgetPace.make(
+                plan: held.plan, period: held.period, read: read, today: today, rates: rates)
             return made.map(Self.pace) ?? .failed
         }
     }
@@ -33,6 +35,7 @@
         let budgetID: EntityID<Budget>
         let periodID: EntityID<BudgetPeriod>
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeCurrencySession) private var currency
         @State private var phase = Phase.loading
 
         private enum Phase {
@@ -44,6 +47,7 @@
         private struct LoadKey: Equatable {
             let basis: CalculationReadBasis?
             let today: FinancialDate?
+            let rates: [ExchangeRateBasis]
         }
 
         var body: some View {
@@ -55,7 +59,11 @@
                 }
             }
             .navigationTitle(Text.shell("Cumulative spending")).toolbarTitleDisplayMode(.inline)
-            .task(id: LoadKey(basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate))) {
+            .task(
+                id: LoadKey(
+                    basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate),
+                    rates: currency?.value?.activeRates ?? [])
+            ) {
                 await load()
             }
         }
@@ -67,8 +75,10 @@
             }
             let budgetID = budgetID
             let periodID = periodID
+            let rates = currency?.value?.activeRates ?? []
             let task = Task.detached(priority: .userInitiated) {
-                NativeBudgetPaceOutcome.load(budget: budgetID, period: periodID, read: read, today: today)
+                NativeBudgetPaceOutcome.load(
+                    budget: budgetID, period: periodID, read: read, today: today, rates: rates)
             }
             let outcome = await withTaskCancellationHandler {
                 await task.value

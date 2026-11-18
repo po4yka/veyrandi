@@ -59,7 +59,8 @@ struct AnalysisWireRecordArchiveTests {
         let credential = try CredentialReference(
             serviceID: NativeAIProvider.openAI.serviceID, owner: owner, authentication: .userAPIKey)
         let info = NativeAnalysisModelInfo(
-            modelID: model, contextSize: 200_000, runtime: "Synthetic cloud runtime", provider: .openAI,
+            // The OpenAI model list states no context size, so the review record keeps it as unknown.
+            modelID: model, contextSize: nil, runtime: "Synthetic cloud runtime", provider: .openAI,
             keyHandle: credential.handle, keyOrigin: .pasted)
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)

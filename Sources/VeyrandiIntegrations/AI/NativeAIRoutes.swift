@@ -170,7 +170,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             }
             return .available(
                 .init(
-                    modelID: cloud.model, contextSize: listed.contextTokens ?? 1, runtime: provider.name + " API",
+                    modelID: cloud.model, contextSize: listed.contextTokens, runtime: provider.name + " API",
                     provider: provider, keyHandle: cloud.credential.handle, keyOrigin: cloud.credential.origin))
         }
     }

@@ -164,7 +164,7 @@ struct NativeAIRouterReadinessTests {
         #expect(await router(value, catalogs: [anthropicCatalog]).readiness(language: .english) == .available(expected))
     }
 
-    @Test func listedModelWithoutAContextHasTheSmallestContext() async {
+    @Test func listedModelWithoutAContextHasAnUnknownContextNotASmallOne() async {
         let value = preferences(route: .cloud(.openAI), ready: [.openAI: "gpt-6.1-terra"])
         let catalog = NativeAIModelCatalog(
             provider: .openAI, models: [.init(id: "gpt-6.1-terra", displayName: "GPT")], fetchedAt: fetchedAt)
@@ -172,7 +172,7 @@ struct NativeAIRouterReadinessTests {
             Issue.record("A configured cloud route must be available")
             return
         }
-        #expect(info.contextSize == 1)
+        #expect(info.contextSize == nil)
         #expect(info.recipients == ["openai"])
     }
 }

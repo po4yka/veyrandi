@@ -41,9 +41,11 @@ public enum NativeBudgetCoverPreparation {
     /// The envelopes with an available amount above zero, in envelope order, without the destination.
     public static func donors(
         _ plan: BudgetPlan, period: BudgetPeriod, destination: EntityID<BudgetRule>, read: FinancialEngineRead,
-        cutoff: FinancialDate
+        cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
     ) throws -> [NativeBudgetEnvelopeFigures] {
-        try NativeBudgetEnvelopeAnalysis.envelopes(plan, period: period, read: read, cutoff: cutoff).filter {
+        try NativeBudgetEnvelopeAnalysis.envelopes(
+            plan, period: period, read: read, cutoff: cutoff, rates: rates
+        ).filter {
             $0.ruleID != destination && ($0.available?.isPositive ?? false)
         }
     }
@@ -57,7 +59,7 @@ public enum NativeBudgetCoverPreparation {
 
     public static func prepare(  // swiftlint:disable:this function_parameter_count
         _ input: NativeBudgetCoverInput, source: EntityID<BudgetRule>, amount: Money, read: FinancialEngineRead,
-        deviceID: UUID, at instant: Date, cutoff: FinancialDate
+        deviceID: UUID, at instant: Date, cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
     ) throws -> NativeBudgetCoverPrepared {
         guard input.spaceID == read.ledger.spaceID else { throw DomainValidationError.scopeMismatch }
         guard
@@ -68,7 +70,8 @@ public enum NativeBudgetCoverPreparation {
         guard source != input.destination else { throw DomainValidationError.invalidValue("budget limit move route") }
         try amount.require(currency: plan.budget.definition.currency)
         try amount.requirePositive(); try amount.requireEntryPrecision()
-        let figures = try NativeBudgetEnvelopeAnalysis.envelopes(plan, period: period, read: read, cutoff: cutoff)
+        let figures = try NativeBudgetEnvelopeAnalysis.envelopes(
+            plan, period: period, read: read, cutoff: cutoff, rates: rates)
         guard let donor = figures.first(where: { $0.ruleID == source }),
             let target = figures.first(where: { $0.ruleID == input.destination })
         else { throw DomainValidationError.missingReference("budget envelope") }

@@ -380,12 +380,13 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
     /// The current period of every expense-limit budget of the read. Evaluate off the main actor and once for
     /// each read basis. An archived or removed budget has no entry.
     public static func rows(
-        read: FinancialEngineRead, today: FinancialDate
+        read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis] = []
     ) -> [EntityID<Budget>: NativeBudgetBarShares] {
         var result: [EntityID<Budget>: NativeBudgetBarShares] = [:]
         for plan in read.ledger.planning.budgets
         where plan.budget.definition.mode == .expenseLimit && plan.budget.metadata.state.isActive {
-            let calculations = (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today))?.calculation.value
+            let calculations = (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: rates))?
+                .calculation.value
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
             result[plan.budget.id] = make(
                 plan: plan, calculation: calculations?.first { $0.period == period?.id }, catalog: read.ledger.catalog)
