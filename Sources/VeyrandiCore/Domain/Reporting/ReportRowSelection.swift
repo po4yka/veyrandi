@@ -69,7 +69,10 @@ enum ReportRowSelection {
                 throw DomainValidationError.missingReference("report movement unit")
             }
             let amount: ExactRational
-            if movement.amount.currency == component.amount.currency {
+            if movement.amount.isZero {
+                // A neutral movement moves no money, so no rate converts it.
+                amount = .zero
+            } else if movement.amount.currency == component.amount.currency {
                 amount = ExactRational(movement.amount.amount)
             } else {
                 guard

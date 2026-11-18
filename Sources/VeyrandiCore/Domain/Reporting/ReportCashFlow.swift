@@ -17,6 +17,11 @@ enum ReportCashFlow {
             let selected = read.query.selection.accounts
             guard selected.isEmpty || selected.contains(account) else { continue }
             var current = values[account] ?? ReportCashAmounts(inflow: zero, outflow: zero)
+            // A neutral movement moves no money, so it needs no rate and adds no cash.
+            if movement.amount.isZero {
+                values[account] = current
+                continue
+            }
             guard let amount = try read.source.context.converted(movement.amount)?.scaled(by: factor) else {
                 values[account] = ReportCashAmounts(inflow: nil, outflow: nil)
                 continue

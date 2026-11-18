@@ -83,6 +83,33 @@ import VeyrandiCore
         #expect(report.totals.netCashFlow.value == (try ExactRational(ExactDecimal("-200"))))
         #expect(report.totals.netSpending.value == (try ExactRational(ExactDecimal("200"))))
     }
+    /// A retention on a unit of another currency moves no money, so the report needs no rate for it.
+    @Test func retainedDepositOnAForeignUnitNeedsNoRate() throws {
+        let base = try FinancialEngineFixture()
+        let space = base.metadata.spaceID
+        let part = try EventComponent(
+            metadata: base.metadata, purpose: .retainedDeposit, amount: Money("200", currency: .eur))
+        let move = try AccountMovement(
+            metadata: base.metadata, component: .init(spaceID: space, id: part.id), unit: base.unit,
+            amount: Money("0", currency: .usd))
+        let event = try LedgerEvent(
+            metadata: base.metadata, dates: .init(financialDate: base.day),
+            content: .init(components: [part], movements: [move]))
+        let context = try FinancialCalculationContext(basis: base.basis, cutoff: base.day, reportingCurrency: .eur)
+        let source = try FinancialLedgerRead(
+            context: context,
+            ledger: .init(
+                spaceID: space, accounts: [base.account], units: [base.unit], openings: [base.opening],
+                events: [event]))
+        let period = try FinancialDateRange(start: base.day, end: base.day)
+        let result = try FinancialReportEngine.calculate(
+            .init(source: source, query: .init(period: period)), currentReadBasis: base.basis)
+        let report = try #require(result.value)
+        #expect(result.gaps.isEmpty)
+        #expect(report.rows.first?.value?.value == (try ExactRational(ExactDecimal("200"))))
+        #expect(try report.rows.first?.cashFlow?.value == .zero)
+        #expect(report.totals.netSpending.value == (try ExactRational(ExactDecimal("200"))))
+    }
 }
 
 private extension FinancialEngineFixture {
