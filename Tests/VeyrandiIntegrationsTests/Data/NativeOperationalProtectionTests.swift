@@ -97,6 +97,44 @@ import VeyrandiPersistence
             #expect(try await resumed.snapshot().state == .cancelled)
         }
 
+        /// The state after the original in-flight attempt reports `outcome` late, to a job that a resume marked unknown.
+        private func stateAfterLateReport(_ outcome: NativeDataDeliveryOutcome) async throws -> NativeDataDeliveryState {
+            let fixture = try await DataDeliveryFixture.make()
+            defer { fixture.dispose() }
+            let keychain = try DeferredTestKeychain()
+            defer { keychain.remove() }
+            let keys = try keychain.store(service: "dev.po4yka.veyrandi.tests.delivery.\(UUID().uuidString)")
+            let crypto = CryptoKitDataOperationalProtection(keys: keys)
+            let source = try #require(fixture.archive.books.first?.source)
+            let owner = try LocalIdentity(id: source.basis.principal, displayName: "Synthetic delivery owner")
+            let registry = try SwiftDataLocalDataRegistry(
+                rootURL: fixture.root,
+                currentLedgerURL: fixture.root.appending(path: "ledger.sqlite"), currentSpaceID: source.basis.spaceID,
+                owner: owner)
+            let basis = try await registry.read().basis
+            let prepared = try fixture.preparation.prepare(fixture.archive, format: .protectedBackup)
+            let originalAttempt = UUID()
+            let store = SwiftDataDeferredDeliveryStore(rootURL: fixture.root, owner: owner, protection: crypto)
+            _ = try await store.save(
+                .init(prepared: prepared, registry: basis, state: .delivering, attemptID: originalAttempt),
+                expectedRevision: nil)
+            let resumed = try await NativeDataDeliveryJob.resume(artifactID: prepared.id, store: store)
+            try await resumed.record(outcome, operationID: prepared.id, attemptID: originalAttempt)
+            return try await resumed.snapshot().state
+        }
+
+        @Test func lateFailedReportOfTheOriginalAttemptSettlesAsFailed() async throws {
+            #expect(try await stateAfterLateReport(.failed) == .failed)
+        }
+
+        @Test func lateUnknownReportOfTheOriginalAttemptStaysUnknown() async throws {
+            #expect(try await stateAfterLateReport(.unknown) == .unknown)
+        }
+
+        @Test func lateCompleteReportOfTheOriginalAttemptSettlesAsCompleted() async throws {
+            #expect(try await stateAfterLateReport(.complete) == .completed)
+        }
+
         @Test func persistedConsentAttemptsAndLateCallbacksKeepOneOriginalArtifact() async throws {
             let fixture = try await DataDeliveryFixture.make()
             defer { fixture.dispose() }
