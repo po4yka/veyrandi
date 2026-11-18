@@ -7,17 +7,17 @@
     ///
     /// - Beat 1, at the tap: one selection haptic; the aurora starts its 0.9 s crossfade when the mood changes.
     /// - Beat 2, 0 to 0.47 s after the new values: the figure rolls its digits under a short blur.
-    /// - Beat 3, 0 to 0.57 s after the new values: the arc goes dark, then its light sweeps to the new share. The
-    ///   light lands after the digits, and the tick moves to its new place in the same time.
+    /// - Beat 3, 0 to 0.57 s after the new values: the current draws back to its leading edge, then its threads
+    ///   draw again, the outer thread first. The light lands after the digits.
     ///
     /// The screen plays the one haptic of the month step; the hero adds none. With Reduce Motion, the figure does
-    /// not blur and the arc does not sweep: the new values replace the old values.
+    /// not blur and the current does not draw: the new values replace the old values.
     enum LumenHeroMotion {
-        /// The rise of the blur and the drain of the arc.
+        /// The rise of the blur and the draw back of the current.
         static let beat = Motion.fast
         /// The fall of the blur.
         static let settle = Motion.medium
-        /// The sweep of the arc to its new share.
+        /// The draw of the current to its new threads.
         static let fill = Motion.long
         /// The largest blur radius of the rolling figure.
         static let blur = 5.0

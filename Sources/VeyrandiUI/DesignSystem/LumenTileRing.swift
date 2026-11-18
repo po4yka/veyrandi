@@ -1,8 +1,8 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The progress ring of a tile: a neutral track and a lit part that starts at the top and runs clockwise, as the
-    /// hero arc does. The lit part brightens toward its head and ends in a small bright core, so the head reads as
+    /// The progress ring of a tile: a neutral track and a lit part that starts at the top and runs clockwise.
+    /// The lit part brightens toward its head and ends in a small bright core, so the head reads as
     /// the point that moves. `trim` is the part of the turn to light, from 0 to 1; `nil` draws the track only, for
     /// hidden amounts. A full turn is one plain color with no head. Increase Contrast draws the lit part in one plain
     /// color. The lit part grows from the top when the tile first shows.
@@ -24,7 +24,7 @@
                 let radius = max(0, (side - lineWidth) / 2)
                 ZStack {
                     Circle().stroke(ink.opacity(NativeChartStyle.trackOpacity(scheme)), lineWidth: lineWidth)
-                    if lit > 0 {
+                    if (trim ?? 0) > 0 {
                         Circle().trim(from: 0, to: lit)
                             .stroke(fill(tint, lit: lit), style: .init(lineWidth: lineWidth, lineCap: .round))
                             .rotationEffect(.degrees(-90))
@@ -46,9 +46,12 @@
         private func fill(_ tint: Color, lit: Double) -> AnyShapeStyle {
             guard lit < 1, contrast != .increased else { return AnyShapeStyle(tint) }
             return AnyShapeStyle(
+                // The last stop returns to the soft color, so the round cap before the start is soft too.
                 AngularGradient(
-                    colors: [tint.opacity(0.5), tint], center: .center, startAngle: .zero,
-                    endAngle: .degrees(360 * lit)))
+                    stops: [
+                        .init(color: tint.opacity(0.5), location: 0), .init(color: tint, location: lit),
+                        .init(color: tint.opacity(0.5), location: 1),
+                    ], center: .center))
         }
     }
 #endif

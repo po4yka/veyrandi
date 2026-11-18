@@ -20,49 +20,66 @@ static float lumenHash(float2 cell) {
     return half4(min(color.rgb * half(1.0 + 0.55 * band) + half(0.06 * band) * color.a, color.a), color.a);
 }
 
-/// Lumen aurora: a slow field of the three mood colors behind the Overview hero. It has two layers. The far layer
-/// is wide and slow; it sets the color. Three weights that are 120 degrees apart mix the colors, so each color
-/// has the same part of the field and no color covers the others. The near layer is a curtain of fine folds; it
-/// adds light only. A tilt moves the near layer more than the far layer, and the top of the curtain more than its
-/// foot, so the field has depth. The field has its full strength `fade` points above its bottom edge and falls
-/// below that line on a bell curve; a larger `steep` makes the fall shorter. It is strong behind the title and
-/// weak behind the hero text, so the text keeps its contrast, and it is clear at the bottom edge. `time` is in
-/// seconds; a fixed time gives the still form for Reduce Motion. `tilt` is from
-/// -1 to 1 on each axis. A sine field costs a few instructions for each pixel: no loop and no texture read.
+/// Smooth value noise from 0 to 1: four hashed corners of a cell, joined with a quintic curve.
+static float lumenNoise(float2 point) {
+    float2 cell = floor(point);
+    float2 f = fract(point);
+    float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    return mix(mix(lumenHash(cell), lumenHash(cell + float2(1.0, 0.0)), u.x),
+               mix(lumenHash(cell + float2(0.0, 1.0)), lumenHash(cell + float2(1.0, 1.0)), u.x), u.y);
+}
+
+/// Interleaved gradient noise from 0 to 1 for a pixel: its error is spread more evenly than a plain hash.
+static float lumenGrain(float2 pixel) {
+    return fract(52.9829189 * fract(dot(pixel, float2(0.06711056, 0.00583715))));
+}
+
+/// Lumen aurora: soft curtains of the three mood colors, fixed to the screen behind a root page, on a weak tint
+/// of the same colors. Noise makes the field, and `seed` moves the noise, so each launch has its own pattern.
+/// A screen shows two or three curtains. They are about 2.5 times longer down the page than across it, and
+/// they lean.
+///
+/// The layers of noise are turned against each other and go in different directions, so the curtains change
+/// their form and the field has no common drift. A second noise bends the field. The bend is small: the field
+/// cannot fold, and a fold shows as a sharp line. Three weights that are 120 degrees apart mix the colors, so no
+/// color covers the others.
+///
+/// The alpha of each color is the strongest field that keeps the contrast of the text on that color, so the mix
+/// is never stronger than its colors permit. A curtain has the part `crown` of that strength from the top of
+/// the screen to `top` points (the bars). Below that line it falls to the part `base`, which it reaches at
+/// `reach` points. `time` is in seconds; a fixed time gives the still form for Reduce Motion. `scale` is the number of
+/// pixels in a point. Five noise reads for each pixel; no texture read.
 [[ stitchable ]] half4 lumenAurora(
-    float2 position, half4 color, float2 size, float time, half4 first, half4 second, half4 third,
-    float2 tilt, float fade, float steep, float intensity, float scale
+    float2 position, half4 color, float time, half4 first, half4 second, half4 third, float2 seed,
+    float top, float reach, float crown, float base, float scale
 ) {
-    float2 uv = float2(position.x / max(size.x, 1.0), (size.y - position.y) / max(fade, 1.0));
-    float t = time * 0.11;
-    float2 far = float2(uv.x, uv.y * 0.6) + tilt * 0.03;
-    far.x += 0.20 * sin(far.y * 3.1 + t * 1.7) + 0.07 * sin(far.y * 7.3 - t * 1.1);
-    far.y += 0.16 * sin(far.x * 2.7 - t * 1.3) + 0.05 * sin(far.x * 6.1 + t * 0.9);
-    float hue = far.x * 3.4 + 0.9 * sin((far.x + far.y) * 2.6 - t * 0.8 + 1.7) + t;
+    // One unit is 267 points across the page and 667 points down it. The second term makes the lean.
+    float2 uv = position / 400.0;
+    float2 p = float2(1.5 * uv.x + 0.375 * uv.y, uv.y * 0.6) + seed;
+    float2 bend = float2(lumenNoise(p * 0.8 + time * float2(0.154, -0.095)),
+                         lumenNoise(p * 0.8 + float2(37.2, 0.0) + time * float2(-0.127, 0.138))) - 0.5;
+    // The slope of the noise is 1.875 at most, so 0.5 * 0.8 * 1.875 is less than 1 and the field does not fold.
+    float2 q = p + 0.5 * bend;
+    // Each layer has its own turn and its own direction, at about 40 points each second: a slower field
+    // looks still.
+    float wide = lumenNoise(float2(1.2 * q.x - 0.9 * q.y, 0.9 * q.x + 1.2 * q.y) + time * float2(0.245, 0.088));
+    float fine = lumenNoise(float2(1.38 * q.x + 1.84 * q.y, -1.84 * q.x + 1.38 * q.y)
+                            + float2(0.0, 53.0) + time * float2(-0.208, 0.189));
+    // A quarter of the strength is at each place, so no launch shows an empty page.
+    float light = 0.25 + 0.75 * smoothstep(0.3, 0.75, 0.65 * wide + 0.35 * fine);
+    float hue = 9.4248 * lumenNoise(float2(0.5 * q.x + 0.3 * q.y, -0.3 * q.x + 0.5 * q.y)
+                                    + float2(11.7, 0.0) + time * float2(-0.08, 0.064));
     float3 weight = 0.5 + 0.5 * cos(hue - float3(0.0, 2.0944, 4.1888));
     // The squares make each color zone clear; their sum is constant, so the division keeps the brightness.
     weight = weight * weight / 1.125;
-    half3 rgb = first.rgb * half(weight.x) + second.rgb * half(weight.y) + third.rgb * half(weight.z);
-    float2 near = float2(uv.x * 1.7 + tilt.x * (0.10 + 0.06 * uv.y), uv.y * 0.9 + tilt.y * 0.08);
-    near.x += 0.12 * sin(near.y * 4.3 - t * 2.1 + 1.3);
-    float broad = 0.5 + 0.5 * sin(far.x * 5.0 + far.y * 2.2 + t * 1.5);
-    float fine = 0.5 + 0.5 * sin(near.x * 9.0 + near.y * 3.0 - t * 1.9);
-    // The fine folds show in the upper part of the field only, away from the hero text.
-    float folds = 0.54 + 0.28 * broad + 0.18 * fine * fine * smoothstep(0.3, 0.9, uv.y);
-    float depth = 1.0 - clamp(uv.y, 0.0, 1.0);
-    float fall = exp(-steep * depth * sqrt(depth)) * (1.0 - smoothstep(0.85, 1.0, depth));
-    float alpha = clamp(fall * folds * intensity, 0.0, 1.0);
-    // A dither of 1.5 steps of 8 bits, so the soft field shows no bands.
-    float noise = (lumenHash(floor(position * max(scale, 1.0))) - 0.5) * 1.5 / 255.0;
-    half3 lit = clamp(rgb + half(noise), 0.0h, 1.0h);
-    return half4(lit * half(alpha), half(alpha)) * color.a;
-}
-
-/// Lumen arc glow: the light of the hero arc. It keeps the color of the stroke and adds a soft bright core along
-/// the leading part of the stroke, up to `progress` of the width, so the filled part reads as a light source and
-/// the rest as its track. It changes no alpha.
-[[ stitchable ]] half4 lumenArcGlow(float2 position, half4 color, float2 size, float progress) {
-    float x = position.x / max(size.x, 1.0);
-    float head = exp(-pow((x - progress) * 9.0, 2.0)) * step(x, progress + 0.02);
-    return half4(min(color.rgb + half(0.35 * head) * color.a, color.a), color.a);
+    half4 mixed = first * half(weight.x) + second * half(weight.y) + third * half(weight.z);
+    float depth = max(position.y - top, 0.0) / max(reach, 1.0);
+    float fall = 1.0 - smoothstep(0.0, 1.0, depth);
+    half4 lit = mixed * half(clamp((base + (crown - base) * fall) * light, 0.0, 1.0));
+    // A dither of one step of 8 bits with a triangular spread, as the last step, so the weak field shows no
+    // bands. It fades out with the field, so a page with no field gets no grain.
+    float2 pixel = floor(position * max(scale, 1.0));
+    float grain = (lumenGrain(pixel) + lumenGrain(pixel + float2(47.0, 17.0)) - 1.0) / 255.0;
+    lit.rgb = clamp(lit.rgb + half(grain * min(float(lit.a) * 50.0, 1.0)), 0.0h, 1.0h);
+    return lit * color.a;
 }

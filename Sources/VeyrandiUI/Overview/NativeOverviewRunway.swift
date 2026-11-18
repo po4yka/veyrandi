@@ -282,9 +282,9 @@
                     }
                     .frame(width: width, height: height)
                     .overlay { LumenColumnLight() }
-                    .clipShape(.rect(cornerRadius: 5, style: .continuous))
+                    .clipShape(.rect(cornerRadius: Lumen.barRadius, style: .continuous))
                     .scaleEffect(x: 1, y: grown ? (isSelected && !reduceMotion ? 1.06 : 1) : 0.02, anchor: .bottom)
-                    .opacity(filled ? (isDimmed ? 0.4 : 1) : 0)
+                    .opacity(filled ? (isDimmed ? (contrast == .increased ? 0.7 : 0.4) : 1) : 0)
                     .animation(entrance, value: filled)
                 }
             }

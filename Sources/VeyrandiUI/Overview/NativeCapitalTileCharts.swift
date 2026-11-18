@@ -29,6 +29,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.lumenTileGrowth) private var growth
+        @Environment(\.colorSchemeContrast) private var contrast
 
         private static let spacing: CGFloat = 8
         /// A capsule track.
@@ -111,7 +112,10 @@
 
         private func fill(gain: Bool, current: Bool) -> AnyShapeStyle {
             if current { return AnyShapeStyle(Lumen.tint(palette)) }
-            return gain ? AnyShapeStyle(Lumen.columnFill(colors.ink)) : AnyShapeStyle(colors.ink.opacity(0.6))
+            let strong = contrast == .increased
+            return gain
+                ? AnyShapeStyle(Lumen.columnFill(colors.ink, plain: strong))
+                : AnyShapeStyle(colors.ink.opacity(strong ? 1 : 0.6))
         }
 
         private var labels: some View {

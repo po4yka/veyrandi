@@ -13,11 +13,24 @@ Second edition ("Halo"), owner decision 2026-11-16. The first edition was
 paper with one light above it. This edition is a deep, quiet page where the
 data is the light:
 
-- The **aurora** is a slow field of color behind the hero. Its color tells the
-  state of the month before the person reads a number.
-- The **arc** is the one bright object on the screen. The whole arc is the
-  income of the period, the lit part is the spending, and a tick marks today.
-  A lit part that ends before the tick shows spending behind the calendar.
+- The **aurora** is a set of slow, soft curtains of color behind the page. On the Overview
+  root its color tells the state of the month before the person reads a
+  number. The other four roots show it in the neutral mood (owner decision
+  2026-11-18).
+- The **current** is the one bright object on the screen (owner decision
+  2026-11-18; it replaces the arc). It shows the cash flow as 24 fine threads
+  of light, the rays of the aurora. The current is the larger of the income
+  and the spending. The lower threads are the money that came in and went
+  out: their light goes out along the way. The upper threads are the
+  difference. In a surplus they lift off the current and stay lit. In a
+  deficit they come down into it from the leading side, in the deficit
+  colors. The side of the lift tells the state without color. A difference
+  that is not zero has one thread or more. The threads that go out take the
+  colors of the categories of the period, each category with its part of the
+  threads, in the groups of the Categories strip (the largest four and
+  Other), so the current agrees with the summary sentence and the strip. A
+  thread with no known share goes out in ink (owner decision 2026-11-18; an
+  exception to "spending stays ink" for this mark).
 - The hero sits on the open page, with no plate and no card. Cards start
   below it.
 
@@ -25,13 +38,33 @@ data is the light:
 | --- | --- | --- |
 | `surplus` | income is equal to or more than spending | mint, azure, violet |
 | `deficit` | spending is more than income | amber, coral, magenta |
-| `neutral` | no records, a future month, hidden amounts, an error, loading | the palette tint, lower |
+| `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet |
 
-The aurora is clear at its bottom edge and reaches its full strength 620 pt
-above it, on a steep curve. It is strong behind the title and weak behind the
-hero text, so the caption keeps 4.5:1 and the first card starts on the plain
-page. Figures stay ink in light mode and white in dark mode. Only
-marks and deltas take color.
+The aurora is fixed to the screen; the page scrolls over it. Each color has
+a limit: 92 % of the alpha at which the secondary ink still has 4.5:1 on that
+color (`LumenMood.limits`). In light mode the limits are 61 %, 32 %, and 44 %
+for mint, azure, and violet, and 63 %, 32 %, and 46 % for amber, coral, and
+magenta. A curtain has two strengths. Under the bars it has the full limits
+(the crown). Below the bars it falls to 70 % of the limits, which it reaches
+420 pt below them. When the page scrolls 200 pt, that depth falls to 180 pt,
+so the cards have a calm ground. Dark mode uses 75 % of these strengths,
+because a color shows more on the near-black page.
+
+Page text can be at each place below the bars, so no strength goes above the
+limits. A mix of two colors is darker than each of them, so the lowest
+value at the full limits is 4.53:1. `LumenAuroraContrastTests` checks each mix of each mood in the two
+modes. Calculate the limits again when a stop, the page color, or the
+secondary ink changes. Figures stay ink in light mode and white in dark
+mode. Only marks and deltas take color.
+
+Noise makes the curtains, and a random seed moves the noise at each launch,
+so no two launches show the same pattern. A screen shows two or three
+curtains on a weak tint of the same colors: a quarter of the strength is at
+each place, so no launch shows an empty page. A curtain is about 2.5 times
+longer down the page than across it, and it leans. The layers of noise go in
+different directions at about 40 pt each second, so the curtains change
+their form and the field has no common drift. A second noise bends
+the field. The bend is small, because a field that folds shows sharp lines.
 
 ## Palette
 
@@ -82,55 +115,107 @@ The values are in `color-tokens.json`, section `lumen`.
 - Tokens stay in `Motion.swift`: `Motion.lumen` is the 0.9 s crossfade of
   the aurora colors.
 - A month change (`LumenHeroMotion`): the aurora crossfades, the figure rolls
-  under a short blur, the arc goes dark and its light sweeps to the new
-  share, one selection haptic.
+  under a short blur, the current draws back to its leading edge and its
+  threads draw again, the outer thread first, one selection haptic. A change of the
+  difference in the same month lifts or lowers the threads one after the
+  other. Reduce Motion shows the final current at once. The outgoing month stays on screen for
+  at most 300 ms (`LumenHeroMotion.hold`), so the hero changes in place and
+  the blocks stay mounted; a slower calculation shows the loading state.
 - The hero falls back as it leaves the top of the screen: to 0.94 scale,
-  45 % opacity, and a 6 pt blur. Reduce Motion: opacity only. An
+  45 % opacity, a 6 pt blur, and a 28 pt offset under the first card
+  (`LumenHeroMotion.handOff`). Reduce Motion: opacity only. An
   accessibility text size: no change, because the hero is taller than the
   screen.
 - Cards enter the viewport with a scroll transition: from 0.94 scale, an
   18 pt offset, and 30 % opacity at the bottom edge to rest when 15 % of the
   card shows. Reduce Motion and accessibility text sizes: opacity only.
 - Press: every card that opens a detail scales to 0.97 with no overshoot.
-- The aurora is the one loop. It drifts at 30 frames each second only while
-  the hero is on screen, the scene is active, Reduce Motion is off, and Low
+- The aurora is a loop. It moves at 30 frames each second only while
+  its root is on screen, the scene is active, Reduce Motion is off, and Low
   Power Mode is off. In each other condition the GPU draws no new frame.
+- The hero current is the second loop: it flows (owner decision 2026-11-18).
+  This is an exception to the rule of DESIGN.md section 10 against loops and
+  moving chart marks, for this mark only. A slow wave moves through the
+  threads to the trailing side. A light runs along each thread from the
+  leading side: it goes out where the light of its thread goes out, and it
+  reaches the head of a thread that keeps its light, so the motion shows the
+  direction of the money. The glow of the difference breathes slowly, and a
+  press and hold makes it stronger. The values of the period set the flow:
+  more spending as a part of the income makes it faster, from about half of
+  the base speed to about twice, and a larger difference has a stronger
+  glow. On the light page a moving light has the color that its thread has
+  at that place. The current draws at 30 frames each
+  second only while it is on screen, the scene is active, Reduce Motion is
+  off, and Low Power Mode is off. In each other condition it draws no new
+  frame. A current with no light has the wave only. The figure and the text
+  do not move.
 
 ## Shaders
 
 | Shader | Purpose | Fallback |
 | --- | --- | --- |
-| `lumenAurora` | the field of mood colors behind the hero; sine fields only, no loop and no texture read | the same field at a fixed time (Reduce Motion); the last frame when paused |
-| `lumenArcGlow` | a bright core at the head of the lit part of the arc, so it reads as a light and the rest as its track | none needed; the stroke keeps its gradient |
+| `lumenAurora` | the curtains of mood colors behind a root page; five value-noise reads for each pixel, no loop and no texture read | the same curtains at a fixed time (Reduce Motion); the last frame when paused |
 | `lumenShimmer` | a loading pulse on the hero placeholders | a static fill (Reduce Motion); paused in an inactive scene and in Low Power Mode |
 
-Core Motion runs under the same conditions as the aurora; a power state
-change stops or starts it at once. VoiceOver reads the spoken amount form
+VoiceOver reads the spoken amount form
 (the full currency name, "About" for an estimate), not the shown text.
 
 ## Widgets
 
-1. **Hero (Cash flow lead).** The aurora fills the top of the page behind the
-   title. On the open page: the caption (Difference · period), the difference
-   figure, the summary sentence, then the arc with the names of its two parts
-   and today's day under it. A press and hold on the arc shows the exact
-   amounts. Tap opens the cash flow detail; the context menu keeps its
-   actions.
-2. **Daily chart.** Capsule columns in ink, lit from the top; the selected
-   day in the tint; category parts in category colors; future days as ghost
-   stubs. Drag to scrub with the lens and the selection haptic.
+1. **Hero (Cash flow lead).** The crown of the aurora is behind the title.
+   At a standard text size the order is the caption (Difference · period),
+   the difference figure, the current, the names of its two ends (Income at
+   the leading end, Spent at the trailing end) with today's day between
+   them, then the summary sentence. At an accessibility text size the order
+   is caption, figure, sentence, then the current. The current shows with no
+   light when the totals are not complete, the amounts are hidden, or the
+   hero loads, so the hero keeps its height. One `Canvas` draws the current,
+   with no shader. Increase Contrast draws heavier threads
+   with no glow. A press and hold on the current shows the exact amounts.
+   Tap opens the cash flow detail; the context menu keeps its actions.
+2. **Cash flow charts.** Over time: capsule columns in ink, lit from the
+   top; today has a quiet slot; the selected day is in the tint with a leader
+   to an amount callout above the plot; dotted hairlines mark the weeks;
+   future days are ghost stubs. The day parts are under the scrubber, so the
+   readout, the plot, and the scrubber keep their places during a scrub.
+   Flow: the bands run from the income color to the color of each target. A
+   period step plays the entrance one time, on the values of the new period.
 3. **Tiles (Week, Top spending, Net worth, Liabilities, Assets, Goals).**
-   Bento slabs: a round badge and the wash in the color of the subject, the
-   title, the scope, the figure, the micro chart, the caption. Press scale.
-4. **Accounts.** One slab; each account row has a monogram badge; the
-   balance aligns to the trailing edge with tabular digits.
-5. **Upcoming.** One slab; the 14-day runway, then the next rows.
-6. **Categories, Insight, Trips, optional blocks.** The same slab and
-   section header, so that a new block needs no new style.
+   Bento slabs with one reading order: header, scope, figure, the change (an
+   arrow and a signed amount in the color of its meaning), then the chart at
+   the foot. Top spending is a ranked list of bars; a share that is not known
+   has a dashed track. The goal ring brightens toward a lit head. A press
+   lights the slab in the color of its subject and moves the chevron.
+4. **Accounts.** One slab; each account row has a monogram in the palette
+   tint (the identity colors belong to the categories); the balance aligns to
+   the trailing edge with tabular digits; a pressed row shows a raised cell.
+5. **Upcoming.** One slab; the 14-day runway, then the next rows with a due
+   chip. A tap selects a due day; a press and hold, then a drag, scrubs to
+   the nearest due day. The selected day shows its date and its exact total.
+6. **Categories.** The share strip is the lead of the card. A tap selects a
+   segment: it grows, glows in its color, and gets a caret that points to the
+   readout; the other segments become fainter. Only the leading segment has
+   text (owner decision 2026-11-11).
+7. **Trips and Insight.** A trip card has a ground in the color of its cover,
+   a countdown, the spent figure with its share of the plan, and a track
+   with a tick for today. The Insight card leads with its answer and ends
+   with its route in the tint on a soft wash.
+8. **Optional blocks.** The same slab and section header, so that a new
+   block needs no new style.
 
 ## Components (`Sources/VeyrandiUI/DesignSystem`)
 
-`Lumen` (tokens), `LumenMood`, `LumenBackdrop` (aurora), `lumenCard(hue:)`,
-`LumenPressStyle`, `LumenMoneyText`, `LumenHeroArc`, `LumenArcShape`,
-`LumenTilt`, `LumenCardHeader`, `LumenBadge`, `LumenPlaceholder`. A new
-screen uses these and adds no local color, radius, or shadow.
+`Lumen` (tokens), `LumenMood`, `LumenBackdrop` (aurora), `LumenRootBackdrop`
+(the aurora of a root, in `rootChrome`), `LumenScroll`, `lumenCard(hue:)`,
+`LumenPressStyle`, `LumenMoneyText`, `LumenHeroCurrent`, `LumenHeroThreads`,
+`LumenCardHeader`, `LumenBadge`, `LumenPlaceholder`.
+
+By widget: `LumenChartCallout` (charts); `LumenTileColumns`,
+`LumenTileRanks`, `LumenTileRing`, `LumenTileTrendLine`, `LumenTileDelta`,
+`LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
+`LumenRowPressStyle`, `LumenDueChip`, `LumenColumnLight` (Accounts and
+Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);
+`LumenTripCountdown`, `LumenTripFigure`, `LumenTripTrack`,
+`LumenInsightSegments`, `LumenPhrase` (Trips and Insight).
+
+A new screen uses these and adds no local color, radius, or shadow.

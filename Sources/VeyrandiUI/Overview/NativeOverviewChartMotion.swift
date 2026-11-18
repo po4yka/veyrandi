@@ -41,7 +41,7 @@
         private var shown: FinancialDateRange?
 
         /// True when the chart plays its entrance now. `allowed` is false for Reduce Motion, hidden amounts, and
-        /// a chart form with no entrance; the request is then spent.
+        /// a chart form with no entrance; the request is then spent on the period that it waited for.
         @MainActor mutating func plays(
             _ chart: NativeOverviewChartMotion.Chart, motion: NativeOverviewChartMotion?, period: FinancialDateRange,
             allowed: Bool
@@ -49,11 +49,10 @@
             if motion?.take(chart) == true { pending = true }
             let waits = shown == period
             shown = period
-            guard pending else { return false }
-            guard allowed else { pending = false; return false }
-            if waits { return false }
+            // The request waits for the new period first: `allowed` can depend on the values of the period.
+            guard pending, !waits else { return false }
             pending = false
-            return true
+            return allowed
         }
     }
 

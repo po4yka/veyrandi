@@ -74,8 +74,9 @@
                     id: index,
                     name: category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized"),
                     percent: OverviewPresentation.percentage(category.compactPercent, locale: locale, compact: true),
-                    share: category.compactPercent.map { max(0, NSDecimalNumber(decimal: $0.decimalValue).doubleValue) }
-                        ?? 0,
+                    share: category.compactPercent.map {
+                        max(0, NSDecimalNumber(decimal: $0.decimalValue).doubleValue)
+                    },
                     color: OverviewColors.category(category))
             }
         }

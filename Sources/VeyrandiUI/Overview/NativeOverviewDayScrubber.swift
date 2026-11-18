@@ -62,7 +62,8 @@
             }
             let text = amount.amount.decimalValue.formatted(
                 .currency(code: amount.currency.code).locale(locale).precision(.fractionLength(0)))
-            return (isEstimated ? "≈\u{00A0}" : "") + text
+            // A negative amount uses the minus sign, as the axis and every other amount.
+            return (isEstimated ? "≈\u{00A0}" : "") + text.replacingOccurrences(of: "-", with: "\u{2212}")
         }
     }
 #endif

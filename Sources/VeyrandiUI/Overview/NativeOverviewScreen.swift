@@ -38,14 +38,10 @@
         @State private var customize = false
         @State private var addingAccount = false
         @State private var chartMotion = NativeOverviewChartMotion()
-        @State private var tilt = LumenTilt()
-        @State private var heroVisible = true
-        @State private var lightActive = false
         @State private var monthSteps = 0
         /// The month that a step leaves. It stays on screen until the new month is calculated.
         @State private var outgoing: FinancialDateRange?
         @Environment(\.amountsHidden) private var amountsHidden
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
@@ -83,10 +79,8 @@
                     page
                 }
             }
-            .background { Lumen.page.ignoresSafeArea() }
-            .environment(tilt)
             .accessibilityIdentifier("native.accounts")
-            .rootChrome(for: .overview)
+            .rootChrome(for: .overview, mood: mood)
             .environment(\.overviewCustomizePresentation, $customize)
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $addingAccount) {
@@ -106,14 +100,9 @@
                 if phase == .active {
                     now = Date()
                 }
-                updateTilt()
             }
-            .onChange(of: [heroVisible, reduceMotion], initial: true) { _, _ in updateTilt() }
-            .onAppear { updateTilt() }
-            .onDisappear(perform: stopLight)
-            .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
-                Task { @MainActor in updateTilt() }
-            }
+            // The screen leaves: a month hold in progress ends, so no old month stays.
+            .onDisappear { outgoing = nil }
             .nativeScrubHaptic(monthSteps == 0 ? nil : monthSteps)
         }
 
@@ -219,15 +208,6 @@
             .padding(.horizontal, Lumen.pageMargin).padding(.bottom, 8)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
-            .background(alignment: .top) {
-                // The aurora runs up behind the large title and the top overscroll, and fades to the page
-                // before the first card.
-                NativeOverviewLumen(mood: mood, animated: lightActive)
-                    .frame(height: 1000 + LumenBackdrop.fade).padding(.top, -1000)
-                    // The lower part of the field is almost clear, so the aurora counts as off screen before its
-                    // frame is.
-                    .onScrollVisibilityChange(threshold: 0.25) { heroVisible = $0 }
-            }
         }
 
         fileprivate var page: some View {
@@ -354,21 +334,6 @@
                     outgoing = nil
                 }
             }
-        }
-
-        /// The aurora drifts and the tilt runs only while the hero is on screen in an active scene, without Reduce
-        /// Motion and without Low Power Mode. Off screen, the GPU draws no new frame of the field.
-        func updateTilt() {
-            let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-            lightActive = heroVisible && scenePhase == .active && !reduceMotion && !lowPower
-            if lightActive { tilt.start() } else { tilt.stop() }
-        }
-
-        /// The screen leaves: the light stops, and a month hold in progress ends, so no old month stays.
-        func stopLight() {
-            lightActive = false
-            tilt.stop()
-            outgoing = nil
         }
 
         /// The state of the month for the aurora.

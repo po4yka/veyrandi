@@ -2,7 +2,7 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// The Lumen gallery: each mood of the aurora behind the halo of an open hero, with synthetic amounts.
+    /// The Lumen gallery: each mood of the aurora behind an open hero with its current, with synthetic amounts.
     private struct LumenGallery: View {
         let mood: LumenMood
         let amount: String
@@ -10,19 +10,12 @@
         var body: some View {
             ZStack(alignment: .top) {
                 Lumen.page.ignoresSafeArea()
-                LumenBackdrop(mood: mood, animated: true).frame(height: 520).ignoresSafeArea()
+                LumenBackdrop(mood: mood, animated: true)
                 VStack(alignment: .leading, spacing: Lumen.cardGap) {
-                    // The halo: the caption and the figure under the arch.
-                    VStack(spacing: 2) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "Difference · Sep 1–24").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                         LumenMoneyText(money: money(amount), size: .hero, signed: true)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 24).padding(.top, 28)
-                    .background {
-                        LumenHeroArc(
-                            spentShare: mood == .deficit ? 1 : 0.42, today: mood == .neutral ? nil : 0.8, mood: mood,
-                            form: .halo, refill: 0)
+                        LumenHeroCurrent(lit: mood == .surplus ? 14 : 3, mood: mood, refill: 0).padding(.top, 12)
                     }
                     .padding(.bottom, 12)
                     VStack(alignment: .leading, spacing: 10) {

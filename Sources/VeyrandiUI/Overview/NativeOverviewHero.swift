@@ -20,14 +20,9 @@
         @ScaledMetric(relativeTo: .caption) private var captionLine: CGFloat = 14
         @ScaledMetric(relativeTo: .largeTitle) private var figureLine: CGFloat = 60
         @ScaledMetric(relativeTo: .title3) private var sentenceLine: CGFloat = 18
-        /// The space from the top of the arch to the caption and from its sides to the figure, and the widest
-        /// caption line that fits under the shoulders of the arch.
-        @ScaledMetric(relativeTo: .caption) private var haloCrown: CGFloat = 28
-        private let haloInset: CGFloat = 24
-        private let haloCaption: CGFloat = 224
 
-        /// The lead hero at a standard text size: the arc is an arch around the caption and the figure.
-        private var halo: Bool { surface == .lead && !textSize.isAccessibilitySize }
+        /// The lead hero at a standard text size: the current is between the figure and the summary text.
+        private var open: Bool { surface == .lead && !textSize.isAccessibilitySize }
 
         var body: some View {
             let content = DifferenceCardContent(summary: summary, locale: locale)
@@ -40,7 +35,7 @@
                     }
                     .buttonStyle(.plain)
                 }
-                if halo { haloBody(content) } else { stackBody(content) }
+                if open { openBody(content) } else { stackBody(content) }
                 if let action = content.action, writable || action.intent != .addTransaction {
                     Button {
                         onIntent(action.intent)
@@ -70,29 +65,24 @@
     // MARK: Layouts
 
     extension NativeOverviewHero {
-        /// The halo: the caption and the figure under the arch, the names of its two ends, then the summary text.
-        /// The arch shows in each state, so the hero keeps its height; it has light only with complete totals.
-        fileprivate func haloBody(_ content: DifferenceCardContent) -> some View {
+        /// The open hero: the caption and the figure, the current with the names of its two ends, then the summary
+        /// text. The current shows in each state, so the hero keeps its height; it has light only with complete
+        /// totals.
+        fileprivate func openBody(_ content: DifferenceCardContent) -> some View {
             VStack(alignment: .leading, spacing: 14) {
+                summaryButton(content) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        caption(content)
+                        // The line height of the figure, so a state word keeps the height of the hero.
+                        figure(content).frame(minHeight: figureLine * 1.25)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 NativeOverviewHeroFlow(
                     flow: content.state == .loading ? nil : flow, query: snapshot.query, mood: content.lumenMood,
-                    amounts: showsAmounts(content), form: .halo, onOpen: { onIntent(.openDetail) },
-                    inner: {
-                        // The button has the size of its text, so the arch stays out of its frame; the area
-                        // around it opens the detail too.
-                        summaryButton(content) {
-                            VStack(spacing: 2) {
-                                caption(content).frame(maxWidth: haloCaption)
-                                // The line height of the figure, so a state word keeps the height of the arch.
-                                figure(content).frame(minHeight: figureLine * 1.25)
-                            }
-                            .multilineTextAlignment(.center)
-                        }
-                        .padding(.horizontal, haloInset).padding(.top, haloCrown).padding(.bottom, 4)
-                        .frame(maxWidth: .infinity)
-                    }
+                    amounts: showsAmounts(content), onOpen: { onIntent(.openDetail) }
                 )
-                // A wide window keeps the arch the size of a phone hero.
+                // A wide window keeps the current the size of a phone hero.
                 .frame(maxWidth: 420)
                 // The summary button speaks this text; here it repeats for sight and touch only.
                 text(content)
@@ -104,7 +94,7 @@
             }
         }
 
-        /// The stack: the caption, the figure, and the summary text, then the arc as a band with its names.
+        /// The stack: the caption, the figure, and the summary text, then the current with its names.
         fileprivate func stackBody(_ content: DifferenceCardContent) -> some View {
             VStack(alignment: .leading, spacing: 14) {
                 summaryButton(content) {
@@ -115,20 +105,18 @@
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if content.state == .loading {
-                    // The height of the arc and its legend, so the hero keeps its height on load.
-                    LumenPlaceholder(height: 10).padding(.top, 22).padding(.bottom, 52)
-                } else if let flow {
+                // The current shows on load with no light, so the hero keeps its height.
+                if content.state == .loading || flow != nil {
                     NativeOverviewHeroFlow(
-                        flow: flow, query: snapshot.query, mood: content.lumenMood, amounts: showsAmounts(content),
-                        form: .band, onOpen: { onIntent(.openDetail) }, inner: { EmptyView() }
+                        flow: content.state == .loading ? nil : flow, query: snapshot.query, mood: content.lumenMood,
+                        amounts: showsAmounts(content), onOpen: { onIntent(.openDetail) }
                     )
                     .transition(.opacity)
                 }
             }
         }
 
-        /// A sentence without the amounts of the two sides: the names under the arc show them.
+        /// A sentence without the amounts of the two sides: the names under the current show them.
         private func showsAmounts(_ content: DifferenceCardContent) -> Bool {
             !content.sentences.contains { if case .flow = $0 { true } else { false } }
         }
@@ -269,10 +257,15 @@
                 !(income.amount.isZero && spending.amount.isZero),
                 !spending.amount.isNegative
             else { return nil }
+            // The same parts as the Categories strip, so one category has one color and one share on the screen.
+            let parts = (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? []
+            let known = parts.allSatisfy { $0.percent != nil }
             return NativeOverviewHeroTotals(
                 income: income, spending: spending,
                 incomeEstimated: snapshot.overviewEstimate(report.totals.income),
-                spendingEstimated: snapshot.overviewEstimate(report.totals.netSpending))
+                spendingEstimated: snapshot.overviewEstimate(report.totals.netSpending),
+                spent: known
+                    ? parts.map { LumenHeroPart(fraction: $0.fraction, color: OverviewColors.category($0)) } : [])
         }
     }
 

@@ -32,15 +32,9 @@
             return nil
         }
 
-        /// The color of the account; hidden mode shows no color, as every other mark.
-        private var hue: Color? {
-            guard !hidden, let index = book.accounts.firstIndex(where: { $0.id == unit.account.id }) else { return nil }
-            return LumenAccountMonogram.hue(at: index)
-        }
-
         var body: some View {
             HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
-                LumenAccountMonogram(name: hidden ? "" : name, hue: hue)
+                LumenAccountMonogram(name: hidden ? "" : name)
                     .dynamicTypeSize(...LumenAccountMonogram.largest)
                 layout {
                     identity

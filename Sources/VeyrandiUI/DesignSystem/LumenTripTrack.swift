@@ -2,7 +2,7 @@
     import SwiftUI
 
     /// The spent-of-planned track of a trip card (overview-visual-foundation.md, Trips). The fill is the spent
-    /// part of the plan: ink that gets brighter to its head, as the lit part of the hero arc does. A spend over
+    /// part of the plan: ink that gets brighter to its head, as the lit threads of the hero current do. A spend over
     /// the plan fills the track in the overspend color. During the trip, a tick marks today in the trip dates:
     /// a fill that ends before the tick shows spending behind the calendar. The values are geometry only; the
     /// figures carry the amounts. The fill grows once when the track appears and settles to a new value;
@@ -48,6 +48,8 @@
                             Capsule().frame(width: 7, height: height + 2 * tickOverhang)
                                 .offset(x: tick)
                                 .blendMode(.destinationOut)
+                                .id(reduceMotion ? today : nil)
+                                .transition(.opacity)
                         }
                     }
                     .compositingGroup()
@@ -55,7 +57,7 @@
                         Capsule().fill(Color.primary)
                             .frame(width: 3, height: height + 2 * tickOverhang)
                             .offset(x: tick + 2)
-                            .id(reduceMotion ? tick : 0)
+                            .id(reduceMotion ? today : nil)
                             .transition(.opacity)
                     }
                 }
@@ -64,6 +66,7 @@
             .frame(height: height + 2 * tickOverhang)
             .animation(reduceMotion ? Motion.fade : Motion.settle(Motion.long), value: appeared)
             .animation(reduceMotion ? Motion.fade : Motion.settle(), value: fraction)
+            .animation(reduceMotion ? Motion.fade : Motion.settle(), value: today)
             .onAppear { appeared = true }
             .accessibilityHidden(true)
         }

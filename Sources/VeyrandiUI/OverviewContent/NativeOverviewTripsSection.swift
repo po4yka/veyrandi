@@ -91,7 +91,8 @@
                 } else if let spent = projection?.spent {
                     let share = share(spent.money, scale: 6)
                     spentReadout(
-                        spent, estimated: projection?.isEstimated == true, share: self.share(spent.money, scale: 2))
+                        spent, estimated: projection?.isEstimated == true, share: self.share(spent.money, scale: 2),
+                        over: share.map { $0 > 1 } ?? false)
                     if let share {
                         LumenTripTrack(fraction: Self.fraction(share), today: today, over: share > 1)
                     }
@@ -123,7 +124,9 @@
         /// plan. At an accessibility text size the large figure would take most of the screen, so one sentence
         /// gives both amounts. VoiceOver reads the spoken amounts in one sentence; the share repeats them, so it
         /// is not read.
-        private func spentReadout(_ spent: QuantizedMoney, estimated: Bool, share: Decimal?) -> some View {
+        private func spentReadout(
+            _ spent: QuantizedMoney, estimated: Bool, share: Decimal?, over: Bool
+        ) -> some View {
             let approximate = estimated || spent.quantization.wasRounded
             let localizer = Localizer(locale: locale)
             let planned = localizer.money(trip.definition.budget)
@@ -142,7 +145,8 @@
                         if let share, share >= 0 {
                             Text(verbatim: percent(share, approximate: approximate))
                                 .font(Lumen.figureFont(17, weight: .medium, relativeTo: .body))
-                                .foregroundStyle(share > 1 ? Lumen.overspend : Lumen.secondaryInk)
+                                // The track decides the overspend, so the percent and the track agree.
+                                .foregroundStyle(over ? Lumen.overspend : Lumen.secondaryInk)
                                 .lineLimit(1).fixedSize()
                         }
                     }

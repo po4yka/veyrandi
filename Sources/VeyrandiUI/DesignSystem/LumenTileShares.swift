@@ -83,12 +83,13 @@
         }
     }
 
-    /// One row of a tile rank list. `share` is a geometry hint (zero or more); `percent` is the exact shown text.
+    /// One row of a tile rank list. `share` is a geometry hint (zero or more; nil when the share is not known);
+    /// `percent` is the exact shown text.
     struct LumenTileRank: Hashable, Identifiable {
         let id: Int
         let name: String
         let percent: String
-        let share: Double
+        let share: Double?
         let color: Color
     }
 
@@ -112,7 +113,7 @@
             OverviewColors(palette: palette).ink.opacity(NativeChartStyle.trackOpacity(scheme))
         }
 
-        private var top: Double { max(ranks.map(\.share).max() ?? 0, .leastNonzeroMagnitude) }
+        private var top: Double { max(ranks.compactMap(\.share).max() ?? 0, .leastNonzeroMagnitude) }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
@@ -163,10 +164,17 @@
         private func bar(_ rank: LumenTileRank) -> some View {
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(track)
-                    if rank.share > 0 {
+                    let width = geometry.size.width * (rank.share ?? 0) / top
+                    if rank.share == nil {
+                        // A share that is not known is not a zero: the track is dashed.
+                        Capsule().strokeBorder(track, style: .init(lineWidth: 1, dash: NativeChartStyle.dash))
+                    } else {
+                        Capsule().fill(track)
+                    }
+                    // A part shorter than its round cap does not show; the percent text has the value.
+                    if width >= Self.barHeight {
                         Capsule().fill(rank.color)
-                            .frame(width: max(Self.barHeight, geometry.size.width * rank.share / top))
+                            .frame(width: width)
                             .scaleEffect(x: growth, anchor: .leading)
                             .opacity(growth > 0 ? 1 : 0)
                             .animation(

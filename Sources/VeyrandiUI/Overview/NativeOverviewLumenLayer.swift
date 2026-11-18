@@ -19,16 +19,4 @@
             }
         }
     }
-
-    /// Reads the tilt in its own view, so a tilt redraws only the aurora.
-    struct NativeOverviewLumen: View {
-        let mood: LumenMood
-        /// The aurora drifts only while the hero is on screen in an active scene.
-        let animated: Bool
-        @Environment(LumenTilt.self) private var tilt: LumenTilt?
-
-        var body: some View {
-            LumenBackdrop(mood: mood, tilt: tilt?.value ?? .zero, animated: animated)
-        }
-    }
 #endif

@@ -14,7 +14,8 @@
     /// (DESIGN.md section 5). Each segment is lit from its top. A tap selects a segment and a second tap clears it;
     /// a long press then a drag scrubs across the segments with the selection haptic. The selected segment grows,
     /// glows in its color, and gets the caret above it; the others become fainter. A small share keeps a width
-    /// that the eye and the finger can find. The segments grow in one after the other when the owner changes
+    /// that the eye can find; the rows under the strip are the touch targets. The segments grow in one after the
+    /// other when the owner changes
     /// `sweep`, and re-flow when the parts change. Reduce Motion crossfades and does not grow the selection.
     /// Reduce Transparency removes the glow. Increase Contrast replaces the light and the glow with an outline.
     /// The strip is hidden from VoiceOver: the rows of the owner are its equivalent.
@@ -47,7 +48,8 @@
         private static var caretGap: CGFloat { 2 }
 
         /// The width of each segment: the strip width less the gaps, divided by the shares. A part with a share
-        /// gets at least `minimumWidth`; the wider parts give that width in proportion to their size.
+        /// gets at least `minimumWidth`; the wider parts give that width in proportion to their size. When the
+        /// wider parts cannot give it (many parts on a narrow strip), the parts keep their exact widths.
         static func widths(_ fractions: [Double], in width: CGFloat) -> [CGFloat] {
             let available = max(0, width - gap * CGFloat(max(0, fractions.count - 1)))
             let raw = fractions.map { max(0, available * CGFloat($0.isFinite ? $0 : 0)) }
@@ -144,7 +146,9 @@
                             CubicKeyframe(1, duration: Motion.seconds(Motion.long))
                         }
                         .overlay(alignment: .leading) {
-                            if selection == nil ? index == 0 : isSelected {
+                            // The leading segment only has text (owner decision 2026-11-11); the readout names
+                            // the selection.
+                            if index == 0 {
                                 label(part.key, width)
                                     .transition(.opacity)
                                     // The text comes in after its segment has its width.

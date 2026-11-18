@@ -45,6 +45,7 @@
         }
 
         private var colors: OverviewColors { .init(palette: palette) }
+        private var plainFill: LinearGradient { Lumen.columnFill(colors.ink, plain: contrast == .increased) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
         private var top: Double { max(1, columns.map(\.value).max() ?? 0) }
 
@@ -81,7 +82,7 @@
                         Capsule()
                             .fill(
                                 current
-                                    ? AnyShapeStyle(Lumen.tint(palette)) : AnyShapeStyle(Lumen.columnFill(colors.ink))
+                                    ? AnyShapeStyle(Lumen.tint(palette)) : AnyShapeStyle(plainFill)
                             )
                             .frame(height: max(Self.width, height * column.value / top))
                             .shadow(color: Lumen.tint(palette).opacity(current ? glow : 0), radius: 6)

@@ -92,7 +92,8 @@
         private var openRow: some View {
             Text.shell("Open the insight")
                 .font(.body.weight(.medium))
-                .foregroundStyle(.tint)
+                // Increase Contrast makes the wash stronger, so the caption takes the label ink there.
+                .foregroundStyle(contrast == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .frame(minHeight: 44)
