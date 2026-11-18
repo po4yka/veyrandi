@@ -33,7 +33,10 @@
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: day), let today = NativeFinancialDay.from(day),
                 let query = try? NativeOverviewQuery(
-                    period: period, today: today, firstWeekday: 2, reportingCurrency: currency,
+                    period: period, today: today,
+                    // 1 is Monday in the query; `Calendar` counts from Sunday.
+                    firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
+                    reportingCurrency: currency,
                     rates: self.currency?.value?.activeRates ?? [], valuationInstant: valuationInstant ?? day,
                     timeZone: .current)
             else { return nil }
