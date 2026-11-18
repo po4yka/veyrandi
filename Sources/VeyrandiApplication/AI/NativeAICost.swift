@@ -17,6 +17,7 @@ public struct NativeAIPricing: Hashable, Sendable {
     public struct Rates: Hashable, Sendable {
         public let prompt: Decimal
         public let completion: Decimal
+        public init(prompt: Decimal, completion: Decimal) { self.prompt = prompt; self.completion = completion }
 
         /// The cost of these token counts, before any rounding.
         func cost(input: Int, output: Int) -> Decimal { Decimal(input) * prompt + Decimal(output) * completion }
@@ -26,6 +27,7 @@ public struct NativeAIPricing: Hashable, Sendable {
         /// Input tokens above this count use the long-context prices.
         public let threshold: Int
         public let rates: Rates
+        public init(threshold: Int, rates: Rates) { self.threshold = threshold; self.rates = rates }
     }
 
     public let standard: Rates
@@ -44,7 +46,7 @@ public struct NativeAIPricing: Hashable, Sendable {
             source: .modelList)
     }
 
-    init(standard: Rates, longContext: LongContext?, listedAt: Date, source: Source) {
+    public init(standard: Rates, longContext: LongContext?, listedAt: Date, source: Source) {
         self.standard = standard; self.longContext = longContext; self.listedAt = listedAt; self.source = source
     }
 

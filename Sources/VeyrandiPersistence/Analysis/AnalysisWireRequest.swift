@@ -95,7 +95,12 @@ struct AnalysisWireRequest: Codable {
         userFunded = value.run.request.funding != .application
         credentialHandle = auth.provider.credential?.handle
         credentialAuthentication = auth.provider.credential.map {
-            $0.authentication == .nativeOAuth ? "oauth" : "api-key"
+            switch $0.authentication {
+            case .nativeOAuth: "oauth"
+            case .userAPIKey: "api-key"
+            case .appAttest: "app-attest"
+            case .localOnly: "local-only"
+            }
         }
         profileID = auth.profile.id.rawValue; modelID = auth.profile.modelID
         units = value.selectedUnits.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
@@ -126,10 +131,21 @@ struct AnalysisWireRequest: Codable {
         case "provider-hosted": route = .providerHosted
         default: throw LedgerPersistenceError.invalidArchive
         }
-        let credential = try credentialHandle.map { handle in
-            try CredentialReference(
-                handle: handle, serviceID: providerService, owner: owner,
-                authentication: credentialAuthentication == "oauth" ? .nativeOAuth : .userAPIKey)
+        let credential: CredentialReference?
+        switch (credentialHandle, credentialAuthentication) {
+        case (nil, nil): credential = nil
+        case (let handle?, let name?):
+            let authentication: ServiceAuthentication
+            switch name {
+            case "oauth": authentication = .nativeOAuth
+            case "api-key": authentication = .userAPIKey
+            case "app-attest": authentication = .appAttest
+            case "local-only": authentication = .localOnly
+            default: throw LedgerPersistenceError.invalidArchive
+            }
+            credential = try CredentialReference(
+                handle: handle, serviceID: providerService, owner: owner, authentication: authentication)
+        default: throw LedgerPersistenceError.invalidArchive
         }
         let provider = try ProviderProfile(
             id: .init(providerID), serviceID: providerService, label: providerLabel, route: route,

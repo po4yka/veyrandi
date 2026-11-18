@@ -71,10 +71,14 @@ struct AnalysisWireRecord: Codable {
     let runtime: String
     let state: String
     let spending: AnalysisWireSpending
-    /// The usage that a cloud provider reported, kept with the result.
+    /// The usage that a cloud provider reported, kept with the result. A usage that reports no field is still a
+    /// usage, so its presence is stored apart from its fields.
+    let hasUsage: Bool
     let inputTokens: Int?
     let outputTokens: Int?
     let reportedCostUSD: String?
+    /// The prices of a calculated charge. The charge itself comes again from these prices and the token counts.
+    let pricing: AnalysisWirePricing?
     /// The upper estimate of the send at the prices of its review, as exact decimal text in US dollars.
     let estimateUSD: String?
     let failure: String?
@@ -90,20 +94,28 @@ struct AnalysisWireRecord: Codable {
         contextSize = prepared.model.contextSize; runtime = prepared.model.runtime
         state = AnalysisWireState.name(value.state)
         spending = .init(prepared.spending)
+        hasUsage = value.selection?.usage != nil
+        pricing = value.selection?.usage?.calculatedFrom.map(AnalysisWirePricing.init)
         inputTokens = value.selection?.usage?.inputTokens; outputTokens = value.selection?.usage?.outputTokens
         reportedCostUSD = value.selection?.usage?.reportedCostUSD
         estimateUSD = prepared.estimateUSD.map { "\($0)" }
         failure = value.failure?.rawValue; revision = value.revision.rawValue
     }
-    private var usage: NativeAIUsage? {
-        guard inputTokens != nil || outputTokens != nil || reportedCostUSD != nil else { return nil }
+    private func usage() throws -> NativeAIUsage? {
+        guard hasUsage else {
+            guard inputTokens == nil, outputTokens == nil, reportedCostUSD == nil, pricing == nil else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            return nil
+        }
         let usage = NativeAIUsage(
             inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: reportedCostUSD)
-        // A calculated charge is not stored: it comes again from the dated price table of the same model.
-        return usage.priced(
-            provider.flatMap(NativeAIProvider.init(rawValue:)).flatMap {
-                NativeAIPriceList.pricing(provider: $0, model: model)
-            })
+        guard let pricing else { return usage }
+        // The stored prices give the same charge again. The price table of a later app version can differ, and the
+        // model list of a provider is not in the table.
+        let priced = usage.priced(try pricing.value())
+        guard priced.calculatedFrom != nil else { throw LedgerPersistenceError.invalidArchive }
+        return priced
     }
 
     func value() throws -> NativeAnalysisRecord {
@@ -111,7 +123,7 @@ struct AnalysisWireRecord: Codable {
             guard let value = NativeAIProvider(rawValue: $0) else { throw LedgerPersistenceError.invalidArchive }
             return value
         }
-        guard format == 1, contextSize.map({ $0 > 0 }) ?? true,
+        guard format == 1, contextSize.map({ $0 > 0 }) ?? true, reply != nil || !hasUsage,
             cloud != nil || model == NativeAnalysisModelInfo.onDeviceModelID,
             !model.isEmpty, !runtime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else { throw LedgerPersistenceError.invalidArchive }
@@ -145,9 +157,60 @@ struct AnalysisWireRecord: Codable {
             conversation: conversation.value(spaceID: basis.spaceID), estimateUSD: estimate)
         let record = try NativeAnalysisRecord(
             prepared: prepared, state: AnalysisWireState.value(state),
-            selection: reply.map { .init(reply: $0.value(), usage: usage) },
+            selection: try reply.map { .init(reply: $0.value(), usage: try usage()) },
             failure: decodedFailure, revision: .init(revision))
         try record.validate()
         return record
+    }
+}
+
+/// The dated prices of a calculated charge, as exact decimal text in US dollars for one token.
+struct AnalysisWirePricing: Codable, Equatable {
+    let prompt: String
+    let completion: String
+    let longThreshold: Int?
+    let longPrompt: String?
+    let longCompletion: String?
+    let listedAt: Date
+    let source: String
+
+    init(_ value: NativeAIPricing) {
+        prompt = "\(value.standard.prompt)"; completion = "\(value.standard.completion)"
+        longThreshold = value.longContext?.threshold
+        longPrompt = value.longContext.map { "\($0.rates.prompt)" }
+        longCompletion = value.longContext.map { "\($0.rates.completion)" }
+        listedAt = value.listedAt
+        switch value.source {
+        case .modelList: source = "model-list"
+        case .priceTable: source = "price-table"
+        }
+    }
+
+    func value() throws -> NativeAIPricing {
+        let long: NativeAIPricing.LongContext?
+        switch (longThreshold, longPrompt, longCompletion) {
+        case (nil, nil, nil): long = nil
+        case (let threshold?, let prompt?, let completion?):
+            guard threshold > 0 else { throw LedgerPersistenceError.invalidArchive }
+            long = .init(
+                threshold: threshold, rates: .init(prompt: try Self.price(prompt), completion: try Self.price(completion)))
+        default: throw LedgerPersistenceError.invalidArchive
+        }
+        let origin: NativeAIPricing.Source
+        switch source {
+        case "model-list": origin = .modelList
+        case "price-table": origin = .priceTable
+        default: throw LedgerPersistenceError.invalidArchive
+        }
+        return .init(
+            standard: .init(prompt: try Self.price(prompt), completion: try Self.price(completion)),
+            longContext: long, listedAt: listedAt, source: origin)
+    }
+
+    private static func price(_ text: String) throws -> Decimal {
+        guard let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")), !value.isNaN, value >= 0,
+            "\(value)" == text
+        else { throw LedgerPersistenceError.invalidArchive }
+        return value
     }
 }
