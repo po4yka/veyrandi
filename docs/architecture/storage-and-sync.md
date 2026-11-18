@@ -152,6 +152,36 @@ Dismissing only hides the message: every device keeps every rejected command and
 tries it again in each rebuild, so dismissing on one device cannot split books.
 A record that fails authentication stays counted as unreadable until a readable
 version arrives. An expired change token starts the fetch again from the start.
+
+An order number cannot jump. A device raises the order by one for each command, so
+each order below the order of a command exists. A command whose order is more than
+1,048,576 (`NativeSyncCommand.maximumOrderGap`) above the newest accepted command
+before it in the fixed order is refused on every device and shows as a sync conflict.
+A refused command does not raise that order. The allowance covers commands that are
+refused or that a device cannot read. The rule uses the commands only, not the
+state of one device, so all devices refuse the same commands. A person who holds the
+book key therefore cannot send one command that brings the order of a book to its
+limit (2^62) and stops later commits. A device uploads its waiting commands in the
+fixed order.
+
+A sync runs in this sequence: check the key, download and merge, then upload.
+Before each sync, a device of the owner compares its key with the key record in
+iCloud. When the iCloud copy was deleted and another device turned sync on again,
+the zone has a new key. The device then uploads nothing, keeps its waiting
+commands, and reports that the person must turn sync off and join again with the
+new recovery kit (`NativeSyncError.keyReplaced`). The join uploads the waiting
+commands under the new key. A member of a shared book is not checked this way: a
+link secret does not open the key record, and iCloud ends the access of a member
+when the zone goes. The download comes before the upload, so a removed device reads
+its removal before it sends a command. A fetch that fails stops the sync before
+the upload, and the commands wait.
+
+A record of a key epoch that the device has no key for stays counted as
+unreadable. It holds the change token for three syncs of that epoch
+(`NativeSyncEngine.keyWaitLimit`), so that a key in transit can arrive; each of
+those syncs fetches the same changes again. After that the token moves on. When
+the key of such an epoch arrives later, the device fetches the zone once from the
+start and reads the records. The sync state keeps the count for each epoch.
 A book whose records its history cannot rebuild, such as a restored archive,
 cannot turn sync on, and a rebuild is refused before it can drop such records.
 

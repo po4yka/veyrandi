@@ -28,6 +28,9 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     /// The iCloud storage of the person is full. Changes wait on this device.
     case storageFull
     case transport
+    /// iCloud holds this book under another key: the copy was deleted and sync was turned on again on another
+    /// device. This device uploads nothing until it joins again with the new recovery kit.
+    case keyReplaced
 }
 
 /// The 256-bit secret of one book. It never leaves the device in plaintext.
@@ -156,6 +159,13 @@ public struct NativeSyncCommand: Hashable, Sendable {
 
     /// No command has a larger order. A record with a larger one is not readable, so a next order always exists.
     public static let maximumOrder: UInt64 = 1 << 62
+
+    /// A command is refused when its order is more than this above the newest accepted command before it in the
+    /// fixed order. A device raises the order by one for each command, so only a forged order can jump; the
+    /// allowance covers commands that are refused or not readable. The rule depends on the commands alone, so
+    /// every device refuses the same commands, and a forged order cannot bring the order of a book near
+    /// `maximumOrder`.
+    public static let maximumOrderGap: UInt64 = 1 << 20
 
     public init(operationID: UUID, order: UInt64, committedAt: Date, payload: Data) {
         self.operationID = operationID
@@ -325,12 +335,17 @@ public struct NativeSyncState: Hashable, Sendable {
     /// True once this device cleared its removal record. The first sync of each turn-on or join clears it, before
     /// its first download, so a device that was removed earlier can come back.
     public var clearedRemoval: Bool
+    /// For each key epoch that this device has no key for: the number of syncs that kept the change token for its
+    /// records. At the limit the token moves on; when the key arrives, the device fetches from the start once.
+    public var keyWaits: [Int: Int]
 
     public init(
         uploaded: Set<UUID> = [], received: Set<UUID> = [], unreadable: Set<UUID> = [], token: Data? = nil,
         held: [NativeSyncCommand] = [], conflicts: [NativeSyncConflict] = [], dismissed: Set<UUID> = [],
-        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [], clearedRemoval: Bool = false
+        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [], clearedRemoval: Bool = false,
+        keyWaits: [Int: Int] = [:]
     ) {
+        self.keyWaits = keyWaits
         self.clearedRemoval = clearedRemoval
         self.deviceID = deviceID
         self.devices = devices

@@ -37,6 +37,8 @@ public actor NativeSyncEngine {
     public nonisolated let spaceID: SpaceID
     let services: Services
     private static let batchSize = 100
+    /// The number of syncs for which a record of an epoch without a key holds the change token.
+    static let keyWaitLimit = 3
     private static let batchBytes = 1_000_000
 
     /// Every engine of this book in this process shares it, so state changes of two engines never interleave.
@@ -145,9 +147,8 @@ public actor NativeSyncEngine {
         // A state that another service created, such as a join of a shared book, takes the ledger device ID.
         if let id = services.device.id { state.deviceID = id }
         try await requireAccount()
+        try await requireCurrentKey()
         let canUpload = try await services.access?.prepareSync(spaceID: spaceID, at: instant) ?? true
-        let ring = try await keyRing()
-        if canUpload { state = try await upload(state, ring: ring) }
         // Every way in (Turn on, Join with the kit, a share link) starts a fresh state, so the first sync clears a
         // removal of this device before its first download reads it.
         if canUpload, !state.clearedRemoval {
@@ -155,14 +156,18 @@ public actor NativeSyncEngine {
             state.clearedRemoval = true
             try await saveWhileEnabled(state)
         }
-        state = try await download(state, ring: ring)
+        state = try await download(state, ring: try await keyRing())
         // The merge is already in the ledger, and a rejected command is now only in this state. It is saved before
         // the next request and apart from the cancellation of this task, so a later failure does not lose it.
         try await Task { [state] in try await self.saveWhileEnabled(state) }.value
+        // The download comes before the upload, so a removed device reads its removal before it sends a command.
         if state.devices.contains(where: { $0.id == state.deviceID && $0.removed }) {
             try await stopped()
             throw NativeSyncError.deviceRemoved
         }
+        // The download can bring the key of a newer epoch; new records use the newest key.
+        let ring = try await keyRing()
+        if canUpload { state = try await upload(state, ring: ring) }
         state.lastSync = instant
         if canUpload { state = try await announce(state, ring: ring, at: instant) }
         try await saveWhileEnabled(state)
@@ -176,9 +181,12 @@ public actor NativeSyncEngine {
 
     private func removed(_ id: UUID) async throws {
         guard var state = try await services.state.read(spaceID: spaceID) else { return }
-        guard id != state.deviceID, let device = state.devices.first(where: { $0.id == id && !$0.removed }) else {
-            throw DomainValidationError.invalidValue("sync device")
-        }
+        // The device list of the person shows the devices of this account only, and only this account can remove
+        // them: iCloud counts a removal from the account that created the device record.
+        let own = state.devices.first { $0.id == state.deviceID }?.account
+        guard id != state.deviceID,
+            let device = state.devices.first(where: { $0.id == id && !$0.removed && $0.account == own })
+        else { throw DomainValidationError.invalidValue("sync device") }
         try await requireAccount()
         try await writeRemoval(of: id, removed: true)
         var removed = device
@@ -202,13 +210,28 @@ public actor NativeSyncEngine {
         guard try await services.transport.accountAvailable() else { throw NativeSyncError.accountUnavailable }
     }
 
+    /// The key record in iCloud must hold the key of this device. When the iCloud copy was deleted and another
+    /// device turned sync on again, the zone has a new key, and a record under the old key cannot be read there.
+    /// Nothing is uploaded then and the commands of this device stay waiting. A member of a shared book holds a link
+    /// secret, which never opens the key record; iCloud ends the access of a member when the zone goes.
+    private func requireCurrentKey() async throws {
+        guard let key = try await services.keys.key(spaceID: spaceID) else { throw NativeSyncError.missingKey }
+        if try await services.access?.isMember(spaceID: spaceID) == true { return }
+        // A zone without a key record is a deleted copy; the fetch reports it.
+        guard let record = try await services.transport.keyRecord(spaceID: spaceID) else { return }
+        guard let kit = try await services.keys.kit(spaceID: spaceID),
+            let current = try? services.crypto.open(record, with: kit), current == key
+        else { throw NativeSyncError.keyReplaced }
+    }
+
     /// Uploads local commands and held ones that iCloud does not have, in batches of bounded size.
     private func upload(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
         var state = current
         guard let epoch = ring.keys.max(), let key = ring[epoch] else { throw NativeSyncError.missingKey }
         let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
+        // In the fixed order, so iCloud never holds a command without the commands that its order number counts.
         let waiting = try (local + state.held).filter { !state.uploaded.contains($0.operationID) }
-            .map { try seal($0, key: key, epoch: epoch) }
+            .sorted(by: NativeSyncCommand.precedes).map { try seal($0, key: key, epoch: epoch) }
         var batch: [NativeSyncEnvelope] = []
         for envelope in waiting {
             if isFull(batch, adding: envelope) {
@@ -251,14 +274,19 @@ public actor NativeSyncEngine {
 extension NativeSyncEngine {
     private func download(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
         var state = current
+        // The key of an epoch that the token already passed arrived: its records are read again from the start.
+        let arrived = state.keyWaits.filter { ring[$0.key] != nil }
+        for epoch in arrived.keys { state.keyWaits[epoch] = nil }
+        if arrived.values.contains(where: { $0 >= Self.keyWaitLimit }) { state.token = nil }
         let fetched = try await services.transport.fetch(spaceID: spaceID, after: state.token)
         var incoming: [NativeSyncCommand] = []
         var deviceRecords: [NativeSyncEnvelope] = []
-        // A record of an epoch without a key stays listed and the token stays, so a later sync fetches it again.
-        var waitsForKey = false
+        // A record of an epoch without a key stays listed. The token stays for a bounded number of syncs of that
+        // epoch, so a later sync fetches the record again; after that the token moves on.
+        var missing: Set<Int> = []
         for envelope in fetched.envelopes {
             if ring[envelope.header.epoch] == nil, envelope.header.epoch > 1 {
-                waitsForKey = true
+                missing.insert(envelope.header.epoch)
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }
@@ -284,11 +312,12 @@ extension NativeSyncEngine {
         state.uploaded.formUnion(incoming.map(\.operationID))
         state.received.formUnion(fresh.map(\.operationID))
         state = record(merge.rejected, in: state, candidates: local + fresh + state.held)
-        if waitsForKey {
-            try? await services.access?.refreshKeys(spaceID: spaceID)
-        } else {
-            state.token = fetched.token
-        }
+        let waiting = missing.filter { state.keyWaits[$0, default: 0] < Self.keyWaitLimit }
+        for epoch in waiting { state.keyWaits[epoch, default: 0] += 1 }
+        // An epoch at the limit stays listed until its key arrives, so that arrival starts one full fetch.
+        for epoch in missing.subtracting(waiting) { state.keyWaits[epoch] = Self.keyWaitLimit }
+        if !missing.isEmpty { try? await services.access?.refreshKeys(spaceID: spaceID) }
+        if waiting.isEmpty { state.token = fetched.token }
         return state
     }
 

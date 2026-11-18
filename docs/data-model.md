@@ -180,6 +180,27 @@ keys stay in Keychain or protected local key storage. Recovery secrets never ent
 cloud records. The exact encryption and recovery protocol needs independent evidence
 before sync is implemented. See [security and recovery](architecture/security-and-recovery.md).
 
+Retention of local operation receipts:
+
+- **Connection receipts.** The connection store of a book keeps the 4096 newest
+  receipts, and always the receipt of the current state of each connection (a book
+  has at most 1024 connections). An older receipt leaves the store when a new one
+  is accepted. An exact retry of an operation whose receipt left the store is
+  refused as a conflict and changes nothing. Source evidence of a connection can
+  therefore start at a later revision than the first one.
+- **Connections after an access change.** A sync rebuild raises the access generation
+  of the book. Connections and receipts of an earlier access generation stay
+  readable as evidence, so backup capture does not fail. A connection continues
+  only inside the access revision of its last receipt; after a change the person
+  starts a new connection.
+- **Book selection receipts.** The local registry keeps the 32 newest selection
+  receipts. A receipt serves the retry of a selection whose acknowledgement was
+  lost; a retry of an older selection is refused as a conflict.
+- **Deleted books.** The deletion list of the registry names each deleted book
+  whose files are still on disk. When the registry opens, it retires these books
+  again, so each store refuses their space until cleanup removes the files. The
+  host opens the registry before it opens a store of a book.
+
 Exact transport fields, key management, replica conflict policy and direct-route
 capability tests belong to [storage and sync](architecture/storage-and-sync.md)
 and [integrations](architecture/integrations.md). Feature inclusion is not proof

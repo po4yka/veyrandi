@@ -66,7 +66,7 @@ The system MUST retain the exact connection, attempt, recipient, selected datase
 - **THEN** the completion is rejected without an activation receipt
 
 ### Requirement: Durable original operations and local CAS
-Local mutations MUST use the exact current space, store, principal, access revision and financial generation plus the expected connection revision. Original operation receipts SHALL survive reopen and unknown acknowledgement. The same operation with another payload MUST be rejected without a subset mutation.
+Local mutations MUST use the exact current space, store, principal, access revision and financial generation plus the expected connection revision. Original operation receipts SHALL survive reopen and unknown acknowledgement. The same operation with another payload MUST be rejected without a subset mutation. The store SHALL keep the 4096 newest receipts of a book and always the receipt of the current state of each connection; an exact retry of an operation whose receipt left the store SHALL be rejected as a conflict. A connection SHALL continue only inside the access revision of its last receipt.
 
 #### Scenario: Original acknowledgement lost
 - **WHEN** the store saves an operation but its acknowledgement fails
@@ -79,6 +79,14 @@ Local mutations MUST use the exact current space, store, principal, access revis
 #### Scenario: Foreign or stale scope
 - **WHEN** a mutation names foreign authority, stale financial facts or a competing connection revision
 - **THEN** it is rejected without changing the retained connection
+
+#### Scenario: Receipts above the retention limit
+- **WHEN** a mutation is accepted while the store holds the largest number of receipts
+- **THEN** the oldest receipt that is not the current state of a connection leaves the store, and the mutation is accepted
+
+#### Scenario: Continuation after an access change
+- **WHEN** a sync rebuild raises the access generation and a binding then continues an earlier authorization
+- **THEN** the binding is rejected without a receipt, and the earlier connection and receipts stay readable
 
 ### Requirement: Trusted current authority time
 The host and store MUST validate grant expiry using trusted current clocks after awaited work and immediately before save. Caller observation time SHALL not extend authority. Historical receipt lookup SHALL not renew a grant or redispatch authorization.
@@ -122,7 +130,7 @@ Local cancellation MUST retain original connection identity and revision, use cu
 - **THEN** the original authorization receipt remains unchanged and no replacement authorization is created
 
 ### Requirement: Immutable credential-free provenance
-Evidence reads MUST use an exact accepted source basis and retain checked original identities, recipients, datasets, accounts, bindings and receipt sequence. Evidence SHALL exclude grants, credential handles and active callbacks. Decoding evidence MUST not grant access or create executable operations.
+Evidence reads MUST use an exact accepted source basis and retain checked original identities, recipients, datasets, accounts, bindings and receipt sequence. The receipt sequence of a connection MAY start at a later revision when earlier receipts left the store. A receipt of an earlier access generation of the same store SHALL stay valid evidence, so a read after a sync rebuild does not fail. Evidence SHALL exclude grants, credential handles and active callbacks. Decoding evidence MUST not grant access or create executable operations.
 
 #### Scenario: Actual reopen and checked evidence decode
 - **WHEN** original connection evidence is read after store reopen and decoded through checked structural construction

@@ -114,6 +114,31 @@ struct NativeLocalRegistrySelectionTests {
 
         #expect(try await registry.select(review, at: Date()) == accepted)
     }
+    @Test("The registry keeps the newest selection receipts only")
+    func oldSelectionReceiptsLeaveTheRegistry() async throws {
+        let fixture = try await RegistryRecoveryFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.disk.directory) }
+        let registry = try fixture.registry()
+        let restored = try await registry.restore(fixture.review, at: Date())
+        var active = try await restoredRead(restored.receipt, fixture: fixture).basis
+        var other = fixture.source.basis
+        var operations: [UUID] = []
+        for _ in 0..<34 {
+            let review = try await registry.prepareSelection(spaceID: other.spaceID, source: active)
+            _ = try await registry.select(review, at: Date())
+            operations.append(review.operationID)
+            swap(&active, &other)
+        }
+        var kept = 0
+        for operation in operations where try await registry.selectionReceipt(operationID: operation) != nil {
+            kept += 1
+        }
+        #expect(kept == 32)
+        #expect(try await registry.selectionReceipt(operationID: operations[0]) == nil)
+        #expect(try await registry.selectionReceipt(operationID: operations[33]) != nil)
+        #expect(try await fixture.registry().read().selectedSpaceID == active.spaceID)
+    }
+
     private func restoredRead(
         _ receipt: NativeLocalRestoreReceipt, fixture: RegistryRecoveryFixture
     ) async throws -> FinancialEngineRead {

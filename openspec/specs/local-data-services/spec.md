@@ -125,6 +125,21 @@ Sync SHALL be off by default and per book. Each accepted command SHALL leave the
 - **WHEN** one ciphertext byte of a command changes in iCloud
 - **THEN** the joining device reports one unreadable record and does not have that command
 
+### Requirement: Upload only under the key of the iCloud copy
+Before each sync, a device of the owner SHALL compare its book key with the key record in iCloud. When the key record holds another key, the device SHALL upload nothing, SHALL keep its waiting commands, and SHALL tell the person to join the book again. A record of a key epoch without a key on the device SHALL hold the change token for three syncs of that epoch only; when the key arrives later, the device SHALL fetch the zone again from the start.
+
+#### Scenario: Copy deleted and turned on again
+- **WHEN** device B deletes the iCloud copy and turns sync on again, and device C with one waiting command then syncs
+- **THEN** C fails with the key-replaced state, iCloud holds no record of C, and the command of C still waits
+
+#### Scenario: Key that never arrives
+- **WHEN** iCloud holds a record of epoch 7 and a device without that key syncs four times
+- **THEN** the first three syncs keep the change token, the fourth moves it on, and the record stays counted as unreadable
+
+#### Scenario: Key that arrives later
+- **WHEN** the key of epoch 7 arrives after the token moved on
+- **THEN** the next sync reads the record and counts no unreadable record
+
 ### Requirement: Recovery kit enrollment
 Turn on SHALL create a recovery kit that the person confirms. Another device SHALL read the book only with that kit; a wrong kit or a kit for another book SHALL change nothing.
 
@@ -133,7 +148,7 @@ Turn on SHALL create a recovery kit that the person confirms. Another device SHA
 - **THEN** the join fails with a wrong-kit message and sync stays off
 
 ### Requirement: Convergent order and visible conflicts
-Every device SHALL apply commands in the order of order number, then commit time, then command identity. A device SHALL give a new command the next order number after the newest command that it has, so a command sorts after each command that its device knew, whatever the device clocks say. A command that the order rejects SHALL be skipped on every device and shown as a sync conflict.
+Every device SHALL apply commands in the order of order number, then commit time, then command identity. A device SHALL give a new command the next order number after the newest command that it has, so a command sorts after each command that its device knew, whatever the device clocks say. A command that the order rejects SHALL be skipped on every device and shown as a sync conflict. A command whose order number is more than 1,048,576 above the newest accepted command before it in the fixed order SHALL be refused on every device, so one command cannot bring the order of a book to its limit.
 
 #### Scenario: Two offline edits
 - **WHEN** device A edits a record at 10 s and device B edits the same record at 20 s, both offline, and both then sync
@@ -143,6 +158,10 @@ Every device SHALL apply commands in the order of order number, then commit time
 - **WHEN** device B, with a clock 200 s ahead, saves an account, device A receives it, and device A then saves a record that needs that account at an earlier time by its own clock
 - **THEN** the command of A sorts after the command of B on every device, and both devices keep both records
 
+#### Scenario: Order number that jumps
+- **WHEN** a device with one command of order 1 receives a command of order 2^62
+- **THEN** the command is refused and shown as a conflict, and the next commit of the device takes order 2
+
 ### Requirement: Waiting-to-sync marker
 A record row SHALL show "Waiting to sync" while iCloud has not acknowledged its command, and no marker after the acknowledgement.
 
@@ -151,7 +170,7 @@ A record row SHALL show "Waiting to sync" while iCloud has not acknowledged its 
 - **THEN** its row shows the marker until the next sync uploads it
 
 ### Requirement: Device removal
-Remove device SHALL stop sync on the removed device at its next download, even when that device was syncing while it was removed. Only a removal from the iCloud account that owns the device SHALL stop it; another account's removal SHALL change nothing and SHALL count as one unreadable record. Join with the kit SHALL let a removed device sync again.
+Remove device SHALL stop sync on the removed device at its next download, even when that device was syncing while it was removed. A sync SHALL download before it uploads, so a removed device uploads no waiting command. Only a removal from the iCloud account that owns the device SHALL stop it; another account's removal SHALL change nothing and SHALL count as one unreadable record. Remove device SHALL refuse a device of another account. Join with the kit SHALL let a removed device sync again.
 
 #### Scenario: Removal during a sync of the removed device
 - **WHEN** device A removes device B while B's sync is between its download and its own device record write
@@ -160,6 +179,10 @@ Remove device SHALL stop sync on the removed device at its next download, even w
 #### Scenario: Removal from another account
 - **WHEN** an editor signed in to another iCloud account writes a removal for device B of a shared book
 - **THEN** B keeps sync on and reports one unreadable record
+
+#### Scenario: Removed device with a waiting command
+- **WHEN** device B has one waiting command, device A removes B, and B then syncs
+- **THEN** B stops sync, iCloud holds no record of that command, and the record stays on B
 
 #### Scenario: Join after a removal
 - **WHEN** a removed device joins again with the kit of the book

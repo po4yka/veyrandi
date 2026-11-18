@@ -45,7 +45,7 @@ struct NativeSyncMergeOrderTests {
         #expect(try await reopened.syncCommands(spaceID: base.space).map(\.command) == journal)
     }
 
-    @Test("An order above the limit is refused, and the largest order stops the next commit without a crash")
+    @Test("An order above the limit is refused, and the largest order is refused without a stop of later commits")
     func orderLimitIsEnforced() async throws {
         let base = try NativeLedgerFixture()
         let folder = try SyncOrderFolder()
@@ -63,14 +63,66 @@ struct NativeSyncMergeOrderTests {
             try await device.merge([command(order: .max)], held: [], spaceID: base.space)
         }
         #expect(try await device.read(spaceID: base.space).ledger.journal.isEmpty)
-        _ = try await device.merge(
+        let merged = try await device.merge(
             [command(order: NativeSyncCommand.maximumOrder)], held: [], spaceID: base.space)
+        #expect(merged.rejected == [sent.operationID])
         let read = try await device.read(spaceID: base.space)
-        await #expect(throws: DomainValidationError.outOfRange("sync order")) {
-            try await device.commit(
-                base.command("next", [.account(base.destination)]), expectedBasis: read.basis, at: base.instant)
+        #expect(read.ledger.journal.isEmpty)
+        _ = try await device.commit(
+            base.command("next", [.account(base.destination)]), expectedBasis: read.basis, at: base.instant)
+        #expect(try await device.syncCommands(spaceID: base.space).map(\.command.order) == [1])
+    }
+
+    @Test("A command far above the command before it is refused on every device, and commits go on")
+    func orderJumpIsRefused() async throws {
+        let base = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let device = try folder.repository("device", base)
+        let other = try folder.repository("other", base)
+        _ = try await device.commit(
+            base.command("setup", [.account(base.source)]),
+            expectedBasis: device.read(spaceID: base.space).basis, at: base.instant)
+        let setup = try await device.syncCommands(spaceID: base.space).map(\.command)
+        _ = try await other.merge(setup, held: [], spaceID: base.space)
+        _ = try await other.commit(
+            base.command("account", [.account(base.destination)]),
+            expectedBasis: other.read(spaceID: base.space).basis, at: base.instant.addingTimeInterval(10))
+        let sent = try #require(try await other.syncCommands(spaceID: base.space).map(\.command).last)
+        func command(order: UInt64) -> NativeSyncCommand {
+            .init(operationID: sent.operationID, order: order, committedAt: sent.committedAt, payload: sent.payload)
         }
-        #expect(try await device.read(spaceID: base.space) == read)
+        // The command before it has order 1.
+        let jump = command(order: 1 + NativeSyncCommand.maximumOrderGap + 1)
+        let appended = try await device.merge([jump], held: [], spaceID: base.space)
+        #expect(appended.rejected == [sent.operationID])
+        #expect(try await device.read(spaceID: base.space).ledger.accounts.count == 1)
+
+        // A device that gets all commands at once refuses the same command.
+        let fresh = try folder.repository("fresh", base)
+        let together = try await fresh.merge(setup + [jump], held: [], spaceID: base.space)
+        #expect(together.rejected == [sent.operationID])
+        #expect(try await fresh.read(spaceID: base.space).ledger.accounts.map(\.id) == [base.source.id])
+
+        // A refused command does not raise the order: a second jump from it is refused too, and later merges and
+        // the rebuild check go on with both commands held.
+        let unreadable = NativeSyncCommand(
+            operationID: UUID(), order: 1 + NativeSyncCommand.maximumOrderGap, committedAt: sent.committedAt,
+            payload: Data([0]))
+        let pair = try await device.merge([unreadable, jump], held: [], spaceID: base.space)
+        #expect(Set(pair.rejected) == [unreadable.operationID, sent.operationID])
+        try await device.requireRebuildable(spaceID: base.space)
+
+        // The next commit of the device takes the next order, and the largest allowed jump is accepted.
+        let read = try await device.read(spaceID: base.space)
+        _ = try await device.commit(
+            base.command("unit", [.unit(base.sourceUnit)]), expectedBasis: read.basis,
+            at: base.instant.addingTimeInterval(20))
+        #expect(try await device.syncCommands(spaceID: base.space).map(\.command.order) == [1, 2])
+        let allowed = try await device.merge(
+            [command(order: 2 + NativeSyncCommand.maximumOrderGap)], held: [unreadable, jump], spaceID: base.space)
+        #expect(allowed.rejected == [unreadable.operationID])
+        #expect(try await device.read(spaceID: base.space).ledger.accounts.count == 2)
     }
 
     @Test("A held command does not force a rebuild when the incoming command changes nothing before it")

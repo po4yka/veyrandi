@@ -80,7 +80,17 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             let grant = try await sealedGrant(
                 id: invitationID, participantID: person, secret: secret, kit: kit, role: role, expiresAt: expiresAt,
                 spaceID: spaceID)
-            try await updateDirectory(spaceID) { $0.grants[invitationID] = grant }
+            try await updateDirectory(spaceID) { directory in
+                // Another owner device can rotate the key after this device read its keys. The grant then takes
+                // each epoch of the directory version that it is saved over. An entry that the kit does not open
+                // was forged and is skipped, as a key refresh skips it.
+                var complete = grant
+                for (epoch, sealed) in directory.epochs where complete.keys[epoch] == nil {
+                    guard let key = try? services.crypto.open(sealed, with: kit) else { continue }
+                    complete.keys[epoch] = try services.crypto.seal(key, with: secret)
+                }
+                directory.grants[invitationID] = complete
+            }
         } catch {
             try? await services.authority.removeParticipant(person, spaceID: spaceID)
             throw map(error)
@@ -119,21 +129,28 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
     ) async throws {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         guard NativeSpaceRole.invitable.contains(role) else { throw NativeSharingError.notAllowed }
-        try await mapped { try await services.authority.setRole(role, participantID: participantID, spaceID: spaceID) }
+        try await mapped {
+            // An invitation states its role in its link and in its sealed terms, so a changed role makes the join
+            // fail. A pending invitation is revoked and sent again with the new role.
+            guard try await services.authority.participants(spaceID: spaceID)
+                .contains(where: { $0.id == participantID && $0.accepted })
+            else { throw NativeSharingError.notAllowed }
+            try await services.authority.setRole(role, participantID: participantID, spaceID: spaceID)
+        }
     }
 
-    /// iCloud access ends first. The rotation then runs. With an access record it runs again before the next sync if
-    /// it fails here; a device without a record has no place to keep that, so the failure is the only notice.
+    /// iCloud access ends first. The rotation then runs, and it runs again before the next sync if it fails here.
+    /// An owner device without an access record gets one to keep that, as an invitation gives it one.
     public func remove(participantID: String, spaceID: SpaceID, at instant: Date) async throws {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         let kit = try await ownerKit(spaceID)
         try await mapped {
             try await services.authority.removeParticipant(participantID, spaceID: spaceID)
             // A device without an access record still rotates: the removed person holds the current key.
-            if var record = try services.access.read(spaceID: spaceID) {
-                record.rotationPending = true
-                try services.access.save(record)
-            }
+            var record =
+                try services.access.read(spaceID: spaceID) ?? .init(spaceID: spaceID, role: .owner, issuedAt: instant)
+            record.rotationPending = true
+            try services.access.save(record)
             let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
             let grants = (directory?.grants ?? [:]).filter { id, grant in
                 openOwnerPart(grant, id: id, kit: kit)?.participantID == participantID
@@ -274,6 +291,8 @@ extension NativeSharingService {
         try await refreshMemberKeys(record, zoneOwner: zoneOwner)
         return record.canWrite
     }
+
+    public func isMember(spaceID: SpaceID) throws -> Bool { try readAccess(spaceID)?.isMember ?? false }
 
     /// Fetches keys of a newer epoch that a sync found.
     public func refreshKeys(spaceID: SpaceID) async throws {

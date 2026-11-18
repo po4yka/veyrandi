@@ -1,5 +1,6 @@
 public import Foundation
 import SwiftData
+import Synchronization
 public import VeyrandiApplication
 public import VeyrandiCore
 
@@ -117,8 +118,23 @@ extension SwiftDataLocalDataRegistry {
         }
     }
 
-    private func retireMountedStores(_ book: NativeLocalBook) {
+    private func retireMountedStores(_ book: NativeLocalBook) { Self.retireStores(of: book, root: root) }
+
+    private static func retireStores(of book: NativeLocalBook, root: URL) {
         for url in book.ownedFiles(in: root) { LedgerStoreGate.forStore(url).retire(spaceID: book.spaceID) }
+    }
+
+    /// The gates of a process are new after a start. The deletion list names each deleted book whose files are
+    /// still on disk, so the registry retires those books again when it opens, before any store of a book opens.
+    /// A registry row that cannot be read retires nothing here; each registry read reports it.
+    static func retireDeletedBooks(in container: ModelContainer, root: URL, registryURL: URL) {
+        LedgerStoreGate.forStore(registryURL).criticalSection.withLock { _ in
+            let context = ModelContext(container)
+            guard let record = try? context.fetch(FetchDescriptor<StoredNativeLocalRegistry>()).first,
+                let value = try? JSONDecoder().decode(NativeLocalRegistryWire.self, from: record.contents).value()
+            else { return }
+            for book in value.deletions.compactMap(\.cleanupBook) { retireStores(of: book, root: root) }
+        }
     }
 
     func finishCleanup(

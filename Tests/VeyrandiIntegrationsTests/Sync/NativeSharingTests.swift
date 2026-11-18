@@ -8,7 +8,7 @@ import VeyrandiUI
 @testable import VeyrandiIntegrations
 
 /// One person's device on a shared book: its own ledger, keys, state and access record.
-private struct SharingDevice {
+struct SharingDevice {
     let ledger: SwiftDataLedgerRepository
     let engine: NativeSyncEngine
     let service: NativeSharingService

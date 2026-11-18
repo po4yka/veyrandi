@@ -1,9 +1,9 @@
 import Foundation
 import Testing
-import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
+@testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
 
 /// Each syncing device announces itself in the zone, encrypted like a record. Remove device ends its sync.
@@ -115,7 +115,11 @@ struct NativeSyncDevicesTests {
         _ = try await second.engine.sync(at: records.start.addingTimeInterval(60))
         await cloud.signIn("account-a")
         _ = try await first.engine.sync(at: records.start.addingTimeInterval(120))
-        try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(150))
+        // Remove device refuses a device of another account, so a changed client writes the removal record itself.
+        await #expect(throws: DomainValidationError.invalidValue("sync device")) {
+            try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(150))
+        }
+        try await first.engine.writeRemoval(of: second.deviceID, removed: true)
         await cloud.signIn("account-b")
         let status = try await second.engine.sync(at: records.start.addingTimeInterval(180))
         #expect(status.enabled)
@@ -136,7 +140,7 @@ struct NativeSyncDevicesTests {
                 $0.header.objectID == second.deviceID
             })
         _ = await cloud.upload([victim], spaceID: records.space)
-        try await third.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(160))
+        try await third.engine.writeRemoval(of: second.deviceID, removed: true)
         await cloud.signIn("account-a")
         let status = try await second.engine.sync(at: records.start.addingTimeInterval(180))
         #expect(status.enabled)

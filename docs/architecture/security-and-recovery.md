@@ -216,7 +216,8 @@ observation is still necessary before this design can be accepted.
   and can seal a valid record, and it does not detect a deletion. The app limits
   two effects of such an overwrite: a device record counts only when the account
   that wrote it last also created it, and a device removal counts only from the
-  account that created the device record.
+  account that created the device record. Remove device accepts only a device of
+  the account of the person, the devices that the device list shows.
 - **Key delivery.** Each invitation has a new 256-bit secret, in the fragment of
   a `veyrandi://join` link. The share URL alone gives no key. The link goes through a
   channel that the owner selects, so the secret and the book name in the link are as
@@ -229,10 +230,16 @@ observation is still necessary before this design can be accepted.
   grant is bound to its person, secret and expiry. A forged grant is dropped, so an editor
   can deny service to a person, who then needs a new invitation. Saves name the
   version that they read, so two owner devices cannot publish different keys for one epoch.
+  A new grant takes each epoch of the directory version that it is saved over, so an
+  invitation that races a rotation on another owner device still grants the new key.
+  The role of a pending invitation does not change: its link and its sealed terms
+  state the role, so the owner revokes the invitation and sends a new one.
 - **Revocation.** A removal ends iCloud access first, then rotates the book key
   to a new epoch and seals that key for the remaining people. Records after the
   rotation do not open with a key that the removed person kept. A rotation that fails
-  runs again before the next sync. When a person leaves, the owner's next sync
+  or is cancelled runs again before the next sync: the access record of the owner
+  device keeps it as pending, and an owner device without an access record gets one
+  for this. When a person leaves, the owner's next sync
   detects the departure and rotates the key. Copies, exports and old keys that a former
   member already holds stay with that person.
 - **Local enforcement.** `SwiftDataLedgerRepository` checks the access record of
@@ -244,6 +251,10 @@ observation is still necessary before this design can be accepted.
   person keeps a read-only local copy. The removal is rechecked at each sync, because an
   absent zone can also mean another signed-in account. Keys stay on the device until the
   book leaves it: a person cannot unlearn a key, so the rotation protects later records.
+- **Replaced key.** The key record of the zone holds the book key under the recovery
+  kit. A device of the owner opens it before each sync. When it does not hold the
+  key of the device, the iCloud copy was deleted and made again with a new key. The
+  device uploads nothing and the person joins again with the new kit.
 - **Private books.** A shared book is a new local book with its own space and
   store. A join does not read or change a private book.
 

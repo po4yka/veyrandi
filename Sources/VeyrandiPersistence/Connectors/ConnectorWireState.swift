@@ -3,8 +3,22 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct ConnectorState: Sendable {
+    /// The store keeps this number of receipts for one book.
+    static let receiptLimit = 4096
     var connections: [NativeConnectorConnection]
     var receipts: [NativeConnectorReceipt]
+
+    /// Keeps the newest `limit` receipts. The receipt of the current state of each connection always stays, so
+    /// each connection keeps its evidence; a book has fewer connections than the limit.
+    mutating func retainNewestReceipts(limit: Int) {
+        var excess = receipts.count - limit
+        guard excess > 0 else { return }
+        receipts = receipts.filter { receipt in
+            guard excess > 0, !connections.contains(receipt.connection) else { return true }
+            excess -= 1
+            return false
+        }
+    }
 }
 struct ConnectorWireMutation: Codable {
     let operation: UUID
@@ -50,21 +64,17 @@ struct ConnectorWireState: Codable {
     }
     func value(current: CalculationReadBasis) throws -> ConnectorState {
         let stored = try basis.value()
-        guard format == "native-connector-state", stored.spaceID == current.spaceID,
-            stored.principal == current.principal, stored.storeID == current.storeID,
-            stored.accessRevision == current.accessRevision, stored.storeGeneration <= current.storeGeneration,
-            connections.count <= 1024, receipts.count <= 4096,
+        // A sync rebuild raises the access generation of the book. The connections and receipts of an earlier
+        // access generation stay readable as evidence; the store refuses to continue them (see `accept`).
+        guard format == "native-connector-state", stored.isSameStoreNotNewer(than: current),
+            connections.count <= 1024, receipts.count <= ConnectorState.receiptLimit,
             Set(connections.map(\.id)).count == connections.count
         else { throw LedgerPersistenceError.invalidArchive }
         for connection in connections { try connection.requireValid() }
         let decoded = try receipts.map { try $0.value() }
         guard Set(decoded.map { $0.original.operationID }).count == decoded.count,
-            decoded.allSatisfy({ receipt in
-                let original = receipt.original.basis
-                return original.spaceID == current.spaceID && original.principal == current.principal
-                    && original.storeID == current.storeID && original.accessRevision == current.accessRevision
-                    && original.storeGeneration <= current.storeGeneration
-            }), connections.allSatisfy({ connection in decoded.contains { $0.connection == connection } })
+            decoded.allSatisfy({ $0.original.basis.isSameStoreNotNewer(than: current) }),
+            connections.allSatisfy({ connection in decoded.contains { $0.connection == connection } })
         else { throw LedgerPersistenceError.invalidArchive }
         return .init(connections: connections, receipts: decoded)
     }
