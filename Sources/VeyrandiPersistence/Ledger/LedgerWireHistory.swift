@@ -60,9 +60,9 @@ enum LedgerWireRevisionSnapshot: Codable {
     case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
     case event(LedgerWireContent, LedgerWireDates)
     case opening(LedgerWireMoney, LedgerWireDay)
-    case account(String, String, Bool, Bool)
+    case account(String, String, Bool, Bool, LedgerWireDay?)
     case unit(LedgerWireReference, String)
-    case category(String, LedgerWireReference?, String)
+    case category(String, LedgerWireReference?, String, String, String)
     case counterparty(String, [String])
     case classification(LedgerWireMoney, LedgerWireReference?)
     // The closed Codable representation must map every typed Core case exhaustively.
@@ -81,11 +81,13 @@ enum LedgerWireRevisionSnapshot: Codable {
         case .fundingAllocation(let value): self = .fundingAllocation(.init(value))
         case .event(let content, let dates): self = .event(.init(content), .init(dates))
         case .opening(let money, let day): self = .opening(.init(money), .init(day))
-        case .account(let name, let type, let inclusion):
-            self = .account(name, type.rawValue, inclusion.liquidFunding, inclusion.inTotals)
+        case .account(let name, let type, let inclusion, let expiry):
+            self = .account(
+                name, type.rawValue, inclusion.liquidFunding, inclusion.inTotals, expiry.map(LedgerWireDay.init))
         case .unit(let account, let currency): self = .unit(.init(account), currency.code)
-        case .category(let name, let parent, let applicability):
-            self = .category(name, parent.map(LedgerWireReference.init), applicability.rawValue)
+        case .category(let name, let parent, let applicability, let icon, let color):
+            self = .category(
+                name, parent.map(LedgerWireReference.init), applicability.rawValue, icon.rawValue, color.rawValue)
         case .counterparty(let name, let roles):
             self = .counterparty(name, roles.map(\.rawValue).sorted())
         case .classification(let money, let category):
@@ -109,25 +111,27 @@ enum LedgerWireRevisionSnapshot: Codable {
         case .event(let content, let dates):
             return try .event(content.value(units: units), dates.value())
         case .opening(let money, let day): return try .opening(money.value(), day.value())
-        case .account(let name, let type, let liquid, let inTotals):
+        case .account(let name, let type, let liquid, let inTotals, let expiry):
             guard let kind = AccountType(rawValue: type) else { throw LedgerPersistenceError.invalidArchive }
             let record = try Account(
                 metadata: RecordMetadata(spaceID: space), name: name, type: kind,
-                inclusion: .init(liquidFunding: liquid, inTotals: inTotals))
-            return .account(name: record.name, type: record.type, inclusion: record.inclusion)
+                inclusion: .init(liquidFunding: liquid, inTotals: inTotals), expiry: expiry?.value())
+            return .account(
+                name: record.name, type: record.type, inclusion: record.inclusion, expiry: record.expiry)
         case .unit(let account, let currency):
             let record = try AccountUnit(
                 metadata: RecordMetadata(spaceID: space), account: account.value(), currency: Currency(code: currency))
             return .unit(account: record.account, currency: record.currency)
-        case .category(let name, let parent, let applicability):
-            guard let kind = CategoryApplicability(rawValue: applicability) else {
-                throw LedgerPersistenceError.invalidArchive
-            }
-            // The category only checks the name and the parent; a history snapshot keeps no color.
+        case .category(let name, let parent, let applicability, let icon, let color):
+            guard let kind = CategoryApplicability(rawValue: applicability),
+                let icon = CategoryIcon(rawValue: icon), let color = CategoryColor(rawValue: color)
+            else { throw LedgerPersistenceError.invalidArchive }
             let record = try VeyrandiCore.Category(
                 metadata: RecordMetadata(spaceID: space), name: name, parent: parent?.value(), applicability: kind,
-                color: .housing)
-            return .category(name: record.name, parent: record.parent, applicability: record.applicability)
+                icon: icon, color: color)
+            return .category(
+                name: record.name, parent: record.parent, applicability: record.applicability, icon: record.icon,
+                color: record.color)
         case .counterparty(let name, let roles):
             return try decodedCounterparty(name: name, roles: roles, space: space)
         case .classification(let money, let category):

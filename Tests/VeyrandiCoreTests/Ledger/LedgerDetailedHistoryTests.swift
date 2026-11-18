@@ -49,8 +49,50 @@ struct LedgerDetailedHistoryTests {
         #expect(
             result.revisions.last?.detailedChange
                 == DetailedRevisionChange(
-                    before: .category(name: "Synthetic", parent: nil, applicability: .expense),
-                    after: .category(name: "Renamed", parent: nil, applicability: .both), reason: reason))
+                    before: .category(
+                        name: "Synthetic", parent: nil, applicability: .expense, icon: .tag, color: .housing),
+                    after: .category(name: "Renamed", parent: nil, applicability: .both, icon: .tag, color: .housing),
+                    reason: reason))
+    }
+
+    @Test("A change of only the icon and color of a category is recorded")
+    func categoryAppearanceEdit() throws {
+        let category = try Category(metadata: fixture.ledger.metadata, name: "Synthetic", color: .housing)
+        let book = try LedgerBook(spaceID: fixture.book.spaceID, catalog: .init(categories: [category]))
+        let updated = try Category(
+            id: category.id, metadata: category.metadata, name: "Synthetic", icon: .plane, color: .travel)
+        let result = try edit(
+            book, label: "appearance", target: .category(.init(spaceID: book.spaceID, id: category.id)),
+            operation: .category(updated))
+        #expect(
+            result.revisions.last?.detailedChange
+                == DetailedRevisionChange(
+                    before: .category(
+                        name: "Synthetic", parent: nil, applicability: .expense, icon: .tag, color: .housing),
+                    after: .category(
+                        name: "Synthetic", parent: nil, applicability: .expense, icon: .plane, color: .travel),
+                    reason: reason))
+    }
+
+    @Test("A change of only the expiry of an account is recorded")
+    func accountExpiryEdit() throws {
+        let account = fixture.ledger.account
+        let book = try LedgerBook(spaceID: account.metadata.spaceID, accounts: [account])
+        let expiry = try FinancialDate(year: 2030, month: 1, day: 31)
+        let updated = try Account(
+            id: account.id, metadata: account.metadata, name: account.name, type: account.type,
+            inclusion: account.inclusion, expiry: expiry)
+        let result = try edit(
+            book, label: "expiry", target: .account(.init(spaceID: book.spaceID, id: account.id)),
+            operation: .account(updated))
+        #expect(
+            result.revisions.last?.detailedChange
+                == DetailedRevisionChange(
+                    before: .account(
+                        name: account.name, type: account.type, inclusion: account.inclusion, expiry: nil),
+                    after: .account(
+                        name: account.name, type: account.type, inclusion: account.inclusion, expiry: expiry),
+                    reason: reason))
     }
 
     @Test("A counterparty edit records the name and roles before and after")

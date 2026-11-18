@@ -108,6 +108,8 @@ public struct ReportFlow {
         case .refund: return .init(income: false, expense: false, refund: true)
         case .interest:
             let related = movements.filter { $0.component.id == component.id }
+            // Without a movement there is no direction, and an empty list would satisfy both tests below.
+            guard !related.isEmpty else { throw DomainValidationError.missingReference("component movement") }
             let positive = related.allSatisfy { $0.amount.isPositive }
             let negative = related.allSatisfy { $0.amount.isNegative }
             guard positive || negative else { throw DomainValidationError.invalidValue("mixed interest direction") }
