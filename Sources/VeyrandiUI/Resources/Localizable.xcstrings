@@ -8241,6 +8241,24 @@
         }
       }
     },
+    "Archived goals" : {
+      "comment" : "Planning page: the section of goals that are not active.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived goals"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивные цели"
+          }
+        }
+      }
+    },
     "Archived items keep their history and are not offered for new records." : {
       "extractionState" : "manual",
       "localizations" : {
