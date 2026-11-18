@@ -67,16 +67,43 @@ enum NativeUpcomingDueNotificationCodec {
         return amount.isEstimated ? "≈\u{00A0}" + text : text
     }
 
-    /// The reminder hour on the fire day in `timeZone`, or nil when that time is not after `now`.
-    static func fireDate(_ reminder: SystemSurfaceDueReminder, timeZone: TimeZone, now: Date) -> DateComponents? {
+    /// One request to add: the fire time and the whole days from it to the due date.
+    struct Fire: Equatable {
+        let components: DateComponents
+        let date: Date
+        let leadDays: Int
+    }
+
+    /// The next reminder time: the reminder hour in `timeZone` on the fire day, or on a later day before the due
+    /// date, whichever is the first after `now`. Nil when no such time is left. A reminder with its fire day on the
+    /// due date (the monthly review) has that one time only.
+    static func fire(_ reminder: SystemSurfaceDueReminder, timeZone: TimeZone, now: Date) -> Fire? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        var components = DateComponents()
-        components.calendar = calendar; components.timeZone = timeZone
-        components.year = reminder.fireDay.year; components.month = reminder.fireDay.month
-        components.day = reminder.fireDay.day; components.hour = reminder.fireHour; components.minute = 0
-        guard let date = calendar.date(from: components), date > now else { return nil }
-        return components
+        var day = reminder.fireDay
+        repeat {
+            var components = DateComponents()
+            components.calendar = calendar; components.timeZone = timeZone
+            components.year = day.year; components.month = day.month
+            components.day = day.day; components.hour = reminder.fireHour; components.minute = 0
+            if let date = calendar.date(from: components), date > now {
+                return .init(components: components, date: date, leadDays: day.days(to: reminder.dueDate))
+            }
+            guard let next = try? day.adding(days: 1) else { return nil }
+            day = next
+        } while day < reminder.dueDate
+        return nil
+    }
+
+    /// The requests to add now. `fired` holds the time of the request that was added for a reminder before. A
+    /// reminder whose time has come is done: a later day does not announce the same payment again.
+    static func schedule(
+        _ reminders: [SystemSurfaceDueReminder], fired: [String: Date], timeZone: TimeZone, now: Date
+    ) -> [(reminder: SystemSurfaceDueReminder, fire: Fire)] {
+        reminders.compactMap { reminder in
+            if let earlier = fired[reminder.id], earlier <= now { return nil }
+            return fire(reminder, timeZone: timeZone, now: now).map { (reminder, $0) }
+        }
     }
 
     static func identifier(_ reminder: SystemSurfaceDueReminder, namespace: UUID?) -> String {
