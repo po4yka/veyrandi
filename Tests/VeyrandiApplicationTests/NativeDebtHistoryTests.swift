@@ -202,6 +202,27 @@ struct NativeDebtHistoryTests {
         }
     }
 
+    /// A fee follows the date rule of a rate change: not before the debt opens and not in the settled basis.
+    @Test func aFeeBeforeTheOpeningOrInTheSettledBasisIsRefused() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let day = scenario.fixture.day
+        let id = try scenario.debt("Loan", principal: "1000", rate: "0.10", opened: day.adding(days: -60))
+        let zero = try scenario.eur("0")
+        try scenario.commit(
+            NativeDebtSettlementChangePreparation.waiver(
+                debt: id, settlementID: .init(), principal: zero, interest: scenario.eur("10"), fees: zero,
+                date: day.adding(days: -10), reason: "Agreed", context: scenario.change()
+            ).command)
+        func fee(on date: FinancialDate) throws -> NativeDebtPrepared {
+            try NativeDebtAdjustmentPreparation.fee(
+                scenario.eur("5"), date: date, source: scenario.plan(id), operationID: UUID(), read: scenario.read,
+                deviceID: scenario.fixture.device, at: scenario.clock)
+        }
+        #expect(throws: DomainValidationError.invalidValue("debt fee date")) { try fee(on: day.adding(days: -61)) }
+        #expect(throws: DomainValidationError.debtBasisSettled) { try fee(on: day.adding(days: -10)) }
+        _ = try fee(on: day.adding(days: -9))
+    }
+
     @Test func aRateChangeBeforeALaterTermKeepsThatTerm() throws {
         var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
         let day = scenario.fixture.day
