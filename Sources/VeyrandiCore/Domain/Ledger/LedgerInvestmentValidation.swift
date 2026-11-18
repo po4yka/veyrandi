@@ -40,6 +40,7 @@ extension LedgerBook {
         var cost = try CostBasisHistoryState(records: history, cutoff: cutoff, defaultCurrency: plan.costCurrency)
         try cost.run()
         try CapitalReconciliation.requireMatching(quantity: holding.quantity, inventory: cost.inventory)
+        try CapitalReconciliation.requireMatching(basis: holding.basis, inventory: cost.inventory)
     }
 
     /// The cash of an effective distribution stays while the distribution does, so Trash cannot remove it alone.

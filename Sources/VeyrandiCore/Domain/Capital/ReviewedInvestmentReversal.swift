@@ -126,11 +126,16 @@ enum InvestmentReversalHistory {
             let event = book.events.first(where: { $0.id == trade.cashEvent.id }),
             event.metadata.state.hasFinancialEffect, !event.isBilateralSide
         else { throw DomainValidationError.investmentTradeUnavailable }
+        guard let asset = book.capital.assets.first(where: { $0.asset.id == review.source.position.asset.id }) else {
+            throw DomainValidationError.conflict
+        }
         let work = LedgerCommandWorkingRead(book: book)
         let removed = LifecycleState.trashed(removedAt: instant)
-        let holding = try remove(trade, from: review.source) {
-            try work.rebasedMetadata($0, previous: $0, at: instant, state: removed)
-        }
+        // Without the trade, a later sale can have another average cost, so every sale cost is replayed.
+        let holding = try InvestmentMovementCosts.rebuilt(
+            remove(trade, from: review.source) {
+                try work.rebasedMetadata($0, previous: $0, at: instant, state: removed)
+            }, asset: asset, blocked: .investmentReversalBlocked)
         let removedEvent = try work.rebasedEvent(event, previous: event, at: instant, state: removed)
         return .init(trade: trade, event: event, removedEvent: removedEvent, holding: holding)
     }
