@@ -71,10 +71,10 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         guard !fresh.isEmpty else { return .init(rejected: held.map(\.operationID), replayed: false) }
         let freshIDs = Set(fresh.map(\.operationID))
         let retry = held.filter { !known.contains($0.operationID) && !freshIDs.contains($0.operationID) }
-        let appendable =
-            retry.isEmpty
-            && local.max(by: NativeSyncCommand.precedes).map { NativeSyncCommand.precedes($0, fresh[0]) } ?? true
-        let result: (book: LedgerBook, rejected: [UUID])
+        let sortsLast =
+            local.max(by: NativeSyncCommand.precedes).map { NativeSyncCommand.precedes($0, fresh[0]) } ?? true
+        var appendable = sortsLast && retry.isEmpty
+        var result: (book: LedgerBook, rejected: [UUID])
         if appendable {
             result = try Self.apply(fresh, to: current.book)
         } else {
@@ -83,6 +83,9 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
                 throw NativeSyncError.notRebuildable
             }
             result = try Self.rebuild(local + fresh + retry, spaceID: spaceID)
+            // Held commands stay held for good. When the rebuild gives the book that an append gives, keep the
+            // append, so older reads and prepared reviews stay valid.
+            if sortsLast, try Self.apply(fresh, to: current.book).book == result.book { appendable = true }
         }
         let identity = current.identity ?? makeIdentity()
         // A rebuilt book can repeat an earlier generation, so a new access generation voids every older read.
