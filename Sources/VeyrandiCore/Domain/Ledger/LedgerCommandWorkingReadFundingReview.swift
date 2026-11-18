@@ -26,7 +26,7 @@ extension LedgerCommandWorkingRead {
         mutation.uses = [
             try FundingUse(
                 id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant),
-                allocation: value.allocation, money: value.money, kind: value.kind)
+                allocation: value.allocation, money: value.money, kind: value.kind, reason: value.reason)
         ]
         mutation.allocations = [try rebased(review.destination, at: instant)]
         mutation.reassignments = [.init(use: value.id, destination: review.destination.id)]
