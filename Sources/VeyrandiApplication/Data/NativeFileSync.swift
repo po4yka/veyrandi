@@ -39,7 +39,15 @@ public enum NativeFileSync {
         var failure: NSError?
         var written: (any Error)?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &failure) { url in
-            do { try sealed.write(to: url, options: .atomic) } catch { written = error }
+            do {
+                // The check repeats inside the coordinated write, so a file that came after the first check stays.
+                if !replacing, FileManager.default.fileExists(atPath: url.path) {
+                    guard let state, let current = try? Data(contentsOf: url), digest(current) == state.digest else {
+                        throw NativeFileSyncError.changedElsewhere
+                    }
+                }
+                try sealed.write(to: url, options: .atomic)
+            } catch { written = error }
         }
         if let error = failure ?? written { throw error }
         guard case .data(let read) = read(url), read == sealed else { throw NativeFileSyncError.unreadable }
