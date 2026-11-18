@@ -47,4 +47,39 @@ struct NativeBookStoreRetirementTests {
     }
 }
 
+extension NativeBookStoreRetirementTests {
+    @Test("After a restart with deferred cleanup, the stores of the deleted book stay refused")
+    func deferredCleanupKeepsTheBookRetiredAfterARestart() async throws {
+        let fixture = try await NativeCaptureFixture.make()
+        defer { fixture.dispose() }
+        let source = try await fixture.disk.repository.read(spaceID: fixture.space)
+        let folder = fixture.disk.directory, space = fixture.space
+        let identity = try LocalIdentity(id: source.basis.principal, displayName: "Synthetic capture owner")
+        let registry = try SwiftDataLocalDataRegistry(
+            rootURL: folder, currentLedgerURL: folder.appending(path: "ledger.sqlite"),
+            currentSpaceID: space, owner: identity, cleanupObserver: { _ in throw BookStoreRetirementFault.cleanup })
+        let review = try await registry.prepareDeletion(source: source.basis, replacementSpaceID: nil)
+        #expect(try await registry.delete(review, at: Date()).cleanup == .deferred)
+
+        // A copy of the folder at another path has new gates, as the same files have after a restart.
+        let restarted = folder.deletingLastPathComponent().appending(path: "restart-\(UUID().uuidString)")
+        try FileManager.default.copyItem(at: folder, to: restarted)
+        defer { try? FileManager.default.removeItem(at: restarted) }
+        let ledgerURL = restarted.appending(path: "ledger.sqlite")
+        let reopened = try SwiftDataLocalDataRegistry(
+            rootURL: restarted, currentLedgerURL: ledgerURL, currentSpaceID: space, owner: identity,
+            cleanupObserver: { _ in throw BookStoreRetirementFault.cleanup })
+        #expect(try await reopened.pendingDeletionCleanup().count == 1)
+
+        let retired = DomainValidationError.invalidState("retired local book")
+        #expect(throws: retired) {
+            try SwiftDataLedgerRepository(storeURL: ledgerURL, spaceID: space, localOwner: identity)
+        }
+        #expect(throws: retired) {
+            try SwiftDataAttachmentStore(
+                storeURL: restarted.appending(path: NativeLocalBookStore.attachments.rawValue), spaceID: space)
+        }
+    }
+}
+
 private enum BookStoreRetirementFault: Error { case cleanup }

@@ -5,6 +5,10 @@ public import VeyrandiApplication
 public import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry {
+    /// The registry keeps this number of the newest selection receipts. A receipt serves the retry of a selection
+    /// whose acknowledgement was lost, so only recent ones are of use.
+    static let selectionReceiptLimit = 32
+
     public func prepareSelection(
         spaceID: SpaceID, source: CalculationReadBasis
     ) async throws -> NativeReviewedLocalBookSelection {
@@ -80,7 +84,8 @@ extension SwiftDataLocalDataRegistry {
                 revision: retained.value.read.basis.revision.advanced()),
             books: retained.value.read.books, selectedSpaceID: target.basis.spaceID)
         let value = NativeLocalRegistryContents(
-            read: next, receipts: retained.value.receipts, selections: retained.value.selections + [receipt],
+            read: next, receipts: retained.value.receipts,
+            selections: Array((retained.value.selections + [receipt]).suffix(Self.selectionReceiptLimit)),
             retiredRestores: retained.value.retiredRestores, deletions: retained.value.deletions,
             creations: retained.value.creations, retiredCreations: retained.value.retiredCreations)
         retained.record.contents = try encode(value)

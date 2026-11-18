@@ -41,6 +41,7 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
             "NativeLocalRegistry", schema: schema, url: registryURL, allowsSave: storageAllowsSave,
             cloudKitDatabase: .none)
         container = try ModelContainer(for: schema, configurations: [configuration])
+        Self.retireDeletedBooks(in: container, root: root, registryURL: registryURL)
     }
     public func read() async throws -> NativeLocalRegistryRead {
         try LedgerStoreGate.withOrderedStores([initialURL, registryURL]) {
