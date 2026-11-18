@@ -103,7 +103,16 @@ actor NativeSyncTestKeys: NativeSyncKeyStore {
     func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) { keys[kit.spaceID] = (key, kit) }
     private var epochs: [SpaceID: [Int: NativeSyncKey]] = [:]
     func epochKeys(spaceID: SpaceID) -> [Int: NativeSyncKey] { epochs[spaceID] ?? [:] }
-    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) { epochs[spaceID, default: [:]][epoch] = key }
+    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) throws {
+        if failsNextEpochSave {
+            failsNextEpochSave = false
+            throw NativeSyncError.transport
+        }
+        epochs[spaceID, default: [:]][epoch] = key
+    }
+    private var failsNextEpochSave = false
+    /// The next save of an epoch key fails, as a Keychain write can.
+    func failNextEpochSave() { failsNextEpochSave = true }
     func remove(spaceID: SpaceID) {
         keys[spaceID] = nil
         epochs[spaceID] = nil

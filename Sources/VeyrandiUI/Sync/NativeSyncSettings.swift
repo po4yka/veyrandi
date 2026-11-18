@@ -169,7 +169,7 @@
 
         static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
-            case .accountUnavailable, .cloudCopyRemoved, .transport, .storageFull, .deviceRemoved:
+            case .accountUnavailable, .cloudCopyRemoved, .transport, .storageFull, .deviceRemoved, .keyReplaced:
                 iCloudMessage(failure)
             case .accessEnded: "You no longer have access to this space. This copy stays on this device."
             case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
@@ -192,6 +192,8 @@
             case .storageFull: "Your iCloud storage is full. Changes wait on this device until there is space."
             case .deviceRemoved:
                 "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit."
+            case .keyReplaced:
+                "This book has a new key in iCloud. Turn sync off, then join with its new recovery kit."
             default: "iCloud is not available now. Your records are saved on this device."
             }
         }

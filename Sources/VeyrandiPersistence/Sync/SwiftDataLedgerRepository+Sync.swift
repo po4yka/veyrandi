@@ -12,8 +12,9 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
 
     /// The book and its journal as sync commands, in the fixed order, from one read of the store.
     nonisolated private func orderedJournal(spaceID: SpaceID) throws -> (LedgerBook, [NativeSyncCommand]) {
-        try gate.criticalSection.withLock { _ in
-            _ = try readLocked(spaceID: spaceID)
+        guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
+        return try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             let current = try load(makeContext())
             return (current.book, try Self.syncCommands(current.book, orders: current.record?.orders))
         }
@@ -83,9 +84,10 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let sortsLast =
             local.max(by: NativeSyncCommand.precedes).map { NativeSyncCommand.precedes($0, fresh[0]) } ?? true
         var appendable = sortsLast && retry.isEmpty
+        let tail = local.map(\.order).max() ?? 0
         var result: (book: LedgerBook, rejected: [UUID])
         if appendable {
-            result = try Self.apply(fresh, to: current.book)
+            result = try Self.apply(fresh, to: current.book, after: tail)
         } else {
             // Rebuilding needs the full history; refuse instead of dropping records that it cannot reproduce.
             guard Self.sameRecords(try Self.rebuild(local, spaceID: spaceID).book, current.book) else {
@@ -94,7 +96,9 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
             result = try Self.rebuild(local + fresh + retry, spaceID: spaceID)
             // Held commands stay held for good. When the rebuild gives the book that an append gives, keep the
             // append, so older reads and prepared reviews stay valid.
-            if sortsLast, try Self.apply(fresh, to: current.book).book == result.book { appendable = true }
+            if sortsLast, try Self.apply(fresh, to: current.book, after: tail).book == result.book {
+                appendable = true
+            }
         }
         let identity = current.identity ?? makeIdentity()
         // A rebuilt book can repeat an earlier generation, so a new access generation voids every older read.
@@ -185,17 +189,28 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         return commands.filter { seen.insert($0.operationID).inserted }
     }
 
-    /// Applies commands at their own commit time; a command that the book refuses is skipped and reported.
+    /// Applies commands at their own commit time; a command that the book refuses is skipped and reported. So is
+    /// a command whose order is more than `maximumOrderGap` above the newest accepted order before it: `newest` is
+    /// the largest order in the journal of `start`. Only an accepted command raises it, so the journal alone gives
+    /// the same decisions as the journal with the refused commands.
     private static func apply(
-        _ commands: [NativeSyncCommand], to start: LedgerBook
+        _ commands: [NativeSyncCommand], to start: LedgerBook, after newest: UInt64
     ) throws -> (book: LedgerBook, rejected: [UUID]) {
         var book = start
         var rejected: [UUID] = []
+        var newest = newest
         for command in commands {
+            guard command.order <= NativeSyncCommand.maximumOrder,
+                command.order <= newest + NativeSyncCommand.maximumOrderGap
+            else {
+                rejected.append(command.operationID)
+                continue
+            }
             do {
                 let decoded = try NativeSyncPayloadWire.decode(command.payload, known: book.units)
                 guard decoded.identity.operationID == command.operationID else { throw NativeSyncError.damaged }
                 book = try book.applying(decoded, at: command.committedAt).book
+                newest = max(newest, command.order)
             } catch { rejected.append(command.operationID) }
         }
         return (book, rejected)
@@ -204,7 +219,8 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
     static func rebuild(
         _ commands: [NativeSyncCommand], spaceID: SpaceID
     ) throws -> (book: LedgerBook, rejected: [UUID]) {
-        try apply(unique(commands).sorted(by: NativeSyncCommand.precedes), to: LedgerBook(spaceID: spaceID))
+        try apply(
+            unique(commands).sorted(by: NativeSyncCommand.precedes), to: LedgerBook(spaceID: spaceID), after: 0)
     }
 
     private static func sameRecords(_ lhs: LedgerBook, _ rhs: LedgerBook) -> Bool {

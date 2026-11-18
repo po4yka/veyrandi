@@ -33,6 +33,12 @@ struct NativeSyncBannerTests {
         #expect(NativeSyncBanner(status: status(), failure: .accountUnavailable) == .signedOut)
     }
 
+    @Test("A book with a new key in iCloud asks the person to join again")
+    func keyReplaced() {
+        #expect(NativeSyncBanner(status: status(waiting: 2), failure: .keyReplaced) == .keyReplaced)
+        #expect(NativeSyncBanner(status: .off, failure: .keyReplaced) == nil)
+    }
+
     @Test("A removed device states it once sync is off")
     func removed() {
         #expect(NativeSyncBanner(status: .off, failure: .deviceRemoved) == .removed)

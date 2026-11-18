@@ -49890,6 +49890,22 @@
         }
       }
     },
+    "Sync stopped. Join this book again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync stopped. Join this book again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация остановлена. Подключите книгу снова"
+          }
+        }
+      }
+    },
     "Sync: %lld changes need review" : {
       "localizations" : {
         "en" : {
@@ -53985,6 +54001,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось прочитать это вложение."
+          }
+        }
+      }
+    },
+    "This book has a new key in iCloud. Turn sync off, then join with its new recovery kit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This book has a new key in iCloud. Turn sync off, then join with its new recovery kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud у этой книги новый ключ. Выключите синхронизацию и подключите книгу по новому ключу восстановления."
           }
         }
       }

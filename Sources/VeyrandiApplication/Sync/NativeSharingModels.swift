@@ -250,4 +250,7 @@ public protocol NativeSyncAccessPreparing: Sendable {
     func prepareSync(spaceID: SpaceID, at instant: Date) async throws -> Bool
     /// Fetches keys of a newer epoch after a sync found a record that this device cannot open yet.
     func refreshKeys(spaceID: SpaceID) async throws
+    /// True when this person joined the book through a share link. Their kit is the link secret, which does not
+    /// open the key record of the book.
+    func isMember(spaceID: SpaceID) async throws -> Bool
 }

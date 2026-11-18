@@ -61,6 +61,7 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         let work = beforeSave
         beforeSave = nil
         await work?()
+        if !saveFailures.isEmpty { throw saveFailures.removeFirst() }
         let current = stored == nil ? nil : Data(String(version).utf8)
         guard directory.serverVersion == current else { throw NativeSharingError.directoryChanged }
         directoryWrites += 1
@@ -70,6 +71,9 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     private var version = 0
     private var beforeSave: (@Sendable () async -> Void)?
     func beforeNextSave(_ work: @escaping @Sendable () async -> Void) { beforeSave = work }
+    private var saveFailures: [any Error] = []
+    /// The next saves fail with these errors, in order, and store nothing.
+    func failSaves(_ failures: [any Error]) { saveFailures = failures }
 
     func preview(shareURL: URL) throws -> NativeSharePreview {
         guard let person = people[shareURL.lastPathComponent], person.contact == currentContact else {

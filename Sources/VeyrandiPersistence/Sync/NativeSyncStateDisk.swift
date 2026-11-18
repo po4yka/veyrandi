@@ -62,9 +62,10 @@ private struct NativeSyncStateWire: Codable {
     let deviceID: UUID
     let devices: [NativeSyncDevice]
     let clearedRemoval: Bool
+    let keyWaits: [Int: Int]
 
     init(_ value: NativeSyncState) {
-        format = "veyrandi-sync-state-5"
+        format = "veyrandi-sync-state-6"
         uploaded = value.uploaded.sorted { $0.uuidString < $1.uuidString }
         received = value.received.sorted { $0.uuidString < $1.uuidString }
         unreadable = value.unreadable.sorted { $0.uuidString < $1.uuidString }
@@ -80,10 +81,11 @@ private struct NativeSyncStateWire: Codable {
         deviceID = value.deviceID
         devices = value.devices.sorted { $0.id.uuidString < $1.id.uuidString }
         clearedRemoval = value.clearedRemoval
+        keyWaits = value.keyWaits
     }
 
     func value() throws -> NativeSyncState {
-        guard format == "veyrandi-sync-state-5" else { throw LedgerPersistenceError.invalidArchive }
+        guard format == "veyrandi-sync-state-6" else { throw LedgerPersistenceError.invalidArchive }
         return .init(
             uploaded: Set(uploaded), received: Set(received), unreadable: Set(unreadable), token: token,
             held: held.map {
@@ -96,6 +98,6 @@ private struct NativeSyncStateWire: Codable {
                 return .init(operationID: conflict.operation, origin: origin, committedAt: conflict.committed)
             },
             dismissed: Set(dismissed), lastSync: lastSync, deviceID: deviceID, devices: devices,
-            clearedRemoval: clearedRemoval)
+            clearedRemoval: clearedRemoval, keyWaits: keyWaits)
     }
 }
