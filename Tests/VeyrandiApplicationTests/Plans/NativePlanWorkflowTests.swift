@@ -130,6 +130,37 @@ struct NativePlanWorkflowTests {
         #expect(try result.shortage == eur("500"))
     }
 
+    /// Owner decision 1: a link to a removed record stays, pays nothing, and shows as a gap.
+    @Test func aPaymentWhoseRecordWasRemovedIsInactiveAndNamed() throws {
+        let stage = NativePlanStage(name: "Deposit", amount: try eur("300"))
+        var plan = plan(stages: [stage], estimate: try eur("900"))
+        let funded = try assign(plan, "400", on: book)
+        let (ledger, event) = try expense("300", on: funded)
+        let link = try NativePlanRecords.link(
+            .init(event, amount: eur("300"), stage: stage.id, role: .payment), plan: plan, plans: [plan],
+            read: fixture.read(ledger), context: linkContext)
+        plan = link.plan
+        let consumed = try apply(link.command.map { [$0] } ?? [], to: ledger)
+        #expect(try figures(plan, consumed).inactivePayments.isEmpty)
+        let trash = try LedgerCommand(
+            identity: .init(
+                payloadDigest: "trash-event",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: fixture.space, id: event.id)), revision: .initial)
+                ]),
+            operations: [.trashEvents([event.id])], authorDeviceID: fixture.device)
+        let removed = try consumed.applying(trash, at: fixture.instant.addingTimeInterval(60)).book
+        let result = try figures(plan, removed)
+        #expect(result.inactivePayments.map(\.reason) == [.removedRecord])
+        #expect(try result.inactivePayments.map(\.amount) == [eur("300")])
+        #expect(result.inactivePayments.map(\.recordDate) == [fixture.day])
+        #expect(try result.paid == eur("0"))
+        #expect(result.paidByStage.isEmpty)
+        #expect(result.stillToPay == nil, "Core gives no unpaid cash while a link is inactive.")
+        #expect(result.shortage == nil)
+        #expect(try result.assigned == eur("400"), "The money stays assigned.")
+    }
+
     @Test func firstUnpaidStageSkipsPaidAndFreeStagesAndStatesWhatIsLeft() throws {
         let free = NativePlanStage(name: "Free", amount: try eur("0"))
         let first = NativePlanStage(name: "Booking", amount: try eur("120.50"))

@@ -113,6 +113,29 @@
     }
 
     /// One amount of a plan. Hidden mode shows the currency with dots and speaks no value.
+    /// A payment or a funding use that counts for nothing, named by the date of its record and its amount.
+    struct NativeInactiveLinkRow: View {
+        let title: LocalizedStringKey
+        let link: NativeInactiveLink
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            LabeledContent {
+                NativePlanAmount(value: link.amount)
+            } label: {
+                Text.shell(title)
+                if let day = link.recordDate.map({ NativePlanText.day($0, locale: locale) }) {
+                    switch link.reason {
+                    case .removedRecord: Text.shell("The linked record of \(day) was removed.")
+                    case .aboveRecord: Text.shell("The linked record of \(day) is now smaller than the linked amount.")
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.link.inactive")
+        }
+    }
+
     struct NativePlanAmount: View {
         let value: Money
         @Environment(\.locale) private var locale

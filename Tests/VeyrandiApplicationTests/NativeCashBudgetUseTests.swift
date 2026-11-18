@@ -49,6 +49,28 @@ struct NativeCashBudgetUseTests {
         #expect(accepted.planning.uses == [prepared.review.use])
         #expect(accepted.events == current.ledger.events)
         #expect(accepted.openings == current.ledger.openings)
+
+        // Owner decision 1: after the record is removed, the use stays, counts for nothing, and is named as a gap.
+        let period = saved.source.plan.periods[0]
+        func inactive(_ book: LedgerBook) throws -> [NativeInactiveLink] {
+            let run = try NativeCashBudgetFunding.run(
+                currency: .eur, read: captured(book, basis: basis), cutoff: fixture.day)
+            return NativeCashBudgetFunding.inactiveUses(saved.source, period: period, run: run, book: book)
+        }
+        #expect(try inactive(accepted).isEmpty)
+        let trash = try LedgerCommand(
+            identity: .init(
+                payloadDigest: "trash-event",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: fixture.space, id: actual.id)), revision: .initial)
+                ]),
+            operations: [.trashEvents([actual.id])], authorDeviceID: fixture.device)
+        let removed = try accepted.applying(trash, at: fixture.instant.addingTimeInterval(60)).book
+        let gaps = try inactive(removed)
+        #expect(gaps.map(\.reason) == [.removedRecord])
+        #expect(try gaps.map(\.amount) == [Money("30", currency: .eur)])
+        #expect(gaps.map(\.recordDate) == [fixture.day])
+        #expect(gaps.map(\.id) == [prepared.review.use.id.rawValue])
     }
     private func captured(_ book: LedgerBook, basis: CalculationReadBasis) throws -> FinancialEngineRead {
         try .init(

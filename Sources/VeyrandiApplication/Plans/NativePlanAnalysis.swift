@@ -24,11 +24,22 @@ public struct NativePlanCostFigures: Hashable, Sendable {
     public let complete: Bool
 }
 
+/// A payment link or a funding use that Core leaves out: its record was removed, or was corrected below the
+/// linked total. The link stays and shows as a gap (owner decision 1).
+public struct NativeInactiveLink: Hashable, Sendable, Identifiable {
+    public enum Reason: Hashable, Sendable { case removedRecord, aboveRecord }
+    public let id: UUID
+    public let amount: Money
+    public let reason: Reason
+    /// The financial date of the record, to name it without an identifier.
+    public let recordDate: FinancialDate?
+}
+
 /// What a plan page, the Plans summary, and a funding sheet read. One function computes it.
 public struct NativePlanFigures: Hashable, Sendable {
     public let cost: NativePlanCostFigures
     public let paid: Money
-    /// Target minus paid, floored at zero. Nil while no price is known.
+    /// Target minus paid, floored at zero. Nil while no price is known or a payment is inactive.
     public let stillToPay: Money?
     /// Money assigned and not used, never above what is still to pay.
     public let assigned: Money
@@ -39,6 +50,8 @@ public struct NativePlanFigures: Hashable, Sendable {
     public let exposure: Money
     public let paidByStage: [EntityID<PaymentStage>: Money]
     public let nextAction: NativePlanNextAction?
+    /// The payments that count for nothing, each with its reason. Empty in the usual case.
+    public let inactivePayments: [NativeInactiveLink]
 }
 
 /// The active and on-hold plans of one view in the reporting currency. Each figure is the sum of plan figures.
@@ -73,7 +86,8 @@ public enum NativePlanAnalysis {
         return .init(
             count: counted.count, estimated: try sum(\.cost.cash), paid: try sum(\.paid),
             stillToPay: try sum(\.stillToPay), assigned: try sum(\.assigned), shortage: try sum(\.shortage),
-            exposure: try sum(\.exposure), partial: counted.contains { !$0.cost.complete }, plans: figures)
+            exposure: try sum(\.exposure),
+            partial: counted.contains { !$0.cost.complete || !$0.inactivePayments.isEmpty }, plans: figures)
     }
 
     /// Evaluates a plan through the Core plan engines. The figures report in `reporting`.
@@ -93,9 +107,10 @@ public enum NativePlanAnalysis {
                 records: NativePlanProjection.actualRecords(plan, spaceID: read.ledger.spaceID)),
             context: context, current: read.basis)
         let paid = try money(actual.value?.grossPaid, currency: reporting) ?? Money(.zero, currency: reporting)
-        let held = try outstanding(plan, read: read, cutoff: cutoff, selected: selected, context: context)
+        let (held, unused) = try outstanding(plan, read: read, cutoff: cutoff, selected: selected, context: context)
+        let inactive = inactivePayments(plan, gaps: actual.gaps, consumption: unused, ledger: read.ledger)
         let still: Money?
-        if let cash = cost.cash {
+        if let cash = cost.cash, inactive.isEmpty {
             let left = try cash.subtracting(paid)
             still = left.amount.isNegative ? Money(.zero, currency: reporting) : left
         } else {
@@ -104,11 +119,38 @@ public enum NativePlanAnalysis {
         let assigned = still.map { $0.amount < held.amount ? $0 : held } ?? held
         let extra = try held.subtracting(assigned)
         let shortage = try still.map { try $0.subtracting(assigned) }
-        let paidByStage = try stagePayments(plan)
+        let paidByStage = try stagePayments(plan, without: Set(inactive.map(\.id)))
         return .init(
             cost: cost, paid: paid, stillToPay: still, assigned: assigned, extra: extra, shortage: shortage,
             exposure: try exposure(plan, context: context, currency: reporting), paidByStage: paidByStage,
-            nextAction: nextAction(plan, cost: cost, still: still, paidByStage: paidByStage, today: cutoff))
+            nextAction: nextAction(plan, cost: cost, still: still, paidByStage: paidByStage, today: cutoff),
+            inactivePayments: inactive)
+    }
+
+    /// The payments that Core left out: by its link gaps, and by the funding consumption that does not count.
+    private static func inactivePayments(
+        _ plan: NativePlan, gaps: [String], consumption: Set<EntityID<EventComponent>>, ledger: LedgerBook
+    ) -> [NativeInactiveLink] {
+        var reasons: [UUID: NativeInactiveLink.Reason] = [:]
+        // Core reports a gap as text that ends with the link identity.
+        let kinds: [(String, NativeInactiveLink.Reason)] = [
+            ("plan link to a removed record ", .removedRecord), ("plan link above the record amount ", .aboveRecord),
+        ]
+        for gap in gaps {
+            for (prefix, reason) in kinds where gap.hasPrefix(prefix) {
+                if let id = UUID(uuidString: String(gap.dropFirst(prefix.count))) { reasons[id] = reason }
+            }
+        }
+        return plan.payments.compactMap { payment in
+            let event = ledger.events.first { $0.id == payment.event }
+            let removed = event.map { !$0.metadata.state.hasFinancialEffect } ?? true
+            let unused = payment.role == .payment && consumption.contains(payment.component)
+            guard let reason = reasons[payment.id.rawValue] ?? (unused ? (removed ? .removedRecord : .aboveRecord) : nil)
+            else { return nil }
+            return .init(
+                id: payment.id.rawValue, amount: payment.amount, reason: reason,
+                recordDate: event?.dates.financialDate)
+        }
     }
 
     private static func money(_ quantity: ExactQuantity?, currency: Currency) throws -> Money? {
@@ -144,15 +186,16 @@ public enum NativePlanAnalysis {
             optional: try sum { optionalIDs.contains($0) }, lines: lines, complete: estimate.gaps.isEmpty)
     }
 
-    /// Exact outstanding funding of the plan owner, converted to the reporting currency at the selected rates.
+    /// Exact outstanding funding of the plan owner, converted to the reporting currency at the selected rates,
+    /// and the records of its uses that do not count as consumption.
     private static func outstanding(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate, selected: [ExchangeRateBasis],
         context: FinancialCalculationContext
-    ) throws -> Money {
+    ) throws -> (held: Money, unused: Set<EntityID<EventComponent>>) {
         let zero = Money(.zero, currency: context.reportingCurrency)
         let planning = read.ledger.planning
         let owned = planning.allocations.filter { $0.target.id == plan.fundingTarget }
-        guard !owned.isEmpty else { return zero }
+        guard !owned.isEmpty else { return (zero, []) }
         var records = FundingRecords()
         records.targets = planning.targets
         records.allocations = planning.allocations
@@ -168,12 +211,21 @@ public enum NativePlanAnalysis {
             else { continue }
             total = try total.adding(converted)
         }
-        return try money(total, currency: context.reportingCurrency) ?? zero
+        let ownedIDs = Set(owned.map(\.id))
+        let unused = planning.uses.compactMap { use -> EntityID<EventComponent>? in
+            guard ownedIDs.contains(use.allocation.id), case .consumed(let reference) = use.kind,
+                run.inactiveConsumption.contains(reference)
+            else { return nil }
+            return reference.id
+        }
+        return (try money(total, currency: context.reportingCurrency) ?? zero, Set(unused))
     }
 
-    private static func stagePayments(_ plan: NativePlan) throws -> [EntityID<PaymentStage>: Money] {
+    private static func stagePayments(
+        _ plan: NativePlan, without inactive: Set<UUID>
+    ) throws -> [EntityID<PaymentStage>: Money] {
         var paid: [EntityID<PaymentStage>: Money] = [:]
-        for payment in plan.payments where payment.role == .payment {
+        for payment in plan.payments where payment.role == .payment && !inactive.contains(payment.id.rawValue) {
             guard let stage = payment.stage else { continue }
             paid[stage] = try paid[stage]?.adding(payment.amount) ?? payment.amount
         }

@@ -1378,6 +1378,17 @@ A stage that is not paid in full and not waived SHALL block the completion of it
 - **WHEN** a plan has one optional cost and one unpaid stage of 100 EUR that is not refundable
 - **THEN** the completion check names that stage and the plan cannot be completed
 
+### Requirement: Native inactive plan payments and funding uses
+A plan payment or a funding use whose record was removed, or was corrected below the linked total, SHALL stay stored and SHALL count for nothing (owner decision 2026-11-18). The plan page, the plan funding sheet and the cash budget page SHALL show each one as a row with its amount, the date of its record and the reason, and SHALL show no identifier. While a plan has such a payment, its amount still to pay and its shortage SHALL be unavailable and its stage SHALL NOT show as paid by it.
+
+#### Scenario: Linked record removed
+- **WHEN** a record of 300 EUR that pays a stage of a plan is moved to Trash
+- **THEN** the plan shows 0 EUR paid, no amount still to pay, the stage as not paid, and a row "Payment not counted" with 300 EUR, the record date and the reason
+
+#### Scenario: Budget use of a removed record
+- **WHEN** a record that a cash budget use names is moved to Trash
+- **THEN** the period shows a row "Spending not counted" with the amount of the use, and the money stays assigned
+
 ### Requirement: Native investment trade reversal
 
 A trade SHALL be reversible with a reason through one reviewed command that removes its holding effect and its cash record. The reversal SHALL be refused when the holding without the trade is invalid.

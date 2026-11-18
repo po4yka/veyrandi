@@ -100,6 +100,9 @@
                 }
                 Section {
                     row("Still to pay", figures?.stillToPay, id: "still")
+                    ForEach(figures?.inactivePayments ?? []) {
+                        NativeInactiveLinkRow(title: "Payment not counted", link: $0)
+                    }
                     row("Assigned", figures?.assigned, id: "assigned")
                     row("Shortage", figures?.shortage, id: "shortage")
                     row("Available", unassigned, id: "available")

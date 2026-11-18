@@ -184,6 +184,7 @@
                 if let still = figures.stillToPay {
                     NativePlanFigureRow(title: "Still to pay", value: still, id: "still")
                 }
+                ForEach(figures.inactivePayments) { NativeInactiveLinkRow(title: "Payment not counted", link: $0) }
                 NativePlanFigureRow(title: "Assigned", value: figures.assigned, id: "assigned")
                 if let shortage = figures.shortage, !shortage.amount.isZero {
                     NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage")
