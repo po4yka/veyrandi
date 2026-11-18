@@ -79,6 +79,25 @@ public enum NativeCashBudgetFunding {
         return request.isPositive ? request : nil
     }
 
+    /// The uses of one period that Core leaves out, because the record was removed or corrected below its
+    /// consumed total. The money of each stays assigned.
+    public static func inactiveUses(
+        _ source: NativeCashBudgetSource, period: BudgetPeriod, run: FundingRun, book: LedgerBook
+    ) -> [NativeInactiveLink] {
+        let owned = Set(
+            allocations(source, run: run).filter { $0.period == period.definition.dates }.map(\.id))
+        return run.read.records.uses.compactMap { use in
+            guard use.metadata.state.hasFinancialEffect, owned.contains(use.allocation.id),
+                case .consumed(let reference) = use.kind, run.inactiveConsumption.contains(reference)
+            else { return nil }
+            let event = book.events.first { $0.components.contains { $0.id == reference.id } }
+            let removed = event.map { !$0.metadata.state.hasFinancialEffect } ?? true
+            return .init(
+                id: use.id.rawValue, amount: use.money, reason: removed ? .removedRecord : .aboveRecord,
+                recordDate: event?.dates.financialDate)
+        }
+    }
+
     private static func allocations(_ source: NativeCashBudgetSource, run: FundingRun) -> [FundingAllocation] {
         run.read.records.allocations.filter {
             $0.target.id == source.target.id && $0.metadata.state.hasFinancialEffect

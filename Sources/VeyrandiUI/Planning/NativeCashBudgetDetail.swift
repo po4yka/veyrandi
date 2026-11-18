@@ -40,7 +40,7 @@
                 if let source {
                     terms(source)
                     fundingSummary(captured?.funding)
-                    periods(source.plan, results: captured?.calculation.value)
+                    periods(source.plan, results: captured?.calculation.value, funding: captured?.funding)
                     NativeBudgetRemoveSection(budgetID: budgetID)
                 } else {
                     Text.shell("Unavailable")
@@ -111,7 +111,9 @@
                 poolSources(pool)
             }
         }
-        private func periods(_ plan: BudgetPlan, results: [BudgetPeriodCalculation]?) -> some View {
+        private func periods(
+            _ plan: BudgetPlan, results: [BudgetPeriodCalculation]?, funding: FundingRun?
+        ) -> some View {
             ForEach(Array(plan.periods.enumerated()), id: \.element.id) { index, period in
                 let result = results?.first { $0.period == period.id }
                 Section {
@@ -122,6 +124,11 @@
                             "Outstanding", result.remaining, identifier: "native.budget.cash.period.remaining.\(index)")
                     } else {
                         Text.shell("Budget source inputs are incomplete.")
+                    }
+                    if let source, let funding, let book = ledger.book {
+                        ForEach(
+                            NativeCashBudgetFunding.inactiveUses(source, period: period, run: funding, book: book)
+                        ) { NativeInactiveLinkRow(title: "Spending not counted", link: $0) }
                     }
                     if let source, let day = NativeFinancialDay.current(referenceDate) {
                         consumeActions(source: source, period: period, day: day)

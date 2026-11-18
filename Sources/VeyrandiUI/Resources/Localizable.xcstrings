@@ -36674,6 +36674,23 @@
         }
       }
     },
+    "Payment not counted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment not counted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платёж не учтён"
+          }
+        }
+      }
+    },
     "Payment pause" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -48785,6 +48802,23 @@
         }
       }
     },
+    "Spending not counted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending not counted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расход не учтён"
+          }
+        }
+      }
+    },
     "Spending patterns" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -51765,6 +51799,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Связанная запись больше не активна."
+          }
+        }
+      }
+    },
+    "The linked record of %@ is now smaller than the linked amount." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The linked record of %@ is now smaller than the linked amount."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанная запись от %@ теперь меньше связанной суммы."
+          }
+        }
+      }
+    },
+    "The linked record of %@ was removed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The linked record of %@ was removed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанная запись от %@ удалена."
           }
         }
       }
