@@ -53,6 +53,15 @@ struct AnnuityPrecisionAmortizationTests {
         #expect(try lines[0].payment.amount == (try ExactDecimal("10")))
     }
 
+    /// 0.05 over 10 periods gives a payment of 0.005, which rounds half-even to 0.00.
+    @Test func aRegularPaymentThatRoundsToZeroIsRejected() throws {
+        #expect(throws: DomainValidationError.invalidValue("installment equal share")) {
+            try schedule("0.05", rate: "0", periods: 10)
+        }
+        let lines = try schedule("0.10", rate: "0", periods: 10)
+        #expect(try lines.allSatisfy { try $0.payment.amount == (try ExactDecimal("0.01")) })
+    }
+
     @Test func aRateWithMoreThanTwelveDecimalsIsRejectedWithAClearError() throws {
         #expect(throws: DomainValidationError.outOfRange("amortization rate scale")) {
             try schedule("250000", rate: "0.0041666666667", periods: 360)
