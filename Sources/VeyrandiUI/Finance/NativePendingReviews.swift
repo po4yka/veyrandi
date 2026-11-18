@@ -77,6 +77,25 @@
                     .accessibilityIdentifier("native.review.confirm")
                 } else {
                     Text.shell("The source changed. Open the item and review it again before saving.")
+                    // These reviewed changes can never run on the changed source, so the person can remove them.
+                    Button(role: .destructive) {
+                        busy = true
+                        Task {
+                            let result = await ledger.abandonReviewedCommand(
+                                operationID: review.operationID,
+                                payloadDigest: review.command.identity.payloadDigest, expectedBasis: review.basis)
+                            busy = false
+                            switch result {
+                            case .saved: saved = true
+                            case .discarded: dismiss()
+                            case .blocked: break
+                            }
+                        }
+                    } label: {
+                        Text.shell("Discard changes")
+                    }
+                    .disabled(busy || ledger.isSaving || ledger.isLoading)
+                    .accessibilityIdentifier("native.review.discard")
                 }
                 if ledger.failure != nil {
                     Text.shell("The outcome is not confirmed. Check the original receipt before retrying.")
