@@ -75,7 +75,7 @@ struct NativePersonalAPIRecordsTests {
         #expect(try store.authorize("  \(first.token)\n", for: .read, at: start).name == "First")
     }
 
-    @Test("A corrupt grants file reads as no grants, and a token expires exactly at its end")
+    @Test("A corrupt grants file reads as no grants and is not replaced, and a token expires exactly at its end")
     func corruptFileAndExpiryBoundary() throws {
         let url = temporaryURL()
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
@@ -84,6 +84,11 @@ struct NativePersonalAPIRecordsTests {
         try Data("not json".utf8).write(to: url)
         #expect(store.grants().isEmpty)
         let now = Date(timeIntervalSince1970: 1_790_208_000)
+        #expect(throws: DecodingError.self) {
+            try store.issue(name: "Edge", scope: .read, lifetime: .days(2), at: now)
+        }
+        #expect(try Data(contentsOf: url) == Data("not json".utf8))
+        try FileManager.default.removeItem(at: url)
         let issued = try store.issue(name: "Edge", scope: .read, lifetime: .days(2), at: now)
         #expect(NativePersonalAPILifetime.days(2).seconds == 172_800)
         #expect(throws: NativePersonalAPIError.expired) {

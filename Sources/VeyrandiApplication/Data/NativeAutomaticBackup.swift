@@ -59,6 +59,8 @@ public actor NativeAutomaticBackupService {
     public static let kept = 7
     private let store: any NativeAutomaticBackupStore
     private let seal: @Sendable (Date) async throws -> NativeProtectedBackup
+    /// The due run in flight. The night task and the launch check can come together; the second one waits.
+    private var dueRun: Task<Bool, any Error>?
 
     /// `seal` captures every book of this device and encrypts it with a new code.
     public init(
@@ -82,6 +84,19 @@ public actor NativeAutomaticBackupService {
 
     /// Makes the nightly backup when the switch is on and the backup of this night is missing.
     public func runIfDue(at instant: Date, calendar: Calendar) async throws -> Bool {
+        if let dueRun {
+            // The run in flight makes the backup of this night, so this call makes none.
+            _ = try? await dueRun.value
+            return false
+        }
+        let run = Task { try await self.backUpIfDue(at: instant, calendar: calendar) }
+        dueRun = run
+        defer { dueRun = nil }
+        // The system can end the night task; the capture then stops too.
+        return try await withTaskCancellationHandler { try await run.value } onCancel: { run.cancel() }
+    }
+
+    private func backUpIfDue(at instant: Date, calendar: Calendar) async throws -> Bool {
         let value = try await store.settings()
         guard value.enabled,
             NativeAutomaticBackupSchedule.isDue(at: instant, last: value.lastBackup, calendar: calendar)

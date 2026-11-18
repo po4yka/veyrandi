@@ -11,11 +11,27 @@ struct NativePendingRestoreCaptureTests {
         defer { fixture.dispose() }
         let original = try await Self.pending(fixture)
         let archive = try await fixture.service.capture(spaceIDs: [fixture.space], at: fixture.instant)
-        #expect(archive.protectedRestores == [original])
+        #expect(archive.protectedRestores == [.init(original)])
         #expect(try NativeDataArchiveCodec.decode(NativeDataArchiveCodec.encode(archive)) == archive)
         #expect(try await fixture.registry.pendingRestores() == [original])
         #expect(try await fixture.registry.restoreResults().isEmpty)
         #expect(try await fixture.registry.read() == fixture.registryRead)
+    }
+
+    @Test("A backup made while a restore waits holds no bytes of the earlier backup")
+    func captureHoldsNoEarlierBackupBytes() async throws {
+        let fixture = try await NativeCaptureFixture.make()
+        defer { fixture.dispose() }
+        let original = try await Self.pending(fixture)
+        let archive = try await fixture.service.capture(spaceIDs: [fixture.space], at: fixture.instant)
+        let encoded = String(bytes: try NativeDataArchiveCodec.encode(archive), encoding: .utf8) ?? ""
+        #expect(!encoded.contains(original.backupCiphertext.base64EncodedString()))
+        #expect(!encoded.contains(original.protectedContext.base64EncodedString()))
+        #expect(encoded.contains(original.identity.operationID.uuidString))
+        #expect(archive.protectedRestores.first?.backupByteCount == original.backupCiphertext.count)
+        #expect(
+            archive.protectedRestores.first?.backupChecksum
+                == NativeAttachmentContent.checksum(original.backupCiphertext))
     }
 
     @Test("Private restoration retains protected input only as immutable original source history")
@@ -24,7 +40,7 @@ struct NativePendingRestoreCaptureTests {
         defer { fixture.dispose() }
         let original = try await Self.pending(fixture)
         let archive = try await fixture.service.capture(spaceIDs: [fixture.space], at: fixture.instant)
-        #expect(try archive.originalSources().first?.protectedRestores == [original])
+        #expect(try archive.originalSources().first?.protectedRestores == [.init(original)])
         let source = try #require(archive.books.first?.source)
         let review = try NativeReviewedLocalRestore.prepare(
             archive: archive, registry: fixture.registryRead, authority: .selectedBook(source.basis),
@@ -37,7 +53,7 @@ struct NativePendingRestoreCaptureTests {
             restoreIntents: fixture.registry, deliveryHistory: fixture.deliveryHistory)
         let captured = try await service.capture(spaceIDs: [destination.spaceID], at: fixture.instant)
         #expect(captured.protectedRestores.isEmpty)
-        #expect(captured.books.first?.importedSources.first?.protectedRestores == [original])
+        #expect(captured.books.first?.importedSources.first?.protectedRestores == [.init(original)])
         #expect(try await fixture.registry.pendingRestores() == [original])
         #expect(try NativeDataArchiveCodec.decode(NativeDataArchiveCodec.encode(captured)) == captured)
     }
@@ -81,7 +97,7 @@ struct NativePendingRestoreCaptureTests {
         let boundary = PendingRestoreReadBoundary(first: [unselected, unbound, original], second: nil)
         let captured = try await Self.service(fixture, pending: boundary)
             .capture(spaceIDs: [fixture.space], at: fixture.instant)
-        #expect(Set(captured.protectedRestores) == [original, unbound])
+        #expect(Set(captured.protectedRestores) == [.init(original), .init(unbound)])
         #expect(try await fixture.registry.pendingRestores() == [original])
     }
 

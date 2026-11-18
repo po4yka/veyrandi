@@ -43,10 +43,8 @@ struct NativeMessageCaptureHost: ViewModifier {
                     finished.append(request)
                     continue
                 }
-                for draft in drafts {
-                    try await ledger.draftStore.save(draft)
-                    last = draft.id
-                }
+                try await NativeMessageCaptureRequest.save(drafts, to: ledger.draftStore)
+                last = drafts.last?.id ?? last
                 finished.append(request)
             } catch {
                 continue

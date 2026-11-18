@@ -47,7 +47,10 @@ public final class NativeAutomaticBackupSession {
         guard !busy else { return }
         busy = true
         defer { busy = false }
-        do { try await work(); failed = false } catch { failed = true }
+        var worked = true
+        do { try await work() } catch { worked = false }
         await load()
+        // The reload shows what is kept; it does not hide that the action failed.
+        if !worked { failed = true }
     }
 }

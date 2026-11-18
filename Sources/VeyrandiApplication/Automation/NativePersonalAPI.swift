@@ -41,12 +41,16 @@ public struct NativePersonalAPIStore: Sendable {
     let url: URL
     public init(url: URL) { self.url = url }
 
-    /// Newest first.
+    /// Newest first. A file that cannot be read gives none, so no token of it is accepted.
     public func grants() -> [NativePersonalAPIGrant] {
-        guard let data = try? Data(contentsOf: url),
-            let values = try? JSONDecoder().decode([NativePersonalAPIGrant].self, from: data)
-        else { return [] }
-        return values.sorted { $0.createdAt > $1.createdAt }
+        ((try? stored()) ?? []).sorted { $0.createdAt > $1.createdAt }
+    }
+
+    /// The grants of the file; none when the file does not exist. A file that is there and cannot be read or
+    /// decoded throws, so a change never replaces it with a shorter list.
+    private func stored() throws -> [NativePersonalAPIGrant] {
+        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+        return try JSONDecoder().decode([NativePersonalAPIGrant].self, from: Data(contentsOf: url))
     }
 
     public func issue(
@@ -67,7 +71,7 @@ public struct NativePersonalAPIStore: Sendable {
         let grant = NativePersonalAPIGrant(
             id: UUID(), name: label, scope: scope, createdAt: instant,
             expiresAt: instant.addingTimeInterval(lifetime.seconds), revokedAt: nil, digest: Self.digest(token))
-        try write(grants() + [grant])
+        try write(stored() + [grant])
         return .init(grant: grant, token: token)
     }
 
@@ -85,7 +89,7 @@ public struct NativePersonalAPIStore: Sendable {
 
     public func revoke(_ id: UUID, at instant: Date) throws {
         try write(
-            grants().map { grant in
+            stored().map { grant in
                 var value = grant
                 if value.id == id, value.revokedAt == nil { value.revokedAt = instant }
                 return value
@@ -122,11 +126,14 @@ public struct NativePersonalAPIRecord: Hashable, Sendable, Codable {
 
 public enum NativePersonalAPIRecords {
     /// One row per account movement of each active record in the period, in date order. Exact amounts as text.
+    /// The category is that of the part that moved the money; a split part names each of its categories.
     public static func rows(
         in book: LedgerBook, from: FinancialDate, through: FinancialDate
     ) -> [NativePersonalAPIRecord] {
         let units = Dictionary(book.units.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let accounts = Dictionary(book.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let categories = Dictionary(
+            book.catalog.categories.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         return book.events
             .filter { event in
                 event.metadata.state.isActive && event.dates.financialDate >= from
@@ -137,10 +144,13 @@ public enum NativePersonalAPIRecords {
                 event.movements.map { movement in
                     let component = event.components.first { $0.id == movement.component.id }
                     let account = units[movement.accountUnit.id].flatMap { accounts[$0.account.id] } ?? ""
+                    let names = event.content.classifications.filter { $0.component.id == movement.component.id }
+                        .compactMap { $0.category.flatMap { categories[$0.id] } }
                     return NativePersonalAPIRecord(
                         id: movement.id.rawValue.uuidString, date: dateText(event.dates.financialDate),
                         kind: component.map { "\($0.purpose)" } ?? "", amount: movement.amount.amount.canonicalString,
-                        currency: movement.amount.currency.code, account: account, category: nil,
+                        currency: movement.amount.currency.code, account: account,
+                        category: names.isEmpty ? nil : names.joined(separator: "; "),
                         note: event.content.note)
                 }
             }

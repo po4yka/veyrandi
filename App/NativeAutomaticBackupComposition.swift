@@ -1,5 +1,6 @@
 import BackgroundTasks
 import Foundation
+import os
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
@@ -11,7 +12,21 @@ import VeyrandiUI
 enum NativeAutomaticBackupComposition {
     static let taskIdentifier = "dev.po4yka.veyrandi.backup"
 
+    /// One service for each store folder. The night task and the session of Settings use the same one, so two due
+    /// runs never both make a backup.
+    private static let services = OSAllocatedUnfairLock<[URL: NativeAutomaticBackupService]>(initialState: [:])
+
     static func service(_ configuration: NativeStoreConfiguration) -> NativeAutomaticBackupService {
+        let folder = configuration.rootURL.standardizedFileURL
+        return services.withLock { known in
+            if let service = known[folder] { return service }
+            let service = makeService(configuration)
+            known[folder] = service
+            return service
+        }
+    }
+
+    private static func makeService(_ configuration: NativeStoreConfiguration) -> NativeAutomaticBackupService {
         let disk = NativeAutomaticBackupDisk(
             directory: configuration.rootURL.appending(path: "automatic-backups", directoryHint: .isDirectory),
             codes: NativeBackupCodeKeychain())
