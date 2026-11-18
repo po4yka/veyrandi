@@ -17,10 +17,11 @@ enum NativeAutomaticBackupComposition {
     private static let services = OSAllocatedUnfairLock<[URL: NativeAutomaticBackupService]>(initialState: [:])
 
     static func service(_ configuration: NativeStoreConfiguration) -> NativeAutomaticBackupService {
-        services.withLock { known in
-            if let service = known[configuration.rootURL] { return service }
+        let folder = configuration.rootURL.standardizedFileURL
+        return services.withLock { known in
+            if let service = known[folder] { return service }
             let service = makeService(configuration)
-            known[configuration.rootURL] = service
+            known[folder] = service
             return service
         }
     }

@@ -49,7 +49,9 @@ extension NativeMessageCaptureRequest {
                 saved.append(draft)
             }
         } catch {
-            for draft in saved { try? await store.remove(id: draft.id, spaceID: draft.spaceID) }
+            // A new task, so the removal also runs when the failure was a cancellation of this one.
+            let made = saved
+            await Task { for draft in made { try? await store.remove(id: draft.id, spaceID: draft.spaceID) } }.value
             throw error
         }
     }
