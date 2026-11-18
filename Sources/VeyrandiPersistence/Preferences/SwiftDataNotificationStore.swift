@@ -15,7 +15,12 @@ final class StoredNotificationPreferences {
 public actor SwiftDataNotificationStore: NativeNotificationStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
-    public init(storeURL: URL, storageAllowsSave: Bool = true) throws {
+    private let deviceTimeZone: @Sendable () -> TimeZone
+    /// A reminder that was never saved takes the time zone of the device, so 20:00 is 20:00 where the person is.
+    public init(
+        storeURL: URL, storageAllowsSave: Bool = true, deviceTimeZone: @escaping @Sendable () -> TimeZone = { .current }
+    ) throws {
+        self.deviceTimeZone = deviceTimeZone
         gate = LedgerStoreGate.forStore(storeURL)
         let schema = Schema([StoredNotificationPreferences.self])
         let configuration = ModelConfiguration(
@@ -66,7 +71,7 @@ public actor SwiftDataNotificationStore: NativeNotificationStore {
     ) {
         let rows = try context.fetch(FetchDescriptor<StoredNotificationPreferences>())
         guard rows.count <= 1 else { throw LedgerPersistenceError.invalidArchive }
-        guard let row = rows.first else { return (try .fresh(), nil) }
+        guard let row = rows.first else { return (try .fresh(timeZoneID: deviceTimeZone().identifier), nil) }
         guard row.id == "daily-logging" else { throw LedgerPersistenceError.invalidArchive }
         return (try JSONDecoder().decode(NotificationWirePreferences.self, from: row.contents).value(), row)
     }

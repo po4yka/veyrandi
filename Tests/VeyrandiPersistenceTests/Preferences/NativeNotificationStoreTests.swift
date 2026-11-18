@@ -29,6 +29,15 @@ struct NativeNotificationStoreTests {
             Issue.record(error, "The original local preference must be durably accepted and reopen")
         }
     }
+    @Test func aNewReminderStartsInTheDeviceTimeZone() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let zone = try #require(TimeZone(identifier: "Asia/Tbilisi"))
+        let store = try SwiftDataNotificationStore(
+            storeURL: directory.appendingPathComponent("notifications.sqlite"), deviceTimeZone: { zone })
+        #expect(try await store.read().timeZoneID == "Asia/Tbilisi")
+    }
     @Test func deniedDiskSaveRollsBackTheOriginalPreference() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
