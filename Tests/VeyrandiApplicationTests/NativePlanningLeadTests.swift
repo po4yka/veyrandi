@@ -29,6 +29,15 @@ struct NativePlanningLeadTests {
         #expect(lead.pace.even?.line.isEmpty == false)
     }
 
+    @Test func aBudgetThatIsOverHasNoRemainingAmount() throws {
+        let fixture = try NativeBudgetPaceFixture()
+        let plan = try fixture.plan(limit: "400")
+        let read = try fixture.read(plan, [try fixture.expense("430", 9, 2)])
+        let lead = try #require(NativePlanningLead.make(read: read, today: try fixture.day(9, 24)))
+        #expect(lead.remaining == nil, "The hero reads Over with the positive amount.")
+        #expect(lead.pace.overBy?.money == (try fixture.eur("30")))
+    }
+
     @Test func anIncompleteBudgetOrNoBudgetHasNoLead() throws {
         let fixture = try NativeBudgetPaceFixture()
         let incomplete = try fixture.plan(limit: nil)

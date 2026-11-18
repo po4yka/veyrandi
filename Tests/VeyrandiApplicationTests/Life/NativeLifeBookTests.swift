@@ -150,6 +150,11 @@ struct NativeLifeBookTests {
         #expect(restored.plans[0].wishlist == .bought(event: try mapped(event.id)))
         #expect(restored.plans[1].wishlist == .wanted)
         #expect(restored.plans[1].category == nil)
+        var templated = book
+        templated.planTemplates = [.init(name: "Laptop", kind: .purchase, category: .init())]
+        let templates = try templated.restoring(from: fixture.space, using: rebuilt).planTemplates
+        #expect(templates.map(\.name) == ["Laptop"], "A restore keeps the plan templates.")
+        #expect(templates.first?.category == nil)
         #expect(throws: DomainValidationError.scopeMismatch) {
             try book.restoring(from: rebuilt.book.spaceID, using: rebuilt)
         }

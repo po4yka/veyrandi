@@ -27,6 +27,7 @@ public struct NativePlanningLead: Hashable, Sendable {
         else { return nil }
         return .init(
             budgetID: plan.budget.id, spent: spent, limit: limit, through: today,
-            daysLeft: today.days(to: pace.period.end), remaining: pace.remaining, pace: pace)
+            daysLeft: today.days(to: pace.period.end), remaining: pace.isOver ? nil : pace.remaining,
+            pace: pace)
     }
 }

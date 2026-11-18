@@ -226,7 +226,9 @@ public enum NativeAnalyticsProjection {
 
     private static func comparison(_ input: NativeAnalyticsInput) throws -> NativeAnalyticsWeekComparison? {
         let status = input.scope.status(today: input.today)
-        guard input.scope.range != .week, status != .upcoming else { return nil }
+        // The weeks belong to the scope; a custom period can lie outside them.
+        guard input.scope.range != .week, status != .upcoming, input.filter.period == nil else { return nil }
+        let selection = input.filter.selection(in: input.read.ledger.spaceID)
         let covered = input.scope.period
         // Today has not ended, so the last whole week ends before it in a period in progress.
         let last = status == .inProgress ? try input.today.adding(days: -1) : covered.end
@@ -236,7 +238,8 @@ public enum NativeAnalyticsProjection {
         guard firstStart >= covered.start else { return nil }
         let first = try FinancialDateRange(start: firstStart, end: firstStart.adding(days: 6))
         let second = try FinancialDateRange(start: start, end: start.adding(days: 6))
-        guard let old = try report(input, period: first).value, let new = try report(input, period: second).value,
+        guard let old = try report(input, period: first, selection: selection).value,
+            let new = try report(input, period: second, selection: selection).value,
             old.flowTotalsComplete, new.flowTotalsComplete,
             old.rows.contains(where: { $0.expense || $0.refund }),
             new.rows.contains(where: { $0.expense || $0.refund })
