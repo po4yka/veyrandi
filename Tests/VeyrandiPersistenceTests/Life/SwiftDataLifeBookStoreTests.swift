@@ -56,7 +56,7 @@ struct SwiftDataLifeBookStoreTests {
                             name: "Apples", quantity: try ExactDecimal("2.5"), unit: "kg",
                             unitPrice: try Money("3.10", currency: .eur), discount: try Money("0.50", currency: .eur),
                             taxPercent: try ExactDecimal("10"), inBasket: true, category: .init()),
-                        .init(name: "Bread", quantity: .one, unit: "pieces", unitPrice: nil, removed: true),
+                        .init(name: "Bread", quantity: .one, unit: "pieces", unitPrice: nil),
                         .init(name: "Water", quantity: .one, unit: "pieces", unitPrice: try Money("0", currency: .eur)),
                     ],
                     pendingCheckout: pending, checkouts: [reversed], archived: true, createdAt: instant)

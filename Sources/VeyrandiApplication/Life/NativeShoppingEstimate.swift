@@ -14,7 +14,7 @@ public struct NativeShoppingEstimate: Hashable, Sendable {
     public init(_ list: NativeShoppingList) throws {
         var known = ExactDecimal.zero
         var gaps: [UUID] = []
-        for item in list.items where item.inBasket && !item.removed {
+        for item in list.items where item.inBasket {
             guard let line = try Self.line(item) else {
                 gaps.append(item.id)
                 continue
