@@ -96,8 +96,11 @@ extension NativePlanProjection {
             let links = plan.payments.filter { $0.stage == stage.id && $0.role == .payment }
             var available: [ScopedReference<EventComponent>: Money] = [:]
             var dates: [ScopedReference<EventComponent>: FinancialDate] = [:]
+            // A link to a record without financial effect pays nothing; Core reports it as inactive coverage.
+            var removed: Set<ScopedReference<EventComponent>> = []
             for (part, event) in parts where links.contains(where: { $0.component == part.id }) {
                 let actual = ScopedReference<EventComponent>(spaceID: spaceID, id: part.id)
+                if !event.metadata.state.hasFinancialEffect { removed.insert(actual) }
                 available[actual] = part.amount
                 dates[actual] = event.dates.financialDate
             }
@@ -107,11 +110,12 @@ extension NativePlanProjection {
                     actualComponent: .init(spaceID: spaceID, id: link.component),
                     amounts: .init(obligationMoney: link.amount, actualMoney: link.amount))
             }
-            let paid = try links.reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
+            let counted = links.filter { !removed.contains(.init(spaceID: spaceID, id: $0.component)) }
+            let paid = try counted.reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
             let open = try stage.amount.subtracting(paid)
             let waived = plan.waivedStages.contains(stage.id) && !open.amount.isNegative && !open.amount.isZero
             let item = try ObligationCalendar.status(
-                obligation: obligation, coverage: coverage, actuals: .init(available: available, dates: dates),
+                obligation: obligation, coverage: coverage, actuals: .init(available: available, dates: dates, removed: removed),
                 settlement: .init(waived: waived ? open : nil), asOf: cutoff)
             records.obligations.append(try .init(obligation: obligation, item: item))
             records.stages.append(
