@@ -12,6 +12,8 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var recovery: NativePlanningDraftSession?
         @State private var askDiscard = false
+        /// The failure of the last "Save reviewed changes", so a refused save does not look like no action.
+        @State private var saveFailure: NativeLedgerSession.Failure?
 
         var body: some View {
             Group {
@@ -20,7 +22,8 @@
                         reviewPage(recovery)
                     } else if recovery.review != nil || recovery.failure != nil {
                         reviewPage(recovery)
-                    } else if let actual = recovery.draft {
+                    } else if let actual = recovery.draft, !recovery.busy {
+                        // The form starts its own session for this draft, so it waits for the resume to end.
                         ownerForm(actual)
                     } else {
                         ProgressView()
@@ -78,7 +81,10 @@
                                 review.command, expectedBasis: review.basis,
                                 at: NativeFinancialDay.instant(referenceDate))
                             {
+                                saveFailure = nil
                                 await model.finishAccepted()
+                            } else {
+                                saveFailure = ledger.failure ?? .save
                             }
                         }
                     } label: {
@@ -87,6 +93,14 @@
                     .buttonStyle(.actionCapsule)
                     .disabled(model.busy || ledger.isSaving || ledger.isLoading)
                     .accessibilityIdentifier("native.planning.review.confirm")
+                    if let saveFailure {
+                        Text.shell(
+                            saveFailure == .unknownOutcome
+                                ? "The save outcome is unknown. Retry the original command or check its outcome."
+                                : "Could not save"
+                        )
+                        .accessibilityIdentifier("native.planning.review.failure")
+                    }
                 } else {
                     Text.shell("The source changed. Open the item and review it again before saving.")
                 }

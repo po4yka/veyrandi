@@ -56,7 +56,7 @@ public final class NativeBudgetUndoNotice {
     /// Replaces the notice with the receipt of a created, saved, or removed budget.
     public func post(_ receipt: NativeBudgetUndo) {
         guard !isUnresolved else { return }
-        submission = nil; undo = receipt
+        dropSubmission(); undo = receipt
         switch receipt.kind {
         case .created: message = .created
         case .saved: message = .saved
@@ -83,12 +83,12 @@ public final class NativeBudgetUndoNotice {
     /// Replaces the notice with a message that has no Undo, for example after a Cover.
     public func post(_ value: Message) {
         guard !isUnresolved else { return }
-        submission = nil; undo = nil; message = value
+        dropSubmission(); undo = nil; message = value
     }
 
     public func clear() {
         guard canClose else { return }
-        submission = nil; undo = nil; message = nil
+        dropSubmission(); undo = nil; message = nil
     }
 
     /// Restores the earlier budget. A newer change of the budget refuses the Undo and states "Review changed".
@@ -145,6 +145,15 @@ public final class NativeBudgetUndoNotice {
             message = .couldNotSave
         }
         return nil
+    }
+
+    /// A failed Undo is still kept as a reviewed command, which Unfinished changes can save later. A notice that
+    /// goes away takes that command back, so an Undo that the person no longer sees cannot apply.
+    private func dropSubmission() {
+        if let model = submission, model.pending != nil, !model.saved {
+            Task { await model.reviewAgain() }
+        }
+        submission = nil
     }
 
     private func restored() {

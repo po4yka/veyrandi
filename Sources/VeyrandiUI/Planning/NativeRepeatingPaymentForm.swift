@@ -310,8 +310,8 @@
             }
             guard let prepared = prepare() else { invalid = true; return }
             invalid = false
-            await submission.submit(prepared, at: Date())
-            if submission.failure == nil {
+            // Only a save that went through closes the form: a refused second tap has no failure and no save.
+            if await submission.submit(prepared, at: Date()) {
                 onSaved()
                 dismiss()
             }
@@ -330,7 +330,8 @@
                 note: note.isEmpty ? nil : note, schedule: schedule, missingDay: missingDay, start: startDay,
                 timeZoneIdentifier: TimeZone.current.identifier)
             input.repeats = frequency != .never
-            let stamp = NativeOccurrenceStamp(operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
+            let stamp = NativeOccurrenceStamp(
+                operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
             if let original {
                 input.id = original
                 return try? NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp)
