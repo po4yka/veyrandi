@@ -59,9 +59,9 @@ private struct CloudRouteFixture {
             conversation: .init(question: "How much?"))
     }
 
-    func service(reporting info: NativeAnalysisModelInfo) -> NativeAnalysisService {
+    func service(reporting info: NativeAnalysisModelInfo, prices: NativeAIPricing? = nil) -> NativeAnalysisService {
         NativeAnalysisService(
-            repository: CloudRepository(read), model: CloudModel(info: info), history: CloudHistory())
+            repository: CloudRepository(read), model: CloudModel(info: info, prices: prices), history: CloudHistory())
     }
 }
 
@@ -78,7 +78,9 @@ private actor CloudRepository: LedgerRepository {
 
 private actor CloudModel: NativeAnalysisModel {
     let info: NativeAnalysisModelInfo
-    init(info: NativeAnalysisModelInfo) { self.info = info }
+    let prices: NativeAIPricing?
+    init(info: NativeAnalysisModelInfo, prices: NativeAIPricing?) { self.info = info; self.prices = prices }
+    func pricing(model: String, provider: NativeAIProvider) -> NativeAIPricing? { prices }
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness { .available(info) }
     func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         throw NativeAnalysisFailure.generationFailed
@@ -104,6 +106,23 @@ struct NativeAnalysisCloudRouteTests {
         let prepared = try await fixture.service(reporting: info(provider, model))
             .prepare(fixture.request(provider: provider, model: model))
         #expect(prepared.model.provider == provider)
+    }
+
+    @Test func theRunKeepsTheEstimateAtThePricesOfItsReview() async throws {
+        let fixture = try CloudRouteFixture()
+        let model = "anthropic/claude-haiku-5-5"
+        // OpenRouter has no price table in the app: its prices come from the model list only.
+        let listed = try #require(
+            NativeAIPricing(prompt: "0.000001", completion: "0.000005", listedAt: fixture.now))
+        let request = try fixture.request(provider: .openRouter, model: model)
+        let prepared = try await fixture.service(reporting: info(.openRouter, model), prices: listed).prepare(request)
+        let bytes = try #require(prepared.conversationInput.estimateBytes)
+        #expect(
+            prepared.estimateUSD
+                == NativeAICostEstimate.maximum(
+                    inputBytes: bytes, maxOutputTokens: NativeAIStructuredRequest.outputTokens, pricing: listed))
+        let unpriced = try await fixture.service(reporting: info(.openRouter, model)).prepare(request)
+        #expect(unpriced.estimateUSD == nil)
     }
 
     @Test func openRouterNamesTheUpstreamAuthor() {

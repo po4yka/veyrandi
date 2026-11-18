@@ -24,6 +24,27 @@ struct NativeAnalysisHistoryTests {
         #expect(try rows.first?.prepared.validatedContext() == prepared.validatedContext())
     }
 
+    @Test func theEstimateOfTheReviewStaysWithTheStoredRun() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let base = try await NativeAnalysisService(
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history
+        ).prepare(fixture.request)
+        let estimate = try #require(Decimal(string: "0.0412", locale: Locale(identifier: "en_US_POSIX")))
+        let prepared = NativeAnalysisPrepared(
+            request: base.request, source: base.source, facts: base.facts, capturedAt: base.capturedAt,
+            manifestID: base.manifestID, model: base.model, spending: base.spending,
+            conversation: base.conversation, estimateUSD: estimate)
+        _ = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let rows = try await SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space).records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows.first?.prepared.estimateUSD == estimate)
+        #expect(rows.first?.prepared == prepared)
+    }
+
     @Test func aDeletedRunWaitsInTrashUntilItIsRestoredOrItsThirtyDaysEnd() async throws {
         let fixture = try await NativeAnalysisDiskFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }

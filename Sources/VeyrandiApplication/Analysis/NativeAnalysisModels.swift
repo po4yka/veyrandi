@@ -192,12 +192,16 @@ public struct NativeAnalysisPrepared: Hashable, Sendable {
     public let spending: NativeSpendingFacts
     /// What the turn sends besides the facts.
     public let conversation: NativeConversationContext
+    /// The upper estimate of the send in US dollars at the dated prices of the review. The run keeps it, so a
+    /// later price change or a model that left the price table does not change what the turn shows. Nil on the
+    /// device route and for a model without known prices.
+    public let estimateUSD: Decimal?
     public init(
         request: NativeAccountAnalysisRequest, source: CalculationReadBasis, facts: [NativeAnalysisFact],
         capturedAt: Date, manifestID: EntityID<ContextManifest> = .init(), model: NativeAnalysisModelInfo,
-        spending: NativeSpendingFacts, conversation: NativeConversationContext
+        spending: NativeSpendingFacts, conversation: NativeConversationContext, estimateUSD: Decimal? = nil
     ) {
-        self.conversation = conversation
+        self.conversation = conversation; self.estimateUSD = estimateUSD
         self.request = request; self.source = source; self.facts = facts
         self.capturedAt = capturedAt; self.manifestID = manifestID; self.model = model; self.spending = spending
     }
