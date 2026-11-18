@@ -140,9 +140,12 @@ extension NativeLifeRules {
         for scenario in plan.scenarios { try validateScenario(scenario, plan: plan, stages: stages) }
         for payment in plan.payments {
             try payment.amount.requirePositive()
-            if let stage = payment.stage, !stages.contains(stage) {
+            guard let id = payment.stage else { continue }
+            guard let stage = plan.stages.first(where: { $0.id == id }) else {
                 throw DomainValidationError.missingReference("plan payment stage")
             }
+            // Paid and due amounts of a stage are compared and summed without a rate.
+            try payment.amount.require(currency: stage.amount.currency)
         }
     }
 
