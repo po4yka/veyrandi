@@ -1,3 +1,5 @@
+import Foundation
+
 public struct ObligationSettlement: Hashable, Sendable {
     public let waived: Money?
     public let cancelled: Money?
@@ -25,12 +27,17 @@ public struct ObligationSettlement: Hashable, Sendable {
 public struct CalendarActuals: Hashable, Sendable {
     public let available: [ScopedReference<EventComponent>: Money]
     public let dates: [ScopedReference<EventComponent>: FinancialDate]
+    /// The components of records without financial effect. Coverage of one of them pays nothing and is reported;
+    /// such a component is not in `available`.
+    public let removed: Set<ScopedReference<EventComponent>>
 
     public init(
-        available: [ScopedReference<EventComponent>: Money], dates: [ScopedReference<EventComponent>: FinancialDate]
+        available: [ScopedReference<EventComponent>: Money], dates: [ScopedReference<EventComponent>: FinancialDate],
+        removed: Set<ScopedReference<EventComponent>> = []
     ) {
-        self.available = available
+        self.available = available.filter { !removed.contains($0.key) }
         self.dates = dates
+        self.removed = removed
     }
 
     public static let none = CalendarActuals(available: [:], dates: [:])
@@ -52,6 +59,9 @@ public struct ObligationCalendarItem: Hashable, Sendable {
     public let disputed: Money
     public let overdue: Money
     public let status: ObligationCalendarStatus
+    /// The coverage of this obligation that does not count, because its record was removed or corrected below
+    /// the total of its coverage. Show each as a gap; the amount stays to pay.
+    public var inactiveCoverage: [EntityID<PaidCoverage>] = []
 }
 
 extension ObligationCalendar {
@@ -63,11 +73,16 @@ extension ObligationCalendar {
         settlement: ObligationSettlement = .init(), asOf: FinancialDate
     ) throws -> ObligationCalendarItem {
         let zero = Money(.zero, currency: obligation.terms.due.currency)
+        let supplied = coverage
         for item in coverage { try item.metadata.require(spaceID: obligation.metadata.spaceID) }
         for (reference, amount) in actuals.available {
             try reference.require(spaceID: obligation.metadata.spaceID)
             try PlanningValidation.nonnegative(amount)
         }
+        // A removed record, or a record corrected below the total of its coverage, pays nothing. Coverage of a
+        // record that does not exist is still an error.
+        let inactive = try CoverageValidation.inactiveCoverage(coverage, actuals: actuals)
+        let coverage = coverage.filter { !inactive.contains($0.id) }
         try CoverageValidation.validateActualCoverage(coverage, available: actuals.available)
         let selected = try coverage.filter { $0.obligation.id == obligation.id }.filter { item in
             guard item.metadata.state.hasFinancialEffect else { return false }
@@ -90,6 +105,8 @@ extension ObligationCalendar {
                 due: obligation.terms.due, paid: zero, remaining: zero, waived: zero, cancelled: zero,
                 disputed: zero, overdue: zero, status: .inactive)
         }
+        let unused = inactive.filter { id in supplied.contains { $0.id == id && $0.obligation.id == obligation.id } }
+            .sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }
         let remaining = try obligation.remaining(after: selected, waived: waived, cancelled: cancelled)
         let paid = try obligation.terms.due.subtracting(remaining).subtracting(waived).subtracting(cancelled)
         try settlement.requireDisputeFits(due: obligation.terms.due)
@@ -100,7 +117,7 @@ extension ObligationCalendar {
             direction: obligation.terms.direction, dueDate: obligation.terms.dueDate,
             due: obligation.terms.due, paid: paid, remaining: remaining,
             waived: waived, cancelled: cancelled, disputed: disputed,
-            overdue: obligation.terms.dueDate < asOf ? remaining : zero, status: state)
+            overdue: obligation.terms.dueDate < asOf ? remaining : zero, status: state, inactiveCoverage: unused)
     }
     static func settlementStatus(
         due: Money, paid: Money, remaining: Money, waived: Money, cancelled: Money

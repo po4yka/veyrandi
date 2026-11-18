@@ -145,14 +145,14 @@ struct ObligationCalendarTests {
         let second = try PaidCoverage(
             metadata: metadata, obligation: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             actualComponent: actual, amounts: amounts)
-        #expect(throws: DomainValidationError.self) {
-            try ObligationCalendar.status(
-                obligation: obligation, coverage: [first, second],
-
-                actuals: CalendarActuals(
-                    available: [actual: Money("100", currency: .eur)], dates: [actual: try day(2024, 1, 1)]),
-                asOf: day(2024, 1, 2))
-        }
+        // Coverage of 60 + 60 on a record of 100 pays nothing; the coverage of this obligation is named.
+        let over = try ObligationCalendar.status(
+            obligation: obligation, coverage: [first, second],
+            actuals: CalendarActuals(
+                available: [actual: Money("100", currency: .eur)], dates: [actual: try day(2024, 1, 1)]),
+            asOf: day(2024, 1, 2))
+        #expect(over.paid.amount.isZero)
+        #expect(over.inactiveCoverage == [first.id])
     }
 
     @Test func preparationReturnsReviewDraftAndStableReplay() throws {

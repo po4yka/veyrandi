@@ -5,16 +5,21 @@
 /// it. One replay of the cost history gives the cost of every effective sale again, so the holding basis and the
 /// cost history stay equal.
 enum InvestmentMovementCosts {
-    static func rebuilt(_ plan: InvestmentHoldingPlan, asset: InvestmentAsset) throws -> InvestmentHoldingPlan {
+    /// `assets` holds the assets that a conversion of `asset` can lead to, so a sale after a conversion is
+    /// replayed with the actions of the asset that the holding then holds.
+    static func rebuilt(
+        _ plan: InvestmentHoldingPlan, asset: InvestmentAsset, assets: [InvestmentAsset]
+    ) throws -> InvestmentHoldingPlan {
         let records = plan.records
         let sales = records.trades.filter { $0.metadata.state.hasFinancialEffect && $0.terms.side == .sell }
         guard !sales.isEmpty else { return plan }
         let dates =
             records.trades.map { $0.terms.date } + records.movements.map { $0.definition.date }
-            + records.lots.map { $0.basis.acquired } + asset.actions.map(\.date)
+            + records.lots.map { $0.basis.acquired }
+            + plan.chainActions(asset: asset, assets: assets).map(\.date)
         let cutoff = dates.max().map { max($0, plan.position.basis.asOf) } ?? plan.position.basis.asOf
         var history = try CostBasisHistoryState(
-            records: plan.costInput(asset: asset, events: [], units: []), cutoff: cutoff,
+            records: plan.costInput(asset: asset, assets: assets, events: [], units: []), cutoff: cutoff,
             defaultCurrency: plan.costCurrency)
         try history.run()
         var costs = records.movementCosts
@@ -41,10 +46,11 @@ enum InvestmentMovementCosts {
     /// The lot rows of an accepted sale are fixed. A trade or reversal that would give a later sale other lots
     /// cannot be accepted, so it fails with `blocked` instead of the replay error.
     static func rebuilt(
-        _ plan: InvestmentHoldingPlan, asset: InvestmentAsset, blocked: DomainValidationError
+        _ plan: InvestmentHoldingPlan, asset: InvestmentAsset, assets: [InvestmentAsset],
+        blocked: DomainValidationError
     ) throws -> InvestmentHoldingPlan {
         do {
-            return try rebuilt(plan, asset: asset)
+            return try rebuilt(plan, asset: asset, assets: assets)
         } catch let error as DomainValidationError
             where error == .invalidValue("actual lot allocation disagrees with selected policy")
         {

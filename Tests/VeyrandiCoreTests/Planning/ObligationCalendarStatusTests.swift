@@ -42,11 +42,41 @@ struct ObligationCalendarStatusTests {
         #expect(item.paid.amount.isZero)
         #expect(item.remaining == obligation.terms.due)
         #expect(item.status == .unpaid)
-        #expect(throws: DomainValidationError.outOfRange("actual coverage")) {
+        // Owner decision 1: coverage above a corrected record pays nothing and is named.
+        let lowered = try ObligationCalendar.status(
+            obligation: obligation, coverage: [payment],
+            actuals: CalendarActuals(available: [actual: Money("50", currency: .eur)], dates: [actual: future]),
+            asOf: day(2024, 1, 10))
+        #expect(lowered.paid.amount.isZero)
+        #expect(lowered.status == .unpaid)
+        #expect(lowered.inactiveCoverage == [payment.id])
+    }
+
+    @Test func coverageOfARemovedRecordPaysNothingAndIsNamed() throws {
+        let obligation = try obligation()
+        let kept = component()
+        let removed = component()
+        let first = try coverage(of: obligation, on: kept, amount: "30")
+        let second = try coverage(of: obligation, on: removed, amount: "40")
+        let cutoff = try day(2024, 1, 5)
+        let amounts = [kept: try Money("30", currency: .eur), removed: try Money("40", currency: .eur)]
+        let dates = [kept: cutoff, removed: cutoff]
+        let before = try ObligationCalendar.status(
+            obligation: obligation, coverage: [first, second],
+            actuals: CalendarActuals(available: amounts, dates: dates), asOf: cutoff)
+        #expect(before.paid == (try Money("70", currency: .eur)))
+        #expect(before.inactiveCoverage.isEmpty)
+        let after = try ObligationCalendar.status(
+            obligation: obligation, coverage: [first, second],
+            actuals: CalendarActuals(available: amounts, dates: dates, removed: [removed]), asOf: cutoff)
+        #expect(after.paid == (try Money("30", currency: .eur)))
+        #expect(after.status == .partial)
+        #expect(after.inactiveCoverage == [second.id])
+        // Coverage of a record that does not exist is still an error.
+        #expect(throws: DomainValidationError.missingReference("actual coverage basis")) {
             try ObligationCalendar.status(
-                obligation: obligation, coverage: [payment],
-                actuals: CalendarActuals(available: [actual: Money("50", currency: .eur)], dates: [actual: future]),
-                asOf: day(2024, 1, 5))
+                obligation: obligation, coverage: [first, second],
+                actuals: CalendarActuals(available: [kept: amounts[kept]!], dates: dates), asOf: cutoff)
         }
     }
 
