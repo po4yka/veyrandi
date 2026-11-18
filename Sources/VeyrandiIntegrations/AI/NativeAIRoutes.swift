@@ -64,19 +64,6 @@ public struct CloudAnalysisModel: Sendable {
 }
 
 extension CloudAnalysisModel {
-    static let conversationSchema = NativeJSONSchema.object([
-        .init(
-            "sentences",
-            .array(.object([.init("text", .string), .init("evidence", .array(.string))]))),
-        .init(
-            "changes",
-            .array(
-                .object([
-                    .init("record", .string), .init("kind", .string), .init("category", .string),
-                    .init("tags", .array(.string)), .init("account", .string),
-                ]))),
-    ])
-
     func converse(
         _ input: NativeConversationInput, provider: NativeAIProvider,
         partial: (@Sendable ([NativeConversationReply.Sentence]) async -> Void)? = nil
@@ -87,10 +74,7 @@ extension CloudAnalysisModel {
         }
         struct Answer: Decodable { let sentences: [Sentence]; let changes: [Change] }
         do {
-            let text = String(data: try input.prompt(), encoding: .utf8) ?? ""
-            let request = NativeAIStructuredRequest(
-                model: input.modelID, instructions: NativeConversationInput.instructions, input: text,
-                schemaName: "conversation_reply", schema: Self.conversationSchema)
+            let request = try input.request()
             let response =
                 if let partial {
                     try await service.generate(request, provider: provider) { text in
@@ -126,7 +110,7 @@ extension NativeAnalysisFailure {
         .offline: .offline,
         .refused: .refused, .modelUnavailable: .modelUnavailable, .noPermittedEndpoint: .modelUnavailable,
         .truncated: .invalidOutput, .invalidOutput: .invalidOutput, .cancelled: .cancelled,
-        .routeChanged: .routeChanged, .overLimit: .overLimit, .limitUnchecked: .limitUnchecked,
+        .routeChanged: .answeredByAnotherModel, .overLimit: .overLimit, .limitUnchecked: .limitUnchecked,
     ]
 
     /// The Ask AI failure of a provider failure. Other failures are a provider failure.

@@ -9,6 +9,9 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     /// Cloud route states. None of them switches to another route.
     case analysisOff, cloudNotConfigured, keyRejected, creditExhausted, rateLimited, timedOut, offline
     case modelUnavailable, providerFailed, routeChanged
+    /// The provider answered with another model than the reviewed one. The answer is complete and paid for, and it
+    /// does not show. `routeChanged` is found before a send, so nothing was sent then.
+    case answeredByAnotherModel
     /// The model list is out of date and could not be read again, so the chosen model is not confirmed.
     case modelListOutdated
     /// The spending question needs accounts in one currency.
@@ -19,6 +22,14 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case threadChanged
     /// The person's monthly AI spending limit refused the send, or could not be checked. Nothing was sent.
     case overLimit, limitUnchecked
+}
+
+extension NativeAnalysisFailure {
+    /// The request of a cloud run reached the provider or may have reached it, so a charge is possible. The record
+    /// keeps the failure, so this is the one rule for "may still charge" on every screen.
+    public var mayHaveCharge: Bool {
+        [.timedOut, .providerFailed, .invalidOutput, .answeredByAnotherModel].contains(self)
+    }
 }
 
 public struct NativeAnalysisModelInfo: Hashable, Sendable {

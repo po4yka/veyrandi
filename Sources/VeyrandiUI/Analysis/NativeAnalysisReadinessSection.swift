@@ -183,6 +183,7 @@
             case .modelUnavailable: "This model is not available to your account. Choose another model in Settings."
             case .providerFailed: "The provider could not finish the request."
             case .routeChanged: "The AI route changed after the review. Review the request again."
+            case .answeredByAnotherModel: "The provider answered with another model. Review the request again."
             case .cloudNotConfigured: "The chosen provider needs a key and a model."
             default: requestKey(failure)
             }

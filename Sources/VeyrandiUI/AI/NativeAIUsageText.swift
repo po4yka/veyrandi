@@ -63,7 +63,7 @@
         private var estimate: Decimal? {
             guard let provider = record.prepared.model.provider,
                 let pricing = NativeAIPriceList.pricing(provider: provider, model: record.prepared.model.modelID),
-                let bytes = try? record.prepared.conversationInput.prompt().count
+                let bytes = record.prepared.conversationInput.estimateBytes
             else { return nil }
             return NativeAICostEstimate.maximum(
                 inputBytes: bytes, maxOutputTokens: NativeAIStructuredRequest.outputTokens, pricing: pricing)

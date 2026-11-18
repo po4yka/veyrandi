@@ -223,6 +223,30 @@ public struct NativeConversationInput: Hashable, Sendable {
         Copy identifiers exactly.
         """
 
+    /// The shape of the reply that a cloud model must return.
+    public static let schema = NativeJSONSchema.object([
+        .init(
+            "sentences",
+            .array(.object([.init("text", .string), .init("evidence", .array(.string))]))),
+        .init(
+            "changes",
+            .array(
+                .object([
+                    .init("record", .string), .init("kind", .string), .init("category", .string),
+                    .init("tags", .array(.string)), .init("account", .string),
+                ]))),
+    ])
+
+    /// The request that a cloud route sends for this input. The review estimates this request, and the send uses it.
+    public func request() throws -> NativeAIStructuredRequest {
+        NativeAIStructuredRequest(
+            model: modelID, instructions: Self.instructions, input: String(data: try prompt(), encoding: .utf8) ?? "",
+            schemaName: "conversation_reply", schema: Self.schema)
+    }
+
+    /// The input size of the upper estimate of this turn on a cloud route, or nil when the prompt cannot be made.
+    public var estimateBytes: Int? { try? request().estimateBytes }
+
     /// The JSON text that every model receives. It holds the names and amounts that the review disclosed.
     public func prompt() throws -> Data {
         func text(_ day: FinancialDate) -> String { String(format: "%04d-%02d-%02d", day.year, day.month, day.day) }

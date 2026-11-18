@@ -253,7 +253,7 @@ struct NativeAIRouterFailureTests {
         (.keyStoreUnavailable, .cloudNotConfigured), (.permissionDenied, .keyRejected), (.signInFailed, .keyRejected),
         (.spendLimit, .creditExhausted), (.overloaded, .rateLimited), (.timedOut, .timedOut), (.offline, .offline),
         (.refused, .refused), (.noPermittedEndpoint, .modelUnavailable), (.truncated, .invalidOutput),
-        (.cancelled, .cancelled), (.routeChanged, .routeChanged), (.requestRejected, .providerFailed),
+        (.cancelled, .cancelled), (.routeChanged, .answeredByAnotherModel), (.requestRejected, .providerFailed),
         (.serverError, .providerFailed),
     ])
     func providerFailureBecomesAnAskAIFailure(failure: NativeAIFailure, expected: NativeAnalysisFailure) async {
@@ -493,6 +493,17 @@ struct NativeAIRouterConversationTests {
         await #expect(throws: NativeAnalysisFailure.offline) {
             try await router(ready, service: service).converse(conversationInput())
         }
+    }
+
+    @Test func theSentRequestHasTheSizeThatTheReviewEstimates() async throws {
+        let service = RecordingService(answer: .success(response(#"{"sentences":[],"changes":[]}"#)))
+        let input = try conversationInput()
+        _ = try await router(ready, service: service).converse(input)
+        let sent = try #require(await service.generated.first).request
+        // The limit check holds the estimate of the sent request, so the review must show the same size.
+        #expect(sent.estimateBytes == input.estimateBytes)
+        let prompt = try input.prompt().count
+        #expect(sent.estimateBytes > prompt + NativeConversationInput.instructions.utf8.count)
     }
 
     @Test func questionReviewedForAnotherRouteIsRefusedBeforeSending() async {
