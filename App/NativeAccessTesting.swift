@@ -12,7 +12,9 @@
         static func session(owner: EntityID<LocalIdentity>) -> NativeAccessSession? {
             let arguments = ProcessInfo.processInfo.arguments
             guard let index = arguments.firstIndex(of: "-native-test-access-fixture"),
-                arguments.indices.contains(index + 1), arguments[index + 1] == "1"
+                arguments.indices.contains(index + 1), arguments[index + 1] == "1",
+                // Only with the isolated test store: a personal store never gets a Store fixture.
+                (try? NativeStoreConfiguration.current())?.isolatedNamespace != nil
             else { return nil }
             return NativeAccessSession(
                 store: NativeAccessFixtureStore(), catalog: .init(productIDs: products.map { "test.\($0)" }),
