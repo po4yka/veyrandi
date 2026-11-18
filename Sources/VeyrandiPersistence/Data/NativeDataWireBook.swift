@@ -10,7 +10,7 @@ struct NativeDataWireOrigin: Codable {
     let inputs: NativeDataWireInputs
     let connectors: NativeConnectorProvenanceWire
     let preferences: NativeDataWirePreferences
-    let protectedRestores: [NativeProtectedRestoreWire]
+    let protectedRestores: [NativePendingRestoreEvidenceWire]
     let deliveryHistory: [NativeDataDeliveryHistoryWire]
     init(_ value: NativeDataOriginalSource) throws {
         archiveID = value.archiveID
@@ -20,7 +20,7 @@ struct NativeDataWireOrigin: Codable {
         inputs = .init(value.inputs)
         connectors = .init(value.connectors)
         preferences = .init(value.preferences)
-        protectedRestores = value.protectedRestores.map(NativeProtectedRestoreWire.init)
+        protectedRestores = value.protectedRestores.map(NativePendingRestoreEvidenceWire.init)
         deliveryHistory = try value.deliveryHistory.map(NativeDataDeliveryHistoryWire.init)
     }
     func value() throws -> NativeDataOriginalSource {
@@ -66,7 +66,7 @@ struct NativeDataWireArchive: Codable {
     let capturedAt: Date
     let books: [NativeDataWireBook]
     let preferences: NativeDataWirePreferences
-    let protectedRestores: [NativeProtectedRestoreWire]
+    let protectedRestores: [NativePendingRestoreEvidenceWire]
     let deliveryHistory: [NativeDataDeliveryHistoryWire]
     init(_ value: NativeDataArchive) throws {
         format = "veyrandi-native-data"
@@ -74,7 +74,7 @@ struct NativeDataWireArchive: Codable {
         capturedAt = value.capturedAt
         books = try value.books.map(NativeDataWireBook.init)
         preferences = .init(value.preferences)
-        protectedRestores = value.protectedRestores.map(NativeProtectedRestoreWire.init)
+        protectedRestores = value.protectedRestores.map(NativePendingRestoreEvidenceWire.init)
         deliveryHistory = try value.deliveryHistory.map(NativeDataDeliveryHistoryWire.init)
     }
     func value() throws -> NativeDataArchive {

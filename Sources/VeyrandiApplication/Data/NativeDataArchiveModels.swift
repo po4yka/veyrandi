@@ -122,9 +122,9 @@ public struct NativeDataRetainedInputs: Hashable, Sendable {
 }
 
 public struct NativeDataSourceEvidence: Hashable, Sendable {
-    public let protectedRestores: [NativeProtectedLocalRestore]
+    public let protectedRestores: [NativePendingRestoreEvidence]
     public let deliveryHistory: [NativeDataDeliveryHistory]
-    public init(protectedRestores: [NativeProtectedLocalRestore], deliveryHistory: [NativeDataDeliveryHistory]) {
+    public init(protectedRestores: [NativePendingRestoreEvidence], deliveryHistory: [NativeDataDeliveryHistory]) {
         self.protectedRestores = protectedRestores; self.deliveryHistory = deliveryHistory
     }
 }
@@ -138,7 +138,7 @@ public struct NativeDataOriginalSource: Hashable, Sendable {
     public let connectors: NativeConnectorProvenance
     public let connectorBindings: [NativeDataConnectorBinding]
     public let preferences: NativeDataPersonalPreferences
-    public let protectedRestores: [NativeProtectedLocalRestore]
+    public let protectedRestores: [NativePendingRestoreEvidence]
     public let deliveryHistory: [NativeDataDeliveryHistory]
     public init(
         context: NativeDataOriginalSourceContext, book: NativeDataBookSnapshot,
@@ -193,7 +193,7 @@ public struct NativeDataArchive: Hashable, Sendable {
     public let capturedAt: Date
     public let books: [NativeDataBookSnapshot]
     public let preferences: NativeDataPersonalPreferences
-    public let protectedRestores: [NativeProtectedLocalRestore]
+    public let protectedRestores: [NativePendingRestoreEvidence]
     public let deliveryHistory: [NativeDataDeliveryHistory]
     public init(
         id: UUID = UUID(), capturedAt: Date, books: [NativeDataBookSnapshot],
