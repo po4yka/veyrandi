@@ -210,6 +210,29 @@ struct NativeInvestmentOpeningAfterReversalTests {
         #expect(try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space) == book)
     }
 
+    @Test func aZeroOpeningWithAReversedCorrectionUpAcceptsAnOpeningCorrection() throws {
+        let fixture = try NativeLedgerFixture()
+        var read = try InvestmentTradeFixture.read(fixture)
+        // The opening correction to zero removes the opening lot.
+        let zero = try OpeningCorrectionFixture.review(fixture, read: read, quantity: "0", cost: nil)
+        read = try fixture.read(
+            read.ledger.applying(OpeningCorrectionFixture.command(zero, fixture: fixture), at: fixture.instant).book)
+        let action = try InvestmentActionFixture.prepare(
+            fixture, read: read, kind: .correction(quantity: .init("3"), addedCost: Money("30", currency: .eur)))
+        let up = try read.ledger.applying(action.command, at: fixture.instant).book
+        let current = try fixture.read(up)
+        let reversal = try NativeActionReversalPreparation.prepare(
+            position: up.capital.holdings[0].position.id, action: action.review.action.id,
+            reason: "Synthetic reversal", read: current, deviceID: fixture.device, operationID: UUID(),
+            at: fixture.instant, cutoff: fixture.day, timeZoneIdentifier: "UTC")
+        read = try fixture.read(up.applying(reversal.command, at: fixture.instant).book)
+        let book = try correct(read, fixture: fixture)
+        let lots = book.capital.holdings[0].records.lots
+        #expect(Set(lots.map(\.id)).count == lots.count)
+        #expect(lots.filter { $0.metadata.state.hasFinancialEffect }.map(\.basis.quantity) == [try ExactDecimal("12")])
+        #expect(try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space) == book)
+    }
+
     @Test func aRemovedLotOfAReversedCorrectionKeepsItsOwnMetadata() throws {
         let fixture = try NativeLedgerFixture()
         let read = try reversed(
