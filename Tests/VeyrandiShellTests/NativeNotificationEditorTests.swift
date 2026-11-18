@@ -27,6 +27,21 @@ struct NativeNotificationEditorTests {
         #expect(accepted.time.minute == 37)
         #expect(!accepted.dailyLoggingEnabled)
     }
+
+    @Test("A field without a local edit follows the accepted settings, so a followed device zone is not undone")
+    func uneditedFieldFollowsAcceptedSettings() throws {
+        var editor = NativeNotificationEditor()
+        editor.receive(
+            try NativeNotificationPreferences(
+                dailyLoggingEnabled: true, time: .init(hour: 21, minute: 37), timeZoneID: "Europe/Berlin"))
+        editor.time = Date(timeIntervalSinceReferenceDate: 31_320)
+        // The app moved the schedule to the new device zone while Settings stayed open.
+        editor.receive(
+            try NativeNotificationPreferences(
+                dailyLoggingEnabled: true, time: .init(hour: 21, minute: 37), timeZoneID: "Asia/Tbilisi"))
+        #expect(editor.zone == "Asia/Tbilisi")
+        #expect(editor.time == Date(timeIntervalSinceReferenceDate: 31_320))
+    }
 }
 
 @MainActor

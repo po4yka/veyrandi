@@ -3,18 +3,22 @@
     import VeyrandiApplication
 
     struct NativeDiagnosticsLink: View {
+        /// The store reads a file, which does not tell this row about a change that the page made.
+        @State private var enabled = false
+
         var body: some View {
             if let store = NativeDiagnosticsStore.standard {
                 NavigationLink {
                     NativeDiagnosticsPage(store: store)
                 } label: {
                     LabeledContent {
-                        Text.shell(store.isEnabled ? "On" : "Off")
+                        Text.shell(enabled ? "On" : "Off")
                     } label: {
                         Text.shell("Diagnostics")
                     }
                 }
                 .accessibilityIdentifier("native.settings.diagnostics")
+                .onAppear { enabled = store.isEnabled }
             }
         }
     }
