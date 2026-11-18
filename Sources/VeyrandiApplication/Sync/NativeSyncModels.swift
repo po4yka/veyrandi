@@ -90,7 +90,7 @@ public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
 
 /// Authenticated, unencrypted header of one record. It binds the ciphertext to its book, object, and key epoch.
 public struct NativeSyncHeader: Hashable, Sendable {
-    public static let format = "veyrandi-sync-command-1"
+    public static let format = "veyrandi-sync-command-2"
     /// A device record: the name and the last sync of one device, encrypted like a command.
     public static let deviceFormat = "veyrandi-sync-device-1"
     /// A removal record: whether one device is removed. Only Remove device and Join write it, so the device record
@@ -146,18 +146,28 @@ public struct NativeSyncEnvelope: Hashable, Sendable {
 /// One accepted command in the transport form of the ledger adapter. The order key is the same on every device.
 public struct NativeSyncCommand: Hashable, Sendable {
     public let operationID: UUID
+    /// The place of the command in the fixed order. A device gives a new command the next number after the
+    /// newest command that it has, so a command sorts after each command that its device knew, whatever the
+    /// clocks of the devices say. The commit time orders only commands with one number, which no device knew of
+    /// each other.
+    public let order: UInt64
     public let committedAt: Date
     public let payload: Data
 
-    public init(operationID: UUID, committedAt: Date, payload: Data) {
+    /// No command has a larger order. A record with a larger one is not readable, so a next order always exists.
+    public static let maximumOrder: UInt64 = 1 << 62
+
+    public init(operationID: UUID, order: UInt64, committedAt: Date, payload: Data) {
         self.operationID = operationID
+        self.order = order
         self.committedAt = committedAt
         self.payload = payload
     }
 
     /// Every device applies commands in this order, so every device reaches the same book.
     public static func precedes(_ lhs: Self, _ rhs: Self) -> Bool {
-        (lhs.committedAt, lhs.operationID.uuidString) < (rhs.committedAt, rhs.operationID.uuidString)
+        (lhs.order, lhs.committedAt, lhs.operationID.uuidString)
+            < (rhs.order, rhs.committedAt, rhs.operationID.uuidString)
     }
 }
 

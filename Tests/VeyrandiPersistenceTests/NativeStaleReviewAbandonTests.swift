@@ -18,11 +18,15 @@ struct NativeStaleReviewAbandonTests {
         let ledger = try SwiftDataLedgerRepository(storeURL: fixture.ledgerURL, spaceID: space, localOwner: base.owner)
         let local = try await ledger.commit(
             base.command("local", [.account(base.destination)]), expectedBasis: fixture.source.basis, at: base.instant)
+        let unit = try await ledger.commit(
+            base.command("local unit", [.unit(base.destinationUnit)]), expectedBasis: local.read.basis,
+            at: base.instant)
         let review = try NativeReviewedLedgerCommand(
-            command: base.command("stale", [.account(base.source)]), source: local.read, preparedAt: base.instant)
+            command: base.command("stale", [.account(base.source)]), source: unit.read, preparedAt: base.instant)
         try await fixture.reviews.retain(review)
 
-        // Another device saved an earlier command, so this device rebuilds its book and raises its access generation.
+        // Another device saved its first command, which sorts before the second local one: this device rebuilds
+        // its book and raises its access generation.
         let earlierInstant = base.instant.addingTimeInterval(-100)
         let other = try SwiftDataLedgerRepository(
             storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: base.owner)
