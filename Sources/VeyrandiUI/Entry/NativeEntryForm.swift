@@ -313,11 +313,18 @@
         /// The typed amount in its own currency, also when the rate is still missing.
         private var parsedInputAmount: Money? {
             guard let draft = entry.draft, let source = unit(draft.source) else { return nil }
-            guard
-                let amount = try? LocalizedMoneyInput.parse(
-                    draft.amountText, currency: draft.foreignCurrency ?? source.currency, locale: inputLocale),
-                amount.isPositive
-            else { return nil }
+            let currency = draft.foreignCurrency ?? source.currency
+            var amount = try? LocalizedMoneyInput.parse(draft.amountText, currency: currency, locale: inputLocale)
+            // Save evaluates a sum that is still in the field, so the sum must not disable Save.
+            if amount == nil, entry.defaults?.arithmetic == true,
+                let value = try? NativeEntryArithmetic.evaluate(
+                    draft.amountText, maximumFractionDigits: currency.minorUnits,
+                    localeIdentifier: inputLocale.identifier)
+            {
+                let sum = Money(value, currency: currency)
+                if (try? sum.requireEntryPrecision()) != nil { amount = sum }
+            }
+            guard let amount, amount.isPositive else { return nil }
             return amount
         }
         private var parsedAmounts: NativeEntryAmounts? {

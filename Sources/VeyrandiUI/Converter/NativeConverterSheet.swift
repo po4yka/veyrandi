@@ -10,6 +10,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var amount = ""
         @State private var source: String?
         @State private var target: String?
@@ -61,6 +62,7 @@
                     }
                 }
                 .accessibilityIdentifier("native.converter")
+                .task { if session?.hasLoaded == false { await session?.load() } }
             }
         }
 
@@ -78,6 +80,8 @@
 
         private enum Outcome {
             case empty, invalid, unavailable
+            /// The saved rates are not read yet, or their read failed: that is not "no rate for this pair".
+            case ratesLoading, ratesUnreadable
             case value(NativeConversion)
         }
 
@@ -93,17 +97,23 @@
                 else { return .invalid }
                 return .value(value)
             }
-            guard let today = NativeFinancialDay.from(Date()),
-                let value = try? NativeCurrencyConverter.convert(
-                    money, to: targetCurrency, rates: session?.value?.activeRates ?? [], today: today)
+            guard let rates = session?.value?.activeRates else {
+                return session?.isLoading == true ? .ratesLoading : .ratesUnreadable
+            }
+            // The same day as the other screens: rate age and future rates follow the reference day.
+            guard let today = NativeFinancialDay.current(referenceDate),
+                let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, rates: rates, today: today)
             else { return .unavailable }
             return .value(value)
         }
 
         @ViewBuilder private var result: some View {
             switch outcome {
-            case .empty:
+            case .empty, .ratesLoading:
                 EmptyView()
+            case .ratesUnreadable:
+                Section { Text.shell("The saved rates could not be read. Enter a rate below.") }
+                    .accessibilityIdentifier("native.converter.ratesUnreadable")
             case .invalid:
                 Section { Text.shell("Check the amount, the two currencies, and the rate.") }
             case .unavailable:

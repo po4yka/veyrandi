@@ -7,7 +7,7 @@ import VeyrandiUI
 
 @MainActor
 struct NativeScopedEntrySettingsTests {
-    @Test func independentPagesRetainOtherScopesAndRejectStaleWrites() async throws {
+    @Test func independentPagesRetainOtherScopesAndSaveOnNewestPreferences() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -23,15 +23,13 @@ struct NativeScopedEntrySettingsTests {
         #expect(await accountPage.selectAccount(firstUnit, in: first))
         #expect(try await store.read().mode == .fullForm)
         #expect(Set(try await store.read().defaultUnits) == [firstUnit, secondUnit])
-        #expect(await modePage.applyMode(.amountFirst) == false)
-        #expect(modePage.failed)
-        #expect(try await store.read().mode == .fullForm)
-        await modePage.load()
+        // The mode page read the preferences before the account page saved. Its own change still saves, on the
+        // newest preferences, and keeps the account that the other page chose.
         #expect(await modePage.applyMode(.amountFirst))
+        #expect(!modePage.failed)
         #expect(Set(try await store.read().defaultUnits) == [firstUnit, secondUnit])
-        #expect(await accountPage.selectAccount(nil, in: first) == false)
-        await accountPage.load()
         #expect(await accountPage.selectAccount(nil, in: first))
+        #expect(try await store.read().mode == .amountFirst)
         let reopened = try SwiftDataEntryDefaultsStore(storeURL: url)
         let final = try await reopened.read()
         #expect(final.mode == .amountFirst)

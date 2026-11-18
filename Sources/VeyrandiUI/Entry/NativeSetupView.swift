@@ -26,6 +26,8 @@
         @State private var pending: LedgerCommand?
         @State private var saveInstant: Date?
         @State private var pendingBasis: CalculationReadBasis?
+        /// The last command that was sent and not accepted. A changed or refused attempt cannot use its identity.
+        @State private var lastAttempt: (command: LedgerCommand, basis: CalculationReadBasis)?
 
         init(purpose: Purpose, onAccepted: @escaping () -> Void) {
             self.purpose = purpose
@@ -260,6 +262,23 @@
         private func save() async {
             guard canSave, let opening = parsedOpening else { return }
             if pending == nil {
+                if let last = lastAttempt {
+                    // The earlier attempt can have a kept review with this operation identity. A new command under
+                    // the same identity would always conflict, so that review is removed and the identity replaced.
+                    let operationID = last.command.identity.operationID
+                    if ledger.pendingReviews.contains(where: { $0.operationID == operationID }) {
+                        switch await ledger.abandonReviewedCommand(
+                            operationID: operationID, payloadDigest: last.command.identity.payloadDigest,
+                            expectedBasis: last.basis)
+                        {
+                        case .saved: onAccepted(); return
+                        case .blocked: return
+                        case .discarded: break
+                        }
+                    }
+                    identity = NativeAccountSetup()
+                    lastAttempt = nil
+                }
                 guard let basis = ledger.financialRead?.basis else { return }
                 let instant = Date()
                 var calendar = Calendar(identifier: .gregorian)
@@ -276,8 +295,12 @@
                 pendingBasis = basis
             }
             guard let pending, let saveInstant, let pendingBasis else { return }
+            lastAttempt = (pending, pendingBasis)
             if await ledger.commit(pending, expectedBasis: pendingBasis, at: saveInstant) {
                 onAccepted()
+            } else if ledger.failure != .unknownOutcome {
+                // Nothing was saved. The next attempt reads the current data; the old basis would conflict again.
+                self.pending = nil
             }
         }
     }

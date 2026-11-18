@@ -10,6 +10,7 @@
         var limit: Int?
         let select: (NativeEntryDraft) -> Void
         @State private var deleting: NativeEntryDraft?
+        @State private var deleteFailed = false
 
         init(
             entry: NativeEntrySession, hidden: Bool, limit: Int? = nil, select: @escaping (NativeEntryDraft) -> Void
@@ -55,6 +56,11 @@
                     }
                 } header: {
                     Text.shell("Drafts · \(entry.retained.count)")
+                } footer: {
+                    if deleteFailed {
+                        Text.shell("The draft was not deleted. Try again.")
+                            .accessibilityIdentifier("native.entry.draft.delete.failed")
+                    }
                 }
                 .confirmationDialog(
                     Text.shell("Delete this draft?"),
@@ -62,7 +68,7 @@
                     titleVisibility: .visible
                 ) {
                     Button(role: .destructive) {
-                        if let value = deleting { Task { _ = await entry.deleteRetained(value) } }
+                        if let value = deleting { Task { deleteFailed = await !entry.deleteRetained(value) } }
                     } label: {
                         Text.shell("Delete draft")
                     }
