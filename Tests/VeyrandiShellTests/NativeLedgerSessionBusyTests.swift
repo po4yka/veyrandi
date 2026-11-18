@@ -148,4 +148,45 @@ struct NativeLedgerSessionBusyTests {
         #expect(session.failure == .save)
         #expect(!session.reviewStorageUnavailable)
     }
+
+    @Test("A save that is refused while another save runs has a failure, so no caller reads it as saved")
+    func refusalWhileAnotherSaveRunsIsAFailure() async throws {
+        let repository = try HeldRepository(space: space)
+        let session = try session(repository)
+        await session.load()
+        let basis = try #require(session.financialRead).basis
+        let first = try account("Cash"), second = try account("Card")
+        await repository.holdNextRead()
+        let running = Task { await session.commit(first, expectedBasis: basis, at: instant) }
+        await repository.waitUntilReadIsHeld()
+        #expect(session.isSaving)
+        #expect(await session.commit(second, expectedBasis: basis, at: instant) == false)
+        #expect(session.failure == .save)
+        await repository.releaseRead()
+        #expect(await running.value)
+        #expect(session.failure == nil)
+        #expect(session.book?.accounts.map(\.name) == ["Cash"])
+    }
+
+    @Test("A failed command of a form that will not send it again leaves no unfinished change")
+    func refusedOneAttemptCommandLeavesNoKeptReview() async throws {
+        let repository = try HeldRepository(space: space)
+        let session = try session(repository)
+        await session.load()
+        let basis = try #require(session.financialRead).basis
+        let command = try account("Cash")
+        await repository.failCommits(with: CocoaError(.fileWriteUnknown))
+        #expect(await session.commit(command, expectedBasis: basis, at: instant) == false)
+        #expect(session.pendingReviews.map(\.operationID) == [command.identity.operationID])
+        #expect(await session.releaseUnsaved(command, expectedBasis: basis) == .discarded)
+        #expect(session.pendingReviews.isEmpty)
+        #expect(session.failure == .save, "The cause of the failed save stays for the form")
+        let other = try account("Card")
+        #expect(await session.commitOnce(other, expectedBasis: basis, at: instant) == false)
+        #expect(session.pendingReviews.isEmpty)
+        #expect(session.failure == .save)
+        await repository.failCommits(with: nil)
+        #expect(await session.commitOnce(try account("Wallet"), expectedBasis: basis, at: instant))
+        #expect(session.book?.accounts.map(\.name) == ["Wallet"])
+    }
 }

@@ -156,7 +156,7 @@
                 let instant = NativeFinancialDay.instant(referenceDate)
                 do {
                     let command = try make(read.ledger, instant)
-                    failed = await !ledger.commit(command, expectedBasis: read.basis, at: instant)
+                    failed = await !ledger.commitOnce(command, expectedBasis: read.basis, at: instant)
                 } catch {
                     failed = true
                 }
@@ -262,7 +262,9 @@
             guard let check else { return }
             guard let command = check.command else { dismiss(); return }
             guard let read = ledger.financialRead else { failed = true; return }
-            if await ledger.commit(command, expectedBasis: read.basis, at: NativeFinancialDay.instant(referenceDate)) {
+            if await ledger.commitOnce(
+                command, expectedBasis: read.basis, at: NativeFinancialDay.instant(referenceDate))
+            {
                 dismiss()
             } else {
                 failed = true
@@ -332,7 +334,7 @@
                 let command = try NativeAccountManagement.addUnit(
                     currency, to: account.id, opened: today, unitID: .init(), book: read.ledger,
                     deviceID: ledger.deviceID, operationID: UUID(), at: instant)
-                if await ledger.commit(command, expectedBasis: read.basis, at: instant) {
+                if await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) {
                     dismiss()
                 } else {
                     failed = true

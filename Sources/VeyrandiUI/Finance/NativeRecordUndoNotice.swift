@@ -82,6 +82,8 @@ public final class NativeRecordUndoNotice {
         } else if ledger.failure == .unknownOutcome {
             message = .unknownOutcome
         } else if ledger.failure == .conflict {
+            // This undo is dropped, so its command leaves no kept review.
+            await ledger.releaseUnsaved(current.command, expectedBasis: current.basis)
             submission = nil; reversal = nil; message = .reviewChanged
         } else {
             message = .couldNotSave

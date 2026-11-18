@@ -306,11 +306,7 @@
         }
         /// The day of a new record: the day that a caller asked for, or today.
         private var today: FinancialDate? {
-            if let requested = shell.addDate { return requested }
-            let parts = Calendar(identifier: .gregorian).dateComponents(
-                [.year, .month, .day], from: referenceDate ?? Date())
-            guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return try? FinancialDate(year: year, month: month, day: day)
+            shell.addDate ?? NativeFinancialDay.current(referenceDate)
         }
         private func openForm() {
             let draft = entry?.draft

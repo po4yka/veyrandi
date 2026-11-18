@@ -66,6 +66,8 @@
                     })
             }
             .interactiveDismissDisabled(commit.locked)
+            // A refused save leaves no kept review after the form closes.
+            .onDisappear { Task { await commit.release(ledger: ledger) } }
         }
 
         private func store(_ choice: NativeRecordPlaceChoice) async {

@@ -11,13 +11,15 @@
         let purchase: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
             NavigationStack {
                 if let book = ledger.book, let money = try? NativePurchaseRefund.remaining(of: purchase, in: book) {
                     NativeRecordRefundForm(
                         purchase: purchase, remaining: money,
-                        creditCurrency: NativePurchaseRefund.creditCurrency(of: purchase, in: book), locale: locale)
+                        creditCurrency: NativePurchaseRefund.creditCurrency(of: purchase, in: book), locale: locale,
+                        today: NativeFinancialDay.instant(referenceDate))
                 }
             }
         }
@@ -43,14 +45,14 @@
         @FocusState private var focused: Field?
 
         /// `locale` is the locale that the form parses with, so the first amount reads back as written.
-        init(purchase: LedgerEvent, remaining: Money, creditCurrency: Currency?, locale: Locale) {
+        init(purchase: LedgerEvent, remaining: Money, creditCurrency: Currency?, locale: Locale, today: Date) {
             self.purchase = purchase
             self.remaining = remaining
             self.creditCurrency = creditCurrency
             _amount = State(initialValue: NativeOverviewInputText.number(remaining.amount, locale: locale))
             _date = State(
-                initialValue: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, Date()) }
-                    ?? Date())
+                initialValue: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, today) }
+                    ?? today)
         }
 
         private var money: Money? {
@@ -100,6 +102,8 @@
             .navigationTitle(Text.shell("Record a refund"))
             .toolbarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(commit.locked)
+            // A refused save leaves no kept review after the form closes.
+            .onDisappear { Task { await commit.release(ledger: ledger) } }
             .toolbar { toolbar }
         }
 

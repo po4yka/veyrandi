@@ -46,6 +46,13 @@ public final class NativeCorrectionSubmission {
         saved = await ledger.commit(pending.command, expectedBasis: pending.basis, at: instant, origin: origin)
         failure = saved ? nil : ledger.failure ?? .save
     }
+    /// The form closes. A review that was not saved does not stay in Unfinished changes; an unknown outcome keeps
+    /// it, because only the exact command can settle it.
+    public func close() async {
+        guard !saved, !isSubmitting, let review = pending, failure != .unknownOutcome else { return }
+        if await ledger.releaseUnsaved(review.command, expectedBasis: review.basis) == .saved { saved = true }
+    }
+
     @discardableResult
     public func reviewAgain() async -> Bool {
         guard !isSubmitting, !saved, !ledger.isSaving, !ledger.isLoading else { return false }

@@ -17,6 +17,9 @@
         /// A choice made on this page; without one, the page keeps the session choice or follows the interface.
         @State private var chosenLanguage: NativeAnalysisLanguage?
         @State private var draft = ""
+        /// The question of the run in progress. It is apart from the composer, so "Ask again" or "Try again" does
+        /// not replace a text that the person typed and did not send.
+        @State private var sentQuestion = ""
         @State private var period = NativeSpendingPeriodChoice.month
         @State private var periodStart = Calendar.current.date(byAdding: .day, value: -13, to: Date()) ?? Date()
         /// Nil keeps every active account in scope.
@@ -304,18 +307,19 @@
             case .tryAgain: retry(retrying: true)
             case .reviewAgain: reviewAgain()
             case .changeContext:
-                if let text = session?.retainedRequest?.conversation.question { draft = text }
+                if draft.isEmpty, let text = session?.retainedRequest?.conversation.question { draft = text }
                 scopeSheet = true
             case .chooseRoute, .replaceKey: routeSettings = true
             case .checkAgain: reload()
             }
         }
 
-        /// The draft leaves the composer only when the run starts. A failure before the run saved returns it.
+        /// A question from the composer leaves it only when the run starts. A failure before the run saved returns
+        /// it. A text that is not the sent question stays in the composer.
         private func perform() {
             guard let session, let disclosure else { return }
-            let sent = draft
-            draft = ""
+            let sent = sentQuestion
+            if draft.trimmingCharacters(in: .whitespacesAndNewlines) == sent { draft = "" }
             Task {
                 await session.performReviewed(disclosure: disclosure)
                 if case .request = session.failure, draft.isEmpty { draft = sent }
@@ -391,12 +395,13 @@
                 let reviewed = await session.ask(disclosure: disclosure, retrying: retrying) { thread in
                     try request(question: text, thread: thread, review: review)
                 }
+                sentQuestion = text
                 guard reviewed else {
-                    draft = text
+                    // The question returns to an empty composer for a correction; an unsent text has priority.
+                    if draft.isEmpty { draft = text }
                     if session.failure == nil { invalid = true }
                     return
                 }
-                draft = text
                 invalid = false
                 if session.needsReview { reviewSheet = true } else { perform() }
             }

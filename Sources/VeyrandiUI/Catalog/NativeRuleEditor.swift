@@ -61,6 +61,8 @@
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(submission?.saved != true)
+            // A review that was not saved does not stay in Unfinished changes after the form closes.
+            .onDisappear { Task { await submission?.close() } }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
                     Task { if await submission?.reviewAgain() == true { dismiss() } }

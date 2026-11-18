@@ -110,6 +110,18 @@ struct NativeCaptureReviewTests {
         #expect(NativeCaptureReview.issues(card, unit: fixture.entry.sourceUnit) == [.invalidAmount])
     }
 
+    @Test(arguments: ["en_US", "en_IN", "de_DE", "ru_RU", "ar_EG"])
+    func formDraftAmountReadsBackInTheLocaleOfTheForm(identifier: String) throws {
+        let fixture = try ReviewFixture()
+        let card = try #require(try fixture.cards("rent 1234567 every month").first)
+        let form = NativeCaptureReview.formDraft(
+            card, spaceID: fixture.entry.space, unit: fixture.entry.sourceUnit, today: fixture.entry.day,
+            locale: Locale(identifier: identifier))
+        let read = try NativeLocalizedDecimalInput.parse(
+            form.amountText, maximumFractionDigits: 2, localeIdentifier: identifier)
+        #expect(read == (try ExactDecimal("1234567")))
+    }
+
     @Test func formDraftKeepsAnotherCurrencyOutOfTheAmount() throws {
         let fixture = try ReviewFixture()
         let card = try #require(try fixture.cards("taxi $12").first)
