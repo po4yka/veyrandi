@@ -68,6 +68,29 @@ struct NativeCaptureGapTests {
         #expect(money.currencyCode == "GBP")
     }
 
+    @Test("Pounds before a product are a weight when the passage has a price")
+    func weightWithoutOf() throws {
+        func item(_ text: String) throws -> NativeCaptureItem {
+            try #require(NativeCaptureParser.parse(try input(text)).items.first)
+        }
+        let cheese = try item("2 pounds cheese 5.40")
+        #expect(cheese.amount == (try ExactDecimal("5.40")))
+        #expect(cheese.currencyCode == nil)
+        #expect(cheese.issues.isEmpty)
+        #expect(try item("3 pound steak $12").amount == (try ExactDecimal("12")))
+        // The only number of a passage is its amount.
+        let alone = try item("2 pounds cheese")
+        #expect(alone.amount == (try ExactDecimal("2")))
+        #expect(alone.currencyCode == "GBP")
+        // A function word after the unit is not a product, and two such numbers are still two amounts.
+        let paid = try item("paid 20 pounds for 2 pounds cheese")
+        #expect(paid.amount == (try ExactDecimal("20")))
+        #expect(paid.currencyCode == "GBP")
+        #expect(try item("20 pounds dinner 5 pounds tip").issues == [.severalAmounts])
+        // A bare count is not a price, so the pounds stay an amount.
+        #expect(try item("25 pounds taxi for 2 people").issues == [.severalAmounts])
+    }
+
     @Test("A refund is money in", arguments: ["Refund 500 RUB Synthetic Shop", "Возврат 500 RUB Синтетика"])
     func refund(text: String) throws {
         let item = try #require(NativeCaptureParser.parse(try input(text)).items.first)

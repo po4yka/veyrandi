@@ -260,6 +260,8 @@ extension NativeCaptureParser {
         let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         var result: [AmountMatch] = []
+        // The places in `result` of the numbers that stand before "pounds" and a product.
+        var weights: [Int] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             guard let range = Range(match.range, in: text),
                 !excluded.contains(where: { $0.overlaps(range) }),
@@ -278,8 +280,17 @@ extension NativeCaptureParser {
             }
             let lower = prefix?.start ?? range.lowerBound
             let upper = suffix?.end ?? range.upperBound
+            if prefix == nil, isProductWeight(after: range.upperBound, in: text) { weights.append(result.count) }
             result.append(.init(range: lower..<upper, value: value, currencyCode: prefix?.code ?? suffix?.code))
         }
+        // "2 pounds cheese 5.40": next to a price the number before the unit is a quantity. A price has a currency
+        // or a decimal part; a bare count, as in "25 pounds taxi for 2 people", is not one. Alone the number is the
+        // amount of the passage, and two such numbers stay two amounts.
+        let hasPrice = result.indices.contains { index in
+            !weights.contains(index)
+                && (result[index].currencyCode != nil || text[result[index].range].contains { $0 == "." || $0 == "," })
+        }
+        if hasPrice { result = result.indices.filter { !weights.contains($0) }.map { result[$0] } }
         return result
     }
 
@@ -330,6 +341,15 @@ extension NativeCaptureParser {
     /// "2 pounds of cheese" is a weight, so the number before it is a quantity and not an amount.
     private static func isWeight(after index: String.Index, in text: String) -> Bool {
         matches(#"^[ \u00A0]?pounds?\s+of(?!\p{L})"#, in: String(text[index...].prefix(16)))
+    }
+
+    /// "2 pounds cheese": the unit stands directly before a word that is not a function word. Such a number is a
+    /// weight only when the passage also has a price.
+    private static func isProductWeight(after index: String.Index, in text: String) -> Bool {
+        let words = #"of|for|on|at|in|to|from|per|each|and|or|a|an|the|by|with"#
+        return matches(
+            #"^[ \u00A0]?pounds?[ \u00A0]+(?!(?:"# + words + #")(?!\p{L}))\p{L}"#,
+            in: String(text[index...].prefix(24)))
     }
 
     /// A known symbol, another currency symbol (an unknown currency), or an upper-case ISO code before the number.
