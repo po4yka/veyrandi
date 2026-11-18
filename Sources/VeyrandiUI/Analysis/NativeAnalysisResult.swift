@@ -45,7 +45,9 @@
 
         /// A cloud run that ended without a reported charge after the request may have reached the provider.
         var chargeUnknown: Bool {
-            guard prepared.model.provider != nil, selection?.usage?.chargeUSD == nil else { return false }
+            guard prepared.model.provider != nil, usage?.chargeUSD == nil else { return false }
+            // A reply that arrived was work that the provider can charge for, whatever stopped it after that.
+            if withheldUsage != nil { return true }
             if mayStillCharge { return true }
             return failure?.mayHaveCharge == true
         }

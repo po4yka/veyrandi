@@ -5,9 +5,13 @@ public extension NativeAnalysisRecord {
         _ = try prepared.validatedContext()
         switch state {
         case .generating, .unknown:
-            guard selection == nil, failure == nil else { throw NativeAnalysisFailure.invalidOutput }
+            guard selection == nil, failure == nil, withheldUsage == nil else {
+                throw NativeAnalysisFailure.invalidOutput
+            }
         case .validated:
-            guard let selection, failure == nil else { throw NativeAnalysisFailure.invalidOutput }
+            guard let selection, failure == nil, withheldUsage == nil else {
+                throw NativeAnalysisFailure.invalidOutput
+            }
             _ = try prepared.answer(selection.reply)
         case .cancelled:
             guard selection == nil, failure == .cancelled else { throw NativeAnalysisFailure.invalidOutput }

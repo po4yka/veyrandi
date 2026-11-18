@@ -72,7 +72,8 @@ struct AnalysisWireRecord: Codable {
     let state: String
     let spending: AnalysisWireSpending
     /// The usage that a cloud provider reported, kept with the result. A usage that reports no field is still a
-    /// usage, so its presence is stored apart from its fields.
+    /// usage, so its presence is stored apart from its fields. A record with a reply holds it as the usage of that
+    /// reply; a record without one holds it as the usage of a reply that was withheld.
     let hasUsage: Bool
     let inputTokens: Int?
     let outputTokens: Int?
@@ -94,10 +95,10 @@ struct AnalysisWireRecord: Codable {
         contextSize = prepared.model.contextSize; runtime = prepared.model.runtime
         state = AnalysisWireState.name(value.state)
         spending = .init(prepared.spending)
-        hasUsage = value.selection?.usage != nil
-        pricing = value.selection?.usage?.calculatedFrom.map(AnalysisWirePricing.init)
-        inputTokens = value.selection?.usage?.inputTokens; outputTokens = value.selection?.usage?.outputTokens
-        reportedCostUSD = value.selection?.usage?.reportedCostUSD
+        hasUsage = value.usage != nil
+        pricing = value.usage?.calculatedFrom.map(AnalysisWirePricing.init)
+        inputTokens = value.usage?.inputTokens; outputTokens = value.usage?.outputTokens
+        reportedCostUSD = value.usage?.reportedCostUSD
         estimateUSD = prepared.estimateUSD.map { "\($0)" }
         failure = value.failure?.rawValue; revision = value.revision.rawValue
     }
@@ -123,7 +124,7 @@ struct AnalysisWireRecord: Codable {
             guard let value = NativeAIProvider(rawValue: $0) else { throw LedgerPersistenceError.invalidArchive }
             return value
         }
-        guard format == 1, contextSize.map({ $0 > 0 }) ?? true, reply != nil || !hasUsage,
+        guard format == 1, contextSize.map({ $0 > 0 }) ?? true,
             cloud != nil || model == NativeAnalysisModelInfo.onDeviceModelID,
             !model.isEmpty, !runtime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else { throw LedgerPersistenceError.invalidArchive }
@@ -158,7 +159,7 @@ struct AnalysisWireRecord: Codable {
         let record = try NativeAnalysisRecord(
             prepared: prepared, state: AnalysisWireState.value(state),
             selection: try reply.map { .init(reply: $0.value(), usage: try usage()) },
-            failure: decodedFailure, revision: .init(revision))
+            failure: decodedFailure, withheldUsage: reply == nil ? try usage() : nil, revision: .init(revision))
         try record.validate()
         return record
     }

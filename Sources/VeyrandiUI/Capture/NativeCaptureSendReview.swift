@@ -181,8 +181,6 @@
             case .transcript(let count): text("The transcript (\(count) characters)")
             case .recognizedText(let count, let pages): text("Recognized text (\(count) characters, \(pages) pages)")
             case .categoryNames(let count): text("Names of \(count) categories")
-            case .today: text("Today's date")
-            case .language: text("The input language")
             }
         }
 

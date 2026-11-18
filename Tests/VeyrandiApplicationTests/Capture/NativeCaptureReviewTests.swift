@@ -175,8 +175,8 @@ struct NativeCaptureReviewTests {
         let envelope = NativeCaptureEnvelope(
             input: input, recipient: .init(name: "Example", payer: "Your API account"))
         #expect(envelope.payload == "coffee 4.50")
-        #expect(envelope.sent == [.transcript(characters: 11), .categoryNames(count: 1), .today, .language])
+        #expect(envelope.sent == [.transcript(characters: 11), .categoryNames(count: 1)])
         #expect(envelope.kept == [.audio, .accounts, .balances, .otherRecords, .location])
-        #expect(abs(envelope.sentShare - 4.0 / 9.0) < 0.000_1)
+        #expect(abs(envelope.sentShare - 2.0 / 7.0) < 0.000_1)
     }
 }
