@@ -110,6 +110,15 @@ import VeyrandiCore
         #expect(try report.rows.first?.cashFlow?.value == .zero)
         #expect(report.totals.netSpending.value == (try ExactRational(ExactDecimal("200"))))
     }
+
+    /// An empty movement list has no direction; it must not read as income and expense together.
+    @Test func interestWithoutMovementsHasNoFlowKind() throws {
+        let base = try FinancialEngineFixture()
+        let part = try EventComponent(metadata: base.metadata, purpose: .interest, amount: Money("5", currency: .usd))
+        #expect(throws: DomainValidationError.missingReference("component movement")) {
+            try ReportFlow.kind(component: part, movements: [])
+        }
+    }
 }
 
 private extension FinancialEngineFixture {
