@@ -88,6 +88,10 @@ class AdaptiveLaneCommandTests(unittest.TestCase):
         (self.root / "tools/snapshot_environment.py").write_text(
             "print('xcode27-ios27')\n", encoding="utf-8",
         )
+        (self.root / "tools/stage-ui-fixtures.py").write_text(
+            "import sys\nfrom pathlib import Path\nPath('.fixtures-staged').write_text(sys.argv[1])\n",
+            encoding="utf-8",
+        )
         self.command("xcrun", '''
 printf "%s\\n" "$@" >> "$LANE_XCRUN_ARGUMENTS_PATH"
 if [ "$1" = simctl ]; then
@@ -445,6 +449,17 @@ done
         selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests/NativeTransactionsTests",
                                       "-only-testing:VeyrandiUITests/ShellPrivacyTests/testHidden"])
+
+    def test_only_the_lanes_with_capture_tests_stage_their_fixtures(self):
+        staged = self.root / ".fixtures-staged"
+        for lane, expected in (("unit", False), ("e2e", False), ("ui", True), ("all", True)):
+            with self.subTest(lane=lane):
+                staged.unlink(missing_ok=True)
+                result = self.run_lane(lane, "iPhone-17")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(staged.exists(), expected)
+                if expected:
+                    self.assertEqual(staged.read_text(), "dedicated-device")
 
     def test_unit_filters_accept_swift_testing_names_in_nested_suites(self):
         result = self.run_lane("unit", "iPhone-17", filters=(

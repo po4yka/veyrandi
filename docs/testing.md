@@ -159,6 +159,12 @@ Xcode then runs the UI test classes on that many clones of the dedicated
 Simulator. Each clone is a separate booted device, so use only as many workers
 as memory and CPU allow. The default is one worker, and CI keeps one worker.
 
+The `ui` and `all` lanes first run `tools/stage-ui-fixtures.py`. It boots the
+dedicated Simulator, copies the synthetic files of `tools/ui-test-fixtures/` into
+its On My iPhone storage, and adds the synthetic receipt to its photo library one
+time. The file and photo capture tests open them with the system pickers.
+`tools/ci-ios.py` does not run this step yet.
+
 ### Inspect the running app
 
 AXe (pinned in `.mise.toml`, guided by the

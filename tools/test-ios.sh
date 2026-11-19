@@ -94,6 +94,10 @@ if [ "$lane" = all ] || [ "$lane" = snapshot ]; then
     VEYRANDI_SNAPSHOT_PROFILE="$(python3 tools/snapshot_environment.py "$VEYRANDI_SIMULATOR_ID" --require-baselines)"
     export VEYRANDI_SNAPSHOT_PROFILE
 fi
+# The file and photo capture tests open synthetic files and a receipt with the system pickers.
+if [ "$lane" = all ] || [ "$lane" = ui ]; then
+    python3 tools/stage-ui-fixtures.py "$VEYRANDI_SIMULATOR_ID"
+fi
 # Normal validation always compares; recording has a separate explicit command.
 export VEYRANDI_RECORD_SNAPSHOTS=0
 export TZ=UTC
