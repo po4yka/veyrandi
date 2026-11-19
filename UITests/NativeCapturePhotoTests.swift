@@ -61,6 +61,11 @@ extension NativeEntryTests {
         app.shellRootControl(.transactions).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
             .firstMatch
+        // The receipt has a fixed date, and Transactions shows one month. The stepper stops at the month of the
+        // earliest record, which is the receipt.
+        let previous = app.buttons["native.transactions.month.previous"]
+        XCTAssertTrue(previous.waitForExistence(timeout: shellTimeout))
+        for _ in 0..<24 where !row.exists && previous.isEnabled { previous.tap() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         row.tap()
         let attachment = app.buttons["native.attachment.row"]

@@ -238,12 +238,21 @@ final class ShellSpaceContextTests: XCTestCase {
         let start: XCUICoordinate
         if root == .overview {
             // The period label shares the row of the space Menu, which these drags move under the bar.
-            let scope = app.staticTexts["native.overview.scope"]
-            guard scope.exists, visible.contains(scope.frame) else {
-                XCTFail("Start the native ScrollView drag on its visible noninteractive scope label.")
+            // The hero of the cash flow block fills the first screen (Halo edition, `44865643`), so the scope
+            // label is below it. The drag starts on a text of the block that is no part of the summary button
+            // and that stays in the viewport after the drag.
+            let summary = app.buttons["summary.difference"].firstMatch
+            let button = summary.exists ? summary.frame : .null
+            let texts = app.otherElements["native.overview.block.cashFlow"].staticTexts.allElementsBoundByIndex
+            let text = texts.first {
+                let frame = $0.frame
+                return visible.contains(frame) && !button.intersects(frame) && frame.midY - distance > visible.minY
+            }
+            guard let text else {
+                XCTFail("Start the native ScrollView drag on a visible noninteractive text of the cash flow block.")
                 return false
             }
-            start = scope.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start = text.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         } else {
             start = app.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: visible.midX - app.frame.minX, dy: visible.midY - app.frame.minY))
