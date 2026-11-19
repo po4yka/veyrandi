@@ -65,9 +65,7 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
     }
 
     private func create(_ owner: Owner, _ app: XCUIApplication) async {
-        let create = app.buttons[owner.prefix + ".new"]
-        XCTAssertTrue(revealLazyRow(create, in: app))
-        create.tap()
+        chooseRootMoreItem(owner.prefix + ".new", in: app)
         let name = app.textFields[owner.prefix + ".name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap()
@@ -80,8 +78,12 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         }
         switch owner {
         case .budget:
-            app.textFields["native.budget.limit"].tap()
-            app.textFields["native.budget.limit"].typeText("150")
+            // The limit is below the currency rows, so it can be outside the window of the sheet.
+            let limit = app.textFields["native.budget.limit"]
+            lifeReveal(limit, in: app, inSheet: true)
+            limit.tap()
+            XCTAssertTrue(waitForNativeKeyboard(in: app))
+            limit.typeText("150")
         case .goal:
             app.textFields["native.goal.amount"].tap()
             app.textFields["native.goal.amount"].typeText("300")

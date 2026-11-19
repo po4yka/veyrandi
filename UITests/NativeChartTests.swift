@@ -12,7 +12,7 @@ final class NativeChartTests: XCTestCase {
         await createBudget(in: app)
         let prefix = "native.budget.row."
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The saved budget must be a Planning row.")
+        XCTAssertTrue(revealLazyRow(row, in: app), "The saved budget must be a Planning row.")
         let loaded = becomes { row.label.localizedCaseInsensitiveContains("left") }
         attach(app, "Planning budget row with status and bar", hierarchy: true)
         XCTAssertTrue(loaded, "The row combines its status text (left or over) into its label. Row: \(row.label)")

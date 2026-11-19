@@ -90,7 +90,7 @@ final class NativePlanningContrastTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(row, in: app), "The budget row is below the agenda and the lead block.")
         captureScreen(app, name: "Planning root before opening Budget")
         row.tap()
         XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
@@ -211,7 +211,7 @@ final class NativePlanningContrastTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(row, in: app), "The budget row is below the agenda and the lead block.")
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row."))
         originalBudgetRowID = rows.count == 1 ? row.identifier : nil
         row.tap()

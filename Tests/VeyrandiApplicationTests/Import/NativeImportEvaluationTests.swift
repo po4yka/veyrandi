@@ -48,6 +48,17 @@ struct NativeImportEvaluationTests {
         #expect(settings.decimalSeparator == ",")
     }
 
+    @Test("The Russian header for a description maps to the note, as Description does")
+    func descriptionHeader() throws {
+        for (text, header) in [
+            ("Дата;Описание;Сумма\n01.10.2026;Кафе;-5,50\n", "Описание"),
+            ("Date;Description;Amount\n01.10.2026;Cafe;-5,50\n", "Description"),
+        ] {
+            let file = try NativeImportFile.open(Data(text.utf8), fileName: "export.csv")
+            #expect(NativeImportSettings.suggested(for: file).columns[.note] == header)
+        }
+    }
+
     @Test("Rows map to existing and planned accounts, new groups, and new categories")
     func evaluation() throws {
         let context = try Self.context()

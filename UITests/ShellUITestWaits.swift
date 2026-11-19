@@ -27,6 +27,15 @@ extension XCTestCase {
         return clear()
     }
 
+    /// The avatar leaves the toolbar while the space menu of the root is out of view. A root that a test scrolled
+    /// returns to its top before the test reads the avatar.
+    @discardableResult
+    func revealRootTop(in app: XCUIApplication) -> XCUIElement {
+        let avatar = app.shellElement("shell.toolbar.avatar")
+        for _ in 0..<12 where !avatar.waitForExistence(timeout: 1) { app.swipeDown() }
+        return avatar
+    }
+
     /// Waits for typed text: on a keyboard without the typed letters, the field gets the rest of the text after
     /// `typeText` returns.
     func waitForValue(_ text: String, of field: XCUIElement) -> Bool {

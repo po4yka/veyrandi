@@ -33,7 +33,7 @@ final class NativePlanningDraftTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         let budgets = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row."))
-        XCTAssertTrue(budgets.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(budgets.firstMatch, in: app), "The budget row is below the agenda and the lead.")
         XCTAssertEqual(budgets.count, 1)
         XCTAssertTrue(budgets.firstMatch.label.contains("Paused budget"))
         XCTAssertFalse(draft.exists)
@@ -139,7 +139,8 @@ final class NativePlanningDraftTests: XCTestCase {
         XCTAssertTrue(pauseReady); guard pauseReady else { return false }
         pause.tap()
         XCTAssertTrue(app.shellElement("native.budget.form").waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(newBudget.waitForExistence(timeout: shellTimeout))
+        // New budget is an item of More, so the closed menu does not show it on the root.
+        XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
         XCTAssertFalse(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
                 .exists)

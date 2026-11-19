@@ -75,12 +75,17 @@ final class ShellToolbarTests: XCTestCase {
                 "The actual row must retain the full localized zero amount, without matching a larger amount suffix.")
             XCTAssertEqual(label.components(separatedBy: expected).count - 1, 1)
         case .transactions:
-            XCTAssertTrue(app.staticTexts[language == 0 ? "No matching records" : "Подходящих операций нет"].exists)
+            // An empty month names itself, for example "No records in Nov 2026".
+            let empty = NSPredicate(format: "label BEGINSWITH %@", language == 0 ? "No records in " : "Нет записей за ")
+            XCTAssertTrue(app.staticTexts.matching(empty).firstMatch.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(
                 app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count, 0)
         case .planning:
+            // A book with no budget leaves the Budgets block out, so Planning has no budget row and no empty text.
+            XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(
-                app.shellText("shell.empty.planning").label, language == 0 ? "No budget yet" : "Бюджета пока нет")
+                app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.")).count, 0)
+            XCTAssertFalse(app.shellText("shell.empty.planning").exists)
         case .analytics:
             XCTAssertTrue(
                 app.staticTexts[language == 0 ? "No spending in this period" : "В этом периоде расходов нет"]

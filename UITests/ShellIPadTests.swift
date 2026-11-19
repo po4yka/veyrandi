@@ -162,8 +162,9 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(app.shellElement("shell.space.menu").waitForNonExistence(timeout: shellTimeout))
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
             let originalQuery = field.value as? String
-            let emptyTitle = addLabel == "Add" ? "No matching records" : "Подходящих операций нет"
-            let result = app.staticTexts[emptyTitle]
+            // An empty month names itself after Close, for example "No records in Nov 2026".
+            let emptyTitle = addLabel == "Add" ? "No records in " : "Нет записей за "
+            let result = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", emptyTitle)).firstMatch
             XCTAssertTrue(field.exists, "Native Search must retain its original field before Close.")
             XCTAssertEqual(field.value as? String, originalQuery)
             XCTAssertTrue(shellTabButton(root, in: app).isSelected)
@@ -181,7 +182,7 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
             guard positionNativeRootControl(result, root: root, in: app, towardEndWhenAbsent: true) else { return }
             XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
-            XCTAssertEqual(result.label, emptyTitle)
+            XCTAssertGreaterThan(result.label.count, emptyTitle.count, "The empty month must state its name.")
             captureNativeHeader(result, root: root, in: app, name: "Original empty Transactions after native Close")
             _ = assertNativeSpaceHeader(root, russian: addLabel != "Add", in: app)
         }

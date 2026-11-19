@@ -110,7 +110,10 @@ final class NativeEntryTests: XCTestCase {
         let importFile = app.buttons["native.entry.import"]
         showCoreControl(importFile, in: app)
         XCTAssertTrue(importFile.exists)
-        app.shellElement("native.entry.manual").tap()
+        // Import is the last row, and the lazy chooser drops the Manual row while it is scrolled out of view.
+        let manual = app.buttons["native.entry.manual"]
+        showCoreControl(manual, in: app, searchUpward: true)
+        manual.tap()
         chooseAccount(app)
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
@@ -127,7 +130,10 @@ final class NativeEntryTests: XCTestCase {
         chooseAccount(app)
         amount.tap(); amount.typeText("12.50")
         await finishAmountInput(in: app)
-        XCTAssertTrue(app.shellElement("native.entry.duplicate").waitForExistence(timeout: shellTimeout))
+        // The hint is the last row of the lazy form, below the rows that the keyboard leaves in view.
+        let duplicate = app.shellElement("native.entry.duplicate")
+        showCoreControl(duplicate, in: app)
+        XCTAssertTrue(duplicate.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.save").isEnabled)
         capture(app, name: "Possible duplicate hint")
     }

@@ -115,6 +115,11 @@ final class NativeTypedRouteTests: XCTestCase {
     func testTransactionsQueryAndSelectionSurviveATabChange() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         selectShellRoot(.transactions, in: app)
+        // Select is a More item, and the presented search replaces the root toolbar, so selection starts first.
+        let select = revealRootMoreItem("native.transactions.select", in: app)
+        XCTAssertTrue(select.waitForExistence(timeout: shellTimeout))
+        select.tap()
+        XCTAssertTrue(app.buttons["native.transactions.trashSelection"].waitForExistence(timeout: shellTimeout))
         let search = app.shellElement("shell.toolbar.search")
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap()
@@ -123,10 +128,9 @@ final class NativeTypedRouteTests: XCTestCase {
         field.typeText("coffee")
         XCTAssertEqual(field.value as? String, "coffee")
         app.buttons["Search"].firstMatch.tap()
-        let select = revealRootMoreItem("native.transactions.select", in: app)
-        XCTAssertTrue(select.waitForExistence(timeout: shellTimeout))
-        select.tap()
-        XCTAssertTrue(app.buttons["native.transactions.trashSelection"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.buttons["native.transactions.trashSelection"].waitForExistence(timeout: shellTimeout),
+            "Selection mode must stay while the search is presented.")
 
         selectShellRoot(.overview, in: app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))

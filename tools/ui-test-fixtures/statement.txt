@@ -1,0 +1,6 @@
+Main account
+Opening balance 500.00
+20.09.2026 Fuel station 41.50
+21.09.2026 Bakery 6.80
+22.09.2026 Bookshop 23.90
+Closing balance 427.80

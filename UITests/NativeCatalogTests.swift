@@ -42,13 +42,13 @@ final class NativePayeeRuleTests: XCTestCase {
     }
 
     func testSavedPayeeRuleSuggestsCategoryAfterRestartWithoutSavingRecord() async {
-        await ruleJourney(arguments: ShellLaunch.english, categoryLabel: "Category", captureName: "EN")
+        await ruleJourney(arguments: ShellLaunch.english, categoryLabel: "All categories", captureName: "EN")
     }
 
     func testRussianLargestRuleReviewAndUnsavedReuse() async {
         await ruleJourney(
             arguments: ShellLaunch.russian + ShellLaunch.largestText,
-            categoryLabel: "Категория", captureName: "RU AX5 dark", darkLabel: "Тёмная")
+            categoryLabel: "Все категории", captureName: "RU AX5 dark", darkLabel: "Тёмная")
     }
 
     func testSelectedRuleAccountRemainsReadableAtLargestTextSize() async throws {

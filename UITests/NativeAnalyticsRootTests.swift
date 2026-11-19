@@ -62,6 +62,26 @@ final class NativeAnalyticsRootTests: XCTestCase {
             "Back from a report must return to the Analytics root, not Overview.")
     }
 
+    /// The story month can differ from the Analytics scope. The Cash flow link of a story moves the scope first.
+    func testStoryCashFlowLinkMovesTheScopeToTheStoryMonth() {
+        let app = launchAnalytics()
+        let caption = app.shellElement("native.analytics.caption")
+        XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
+        let month = caption.label
+        app.buttons["native.analytics.previous"].tap()
+        expectation(for: NSPredicate(format: "label != %@", month), evaluatedWith: caption)
+        waitForExpectations(timeout: shellTimeout)
+        open("native.analytics.story.current", in: app)
+        XCTAssertTrue(app.shellElement("native.story.page").waitForExistence(timeout: shellTimeout))
+        open("native.story.cashFlow", in: app)
+        XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
+        back(in: app)
+        XCTAssertTrue(app.shellElement("native.story.page").waitForExistence(timeout: shellTimeout))
+        back(in: app)
+        for _ in 0..<15 where !(caption.exists && caption.isHittable) { app.swipeDown() }
+        XCTAssertEqual(caption.label, month, "The scope is the month of the story, not the month before it.")
+    }
+
     func testCategoriesReportFiltersByAccountAndTheChipRemovesIt() {
         let app = launchAnalytics()
         open("native.analytics.report.categories", in: app)

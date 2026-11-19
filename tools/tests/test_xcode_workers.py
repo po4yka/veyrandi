@@ -18,6 +18,7 @@ class XcodeWorkerCommandTests(unittest.TestCase):
             shutil.copy(ROOT / "tools" / script, root / "tools" / script)
             prerequisites = {
                 "verify-project.py": "",
+                "stage-ui-fixtures.py": "",
                 "snapshot_environment.py": "print('xcode27-ios27')\n",
                 "analysis_scope.py": "",
                 "install-xcode-build-server.py": (

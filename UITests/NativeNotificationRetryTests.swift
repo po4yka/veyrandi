@@ -37,7 +37,9 @@ final class NativeNotificationRetryTests: XCTestCase {
         XCTAssertEqual(daily.value as? String, "0")
         let zone = app.shellElement("native.settings.dailyLoggingZone")
         XCTAssertTrue(zone.isEnabled)
-        XCTAssertTrue((zone.label + " " + (zone.value as? String ?? "")).contains("UTC"))
+        // A new book takes the zone of the device, and a field without an edit follows the accepted settings.
+        let zoneText = zone.label + " " + (zone.value as? String ?? "")
+        XCTAssertTrue(zoneText.contains(TimeZone.current.identifier), zoneText)
         let time = app.shellElement("native.settings.dailyLoggingTime")
         XCTAssertTrue(time.isEnabled)
         let screen = XCTAttachment(screenshot: app.screenshot())

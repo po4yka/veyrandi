@@ -227,13 +227,11 @@ final class NativeSubscriptionTests: XCTestCase {
         return (amount, doneInput)
     }
     private func setup(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        // At the largest text size the docked bar and its reason line cover the setup rows.
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
         let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Subscription cash")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
+        name.tap(); name.typeText("Subscription cash")
+        guard await typeSetupOpening("500", in: app) else { return }
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()

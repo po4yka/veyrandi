@@ -200,7 +200,8 @@ final class NativePurchaseRateTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.done"].tap()
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        // New budget is a command of the More menu, so it exists only while the menu is open.
+        XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
         // The undo banner floats above the tab bar and takes taps meant for the rows under it.
         let close = app.buttons["native.budget.notice.close"]
         if close.waitForExistence(timeout: 2) { close.tap() }

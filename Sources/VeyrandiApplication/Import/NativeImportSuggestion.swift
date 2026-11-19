@@ -14,7 +14,13 @@ extension NativeImportSettings {
         (.category, ["category", "категория", "kategorie"]),
         (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
         (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
-        (.note, ["note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение"]),
+        (
+            .note,
+            [
+                "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
+                "описание",
+            ]
+        ),
     ]
 
     public static func suggested(
