@@ -48,7 +48,8 @@ final class NativeCardSystemTests: XCTestCase {
         lifeReveal(lead, in: app)
         XCTAssertTrue(lead.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(lead.label.hasPrefix("You spent "), lead.label)
-        XCTAssertTrue(lead.label.contains(" of your €250.00 limit through "), lead.label)
+        // The lead states the first budget of the book, which is the 400 euro budget of the example book.
+        XCTAssertTrue(lead.label.contains(" of your €400.00 limit through "), lead.label)
         attach(app, "Planning lead")
     }
 
@@ -85,7 +86,8 @@ final class NativeCardSystemTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.done"].tap()
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        // New budget is a command of the More menu, so it exists only while the menu is open.
+        XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
     }
 
     private func finishInput(in app: XCUIApplication) {

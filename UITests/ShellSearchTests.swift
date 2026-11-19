@@ -32,8 +32,10 @@ final class ShellSearchTests: XCTestCase {
         let search = shellContextItem(.transactions, in: app)
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout), "The Search control must exist.")
         XCTAssertEqual(search.label, "Search")
+        // An empty month names itself; "No matching records" is the text under Search or a filter.
+        let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in ")).firstMatch
+        XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout), "The accepted space has no transaction records.")
         let message = app.staticTexts["No matching records"]
-        XCTAssertTrue(message.exists, "The accepted space has no matching transaction records.")
         search.tap()
 
         let field = app.searchFields.firstMatch
@@ -53,7 +55,7 @@ final class ShellSearchTests: XCTestCase {
         cancelSearch(label: "close", in: app)
         let root = app.shellElement("native.transactions.results")
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
-        XCTAssertTrue(message.exists, "The same no-result state remains after closing search.")
+        XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout), "The empty month returns after closing search.")
 
         app.shellElement("shell.toolbar.search").tap()
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
