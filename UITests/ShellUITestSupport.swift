@@ -614,7 +614,7 @@ extension XCTestCase {
             }
         }
         XCTAssertTrue(tab.waitForExistence(timeout: shellTimeout), "The tab of \(root) must exist.")
-        tab.tap()
+        revealShellSidebarCell(tab, in: app).tap()
         let selected = NSPredicate(
             format: "selected == true AND identifier != %@ AND (identifier == %@ OR label IN %@)",
             "BackButton", "shell.tab.\(root)", root.titles as NSArray)

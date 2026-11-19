@@ -55,4 +55,25 @@ extension XCTestCase {
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
         return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
     }
+
+    /// At the largest text size the rows of the sidebar are taller than the sidebar, so a row can be outside the
+    /// window. A tap on its centre then selects nothing. The sidebar scrolls, as it does for a person.
+    /// Returns the control.
+    func revealShellSidebarCell(_ control: XCUIElement, in app: XCUIApplication) -> XCUIElement {
+        guard control.elementType == .cell else { return control }
+        let window = app.windows.firstMatch
+        for _ in 0..<4 {
+            // The sidebar header and the Settings bar cover the top and the bottom edge.
+            let visible = window.frame.insetBy(dx: 0, dy: 80)
+            let centre = control.frame.midY
+            guard centre < visible.minY || centre > visible.maxY else { break }
+            let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(dx: control.frame.midX - window.frame.minX, dy: window.frame.height / 2))
+            let distance = centre > visible.maxY ? -window.frame.height / 3 : window.frame.height / 3
+            start.press(
+                forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow,
+                thenHoldForDuration: 0.1)
+        }
+        return control
+    }
 }
