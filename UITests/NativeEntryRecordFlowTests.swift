@@ -214,6 +214,10 @@ extension NativeEntryTests {
         let done = app.buttons["native.catalog.done"]
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
         done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.entry.form").exists, "The draft stays open.")
+        // The form is lazy, and the scroll to Save as template moved the amount row out of view.
+        showCoreControl(amount, in: app, searchUpward: true)
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.value as? String, "15", "The draft stays open.")
     }

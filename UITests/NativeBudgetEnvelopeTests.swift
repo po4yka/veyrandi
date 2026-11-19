@@ -14,7 +14,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(notice.label, "Budget created")
         let trial = row(named: "Envelope trial", in: app)
-        XCTAssertTrue(trial.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(trial, in: app), "The new budget is a row below the agenda.")
         let undo = app.buttons["native.budget.undo"]
         XCTAssertTrue(undo.waitForExistence(timeout: shellTimeout))
         XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
@@ -24,7 +24,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
 
         guard await createEnvelopeBudget(named: "Food envelopes", in: app) else { return }
         let food = row(named: "Food envelopes", in: app)
-        XCTAssertTrue(food.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(food, in: app))
         food.tap()
         XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
         let envelopeRows = app.descendants(matching: .any).matching(
@@ -55,7 +55,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
 
         guard await createEnvelopeBudget(named: "Split envelopes", in: app) else { return }
         let budget = row(named: "Split envelopes", in: app)
-        XCTAssertTrue(budget.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(budget, in: app))
         budget.tap()
         let envelopeRows = envelopeFigureRows(in: app)
         XCTAssertTrue(envelopeRows.firstMatch.waitForExistence(timeout: shellTimeout))

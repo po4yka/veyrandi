@@ -543,7 +543,7 @@ extension XCTestCase {
         let scroll = app.scrollViews["native.accounts"].firstMatch
         XCTAssertTrue(scroll.waitForExistence(timeout: shellTimeout), file: file, line: line)
         var positions: [String] = []
-        for attempt in 0..<16 {
+        for attempt in 0..<32 {
             let viewport = scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100))
             let exists = element.exists
             let hittable = exists && element.isHittable
@@ -652,7 +652,7 @@ extension XCTestCase {
 
     /// Taps the control with the identifier and waits for the Close control of the sheet that it opens.
     func openShellSheet(from identifier: String, in app: XCUIApplication) {
-        let control = app.shellElement(identifier)
+        let control = identifier == "shell.toolbar.avatar" ? revealRootTop(in: app) : app.shellElement(identifier)
         XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must exist.")
         control.tap()
         let close = app.shellElement("shell.sheet.close")

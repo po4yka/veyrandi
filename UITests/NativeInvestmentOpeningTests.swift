@@ -338,12 +338,11 @@ extension NativeInvestmentOpeningTests {
         if inspectInput { finishInspectedInput(text, field: field, done: done, in: app) }
     }
     private func createCash(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        // At the largest text size the docked bar and its reason line cover the setup rows.
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
         let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
+        account.tap(); account.typeText("Investment cash")
+        guard await typeSetupOpening("500", in: app) else { return }
         let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }
         app.buttons["native.setup.save"].tap()

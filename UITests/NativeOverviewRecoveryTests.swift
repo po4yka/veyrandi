@@ -108,9 +108,10 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         let target = app.textFields["native.goal.amount"]
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
         target.tap()
+        // The form starts with input text, which has no grouping, so that the parser reads it in each locale.
         guard
             await NativeGoalInputReflow.wait(
-                field: "native.goal.amount", raw: "5,000.00", control: "native.goal.amount", title: "Edit goal",
+                field: "native.goal.amount", raw: "5000.00", control: "native.goal.amount", title: "Edit goal",
                 in: app, test: self)
         else { return }
         target.press(forDuration: 1)
