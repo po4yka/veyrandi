@@ -9,6 +9,7 @@
         let isSearchPresented: Binding<Bool>
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
+        @Environment(\.horizontalSizeClass) private var widthClass
         /// The widest orb and name that leaves Add its label in a compact toolbar.
         private static let namedWidth: CGFloat = 80
 
@@ -26,13 +27,19 @@
                     // A wider name, as in Russian or at a large text size, pushed the labeled Add into the system
                     // overflow, so the orb stands alone there.
                     // A toolbar proposes no width, so the limit proposes one to the choice.
-                    WidthLimit(width: Self.namedWidth) {
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 6) {
+                    // At a regular width the tabs can share the bar (an iPad in portrait). The name then pushed
+                    // Ask AI and Add into the system overflow, so the orb stands alone there too.
+                    if widthClass == .regular {
+                        ThinkingOrbMark()
+                    } else {
+                        WidthLimit(width: Self.namedWidth) {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 6) {
+                                    ThinkingOrbMark()
+                                    title.font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize()
+                                }
                                 ThinkingOrbMark()
-                                title.font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize()
                             }
-                            ThinkingOrbMark()
                         }
                     }
                 }
