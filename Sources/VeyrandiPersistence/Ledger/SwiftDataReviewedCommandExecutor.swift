@@ -61,6 +61,15 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             throw DomainValidationError.conflict
         }
         let retained = try reviews.lookupLocked(operationID: operationID, spaceID: expectedBasis.spaceID)
+        // The receipt is read before the cancellation. Sync keeps a command that a rebuild rejected and tries it
+        // again, so a command that ran here can get its receipt back after its lost review was cancelled.
+        if let receipt = current.ledger.journal.first(where: { $0.command.identity.operationID == operationID }) {
+            guard receipt.command.identity.payloadDigest == payloadDigest else {
+                throw DomainValidationError.conflict
+            }
+            try requireAndRemove(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
+            return .init(read: current, disposition: .saved)
+        }
         if let prior = try cancellationDisk.lookup(operationID, spaceID: expectedBasis.spaceID) {
             // The pointer of a form can carry an older store generation than the review that was cancelled.
             guard prior.payloadDigest == payloadDigest,
@@ -70,13 +79,6 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             else { throw DomainValidationError.conflict }
             try requireAndRemove(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
             return .init(read: current, disposition: .discarded)
-        }
-        if let receipt = current.ledger.journal.first(where: { $0.command.identity.operationID == operationID }) {
-            guard receipt.command.identity.payloadDigest == payloadDigest else {
-                throw DomainValidationError.conflict
-            }
-            try requireAndRemove(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
-            return .init(read: current, disposition: .saved)
         }
         // Only this store can prove that no receipt exists; a lost review of another store keeps the refusal.
         guard retained != nil || (lostReview && !foreign) else { throw DomainValidationError.conflict }

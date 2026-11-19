@@ -211,4 +211,32 @@ extension NativeReviewExecutorRecoveryTests {
         #expect(outcome.disposition == .saved)
         #expect(try await fixture.executor.cancelledCommands(spaceID: space).isEmpty)
     }
+
+    @Test("A receipt that sync brings after a cancellation is reported as saved")
+    func aReceiptThatSyncBringsAfterACancellationIsSaved() async throws {
+        let fixture = try await ReviewedExecutorFixture()
+        let otherFolder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: otherFolder, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: fixture.folder)
+            try? FileManager.default.removeItem(at: otherFolder)
+        }
+        let review = fixture.review, base = fixture.base, space = base.space
+        let digest = review.command.identity.payloadDigest
+        let cancelled = try await fixture.executor.cancelLostReview(
+            operationID: review.operationID, payloadDigest: digest, expectedBasis: review.basis, at: base.instant)
+        #expect(cancelled.disposition == .discarded)
+        // Sync keeps a rejected command and tries it again in later rebuilds, so the same command can arrive.
+        let other = try SwiftDataLedgerRepository(
+            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: base.owner)
+        _ = try await other.commit(
+            review.command, expectedBasis: other.read(spaceID: space).basis, at: base.instant)
+        let ledger = try SwiftDataLedgerRepository(storeURL: fixture.ledgerURL, spaceID: space, localOwner: base.owner)
+        _ = try await ledger.merge(other.syncCommands(spaceID: space).map(\.command), held: [], spaceID: space)
+        let current = try await ledger.read(spaceID: space)
+        #expect(current.ledger.journal.map(\.command.identity.operationID) == [review.operationID])
+        let outcome = try await fixture.executor.cancelLostReview(
+            operationID: review.operationID, payloadDigest: digest, expectedBasis: review.basis, at: base.instant)
+        #expect(outcome.disposition == .saved && outcome.read == current)
+    }
 }
