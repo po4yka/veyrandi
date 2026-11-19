@@ -92,6 +92,13 @@ final class NativeInvestmentTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
         attach(app, named: "Investment owned value125 full cost100 quantity10 EN")
+        // Capital stays open under the holding page. Its row must value the holding at the price saved just now.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        lifeReveal(row, in: app)
+        let valued = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.investment.row.", "125.00")
+        ).firstMatch
+        XCTAssertTrue(valued.waitForExistence(timeout: shellTimeout), "The Capital row shows the new value.")
         shellTabButton(.overview, in: app).tap(); assertCash(in: app, root: .overview)
         app.terminate(); app.launchArguments = args; app.launch()
         assertCash(in: app, root: .overview)

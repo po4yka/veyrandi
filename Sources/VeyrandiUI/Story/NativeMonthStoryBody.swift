@@ -9,6 +9,7 @@
         let story: NativeMonthStory
         @Environment(\.locale) private var locale
         @Environment(\.nativeAnalytics) private var analytics
+        @Environment(ShellState.self) private var shell: ShellState?
 
         private var localizer: Localizer { Localizer(locale: locale) }
 
@@ -63,16 +64,18 @@
                     .accessibilityIdentifier("native.story.busiestWeek")
                 }
                 Divider()
-                NavigationLink(value: ShellRoute.analytics(.cashFlow)) {
+                // Cash flow reads the Analytics scope, so the scope moves to the story month before the page opens.
+                // The change is in the action of the control: a gesture does not run for a VoiceOver or keyboard
+                // activation.
+                Button {
+                    analytics?.range = .month
+                    analytics?.anchor = story.period.start
+                    shell?.open(.analytics(.cashFlow))
+                } label: {
                     Text.shell("Cash flow").frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)
+                        .contentShape(.rect)
                 }
-                // Cash flow reads the Analytics scope, so the scope moves to the story month with the tap.
-                .simultaneousGesture(
-                    TapGesture().onEnded {
-                        analytics?.range = .month
-                        analytics?.anchor = story.period.start
-                    }
-                )
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("native.story.cashFlow")
             }
             .foregroundStyle(.primary)
