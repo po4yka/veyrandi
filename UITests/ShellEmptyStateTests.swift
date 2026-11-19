@@ -1,16 +1,20 @@
 import XCTest
 
-/// Reaches and reads the current native no-result and no-budget phrases at the largest accessibility text size.
+/// Reaches and reads the current native empty-month and no-budget phrases at the largest accessibility text size.
 @MainActor
 final class ShellEmptyStateTests: XCTestCase {
     func testEnglishNoMatchingRecordsIsFullyRendered() async throws {
+        // A book with no record shows the empty month, with no image, since the month stepper (`663b39b3`).
+        let month = Date.now.formatted(.dateTime.year().month(.abbreviated).locale(Locale(identifier: "en_US_POSIX")))
         try await assertRootTitle(
-            .transactions, arguments: ShellLaunch.english, title: "No matching records", language: "en-US")
+            .transactions, arguments: ShellLaunch.english, title: "No records in \(month)", language: "en-US")
     }
 
     func testRussianNoBudgetIsFullyRendered() async throws {
+        // An empty book has no Budgets block (`44c16e24`), so "No budget yet" is not on the page. The empty phrase
+        // of Planning is the one of the Upcoming block.
         try await assertRootTitle(
-            .planning, arguments: ShellLaunch.russian, title: "Бюджета пока нет", language: "ru-RU")
+            .planning, arguments: ShellLaunch.russian, title: "Предстоящих платежей нет", language: "ru-RU")
     }
 
     private func assertRootTitle(
@@ -46,10 +50,8 @@ final class ShellEmptyStateTests: XCTestCase {
                 let titleViewport = try revealRootText(message, in: scroll, app: app)
                 attachRootScreen(
                     named: "Current \(language) empty state \(appearance) \(landscape ? "landscape" : "portrait")")
-                let iconFrame =
-                    root == .transactions ? try unavailableTitleIconFrame(message, root: root, in: app) : nil
                 try assertRenderedShellText(
-                    message, iconFrame: iconFrame, equals: title, language: language, appearance: appearance,
+                    message, iconFrame: nil, equals: title, language: language, appearance: appearance,
                     viewport: titleViewport)
                 XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Scrolling must keep the selected root.")
             }
@@ -57,43 +59,10 @@ final class ShellEmptyStateTests: XCTestCase {
         }
     }
 
-    /// Compact accessibility content omits the decorative image; other native size classes retain it.
-    private func unavailableTitleIconFrame(
-        _ title: XCUIElement, root: ShellRoot, in app: XCUIApplication
-    ) throws -> CGRect? {
-        let containers = app.collectionViews.matching(identifier: root.acceptedContentIdentifier)
-            .allElementsBoundByAccessibilityElement
-        let container = try XCTUnwrap(
-            containers.count == 1 ? containers.first : nil, "The selected native result collection must be unique.")
-        let candidates = container.images.allElementsBoundByAccessibilityElement
-        let matches = candidates.filter { $0.identifier == "magnifyingglass" || $0.label == "magnifyingglass" }
-        let sizeClass = container.verticalSizeClass
-        let geometry = XCTAttachment(
-            string: "root: \(root.acceptedContentIdentifier); content: \(container.frame); title: \(title.frame); "
-                + "vertical size class: \(sizeClass.rawValue); "
-                + "native images: \(candidates.map { "\($0.identifier) \($0.label) \($0.frame)" })\n"
-                + container.debugDescription)
-        geometry.name = "Native unavailable title decorative image"
-        geometry.lifetime = .keepAlways
-        add(geometry)
-        if sizeClass == .compact {
-            XCTAssertEqual(matches.count, 0, "Compact accessibility content must omit its decorative magnifyingglass.")
-            return nil
-        }
-        _ = try XCTUnwrap(
-            sizeClass == .regular ? sizeClass : nil, "The selected native collection must have a known size class.")
-        XCTAssertEqual(matches.count, 1, "The unavailable content must expose one exact native magnifyingglass image.")
-        let icon = try XCTUnwrap(matches.count == 1 ? matches.first : nil)
-        let frame = icon.frame
-        return try XCTUnwrap(
-            !frame.isEmpty && !frame.isInfinite && !frame.isNull
-                && container.frame.contains(frame) && title.frame.contains(frame) ? frame : nil,
-            "The measured decorative image must lie inside the native content and complete title crop.")
-    }
-
     /// Reaches the native text and returns the unobscured viewport for the complete rendered-phrase check.
     private func revealRootText(_ text: XCUIElement, in scroll: XCUIElement?, app: XCUIApplication) throws -> CGRect {
         var frames: [String] = []
+        var previous: CGRect?
         for _ in 0..<6 {
             let viewport = rootViewport(in: scroll, app: app)
             // A row that left the lazy list has no frame; it is further down.
@@ -114,18 +83,19 @@ final class ShellEmptyStateTests: XCTestCase {
             guard scroll != nil, !viewport.isEmpty else { break }
             let moveUp = frame.maxY > viewport.maxY
             let overflow = moveUp ? frame.maxY - viewport.maxY : viewport.minY - frame.minY
-            let distance = min(viewport.height * 0.35, max(viewport.height * 0.15, overflow))
-            let startY = viewport.midY
+            // The search field in the navigation bar returns after a drag that hides less than half of it. In a
+            // short landscape viewport a short drag then moves nothing, so the next drag has the full length.
+            let stuck = frame == previous
+            previous = frame
+            let distance =
+                stuck ? viewport.height - 22 : min(viewport.height * 0.35, max(viewport.height * 0.15, overflow))
+            let startY = stuck ? (moveUp ? viewport.maxY - 11 : viewport.minY + 11) : viewport.midY
             let window = app.windows.firstMatch
             let origin = window.coordinate(withNormalizedOffset: .zero)
-            let start = origin.withOffset(
-                CGVector(
-                    dx: viewport.midX - window.frame.minX,
-                    dy: startY - window.frame.minY))
+            let startX = viewport.midX - window.frame.minX
+            let start = origin.withOffset(CGVector(dx: startX, dy: startY - window.frame.minY))
             let end = origin.withOffset(
-                CGVector(
-                    dx: viewport.midX - window.frame.minX,
-                    dy: startY - window.frame.minY + (moveUp ? -distance : distance)))
+                CGVector(dx: startX, dy: startY - window.frame.minY + (moveUp ? -distance : distance)))
             start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
         let geometry = XCTAttachment(string: frames.joined(separator: "\n") + "\n" + app.debugDescription)

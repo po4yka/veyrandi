@@ -2,24 +2,28 @@ import XCTest
 
 /// "Add a rate" in the purchase check and the wait form: the editor starts with the missing pair, and the sheet
 /// calculates again after Save. A store with an example book, a USD account, and a Groceries budget in EUR.
+///
+/// The check reads the first budget that covers the category: the Monthly budget of the example book. With the rate,
+/// its spending converts (`ade0d501`) to about 560.47 EUR of the 400 EUR limit, so the 90 USD purchase at 0.92 is
+/// over by 160.47 + 82.80 EUR.
 @MainActor
 final class NativePurchaseRateTests: XCTestCase {
     func testCheckNamesTheRateAndCalculatesAgainAfterSave() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "Add a manual rate", pair: "USD to EUR", rate: "0.92", result: "left in")
+            editor: "Add a manual rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27")
     }
 
     func testRussianCheckNamesTheRateAndCalculatesAgainAfterSave() async {
         await checkFlow(
             language: ShellLaunch.russian, caption: "Недоступно: нет курса USD к EUR на 24 сентября",
-            editor: "Добавить курс вручную", pair: "USD к EUR", rate: "0,92", result: "Останется")
+            editor: "Добавить курс вручную", pair: "USD к EUR", rate: "0,92", result: "Превышено на 243,27")
     }
 
     func testCheckAtTheLargestTextSize() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "Add a manual rate", pair: "USD to EUR", rate: "0.92", result: "left in", largestText: true)
+            editor: "Add a manual rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27", largestText: true)
     }
 
     func testCheckWithHiddenAmountsNamesTheRateAndHidesTheResult() async {
@@ -70,10 +74,10 @@ final class NativePurchaseRateTests: XCTestCase {
         await addRate(rate, editor: editor, pair: pair, in: app)
         let left = text(containing: result, in: app)
         revealInSheet(left, in: app)
+        retain("Check after the rate", in: app)
         XCTAssertTrue(left.exists)
         XCTAssertFalse(gap.exists)
         XCTAssertFalse(app.buttons["native.purchases.addRate"].exists, "No rate is missing after Save.")
-        retain("Check after the rate", in: app)
     }
 
     /// Opens the editor, proves that an untouched sheet closes without a question, and saves the rate.
