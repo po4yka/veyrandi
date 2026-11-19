@@ -32,7 +32,9 @@
                 }
             }
             .frame(height: chartHeight)
-            .accessibilityHidden(kind != .topSpending)
+            // Only the rank list speaks. `accessibilityHidden(false)` would make an element of each placeholder
+            // bar, and VoiceOver would stop on a bar that has no words.
+            .accessibilityHidden(kind != .topSpending || hidden || snapshot.week.categories.isEmpty)
         }
 
         /// The charts of one row share a height, so they share a top and a base when the row makes the tiles equal.
