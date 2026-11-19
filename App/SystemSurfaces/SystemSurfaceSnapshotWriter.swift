@@ -34,7 +34,7 @@ struct SystemSurfacePublished: Sendable {
 /// latest one wins.
 actor SystemSurfaceSnapshotWriter {
     /// The action catalog follows the gate of the snapshot: the app lock removes it, and hidden mode its amounts.
-    private func writeCatalog(_ input: SystemSurfaceSnapshotBuilder.Input, snapshot: SystemSurfaceSnapshot) {
+    private static func writeCatalog(_ input: SystemSurfaceSnapshotBuilder.Input, snapshot: SystemSurfaceSnapshot) {
         guard !input.appLocked else {
             NativeAutomationCatalogStore.write(nil)
             return
@@ -60,8 +60,11 @@ actor SystemSurfaceSnapshotWriter {
         switch publication {
         case .space(let input):
             let snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
-            // As the snapshot file: a publication from before a Hide must not write its amounts after it.
-            if generation == Self.generation { writeCatalog(input, snapshot: snapshot) }
+            // As the snapshot file: a publication from before a Hide must not write its amounts after it. The
+            // check and the write share the lock of Hide. The app lock only removes the catalog, so it always runs.
+            Self.hides.withLock { count in
+                if input.appLocked || count == generation { Self.writeCatalog(input, snapshot: snapshot) }
+            }
             let content: SystemSurfaceContent?
             if case .ready(let ready) = snapshot.state {
                 content = ready

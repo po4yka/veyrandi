@@ -77,6 +77,9 @@ struct NativeImportValueRulesTests {
         #expect(stated.table.sheets.first?.rows.first?[3] == "5 €" && stated.encodings.isEmpty)
         // `Kavinė Žalia` in Windows-1257; the header names no character set.
         let baltic = try #require("Kavinė Žalia".data(using: NativeTextEncoding.windows1257.encoding))
+        // ISO-8859-13 is not ISO-8859-1: the file is not read as Western text with no choice.
+        let latin7 = file("<?xml version=\"1.0\" encoding=\"ISO-8859-13\"?>\n", name: [UInt8](baltic))
+        #expect(try NativeImportFile.open(latin7, fileName: "bank.ofx").encodings.contains(.windows1257))
         let plain = file("OFXHEADER:100\nDATA:OFXSGML\n\n", name: [UInt8](baltic))
         let detected = try NativeImportFile.open(plain, fileName: "bank.ofx")
         #expect(detected.table.encoding == .windows1252 && detected.encodings.contains(.windows1257))

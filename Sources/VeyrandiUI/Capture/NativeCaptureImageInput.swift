@@ -123,7 +123,7 @@
 
         private var documentCamera: some View {
             NativeDocumentCamera { pages in
-                camera = false
+                camera = false; loadFailed = false
                 // The document camera crops while it captures, so its pages skip the crop step. A long receipt
                 // can take several pages, and each page is read.
                 let data = pages.compactMap { $0.jpegData(compressionQuality: 0.9) }

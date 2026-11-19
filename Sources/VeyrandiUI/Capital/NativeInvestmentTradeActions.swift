@@ -48,7 +48,7 @@
                 case .discarded: self.pending = nil; retained = false
                 }
             }
-            failed = false; unknown = false
+            failed = false; unknown = false; blocked = false
             if close { dismiss(); return }
             guard
                 let source = ledger.book?.capital.holdings.first(where: {

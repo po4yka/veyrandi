@@ -61,7 +61,8 @@ public enum NativeOFXReader {
             rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.isoLatin9.rawValue)))
         let stated: String.Encoding? =
             header.contains("ISO-8859-15")
-            ? latin9 : header.contains("CHARSET:1252") || header.contains("ISO-8859-1") ? .windowsCP1252 : nil
+            ? latin9
+            : header.contains("CHARSET:1252") || header.contains(/ISO-8859-1(?![0-9])/) ? .windowsCP1252 : nil
         if let stated, String(data: data, encoding: .utf8) == nil, !data.contains(0),
             let text = String(data: data, encoding: stated)
         {

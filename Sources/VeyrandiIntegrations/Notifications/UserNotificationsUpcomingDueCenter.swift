@@ -77,7 +77,10 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         fired.replace(times)
     }
 
-    public func removeUpcomingDue() async throws { try await removeOwned(now: Date()) }
+    /// The removal waits for a running replacement, so that replacement cannot add requests after it.
+    public func removeUpcomingDue() async throws {
+        try await NativeNotificationGate.shared.run { try await self.removeOwned(now: Date()) }
+    }
 
     /// Removes the pending requests. A removed request never fires, so its time leaves the record with it.
     private func removeOwned(now: Date) async throws {
