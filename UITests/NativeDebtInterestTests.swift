@@ -89,6 +89,15 @@ final class NativeDebtInterestTests: XCTestCase {
         app.buttons["native.debt.rateChange.done"].tap()
         assertValue("native.debt.annualRate", includes: "10", in: app)
 
+        // The fee comes before the waiver: a fee on or before the day of the last settlement is refused.
+        openMenu("Add fee", in: app)
+        enter("5", in: app.textFields["native.debt.fee.amount"], app: app)
+        guard await tapWhenReady(app.buttons["native.debt.fee.review"], in: app) else { return false }
+        guard await tapWhenReady(app.buttons["native.debt.fee.save"], in: app) else { return false }
+        XCTAssertTrue(app.shellElement("native.debt.fee.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.debt.fee.done"].tap()
+        assertValue("native.debt.fees", includes: "€5.00", in: app)
+
         openMenu("Waive amount", in: app)
         enter("100", in: app.textFields["native.debt.waiver.principal"], app: app)
         enter("Agreed", in: app.textFields["native.debt.waiver.reason"], app: app)
@@ -98,14 +107,6 @@ final class NativeDebtInterestTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.debt.waiver.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.waiver.done"].tap()
         assertValue("native.debt.remaining", includes: "€900.00", in: app)
-
-        openMenu("Add fee", in: app)
-        enter("5", in: app.textFields["native.debt.fee.amount"], app: app)
-        guard await tapWhenReady(app.buttons["native.debt.fee.review"], in: app) else { return false }
-        guard await tapWhenReady(app.buttons["native.debt.fee.save"], in: app) else { return false }
-        XCTAssertTrue(app.shellElement("native.debt.fee.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.debt.fee.done"].tap()
-        assertValue("native.debt.fees", includes: "€5.00", in: app)
 
         openMenu("Change rate", in: app)
         enter("9", in: app.textFields["native.debt.rateChange.rate"], app: app)
