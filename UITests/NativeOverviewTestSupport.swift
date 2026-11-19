@@ -5,7 +5,8 @@ import XCTest
 @MainActor
 extension NativeOverviewTests {
     func verifyTripLinkedRecordAmountPixels(in app: XCUIApplication) {
-        let pickerID = "native.overview.trip.links", title = "Link existing records", expected = "€2,200.00"
+        // A record row shows a signed amount (`270bd2bb`).
+        let pickerID = "native.overview.trip.links", title = "Link existing records", expected = "+€2,200.00"
         let windows = app.windows.containing(.collectionView, identifier: pickerID)
             .containing(.navigationBar, identifier: title)
         XCTAssertEqual(windows.count, 1, "One native window must own the original picker and its navigation bar.")
@@ -45,8 +46,7 @@ extension NativeOverviewTests {
         let original = owner.screenshot()
         let pixels = XCTAttachment(screenshot: original)
         pixels.name = "Original largest Trip record exact single-line amount"
-        pixels.lifetime = .keepAlways
-        add(pixels)
+        pixels.lifetime = .keepAlways; add(pixels)
         do {
             let image = try XCTUnwrap(original.image.cgImage)
             _ = try NativeExactValuePixels.exactValue(expected, in: image)
@@ -286,8 +286,7 @@ extension NativeOverviewTests {
         let original = observation.command.screenshot()
         let pixels = XCTAttachment(screenshot: original)
         pixels.name = "Original Overview input command target pixels"
-        pixels.lifetime = .keepAlways
-        add(pixels)
+        pixels.lifetime = .keepAlways; add(pixels)
         guard observation.owner.identifier == "native.overview.insight.open" else { return }
         guard original.image.imageOrientation == .up else {
             throw NSError(domain: "OverviewCaptionOrientation", code: 1)
@@ -724,10 +723,12 @@ extension NativeOverviewTests {
                     + "after: \(after?.description ?? "ownership unavailable")")
             guard let after else { break }
             let shift = after.cellFrame.minY - current.cellFrame.minY
+            // A pan to a fractional offset leaves roundoff in the frames.
+            let same = ShellFrameContainment.equivalentFrame
             guard after.matches(baseline), shift.isFinite, (upward ? -shift : shift) > 0,
-                after.cellFrame == current.cellFrame.offsetBy(dx: 0, dy: shift),
-                after.targetFrame == current.targetFrame.offsetBy(dx: 0, dy: shift),
-                after.controlFrame == current.controlFrame.offsetBy(dx: 0, dy: shift)
+                same(after.cellFrame, current.cellFrame.offsetBy(dx: 0, dy: shift)),
+                same(after.targetFrame, current.targetFrame.offsetBy(dx: 0, dy: shift)),
+                same(after.controlFrame, current.controlFrame.offsetBy(dx: 0, dy: shift))
             else { break }
             current = after
         }
@@ -770,8 +771,9 @@ extension NativeOverviewTests {
             }),
             target.isEnabled, target.label == label, target.value as? String == value,
             target.frame == global.firstMatch.frame, target.frame.width >= 44, target.frame.height >= 44,
-            cell.frame.contains(target.frame), cell.frame.contains(control), window.frame.contains(picker.frame),
-            window.frame.contains(bar)
+            cell.frame.contains(target.frame), cell.frame.contains(control), window.frame.contains(bar),
+            // After a pan to a fractional offset the picker height reads as 812.0000000000001.
+            ShellFrameContainment.contains(picker.frame, in: window.frame)
         else { return nil }
         let intersection = picker.frame.intersection(window.frame), top = max(intersection.minY, bar.maxY)
         let viewport = CGRect(x: intersection.minX, y: top, width: intersection.width, height: intersection.maxY - top)
@@ -830,7 +832,8 @@ private struct TripLinkedRecordObservation {
 
     func matches(_ original: Self) -> Bool {
         pid == original.pid && identifier == original.identifier && label == original.label && value == original.value
-            && windowFrame == original.windowFrame && pickerFrame == original.pickerFrame
+            && windowFrame == original.windowFrame
+            && ShellFrameContainment.equivalentFrame(pickerFrame, original.pickerFrame)
             && barFrame == original.barFrame && viewport == original.viewport
     }
 }
