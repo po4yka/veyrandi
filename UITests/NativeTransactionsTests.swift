@@ -526,7 +526,8 @@ extension NativeTransactionsTests {
     }
 
     private func setExtremeIncomePrivacy(_ hidden: Bool, in app: XCUIApplication) async {
-        let avatar = app.buttons["shell.toolbar.avatar"]
+        // The avatar is out of the toolbar while the list is scrolled to the record; each caller positions again.
+        let avatar = revealRootTop(in: app)
         let ready = await waitForNativeAction(avatar, in: app)
         XCTAssertTrue(ready)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
