@@ -218,14 +218,11 @@ final class NativeGoalFundingTests: XCTestCase {
     private func verifyGoalFunding(arguments: [String], largest: Bool) async throws {
         let args = arguments + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        // At the largest text size the docked bar and its reason line cover the setup rows.
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
         let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText("Goal backing")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
+        guard await typeSetupOpening("500", in: app) else { return }
         let setupReady = await waitForNativeAction(
             app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); guard setupReady else { return }

@@ -57,7 +57,7 @@ final class NativeAccountRowIdentityTests: XCTestCase {
     }
 
     private func setHidden(_ value: Bool, in app: XCUIApplication) async {
-        let avatar = app.buttons["shell.toolbar.avatar"]
+        let avatar = revealRootTop(in: app)
         let ready = await waitForNativeAction(avatar, in: app)
         XCTAssertTrue(ready); guard ready else { return }
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -83,6 +83,7 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: shellTimeout)); revealRootTop(in: app)
         let dismissed = await waitForNativeAction(app.buttons["shell.toolbar.avatar"], in: app)
         XCTAssertTrue(dismissed)
     }
