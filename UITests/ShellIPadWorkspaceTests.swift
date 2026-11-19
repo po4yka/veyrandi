@@ -148,6 +148,8 @@ final class ShellIPadWorkspaceTests: XCTestCase {
         let upcoming = app.shellElement("native.overview.block.upcomingPayments")
         for _ in 0..<6 where !upcoming.exists { app.swipeUp() }
         XCTAssertTrue(upcoming.waitForExistence(timeout: shellTimeout))
+        // A card under the lower edge has its entrance scale of 0.94, so the row comes into view before the measure.
+        revealNativeOverview(upcoming, in: app)
         keep("Overview block columns")
         if isPad {
             XCTAssertEqual(accounts.frame.minY, upcoming.frame.minY, accuracy: 1, "Blocks flow row by row.")
