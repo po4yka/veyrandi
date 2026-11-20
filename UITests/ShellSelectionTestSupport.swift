@@ -1,4 +1,3 @@
-import UIKit
 import XCTest
 
 @MainActor
@@ -9,6 +8,12 @@ extension XCTestCase {
         for (index, title) in [normal, done, normal].enumerated() {
             // Select is a More item; Done is the inline list button that replaces it while selecting.
             let button = index == 1 ? app.buttons[id].firstMatch : revealRootMoreItem(id, in: app)
+            // The space Menu and the month stepper fill a short landscape viewport at the largest text size
+            // (`663b39b3`), and the lazy list builds the Done row only near the viewport.
+            if index == 1, !button.waitForExistence(timeout: 2) {
+                guard positionNativeRootControl(button, root: .transactions, in: app, towardEndWhenAbsent: true)
+                else { return }
+            }
             XCTAssertTrue(button.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(
                 app.buttons.matching(identifier: id).count, 1, "Transactions must have one selection action.")

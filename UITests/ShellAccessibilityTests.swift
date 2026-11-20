@@ -262,7 +262,10 @@ final class ShellAccessibilityTests: XCTestCase {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         let banner = app.staticTexts["native.overview.demo.label"]
         XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The isolated accepted example must load.")
-        try app.performAccessibilityAudit(for: Self.enforced)
+        try app.performAccessibilityAudit(for: Self.enforced) { issue in
+            self.captureSettingsIssue(issue, in: app)
+            return false
+        }
         let amounts = shellContextItem(.overview, in: app)
         XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
         amounts.tap()

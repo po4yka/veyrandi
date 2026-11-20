@@ -56,7 +56,10 @@
             VStack(alignment: .leading, spacing: 8) {
                 LumenHeroCurrent(
                     lit: flow?.litThreads ?? 0, mood: flow == nil ? .neutral : mood, pace: flow?.pace ?? 0,
-                    spent: flow?.spent ?? [], pressed: held, refill: query.period)
+                    spent: flow?.spent ?? [], pressed: held, refill: query.period
+                )
+                // The summary button speaks the totals; the drawing repeats them for sight only.
+                .accessibilityHidden(true)
                 if let flow {
                     VStack(alignment: .leading, spacing: 8) { labels(flow, day: periodDay) }
                 } else {
@@ -73,8 +76,6 @@
             } onPressingChanged: { pressing in
                 if !pressing { held = false }
             }
-            // The summary button already speaks the totals; this area repeats them for sight and touch only.
-            .accessibilityHidden(true)
             .nativeResultHaptic(.selection, when: held)
         }
 
@@ -87,8 +88,9 @@
                 if let day { dayText(day) }
             } else {
                 ZStack(alignment: .topLeading) {
-                    flowAmounts(flow).opacity(reveals ? 1 : 0)
-                    flowNames(day: day).opacity(reveals ? 0 : 1)
+                    // Each text on the screen has its accessibility element; the layer that does not show has none.
+                    flowAmounts(flow).opacity(reveals ? 1 : 0).accessibilityHidden(!reveals)
+                    flowNames(day: day).opacity(reveals ? 0 : 1).accessibilityHidden(reveals)
                 }
                 .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: reveals)
                 // The names carry the day; amounts that always show take its place, so the day goes under.
@@ -117,6 +119,8 @@
                     if let day { dayText(day) }
                 }
             }
+            // One VoiceOver stop for the names: the summary button already speaks their totals.
+            .accessibilityElement(children: .combine)
         }
 
         /// The place of a name tells its end of the current, so a name needs no mark.
@@ -156,6 +160,7 @@
                     }
                 }
             }
+            .accessibilityElement(children: .combine)
         }
 
         private func dayText(_ day: (day: Int, days: Int)) -> some View {

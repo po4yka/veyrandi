@@ -55,7 +55,12 @@ extension XCTestCase {
             if positioned { return true }
             guard movement < 12, viewport.height > 88 else { break }
             let maximumDistance = viewport.height - 22 - 1 / scale
-            var upward = towardEndWhenAbsent
+            // The space Menu is the first row. When it is in the viewport the list is at its start, so a control
+            // that the lazy list did not build is toward the end. A short landscape viewport at the largest text
+            // size holds only the Menu and the period stepper (`663b39b3`).
+            let menu = app.buttons["shell.space.menu"].firstMatch
+            let atStart = menu.exists && menu.frame.minY >= viewport.minY && menu.frame.minY < viewport.maxY
+            var upward = towardEndWhenAbsent || (!header.exists && atStart)
             var targetBefore: CGRect?
             var overflow = maximumDistance
             if header.exists {
@@ -198,6 +203,8 @@ final class ShellDemoHeaderTests: XCTestCase {
     }
 
     func testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit() async {
+        // The two orientations at the largest text size need more than the default ten minutes on a loaded host.
+        executionTimeAllowance = 1200
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
         await assertNativeDemoHeaderSearch(arguments: ShellLaunch.russian + ShellLaunch.largestText, russian: true)
@@ -400,9 +407,16 @@ private extension XCTestCase {
         let summary = app.shellElement("native.transaction.summary")
         for _ in 0..<8 where !summary.exists { detail.swipeUp() }
         XCTAssertTrue(summary.exists)
-        XCTAssertEqual(
-            summary.staticTexts.allElementsBoundByIndex.map(\.label), original,
-            "Opening the matching record must retain all three original facts.")
+        // A list with a day header leaves the date out of its rows; the record page adds it to the detail line
+        // (`270bd2bb`).
+        let opened = summary.staticTexts.allElementsBoundByIndex.map(\.label)
+        XCTAssertEqual(opened.count, original.count, "Opening the matching record must retain all three facts.")
+        XCTAssertEqual(Array(opened.prefix(2)), Array(original.prefix(2)), "The purpose and the amount must stay.")
+        if let line = opened.last, let account = original.last {
+            XCTAssertTrue(
+                line.hasPrefix(account + " · ") && line.contains("2026"),
+                "The record page must keep the account and add the date: \(line)")
+        }
         captureNativeHeader(summary, root: .transactions, in: app, name: "Opened matching native record")
         let bar = app.navigationBars[russian ? "Операция" : "Record"]
         let back = bar.buttons.matching(
@@ -509,8 +523,10 @@ private extension XCTestCase {
         XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.buttons.matching(identifier: "shell.space.menu").count, 1)
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
-        XCTAssertTrue(banner.exists)
         captureNativeHeader(menu, root: .transactions, in: app, name: "Space Menu restored beside example banner")
+        // The lazy list builds the banner only near the viewport, and the period stepper fills a short landscape
+        // viewport with the Menu (`663b39b3`). The banner must be reachable, not only in the tree.
+        guard positionNativeRootControl(banner, root: .transactions, in: app) else { return false }
         let closedValue = field.exists ? field.value as? String : nil
         XCTAssertNotEqual(closedValue, query)
         XCTAssertFalse(app.buttons[clearLabel].exists)
@@ -536,10 +552,9 @@ private extension XCTestCase {
         XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.buttons.matching(identifier: "shell.space.menu").count, 1)
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
-        XCTAssertTrue(banner.exists)
         captureNativeHeader(
             menu, root: .transactions, in: app, name: "Close and reopened-empty Search preserve example")
-        return true
+        return positionNativeRootControl(banner, root: .transactions, in: app)
     }
 }
 
@@ -588,8 +603,53 @@ extension XCTestCase {
         let more = app.shellElement("shell.toolbar.more")
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on the root.")
         more.tap()
-        _ = item.waitForExistence(timeout: shellTimeout)
+        ShellMoreMenu.isScrolled = false
+        let first = app.shellElement("shell.more.amounts")
+        guard first.waitForExistence(timeout: shellTimeout) else { return item }
+        scrollRootMoreMenu(to: item, from: first, in: app)
         return item
+    }
+
+    /// At a large text size the More menu is higher than its popup. The menu builds a row only near the popup, and
+    /// a row below the popup edge is in the tree but takes no tap. A short drag inside the popup scrolls the menu
+    /// and chooses no item; each drag starts on the first row, which is always inside the popup.
+    private func scrollRootMoreMenu(to item: XCUIElement, from first: XCUIElement, in app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        let start = first.frame
+        let from = window.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: start.midX - window.frame.minX, dy: start.maxY - 12 - window.frame.minY))
+        let end = from.withOffset(CGVector(dx: 0, dy: 24 - start.height))
+        for _ in 0..<30 where !isInRootMoreMenu(item, in: app) {
+            ShellMoreMenu.isScrolled = true
+            from.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+    }
+
+    /// The row is inside the popup of the open More menu. `isHittable` records a failure for a row outside the
+    /// popup, so the frames decide.
+    private func isInRootMoreMenu(_ row: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard row.exists else { return false }
+        let popup = app.collectionViews.containing(ShellMoreMenu.rows).firstMatch
+        guard popup.exists else { return false }
+        let visible = popup.frame.intersection(app.windows.firstMatch.frame)
+        return !row.frame.isEmpty && visible.contains(row.frame.insetBy(dx: 0, dy: 4))
+    }
+
+    /// Scrolls the open More menu back to its first row, which the measured close needs. The open menu covers the
+    /// page, so only a menu row takes a touch.
+    private func scrollRootMoreMenuToTop(in app: XCUIApplication) {
+        let first = app.shellElement("shell.more.amounts")
+        let rows = app.buttons.matching(ShellMoreMenu.rows)
+        ShellMoreMenu.isScrolled = false
+        for _ in 0..<30 where !isInRootMoreMenu(first, in: app) {
+            guard let row = rows.allElementsBoundByIndex.first(where: { isInRootMoreMenu($0, in: app) }) else {
+                return
+            }
+            let from = row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+            from.press(
+                forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: row.frame.height)),
+                withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
     }
 
     /// Opens the More menu and taps the item. It fails when the menu has no such item.
@@ -600,6 +660,7 @@ extension XCTestCase {
         XCTAssertTrue(item.exists, "The More menu must have \(identifier).", file: file, line: line)
         guard item.exists else { return }
         item.tap()
+        ShellMoreMenu.isScrolled = false
     }
 
     /// Opens the More menu, reports whether it has the item, and closes the menu again.
@@ -613,8 +674,16 @@ extension XCTestCase {
 
     /// Closes the open root More menu without choosing an item.
     func closeRootMoreMenu(root: ShellRoot, in app: XCUIApplication) {
+        if ShellMoreMenu.isScrolled { scrollRootMoreMenuToTop(in: app) }
         let amounts = app.shellElement("shell.more.amounts")
         guard amounts.exists else { return }
         dismissShellMenu(amounts, root: root, in: app)
     }
+}
+
+/// The helpers scrolled the open More menu away from its first row, so a close must scroll back first.
+@MainActor
+private enum ShellMoreMenu {
+    static var isScrolled = false
+    static let rows = NSPredicate(format: "identifier BEGINSWITH 'native.' OR identifier BEGINSWITH 'shell.more.'")
 }

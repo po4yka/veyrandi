@@ -80,6 +80,11 @@ extension NativeEntryTests {
         let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         app.buttons["native.setup.save"].tap()
+        // The Overview is in the tree behind the setup sheet, so its existence does not show that the sheet closed.
+        // A tab tap while the sheet closes is lost.
+        XCTAssertTrue(
+            app.buttons["native.setup.save"].waitForNonExistence(timeout: shellTimeout),
+            "The account setup must close after Save.")
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
 
         openAskAIPage(app)

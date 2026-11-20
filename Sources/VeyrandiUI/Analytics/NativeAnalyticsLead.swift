@@ -156,7 +156,9 @@
                                 }
                             }
                         } label: {
+                            // The name alone is lower than the smallest touch target.
                             Text(verbatim: NativeAnalyticsText.name(of: scope, locale: locale))
+                                .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
                         }
                         .accessibilityIdentifier("native.analytics.period")
                     })
