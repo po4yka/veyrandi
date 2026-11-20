@@ -1,6 +1,5 @@
 import Observation
 import SwiftUI
-import VeyrandiApplication
 import VeyrandiUI
 
 /// The services of this device that do not belong to one book: the nightly backup, file sync, and the inbox of

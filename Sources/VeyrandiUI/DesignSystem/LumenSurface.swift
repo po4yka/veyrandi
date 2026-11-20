@@ -66,7 +66,7 @@
             // A card counts as entered when 15 percent of it shows, so that a tall card at a large text size is never
             // left faded on screen.
             let configuration = ScrollTransitionConfiguration.animated(Motion.settle()).threshold(.visible(0.15))
-            return content.scrollTransition(configuration, axis: .vertical) { view, phase in
+            return content.scrollTransition(configuration, axis: .vertical) { [scales] view, phase in
                 let entering = phase == .bottomTrailing
                 return
                     view

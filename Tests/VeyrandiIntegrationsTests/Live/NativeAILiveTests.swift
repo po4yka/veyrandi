@@ -1,4 +1,5 @@
-import Foundation
+// swiftlint:disable:next unused_import
+import Foundation  // ProcessInfo and Date in the opt-in code; the normal build does not compile it.
 import Testing
 import VeyrandiApplication
 

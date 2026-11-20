@@ -10,6 +10,23 @@
         let color: Color
     }
 
+    /// The text of a segment comes in after its segment has its width. A modifier without the label type keeps
+    /// that type out of the animation closure.
+    private struct LumenStripLabelEntrance: ViewModifier {
+        let sweep: Int
+        let delay: Double
+
+        func body(content: Content) -> some View {
+            content.keyframeAnimator(initialValue: 1.0, trigger: sweep) { content, opacity in
+                content.opacity(opacity)
+            } keyframes: { _ in
+                MoveKeyframe(0)
+                LinearKeyframe(0, duration: Motion.seconds(Motion.long) + delay)
+                LinearKeyframe(1, duration: Motion.seconds(Motion.short))
+            }
+        }
+    }
+
     /// A gapped share strip of rounded segments in rank order, with round ends on the whole strip
     /// (DESIGN.md section 5). Each segment is lit from its top. A tap selects a segment and a second tap clears it;
     /// a long press then a drag scrubs across the segments with the selection haptic. The selected segment grows,
@@ -151,14 +168,7 @@
                             if index == 0 {
                                 label(part.key, width)
                                     .transition(.opacity)
-                                    // The text comes in after its segment has its width.
-                                    .keyframeAnimator(initialValue: 1.0, trigger: sweep) { content, opacity in
-                                        content.opacity(opacity)
-                                    } keyframes: { _ in
-                                        MoveKeyframe(0)
-                                        LinearKeyframe(0, duration: Motion.seconds(Motion.long) + delay)
-                                        LinearKeyframe(1, duration: Motion.seconds(Motion.short))
-                                    }
+                                    .modifier(LumenStripLabelEntrance(sweep: sweep, delay: delay))
                             }
                         }
                         .zIndex(isSelected ? 1 : 0)

@@ -1,7 +1,6 @@
 public import Foundation
 public import Observation
 public import VeyrandiApplication
-import VeyrandiCore
 
 /// Personal facts of the device: statistics sources, the private income profile, and saved facts. A source is read
 /// only while it is on, at most once a day or when the person asks.

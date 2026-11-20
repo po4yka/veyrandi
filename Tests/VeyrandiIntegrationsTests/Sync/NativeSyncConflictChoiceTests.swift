@@ -2,9 +2,6 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
-
-@testable import VeyrandiIntegrations
 
 /// Two devices edit the same record offline. The person sees both versions and keeps one.
 struct NativeSyncConflictChoiceTests {

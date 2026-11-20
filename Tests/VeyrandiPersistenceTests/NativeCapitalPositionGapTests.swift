@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
 
 /// A holding with no amount states why, so Capital offers the action that closes the gap.
 struct NativeCapitalPositionGapTests {

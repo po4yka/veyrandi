@@ -6,6 +6,7 @@
     @testable import VeyrandiUI
 
     /// The cover hero follows the trip: the days to the start, the day of the trip, then the route (DESIGN.md §8).
+    @MainActor
     struct NativeContextCoverPhaseTests {
         private func day(_ value: Int) throws -> FinancialDate { try FinancialDate(year: 2026, month: 10, day: value) }
 

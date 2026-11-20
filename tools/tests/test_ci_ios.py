@@ -1880,6 +1880,50 @@ class ExecutionSelectionTests(unittest.TestCase):
         self.assertEqual(observed, ["native interrupted", "owned cleanup"])
         self.assertEqual(json.loads((cache / "results/ui-0.json").read_text()), receipt)
 
+    def test_only_ui_batches_stage_the_capture_fixtures_on_the_owned_device_before_the_tests(self):
+        self.module.ROOT = self.root
+        cache = self.root / "cache"
+        (cache / "Products").mkdir(parents=True)
+        (cache / "Products/master.xctestrun").write_text("controlled configuration")
+        (self.root / ".local-output").mkdir()
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        plan = {"batches": [{"id": "ui-0", "inventory": inventory("Original/testFailed()")}],
+                "lanes": {"unit": inventory("Original/testFailed()")}}
+
+        class Simulator:
+            device = "controlled-device"
+            def __init__(self, *_args): pass
+            def __enter__(self): return self
+            def __exit__(self, *_args): pass
+
+        for lane, staged, code in (("ui-0", True, 0), ("ui-0", True, 1), ("unit", False, 0)):
+            commands = []
+
+            def record(command, _path, _environment=None):
+                commands.append(command)
+                if len(commands) == 1 and code:
+                    return code
+                if command == ["native"]:
+                    raise self.module.CIInterrupted(signal.SIGTERM)
+                return 0
+
+            with self.subTest(lane=lane, code=code), \
+                 patch.object(self.module, "require_gate"), \
+                 patch.object(self.module, "check_cache", return_value=(cache, owner)), \
+                 patch.object(self.module, "owned_cache", return_value=(cache, owner)), \
+                 patch.object(self.module, "cached_plan", return_value=plan), \
+                 patch.object(self.module, "configure_run"), \
+                 patch.object(self.module, "execution_command", return_value=["native"]), \
+                 patch.object(self.module, "OwnedSimulator", Simulator), \
+                 patch.object(self.module, "logged", side_effect=record):
+                with self.assertRaises(ValueError if code else self.module.CIInterrupted):
+                    self.module.execute(self.root / "cache-base", {}, lane)
+                stage = [sys.executable, "tools/stage-ui-fixtures.py", "controlled-device"]
+                self.assertEqual(commands, [stage] if code else [stage, ["native"]] if staged else [["native"]])
+            for path in (self.root / ".local-output").iterdir():
+                self.module.shutil.rmtree(path)
+            self.module.shutil.rmtree(cache / "results")
+
     def test_collectors_retain_independent_original_command_deadlines(self):
         environment = dict(GITHUB_REPOSITORY="po4yka/veyrandi", GITHUB_REPOSITORY_ID="10",
                            GITHUB_RUN_ID="20", GITHUB_RUN_ATTEMPT="2", GITHUB_SHA="a" * 40)

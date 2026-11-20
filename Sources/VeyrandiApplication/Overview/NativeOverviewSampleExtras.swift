@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiCore
 
 /// The first foreign-currency account of the example book, its manual rate, the budget, the repeating payments and the

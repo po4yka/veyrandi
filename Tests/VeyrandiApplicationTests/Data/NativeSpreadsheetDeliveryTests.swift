@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 import VeyrandiApplication
-import VeyrandiCore
 
 @Suite("Spreadsheet destination in a folder that the person picks")
 struct NativeSpreadsheetDeliveryTests {
