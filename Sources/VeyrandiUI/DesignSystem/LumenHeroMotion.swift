@@ -28,12 +28,12 @@
     }
 
     /// Beat 2: a short blur over the digit roll, so the change reads as motion and not as a jump.
-    private struct LumenHeroFigureRollModifier<Trigger: Equatable>: ViewModifier {
+    private struct LumenHeroFigureRollModifier<Trigger: Equatable & SendableMetatype>: ViewModifier {
         let trigger: Trigger
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         func body(content: Content) -> some View {
-            content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { view, radius in
+            content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { [reduceMotion] view, radius in
                 view.blur(radius: reduceMotion ? 0 : radius)
             } keyframes: { _ in
                 KeyframeTrack {
@@ -46,7 +46,7 @@
 
     extension View {
         /// The blurred digit roll of the hero figure when `trigger` changes.
-        func lumenHeroFigureRoll<Trigger: Equatable>(trigger: Trigger) -> some View {
+        func lumenHeroFigureRoll<Trigger: Equatable & SendableMetatype>(trigger: Trigger) -> some View {
             modifier(LumenHeroFigureRollModifier(trigger: trigger))
         }
     }

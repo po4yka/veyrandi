@@ -1,4 +1,3 @@
-import Foundation
 import SwiftData
 public import VeyrandiApplication
 public import VeyrandiCore

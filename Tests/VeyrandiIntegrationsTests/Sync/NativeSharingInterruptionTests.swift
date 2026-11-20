@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 import VeyrandiApplication
-import VeyrandiCore
 import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations

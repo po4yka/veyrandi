@@ -54,8 +54,10 @@
                     Text.shell("Remove \(device.name)")
                 }
             } message: { _ in
-                Text.shell("It stops sync and deletes its keys when it next connects.") + Text(verbatim: " ")
-                    + Text.shell("Someone who has it can ignore this and keep reading and changing this space.")
+                let effect = Text.shell("It stops sync and deletes its keys when it next connects.")
+                let limit = Text.shell(
+                    "Someone who has it can ignore this and keep reading and changing this space.")
+                Text.shell("\(effect) \(limit)")
             }
         }
 

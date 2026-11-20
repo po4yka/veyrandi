@@ -1,4 +1,3 @@
-import Foundation
 public import VeyrandiCore
 
 /// The private inputs of the income comparison. They stay on this device, in Settings › Privacy.
