@@ -163,7 +163,7 @@ The `ui` and `all` lanes first run `tools/stage-ui-fixtures.py`. It boots the
 dedicated Simulator, copies the synthetic files of `tools/ui-test-fixtures/` into
 its On My iPhone storage, and adds the synthetic receipt to its photo library one
 time. The file and photo capture tests open them with the system pickers.
-`tools/ci-ios.py` does not run this step yet.
+`tools/ci-ios.py` runs the same step on the fresh device of each UI batch.
 
 ### Inspect the running app
 

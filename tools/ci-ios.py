@@ -860,6 +860,11 @@ def execute(base, identity, lane):
             result = ROOT / (".local-output/tests-" + lane + "-" + str(uuid.uuid4()) + ".xcresult")
             receipt["result"] = str(result.relative_to(ROOT))
             write_json(output / "receipt.json", receipt)
+            if lane.startswith("ui-"):
+                # The file and photo capture tests open synthetic files and a receipt with the system pickers.
+                if logged([sys.executable, "tools/stage-ui-fixtures.py", simulator.device],
+                          output / "stage-ui-fixtures.log"):
+                    raise ValueError("UI test fixture staging failed.")
             command = execution_command(configuration, output, simulator.device, lane, expected, result)
             receipt["exit_code"] = logged(command, ROOT / ".local-output/test-ios.log",
                                           dict(os.environ, TZ="UTC"))
