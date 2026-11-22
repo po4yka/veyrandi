@@ -196,7 +196,7 @@ final class NativeLockTests: XCTestCase {
     func testBackgroundUnlockRestoresTheIntendedAnalyticsRoute() async {
         let app = launchLock(result: "authenticated", enabled: true)
         unlock(app)
-        await createAccount(app)
+        await createAccountFixture(named: "Safe account", balance: "1000", in: app)
         selectShellRoot(.analytics, in: app)
         app.shellElement("shell.toolbar.askAI").tap()
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))

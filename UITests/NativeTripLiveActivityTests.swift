@@ -12,7 +12,8 @@ final class NativeTripLiveActivityTests: XCTestCase {
         // Start from the unlocked Home Screen.
         XCUIDevice.shared.press(.home)
         unlockIfNeeded()
-        let app = await launchAcceptedShell(ShellLaunch.english)
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createAccountFixture(named: "Shell fixture account", balance: "0", in: app)
         createTripForToday(in: app)
 
         // Start: ActivityKit starts an activity only from the foreground, so the app publishes before it leaves.

@@ -8,7 +8,7 @@ extension NativeEntryTests {
         let app = launchShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-voice", "Coffee 4.50"]
                 + extra)
-        await createFirstAccount(app)
+        await createAccountFixture(named: "Entry source", balance: "500", in: app)
         app.shellElement("shell.toolbar.add").tap()
         let method = app.shellElement("native.entry.capture.voice")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
