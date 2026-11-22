@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import VeyrandiCore
 
 /// The local tracking state of a subscription on one day. The first matching state wins.
