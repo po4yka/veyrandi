@@ -19,6 +19,10 @@
         }
 
         private var engine: AVAudioEngine?
+        private var tappedInput: AVAudioInputNode?
+        private var audioActive = false
+        private var analyzerStarted = false
+        private var interrupted = false
         private var inputs: AsyncStream<AnalyzerInput>.Continuation?
         private var analyzer: SpeechAnalyzer?
         /// The actor is reentrant across the setup awaits, so these flags guard one recording at a time.
@@ -50,24 +54,40 @@
             localeIdentifier: String, onEvent: @escaping @Sendable (NativeCaptureTranscriptEvent) async -> Void
         ) async throws {
             guard !running else { throw NativeCaptureFailure.audio }
-            running = true; stopRequested = false
+            running = true; stopRequested = false; interrupted = false
             defer { running = false }
             let (module, format) = try await requirements(localeIdentifier: localeIdentifier)
+            try Task.checkCancellation()
+            guard !stopRequested else { return }
             let (stream, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
             let analyzer = SpeechAnalyzer(modules: [module.module])
             let engine = AVAudioEngine()
             self.analyzer = analyzer; self.engine = engine; inputs = continuation
             defer { stopCapture() }
+            let observation = Task { await observeInterruptions() }
+            defer { observation.cancel() }
             do {
                 try await analyzer.prepareToAnalyze(in: format)
+                try Task.checkCancellation()
+                guard !stopRequested else {
+                    await analyzer.cancelAndFinishNow()
+                    if interrupted { throw NativeCaptureFailure.audio }
+                    return
+                }
                 let session = AVAudioSession.sharedInstance()
                 try session.setCategory(.record, mode: .measurement, options: [])
                 try session.setActive(true)
-                Self.installTap(on: engine.inputNode, format: format, continuation: continuation)
+                audioActive = true
+                let input = engine.inputNode
+                try Self.installTap(on: input, format: format, continuation: continuation)
+                tappedInput = input
                 try engine.start()
                 try await analyzer.start(inputSequence: stream)
-                // Stop during the setup ends the recording at once.
+                analyzerStarted = true
                 if stopRequested { await finish() }
+            } catch is CancellationError {
+                await analyzer.cancelAndFinishNow()
+                throw CancellationError()
             } catch {
                 await analyzer.cancelAndFinishNow()
                 throw NativeCaptureFailure.audio
@@ -89,6 +109,20 @@
                 Task { await analyzer.cancelAndFinishNow() }
             }
             try Task.checkCancellation()
+            if interrupted { throw NativeCaptureFailure.audio }
+        }
+
+        private func observeInterruptions() async {
+            for await notification in NotificationCenter.default.notifications(
+                named: AVAudioSession.interruptionNotification
+            ) {
+                guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                    AVAudioSession.InterruptionType(rawValue: rawType) == .began
+                else { continue }
+                interrupted = true
+                await finish()
+                return
+            }
         }
 
         /// The permission, the module for the language, its installed model, and the analyzer format.
@@ -108,33 +142,43 @@
 
         /// Stops the input and turns the last provisional text into final text.
         public func finish() async {
-            guard let analyzer else {
-                stopRequested = true
-                return
-            }
+            guard running else { return }
+            stopRequested = true
             stopInput()
+            guard let analyzer, analyzerStarted else { return }
+            analyzerStarted = false
             try? await analyzer.finalizeAndFinishThroughEndOfInput()
         }
 
         private func stopInput() {
             engine?.stop()
-            engine?.inputNode.removeTap(onBus: 0)
+            tappedInput?.removeTap(onBus: 0)
+            tappedInput = nil
             inputs?.finish()
+            inputs = nil
         }
 
         private func stopCapture() {
             stopInput()
-            engine = nil; inputs = nil; analyzer = nil
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            engine = nil; analyzer = nil; analyzerStarted = false
+            if audioActive {
+                audioActive = false
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
         }
 
         /// Nonisolated, so the tap block runs on the audio thread without an actor hop.
         private nonisolated static func installTap(
             on node: AVAudioInputNode, format: AVAudioFormat, continuation: AsyncStream<AnalyzerInput>.Continuation
-        ) {
+        ) throws {
+            let hardware = node.inputFormat(forBus: 0)
             let input = node.outputFormat(forBus: 0)
+            guard hardware.sampleRate > 0, hardware.channelCount > 0,
+                input.sampleRate > 0, input.channelCount > 0
+            else { throw NativeCaptureFailure.audio }
             // One converter for the recording keeps its filter state across buffers. Only the audio thread uses it.
             let converter = input == format ? nil : AVAudioConverter(from: input, to: format)
+            guard input == format || converter != nil else { throw NativeCaptureFailure.audio }
             node.installTap(onBus: 0, bufferSize: 4096, format: input) { buffer, _ in
                 if let converted = try? convert(buffer, to: format, with: converter) {
                     continuation.yield(AnalyzerInput(buffer: converted))
