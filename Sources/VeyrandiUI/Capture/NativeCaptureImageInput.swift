@@ -180,7 +180,9 @@
                     value: edge(\.minX) { next in
                         let left = min(next, max(0, crop.maxX - 0.1))
                         crop = CGRect(x: left, y: crop.minY, width: crop.maxX - left, height: crop.height)
-                    }, in: 0...max(0.001, crop.maxX - 0.1))
+                    }, in: 0...max(0.001, crop.maxX - 0.1)
+                )
+                .accessibilityIdentifier("native.capture.image.crop.left")
                 cropControl(
                     "Right edge", value: edge(\.maxX) { crop.size.width = max(0.1, $0 - crop.minX) },
                     in: min(0.999, crop.minX + 0.1)...1)
@@ -199,11 +201,15 @@
         private func cropControl(
             _ title: LocalizedStringKey, value: Binding<CGFloat>, in range: ClosedRange<CGFloat>
         ) -> some View {
-            VStack(alignment: .leading, spacing: 4) {
-                Text.shell(title).font(.subheadline).accessibilityHidden(true)
-                Slider(value: value, in: range)
-                    .accessibilityLabel(Text.shell(title))
+            let amount = Double(value.wrappedValue).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+            return Stepper(value: value, in: range, step: 0.01) {
+                LabeledContent {
+                    Text(verbatim: amount).monospacedDigit().accessibilityHidden(true)
+                } label: {
+                    Text.shell(title)
+                }
             }
+            .accessibilityValue(Text(verbatim: amount))
         }
 
         private func edge(_ path: KeyPath<CGRect, CGFloat>, set: @escaping (CGFloat) -> Void) -> Binding<CGFloat> {

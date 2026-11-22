@@ -32,14 +32,17 @@ extension NativeEntryTests {
             let controls = app.buttons["Adjust crop"]
             showCoreControl(controls, in: app)
             controls.tap()
-            let left = app.sliders["Left edge"]
+            let left = app.steppers["native.capture.image.crop.left"]
             XCTAssertTrue(left.waitForExistence(timeout: shellTimeout), app.debugDescription)
+            XCTAssertTrue(left.label.contains("Left edge"))
             if !left.isHittable { showCoreControl(left, in: app) }
-            let original = left.value as? String
-            left.adjust(toNormalizedSliderPosition: 0.35)
-            XCTAssertNotEqual(left.value as? String, original)
-            left.adjust(toNormalizedSliderPosition: 0)
-            XCTAssertEqual(left.value as? String, original)
+            let image = app.shellElement("native.capture.image.crop")
+            let original = image.value as? String
+            XCTAssertNotNil(original)
+            left.buttons["native.capture.image.crop.left-Increment"].tap()
+            XCTAssertNotEqual(image.value as? String, original)
+            left.buttons["native.capture.image.crop.left-Decrement"].tap()
+            XCTAssertEqual(image.value as? String, original)
         }
         capture(app, name: "Native Receipt crop EN")
         use.tap()
@@ -64,13 +67,12 @@ extension NativeEntryTests {
             summary.waitForExistence(timeout: shellTimeout),
             "The receipt text becomes a draft. The run needs the synthetic receipt in the photo library first.")
         XCTAssertTrue(summary.label.contains("24.00"), summary.label)
-        let keep = app.switches["native.capture.keepImage"]
+        let keep = app.buttons["native.capture.keepImage"]
         XCTAssertTrue(keep.exists, "The image can be kept with the record.")
-        XCTAssertEqual(keep.value as? String, "0", "The image is not kept unless the person asks.")
-        XCTAssertTrue(keep.isEnabled && keep.isHittable, "Keep image must be an operable native switch.")
-        capture(app, name: "Native Receipt review before keeping the image")
+        XCTAssertEqual(keep.value as? String, "Off", "The image is not kept unless the person asks.")
+        XCTAssertTrue(keep.isEnabled && keep.isHittable, "Keep image must be operable.")
         keep.tap()
-        XCTAssertTrue(waitForShell(keep, property: "value", equals: "1"), "Keep image must turn on after one tap.")
+        XCTAssertTrue(waitForShell(keep, property: "value", equals: "On"), "Keep image must turn on after one tap.")
         capture(app, name: "Native Receipt review EN")
         app.buttons["native.capture.save"].tap()
         XCTAssertTrue(app.staticTexts["Saved 1 record"].waitForExistence(timeout: shellTimeout))
