@@ -21,6 +21,12 @@ public struct NativeImportAccountPlan: Hashable, Sendable, Identifiable {
     public var id: String { key }
 }
 
+public struct NativeImportAmbiguousAccount: Hashable, Sendable, Identifiable {
+    public let id: String
+    public let name: String
+    public let candidates: Set<EntityID<Account>>
+}
+
 /// A category that the import creates, with the group (a parent category) that it goes under.
 public struct NativeImportCategoryPlan: Hashable, Sendable, Identifiable {
     public let key: String
@@ -41,6 +47,7 @@ public struct NativeImportPreview: Hashable, Sendable {
     public let generation: Int
     public let rows: [NativeImportRow]
     public let accounts: [NativeImportAccountPlan]
+    public let ambiguousAccounts: [NativeImportAmbiguousAccount]
     public let categories: [NativeImportCategoryPlan]
     /// Names of groups that do not exist yet.
     public let newGroups: [String]

@@ -23,6 +23,7 @@
                 formatSection
                 accountSection
                 if let preview = session.preview {
+                    ambiguitySection(preview.ambiguousAccounts)
                     NativeBankImportAccounts(session: session, plans: preview.accounts)
                     NativeBankImportCatalog(preview: preview)
                     Section {
@@ -154,6 +155,31 @@
                 }
             } header: {
                 Text.shell("Accounts")
+            }
+        }
+
+        @ViewBuilder private func ambiguitySection(_ groups: [NativeImportAmbiguousAccount]) -> some View {
+            if !groups.isEmpty {
+                Section {
+                    ForEach(groups) { group in
+                        let units = session.units.filter { group.candidates.contains($0.unit.account.id) }
+                        Picker(selection: Binding(
+                            get: { session.settings.ambiguousAccounts[group.id] },
+                            set: { session.settings.ambiguousAccounts[group.id] = $0 }
+                        )) {
+                            Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
+                            ForEach(Array(units.enumerated()), id: \.element.unit.id) { index, item in
+                                Text(verbatim: "\(item.name), \(item.unit.currency.code) (\(index + 1))")
+                                    .tag(Optional(item.unit.id))
+                            }
+                        } label: {
+                            Text(verbatim: group.name)
+                        }
+                        .accessibilityIdentifier("native.import.ambiguousAccount.\(group.id)")
+                    }
+                } header: {
+                    Text.shell("Choose an account")
+                }
             }
         }
 

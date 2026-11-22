@@ -7,7 +7,7 @@ public struct NativeImportEvaluation {
     let settings: NativeImportSettings
     let book: LedgerBook
     let sheet: NativeBankFileSheet
-    let openAccounts: [String: Account]
+    let openAccounts: [String: [Account]]
     let accountTypes: [String: String]
     let dateFormatter: DateFormatter
     /// Lookups built once, so each row costs a constant number of reads of the book.
@@ -38,11 +38,9 @@ public struct NativeImportEvaluation {
         self.settings = settings
         self.book = book
         self.sheet = sheet
-        var open: [String: Account] = [:]
-        for account in book.accounts where account.metadata.state.isActive {
-            open[NativeImportValues.key(account.name)] = account
+        openAccounts = Dictionary(grouping: book.accounts.filter(\.metadata.state.isActive)) {
+            NativeImportValues.key($0.name)
         }
-        openAccounts = open
         var types: [String: String] = [:]
         for (account, type) in zip(
             Self.values(sheet, settings.columns[.account]), Self.values(sheet, settings.columns[.accountType]))
@@ -119,8 +117,15 @@ public struct NativeImportEvaluation {
             rows.append(finish(draft, plans: plans, catalog: catalog, generation: generation))
         }
         let categories = catalog.plans(rows)
+        var seen: Set<String> = []
+        let ambiguous = drafts.compactMap { draft -> NativeImportAmbiguousAccount? in
+            guard let key = draft.accountKey, let candidates = openAccounts[key], candidates.count > 1,
+                seen.insert(key).inserted
+            else { return nil }
+            return .init(id: key, name: draft.accountName, candidates: Set(candidates.map(\.id)))
+        }
         return NativeImportPreview(
-            generation: generation, rows: rows, accounts: plans, categories: categories,
+            generation: generation, rows: rows, accounts: plans, ambiguousAccounts: ambiguous, categories: categories,
             newGroups: NativeImportCatalogPlanner.newGroups(categories), keptCategories: catalog.keptCategories(rows),
             repeats: repeatPlans(rows))
     }

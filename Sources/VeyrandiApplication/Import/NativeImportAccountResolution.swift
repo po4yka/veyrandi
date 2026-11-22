@@ -12,7 +12,15 @@ extension NativeImportEvaluation {
     /// A row never converts: its currency must be a currency unit of the account. There is no unexplained rate.
     func account(_ draft: NativeImportRowDraft, plans: [NativeImportAccountPlan]) -> NativeImportResolvedAccount {
         guard let key = draft.accountKey else { return target(draft) }
-        if let account = openAccounts[key] { return existing(account, draft: draft) }
+        if let matches = openAccounts[key], let first = matches.first {
+            guard matches.count > 1 else { return existing(first, draft: draft) }
+            guard let choice = settings.ambiguousAccounts[key],
+                let unit = book.units.first(where: { $0.id == choice && $0.metadata.state.isActive }),
+                let account = matches.first(where: { $0.id == unit.account.id })
+            else { return .init(issue: .account) }
+            if let currency = draft.currency, currency != unit.currency { return existing(account, draft: draft) }
+            return .init(ref: .existing(unit), currency: unit.currency)
+        }
         guard let plan = plans.first(where: { $0.key == key }) else { return .init(issue: .account) }
         switch plan.choice {
         case .skip: return .init(skipped: true)

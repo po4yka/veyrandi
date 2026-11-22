@@ -74,6 +74,8 @@ public struct NativeImportSettings: Hashable, Sendable {
     public var currency: Currency?
     public var accountEdits: [String: NativeImportAccountEdit]
     public var excluded: Set<String>
+    /// Explicit destinations for source names that match multiple open accounts.
+    public var ambiguousAccounts: [String: EntityID<AccountUnit>] = [:]
     /// Rows that match a record and that the person keeps as separate records.
     public var keptDuplicates: Set<String> = []
     /// Rows whose Repeat proposal the person ticked. Each one creates a repeating payment at commit.
