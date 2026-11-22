@@ -33,7 +33,7 @@ struct NativeChallengeCurrencyTests {
         #expect(try status([rate]) == .over(spent: fixture.money("11.50"), records: events))
         let days = try NativeChallenges.days(challenge, ledger: book, captures: [], today: today)
         #expect(days[13].state == .consumed)
-        #expect(try NativeChallenges.expenses(challenge, ledger: book).map(\.event) == events)
+        #expect(try NativeChallenges.expenses(challenge, ledger: book, through: today).map(\.event) == events)
     }
 
     @Test func aDraftInAnotherCurrencyStillWaitsForReview() throws {
@@ -44,6 +44,29 @@ struct NativeChallengeCurrencyTests {
         let status = try NativeChallenges.status(
             try noSpend(), read: fixture.entry.read(empty), rates: [], captures: [draft], today: fixture.day(10, 20))
         #expect(status == .unknown(drafts: 1, left: try fixture.money("0")))
+    }
+
+    @Test("The summary excludes future records and drafts on consumed days")
+    func summaryMatchesDayStates() throws {
+        let cutoff = try fixture.day(10, 14)
+        let challenge = try NativeSpendingChallenge(
+            name: "Eating out", period: .init(start: fixture.day(10, 1), end: fixture.day(10, 31)),
+            categories: [fixture.eatingOut.id], allowance: fixture.money("50"))
+        let (book, events) = try fixture.book([
+            .init(amount: "12.50", day: cutoff, category: fixture.eatingOut),
+            .init(amount: "75", day: fixture.day(10, 15), category: fixture.eatingOut),
+        ])
+        let captures = try [14, 15].map { day in
+            try NativeWalletCapture(
+                amount: fixture.money("8"), merchant: "Cafe", card: "",
+                capturedAt: fixture.berlin(10, day, 12, 0), timeZoneIdentifier: "Europe/Berlin")
+        }
+        let read = try fixture.entry.read(book)
+        let status = try NativeChallenges.status(challenge, read: read, rates: [], captures: captures, today: cutoff)
+        #expect(status == .onTrack(left: try fixture.money("37.50")))
+        let days = try NativeChallenges.days(challenge, ledger: book, captures: captures, today: cutoff)
+        #expect(days[13].state == .consumed && days[14].state == .upcoming)
+        #expect(try NativeChallenges.expenses(challenge, ledger: book, through: cutoff).map(\.event) == [events[0]])
     }
 
     @Test func aRefundWithNoExpenseLeavesTheWholeAllowance() throws {

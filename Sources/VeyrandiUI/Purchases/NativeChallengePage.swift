@@ -26,7 +26,7 @@
                     Section {
                         Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                         NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
-                        let expenses = (try? NativeChallenges.expenses(challenge, ledger: book)) ?? []
+                        let expenses = (try? NativeChallenges.expenses(challenge, ledger: book, through: today)) ?? []
                         NavigationLink {
                             NativeOverviewSourceRecords(eventIDs: Set(expenses.map(\.event)), title: "Source records")
                         } label: {
