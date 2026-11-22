@@ -71,6 +71,28 @@ struct NativeLifeRecordsTests {
         #expect(summary.net == (try fixture.money("81.00")), "A receipt does not change the estimate.")
     }
 
+    @Test("A linked receipt counts only while it is income and by its financial day")
+    func receiptAfterCorrection() throws {
+        let day = try fixture.day(10, 14)
+        let (book, ids) = try fixture.book([.init(amount: "100", day: day, purpose: .income)])
+        let income = try #require(book.events.first { $0.id == ids[0] })
+        let job = NativeJob(
+            name: "Cafe", currency: .eur, terms: [try hourly(from: fixture.day(10, 1))],
+            receipts: [.init(event: income.id, component: income.components[0].id)], createdAt: instant)
+        let early = try NativeWorkRecords.summary(job, read: read(book), cutoff: day.adding(days: -1))
+        #expect(early.received.isZero && early.missingReceipts == 0)
+        #expect(try NativeWorkRecords.summary(job, read: read(book), cutoff: day).received == fixture.money("100"))
+
+        var draft = try NativeEntryDraft.editing(income, book: book)
+        draft.kind = .expense
+        let prepared = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: fixture.money("100")), read: read(book),
+            deviceID: fixture.entry.device, instant: instant)
+        let corrected = try book.applying(prepared.command, at: instant).book
+        let changed = try NativeWorkRecords.summary(job, read: read(corrected), cutoff: day)
+        #expect(changed.received.isZero && changed.missingReceipts == 1)
+    }
+
     @Test("The work comparison takes net pay and paid hours from the shifts of one job in the chosen period")
     func workComparisonUsesOwnShifts() throws {
         let (book, _) = try fixture.book([])

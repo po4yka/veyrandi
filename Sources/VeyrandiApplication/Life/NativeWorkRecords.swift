@@ -225,7 +225,7 @@ public enum NativeWorkRecords {
             .init(context: context, job: jobRecord, terms: terms, entries: entries), currentReadBasis: read.basis)
         guard let totals = result.value else { throw DomainValidationError.invalidValue("work pay") }
         let policy = try DecimalQuantization(scale: job.currency.minorUnits)
-        let (received, missing) = try receipts(job, ledger: read.ledger)
+        let (received, missing) = try receipts(job, ledger: read.ledger, through: cutoff)
         return try .init(
             gross: MoneyCalculations.quantize(totals.gross, using: policy).money,
             net: MoneyCalculations.quantize(totals.net, using: policy).money,
@@ -277,17 +277,22 @@ public enum NativeWorkRecords {
         }
     }
 
-    private static func receipts(_ job: NativeJob, ledger: LedgerBook) throws -> (Money, Int) {
+    private static func receipts(
+        _ job: NativeJob, ledger: LedgerBook, through cutoff: FinancialDate
+    ) throws -> (Money, Int) {
+        let effective = ledger.events.filter { $0.metadata.state.hasFinancialEffect }
+        let events = Dictionary(uniqueKeysWithValues: effective.map { ($0.id, $0) })
         var total = Money(.zero, currency: job.currency)
         var missing = 0
         for link in job.receipts {
-            let component = ledger.events.first { $0.id == link.event && $0.metadata.state.isActive }?
-                .components.first { $0.id == link.component && $0.metadata.state.isActive }
-            guard let component, component.amount.currency == job.currency else {
+            guard let event = events[link.event],
+                let component = event.components.first(where: { $0.id == link.component }),
+                component.purpose == .income, component.amount.currency == job.currency
+            else {
                 missing += 1
                 continue
             }
-            total = try total.adding(component.amount)
+            if event.dates.financialDate <= cutoff { total = try total.adding(component.amount) }
         }
         return (total, missing)
     }
