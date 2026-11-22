@@ -101,7 +101,7 @@ struct NativeCapitalSnapshotTests {
         let stored = try book.applying(
             fixture.command("existing snapshots", operations), at: fixture.instant).book
         let today = try FinancialDate(year: 2026, month: 11, day: 4)
-        let prepared = try #require(NativeCapitalSnapshotPreparation.monthEnds(
+        let prepared = try #require(try NativeCapitalSnapshotPreparation.monthEnds(
             query: query(fixture, today: today), read: fixture.read(stored), deviceID: fixture.device,
             at: fixture.instant))
         #expect(prepared.snapshots.map { $0.date.month } == Array(1...9))

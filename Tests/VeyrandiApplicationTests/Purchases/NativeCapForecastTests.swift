@@ -107,7 +107,7 @@ struct NativeCapForecastTests {
             spaceID: fixture.space, accounts: base.accounts, units: base.units, openings: base.openings,
             events: base.events, catalog: base.catalog, planning: .init(repeatingPayments: [plan]))
         let slot = try fixture.day(10, dueDay)
-        let row = try #require(NativeOccurrenceAgenda.occurrence(plan: plan.payment.id, slot: slot, in: book, asOf: today))
+        let row = try #require(try NativeOccurrenceAgenda.occurrence(plan: plan.payment.id, slot: slot, in: book, asOf: today))
         let prepared = try NativeOccurrenceCommands.link(
             row, record: base.events[0].id, amount: fixture.money("100"), read: fixture.entry.read(book),
             stamp: .init(operationID: UUID(), deviceID: fixture.entry.device, instant: fixture.entry.instant))
