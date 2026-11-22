@@ -11,7 +11,7 @@ struct SystemSurfaceDisplayTests {
     }
 
     @Test func everyWidgetAudienceUsesGenericOutput() throws {
-        let audiences: [SystemSurfaceAudience] = [.homeScreen, .lockScreen, .standBy]
+        let audiences: [SystemSurfaceAudience] = [.homeScreen, .lockScreen, .standBy, .externalDisplay]
         for hidden in [true, false] {
             let value = try snapshot(.unavailable(.noSpace), hidden: hidden)
             let locked = try snapshot(.locked, hidden: hidden)
@@ -69,5 +69,15 @@ struct SystemSurfaceDisplayTests {
             SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 2).map(\.date.day) == [24, 27])
         #expect(SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 1).map(\.date.day) == [24])
     }
-
+    @Test func aBackgroundlessAccentedWidgetRemainsOnHomeAndCarPlayIsGeneric() {
+        let home = SystemSurfaceAudience.widget(
+            accessory: false, small: true, showsBackground: false, accented: true, vibrant: false)
+        let standBy = SystemSurfaceAudience.widget(
+            accessory: false, small: true, showsBackground: false, accented: false, vibrant: true)
+        let external = SystemSurfaceAudience.widget(
+            accessory: false, small: true, showsBackground: false, accented: false, vibrant: false)
+        #expect(home == .homeScreen)
+        #expect(standBy == .standBy)
+        #expect(external == .externalDisplay)
+    }
 }

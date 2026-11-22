@@ -111,14 +111,16 @@ struct SurfaceWidgetView<Ready: View>: View {
     let entry: SurfaceEntry
     @ViewBuilder let ready: (SurfacePage) -> Ready
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.showsWidgetContainerBackground) private var showsBackground
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isAccessory: Bool { [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) }
 
     private var audience: SystemSurfaceAudience {
-        if isAccessory { return .lockScreen }
-        return family == .systemSmall && !showsBackground ? .standBy : .homeScreen
+        .widget(
+            accessory: isAccessory, small: family == .systemSmall, showsBackground: showsBackground,
+            accented: renderingMode == .accented, vibrant: renderingMode == .vibrant)
     }
 
     var body: some View {
