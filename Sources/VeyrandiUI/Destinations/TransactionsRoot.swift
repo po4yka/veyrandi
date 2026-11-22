@@ -28,7 +28,7 @@
         /// The last search result and its inputs; body evaluations reuse it until an input changes.
         @State private var memo: (key: ResultsKey, results: NativeTransactionResults?)?
 
-        private struct ResultsKey: Equatable {
+        private struct ResultsKey: Equatable, Sendable {
             let query: NativeTransactionQuery
             let spaceID: SpaceID
             let generation: Revision
@@ -129,14 +129,18 @@
             .nativeAddSheet(isPresented: $rowEditing, initial: rowAdd)
             // The month and Search also change the listed records, so a selection never names a record off the list.
             .onChange(of: resultsKey?.query) { _, _ in shell.transactions.selected.removeAll() }
-            .onChange(of: resultsKey, initial: true) { _, key in
-                guard let key, let book = ledger.book else {
+            .task(id: resultsKey) {
+                guard let key = resultsKey, let book = ledger.book else {
                     memo = nil
                     shell.transactions.firstRecord = nil
                     return
                 }
-                let results = try? key.query.investigate(
-                    in: book, locale: key.locale, amountsHidden: key.hidden, today: key.today)
+                shell.transactions.firstRecord = nil
+                if !key.query.text.isEmpty {
+                    try? await Task.sleep(for: .milliseconds(150))
+                }
+                let results = await Self.search(key, book: book)
+                guard !Task.isCancelled, resultsKey == key else { return }
                 memo = (key, results)
                 shell.transactions.firstRecord = firstRecord(of: results, query: key.query)
             }
@@ -159,6 +163,12 @@
                 await session.loadDrafts()
                 drafts = session
             }
+        }
+
+        @concurrent
+        private static func search(_ key: ResultsKey, book: LedgerBook) async -> NativeTransactionResults? {
+            guard !Task.isCancelled else { return nil }
+            return try? key.query.investigate(in: book, locale: key.locale, amountsHidden: key.hidden, today: key.today)
         }
 
         /// The Transactions items of More. Export takes the shown records, so it leaves while amounts are hidden.
@@ -192,12 +202,8 @@
             }
         }
 
-        /// Until the new results arrive, the previous ones stay, so a keystroke does not blank the list for a frame.
-        /// Results from another space or privacy mode never stay.
         private var shownResults: NativeTransactionResults? {
-            guard let memo, let key = resultsKey, memo.key.spaceID == key.spaceID, memo.key.hidden == key.hidden else {
-                return nil
-            }
+            guard let memo, memo.key == resultsKey else { return nil }
             return memo.results
         }
     }

@@ -85,7 +85,8 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         let categoryNames = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
         let payeeNames = Dictionary(uniqueKeysWithValues: book.catalog.counterparties.map { ($0.id, $0.name) })
         let tagNames = Dictionary(uniqueKeysWithValues: book.catalog.tags.map { ($0.id, $0.name) })
-        return book.events.filter { event in
+        return try book.events.filter { event in
+            try Task.checkCancellation()
             guard event.metadata.state.isActive, matchesDate(event.dates.financialDate, today: today),
                 tag.map({ reference in event.content.tagLinks.contains { $0.tag == reference } }) ?? true
             else { return false }
