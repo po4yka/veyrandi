@@ -7,6 +7,8 @@
     /// account, the planned accounts, and the groups and categories that the import creates.
     struct NativeBankImportMap: View {
         @Bindable var session: NativeBankImportSession
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
 
         static let targets: [(NativeImportTarget, LocalizedStringKey)] = [
             (.date, "Date"), (.amount, "Amount"), (.currency, "Currency"), (.account, "Account"),
@@ -159,7 +161,7 @@
         }
 
         @ViewBuilder private func ambiguitySection(_ groups: [NativeImportAmbiguousAccount]) -> some View {
-            if !groups.isEmpty {
+            if !groups.isEmpty, let book = session.ledger.book {
                 Section {
                     ForEach(groups) { group in
                         let units = session.units.filter { group.candidates.contains($0.unit.account.id) }
@@ -170,8 +172,8 @@
                             )
                         ) {
                             Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
-                            ForEach(Array(units.enumerated()), id: \.element.unit.id) { index, item in
-                                Text(verbatim: "\(item.name), \(item.unit.currency.code) (\(index + 1))")
+                            ForEach(units, id: \.unit.id) { item in
+                                Text(verbatim: ambiguityLabel(item.unit, name: item.name, in: book))
                                     .tag(Optional(item.unit.id))
                             }
                         } label: {
@@ -183,6 +185,18 @@
                     Text.shell("Choose an account")
                 }
             }
+        }
+
+        private func ambiguityLabel(_ unit: AccountUnit, name: String, in book: LedgerBook) -> String {
+            let localizer = Localizer(locale: locale)
+            let numbered =
+                (try? NativeAccountUnitLabel.text(
+                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
+                ?? localizer("Unavailable")
+            guard !hidden else { return numbered }
+            let identity = "\(name) · \(numbered)"
+            guard let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) else { return identity }
+            return "\(identity) · \(localizer("Opening balance")) \(localizer.money(opening.amount))"
         }
 
         static let currencies: [Currency] = Locale.commonISOCurrencyCodes.compactMap { try? Currency(code: $0) }
