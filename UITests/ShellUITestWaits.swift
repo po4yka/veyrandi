@@ -76,4 +76,44 @@ extension XCTestCase {
         }
         return control
     }
+
+    /// Creates an account for feature tests. The Simulator can enter text with its keyboard off-screen.
+    /// Setup tests separately check software keyboard geometry.
+    func createAccountFixture(named title: String, balance: String, in app: XCUIApplication) async {
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
+        let name = app.textFields["native.setup.account"]
+        name.tap()
+        name.typeText(title)
+        XCTAssertTrue(waitForValue(title, of: name))
+        let opening = app.textFields["native.setup.opening"]
+        for _ in 0..<8 {
+            if let viewport = nativeSetupViewport(before: "native.setup.save", in: app),
+                opening.exists, opening.isHittable, viewport.contains(opening.frame)
+            {
+                break
+            }
+            app.collectionViews.firstMatch.swipeUp(velocity: .slow)
+        }
+        let viewport = nativeSetupViewport(before: "native.setup.save", in: app)
+        XCTAssertTrue(opening.exists && opening.isHittable && viewport?.contains(opening.frame) == true)
+        opening.tap()
+        opening.typeText(balance)
+        XCTAssertTrue(waitForValue(balance, of: opening))
+        let save = app.buttons["native.setup.save"]
+        let ready = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                guard save.exists, save.isHittable, save.isEnabled,
+                    app.windows.firstMatch.frame.contains(save.frame)
+                else { return false }
+                let keyboard = app.keyboards.firstMatch
+                return !keyboard.exists || !keyboard.frame.intersects(save.frame)
+            }
+        }
+        let result = await XCTWaiter.fulfillment(
+            of: [XCTNSPredicateExpectation(predicate: ready, object: nil)], timeout: shellTimeout)
+        XCTAssertEqual(result, .completed, "The fixture must save through the visible, enabled Create account action.")
+        save.tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+    }
+
 }

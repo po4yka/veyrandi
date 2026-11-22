@@ -139,10 +139,11 @@
                 if !key.query.text.isEmpty {
                     try? await Task.sleep(for: .milliseconds(150))
                 }
-                let results = await Self.search(key, book: book)
+                let results = await key.query.search(
+                    book: book, locale: key.locale, hidden: key.hidden, today: key.today)
                 guard !Task.isCancelled, resultsKey == key else { return }
                 memo = (key, results)
-                shell.transactions.firstRecord = firstRecord(of: results, query: key.query)
+                shell.transactions.firstRecord = key.query.firstRecord(in: results)
             }
             .onChange(of: ledger.book?.generation) { _, _ in
                 let current = Set(ledger.book?.events.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
@@ -165,12 +166,6 @@
             }
         }
 
-        @concurrent
-        private static func search(_ key: ResultsKey, book: LedgerBook) async -> NativeTransactionResults? {
-            guard !Task.isCancelled else { return nil }
-            return try? key.query.investigate(in: book, locale: key.locale, amountsHidden: key.hidden, today: key.today)
-        }
-
         /// The Transactions items of More. Export takes the shown records, so it leaves while amounts are hidden.
         private var menu: NativeTransactionsMenu {
             let records = shownResults?.days.flatMap(\.records) ?? []
@@ -191,15 +186,6 @@
                     guard !selecting, let id else { return }
                     shell.openRecord(spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
                 })
-        }
-
-        private func firstRecord(
-            of results: NativeTransactionResults?, query: NativeTransactionQuery
-        ) -> EntityID<LedgerEvent>? {
-            switch query.state {
-            case .planned, .draft: nil
-            case .recorded, .future, nil: results?.days.first?.records.first?.id
-            }
         }
 
         private var shownResults: NativeTransactionResults? {

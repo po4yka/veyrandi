@@ -66,32 +66,11 @@
             defer { stopCapture() }
             let observation = Task { await observeInterruptions() }
             defer { observation.cancel() }
-            do {
-                try await analyzer.prepareToAnalyze(in: format)
-                try Task.checkCancellation()
-                guard !stopRequested else {
-                    await analyzer.cancelAndFinishNow()
-                    if interrupted { throw NativeCaptureFailure.audio }
-                    return
-                }
-                let session = AVAudioSession.sharedInstance()
-                try session.setCategory(.record, mode: .measurement, options: [])
-                try session.setActive(true)
-                audioActive = true
-                let input = engine.inputNode
-                try Self.installTap(on: input, format: format, continuation: continuation)
-                tappedInput = input
-                try engine.start()
-                try await analyzer.start(inputSequence: stream)
-                analyzerStarted = true
-                if stopRequested { await finish() }
-            } catch is CancellationError {
-                await analyzer.cancelAndFinishNow()
-                throw CancellationError()
-            } catch {
-                await analyzer.cancelAndFinishNow()
-                throw NativeCaptureFailure.audio
-            }
+            guard
+                try await start(
+                    analyzer, engine: engine, format: format, stream: stream, continuation: continuation
+                )
+            else { return }
             try await withTaskCancellationHandler {
                 switch module {
                 case .transcriber(let transcriber):
@@ -110,6 +89,39 @@
             }
             try Task.checkCancellation()
             if interrupted { throw NativeCaptureFailure.audio }
+        }
+
+        private func start(
+            _ analyzer: SpeechAnalyzer, engine: AVAudioEngine, format: AVAudioFormat,
+            stream: AsyncStream<AnalyzerInput>, continuation: AsyncStream<AnalyzerInput>.Continuation
+        ) async throws -> Bool {
+            do {
+                try await analyzer.prepareToAnalyze(in: format)
+                try Task.checkCancellation()
+                guard !stopRequested else {
+                    if interrupted { throw NativeCaptureFailure.audio }
+                    await analyzer.cancelAndFinishNow()
+                    return false
+                }
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.record, mode: .measurement, options: [])
+                try session.setActive(true)
+                audioActive = true
+                let input = engine.inputNode
+                try Self.installTap(on: input, format: format, continuation: continuation)
+                tappedInput = input
+                try engine.start()
+                try await analyzer.start(inputSequence: stream)
+                analyzerStarted = true
+                if stopRequested { await finish() }
+                return true
+            } catch is CancellationError {
+                await analyzer.cancelAndFinishNow()
+                throw CancellationError()
+            } catch {
+                await analyzer.cancelAndFinishNow()
+                throw NativeCaptureFailure.audio
+            }
         }
 
         private func observeInterruptions() async {
@@ -147,7 +159,12 @@
             stopInput()
             guard let analyzer, analyzerStarted else { return }
             analyzerStarted = false
-            try? await analyzer.finalizeAndFinishThroughEndOfInput()
+            do {
+                try await analyzer.finalizeAndFinishThroughEndOfInput()
+            } catch {
+                interrupted = true
+                await analyzer.cancelAndFinishNow()
+            }
         }
 
         private func stopInput() {
@@ -167,6 +184,33 @@
             }
         }
 
+        public func microphoneDenied() async -> Bool {
+            AVAudioApplication.shared.recordPermission == .denied
+        }
+
+        private static func microphoneAllowed() async -> Bool {
+            switch AVAudioApplication.shared.recordPermission {
+            case .granted: return true
+            case .denied: return false
+            case .undetermined: return await AVAudioApplication.requestRecordPermission()
+            @unknown default: return false
+            }
+        }
+
+        private static func module(for language: Locale) async -> Module? {
+            let general =
+                SpeechTranscriber.isAvailable
+                ? await SpeechTranscriber.supportedLocale(equivalentTo: language) : nil
+            if let locale = general {
+                return .transcriber(SpeechTranscriber(locale: locale, preset: .progressiveTranscription))
+            }
+            if let locale = await DictationTranscriber.supportedLocale(equivalentTo: language) {
+                return .dictation(DictationTranscriber(locale: locale, preset: .progressiveShortDictation))
+            }
+            return nil
+        }
+    }
+    extension SpeechCaptureTranscriber {
         /// Nonisolated, so the tap block runs on the audio thread without an actor hop.
         private nonisolated static func installTap(
             on node: AVAudioInputNode, format: AVAudioFormat, continuation: AsyncStream<AnalyzerInput>.Continuation
@@ -212,30 +256,5 @@
             return output
         }
 
-        public func microphoneDenied() async -> Bool {
-            AVAudioApplication.shared.recordPermission == .denied
-        }
-
-        private static func microphoneAllowed() async -> Bool {
-            switch AVAudioApplication.shared.recordPermission {
-            case .granted: return true
-            case .denied: return false
-            case .undetermined: return await AVAudioApplication.requestRecordPermission()
-            @unknown default: return false
-            }
-        }
-
-        private static func module(for language: Locale) async -> Module? {
-            let general =
-                SpeechTranscriber.isAvailable
-                ? await SpeechTranscriber.supportedLocale(equivalentTo: language) : nil
-            if let locale = general {
-                return .transcriber(SpeechTranscriber(locale: locale, preset: .progressiveTranscription))
-            }
-            if let locale = await DictationTranscriber.supportedLocale(equivalentTo: language) {
-                return .dictation(DictationTranscriber(locale: locale, preset: .progressiveShortDictation))
-            }
-            return nil
-        }
     }
 #endif

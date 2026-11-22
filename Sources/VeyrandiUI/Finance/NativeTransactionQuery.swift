@@ -226,3 +226,19 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         }
     }
 }
+
+extension NativeTransactionQuery {
+    @concurrent
+    func search(
+        book: LedgerBook, locale: Locale, hidden: Bool, today: FinancialDate
+    ) async -> NativeTransactionResults? {
+        try? investigate(in: book, locale: locale, amountsHidden: hidden, today: today)
+    }
+
+    func firstRecord(in results: NativeTransactionResults?) -> EntityID<LedgerEvent>? {
+        switch state {
+        case .planned, .draft: nil
+        case .recorded, .future, nil: results?.days.first?.records.first?.id
+        }
+    }
+}

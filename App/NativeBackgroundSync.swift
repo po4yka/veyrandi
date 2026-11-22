@@ -38,24 +38,10 @@ enum NativeBackgroundSync {
             books.map(\.spaceID), syncing: syncing, lowPower: false)
         var changed = false
         var failed = false
-        for spaceID in selected {
-            guard let book = books.first(where: { $0.spaceID == spaceID }) else { continue }
-            var configuration = base
-            configuration.selectedBook = book
-            do {
-                try Task.checkCancellation()
-                let repository = try SwiftDataLedgerRepository(
-                    storeURL: configuration.activeURL, spaceID: spaceID, localOwner: base.localOwner,
-                    access: NativeSpaceAccessDisk(root: base.rootURL))
-                let before = try await repository.read(spaceID: spaceID).basis
-                let engine = NativeSyncComposition.engine(
-                    spaceID: spaceID, repository: repository, configuration: configuration)
-                do { _ = try await engine.sync() } catch { failed = true }
-                let after = try await repository.read(spaceID: spaceID).basis
-                if before != after { changed = true }
-            } catch {
-                failed = true
-            }
+        for book in books where selected.contains(book.spaceID) {
+            let result = await syncBook(book, base: base)
+            changed = changed || result.changed
+            failed = failed || result.failed
         }
         switch NativeSyncSchedule.backgroundOutcome(changed: changed, failed: failed) {
         case .newData:
@@ -63,6 +49,29 @@ enum NativeBackgroundSync {
             return .newData
         case .noData: return .noData
         case .failed: return .failed
+        }
+    }
+
+    private static func syncBook(
+        _ book: NativeLocalBook, base: NativeStoreConfiguration
+    ) async -> (changed: Bool, failed: Bool) {
+        let spaceID = book.spaceID
+        var configuration = base
+        configuration.selectedBook = book
+        do {
+            try Task.checkCancellation()
+            let repository = try SwiftDataLedgerRepository(
+                storeURL: configuration.activeURL, spaceID: spaceID, localOwner: base.localOwner,
+                access: NativeSpaceAccessDisk(root: base.rootURL))
+            let before = try await repository.read(spaceID: spaceID).basis
+            let engine = NativeSyncComposition.engine(
+                spaceID: spaceID, repository: repository, configuration: configuration)
+            var failed = false
+            do { _ = try await engine.sync() } catch { failed = true }
+            let after = try await repository.read(spaceID: spaceID).basis
+            return (before != after, failed)
+        } catch {
+            return (false, true)
         }
     }
 
