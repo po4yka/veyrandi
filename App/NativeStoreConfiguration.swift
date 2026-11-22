@@ -49,8 +49,10 @@ struct NativeStoreConfiguration: Sendable {
         try FileManager.default.createDirectory(
             at: rootURL, withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
-        return try SwiftDataLocalDataRegistry(
-            rootURL: rootURL, currentLedgerURL: url, currentSpaceID: spaceID, owner: localOwner)
+        return try await NativeStoreLog.step("local-registry.sqlite") {
+            try SwiftDataLocalDataRegistry(
+                rootURL: rootURL, currentLedgerURL: url, currentSpaceID: spaceID, owner: localOwner)
+        }
     }
 
     func deliveryStore() throws -> SwiftDataDeferredDeliveryStore {
@@ -151,15 +153,17 @@ struct NativeStoreConfiguration: Sendable {
 
     @concurrent
     func personServices() async throws -> NativePersonServices {
-        try NativePersonServices(
-            entryDefaults: SwiftDataEntryDefaultsStore(
-                storeURL: preferenceURL.appending(path: "entry-defaults.sqlite")),
-            appearance: SwiftDataAppearanceStore(storeURL: preferenceURL.appending(path: "appearance.sqlite")),
-            interface: SwiftDataInterfaceStore(storeURL: preferenceURL.appending(path: "interface.sqlite")),
-            currency: SwiftDataCurrencyStore(storeURL: preferenceURL.appending(path: "currency.sqlite")),
-            notifications: SwiftDataNotificationStore(storeURL: preferenceURL.appending(path: "notifications.sqlite")),
-            aiPreferences: SwiftDataAIPreferencesStore(storeURL: preferenceURL.appending(path: "ai.sqlite")),
-            statistics: SwiftDataStatisticsStore(storeURL: preferenceURL.appending(path: "statistics.sqlite")))
+        func store<T>(_ file: String, _ make: (URL) throws -> T) async throws -> T {
+            try await NativeStoreLog.step(file) { try make(preferenceURL.appending(path: file)) }
+        }
+        return NativePersonServices(
+            entryDefaults: try await store("entry-defaults.sqlite") { try SwiftDataEntryDefaultsStore(storeURL: $0) },
+            appearance: try await store("appearance.sqlite") { try SwiftDataAppearanceStore(storeURL: $0) },
+            interface: try await store("interface.sqlite") { try SwiftDataInterfaceStore(storeURL: $0) },
+            currency: try await store("currency.sqlite") { try SwiftDataCurrencyStore(storeURL: $0) },
+            notifications: try await store("notifications.sqlite") { try SwiftDataNotificationStore(storeURL: $0) },
+            aiPreferences: try await store("ai.sqlite") { try SwiftDataAIPreferencesStore(storeURL: $0) },
+            statistics: try await store("statistics.sqlite") { try SwiftDataStatisticsStore(storeURL: $0) })
     }
 
     @concurrent
@@ -167,17 +171,28 @@ struct NativeStoreConfiguration: Sendable {
         try FileManager.default.createDirectory(
             at: activeURL.deletingLastPathComponent(), withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
-        guard let book = selectedBook, FileManager.default.fileExists(atPath: activeURL.path) else {
-            throw DomainValidationError.conflict
+        let ledgerFile = activeURL.lastPathComponent
+        let book = try await NativeStoreLog.step(ledgerFile) {
+            guard let book = selectedBook, FileManager.default.fileExists(atPath: activeURL.path) else {
+                throw DomainValidationError.conflict
+            }
+            return book
         }
-        let ledger = try SwiftDataLedgerRepository(
-            storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
-            access: NativeSpaceAccessDisk(root: rootURL))
-        let source = try await ledger.read(spaceID: activeSpaceID)
-        guard source.basis.storeID == selectedBook?.storeID else { throw DomainValidationError.conflict }
-        let reviews = try SwiftDataLedgerCommandReviewStore(
-            storeURL: book.storeURL(.reviews, in: rootURL),
-            spaceID: activeSpaceID)
+        func store<T>(_ kind: NativeLocalBookStore, _ make: (URL) throws -> T) async throws -> T {
+            let url = book.storeURL(kind, in: rootURL)
+            return try await NativeStoreLog.step(url.lastPathComponent) { try make(url) }
+        }
+        let ledger = try await NativeStoreLog.step(ledgerFile) {
+            let ledger = try SwiftDataLedgerRepository(
+                storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
+                access: NativeSpaceAccessDisk(root: rootURL))
+            let source = try await ledger.read(spaceID: activeSpaceID)
+            guard source.basis.storeID == book.storeID else { throw DomainValidationError.conflict }
+            return ledger
+        }
+        let reviews = try await store(.reviews) {
+            try SwiftDataLedgerCommandReviewStore(storeURL: $0, spaceID: activeSpaceID)
+        }
         var executor: any NativeReviewedCommandExecutor = SwiftDataReviewedCommandExecutor(
             ledger: ledger, reviews: reviews)
         #if DEBUG
@@ -187,24 +202,21 @@ struct NativeStoreConfiguration: Sendable {
                     writable: ledger, reviews: reviews, url: activeURL, spaceID: activeSpaceID, owner: localOwner)
             }
         #endif
-        return try NativeLocalServices(
+        return NativeLocalServices(
             ledger: ledger,
-            drafts: SwiftDataEntryDraftStore(
-                storeURL: book.storeURL(.entryDrafts, in: rootURL),
-                spaceID: activeSpaceID
-            ),
-            history: SwiftDataAnalysisHistoryStore(
-                storeURL: book.storeURL(.analysisHistory, in: rootURL),
-                spaceID: activeSpaceID),
+            drafts: try await store(.entryDrafts) { try SwiftDataEntryDraftStore(storeURL: $0, spaceID: activeSpaceID) },
+            history: try await store(.analysisHistory) {
+                try SwiftDataAnalysisHistoryStore(storeURL: $0, spaceID: activeSpaceID)
+            },
             reviews: reviews,
-            planningDrafts: SwiftDataPlanningDraftStore(
-                storeURL: book.storeURL(.planningDrafts, in: rootURL),
-                spaceID: activeSpaceID), executor: executor,
-            overview: SwiftDataOverviewStore(
-                storeURL: book.storeURL(.overview, in: rootURL)),
-            purchases: SwiftDataPurchaseDecisionStore(
-                storeURL: book.storeURL(.purchases, in: rootURL), spaceID: activeSpaceID),
-            life: SwiftDataLifeBookStore(storeURL: book.storeURL(.life, in: rootURL), spaceID: activeSpaceID),
+            planningDrafts: try await store(.planningDrafts) {
+                try SwiftDataPlanningDraftStore(storeURL: $0, spaceID: activeSpaceID)
+            }, executor: executor,
+            overview: try await store(.overview) { try SwiftDataOverviewStore(storeURL: $0) },
+            purchases: try await store(.purchases) {
+                try SwiftDataPurchaseDecisionStore(storeURL: $0, spaceID: activeSpaceID)
+            },
+            life: try await store(.life) { try SwiftDataLifeBookStore(storeURL: $0, spaceID: activeSpaceID) },
             // A store that cannot open leaves records usable; the record page says that attachments are unavailable.
             attachments: try? SwiftDataAttachmentStore(
                 storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)

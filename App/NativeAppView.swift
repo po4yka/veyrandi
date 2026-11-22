@@ -257,12 +257,15 @@ extension NativeAppView {
         access = NativeAccessComposition.session(owner: configuration.localOwner.id)
         dataExport = nil
         try configureRestore(registry: registry, configuration: configuration)
-        let deliveries = try configuration.deliveryStore()
+        let deliveries = try await NativeStoreLog.step("deferred deliveries") { try configuration.deliveryStore() }
         configureDeletion(
             registry: registry, configuration: configuration, deliveries: deliveries,
             aiPreferences: preferences.aiPreferences)
         guard let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }) else {
-            guard value.books.isEmpty, value.selectedSpaceID == nil else { throw DomainValidationError.conflict }
+            guard value.books.isEmpty, value.selectedSpaceID == nil else {
+                NativeStoreLog.failure("store local-registry.sqlite selection", DomainValidationError.conflict)
+                throw DomainValidationError.conflict
+            }
             emptyLocalRegistry = true
             await loadLocalBooks(registry: registry, ledger: nil, configuration: configuration)
             return
@@ -272,7 +275,9 @@ extension NativeAppView {
         let repository = try await selected.open()
         let acceptedSpaceRead = try await repository.ledger.read(spaceID: book.spaceID)
         try Task.checkCancellation()
-        guard try await registry.read() == value else { throw DomainValidationError.conflict }
+        try await NativeStoreLog.step("local-registry.sqlite recheck") {
+            guard try await registry.read() == value else { throw DomainValidationError.conflict }
+        }
         let locale = interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale
         let acceptedSpace = try ShellSpace.accepted(registry: value, source: acceptedSpaceRead, locale: locale)
         try await configureData(
@@ -318,8 +323,10 @@ extension NativeAppView {
         configuration: NativeStoreConfiguration, preferences: NativePersonServices,
         deliveries: SwiftDataDeferredDeliveryStore
     ) async throws {
-        let capture = try await configuration.dataCapture(
-            registry: registry, books: value.books, preferences: preferences, deliveries: deliveries)
+        let capture = try await NativeStoreLog.step("data capture") {
+            try await configuration.dataCapture(
+                registry: registry, books: value.books, preferences: preferences, deliveries: deliveries)
+        }
         dataExport = NativeDataExportSession(
             registry: registry, source: { try await capture.resolver.source(spaceID: $0) },
             services: NativeLedgerComposition.exportServices(deliveries: deliveries),
@@ -374,7 +381,7 @@ extension NativeAppView {
         do {
             let configuration = try configurationOverride ?? NativeStoreConfiguration.current()
             let registry = try await configuration.registry()
-            let accepted = try await registry.read()
+            let accepted = try await NativeStoreLog.step("local-registry.sqlite read") { try await registry.read() }
             try await mount(accepted, registry: registry, configuration: configuration)
         } catch {
             NativeStoreLog.failure("book open", error)
@@ -485,5 +492,14 @@ enum NativeStoreLog {
             \(stage, privacy: .public) failed: \(bridged.domain, privacy: .public) \(bridged.code, privacy: .public) \
             \(String(reflecting: error), privacy: .private)
             """)
+    }
+
+    /// Runs one store step. A failure logs the step name, for example a store file name, and throws the same error,
+    /// so callers keep their error handling. The name must not contain paths or user values.
+    static func step<T>(_ name: String, _ body: () async throws -> T) async throws -> T {
+        do { return try await body() } catch {
+            if !(error is CancellationError) { failure("store \(name)", error) }
+            throw error
+        }
     }
 }

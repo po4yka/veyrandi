@@ -150,14 +150,17 @@ struct NativeFirstLaunchView: View {
         _ configuration: NativeStoreConfiguration, sample: NativeOverviewSampleDataset
     ) async throws {
         let registry = try await configuration.registry()
-        let accepted = try await registry.read()
+        let accepted = try await NativeStoreLog.step("local-registry.sqlite read") { try await registry.read() }
         guard let initial = accepted.books.first(where: { $0.spaceID == configuration.spaceID }) else {
+            NativeStoreLog.failure("store local-registry.sqlite example book", DomainValidationError.conflict)
             throw DomainValidationError.conflict
         }
         var designated = configuration
         designated.selectedBook = initial
         let services = try await designated.open()
-        _ = try await sample.seed(repository: services.ledger, overviewStore: services.overview)
+        _ = try await NativeStoreLog.step("example seed") {
+            try await sample.seed(repository: services.ledger, overviewStore: services.overview)
+        }
         let preferences = try await configuration.personServices()
         let currency = try await preferences.currency.read()
         var revision = currency.revision
