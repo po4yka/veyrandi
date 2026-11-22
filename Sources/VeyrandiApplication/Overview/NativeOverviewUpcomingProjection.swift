@@ -55,11 +55,11 @@ enum NativeOverviewUpcomingProjection {
         read: FinancialEngineRead, horizon: FinancialDateRange, today: FinancialDate
     ) throws -> [NativeOverviewUpcoming] {
         try NativeOccurrenceAgenda.occurrences(in: read.ledger, window: horizon, asOf: today)
-            .filter { $0.isOpen && horizon.contains($0.dueDate) }
+            .filter { $0.isOpen && $0.unlinked.isPositive && horizon.contains($0.dueDate) }
             .map { occurrence in
                 .init(
                     id: "planned:\(occurrence.id)", date: occurrence.dueDate, title: occurrence.name,
-                    amount: occurrence.remaining, kind: .planned, subscriptionID: nil, eventID: nil,
+                    amount: occurrence.unlinked, kind: .planned, subscriptionID: nil, eventID: nil,
                     recordPurpose: nil, isEstimated: occurrence.isEstimate)
             }
     }

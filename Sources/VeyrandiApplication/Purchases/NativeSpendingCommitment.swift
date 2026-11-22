@@ -224,15 +224,21 @@ public enum NativeCommitments {
         var forecast = net
         var planned = false
         let plans = read.ledger.planning.repeatingPayments
-        for occurrence in try NativeOccurrenceAgenda.occurrences(in: read.ledger, window: range, asOf: today)
-        where occurrence.isOpen && occurrence.remaining.isPositive {
+        let occurrences = try NativeOccurrenceAgenda.forecastOccurrences(in: read.ledger, window: range, asOf: today)
+        for occurrence in occurrences where occurrence.isOpen {
             let terms = plans.first { $0.payment.id == occurrence.plan }?.terms
                 .first { $0.recurrence.terms.id == occurrence.key.terms.id }
             guard let reference = terms?.category,
                 BudgetEngine.lineage(of: reference, records: records).contains(where: { $0.id == category })
             else { continue }
-            try forecast.add(occurrence.remaining, refund: false)
-            planned = true
+            if range.contains(occurrence.dueDate), occurrence.unlinked.isPositive {
+                try forecast.add(occurrence.unlinked, refund: false)
+                planned = true
+            }
+            for payment in occurrence.payments where payment.date > today && range.contains(payment.date) {
+                try forecast.add(payment.amount, refund: false)
+                planned = true
+            }
         }
         return .init(
             period: range, spent: try net.total(), limit: limit, forecast: planned ? try forecast.total() : nil)

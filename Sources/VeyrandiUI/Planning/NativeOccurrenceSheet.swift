@@ -139,12 +139,14 @@
                         .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.occurrence.approve")
                     }
-                    Button {
-                        level = .record
-                    } label: {
-                        Text.shell(occurrence.isDue ? "Record payment" : "Record early")
+                    if occurrence.unlinked.isPositive {
+                        Button {
+                            level = .record
+                        } label: {
+                            Text.shell(occurrence.isDue ? "Record payment" : "Record early")
+                        }
+                        .accessibilityIdentifier("native.occurrence.record")
                     }
-                    .accessibilityIdentifier("native.occurrence.record")
                 }
                 .disabled(isBusy)
                 otherActions(occurrence)
@@ -154,13 +156,15 @@
 
         private func otherActions(_ occurrence: NativeOccurrence) -> some View {
             Section {
-                Button {
-                    level = .link
-                } label: {
-                    Text.shell("Link a record")
+                if occurrence.unlinked.isPositive {
+                    Button {
+                        level = .link
+                    } label: {
+                        Text.shell("Link a record")
+                    }
+                    .disabled(hidden)
+                    .accessibilityIdentifier("native.occurrence.link")
                 }
-                .disabled(hidden)
-                .accessibilityIdentifier("native.occurrence.link")
                 Button {
                     level = .postpone
                 } label: {

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -94,6 +95,34 @@ struct NativeCapForecastTests {
             spent: "80.00", plans: [planned("20.00", on: fixture.day(10, 16), category: fixture.shopping)])
         #expect(equal.forecast == .value(try fixture.money("100.00")))
         #expect(equal.forecastOver == nil)
+    }
+
+    @Test("A record pays a bill as of its financial date and appears once in the forecast", arguments: [11, 12])
+    func futureLinkedPayment(dueDay: Int) throws {
+        let today = try fixture.day(10, 14)
+        let future = try fixture.day(10, 16)
+        let (base, _) = try fixture.book([.init(amount: "100", day: future, category: fixture.shopping)])
+        let plan = try planned("100", on: fixture.day(10, dueDay), category: fixture.shopping)
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: base.accounts, units: base.units, openings: base.openings,
+            events: base.events, catalog: base.catalog, planning: .init(repeatingPayments: [plan]))
+        let slot = try fixture.day(10, dueDay)
+        let row = try #require(NativeOccurrenceAgenda.occurrence(plan: plan.payment.id, slot: slot, in: book, asOf: today))
+        let prepared = try NativeOccurrenceCommands.link(
+            row, record: base.events[0].id, amount: fixture.money("100"), read: fixture.entry.read(book),
+            stamp: .init(operationID: UUID(), deviceID: fixture.entry.device, instant: fixture.entry.instant))
+        let linked = try book.applying(prepared.command, at: fixture.entry.instant).book
+        let before = try NativeOccurrenceAgenda.occurrence(plan: plan.payment.id, slot: slot, in: linked, asOf: today)
+        #expect(before?.status == .overdue)
+        #expect(before?.remaining == (try fixture.money("100")))
+        #expect(before?.unlinked.isZero == true)
+        let cap = try NativeCommitments.status(
+            fixture.shopping.id, period: .weekly, limit: fixture.money("70"), read: fixture.entry.read(linked),
+            rates: [], today: today)
+        #expect(cap.spent == .value(try fixture.money("0")))
+        #expect(cap.forecast == .value(try fixture.money("100")))
+        let after = try NativeOccurrenceAgenda.occurrence(plan: plan.payment.id, slot: slot, in: linked, asOf: future)
+        #expect(after?.status == .paid)
     }
 
     @Test("A planned payment in a currency with no rate makes the forecast not available; the spent amount stays")

@@ -36,9 +36,16 @@ public struct NativeOccurrence: Hashable, Sendable, Identifiable {
     public var slot: FinancialDate { key.slot }
     public var id: String { "\(plan.rawValue.uuidString)-\(slot.year)-\(slot.month)-\(slot.day)" }
 
-    /// The amount that no record covers yet.
+    /// The amount that no record covers, including records dated after the cutoff.
+    public let unlinked: Money
+
+    /// The amount unpaid as of the cutoff.
     public var remaining: Money {
-        (try? payments.reduce(amount) { try $0.subtracting($1.amount) }) ?? amount
+        switch status {
+        case .remaining(let amount): amount
+        case .approved, .paid: Money(.zero, currency: amount.currency)
+        default: amount
+        }
     }
 
     /// True while the payment still needs a record. A skipped payment needs none.
@@ -98,6 +105,31 @@ public enum NativeOccurrenceAgenda {
         }.sorted {
             $0.dueDate == $1.dueDate
                 ? ($0.name == $1.name ? $0.slot < $1.slot : $0.name < $1.name) : $0.dueDate < $1.dueDate
+        }
+    }
+
+    /// Includes bills due outside the window when a future linked record moves cash inside it.
+    static func forecastOccurrences(
+        in book: LedgerBook, window: FinancialDateRange, asOf: FinancialDate
+    ) throws -> [NativeOccurrence] {
+        let index = try RecordIndex(book)
+        return try activePlans(in: book).flatMap { plan in
+            var result = try rows(of: plan, window: window, asOf: asOf, index: index, book: book)
+            var included = Set(result.map(\.slot))
+            for occurrence in plan.occurrences where occurrence.metadata.state.hasFinancialEffect {
+                guard !included.contains(occurrence.key.slot),
+                    try payments(of: occurrence, in: plan, index: index)
+                        .contains(where: { $0.date > asOf && window.contains($0.date) })
+                else { continue }
+                let day = occurrence.key.slot
+                let nominal = try FinancialDateRange(start: day, end: day)
+                let selected = try rows(of: plan, nominal: nominal, asOf: asOf, index: index, book: book)
+                if let row = selected.first(where: { $0.slot == day }) {
+                    result.append(row)
+                    included.insert(day)
+                }
+            }
+            return result
         }
     }
 
@@ -262,12 +294,16 @@ public enum NativeOccurrenceAgenda {
             ? override?.amount ?? terms.amount
             : obligation?.terms.due ?? override?.amount ?? terms.amount
         let due = override?.dueDate ?? slot.key.slot
+        let effective = payments.filter { $0.date <= asOf }
         let status = try status(
-            occurrence: occurrence, override: override, payments: payments, amount: amount, due: due, asOf: asOf)
+            occurrence: occurrence, override: override, payments: effective, amount: amount, due: due, asOf: asOf)
+        let uncovered = try payments.reduce(amount) { try $0.subtracting($1.amount) }
+        let unlinked = uncovered.isPositive ? uncovered : Money(.zero, currency: amount.currency)
         return .init(
             plan: plan.payment.id, key: slot.key, name: plan.rule.name, dueDate: due, amount: amount,
             isEstimate: terms.isEstimate, status: status, payments: payments,
-            clampedFromDay: clampedDay(terms: recurrence, slot: slot.key.slot), isDue: due <= asOf)
+            clampedFromDay: clampedDay(terms: recurrence, slot: slot.key.slot), isDue: due <= asOf,
+            unlinked: unlinked)
     }
 
 }

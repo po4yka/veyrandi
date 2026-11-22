@@ -130,7 +130,7 @@
                 Button {
                     chosenRecord = candidate.id
                     let amount =
-                        candidate.free.amount < occurrence.remaining.amount ? candidate.free : occurrence.remaining
+                        candidate.free.amount < occurrence.unlinked.amount ? candidate.free : occurrence.unlinked
                     amountText = LocalizedMoneyInput.text(amount, locale: locale)
                 } label: {
                     HStack {
@@ -165,7 +165,7 @@
                 let base = max(today ?? occurrence.dueDate, occurrence.dueDate)
                 date = (try? base.adding(days: 1)).flatMap(NativeFinancialDay.display) ?? Date()
             case .record:
-                amountText = hidden ? "" : LocalizedMoneyInput.text(occurrence.remaining, locale: locale)
+                amountText = hidden ? "" : LocalizedMoneyInput.text(occurrence.unlinked, locale: locale)
                 date = referenceDate ?? Date()
             case .change:
                 amountText = hidden ? "" : LocalizedMoneyInput.text(occurrence.amount, locale: locale)

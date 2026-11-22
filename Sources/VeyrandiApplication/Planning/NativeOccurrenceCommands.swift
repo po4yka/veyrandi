@@ -302,7 +302,7 @@ extension NativeOccurrenceCommands {
         stamp: NativeOccurrenceStamp
     ) throws -> NativeOccurrencePrepared {
         let plan = try plan(occurrence.plan, in: read.ledger)
-        guard occurrence.isOpen, amount.amount <= occurrence.remaining.amount else {
+        guard occurrence.isOpen, amount.amount <= occurrence.unlinked.amount else {
             throw DomainValidationError.outOfRange("recorded payment")
         }
         let event = try record(occurrence, plan: plan, amount: amount, on: day, read: read, stamp: stamp)
@@ -317,7 +317,7 @@ extension NativeOccurrenceCommands {
         stamp: NativeOccurrenceStamp
     ) throws -> NativeOccurrencePrepared {
         let plan = try plan(occurrence.plan, in: read.ledger)
-        guard occurrence.isOpen, amount.amount <= occurrence.remaining.amount,
+        guard occurrence.isOpen, amount.amount <= occurrence.unlinked.amount,
             let candidate = try NativeOccurrenceAgenda.linkCandidates(for: occurrence, in: read.ledger)
                 .first(where: { $0.event.id == record }),
             amount.amount <= candidate.free.amount
