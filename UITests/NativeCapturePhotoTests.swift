@@ -29,11 +29,12 @@ extension NativeEntryTests {
         let use = app.buttons["native.capture.image.use"]
         XCTAssertTrue(use.waitForExistence(timeout: shellTimeout), "The chosen photo opens in the crop step.")
         if adjustCrop {
-            let controls = app.buttons["native.capture.image.crop.controls"]
+            let controls = app.buttons["Adjust crop"]
             showCoreControl(controls, in: app)
             controls.tap()
-            let left = app.sliders["native.capture.image.crop.left"]
-            showCoreControl(left, in: app)
+            let left = app.sliders["Left edge"]
+            XCTAssertTrue(left.waitForExistence(timeout: shellTimeout), app.debugDescription)
+            if !left.isHittable { showCoreControl(left, in: app) }
             let original = left.value as? String
             left.adjust(toNormalizedSliderPosition: 0.35)
             XCTAssertNotEqual(left.value as? String, original)
