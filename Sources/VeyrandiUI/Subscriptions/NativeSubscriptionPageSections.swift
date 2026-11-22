@@ -94,7 +94,11 @@
                     plan, read: read, on: today, rates: currency?.value?.activeRates ?? [])
                 Section {
                     LabeledContent {
-                        NativePlanAmount(value: paid)
+                        if let paid {
+                            NativePlanAmount(value: paid)
+                        } else {
+                            Text.shell("Not available")
+                        }
                     } label: {
                         Text.shell("Paid this year")
                     }
