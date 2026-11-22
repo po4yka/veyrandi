@@ -67,7 +67,10 @@ extension NativeEntryTests {
         let keep = app.switches["native.capture.keepImage"]
         XCTAssertTrue(keep.exists, "The image can be kept with the record.")
         XCTAssertEqual(keep.value as? String, "0", "The image is not kept unless the person asks.")
-        setShellSwitch(keep, to: "1")
+        XCTAssertTrue(keep.isEnabled && keep.isHittable, "Keep image must be an operable native switch.")
+        capture(app, name: "Native Receipt review before keeping the image")
+        keep.tap()
+        XCTAssertTrue(waitForShell(keep, property: "value", equals: "1"), "Keep image must turn on after one tap.")
         capture(app, name: "Native Receipt review EN")
         app.buttons["native.capture.save"].tap()
         XCTAssertTrue(app.staticTexts["Saved 1 record"].waitForExistence(timeout: shellTimeout))
