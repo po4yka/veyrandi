@@ -44,6 +44,19 @@ struct NativeMessageCaptureTests {
         #expect(store.pending().isEmpty)
     }
 
+    @Test func anUnscopedShareStaysWithItsFirstBook() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = NativeMessageCaptureStore(url: url)
+        let request = NativeMessageCaptureRequest(spaceID: nil, text: "Paid 5 EUR", receivedAt: .now)
+        try store.add(request)
+        let space = UUID()
+        #expect(try store.claim(request.id, for: space)?.spaceID == space)
+        let reopened = NativeMessageCaptureStore(url: url)
+        #expect(try reopened.claim(request.id, for: UUID()) == nil)
+        #expect(try reopened.claim(request.id, for: space)?.id == request.id)
+    }
+
     @Test(arguments: ["$123.45", "1 234.56", "1\u{202F}234.56"])
     func aShareBoundaryNeverCreatesASmallerAmount(_ amount: String) {
         for keptCharacters in 1..<amount.count {
