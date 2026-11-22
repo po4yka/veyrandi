@@ -41,8 +41,7 @@ struct SystemSurfaceSelectionTests {
         let content = try #require(SystemSurfaceSelection(budgetID: second).content(in: snapshot(fixture)))
         #expect(content.budget?.budgetID == second)
         #expect(content.budget?.remaining?.money == (try fixture.eur("-50.50")))
-        let removed = try #require(SystemSurfaceSelection(budgetID: UUID()).content(in: snapshot(fixture)))
-        #expect(removed.budget?.budgetID == fixture.food.budget.id.rawValue)
+        #expect(try SystemSurfaceSelection(budgetID: UUID()).content(in: snapshot(fixture)) == nil)
     }
 
     @Test func selectedAccountsHaveTheirOwnTotal() throws {
@@ -54,6 +53,13 @@ struct SystemSurfaceSelectionTests {
         #expect(accounts.total?.money == (try fixture.eur("5899.50")))
         #expect(accounts.missingRates == 0)
         #expect(accounts.ratesDate == nil)
+    }
+
+    @Test func aMissingAccountDoesNotSubstituteAnotherAccount() throws {
+        let fixture = try SystemSurfaceFixture()
+        let value = try snapshot(fixture)
+        #expect(SystemSurfaceSelection(accountIDs: [UUID()]).content(in: value) == nil)
+        #expect(SystemSurfaceSelection(accountIDs: [fixture.pace.unit.id.rawValue, UUID()]).content(in: value) == nil)
     }
 
     @Test func selectedAccountWithoutRateIsIncomplete() throws {
@@ -82,7 +88,7 @@ struct SystemSurfaceSelectionTests {
         #expect(SystemSurfaceSelection(tripID: later.id).content(in: value)?.trip?.name == "Later")
     }
 
-    @Test func selectedSpaceReadsItsOwnContentAndARemovedSpaceShowsTheCurrentOne() throws {
+    @Test func selectedSpaceReadsOnlyItsOwnContent() throws {
         let fixture = try SystemSurfaceFixture()
         let otherFixture = try SystemSurfaceFixture()
         let other = SystemSurfaceSnapshotBuilder.OtherSpace(
@@ -91,7 +97,8 @@ struct SystemSurfaceSelectionTests {
         let selected = SystemSurfaceSelection(spaceID: otherFixture.space.rawValue)
         #expect(selected.content(in: value)?.spaceName == "Travel")
         #expect(selected.content(in: value)?.cashFlow?.expense?.money == (try fixture.eur("7")))
-        #expect(SystemSurfaceSelection(spaceID: UUID()).content(in: value)?.spaceName == "Home")
+        #expect(SystemSurfaceSelection(spaceID: UUID()).content(in: value) == nil)
+        #expect(try selected.content(in: snapshot(fixture)) == nil)
     }
 
     @Test func hiddenModeAndTheAppLockReachEverySpace() throws {

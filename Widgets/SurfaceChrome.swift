@@ -146,9 +146,11 @@ struct SurfaceWidgetView<Ready: View>: View {
             case .locked: notice(text, kind: .locked)
             case .unavailable(let reason): notice(text, kind: .unavailable(reason))
             case .ready:
-                if let content = entry.selection.content(in: snapshot) ?? snapshot.spaces.first {
+                if let content = entry.selection.content(in: snapshot) {
                     let page = page(snapshot, content: content, text: text)
                     ready(page).privacySensitive(page.disclosure == .shown)
+                } else {
+                    notice(text, kind: .unavailable(.calculationFailed))
                 }
             }
         } else {

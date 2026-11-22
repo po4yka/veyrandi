@@ -13,7 +13,7 @@ private enum SurfaceChoices {
 
     /// The content of the chosen space, or of the current space while no space is chosen.
     static func space(_ id: UUID?) -> SystemSurfaceContent? {
-        spaces.first { $0.spaceID == id } ?? spaces.first
+        id.map { id in spaces.first { $0.spaceID == id } } ?? spaces.first
     }
 }
 
