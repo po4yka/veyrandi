@@ -121,23 +121,17 @@ public enum NativePlannedCalendar {
         let payments = try NativeOccurrenceAgenda.occurrences(in: book, window: window, asOf: asOf)
             .filter(\.isOpen)
             .map { occurrence in
-                NativePlannedItem(
+                let category = book.catalog.categories.first { $0.id == occurrence.category?.id }
+                return NativePlannedItem(
                     source: .payment(plan: occurrence.plan, slot: occurrence.slot), name: occurrence.name,
                     date: occurrence.dueDate, amount: occurrence.remaining, isEstimate: occurrence.isEstimate,
-                    status: occurrence.status, category: category(of: occurrence.plan, in: book)?.name,
-                    identity: category(of: occurrence.plan, in: book).map(NativeEntityIdentity.of))
+                    status: occurrence.status, category: category?.name,
+                    identity: category.map(NativeEntityIdentity.of))
             }
         let charges = try subscriptionItems(plans: book.planning.subscriptions, window: window, book: book)
         return (payments + charges).sorted {
             $0.date == $1.date ? ($0.name == $1.name ? $0.id < $1.id : $0.name < $1.name) : $0.date < $1.date
         }
-    }
-
-    private static func category(of id: EntityID<RepeatingPayment>, in book: LedgerBook) -> VeyrandiCore.Category? {
-        guard let plan = book.planning.repeatingPayments.first(where: { $0.payment.id == id }),
-            let category = plan.currentTerms?.category?.id
-        else { return nil }
-        return book.catalog.categories.first { $0.id == category }
     }
 
     /// A date with no price stays a row with no amount, so an incomplete schedule does not disappear.

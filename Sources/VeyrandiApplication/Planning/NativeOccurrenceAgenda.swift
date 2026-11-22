@@ -28,6 +28,8 @@ public struct NativeOccurrence: Hashable, Sendable, Identifiable {
     public let dueDate: FinancialDate
     public let amount: Money
     public let isEstimate: Bool
+    public let account: ScopedReference<AccountUnit>
+    public let category: ScopedReference<VeyrandiCore.Category>?
     public let status: NativeOccurrenceStatus
     public let payments: [NativeOccurrencePayment]
     /// The intended day of a monthly rule when the month is too short and the due date moved to its last day.
@@ -301,7 +303,8 @@ public enum NativeOccurrenceAgenda {
         let unlinked = uncovered.isPositive ? uncovered : Money(.zero, currency: amount.currency)
         return .init(
             plan: plan.payment.id, key: slot.key, name: plan.rule.name, dueDate: due, amount: amount,
-            isEstimate: terms.isEstimate, status: status, payments: payments,
+            isEstimate: terms.isEstimate, account: terms.account, category: terms.category,
+            status: status, payments: payments,
             clampedFromDay: clampedDay(terms: recurrence, slot: slot.key.slot), isDue: due <= asOf,
             unlinked: unlinked)
     }

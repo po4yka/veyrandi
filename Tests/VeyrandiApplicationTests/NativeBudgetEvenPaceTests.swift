@@ -53,6 +53,45 @@ struct NativeBudgetEvenPaceTests {
         #expect(over.status == .over)
     }
 
+    @Test("Budget pace and calendar use the terms of the payment date")
+    func termsChangeAfterPayment() throws {
+        let fixture = try NativeBudgetPaceFixture()
+        let food = try fixture.category("Food")
+        let shopping = try fixture.category("Shopping")
+        let budget = try fixture.plan(limit: "400", rules: [.init(categories: [food.reference])])
+        let period = try fixture.period(budget, 9)
+        let start = try fixture.day(9, 1)
+        let earlier = try FinancialDateRange(start: start, end: fixture.day(9, 15))
+        let later = try FinancialDateRange(start: fixture.day(9, 16), end: fixture.day(10, 31))
+        let terms = try zip([earlier, later], [food.reference, shopping.reference]).map { dates, category in
+            let recurrence = try RecurrenceTerms(
+                metadata: fixture.metadata, effective: dates,
+                settings: .init(
+                    schedule: .monthly(every: 1, day: 5), clock: .init(timeZoneIdentifier: "Europe/Berlin")))
+            return try RepeatingPaymentTerms(
+                recurrence: .init(terms: recurrence, anchor: start), amount: Money("100", currency: .eur),
+                isEstimate: false, account: .init(spaceID: fixture.space, id: fixture.unit.id),
+                category: category, note: nil)
+        }
+        let rule = try RecurrenceRule(
+            metadata: fixture.metadata, name: "Payment",
+            terms: terms.map { .init(spaceID: fixture.space, id: $0.recurrence.terms.id) })
+        let payment = try RepeatingPaymentPlan(
+            payment: .init(metadata: fixture.metadata, rule: .init(spaceID: fixture.space, id: rule.id)),
+            rule: rule, terms: terms)
+        let base = try fixture.read(budget, [], categories: [food.record, shopping.record])
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: base.ledger.accounts, units: base.ledger.units,
+            openings: base.ledger.openings, catalog: base.ledger.catalog,
+            planning: .init(budgets: [budget], repeatingPayments: [payment]))
+        let read = try FinancialEngineRead(ledger: book, basis: base.basis)
+        let today = try fixture.day(9, 10)
+        let pace = try NativeBudgetPace.make(plan: budget, period: period, read: read, today: today)
+        #expect(pace.even?.amount?.money == (try Money("200", currency: .eur)))
+        let items = try NativePlannedCalendar.items(in: book, window: period.definition.dates, asOf: today)
+        #expect(items.map(\.category) == ["Food"])
+    }
+
     private func eur(_ text: String) throws -> ExactQuantity {
         ExactQuantity(value: ExactRational(try ExactDecimal(text)), unit: .money(.eur))
     }

@@ -225,14 +225,10 @@ public struct NativeBudgetPace: Hashable, Sendable {
         let accounts = Dictionary(uniqueKeysWithValues: book.units.map { ($0.id, $0.account) })
         let payments = try NativeOccurrenceAgenda.occurrences(in: book, window: dates, asOf: today)
             .filter { $0.status != .skipped }
-            .compactMap { occurrence -> BudgetPlannedPayment? in
-                guard
-                    let terms = book.planning.repeatingPayments.first(where: { $0.payment.id == occurrence.plan })?
-                        .currentTerms
-                else { return nil }
-                return .init(
-                    day: occurrence.dueDate, amount: occurrence.amount, category: terms.category,
-                    account: accounts[terms.account.id])
+            .map { occurrence in
+                BudgetPlannedPayment(
+                    day: occurrence.dueDate, amount: occurrence.amount, category: occurrence.category,
+                    account: accounts[occurrence.account.id])
             }
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: today, reportingCurrency: plan.budget.definition.currency, rates: rates)
