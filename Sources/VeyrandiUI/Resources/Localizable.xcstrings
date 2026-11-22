@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Could not open the folder. Choose it again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not open the folder. Choose it again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть папку. Выберите её снова."
+          }
+        }
+      }
+    },
     "%@ a day · Short by %@ if confirmed" : {
       "comment" : "Daily allowance preview of a Wallet draft over the budget; the arguments are the allowance and the deficit.",
       "extractionState" : "manual",

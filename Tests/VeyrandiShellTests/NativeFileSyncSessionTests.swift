@@ -58,7 +58,7 @@ struct NativeFileSyncSessionTests {
                 code: { code }),
             defaults: scratch.defaults)
         box.session = session
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         await session.upload()
         #expect(session.folder == nil)
         #expect(session.state == nil)
@@ -81,14 +81,15 @@ struct NativeFileSyncSessionTests {
     }
 
     @Test("A chosen folder is remembered by a new session, with no file yet")
-    func chooseFolder() throws {
+    func chooseFolder() async throws {
         let scratch = try Scratch()
         let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         #expect(session.folder != nil)
         #expect(session.fileURL?.lastPathComponent == NativeFileSync.fileName)
         #expect(session.status == .neverUploaded)
         let again = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        await again.load()
         #expect(again.fileURL?.lastPathComponent == NativeFileSync.fileName)
     }
 
@@ -96,7 +97,7 @@ struct NativeFileSyncSessionTests {
     func upload() async throws {
         let scratch = try Scratch()
         let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         await session.upload()
         #expect(try Data(contentsOf: scratch.file) == Data("sealed".utf8))
         #expect(session.status == .upToDate)
@@ -104,6 +105,7 @@ struct NativeFileSyncSessionTests {
         #expect(!session.failed)
         #expect(!session.busy)
         let again = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        await again.load()
         #expect(again.state == session.state)
         #expect(again.status == .upToDate)
     }
@@ -113,10 +115,10 @@ struct NativeFileSyncSessionTests {
         let scratch = try Scratch()
         let session = NativeFileSyncSession(
             services: try services(sealed: Data("mine".utf8)), defaults: scratch.defaults)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         await session.upload()
         try Data("other device".utf8).write(to: scratch.file)
-        session.refresh()
+        await session.refresh()
         #expect(session.status == .changedElsewhere)
         await session.upload()
         #expect(try Data(contentsOf: scratch.file) == Data("other device".utf8))
@@ -132,10 +134,10 @@ struct NativeFileSyncSessionTests {
     func missing() async throws {
         let scratch = try Scratch()
         let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         await session.upload()
         try FileManager.default.removeItem(at: scratch.file)
-        session.refresh()
+        await session.refresh()
         #expect(session.status == .missing)
     }
 
@@ -143,12 +145,12 @@ struct NativeFileSyncSessionTests {
     func unreadable() async throws {
         let scratch = try Scratch()
         let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         await session.upload()
         // An item that is there but gives no data, as a file that the provider cannot read now.
         try FileManager.default.removeItem(at: scratch.file)
         try FileManager.default.createDirectory(at: scratch.file, withIntermediateDirectories: false)
-        session.refresh()
+        await session.refresh()
         #expect(session.status == .changedElsewhere)
         await session.upload()
         var isFolder: ObjCBool = false
@@ -159,7 +161,7 @@ struct NativeFileSyncSessionTests {
     func failures() async throws {
         let scratch = try Scratch()
         let sealFails = NativeFileSyncSession(services: try services(failSeal: true), defaults: scratch.defaults)
-        sealFails.choose(scratch.folder)
+        await sealFails.choose(scratch.folder)
         await sealFails.upload()
         #expect(sealFails.failed)
         #expect(!FileManager.default.fileExists(atPath: scratch.file.path))
@@ -178,7 +180,7 @@ struct NativeFileSyncSessionTests {
     func forget() async throws {
         let scratch = try Scratch()
         let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         await session.upload()
         session.forget()
         #expect(session.folder == nil)
@@ -186,6 +188,7 @@ struct NativeFileSyncSessionTests {
         #expect(session.status == .neverUploaded)
         #expect(FileManager.default.fileExists(atPath: scratch.file.path))
         let again = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        await again.load()
         #expect(again.folder == nil)
     }
 
@@ -193,12 +196,28 @@ struct NativeFileSyncSessionTests {
     func chooseAgainResetsState() async throws {
         let scratch = try Scratch()
         let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         await session.upload()
         #expect(session.state != nil)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         #expect(session.state == nil)
         #expect(session.status == .changedElsewhere)
+    }
+
+    @Test func aRejectedFolderKeepsTheAcceptedBookmarkAndUpload() async throws {
+        let scratch = try Scratch()
+        let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        await session.choose(scratch.folder)
+        await session.upload()
+        let previous = try #require(session.state)
+        await session.choose(scratch.file)
+        #expect(session.folderFailed)
+        #expect(session.folder == scratch.folder)
+        #expect(session.state == previous)
+        let reopened = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
+        await reopened.load()
+        #expect(reopened.state == previous)
+        #expect(reopened.status == .upToDate)
     }
 
     @Test("The code is read on demand, and a failure gives none")
@@ -225,7 +244,7 @@ struct NativeFileSyncSessionTests {
                 },
                 code: { code }),
             defaults: scratch.defaults)
-        session.choose(scratch.folder)
+        await session.choose(scratch.folder)
         let first = Task { await session.upload() }
         while !session.busy { await Task.yield() }
         await session.upload()
