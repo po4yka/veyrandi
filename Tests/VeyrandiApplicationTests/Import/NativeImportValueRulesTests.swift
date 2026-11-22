@@ -19,6 +19,16 @@ struct NativeImportValueRulesTests {
         }
     }
 
+    @Test("Spaces and apostrophes cannot alter the value of malformed amounts")
+    func malformedSpaceAndApostropheGroups() throws {
+        #expect(try NativeImportValues.amount("1\u{202F}234.50", decimalSeparator: ".") == ExactDecimal("1234.50"))
+        for text in ["-12 50", "-12'50", "12.5 0", "12.5'0", "1 234,567", "1  234"] {
+            #expect(throws: DomainValidationError.invalidValue("import amount"), "\(text)") {
+                try NativeImportValues.amount(text, decimalSeparator: ".")
+            }
+        }
+    }
+
     @Test("Two signs on one amount fail")
     func twoSigns() {
         #expect(throws: DomainValidationError.invalidValue("import amount")) {

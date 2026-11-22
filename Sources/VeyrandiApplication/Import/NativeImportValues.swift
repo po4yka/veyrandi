@@ -26,12 +26,14 @@ public enum NativeImportValues {
         }
         // Two signs are ambiguous, so the row fails.
         guard signs <= 1 else { throw DomainValidationError.invalidValue("import amount") }
-        let group = decimalSeparator == "," ? "." : ","
-        for mark in [" ", "\u{00A0}", "\u{202F}", "'"] { value = value.replacingOccurrences(of: mark, with: "") }
+        let punctuationGroup = decimalSeparator == "," ? "." : ","
         let parts = value.components(separatedBy: decimalSeparator)
-        // The group mark stands only before groups of three digits. `12,50` with a decimal full stop is not 1250.
-        let groups = (parts.first ?? "").components(separatedBy: group)
-        guard (1...2).contains(parts.count),
+        let whole = (parts.first ?? "")
+            .replacingOccurrences(of: "\u{00A0}", with: " ")
+            .replacingOccurrences(of: "\u{202F}", with: " ")
+        let marks = [punctuationGroup, " ", "'"].filter { whole.contains($0) }
+        let groups = marks.first.map { whole.components(separatedBy: $0) } ?? [whole]
+        guard (1...2).contains(parts.count), marks.count <= 1,
             groups.count == 1 || ((1...3).contains(groups[0].count) && groups.dropFirst().allSatisfy { $0.count == 3 })
         else { throw DomainValidationError.invalidValue("import amount") }
         let integer = groups.joined()
