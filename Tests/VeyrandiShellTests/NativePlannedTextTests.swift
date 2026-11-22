@@ -162,5 +162,11 @@
             #expect(NativeAnalyticsSession.firstWeekday(referenceDate: nil, locale: monday) == 1)
         }
 
+        @Test func aDenseSpokeRingUsesTheList() {
+            #expect(NativeRadialPlanChart.targetsFit(4, width: 280))
+            #expect(!NativeRadialPlanChart.targetsFit(12, width: 280))
+            #expect(NativeRadialPlanChart.targetsFit(12, width: 372))
+            #expect(!NativeRadialPlanChart.targetsFit(30, width: 372))
+        }
     }
 #endif
