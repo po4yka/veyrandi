@@ -28,9 +28,9 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var editing = false
 
-        private var review: NativePortfolioReview? {
+        private var query: NativeOverviewQuery? {
             let day = referenceDate ?? Date()
-            guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
+            guard let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: day), let today = NativeFinancialDay.from(day),
                 let query = try? NativeOverviewQuery(
                     period: period, today: today,
@@ -40,11 +40,14 @@
                     rates: self.currency?.value?.activeRates ?? [], valuationInstant: valuationInstant ?? day,
                     timeZone: .current)
             else { return nil }
-            return try? NativePortfolioReview.read(read, query: query)
+            return query
         }
 
         var body: some View {
-            let review = review
+            let query = query
+            let review = query.flatMap { query in
+                ledger.financialRead.flatMap { try? NativePortfolioReview.read($0, query: query) }
+            }
             List {
                 if let review, !review.lines.isEmpty {
                     Section {
@@ -79,7 +82,7 @@
             .navigationTitle(Text.shell("Portfolio review")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.portfolio")
             .sheet(isPresented: $editing) {
-                if let review { NativePortfolioTargetsForm(lines: review.lines, locale: locale) }
+                if let review, let query { NativePortfolioTargetsForm(lines: review.lines, locale: locale, query: query) }
             }
         }
 
@@ -138,6 +141,7 @@
     struct NativePortfolioTargetsForm: View {
         let lines: [NativePortfolioReview.Line]
         let locale: Locale
+        let query: NativeOverviewQuery
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
@@ -247,7 +251,8 @@
                 guard let targets, let read = ledger.financialRead else { return }
                 do {
                     let prepared = try NativePortfolioTargetsPreparation.prepare(
-                        targets: targets, operationID: operationID, read: read, deviceID: ledger.deviceID, at: Date())
+                        targets: targets, operationID: operationID, read: read, query: query,
+                        deviceID: ledger.deviceID, at: Date())
                     guard
                         await ledger.retainReviewedCommand(
                             prepared.command, expectedBasis: prepared.expectedBasis, at: prepared.preparedAt) != nil

@@ -27,21 +27,27 @@ public struct NativePortfolioReview: Hashable, Sendable {
         var held: [EntityID<Asset>] = []
     }
 
-    private static func valued(
-        _ read: FinancialEngineRead, query: NativeOverviewQuery, assets: [InvestmentAsset],
-        context: FinancialCalculationContext
-    ) throws -> Valued {
-        var valued = Valued()
-        for plan in read.ledger.capital.holdings where plan.position.metadata.state.hasFinancialEffect {
-            guard let asset = assets.first(where: { $0.asset.id == plan.position.asset.id }),
-                plan.position.basis.asOf <= query.today
-            else { continue }
-            let found = try AssetPositionRun.evaluate(
+    fileprivate static func resolvedHoldings(
+        _ read: FinancialEngineRead, context: FinancialCalculationContext
+    ) throws -> [(asset: InvestmentAsset, holding: AssetHolding?)] {
+        let assets = read.ledger.capital.assets
+        return try read.ledger.capital.holdings.compactMap { plan in
+            guard plan.position.metadata.state.hasFinancialEffect, plan.position.basis.asOf <= context.cutoff,
+                let asset = assets.first(where: { $0.asset.id == plan.position.asset.id })
+            else { return nil }
+            let holding = try AssetPositionRun.evaluate(
                 plan.holdingInput(asset: asset, assets: assets, events: read.ledger.events, units: read.ledger.units),
                 context: context, currentBasis: read.basis
             ).value
-            // After a conversion the holding is of the target asset, which is the asset held and priced.
-            let priced = found?.pricedAsset(source: asset, assets: assets) ?? asset
+            return (holding?.pricedAsset(source: asset, assets: assets) ?? asset, holding)
+        }
+    }
+
+    private static func valued(
+        _ read: FinancialEngineRead, query: NativeOverviewQuery, context: FinancialCalculationContext
+    ) throws -> Valued {
+        var valued = Valued()
+        for (priced, found) in try resolvedHoldings(read, context: context) {
             if !valued.held.contains(priced.asset.id) { valued.held.append(priced.asset.id) }
             let reference = ScopedReference<Asset>(spaceID: read.basis.spaceID, id: priced.asset.id)
             guard let holding = found else { valued.unpriced.append(reference); continue }
@@ -72,7 +78,7 @@ public struct NativePortfolioReview: Hashable, Sendable {
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: query.today, reportingCurrency: query.reportingCurrency, rates: query.rates)
         let assets = read.ledger.capital.assets
-        let valued = try valued(read, query: query, assets: assets, context: context)
+        let valued = try valued(read, query: query, context: context)
         let valuations = valued.valuations, unpriced = valued.unpriced
         let held = valued.held.compactMap { id in assets.first { $0.asset.id == id } }
         let targets = held.compactMap { asset in
@@ -134,9 +140,13 @@ public struct NativePortfolioTargetsPrepared: Hashable, Sendable {
 /// Saves all changed allocation targets as one command, so a retry cannot apply a part of them.
 public enum NativePortfolioTargetsPreparation {
     public static func prepare(
-        targets: [EntityID<Asset>: ExactDecimal?], operationID: UUID, read: FinancialEngineRead, deviceID: UUID,
-        at instant: Date
+        targets: [EntityID<Asset>: ExactDecimal?], operationID: UUID, read: FinancialEngineRead,
+        query: NativeOverviewQuery, deviceID: UUID, at instant: Date
     ) throws -> NativePortfolioTargetsPrepared {
+        let context = try FinancialCalculationContext(
+            basis: read.basis, cutoff: query.today, reportingCurrency: query.reportingCurrency, rates: query.rates)
+        let held = Set(try NativePortfolioReview.resolvedHoldings(read, context: context).map { $0.asset.asset.id })
+        guard Set(targets.keys).isSubset(of: held) else { throw DomainValidationError.conflict }
         var owners: [InvestmentAsset] = []
         var expected: [ExpectedLedgerRevision] = []
         for (id, target) in targets.sorted(by: { $0.key.rawValue.uuidString < $1.key.rawValue.uuidString }) {
@@ -151,9 +161,6 @@ public enum NativePortfolioTargetsPreparation {
                     revision: source.asset.metadata.revision))
         }
         guard !owners.isEmpty else { throw DomainValidationError.invalidValue("portfolio targets without change") }
-        let held = Set(
-            read.ledger.capital.holdings.filter { $0.position.metadata.state.hasFinancialEffect }
-                .map(\.position.asset.id))
         var sum = ExactDecimal.zero
         for asset in read.ledger.capital.assets where held.contains(asset.asset.id) {
             let stated = targets.index(forKey: asset.asset.id).map { targets[$0].value }

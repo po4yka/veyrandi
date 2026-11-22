@@ -55,7 +55,7 @@ struct NativePortfolioReviewTests {
             targets: [
                 assets[0].asset.id: try first.map { try ExactDecimal($0) },
                 assets[1].asset.id: try second.map { try ExactDecimal($0) },
-            ], operationID: UUID(), read: read, deviceID: fixture.device, at: fixture.instant)
+            ], operationID: UUID(), read: read, query: query(fixture), deviceID: fixture.device, at: fixture.instant)
         return try fixture.read(read.ledger.applying(prepared.command, at: fixture.instant).book)
     }
 
@@ -92,6 +92,41 @@ struct NativePortfolioReviewTests {
         #expect(incomplete.lines.allSatisfy { $0.adjustment == nil })
     }
 
+    @Test("The allocation limit counts the asset that a holding converted to")
+    func convertedAssetTargetLimit() throws {
+        let fixture = try NativeLedgerFixture()
+        let base = try twoAssets(fixture).ledger
+        let source = base.capital.assets[0]
+        let target = Asset(metadata: source.asset.metadata, definition: source.asset.definition)
+        let reference = ScopedReference<Asset>(spaceID: fixture.space, id: target.id)
+        let action = try CorporateAction(
+            metadata: source.asset.metadata, asset: .init(spaceID: fixture.space, id: source.asset.id),
+            date: fixture.day, kind: .conversion(target: reference, ratio: .one))
+        let updated = try InvestmentAsset(asset: source.asset, actions: [action])
+        let original = base.capital.holdings[0]
+        let lot = try #require(original.records.openingLot)
+        let inventory = try CostInventoryLot(
+            lot: .init(spaceID: fixture.space, id: lot.id), acquired: lot.basis.acquired,
+            quantity: lot.basis.quantity, cost: lot.basis.cost.map(MoneyCalculations.quantity))
+        let adjustment = CorporateLotAdjustment(
+            action: .init(spaceID: fixture.space, id: action.id), lots: [inventory], basis: .preserve)
+        let holding = try InvestmentHoldingPlan(
+            position: original.position, costCurrency: .eur, records: .init(lots: [lot], corporateLots: [adjustment]))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: base.accounts, units: base.units, openings: base.openings,
+            capital: .init(assets: [updated, base.capital.assets[1], try InvestmentAsset(asset: target)],
+                holdings: [holding, base.capital.holdings[1]]))
+        let read = try fixture.read(book)
+        let query = try query(fixture)
+        let other = base.capital.assets[1].asset.id
+        #expect(Set(try NativePortfolioReview.read(read, query: query).lines.map(\.asset)) == [target.id, other])
+        #expect(throws: DomainValidationError.portfolioTargetsExceedTotal) {
+            try NativePortfolioTargetsPreparation.prepare(
+                targets: [target.id: try ExactDecimal("0.7"), other: try ExactDecimal("0.4")],
+                operationID: UUID(), read: read, query: query, deviceID: fixture.device, at: fixture.instant)
+        }
+    }
+
     @Test func targetsOverOneHundredPercentAreRefusedAndAPriceKeepsTheTarget() throws {
         let fixture = try NativeLedgerFixture()
         let read = try twoAssets(fixture)
@@ -99,7 +134,7 @@ struct NativePortfolioReviewTests {
         #expect(throws: DomainValidationError.portfolioTargetsExceedTotal) {
             try NativePortfolioTargetsPreparation.prepare(
                 targets: [assets[0].asset.id: try ExactDecimal("0.7"), assets[1].asset.id: try ExactDecimal("0.4")],
-                operationID: UUID(), read: read, deviceID: fixture.device, at: fixture.instant)
+                operationID: UUID(), read: read, query: query(fixture), deviceID: fixture.device, at: fixture.instant)
         }
         let targeted = try setTargets(fixture, read, first: "0.6", second: "0.4")
         var input = try NativeInvestmentPriceInput(source: targeted.ledger.capital.assets[0], cutoff: fixture.day)
