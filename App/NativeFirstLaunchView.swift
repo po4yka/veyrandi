@@ -92,7 +92,10 @@ struct NativeFirstLaunchView: View {
             referenceDate = prepared.day
             valuationInstant = prepared.instant
             selected = demonstration
-        } catch { failed = true }
+        } catch {
+            NativeStoreLog.failure(example ? "example open" : "book open", error)
+            failed = true
+        }
     }
 
     private func prepareExample(_ configuration: NativeStoreConfiguration) async throws -> (day: Date, instant: Date) {
@@ -147,7 +150,10 @@ struct NativeFirstLaunchView: View {
         leavingExample = true
         Task {
             defer { leavingExample = false }
-            do { try await finishStartingOwn(personal) } catch { exitFailed = true }
+            do { try await finishStartingOwn(personal) } catch {
+                NativeStoreLog.failure("example exit", error)
+                exitFailed = true
+            }
         }
     }
 

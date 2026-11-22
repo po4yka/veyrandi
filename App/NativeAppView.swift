@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
@@ -67,7 +68,13 @@ struct NativeAppView: View {
             } else if failed {
                 ContentUnavailableView {
                     Label {
-                        Text("Your records could not be opened.", bundle: VeyrandiTypography.localizationBundle)
+                        if demoAction != nil {
+                            Text(
+                                "The example could not be opened. Your data is kept.",
+                                bundle: VeyrandiTypography.localizationBundle)
+                        } else {
+                            Text("Your records could not be opened.", bundle: VeyrandiTypography.localizationBundle)
+                        }
                     } icon: {
                         Image(systemName: "exclamationmark.circle")
                     }
@@ -200,7 +207,10 @@ extension NativeAppView {
                 }
                 try await demoAction()
                 // Keep old mount callbacks disabled after this view has handed off to personal recording.
-            } catch { leavingExample = false; exitFailed = true }
+            } catch {
+                NativeStoreLog.failure("example exit", error)
+                leavingExample = false; exitFailed = true
+            }
         }
     }
 
@@ -318,7 +328,10 @@ extension NativeAppView {
         do {
             guard try await registry.read() == value else { throw DomainValidationError.conflict }
             try await mount(value, registry: registry, configuration: configuration)
-        } catch { failed = true }
+        } catch {
+            NativeStoreLog.failure("book switch", error)
+            failed = true
+        }
     }
 
 }
@@ -335,6 +348,7 @@ extension NativeAppView {
             let accepted = try await registry.read()
             try await mount(accepted, registry: registry, configuration: configuration)
         } catch {
+            NativeStoreLog.failure("book open", error)
             failed = true
         }
     }
@@ -427,5 +441,20 @@ private extension NativeAppView {
     func followDeviceTimeZone() async {
         guard let notifications else { return }
         await NativeNotificationComposition.followDeviceTimeZone(notifications, namespace: notificationNamespace)
+    }
+}
+
+/// Records why opening a book or leaving the example failed. The stage, domain, and code are public; the
+/// description can contain store paths or values, so it stays private.
+enum NativeStoreLog {
+    private static let logger = Logger(subsystem: "dev.po4yka.veyrandi", category: "store")
+
+    static func failure(_ stage: String, _ error: any Error) {
+        let bridged = error as NSError
+        logger.error(
+            """
+            \(stage, privacy: .public) failed: \(bridged.domain, privacy: .public) \(bridged.code, privacy: .public) \
+            \(String(reflecting: error), privacy: .private)
+            """)
     }
 }
