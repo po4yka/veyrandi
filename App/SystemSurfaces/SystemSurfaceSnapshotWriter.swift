@@ -9,6 +9,13 @@ enum SystemSurfacePublication: Sendable {
     case space(SystemSurfaceSnapshotBuilder.Input)
     case unavailable(SystemSurfaceUnavailableReason, Context)
 
+    var permitsFinancialDetails: Bool {
+        switch self {
+        case .space(let input): !input.appLocked && !input.amountsHidden
+        case .unavailable: false
+        }
+    }
+
     struct Context: Sendable {
         let appLocked: Bool
         let day: FinancialDate

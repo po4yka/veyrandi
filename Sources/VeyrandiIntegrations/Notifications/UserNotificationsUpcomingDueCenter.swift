@@ -64,7 +64,11 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
             content.body = NativeUpcomingDueNotificationCodec.body(
                 reminder.disclosure, locale: locale, leadDays: fire.leadDays)
             content.sound = .default
-            if let link = reminder.link { content.userInfo = ["link": link.url.absoluteString] }
+            switch reminder.disclosure {
+            case .shown, .hidden: content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = true
+            case .generic, .monthlyReview: content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = false
+            }
+            if let link = reminder.link { content.userInfo["link"] = link.url.absoluteString }
             let request = UNNotificationRequest(
                 identifier: NativeUpcomingDueNotificationCodec.identifier(reminder, namespace: namespace),
                 content: content,

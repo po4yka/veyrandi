@@ -252,8 +252,10 @@ final class SystemSurfacePublisher {
     private let reminders: any NativeUpcomingDueCenter
     private let warnings: any NativeBudgetWarningCenter
     private var task: Task<Void, Never>?
+    private let namespace: UUID?
 
     init(namespace: UUID?) {
+        self.namespace = namespace
         reminders = UserNotificationsUpcomingDueCenter(isolatedTestNamespace: namespace)
         warnings = UserNotificationsBudgetWarningCenter(isolatedTestNamespace: namespace)
     }
@@ -270,10 +272,14 @@ final class SystemSurfacePublisher {
         previous?.cancel()
         let generation = SystemSurfaceSnapshotWriter.generation
         let writer = self.writer
+        let namespace = self.namespace
         let reminders = self.reminders
         let warnings = self.warnings
+        let privateNotifications = preferences.notificationAmounts && publication.permitsFinancialDetails
         task = Task {
             await previous?.value
+            guard !Task.isCancelled else { return }
+            if !privateNotifications { try? await NativeFinancialNotificationPrivacy.revoke(namespace: namespace) }
             guard !Task.isCancelled, let published = try? await writer.publish(publication, generation: generation),
                 !Task.isCancelled
             else { return }
@@ -297,12 +303,12 @@ final class SystemSurfacePublisher {
             guard !Task.isCancelled else { return }
             let due = SystemSurfaceDueReminder.reminders(
                 published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
-                appLocked: appLocked, showAmounts: preferences.notificationAmounts, plan: .init(preferences))
+                appLocked: appLocked, showAmounts: privateNotifications, plan: .init(preferences))
             try? await reminders.replaceUpcomingDue(due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
             if preferences.budgetWarnings, let content = published.content, !Task.isCancelled {
                 let over = SystemSurfaceBudgetWarning.warnings(
                     content.budgets, spaceID: content.spaceID, appLocked: appLocked,
-                    showAmounts: preferences.notificationAmounts)
+                    showAmounts: privateNotifications)
                 try? await warnings.send(over, locale: locale)
             }
         }
