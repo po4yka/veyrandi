@@ -12,8 +12,13 @@ import VeyrandiUI
 struct NativeAppView: View {
     private let configurationOverride: NativeStoreConfiguration?
     private let demoAction: (() async throws -> Void)?
-    init(configuration: NativeStoreConfiguration? = nil, demoAction: (() async throws -> Void)? = nil) {
-        configurationOverride = configuration; self.demoAction = demoAction
+    /// Replaces a failed example with a fresh one; nil outside the example.
+    private let resetExample: (() async -> Void)?
+    init(
+        configuration: NativeStoreConfiguration? = nil, demoAction: (() async throws -> Void)? = nil,
+        resetExample: (() async -> Void)? = nil
+    ) {
+        configurationOverride = configuration; self.demoAction = demoAction; self.resetExample = resetExample
         _lock = State(initialValue: NativeLockComposition.session(namespace: configuration?.isolatedNamespace))
     }
 
@@ -79,12 +84,20 @@ struct NativeAppView: View {
                         Image(systemName: "exclamationmark.circle")
                     }
                 } actions: {
-                    Button {
-                        Task { await open() }
-                    } label: {
-                        Text("Retry", bundle: VeyrandiTypography.localizationBundle)
+                    if resetExample != nil {
+                        Button(action: requestExampleReset) {
+                            Text("Reset example", bundle: VeyrandiTypography.localizationBundle)
+                        }
+                        .accessibilityIdentifier("native.example.reset")
+                        .disabled(opening || leavingExample)
+                    } else {
+                        Button {
+                            Task { await open() }
+                        } label: {
+                            Text("Retry", bundle: VeyrandiTypography.localizationBundle)
+                        }
+                        .disabled(opening)
                     }
-                    .disabled(opening)
                 }
             } else {
                 ProgressView()
@@ -211,6 +224,22 @@ extension NativeAppView {
                 NativeStoreLog.failure("example exit", error)
                 leavingExample = false; exitFailed = true
             }
+        }
+    }
+
+    /// The failed mount may already run example reminders; retire them before the example is deleted.
+    private func requestExampleReset() {
+        guard let resetExample, !opening, !leavingExample else { return }
+        leavingExample = true
+        Task {
+            defer { leavingExample = false }
+            for session in exampleNotifications {
+                guard await session.retire() else {
+                    NativeStoreLog.failure("example reset", DomainValidationError.invalidState("notification cleanup"))
+                    return
+                }
+            }
+            await resetExample()
         }
     }
 

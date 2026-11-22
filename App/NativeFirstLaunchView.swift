@@ -19,12 +19,15 @@ struct NativeFirstLaunchView: View {
     @State private var leavingExample = false
     @State private var exitFailed = false
     @State private var exampleNamespace: UUID?
+    @State private var exampleWasReset = false
 
     var body: some View {
         Group {
             if let selected {
-                NativeAppView(configuration: selected, demoAction: exampleAction)
-                    .id(selected.rootURL)
+                NativeAppView(
+                    configuration: selected, demoAction: exampleAction,
+                    resetExample: example ? { await resetExample() } : nil)
+                    .id(selected.spaceID)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
                     .environment(\.nativeOverviewValuationInstant, valuationInstant)
             } else if failed {
@@ -37,10 +40,19 @@ struct NativeFirstLaunchView: View {
                         Text("Your records could not be opened.", bundle: VeyrandiTypography.localizationBundle)
                     }
                 } actions: {
-                    Button {
-                        Task { await open() }
-                    } label: {
-                        Text("Retry", bundle: VeyrandiTypography.localizationBundle)
+                    if example {
+                        Button {
+                            Task { await resetExample() }
+                        } label: {
+                            Text("Reset example", bundle: VeyrandiTypography.localizationBundle)
+                        }
+                        .accessibilityIdentifier("native.example.reset")
+                    } else {
+                        Button {
+                            Task { await open() }
+                        } label: {
+                            Text("Retry", bundle: VeyrandiTypography.localizationBundle)
+                        }
                     }
                 }
             } else {
@@ -76,6 +88,7 @@ struct NativeFirstLaunchView: View {
         guard !opening, !leavingExample else { return }
         opening = true; failed = false
         defer { opening = false }
+        var reachedExample = false
         do {
             let base = try NativeStoreConfiguration.current()
             personal = base
@@ -85,15 +98,26 @@ struct NativeFirstLaunchView: View {
             let test = base.isolatedNamespace != nil
             let requestExample = ProcessInfo.processInfo.arguments.contains("-native-test-demo")
             guard !choice, !existing, !test || requestExample else { selected = base; return }
-            example = true
+            example = true; reachedExample = true
             let demonstration = try NativeStoreConfiguration.demonstration(beside: base)
             exampleNamespace = demonstration.isolatedNamespace
             let prepared = try await prepareExample(demonstration)
+            #if DEBUG
+                if test, !exampleWasReset,
+                    ProcessInfo.processInfo.arguments.contains("-native-test-damaged-example")
+                {
+                    for suffix in ["", "-shm", "-wal"] {
+                        try? FileManager.default.removeItem(atPath: demonstration.url.path + suffix)
+                    }
+                }
+            #endif
             referenceDate = prepared.day
             valuationInstant = prepared.instant
             selected = demonstration
         } catch {
-            NativeStoreLog.failure(example ? "example open" : "book open", error)
+            // A personal failure after a reset must offer Retry, not another example reset.
+            example = reachedExample
+            NativeStoreLog.failure(reachedExample ? "example open" : "book open", error)
             failed = true
         }
     }
@@ -102,7 +126,7 @@ struct NativeFirstLaunchView: View {
         let sample = try NativeOverviewSampleDataset(
             scope: .init(ownerID: configuration.localOwner.id, spaceID: configuration.spaceID),
             deviceID: configuration.deviceID)
-        let completionKey = "native.overview.example-seeded.\(configuration.spaceID.rawValue.uuidString)"
+        let completionKey = seededKey(configuration.spaceID.rawValue)
         if !UserDefaults.standard.bool(forKey: completionKey) {
             try await seedInitialExample(configuration, sample: sample)
             try Task.checkCancellation()
@@ -175,6 +199,33 @@ struct NativeFirstLaunchView: View {
         UserDefaults.standard.set(true, forKey: choiceKey(personal))
         referenceDate = nil; valuationInstant = nil; example = false; failed = false; selected = personal
     }
+    /// Deletes only the example space and opens a freshly seeded example. Personal stores are not touched.
+    private func resetExample() async {
+        guard let personal, example, !opening, !leavingExample else { return }
+        opening = true; failed = false; selected = nil
+        do {
+            if let exampleNamespace {
+                if exampleNamespace != personal.isolatedNamespace {
+                    try await UserNotificationsDailyLoggingCenter(isolatedTestNamespace: exampleNamespace)
+                        .removeDailyLogging()
+                }
+                UserDefaults.standard.removeObject(forKey: seededKey(exampleNamespace))
+            }
+            try await NativeStoreConfiguration.discardDemonstration(beside: personal)
+            exampleNamespace = nil; exampleWasReset = true
+        } catch {
+            NativeStoreLog.failure("example reset", error)
+            opening = false; failed = true
+            return
+        }
+        opening = false
+        await open()
+    }
+
+    private func seededKey(_ spaceID: UUID) -> String {
+        "native.overview.example-seeded.\(spaceID.uuidString)"
+    }
+
     private func choiceKey(_ configuration: NativeStoreConfiguration) -> String {
         "native.overview.start-own.\(configuration.spaceID.rawValue.uuidString)"
     }

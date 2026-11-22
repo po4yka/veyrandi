@@ -65,6 +65,23 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertFalse(banner.exists)
     }
 
+    func testDamagedExampleResetsToAFreshExample() async {
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo",
+                                   "-native-test-damaged-example"])
+        let reset = app.buttons["native.example.reset"]
+        XCTAssertTrue(reset.waitForExistence(timeout: shellTimeout), "A damaged example offers a reset.")
+        guard reset.exists else { return }
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].exists, "The example banner stays available.")
+        reset.tap()
+        XCTAssertTrue(
+            app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout),
+            "The reset opens a fresh example Overview.")
+        XCTAssertFalse(reset.exists)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].exists, "Example data stays labeled.")
+        XCTAssertTrue(app.buttons["native.overview.demo.startOwn"].exists, "Start with my data stays available.")
+    }
+
     func testRelaunchKeepsReplacementExampleBookAndAcceptedRecord() async {
         let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
