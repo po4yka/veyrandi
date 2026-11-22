@@ -73,8 +73,9 @@ Typed digits stay visible only in the active amount field while the person types
 the saved result follows hiding.
 
 **Design default:** Hide changes the hidden state in the model and previews. It
-revokes the prior shared snapshot before the screen changes. Widgets and financial
-notifications always show generic content. The table below is the one list of
+revokes the prior shared snapshot before the screen changes. Financial
+notifications always show generic content; widgets follow the privacy rule of
+section 16 (owner decision 2026-11-22). The table below is the one list of
 what hidden mode does to each component; other sections name a component and agree
 with it.
 

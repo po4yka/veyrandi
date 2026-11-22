@@ -108,6 +108,28 @@ Later on 2026-11-22, after a review of the design documents, the owner made two 
 
 The same review changed the documents without a new decision. Section 9 has the stage boundary: the five roots and the Places report show the three layers; pushed pages, sheets, forms, the space-name Menu, and the four edge bars keep the system surface until stage 2. Section 9 now holds the two rules that were only in this log: the veil of a row in the sidebar column of iPad, and the four edge bars. The lead sheet, Paper, and the Ink lead are history (section 1, section 9). The Lumen foundation names the surface modifiers. The conflicts and gaps that need an owner decision are in the open table of section 15.
 
+Also on 2026-11-22, the owner answered the open rows of section 15. Each rule is in the section named, marked **Owner decision (2026-11-22)**.
+
+- The disc of a day tile has an ordinary rim, a thin line in the tint or the neutral color, and no glass (section 5).
+- The tint also marks the account monogram and the selected day of Over time (section 9).
+- A selection follows the Lumen foundation on a screen that shows the light: the selected day is in the tint, and a selected strip segment grows and glows (section 5).
+- "Lumen wins" covers the Lumen press and tile motion (section 10).
+- Widgets show real amounts and names; on a locked device and in hidden mode the system mask covers the values (section 16; `docs/product-decisions.md`). Not built.
+- The Lumen page, the card, and the veil over the aurora are in the contrast gate: text 4.5:1, graphic marks 3:1; a mark that fails gets a new color (section 9). Not built.
+- With Increase Contrast, text keeps 7:1 everywhere, also on the open page; the aurora weakens as much as needed, down to off, so the 40 % value can change (section 9). Not built.
+- A chart stays on the veil; a gap is transparent, and the category tile mix and the track contrast are calculated from the opaque card color (section 9).
+- A sheet shows no light, and its form and list sections have the veil; the Settings cover counts as a page with the neutral light and the veil (section 9). Not built.
+- Stage 2 goes by frequency in three changes: the detail pages (transaction, account, budget, goal), then the Analytics reports and the Overview details, then the rest; forms and lists on a pushed page get the section veil (section 9, Stage boundary).
+- An edge bar is its own glass element, inset from the edges; the space name is a glass capsule; in a sheet the bar becomes the one glass action (section 9). Not built.
+- An iPad window has one light that does not break between columns; the sidebar is system glass and its rows have no veil; the list column and the detail pane use the veil; a popover stays a system popover (section 9).
+- Dark appearance is the aurora in the night; "light" in the first decision of this date means the aurora (section 9).
+- Each page has its own light, and it moves with the page in a transition (section 10). Not built: the code fixes the aurora to the screen. The loop on a pushed page and the effect of a sheet stay open.
+- An empty state or an error of the whole screen sits on the open page; an empty state of one block stays in its veil (section 13).
+- A custom glass element with one line is a capsule; with more lines it is a rounded rectangle with the Lumen row radius; padding from the scale; adjacent elements share one container (section 9).
+- After Approve, the glass undo banner shows; Undo deletes the created record and returns the occurrence to pending (section 5; `docs/product-decisions.md`). Not built.
+- The category chips of a form are in order of frequency, computed from the records (section 6; `docs/product-decisions.md`). Not built.
+- The sign of a difference stays with the digits, in widgets too (sections 2 and 16).
+
 Corrections of 2026-11-22 to earlier entries of this log. The entries above stay as written.
 
 - 2026-11-03: `docs/design/AGENTS.md` no longer applies the simplicity standard to mockups. The mockups were retired on 2026-11-15; the root `AGENTS.md` and section 1 hold the standard.

@@ -25,7 +25,7 @@ Personal facts open only from Settings › Privacy, not from Analytics
 
 **Design default:** the iPad sidebar is an inset glass panel with 44 pt capsule rows.
 Only the selected item takes the tint (the tab tint decision of section 9); the other
-items stay monochrome. When the sidebar is an overlay, as in portrait, a scrim dims
+items stay monochrome. Its rows have no veil (section 9, iPad). When the sidebar is an overlay, as in portrait, a scrim dims
 the content behind it, and a tap on the scrim closes the sidebar.
 
 **Owner decision (2026-10-08):** the leading space avatar opens Settings on every
@@ -42,6 +42,8 @@ unobscured content viewport completely. A partially visible Menu keeps the inlin
 subtitle absent. Returning to the header restores the original Menu without a
 duplicate visible space name. Active Transactions Search hides only the Menu;
 app-provided content, including the example banner and its exit, stays available.
+From stage 2, the space name is a glass capsule (section 9, Edge bars and the space
+name; not built).
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its

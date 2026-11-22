@@ -24,3 +24,7 @@ This file holds section 13 of the [Veyrandi design](../../../DESIGN.md) router.
 | Hidden or locked data | Safe placeholders, accessible state, deliberate reveal/unlock |
 | Empty context | Name the context and offer Add or Link existing records |
 | Canceled task | Return to the prior context without falsely reporting success |
+
+**Owner decision (2026-11-22):** an empty state or an error of the whole screen
+sits on the open page, with no veil. An empty state of one block stays in the veil
+of that block ([section 9](09-visual-system.md#surfaces-glass-and-light)).

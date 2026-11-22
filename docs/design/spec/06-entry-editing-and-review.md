@@ -39,12 +39,15 @@ Income, expense, transfer, and planning records retain distinct semantics.
   distinct recent operations of the space in Saves to. A tap opens an unsaved draft
   with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
 - Expense and Income forms in Amount first and the full form use one optional
-  category chip field. It shows the first six categories of the space and the record
-  type in Settings order, then All, which opens the native picker with search. Chips
+  category chip field. It shows six categories of the space and the record
+  type, then All, which opens the native picker with search. **Owner decision
+  (2026-11-22):** the order is by frequency: the categories that the person chose
+  most often recently come first. The app computes the order from the records, so
+  the data needs no new field. This order is not built. Chips
   wrap to at most two lines. A second tap on the selected chip clears the category.
   A matching payee rule shows its result as selected, with "From rule:" and the
-  payee. At AX3 and larger, the form keeps the category row. The data model does not
-  yet define a category order; define it before implementation.
+  payee. At AX3 and larger, the form keeps the category row. The period that
+  "recently" covers is open (section 15).
 - The amount uses a native field with the numbers-and-punctuation keyboard.
   Parsing and locale validation retain the exact entered amount. Group separators
   apply when editing ends. The figure stays on one line and steps down to the body

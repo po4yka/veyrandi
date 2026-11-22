@@ -239,9 +239,12 @@ tint marks only these items:
 - the wash of a Lumen tile whose subject has no color of its own (owner decision
   2026-11-22, Lumen wins; the
   [Lumen foundation](../overview-visual-foundation.md#palette) owns the wash)
+- the account monogram of a Lumen account row (owner decision 2026-11-22)
+- the selected day of Over time on a screen that shows the light (owner decision
+  2026-11-22; section 5)
 
 The tint does not color other chart marks, row icons, decorative tiles, or emphasis
-text. The Lumen foundation also puts the tint on the account monogram and the selected day of Over time; that conflict is open (section 15).
+text.
 **Owner decision (2026-10-14, tab tint):** the selected tab item uses the
 tint. Unselected tab items and toolbar glyphs stay monochrome on system glass, and
 the glass stays neutral. A palette change applies at once to the controls, the
@@ -279,11 +282,15 @@ IC value never has
 less contrast than its normal value. `--label3` and the
 track against its surface are exempt. The gate checks these surfaces: `#FFFFFF`
 and `#F2F2F7` in light appearance; `#000000`, `#1C1C1E`, and `#2C2C2E` in dark
-appearance; and the Ink lead `#131315`. The gate does not check the Lumen page,
-the Lumen card, or the veil over the aurora. `LumenAuroraContrastTests` checks the
-secondary ink on the page, and the secondary ink, the status text, and each tint
-on the veil (Contrast, in the next subsection). Graphics on the veil and the
-Increase Contrast floor on the open page have no check yet (section 15).
+appearance; and the Ink lead `#131315`. **Owner decision
+(2026-11-22):** the Lumen page, the Lumen card, and the veil over the aurora are
+in the gate too, for text at 4.5:1 and for graphic marks at 3:1. A mark that
+fails gets a new color in the token source. With Increase Contrast, text keeps
+7:1 everywhere, also on the open page; the aurora then weakens as much as that
+needs, down to off, and a test checks it. Not built: today
+`LumenAuroraContrastTests` checks the secondary ink on the page, and the
+secondary ink, the status text, and each tint on the veil, at 4.5:1. The checks
+of graphic marks and of 7:1 on the open page do not exist yet.
 
 **Owner decision (2026-10-04):** Veyrandi's in-app surfaces use no gradients. They have no gradient
 element, gradient zone, gradient block, gradient cover, or animated gradient, and
@@ -301,11 +308,14 @@ the scroll edge band and the bottom fade of a scrolling sheet. **Owner decision 
 **Owner decision (2026-11-22):** the whole app is light, translucent, and uncluttered:
 a quiet light behind the page, translucent content surfaces, and more Liquid Glass.
 This decision extends the [Lumen foundation](../overview-visual-foundation.md) from
-the Overview root to each screen. A screen has three layers:
+the Overview root to each screen. **Owner decision (2026-11-22):** "light" in this
+decision means the aurora, not the light appearance. Dark appearance is the aurora
+in the night: a deep dark page with the aurora on it and the same three layers.
+A screen has three layers:
 
 | Layer | What it is | Where |
 | --- | --- | --- |
-| Light | The aurora of the Lumen foundation, fixed to the screen | Behind each root and each pushed page. The Overview root uses the mood of the month; each other screen uses the neutral mood |
+| Light | The aurora of the Lumen foundation. It stays in place while its page scrolls, and it moves with its page in a transition (section 10) | Behind each root and each pushed page. The Overview root uses the mood of the month; each other screen uses the neutral mood |
 | Veil | A translucent content surface: the card color at a part of its opacity, with the lit edge, so that the light shows through. It is not Liquid Glass. A list section has the same lit edge as a card (owner decision 2026-11-22) | Cards, grouped blocks, and list sections |
 | Glass | System Liquid Glass: the system bars, the glass button styles, and `glassEffect` | Each element that floats above content, and each control that is not a row: bars, the sidebar, toolbar items, the period control, the space chip, filter chips, banners, and floating actions |
 
@@ -324,14 +334,37 @@ the Overview root to each screen. A screen has three layers:
   `.regularMaterial`.
 - **Design default:** a sheet keeps the system sheet background, which is Liquid
   Glass at a partial height. Do not give a sheet an opaque custom background.
+- **Sheets and covers.** **Owner decision (2026-11-22):** a sheet shows no light.
+  Its form sections and list sections have the veil with the lit edge, as on a
+  root. The full-screen Settings cover counts as a page: it has the neutral light
+  and the veil.
+- **Edge bars and the space name.** **Owner decision (2026-11-22):** an edge bar
+  is its own glass element, inset from the edges, like the undo banners. The
+  space name is a glass capsule. In a sheet, an edge bar becomes the one glass
+  action.
+- **Form of a custom glass element.** **Owner decision (2026-11-22):** an element
+  with one line is a capsule. An element with more lines is a rounded rectangle
+  with the Lumen row radius (`Lumen.rowRadius`). Its padding comes from the
+  spacing scale of this section. Glass elements that are adjacent share one
+  container. The card of the Places report has another radius today.
+- **iPad.** **Owner decision (2026-11-22):** a window has one light. It does not
+  break between the columns. The navigation sidebar is system glass above the
+  light, and its rows have no veil. The list column and the detail pane use the
+  veil. A popover stays a system popover.
+- **Whole-screen states.** An empty state or an error of the whole screen sits on
+  the open page ([section 13](13-state-and-recovery-design.md)).
+- **Charts on the veil.** **Owner decision (2026-11-22):** a chart stays on the
+  veil. A gap in a mark is transparent and shows the veil. The category tile mix
+  and the contrast of the track are calculated from the opaque card color.
 - **Fewer surfaces.** A block with one figure or one mark sits on the open page
   with no surface, also when it has the control of that figure, such as the lead
   of the Analytics root (owner decision 2026-11-22). The header that the app puts
   on a root, such as the example-data band, also sits on the open page. Related rows share one veil. A veil does not contain a second
   veil; the raised cell of the Lumen foundation is the only surface in a veil.
-  **Owner decision (2026-11-22):** a list in the sidebar column of iPad has no
-  section shape, so each row there has its own rounded veil. The navigation
-  sidebar itself is glass (section 3).
+  **Owner decision (2026-11-22):** where iPad shows the list column of a root in
+  the sidebar column of a split view, as Transactions does, a list has no section
+  shape there, so each row has its own rounded veil. This is the veil of a list
+  column (iPad, above). The rows of the navigation sidebar have no veil.
   **Design default:** a veil has no shadow, because a shadow shows through a
   translucent fill.
 - **Contrast.** Text and marks on a veil meet the floors above over each aurora
@@ -341,7 +374,7 @@ the Overview root to each screen. A screen has three layers:
   the Simulator together with that test.
 - **Accessibility settings.** With Reduce Transparency or Increase Contrast, the
   veil is the opaque card color. System glass follows the system. The aurora
-  follows the Lumen foundation.
+  follows the Lumen foundation, within the 7:1 rule of the gate above.
 - **Color.** Neutral first stays in force. The veil and the glass add no color:
   the glass stays neutral, and only the one prominent action has tinted
   glass. **Exception (owner decision 2026-11-22, Lumen wins):** a tile can have
@@ -370,14 +403,21 @@ The three layers come in two stages.
   surface. The four edge bars are the footer of the AI change preview, the
   composer of Ask AI, and the two banners of the sharing presentation; they keep
   the system bar material.
+- **Order of stage 2 (owner decision 2026-11-22):** by frequency, in three
+  changes. First the detail pages: transaction, account, budget, and goal. Then
+  the Analytics reports and the Overview details. Then the rest. A form and a
+  list on a pushed page get the section veil.
+- **Decided on 2026-11-22 and not built:** the rules above for sheets and covers,
+  edge bars and the space name, the one light of an iPad window, the light that
+  moves with its page (section 10), and the extended contrast gate.
 - "Earlier surface" means the system grouped list or form, with the system
   background and the system row background. It does not mean the lead sheet,
   which no screen uses now.
 - A stage 2 screen does not show the light and uses no veil. Do not give it a
   part of the layers. A later change moves one screen group at a time, and the
   rules above then apply to it.
-- The layer table and the rules above give the target for stage 2. The decisions
-  that stage 2 still needs are in [section 15](15-remaining-implementation-decisions.md).
+- The layer table and the rules above give the target for stage 2. The points
+  that are still open are in [section 15](15-remaining-implementation-decisions.md).
 
 Widgets keep the rules of [section 16](16-widgets.md).
 

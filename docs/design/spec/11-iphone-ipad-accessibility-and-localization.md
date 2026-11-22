@@ -54,6 +54,8 @@ check confirms them.
 - Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
   640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
 - Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
+- Surfaces: [section 9](09-visual-system.md#surfaces-glass-and-light) (iPad) owns
+  the light, the veil, and the glass of an iPad window.
 - Keyboard: the menu bar offers Actions (Add ⌘N, Search ⌘F, Settings ⌘,, Back ⌘[) and
   Go to (the five destinations, ⌘1 to ⌘5). Every command also has a visible route.
   Holding Command shows an overlay of these commands in the same two groups, and a

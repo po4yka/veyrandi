@@ -18,7 +18,8 @@ and radii, the aurora loop, `lumenShimmer`, the card scroll entrance, the
 durations that are not in the section 10 token table, the chart and tile
 gradients, and the tile wash. This brief is the one home of these values; the
 sections name them as exceptions and link here. Other DESIGN.md rules stay in
-force. The conflicts that this decision does not cover are open in
+force. The owner answered the other conflicts on the same day
+([decision log](decision-log.md)); the points that stay open are in
 [section 15](spec/15-remaining-implementation-decisions.md).
 
 ## Concept
@@ -55,7 +56,9 @@ data is the light:
 | `deficit` | spending is more than income | amber, coral, magenta |
 | `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet, sky |
 
-The aurora is fixed to the screen; the page scrolls over it. Each color has
+The aurora is fixed to the screen; the page scrolls over it. In a transition
+the light moves with its page (owner decision 2026-11-22,
+[section 10](spec/10-motion-and-feedback.md); not built). Each color has
 a limit: 92 % of the alpha at which the secondary ink still has 4.5:1 on that
 color (`LumenMood.limits`). In light mode the limits are 61 %, 32 %, and 44 %
 for mint, azure, and violet, and 63 %, 32 %, and 46 % for amber, coral, and
@@ -139,7 +142,12 @@ text set of [section 2](spec/02-native-foundation-and-identity.md).
   and 35 % in dark mode (owner decision 2026-11-22; text keeps 4.5:1 down to
   30 % in light mode).
 - The lit edge gives the depth in the two modes.
-- Reduce Transparency and Increase Contrast lower the aurora to 40 %.
+- Reduce Transparency and Increase Contrast lower the aurora to 40 %. This
+  value can change: with Increase Contrast, text on the open page must keep
+  7:1, and the aurora weakens as much as that needs, down to off (owner
+  decision 2026-11-22,
+  [section 9](spec/09-visual-system.md#palette-and-appearance); the check is
+  not built).
 - Radius: card 30, inner element 14, a row with its own veil 26, chip
   capsule. Spacing grid 4; page margin 20; card padding 18; gap between
   cards 12. These values are exceptions to the spacing scale, the section

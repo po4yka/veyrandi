@@ -3,7 +3,11 @@
 This file holds section 16 of the [Veyrandi design](../../../DESIGN.md) router.
 
 A widget keeps one block of the app available on the Home Screen, the Lock
-Screen, in StandBy, and in Control Center. Widgets show generic facts and open
+Screen, in StandBy, and in Control Center. **Owner decision (2026-11-22):** widgets
+show real amounts and names. On a locked device and in hidden mode, the system
+mask covers the values. Not built: the widgets show generic facts today. The Shows
+column below lists the scope facts of each widget; the Figure, Caption, and
+Content rules give its amounts and names. A widget opens
 the selected space and destination. Check full-color, tinted, and clear Home
 Screen appearances, the Lock Screen, a stale snapshot, and larger text.
 The [widgets feature](../../features/experience/f-084-home-lock-widgets.md)
@@ -76,9 +80,11 @@ owns the scope and platform gates.
 - Lock Screen: vibrant rendering. A circular widget shows a count over its
   symbol. A rectangular widget shows the block name and a short fact.
 - StandBy uses the small layouts at system scale with the system's colors.
-- Privacy: widgets and Live Activities always show generic content. Counts,
-  days, and dates can stay. Names, amounts, and financial marks stay in the
-  app. An app lock replaces each widget with the block name and lock symbol.
+- Privacy: a widget shows its amounts and names (owner decision 2026-11-22,
+  above). On a locked device and in hidden mode, the system mask covers the
+  values; counts, days, and dates can stay. This replaces the earlier rule that
+  names, amounts, and financial marks stay in the app. The decision does not
+  cover Live Activities: they keep generic content. An app lock replaces each widget with the block name and lock symbol.
 - Stale data: the caption shows the time of the data, such as Updated 08:12.
   Each local midnight has its own timeline entry, so day counts stay current.
 - Other states: a placeholder redacts the figure and the caption on the same layout.
@@ -103,6 +109,7 @@ owns the scope and platform gates.
   no digit roll.
 - Not in the first release: an insight widget, an interactive budget or account
   widget, and widget suggestions from Smart Stack. Each needs its own specification.
-- The palette and restrained trip-cover stickers follow section 9. The sign of a
-  difference at the currency size remains a proposal; section 2 keeps the sign
-  with the digits.
+- The palette and restrained trip-cover stickers follow section 9. **Owner
+  decision (2026-11-22):** the sign of a difference stays with the digits, as
+  section 2 states, in widgets too. The proposal of a sign at the currency size
+  is closed.

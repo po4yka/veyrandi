@@ -131,6 +131,11 @@ of the day, Show operations, and Clear selection. List rows make the same select
   categories, and its readout shows the values. Other charts show them in their
   selected-value detail. In hidden
   mode, the tracks stay and the marks hide.
+- **Owner decision (2026-11-22):** on a screen that shows the light, a selection
+  follows the [Lumen foundation](../overview-visual-foundation.md#widgets). The
+  selected day of Over time is in the tint, and a selected strip segment grows
+  and glows. These are exceptions to the selection rule above and to the share
+  strip rule below.
 - The share strip uses the grouping of the rows. The rows are its legend and its
   accessible equivalent. The strip does not show in hidden mode, with an incomplete
   total, or when a category has a negative net amount. A caption gives the reason;
@@ -237,7 +242,9 @@ records and indicate missing or stale valuation/rate inputs.
   in each group header. Weeks follow the person's week-start preference; Monday
   is the default. The grid uses square tiles with
   16 pt corners. A tile with an item takes the tile color of the item and holds
-  one round disc with a glass rim. A busy day adds a "+N" count. The day number sits
+  one round disc with an ordinary rim: a thin line in the tint or the neutral
+  color, and no glass (owner decision 2026-11-22; glass is not a content surface,
+  section 9). A busy day adds a "+N" count. The day number sits
   small in the bottom-right corner. **Owner decision (2026-11-08):** no merchant
   logos in the first release; this replaces the logo disc of the decision of
   2026-10-07. Every item shows the category glyph in the on-identity color on a
@@ -245,15 +252,16 @@ records and indicate missing or stale valuation/rate inputs.
   the list rows. Today shows its number in the on-tint color on the tint pill. Days
   outside the month stay muted and empty. The selected day has a keyline in the
   label color. The sheet's one action is a
-  glass capsule at the bottom (the one glass action of a sheet, section 9). The
-  glass rim of the disc is an open decision (section 15). Each tile is one accessible element with the day,
+  glass capsule at the bottom (the one glass action of a sheet, section 9). Each tile is one accessible element with the day,
   the count, and the sum.
 - **Owner decision (2026-10-15):** the Add subscription picker shows a tracked
   service as a tile that reads "Added". A tap opens that subscription. The picker
   offers no tracked service as a new candidate, so it cannot create a duplicate.
 - Each occurrence has a menu with actions in a fixed order; swipe gives Postpone
   and Skip. Approve changes the status in place after success, and handled items
-  move to a collapsed group. Undo of an approval waits for a domain-model definition.
+  move to a collapsed group. **Owner decision (2026-11-22):** after Approve, the
+  glass undo banner of records and budgets shows. Undo deletes the created record
+  and returns the occurrence to pending. This undo is not built.
 - **Owner decision (2026-10-05):** a planned occurrence shows its category icon in
   a solid ring of the category color, with no filled tile. This applies in every
   list, including Overview Upcoming and Transactions. The ring remains visible on
