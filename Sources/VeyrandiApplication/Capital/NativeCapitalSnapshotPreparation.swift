@@ -25,21 +25,31 @@ public enum NativeCapitalSnapshotPreparation {
         return try prepared([snapshot], read: read, deviceID: deviceID, operationID: operationID, at: instant)
     }
 
-    /// The automatic snapshots that are due: every completed month end after the last automatic one, or only the
-    /// last completed month end when there is none yet. Nil when none is due.
+    /// Start with the last completed month. Later runs fill missing months after that first snapshot.
     public static func monthEnds(
-        capital: NativeOverviewCapital, today: FinancialDate, currency: Currency, read: FinancialEngineRead,
-        deviceID: UUID, at instant: Date
+        query: NativeOverviewQuery, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeCapitalSnapshotPrepared? {
-        let latest = read.ledger.capital.snapshots.filter { $0.origin == .monthEnd }.map(\.date).max()
-        let completed = capital.monthly.filter { $0.date < today && isMonthEnd($0.date) }
-        let due = latest.map { last in completed.filter { $0.date > last } } ?? completed.suffix(1)
-        guard !due.isEmpty else { return nil }
-        let snapshots = try due.map {
-            try CapitalSnapshot(
-                metadata: .init(spaceID: read.basis.spaceID, createdAt: instant), date: $0.date, origin: .monthEnd,
-                currency: currency, assets: $0.assets, liabilities: $0.liabilities, netWorth: $0.netWorth)
+        let retained = Set(read.ledger.capital.snapshots.filter { $0.origin == .monthEnd }.map(\.date))
+        let last = monthIndex(query.today) - 1
+        let first = retained.min().map { monthIndex($0) + 1 } ?? last
+        guard first <= last, first >= 12 else { return nil }
+
+        let metadata = try RecordMetadata(spaceID: read.basis.spaceID, createdAt: instant)
+        var snapshots: [CapitalSnapshot] = []
+        for month in first...last {
+            try Task.checkCancellation()
+            let next = month + 1
+            let date = try FinancialDate(year: next / 12, month: next % 12 + 1, day: 1).adding(days: -1)
+            guard !retained.contains(date) else { continue }
+            let totals = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: date)
+            snapshots.append(
+                try CapitalSnapshot(
+                    metadata: metadata, date: date, origin: .monthEnd, currency: query.reportingCurrency,
+                    assets: totals.assets.map(NativeOverviewCapitalRead.money),
+                    liabilities: totals.liabilities.map(NativeOverviewCapitalRead.money),
+                    netWorth: totals.netWorth.map(NativeOverviewCapitalRead.money)))
         }
+        guard !snapshots.isEmpty else { return nil }
         return try prepared(snapshots, read: read, deviceID: deviceID, operationID: UUID(), at: instant)
     }
 
@@ -48,9 +58,7 @@ public enum NativeCapitalSnapshotPreparation {
         snapshot.netWorth != current
     }
 
-    private static func isMonthEnd(_ day: FinancialDate) -> Bool {
-        (try? day.adding(days: 1).month) != day.month
-    }
+    private static func monthIndex(_ date: FinancialDate) -> Int { date.year * 12 + date.month - 1 }
 
     private static func prepared(
         _ snapshots: [CapitalSnapshot], read: FinancialEngineRead, deviceID: UUID, operationID: UUID,

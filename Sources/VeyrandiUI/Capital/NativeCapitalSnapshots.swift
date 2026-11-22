@@ -90,8 +90,7 @@
         private func saveMonthEnds() async {
             guard let snapshot, let read = ledger.financialRead, read.basis == snapshot.basis,
                 let prepared = try? NativeCapitalSnapshotPreparation.monthEnds(
-                    capital: snapshot.capital, today: snapshot.query.today,
-                    currency: snapshot.query.reportingCurrency, read: read, deviceID: ledger.deviceID,
+                    query: snapshot.query, read: read, deviceID: ledger.deviceID,
                     at: NativeFinancialDay.instant(referenceDate))
             else { return }
             _ = await ledger.commitOnce(

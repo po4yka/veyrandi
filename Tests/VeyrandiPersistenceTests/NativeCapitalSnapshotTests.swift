@@ -14,14 +14,16 @@ struct NativeCapitalSnapshotTests {
     private func capital(
         _ fixture: NativeLedgerFixture, _ book: LedgerBook, today: FinancialDate
     ) throws -> NativeOverviewCapital {
+        try NativeOverviewProjection.calculate(
+            read: fixture.read(book), query: query(fixture, today: today)).capital
+    }
+
+    private func query(_ fixture: NativeLedgerFixture, today: FinancialDate) throws -> NativeOverviewQuery {
         let month = try FinancialDateRange(
-            start: FinancialDate(year: today.year, month: today.month, day: 1), end: today)
-        return try NativeOverviewProjection.calculate(
-            read: fixture.read(book),
-            query: .init(
-                period: month, today: today, firstWeekday: 2, reportingCurrency: .eur, rates: [],
-                valuationInstant: fixture.instant, timeZone: TimeZone(identifier: "UTC") ?? .gmt)
-        ).capital
+            start: .init(year: today.year, month: today.month, day: 1), end: today)
+        return try .init(
+            period: month, today: today, firstWeekday: 2, reportingCurrency: .eur, rates: [],
+            valuationInstant: fixture.instant, timeZone: .gmt)
     }
 
     @Test func aSavedSnapshotKeepsItsFiguresAfterLaterRecords() throws {
@@ -57,7 +59,7 @@ struct NativeCapitalSnapshotTests {
         let today = fixture.day
         let first = try #require(
             try NativeCapitalSnapshotPreparation.monthEnds(
-                capital: capital(fixture, start, today: today), today: today, currency: .eur,
+                query: query(fixture, today: today),
                 read: fixture.read(start), deviceID: fixture.device, at: fixture.instant.addingTimeInterval(60)))
         let once = try start.applying(first.command, at: fixture.instant.addingTimeInterval(60)).book
         // The first run saves the last completed month end only.
@@ -66,7 +68,7 @@ struct NativeCapitalSnapshotTests {
         #expect(once.capital.snapshots.first?.date == lastMonthEnd)
         #expect(
             try NativeCapitalSnapshotPreparation.monthEnds(
-                capital: capital(fixture, once, today: today), today: today, currency: .eur,
+                query: query(fixture, today: today),
                 read: fixture.read(once), deviceID: fixture.device, at: fixture.instant.addingTimeInterval(120))
                 == nil)
 
@@ -74,12 +76,38 @@ struct NativeCapitalSnapshotTests {
         let later = try today.adding(days: 62)
         let next = try #require(
             try NativeCapitalSnapshotPreparation.monthEnds(
-                capital: capital(fixture, once, today: later), today: later, currency: .eur,
+                query: query(fixture, today: later),
                 read: fixture.read(once), deviceID: fixture.device, at: fixture.instant.addingTimeInterval(180)))
         let twice = try once.applying(next.command, at: fixture.instant.addingTimeInterval(180)).book
         let dates = twice.capital.snapshots.filter { $0.origin == .monthEnd }.map(\.date)
         #expect(dates.count == 3 && Set(dates).count == 3 && dates.first == lastMonthEnd)
         #expect(dates.allSatisfy { $0 < later })
+    }
+
+    @Test("Automatic snapshots fill every missing month when the chart covers fewer months")
+    func fillsOlderMonths() throws {
+        let fixture = try NativeLedgerFixture()
+        let book = try book(fixture)
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let dates = try [
+            FinancialDate(year: 2025, month: 12, day: 31),
+            FinancialDate(year: 2026, month: 10, day: 31),
+        ]
+        let operations = try dates.map { date in
+            try LedgerCommandOperation.capitalSnapshot(
+                .init(metadata: metadata, date: date, origin: .monthEnd, currency: .eur,
+                    assets: nil, liabilities: nil, netWorth: nil))
+        }
+        let stored = try book.applying(
+            fixture.command("existing snapshots", operations), at: fixture.instant).book
+        let today = try FinancialDate(year: 2026, month: 11, day: 4)
+        let prepared = try #require(NativeCapitalSnapshotPreparation.monthEnds(
+            query: query(fixture, today: today), read: fixture.read(stored), deviceID: fixture.device,
+            at: fixture.instant))
+        #expect(prepared.snapshots.map { $0.date.month } == Array(1...9))
+        #expect(prepared.snapshots[1].date.day == 28)
+        let saved = try stored.applying(prepared.command, at: fixture.instant).book
+        #expect(saved.capital.snapshots.count == 11)
     }
 
     @Test func capitalCommandsKeepTheSnapshotsOfTheBook() throws {
