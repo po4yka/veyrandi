@@ -93,10 +93,7 @@ struct SystemSurfaceHost: ViewModifier {
         content
             .nativeSystemSurfaces(session)
             .onChange(of: trigger, initial: true) { old, new in
-                if new.lockPreference.isEnabled || new.locked || (new.hidden && !old.hidden)
-                    || (old.preferences.lockScreenOutput == .namesAndAmounts
-                        && new.preferences.lockScreenOutput == .generic)
-                {
+                if new.lockPreference.isEnabled || new.locked || (new.hidden && !old.hidden) {
                     publisher.invalidate()
                 }
                 publish()
@@ -219,7 +216,6 @@ struct SystemSurfaceHost: ViewModifier {
         let now = Date()
         let timeZone = TimeZone.current
         guard let today = SystemSurfaceDisplay.financialDay(now, timeZone: timeZone) else { return nil }
-        let preferences = session.preferences
         let appLocked = input.lock.preference.isEnabled
         if input.ledger != nil { mountedBook = true }
         let publication: SystemSurfacePublication
@@ -229,7 +225,7 @@ struct SystemSurfaceHost: ViewModifier {
                     read: read, spaceName: input.shell.capturedSpace.name, currency: currency,
                     overview: input.overview?.value, today: today, firstWeekday: input.locale.calendar.firstWeekday,
                     timeZone: timeZone, now: now, localeIdentifier: input.locale.identifier, amountsHidden: hidden,
-                    appLocked: appLocked, lockScreenOutput: preferences.lockScreenOutput, palette: input.palette,
+                    appLocked: appLocked, palette: input.palette,
                     otherSpaces: others.filter { $0.read.basis.spaceID != read.basis.spaceID }))
         } else {
             publication = .unavailable(
@@ -237,7 +233,6 @@ struct SystemSurfaceHost: ViewModifier {
                 .init(
                     appLocked: appLocked, day: today, timeZone: timeZone, now: now,
                     localeIdentifier: input.locale.identifier, amountsHidden: hidden,
-                    lockScreenOutput: preferences.lockScreenOutput,
                     keepsCatalog: !appLocked && !input.example && (input.ledger != nil || !mountedBook),
                     palette: input.palette))
         }
@@ -253,6 +248,7 @@ final class SystemSurfacePublisher {
     private let warnings: any NativeBudgetWarningCenter
     private var task: Task<Void, Never>?
     private let namespace: UUID?
+    private var revokedNotificationDetails = false
 
     init(namespace: UUID?) {
         self.namespace = namespace
@@ -275,11 +271,15 @@ final class SystemSurfacePublisher {
         let namespace = self.namespace
         let reminders = self.reminders
         let warnings = self.warnings
-        let privateNotifications = preferences.notificationAmounts && publication.permitsFinancialDetails
         task = Task {
             await previous?.value
             guard !Task.isCancelled else { return }
-            if !privateNotifications { try? await NativeFinancialNotificationPrivacy.revoke(namespace: namespace) }
+            if !revokedNotificationDetails {
+                do {
+                    try await NativeFinancialNotificationPrivacy.revoke(namespace: namespace)
+                    revokedNotificationDetails = true
+                } catch {}
+            }
             guard !Task.isCancelled, let published = try? await writer.publish(publication, generation: generation),
                 !Task.isCancelled
             else { return }
@@ -287,9 +287,8 @@ final class SystemSurfacePublisher {
             let appLocked = snapshot.state == .locked
             let timeZone = TimeZone(identifier: snapshot.timeZoneID) ?? .current
             let activity = SystemSurfaceTripActivity.content(
-                published.content, day: snapshot.day, now: snapshot.generatedAt,
-                amountsHidden: snapshot.amountsHidden, appLocked: appLocked,
-                lockScreenOutput: snapshot.lockScreenOutput, palette: snapshot.palette)
+                appLocked ? nil : published.content, day: snapshot.day, now: snapshot.generatedAt,
+                palette: snapshot.palette)
             var trip: SystemSurfaceLiveActivity.Trip?
             if let content = published.content, let activity, let value = content.trip {
                 trip = .init(tripID: value.tripID, spaceID: content.spaceID, content: activity)
@@ -303,12 +302,12 @@ final class SystemSurfacePublisher {
             guard !Task.isCancelled else { return }
             let due = SystemSurfaceDueReminder.reminders(
                 published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
-                appLocked: appLocked, showAmounts: privateNotifications, plan: .init(preferences))
+                appLocked: appLocked, showAmounts: false, plan: .init(preferences))
             try? await reminders.replaceUpcomingDue(due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
             if preferences.budgetWarnings, let content = published.content, !Task.isCancelled {
                 let over = SystemSurfaceBudgetWarning.warnings(
                     content.budgets, spaceID: content.spaceID, appLocked: appLocked,
-                    showAmounts: privateNotifications)
+                    showAmounts: false)
                 try? await warnings.send(over, locale: locale)
             }
         }

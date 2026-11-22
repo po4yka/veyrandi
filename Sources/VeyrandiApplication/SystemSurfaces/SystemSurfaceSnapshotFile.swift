@@ -24,37 +24,14 @@ public enum SystemSurfaceSnapshotFile {
     }
 }
 
-/// The content state of the trip Live Activity, already projected for privacy before the app submits it.
+/// ActivityKit can retain this payload. It holds only a day count and presentation data.
 public struct SystemSurfaceTripActivityContent: Hashable, Sendable, Codable {
-    public enum Disclosure: String, Hashable, Sendable, Codable {
-        /// The name and the amounts are shown.
-        case shown
-        /// Hidden mode: the title is "Trip" and the caption is "Amounts are hidden".
-        case hidden
-        /// No Lock Screen permission: the title is "Trip" and the caption is "Open to view".
-        case generic
-    }
-
-    /// The trip name, or nil when the disclosure is not `shown`.
-    public let name: String?
-    /// The day of the trip, from 1.
     public let day: Int
     public let dayCount: Int
-    /// The trip currency, for the mask when the amounts are removed.
-    public let currency: String
-    public let spent: SystemSurfaceAmount?
-    public let planned: SystemSurfaceAmount?
-    public let disclosure: Disclosure
-    /// The palette of the app, for the cover tile. It discloses nothing.
     public let palette: NativePalette
     public let updatedAt: Date
 
-    public init(
-        name: String?, day: Int, dayCount: Int, currency: String, spent: SystemSurfaceAmount?,
-        planned: SystemSurfaceAmount?, disclosure: Disclosure, palette: NativePalette = .slate, updatedAt: Date
-    ) {
-        self.name = name; self.day = day; self.dayCount = dayCount; self.currency = currency
-        self.spent = spent; self.planned = planned
-        self.disclosure = disclosure; self.palette = palette; self.updatedAt = updatedAt
+    public init(day: Int, dayCount: Int, palette: NativePalette, updatedAt: Date) {
+        self.day = day; self.dayCount = dayCount; self.palette = palette; self.updatedAt = updatedAt
     }
 }

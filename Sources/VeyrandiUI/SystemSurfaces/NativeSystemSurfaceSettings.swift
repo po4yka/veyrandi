@@ -2,41 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The Lock Screen and StandBy choice (DESIGN.md section 12). Generic is the default.
-    struct NativeLockScreenOutputSettings: View {
-        @Bindable var session: NativeSystemSurfaceSession
-
-        var body: some View {
-            Section {
-                Picker(selection: $session.preferences.lockScreenOutput) {
-                    option("Generic", detail: "Days, counts, and dates. No amounts and no names.")
-                        .tag(SystemSurfaceLockScreenOutput.generic)
-                    option(
-                        "Names and amounts", detail: "The system can still redact them while the iPhone is locked."
-                    )
-                    .tag(SystemSurfaceLockScreenOutput.namesAndAmounts)
-                } label: {
-                    Text.shell("Lock Screen and StandBy")
-                }
-                .pickerStyle(.inline).labelsHidden()
-                .accessibilityIdentifier("native.settings.lockScreenOutput")
-            } header: {
-                Text.shell("Lock Screen and StandBy").foregroundStyle(Color.primary)
-            } footer: {
-                Text.shell("Hidden mode and the app lock take priority over this choice.")
-                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
-            }
-        }
-
-        private func option(_ title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text.shell(title)
-                Text.shell(detail).font(.footnote)
-                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
-            }
-        }
-    }
-
     /// Reminders for payments, renewals, and the month. They are separate from daily logging and off by default.
     /// Turning one on asks for notification permission only when the person has not answered the system request yet.
     struct NativeUpcomingReminderSettings: View {
@@ -80,14 +45,6 @@
                 }
                 .pickerStyle(.menu).accessibilityIdentifier("native.settings.reminderHour")
                 .accessibilityValue(Text(verbatim: clock(session.preferences.upcomingHour)))
-                Toggle(isOn: $session.preferences.notificationAmounts) {
-                    Text.shell("Show amounts in notifications")
-                }
-                .disabled(!sendsAmounts)
-                .accessibilityIdentifier("native.settings.notificationAmounts")
-            } footer: {
-                Text.shell("Hidden mode and the app lock take priority.")
-                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
             }
             Section {
                 Toggle(isOn: toggle(\.budgetWarnings)) {
@@ -102,12 +59,6 @@
                 }
                 .accessibilityIdentifier("native.settings.inbox")
             }
-        }
-
-        /// Amounts can show only in a notification that names an entity.
-        private var sendsAmounts: Bool {
-            session.preferences.upcomingReminders || session.preferences.renewalReminders
-                || session.preferences.budgetWarnings
         }
 
         private func lead(_ days: Int) -> Text {

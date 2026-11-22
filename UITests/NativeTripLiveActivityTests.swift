@@ -13,15 +13,15 @@ final class NativeTripLiveActivityTests: XCTestCase {
         XCUIDevice.shared.press(.home)
         unlockIfNeeded()
         let app = await launchAcceptedShell(ShellLaunch.english)
-        allowNamesAndAmounts(in: app)
         createTripForToday(in: app)
 
         // Start: ActivityKit starts an activity only from the foreground, so the app publishes before it leaves.
         try? await Task.sleep(for: .seconds(3))
         // The Dynamic Island shows the trip while the app is in the background.
         XCUIDevice.shared.press(.home)
-        let island = activity(containing: tripName)
+        let island = activity(containing: "Day 1")
         XCTAssertTrue(island.waitForExistence(timeout: surfaceTimeout), "The started activity must show the trip.")
+        assertGenericActivity()
         attach("Started activity in the Dynamic Island")
 
         // The compact Dynamic Island opens the trip.
@@ -29,13 +29,12 @@ final class NativeTripLiveActivityTests: XCTestCase {
         assertTripOpens(in: app, from: "the Dynamic Island")
         returnToOverview(in: app)
 
-        // The Lock Screen banner shows the trip and its spent of planned figure, and opens the trip.
+        // The generic Lock Screen banner opens the trip.
         lockAndWake()
         let banner = activity(containing: "Day 1 of 1")
         XCTAssertTrue(banner.waitForExistence(timeout: surfaceTimeout), "The Lock Screen must show the activity.")
-        XCTAssertTrue(banner.label.contains(tripName), "Names and amounts allow the name: \(banner.label)")
-        XCTAssertTrue(banner.label.contains("planned"), "Names and amounts allow the figure: \(banner.label)")
-        attach("Lock Screen banner with names and amounts")
+        assertGenericActivity()
+        attach("Generic Lock Screen banner")
         banner.tap()
         revealApp(app)
         assertTripOpens(in: app, from: "the Lock Screen")
@@ -59,13 +58,10 @@ final class NativeTripLiveActivityTests: XCTestCase {
         amounts.tap()
         XCUIDevice.shared.press(.home)
         lockAndWake()
-        let hidden = activity(containing: "amounts hidden")
-        XCTAssertTrue(hidden.waitForExistence(timeout: surfaceTimeout), "Hidden mode must update the activity.")
-        attach("Lock Screen banner in hidden mode")
-        let output = springboardText()
-        for leak in [tripName, "900", "0.00", "planned"] {
-            XCTAssertFalse(output.contains(leak), "Hidden mode must not show \(leak) on the Lock Screen.")
-        }
+        let hidden = activity(containing: "Day 1 of 1")
+        XCTAssertTrue(hidden.waitForExistence(timeout: surfaceTimeout), "The generic activity must stay available.")
+        assertGenericActivity()
+        attach("Generic Lock Screen banner with hidden amounts")
         hidden.tap()
         revealApp(app)
         assertTripOpens(in: app, from: "the hidden Lock Screen")
@@ -82,15 +78,11 @@ final class NativeTripLiveActivityTests: XCTestCase {
         unlockIfNeeded()
     }
 
-    private func allowNamesAndAmounts(in app: XCUIApplication) {
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("privacy", in: app)
-        let choice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Names and amounts")).firstMatch
-        showCoreControl(choice, in: app)
-        XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout), "Privacy must offer Names and amounts.")
-        choice.tap()
-        returnToSettingsRoot(in: app)
-        closeShellSheet(in: app)
+    private func assertGenericActivity() {
+        let output = springboardText()
+        for leak in [tripName, "900", "0.00", "planned"] {
+            XCTAssertFalse(output.contains(leak), "The system surface must not show \(leak).")
+        }
     }
 
     private func choosePalette(_ name: String, in app: XCUIApplication) {

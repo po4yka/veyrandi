@@ -7,7 +7,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.applicationLockSession) private var session
         @Environment(\.locale) private var locale
-        @Environment(\.nativeSystemSurfaceSession) private var surfaces
 
         var body: some View {
             Section {
@@ -47,7 +46,6 @@
                 Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
                     .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
             }
-            if let surfaces { NativeLockScreenOutputSettings(session: surfaces) }
             Section {
                 NavigationLink {
                     NativePersonalFactsHub()

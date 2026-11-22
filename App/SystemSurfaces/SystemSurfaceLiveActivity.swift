@@ -22,7 +22,7 @@ enum SystemSurfaceLiveActivity {
         }
         guard enabled, let trip else { return }
         let state = ActivityContent(
-            state: SystemSurfaceTripActivity.payload(trip.content),
+            state: trip.content,
             staleDate: nextMidnight(after: now, timeZone: timeZone))
         if let current = running.first(where: {
             $0.attributes.tripID == trip.tripID && $0.attributes.spaceID == trip.spaceID

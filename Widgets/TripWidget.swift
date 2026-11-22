@@ -41,7 +41,14 @@ struct TripView: View {
     var body: some View {
         Group {
             if let trip = page.content.trip {
-                layout(trip)
+                if page.isGeneric {
+                    let day = days(trip)
+                    SurfaceGenericSmall(
+                        page: page, block: .trip, title: day, period: text.range(trip.dates),
+                        label: text("Trip, \(day), open to view"))
+                } else {
+                    layout(trip)
+                }
             } else {
                 SurfaceEmpty(page: page, block: .trip, title: text("No trip planned"))
             }

@@ -140,7 +140,7 @@ struct SystemSurfaceSnapshotBuilderTests {
         #expect(!json.contains("Food"))
         let unavailable = SystemSurfaceSnapshotBuilder.unavailable(
             .noSpace, appLocked: true, day: try fixture.today, timeZone: .gmt, now: fixture.now,
-            localeIdentifier: "en", amountsHidden: false, lockScreenOutput: .generic)
+            localeIdentifier: "en", amountsHidden: false)
         #expect(unavailable.state == .locked)
     }
 

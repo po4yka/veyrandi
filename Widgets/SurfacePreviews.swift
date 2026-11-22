@@ -21,7 +21,7 @@
         }
 
         static func entry(
-            hidden: Bool = false, locked: Bool = false, output: SystemSurfaceLockScreenOutput = .generic
+            hidden: Bool = false, locked: Bool = false
         ) -> SurfaceEntry {
             let fixture = Self(hidden: hidden)
             let snapshot = day(9, 24).flatMap { today in
@@ -29,7 +29,7 @@
                     SystemSurfaceSnapshot(
                         generatedAt: Date(timeIntervalSince1970: 1_790_230_000), day: today,
                         timeZoneID: "Europe/Berlin", localeIdentifier: "en_US", amountsHidden: hidden,
-                        lockScreenOutput: output, palette: .sage, state: locked ? .locked : .ready($0))
+                        palette: .sage, state: locked ? .locked : .ready($0))
                 }
             }
             return SurfaceEntry(

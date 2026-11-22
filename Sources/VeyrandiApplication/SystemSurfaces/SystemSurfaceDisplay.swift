@@ -23,10 +23,7 @@ public enum SystemSurfaceDisplay {
         _ snapshot: SystemSurfaceSnapshot, audience: SystemSurfaceAudience
     ) -> SystemSurfaceDisclosure {
         if case .locked = snapshot.state { return .locked }
-        // The generic Lock Screen choice wins over hidden mode: hidden mode keeps names, generic output does not.
-        if audience != .homeScreen, snapshot.lockScreenOutput == .generic { return .generic }
-        if snapshot.amountsHidden { return .hidden }
-        return .shown
+        return .generic
     }
 
     /// A timeline entry after the snapshot day shows the content as stale.

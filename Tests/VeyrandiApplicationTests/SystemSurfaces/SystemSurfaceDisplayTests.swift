@@ -4,31 +4,19 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct SystemSurfaceDisplayTests {
-    private func snapshot(
-        _ state: SystemSurfaceSnapshot.State, hidden: Bool = false,
-        output: SystemSurfaceLockScreenOutput = .generic
-    ) throws -> SystemSurfaceSnapshot {
+    private func snapshot(_ state: SystemSurfaceSnapshot.State, hidden: Bool = false) throws -> SystemSurfaceSnapshot {
         .init(
             generatedAt: Date(timeIntervalSince1970: 0), day: try .init(year: 2026, month: 9, day: 24),
-            timeZoneID: "GMT", localeIdentifier: "en", amountsHidden: hidden, lockScreenOutput: output,
-            state: state)
+            timeZoneID: "GMT", localeIdentifier: "en", amountsHidden: hidden, state: state)
     }
 
-    @Test func disclosureFollowsLockHiddenModeAndTheLockScreenChoice() throws {
+    @Test func everyWidgetAudienceUsesGenericOutput() throws {
         let audiences: [SystemSurfaceAudience] = [.homeScreen, .lockScreen, .standBy]
-        let cases: [(SystemSurfaceSnapshot, [SystemSurfaceDisclosure])] = [
-            (try snapshot(.locked, hidden: true, output: .namesAndAmounts), [.locked, .locked, .locked]),
-            // Hidden mode keeps names, so the generic Lock Screen and StandBy choice still wins over it.
-            (try snapshot(.unavailable(.noSpace), hidden: true), [.hidden, .generic, .generic]),
-            (
-                try snapshot(.unavailable(.noSpace), hidden: true, output: .namesAndAmounts),
-                [.hidden, .hidden, .hidden]
-            ),
-            (try snapshot(.unavailable(.noSpace), output: .generic), [.shown, .generic, .generic]),
-            (try snapshot(.unavailable(.noSpace), output: .namesAndAmounts), [.shown, .shown, .shown]),
-        ]
-        for (value, expected) in cases {
-            #expect(audiences.map { SystemSurfaceDisplay.disclosure(value, audience: $0) } == expected)
+        for hidden in [true, false] {
+            let value = try snapshot(.unavailable(.noSpace), hidden: hidden)
+            let locked = try snapshot(.locked, hidden: hidden)
+            #expect(audiences.allSatisfy { SystemSurfaceDisplay.disclosure(value, audience: $0) == .generic })
+            #expect(audiences.allSatisfy { SystemSurfaceDisplay.disclosure(locked, audience: $0) == .locked })
         }
     }
 
@@ -81,4 +69,5 @@ struct SystemSurfaceDisplayTests {
             SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 2).map(\.date.day) == [24, 27])
         #expect(SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 1).map(\.date.day) == [24])
     }
+
 }

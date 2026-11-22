@@ -4,8 +4,7 @@ public import VeyrandiCore
 /// The one read that widgets, the Live Activity, notifications, and App Intents receive from the host app.
 ///
 /// The host app is its only writer. Privacy is applied before the snapshot leaves the app: an app lock
-/// removes all content, and hidden mode removes every amount and financial mark. Names and amounts that
-/// remain are still subject to `lockScreenOutput` on Lock Screen and StandBy surfaces.
+/// removes all content, and hidden mode removes every amount and financial mark. Widgets render generic facts.
 public struct SystemSurfaceSnapshot: Hashable, Sendable, Codable {
     public enum State: Hashable, Sendable, Codable {
         /// The app lock is on. No figure, name, or count leaves the app.
@@ -24,7 +23,6 @@ public struct SystemSurfaceSnapshot: Hashable, Sendable, Codable {
     public let localeIdentifier: String
     /// True when hidden mode was on. The content then holds no amount and no financial mark.
     public let amountsHidden: Bool
-    public let lockScreenOutput: SystemSurfaceLockScreenOutput
     /// The palette of the app, so that the tint, the cover, and the chart ink of a surface follow it.
     public let palette: NativePalette
     public let state: State
@@ -34,12 +32,12 @@ public struct SystemSurfaceSnapshot: Hashable, Sendable, Codable {
 
     public init(
         generatedAt: Date, day: FinancialDate, timeZoneID: String, localeIdentifier: String,
-        amountsHidden: Bool, lockScreenOutput: SystemSurfaceLockScreenOutput, palette: NativePalette = .slate,
+        amountsHidden: Bool, palette: NativePalette = .slate,
         state: State, otherSpaces: [SystemSurfaceContent] = []
     ) {
         self.generatedAt = generatedAt; self.day = day; self.timeZoneID = timeZoneID
         self.localeIdentifier = localeIdentifier; self.amountsHidden = amountsHidden
-        self.lockScreenOutput = lockScreenOutput; self.palette = palette; self.state = state
+        self.palette = palette; self.state = state
         self.otherSpaces = otherSpaces
     }
 }
@@ -50,13 +48,6 @@ extension SystemSurfaceSnapshot {
         guard case .ready(let current) = state else { return [] }
         return [current] + otherSpaces
     }
-}
-
-/// The person's choice for Lock Screen and StandBy output. Hidden mode and the app lock take priority.
-public enum SystemSurfaceLockScreenOutput: String, Hashable, Sendable, Codable, CaseIterable {
-    /// Days, counts, and dates. No amounts and no names. The default.
-    case generic
-    case namesAndAmounts
 }
 
 public enum SystemSurfaceUnavailableReason: String, Hashable, Sendable, Codable {

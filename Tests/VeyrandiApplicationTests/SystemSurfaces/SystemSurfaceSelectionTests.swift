@@ -14,7 +14,7 @@ struct SystemSurfaceSelectionTests {
                 read: input.read, spaceName: input.spaceName, currency: input.currency, overview: input.overview,
                 today: input.today, firstWeekday: input.firstWeekday, timeZone: input.timeZone, now: input.now,
                 localeIdentifier: input.localeIdentifier, amountsHidden: hidden, appLocked: locked,
-                lockScreenOutput: .generic, palette: .sage, otherSpaces: others))
+                palette: .sage, otherSpaces: others))
     }
 
     @Test func emptySelectionKeepsTheDefaults() throws {
@@ -128,8 +128,7 @@ struct SystemSurfaceSelectionTests {
         let now = try fixture.trip("Now", from: fixture.day(9, 20), to: fixture.day(9, 28))
         let content = try fixture.content(fixture.input(trips: [now]))
         let activity = try SystemSurfaceTripActivity.content(
-            content, day: fixture.today, now: fixture.now, amountsHidden: false, appLocked: false,
-            lockScreenOutput: .generic, palette: .graphite)
+            content, day: fixture.today, now: fixture.now, palette: .graphite)
         #expect(activity?.palette == .graphite)
     }
 
@@ -141,7 +140,7 @@ struct SystemSurfaceSelectionTests {
             .init(
                 read: read, spaceName: "Home", currency: .init(reportingCurrency: .eur, facts: []), overview: nil,
                 today: fixture.today, firstWeekday: 2, timeZone: .gmt, now: fixture.instant, localeIdentifier: "en",
-                amountsHidden: false, appLocked: false, lockScreenOutput: .generic))
+                amountsHidden: false, appLocked: false))
         let envelopes = try #require(content?.budget?.envelopes)
         #expect(envelopes.map(\.name) == ["Groceries", "Eating out", "Transport"])
         #expect(envelopes.map(\.isOver) == [false, true, false])
@@ -156,7 +155,7 @@ struct SystemSurfaceSelectionTests {
             .init(
                 read: read, spaceName: "Home", currency: .init(reportingCurrency: .eur, facts: []), overview: nil,
                 today: fixture.today, firstWeekday: 2, timeZone: .gmt, now: fixture.instant, localeIdentifier: "en",
-                amountsHidden: true, appLocked: false, lockScreenOutput: .generic))
+                amountsHidden: true, appLocked: false))
         let envelopes = try #require(content?.budget?.envelopes)
         #expect(envelopes.allSatisfy { $0.remaining == nil && $0.isOver == nil })
         #expect(envelopes.first?.name == "Groceries")

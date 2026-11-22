@@ -45,7 +45,8 @@ struct SurfaceEmpty: View {
     private var system: some View {
         VStack(alignment: .leading, spacing: 4) {
             SurfaceHeader(
-                block: block, text: page.text, trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
+                block: block, text: page.text,
+                trailing: page.isGeneric ? nil : (page.family == .systemSmall ? page.spaceInitial : page.space))
             Spacer(minLength: 4)
             Text(verbatim: title).font(.title3.weight(.semibold)).lineLimit(2)
             if let caption {

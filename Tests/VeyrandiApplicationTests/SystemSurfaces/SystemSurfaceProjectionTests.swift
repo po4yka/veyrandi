@@ -38,53 +38,15 @@ struct SystemSurfaceProjectionTests {
             subscriptions: .init(activeCount: 1, monthlyCost: nil))
     }
 
-    private func activity(
-        on date: FinancialDate, hidden: Bool = false, locked: Bool = false,
-        output: SystemSurfaceLockScreenOutput = .namesAndAmounts
-    ) throws -> SystemSurfaceTripActivityContent? {
-        SystemSurfaceTripActivity.content(
-            try content(), day: date, now: Date(timeIntervalSince1970: 5), amountsHidden: hidden, appLocked: locked,
-            lockScreenOutput: output)
-    }
-
-    @Test func liveActivityShowsTheTripOnlyWhilePermitted() throws {
-        #expect(try activity(on: day(10, 2)) == nil)
-        #expect(try activity(on: day(10, 10)) == nil)
-        let shown = try #require(try activity(on: day(10, 5)))
-        #expect(shown.disclosure == .shown)
-        #expect(shown.name == "Tbilisi trip")
-        #expect((shown.day, shown.dayCount) == (3, 7))
-        #expect(shown.spent?.money == (try Money("120", currency: .eur)))
-        #expect(shown.planned?.money == (try Money("900", currency: .eur)))
-        for (value, disclosure) in [
-            (try activity(on: day(10, 5), output: .generic), SystemSurfaceTripActivityContent.Disclosure.generic),
-            (try activity(on: day(10, 5), hidden: true), .hidden),
-            (try activity(on: day(10, 5), hidden: true, locked: true), .generic),
-        ] {
-            let projected = try #require(value)
-            #expect(projected.disclosure == disclosure)
-            #expect(projected.name == nil && projected.spent == nil && projected.planned == nil)
-            #expect((projected.day, projected.dayCount) == (3, 7))
-            // The mask needs the trip currency even when every amount is removed.
-            #expect(projected.currency == "EUR")
-        }
-    }
-
-    @Test func retainedActivityPayloadRequiresTheMatchingCurrentSnapshot() throws {
+    @Test func activityKitReceivesOnlyDayCountAndPresentation() throws {
         let book = try content()
-        let tripID = try #require(book.trip?.tripID)
-        let today = try day(10, 5)
         let now = Date(timeIntervalSince1970: 5)
-        let shown = try #require(SystemSurfaceTripActivity.content(
-            book, day: today, now: now, amountsHidden: false, appLocked: false, lockScreenOutput: .namesAndAmounts))
-        let payload = SystemSurfaceTripActivity.payload(shown)
-        #expect(payload.name == nil && payload.spent == nil && payload.planned == nil)
-        let snapshot = SystemSurfaceSnapshot(
-            generatedAt: now, day: today, timeZoneID: "UTC", localeIdentifier: "en_US",
-            amountsHidden: false, lockScreenOutput: .namesAndAmounts, state: .ready(book))
-        #expect(SystemSurfaceTripActivity.display(payload, snapshot: snapshot, spaceID: space, tripID: tripID).name == shown.name)
-        #expect(SystemSurfaceTripActivity.display(shown, snapshot: nil, spaceID: space, tripID: tripID).name == nil)
-        #expect(SystemSurfaceTripActivity.display(payload, snapshot: snapshot, spaceID: space, tripID: UUID()).name == nil)
+        #expect(try SystemSurfaceTripActivity.content(book, day: day(10, 2), now: now) == nil)
+        #expect(try SystemSurfaceTripActivity.content(book, day: day(10, 10), now: now) == nil)
+        let payload = try #require(SystemSurfaceTripActivity.content(book, day: day(10, 5), now: now))
+        #expect((payload.day, payload.dayCount) == (3, 7))
+        let json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(payload)) as? [String: Any])
+        #expect(Set(json.keys) == ["day", "dayCount", "palette", "updatedAt"])
     }
 
     @Test func remindersFireTheDayBeforeWithTheirDisclosure() throws {
