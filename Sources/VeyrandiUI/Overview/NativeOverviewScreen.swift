@@ -348,14 +348,14 @@
             NativeRootPeriodStepper(
                 identifier: "native.overview", canStepBack: canMove(-1), canStepForward: canMove(1), step: moveMonth
             ) {
-                Text(shell.overviewMonth, format: .dateTime.year().month(.abbreviated))
+                Text(verbatim: OverviewPresentation.monthLabel(shell.overviewMonth, locale: locale))
                     .accessibilityIdentifier("native.overview.period")
             }
         }
 
         func moveMonth(_ delta: Int) {
             guard canMove(delta),
-                let next = Calendar.current.date(byAdding: .month, value: delta, to: shell.overviewMonth)
+                let next = OverviewPresentation.adjacentMonth(to: shell.overviewMonth, step: delta)
             else {
                 return
             }
@@ -366,7 +366,7 @@
         }
 
         func canMove(_ delta: Int) -> Bool {
-            guard let next = Calendar.current.date(byAdding: .month, value: delta, to: shell.overviewMonth),
+            guard let next = OverviewPresentation.adjacentMonth(to: shell.overviewMonth, step: delta),
                 let period = OverviewPresentation.month(containing: next),
                 let today = NativeFinancialDay.from(referenceDate ?? now)
             else { return false }

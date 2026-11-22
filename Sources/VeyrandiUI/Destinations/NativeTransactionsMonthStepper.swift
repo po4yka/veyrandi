@@ -8,6 +8,7 @@
     struct NativeTransactionsMonthStepper: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
+        @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         private var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate) }
@@ -17,18 +18,18 @@
                 identifier: "native.transactions.month", canStepBack: canMove(-1), canStepForward: canMove(1),
                 step: move
             ) {
-                Text(monthDate, format: .dateTime.year().month(.abbreviated))
+                Text(verbatim: OverviewPresentation.monthLabel(monthDate, locale: locale))
                     .accessibilityIdentifier("native.transactions.month")
             }
         }
 
         private func move(_ delta: Int) {
             guard canMove(delta) else { return }
-            shell.transactions.month = Calendar.current.date(byAdding: .month, value: delta, to: monthDate)
+            shell.transactions.month = OverviewPresentation.adjacentMonth(to: monthDate, step: delta)
         }
 
         private func canMove(_ delta: Int) -> Bool {
-            guard let next = Calendar.current.date(byAdding: .month, value: delta, to: monthDate),
+            guard let next = OverviewPresentation.adjacentMonth(to: monthDate, step: delta),
                 let period = OverviewPresentation.month(containing: next),
                 let today = NativeFinancialDay.current(referenceDate)
             else { return false }

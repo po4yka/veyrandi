@@ -38,12 +38,22 @@
             return number + (locale.language.languageCode?.identifier == "ru" ? "\u{202F}%" : "%")
         }
 
-        static func month(containing date: Date, calendar: Calendar = .current) -> FinancialDateRange? {
-            guard let interval = calendar.dateInterval(of: .month, for: date),
-                let first = NativeFinancialDay.from(interval.start),
-                let last = NativeFinancialDay.from(interval.end.addingTimeInterval(-1))
-            else { return nil }
-            return try? .init(start: first, end: last)
+        static func month(containing date: Date) -> FinancialDateRange? {
+            guard let day = NativeFinancialDay.from(date) else { return nil }
+            return try? NativeStoryMonth(containing: day).period
+        }
+
+        static func adjacentMonth(to date: Date, step: Int) -> Date? {
+            guard let day = NativeFinancialDay.from(date) else { return nil }
+            let month = NativeStoryMonth(containing: day)
+            let next = try? step < 0 ? month.previous() : month.next()
+            return next?.displayDate(in: .current)
+        }
+
+        static func monthLabel(_ date: Date, locale: Locale) -> String {
+            let style = Date.FormatStyle(
+                locale: locale, calendar: Calendar(identifier: .gregorian), timeZone: .current)
+            return date.formatted(style.year().month(.abbreviated))
         }
 
         static func coveredPeriod(_ query: NativeOverviewQuery) -> FinancialDateRange {

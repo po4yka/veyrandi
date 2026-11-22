@@ -139,6 +139,6 @@ extension ShellState {
     }
 
     private static func date(of month: FinancialDate) -> Date? {
-        Calendar.current.date(from: DateComponents(year: month.year, month: month.month, day: 1, hour: 12))
+        NativeStoryMonth(containing: month).displayDate(in: .current)
     }
 }
