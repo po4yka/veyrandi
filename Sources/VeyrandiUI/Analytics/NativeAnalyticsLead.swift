@@ -175,7 +175,7 @@
 
     extension NativeAnalyticsSession {
         /// The week start of the example book is Monday; otherwise the person's calendar sets it.
-        static func firstWeekday(referenceDate: Date?, locale: Locale) -> Int {
+        nonisolated static func firstWeekday(referenceDate: Date?, locale: Locale) -> Int {
             referenceDate == nil ? (NativeCalendarWeekStart.firstWeekday(locale) + 5) % 7 + 1 : 1
         }
 
