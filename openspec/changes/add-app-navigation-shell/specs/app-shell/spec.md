@@ -516,6 +516,11 @@ The app tint SHALL be the tint of the default palette in the color token source 
 - **WHEN** Reduce Transparency or Increase Contrast is on
 - **THEN** the bars, the menus, and the Add button stay legible
 
+#### Scenario: Aurora behind a root
+
+- **WHEN** a root screen is shown
+- **THEN** the aurora is the only gradient that the shell draws, behind the page
+
 ### Requirement: No new data access or permission
 
 The shell SHALL NOT request a permission, use the network, read or write app storage, or collect data. The privacy manifest and the usage descriptions SHALL NOT gain an entry for the shell.

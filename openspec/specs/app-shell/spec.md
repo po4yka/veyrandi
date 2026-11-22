@@ -547,7 +547,7 @@ Empty-root content SHALL use native vertical scrolling when its title, symbol an
 
 ### Requirement: Tint and glass
 
-The app tint SHALL be the tint of the default palette in the color token source (`docs/design/color-tokens.json`, change rebuild-color-system), with its light, dark, and increased-contrast values. Only controls and selection SHALL use the tint. Glass SHALL appear only on system navigation and controls. The shell SHALL NOT use a gradient. It SHALL NOT add a haptic or custom motion to tabs, Add, or menus. System materials and the tinted Add button SHALL follow Reduce Transparency, Increase Contrast, and Differentiate Without Color.
+The app tint SHALL be the tint of the default palette in the color token source (`docs/design/color-tokens.json`, change rebuild-color-system), with its light, dark, and increased-contrast values. Only controls and selection SHALL use the tint. Liquid Glass SHALL appear on system navigation, on controls, and on floating elements, and SHALL NOT be a content surface. The shell SHALL NOT use a gradient other than the aurora behind a root, which the surface-layers capability defines. It SHALL NOT add a haptic or custom motion to tabs, Add, or menus. System materials and the tinted Add button SHALL follow Reduce Transparency, Increase Contrast, and Differentiate Without Color.
 
 #### Scenario: Light tint
 
@@ -574,6 +574,11 @@ The app tint SHALL be the tint of the default palette in the color token source 
 
 - **WHEN** Reduce Transparency or Increase Contrast is on
 - **THEN** the bars, the menus, and the Add button stay legible
+
+#### Scenario: Aurora behind a root
+
+- **WHEN** a root screen is shown
+- **THEN** the aurora is the only gradient that the shell draws, behind the page
 
 ### Requirement: No new data access or permission
 
