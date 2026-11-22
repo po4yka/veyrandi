@@ -18,19 +18,6 @@ struct NativeTransactionQueryTests {
         #expect(book.events.count == 3)
     }
 
-    @Test func aCancelledSearchDoesNotReturnAnOlderMatch() async throws {
-        let fixture = try TransactionQueryFixture()
-        let book = try fixture.book()
-        let outcome = await Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-            var query = NativeTransactionQuery()
-            query.text = "CAFÉ"
-            return try query.results(
-                in: book, locale: .init(identifier: "en_US"), amountsHidden: false, today: fixture.today)
-        }.result
-        #expect(throws: CancellationError.self) { try outcome.get() }
-    }
-
     @Test("The month scopes the list until Search or a date filter takes over")
     func monthScope() throws {
         let month = try FinancialDateRange(
@@ -539,5 +526,20 @@ private struct TransactionQueryFixture {
             spaceID: space, accounts: [account], units: [unit, usdUnit], events: [expense],
             catalog: .init(categories: [category], counterparties: [payee], tags: [tag]),
             planning: .init(repeatingPayments: [plan]))
+    }
+}
+
+extension NativeTransactionQueryTests {
+    @Test func aCancelledSearchDoesNotReturnAnOlderMatch() async throws {
+        let fixture = try TransactionQueryFixture()
+        let book = try fixture.book()
+        let outcome = await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            var query = NativeTransactionQuery()
+            query.text = "CAFÉ"
+            return try query.results(
+                in: book, locale: .init(identifier: "en_US"), amountsHidden: false, today: fixture.today)
+        }.result
+        #expect(throws: CancellationError.self) { try outcome.get() }
     }
 }
