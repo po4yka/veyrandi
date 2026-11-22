@@ -159,8 +159,7 @@ struct NativeSubscriptionStatusTests {
         #expect(try NativeSubscriptionStatus.paidThisYear(plan, read: read, on: fixture.today) == fixture.money("0"))
         for day in [priorYear, linkedDay, futureDay] {
             let actual = try #require(book.events.first { $0.dates.financialDate == day }?.components.first)
-            plan = try NativeSubscriptionStatus.changingChargeLink(
-                actual.id, linked: true, plan: plan, book: book, on: futureDay, at: instant)
+            plan = try plan.changingChargeLink(actual.id, linked: true, book: book, on: futureDay, at: instant)
         }
         #expect(try NativeSubscriptionStatus.paidThisYear(plan, read: read, on: fixture.today) == fixture.money("9.99"))
         #expect(try NativeSubscriptionStatus.paidThisYear(plan, read: read, on: futureDay) == fixture.money("19.98"))
