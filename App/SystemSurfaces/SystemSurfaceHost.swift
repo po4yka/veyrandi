@@ -189,10 +189,12 @@ struct SystemSurfaceHost: ViewModifier {
         else { return }
         let mounted = ledger.spaceID.rawValue
         let spaces = input.localBooks?.value.map { Set($0.books.map(\.spaceID.rawValue)).subtracting([mounted]) }
-        let canLeave = !input.example && input.shell.sheet == nil && input.localBooks?.isBusy == false
+        let canLeave =
+            !input.example && input.shell.sheet == nil && input.localBooks?.isBusy == false
             && !ledger.isSaving && !ledger.isLoading
-        guard let target = SystemSurfaceLinkTarget.resolveWhenReady(
-            link, mountedSpaceID: mounted, otherSpaces: spaces, canLeaveSpace: canLeave)
+        guard
+            let target = SystemSurfaceLinkTarget.resolveWhenReady(
+                link, mountedSpaceID: mounted, otherSpaces: spaces, canLeaveSpace: canLeave)
         else { return }
         if case .space(let space) = target, let books = input.localBooks {
             switchingSpace = true

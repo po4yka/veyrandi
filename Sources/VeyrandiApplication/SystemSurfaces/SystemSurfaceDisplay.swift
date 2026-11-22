@@ -7,7 +7,9 @@ public enum SystemSurfaceAudience: Hashable, Sendable {
 
     /// On iOS, an accented system widget is on Home or Today View. A full-color small widget with its
     /// background removed can be in CarPlay, so it cannot use the Lock Screen permission.
-    public static func widget(accessory: Bool, small: Bool, showsBackground: Bool, accented: Bool, vibrant: Bool) -> Self {
+    public static func widget(accessory: Bool, small: Bool, showsBackground: Bool, accented: Bool, vibrant: Bool)
+        -> Self
+    {
         if accessory { return .lockScreen }
         if small, vibrant { return .standBy }
         if small, !showsBackground, !accented { return .externalDisplay }

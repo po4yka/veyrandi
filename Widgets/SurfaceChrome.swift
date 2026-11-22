@@ -77,9 +77,9 @@ struct SurfacePage {
     /// names that day and never calls old values today.
     var valuesDay: String { snapshot.day == day ? text("Today") : text.dayMonth(snapshot.day) }
     var time: String { text.time(snapshot.generatedAt, timeZoneID: snapshot.timeZoneID) }
-    var space: String { content.spaceName }
+    var space: String { isGeneric ? "" : content.spaceName }
     /// The compact space identifier of a small widget.
-    var spaceInitial: String { content.spaceName.first.map { String($0).uppercased() } ?? "" }
+    var spaceInitial: String { space.first.map { String($0).uppercased() } ?? "" }
     var currency: String { content.reportingCurrency }
 
     /// The visible stale fact, which closes the caption.
@@ -94,6 +94,7 @@ struct SurfacePage {
 
     /// An amount, or its mask in hidden mode.
     func amount(_ amount: SystemSurfaceAmount?, signed: Bool = false) -> String? {
+        if isGeneric { return nil }
         if isHidden { return text.mask(currencyCode: currency) }
         return amount.map { text.money($0, precision: precision, signed: signed) }
     }

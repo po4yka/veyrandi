@@ -27,7 +27,13 @@
                 accuracyMeters: accuracy)
             try Task.checkCancellation()
             let named = await NativePlaceTimeLimit.value { () -> (name: String?, address: String?) in
-                let item = try await MKReverseGeocodingRequest(location: location)?.mapItems.first
+                guard let request = MKReverseGeocodingRequest(location: location) else { return (nil, nil) }
+                let item = try await withTaskCancellationHandler {
+                    try Task.checkCancellation()
+                    return try await request.mapItems.first
+                } onCancel: {
+                    Task { @MainActor in request.cancel() }
+                }
                 let short = item?.address?.shortAddress
                 return (item?.name ?? short, short ?? item?.address?.fullAddress)
             }
@@ -89,6 +95,7 @@
         static func value<Value: Sendable>(
             within limit: Duration = .seconds(10), _ work: @escaping @MainActor () async throws -> Value
         ) async -> Value? {
+            guard !Task.isCancelled else { return nil }
             let stop = Stop()
             return await withTaskCancellationHandler {
                 await withCheckedContinuation { continuation in

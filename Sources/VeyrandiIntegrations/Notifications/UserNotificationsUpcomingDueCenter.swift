@@ -40,9 +40,10 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         // time, so a new publication does not move it later.
         let recorded = fired.times
         let requests = await center.pendingNotificationRequests()
-        let existing = Dictionary(uniqueKeysWithValues: requests.filter {
-            NativeUpcomingDueNotificationCodec.owns($0.identifier, namespace: namespace)
-        }.map { ($0.identifier, $0) })
+        let existing = Dictionary(
+            uniqueKeysWithValues: requests.filter {
+                NativeUpcomingDueNotificationCodec.owns($0.identifier, namespace: namespace)
+            }.map { ($0.identifier, $0) })
         try Task.checkCancellation()
         let authorization = try await NativeNotificationRead.value { reply in
             UNUserNotificationCenter.current().getNotificationSettings { settings in
@@ -111,15 +112,15 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         locale: Locale, language: AppLanguage
     ) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
+        let disclosure: SystemSurfaceDueReminder.Disclosure =
+            reminder.disclosure == .monthlyReview
+            ? .monthlyReview : .generic
         content.title = NativeUpcomingDueNotificationCodec.title(
-            reminder.disclosure, language: language, leadDays: fire.leadDays)
+            disclosure, language: language, leadDays: fire.leadDays)
         content.body = NativeUpcomingDueNotificationCodec.body(
-            reminder.disclosure, locale: locale, leadDays: fire.leadDays)
+            disclosure, locale: locale, leadDays: fire.leadDays)
         content.sound = .default
-        switch reminder.disclosure {
-        case .shown, .hidden: content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = true
-        case .generic, .monthlyReview: content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = false
-        }
+        content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = false
         if let link = reminder.link { content.userInfo["link"] = link.url.absoluteString }
         return UNNotificationRequest(
             identifier: id, content: content,

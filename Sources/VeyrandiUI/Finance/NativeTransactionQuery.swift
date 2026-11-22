@@ -74,6 +74,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
     public func results(
         in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate
     ) throws -> [LedgerEvent] {
+        try Task.checkCancellation()
         try validate(in: book)
         if state == .draft || state == .planned { return [] }
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)

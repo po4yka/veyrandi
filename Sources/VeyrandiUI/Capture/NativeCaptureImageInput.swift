@@ -176,19 +176,27 @@
 
         private var cropEdges: some View {
             VStack(alignment: .leading) {
-                Slider(value: edge(\.minX) { next in
-                    let left = min(next, max(0, crop.maxX - 0.1))
-                    crop = CGRect(x: left, y: crop.minY, width: crop.maxX - left, height: crop.height)
-                }, in: 0...max(0.001, crop.maxX - 0.1)) { Text.shell("Left edge") }
+                Slider(
+                    value: edge(\.minX) { next in
+                        let left = min(next, max(0, crop.maxX - 0.1))
+                        crop = CGRect(x: left, y: crop.minY, width: crop.maxX - left, height: crop.height)
+                    }, in: 0...max(0.001, crop.maxX - 0.1)
+                ) { Text.shell("Left edge") }
                 .accessibilityIdentifier("native.capture.image.crop.left")
-                Slider(value: edge(\.maxX) { crop.size.width = max(0.1, $0 - crop.minX) },
-                    in: min(0.999, crop.minX + 0.1)...1) { Text.shell("Right edge") }
-                Slider(value: edge(\.minY) { next in
-                    let top = min(next, max(0, crop.maxY - 0.1))
-                    crop = CGRect(x: crop.minX, y: top, width: crop.width, height: crop.maxY - top)
-                }, in: 0...max(0.001, crop.maxY - 0.1)) { Text.shell("Top edge") }
-                Slider(value: edge(\.maxY) { crop.size.height = max(0.1, $0 - crop.minY) },
-                    in: min(0.999, crop.minY + 0.1)...1) { Text.shell("Bottom edge") }
+                Slider(
+                    value: edge(\.maxX) { crop.size.width = max(0.1, $0 - crop.minX) },
+                    in: min(0.999, crop.minX + 0.1)...1
+                ) { Text.shell("Right edge") }
+                Slider(
+                    value: edge(\.minY) { next in
+                        let top = min(next, max(0, crop.maxY - 0.1))
+                        crop = CGRect(x: crop.minX, y: top, width: crop.width, height: crop.maxY - top)
+                    }, in: 0...max(0.001, crop.maxY - 0.1)
+                ) { Text.shell("Top edge") }
+                Slider(
+                    value: edge(\.maxY) { crop.size.height = max(0.1, $0 - crop.minY) },
+                    in: min(0.999, crop.minY + 0.1)...1
+                ) { Text.shell("Bottom edge") }
             }
         }
 

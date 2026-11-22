@@ -62,12 +62,15 @@ struct SystemSurfaceLinkRoutingTests {
 
     @Test func aKnownLinkWaitsForTheRegistryAndAnIdleShell() {
         let link = SystemSurfaceLink.budget(spaceID: other, budgetID: item)
-        #expect(SystemSurfaceLinkTarget.resolveWhenReady(
-            link, mountedSpaceID: space, otherSpaces: nil, canLeaveSpace: true) == nil)
-        #expect(SystemSurfaceLinkTarget.resolveWhenReady(
-            link, mountedSpaceID: space, otherSpaces: [other], canLeaveSpace: false) == nil)
-        #expect(SystemSurfaceLinkTarget.resolveWhenReady(
-            link, mountedSpaceID: space, otherSpaces: [other], canLeaveSpace: true) == .space(other))
+        #expect(
+            SystemSurfaceLinkTarget.resolveWhenReady(
+                link, mountedSpaceID: space, otherSpaces: nil, canLeaveSpace: true) == nil)
+        #expect(
+            SystemSurfaceLinkTarget.resolveWhenReady(
+                link, mountedSpaceID: space, otherSpaces: [other], canLeaveSpace: false) == nil)
+        #expect(
+            SystemSurfaceLinkTarget.resolveWhenReady(
+                link, mountedSpaceID: space, otherSpaces: [other], canLeaveSpace: true) == .space(other))
         let missing = SystemSurfaceLinkTarget.resolveWhenReady(
             link, mountedSpaceID: space, otherSpaces: [], canLeaveSpace: true)
         #expect(missing == SystemSurfaceLinkTarget.none)

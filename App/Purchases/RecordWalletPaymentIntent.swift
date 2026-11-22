@@ -1,6 +1,7 @@
 import AppIntents
 import Foundation
 import VeyrandiApplication
+import VeyrandiCore
 
 /// "Record a Wallet payment" for a Shortcuts transaction automation (F-019). It saves a draft for review and
 /// changes no total. A repeat of the same payment is one draft. The reply is generic, so a locked device shows
@@ -43,6 +44,7 @@ struct RecordWalletPaymentIntent: AppIntent {
                 dialog: IntentDialog(LocalizedStringResource("The payment could not be saved.", table: "AppIntents")))
         }
         return .result(
-            dialog: IntentDialog(LocalizedStringResource("Payment saved for review. Not confirmed.", table: "AppIntents")))
+            dialog: IntentDialog(
+                LocalizedStringResource("Payment saved for review. Not confirmed.", table: "AppIntents")))
     }
 }

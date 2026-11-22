@@ -39,8 +39,10 @@ struct BudgetWarningTextTests {
         let budget = NativeBudgetWarningNotificationCodec.base + namespace.uuidString + ".warn.envelope"
         #expect(NativeFinancialNotificationPrivacy.requiresRemoval(request(due, details: true), namespace: namespace))
         #expect(NativeFinancialNotificationPrivacy.requiresRemoval(request(budget, details: nil), namespace: namespace))
-        #expect(!NativeFinancialNotificationPrivacy.requiresRemoval(request(budget, details: false), namespace: namespace))
+        #expect(
+            !NativeFinancialNotificationPrivacy.requiresRemoval(request(budget, details: false), namespace: namespace))
         #expect(!NativeFinancialNotificationPrivacy.requiresRemoval(request(budget, details: true), namespace: nil))
-        #expect(!NativeFinancialNotificationPrivacy.requiresRemoval(request("daily", details: true), namespace: namespace))
+        #expect(
+            !NativeFinancialNotificationPrivacy.requiresRemoval(request("daily", details: true), namespace: namespace))
     }
 }

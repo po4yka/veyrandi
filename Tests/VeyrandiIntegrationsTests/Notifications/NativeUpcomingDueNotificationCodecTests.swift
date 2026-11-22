@@ -241,7 +241,6 @@ struct NativeUpcomingDueNotificationCodecTests {
     }
 }
 
-
 struct UpcomingDueReplacementTests {
     @Test func anAddFailureRestoresTheSingleDisplacedReminder() async {
         struct Failure: Error {}
@@ -254,7 +253,9 @@ struct UpcomingDueReplacementTests {
                 try await UserNotificationsUpcomingDueCenter.install(new, displacing: old) { request in
                     actions.append("add " + request.identifier)
                     if request.identifier == "new" { throw Failure() }
-                } remove: { actions.append("remove " + $0) }
+                } remove: {
+                    actions.append("remove " + $0)
+                }
                 Issue.record("A rejected request must report the failure.")
             } catch is Failure {
                 return actions

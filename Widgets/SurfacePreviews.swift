@@ -122,7 +122,6 @@
     extension SurfacePreviewFixture {
         static var shown: SurfaceEntry { entry() }
         static var hiddenEntry: SurfaceEntry { entry(hidden: true) }
-        static var named: SurfaceEntry { entry(output: .namesAndAmounts) }
         static var lockedEntry: SurfaceEntry { entry(locked: true) }
     }
 
@@ -137,7 +136,7 @@
     #Preview("Budget M hidden", as: .systemMedium) { BudgetWidget() } timeline: { Fixture.hiddenEntry }
     #Preview("Budget L", as: .systemLarge) { BudgetWidget() } timeline: { Fixture.shown }
     #Preview("Budget inline generic", as: .accessoryInline) { BudgetWidget() } timeline: { Fixture.shown }
-    #Preview("Budget rectangle named", as: .accessoryRectangular) { BudgetWidget() } timeline: { Fixture.named }
+    #Preview("Budget rectangle generic", as: .accessoryRectangular) { BudgetWidget() } timeline: { Fixture.shown }
     #Preview("Accounts M", as: .systemMedium) { AccountsWidget() } timeline: { Fixture.shown }
     #Preview("Upcoming L", as: .systemLarge) { UpcomingWidget() } timeline: { Fixture.shown }
     #Preview("Upcoming rectangle", as: .accessoryRectangular) { UpcomingWidget() } timeline: { Fixture.shown }

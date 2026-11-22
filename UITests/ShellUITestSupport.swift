@@ -925,7 +925,9 @@ extension XCTestCase {
         for _ in 0..<8 {
             if let viewport = nativeSetupViewport(before: "native.setup.save", in: app),
                 opening.exists, opening.isHittable, viewport.contains(opening.frame)
-            { break }
+            {
+                break
+            }
             app.collectionViews.firstMatch.swipeUp(velocity: .slow)
         }
         let viewport = nativeSetupViewport(before: "native.setup.save", in: app)

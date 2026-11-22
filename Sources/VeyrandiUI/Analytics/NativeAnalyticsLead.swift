@@ -15,7 +15,9 @@
         @Environment(ShellState.self) private var shell
 
         private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
-        private var scope: NativeAnalyticsScope? { session.scope(today: today, referenceDate: referenceDate, locale: locale) }
+        private var scope: NativeAnalyticsScope? {
+            session.scope(today: today, referenceDate: referenceDate, locale: locale)
+        }
 
         var body: some View {
             Section {
@@ -181,7 +183,8 @@
         func scope(today: FinancialDate?, referenceDate: Date?, locale: Locale) -> NativeAnalyticsScope? {
             guard let today else { return nil }
             return try? .init(
-                range: range, containing: anchor ?? today, firstWeekday: Self.firstWeekday(referenceDate: referenceDate, locale: locale)
+                range: range, containing: anchor ?? today,
+                firstWeekday: Self.firstWeekday(referenceDate: referenceDate, locale: locale)
             )
         }
     }

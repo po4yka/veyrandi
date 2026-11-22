@@ -159,7 +159,11 @@
                 ScrollView {
                     NativePlacesCard(report: report, access: access, place: selected, session: session)
                         .padding(16)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.height
+                        } action: {
+                            cardHeight = $0
+                        }
                 }
                 .frame(height: height)
                 .frame(maxWidth: sizeClass == .regular ? 360 : .infinity)

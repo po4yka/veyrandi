@@ -34,10 +34,10 @@ public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
         guard try await system.authorization().permitsScheduling else { return }
         for warning in new.prefix(NativeNotificationBudget.Center.budgetWarning.share) {
             let content = UNMutableNotificationContent()
-            content.title = NativeBudgetWarningNotificationCodec.title(warning.disclosure, locale: locale)
-            content.body = NativeBudgetWarningNotificationCodec.body(warning.disclosure, locale: locale)
+            content.title = NativeBudgetWarningNotificationCodec.title(.generic, locale: locale)
+            content.body = NativeBudgetWarningNotificationCodec.body(.generic, locale: locale)
             content.sound = .default
-            content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = warning.disclosure != .generic
+            content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = false
             if let link = warning.link { content.userInfo["link"] = link.url.absoluteString }
             let request = UNNotificationRequest(
                 identifier: NativeBudgetWarningNotificationCodec.identifier(warning, namespace: namespace),
@@ -64,7 +64,9 @@ public enum NativeFinancialNotificationPrivacy {
             center.removePendingNotificationRequests(withIdentifiers: pending)
             let delivered = try await NativeNotificationRead.value { reply in
                 UNUserNotificationCenter.current().getDeliveredNotifications { notifications in
-                    reply(notifications.map(\.request).filter { requiresRemoval($0, namespace: namespace) }.map(\.identifier))
+                    reply(
+                        notifications.map(\.request).filter { requiresRemoval($0, namespace: namespace) }.map(
+                            \.identifier))
                 }
             }
             center.removeDeliveredNotifications(withIdentifiers: delivered)
@@ -72,7 +74,8 @@ public enum NativeFinancialNotificationPrivacy {
     }
 
     static func requiresRemoval(_ request: UNNotificationRequest, namespace: UUID?) -> Bool {
-        let owned = NativeUpcomingDueNotificationCodec.owns(request.identifier, namespace: namespace)
+        let owned =
+            NativeUpcomingDueNotificationCodec.owns(request.identifier, namespace: namespace)
             || NativeBudgetWarningNotificationCodec.owns(request.identifier, namespace: namespace)
         return owned && request.content.userInfo[detailKey] as? Bool != false
     }

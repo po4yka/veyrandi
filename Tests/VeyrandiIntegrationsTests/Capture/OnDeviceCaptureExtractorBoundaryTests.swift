@@ -29,7 +29,6 @@ struct OnDeviceCaptureExtractorBoundaryTests {
     }
 }
 
-
 #if os(iOS)
     import Foundation
     import UIKit
