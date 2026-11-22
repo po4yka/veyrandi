@@ -2,6 +2,7 @@ import BackgroundTasks
 import Foundation
 import Observation
 import SwiftUI
+import UIKit
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
@@ -22,32 +23,47 @@ enum NativeBackgroundSync {
         try? BGTaskScheduler.shared.submit(request)
     }
 
-    /// Returns true when at least one book received or sent changes without a failure.
+    /// The system records new data only when a local book actually receives a change.
     @discardableResult
-    static func run() async -> Bool {
-        guard let base = try? NativeStoreConfiguration.current(), base.isolatedNamespace == nil,
-            let registry = try? await base.registry(), let books = try? await registry.read().books
-        else { return false }
+    static func run() async -> UIBackgroundFetchResult {
+        guard let base = try? NativeStoreConfiguration.current() else { return .failed }
+        guard base.isolatedNamespace == nil, !ProcessInfo.processInfo.isLowPowerModeEnabled else { return .noData }
+        guard let registry = try? await base.registry(), let books = try? await registry.read().books else {
+            return .failed
+        }
         let state = NativeSyncStateDisk(root: base.rootURL)
         var syncing: Set<SpaceID> = []
         for book in books where (try? await state.read(spaceID: book.spaceID)) != nil { syncing.insert(book.spaceID) }
         let selected = NativeSyncSchedule.backgroundBooks(
-            books.map(\.spaceID), syncing: syncing, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
-        var synced = false
+            books.map(\.spaceID), syncing: syncing, lowPower: false)
+        var changed = false
+        var failed = false
         for spaceID in selected {
             guard let book = books.first(where: { $0.spaceID == spaceID }) else { continue }
             var configuration = base
             configuration.selectedBook = book
-            guard
-                let repository = try? SwiftDataLedgerRepository(
+            do {
+                try Task.checkCancellation()
+                let repository = try SwiftDataLedgerRepository(
                     storeURL: configuration.activeURL, spaceID: spaceID, localOwner: base.localOwner,
                     access: NativeSpaceAccessDisk(root: base.rootURL))
-            else { continue }
-            let engine = NativeSyncComposition.engine(
-                spaceID: spaceID, repository: repository, configuration: configuration)
-            if (try? await engine.sync()) != nil { synced = true }
+                let before = try await repository.read(spaceID: spaceID).basis
+                let engine = NativeSyncComposition.engine(
+                    spaceID: spaceID, repository: repository, configuration: configuration)
+                do { _ = try await engine.sync() } catch { failed = true }
+                let after = try await repository.read(spaceID: spaceID).basis
+                if before != after { changed = true }
+            } catch {
+                failed = true
+            }
         }
-        return synced
+        switch NativeSyncSchedule.backgroundOutcome(changed: changed, failed: failed) {
+        case .newData:
+            Signal.shared.changed += 1
+            return .newData
+        case .noData: return .noData
+        case .failed: return .failed
+        }
     }
 
     /// Counts the runs that changed a book. A run uses its own repository, so the mounted sessions read again.
@@ -55,13 +71,6 @@ enum NativeBackgroundSync {
     final class Signal {
         static let shared = Signal()
         fileprivate(set) var changed = 0
-    }
-
-    /// The run of a silent push, which also arrives while the app is open.
-    static func runForPush() async -> Bool {
-        let synced = await run()
-        if synced { Signal.shared.changed += 1 }
-        return synced
     }
 
     /// Asks iCloud to send a silent push when a zone of the private database changes.

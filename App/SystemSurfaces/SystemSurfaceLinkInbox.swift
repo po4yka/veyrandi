@@ -64,6 +64,6 @@ final class VeyrandiAppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]
     ) async -> UIBackgroundFetchResult {
-        await NativeBackgroundSync.runForPush() ? .newData : .noData
+        await NativeBackgroundSync.run()
     }
 }
