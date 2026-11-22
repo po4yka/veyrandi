@@ -143,17 +143,27 @@ struct NativeSubscriptionStatusTests {
         #expect(next == (try fixture.day(2026, 11, 22)))
     }
 
-    @Test("Paid this year adds this payee's expenses of the year through today")
+    @Test("Paid this year counts only linked charges in the year through the cutoff")
     func paidThisYear() throws {
+        let linkedDay = try fixture.day(2026, 7, 22)
+        let priorYear = try fixture.day(2025, 12, 22)
+        let futureDay = try fixture.day(2026, 10, 22)
         let book = try engine.expenses([
-            ("Music", "9.99", fixture.day(2025, 12, 22)),
-            ("Music", "9.99", fixture.day(2026, 7, 22)),
-            ("Music", "9.99", fixture.day(2026, 8, 22)),
-            ("Bakery", "4.00", fixture.day(2026, 8, 23)),
+            ("Music", "9.99", priorYear),
+            ("Music", "9.99", linkedDay),
+            ("Music", "200", fixture.day(2026, 8, 22)),
+            ("Music", "9.99", futureDay),
         ])
-        let plan = try engine.monthly("music", "9.99")
-        let paid = try NativeSubscriptionStatus.paidThisYear(plan, read: book, on: fixture.today)
-        #expect(paid == (try fixture.money("19.98")))
+        var plan = try engine.monthly("music", "9.99")
+        let read = try fixture.read(book)
+        #expect(try NativeSubscriptionStatus.paidThisYear(plan, read: read, on: fixture.today) == fixture.money("0"))
+        for day in [priorYear, linkedDay, futureDay] {
+            let actual = try #require(book.events.first { $0.dates.financialDate == day }?.components.first)
+            plan = try NativeSubscriptionStatus.changingChargeLink(
+                actual.id, linked: true, plan: plan, book: book, on: futureDay, at: instant)
+        }
+        #expect(try NativeSubscriptionStatus.paidThisYear(plan, read: read, on: fixture.today) == fixture.money("9.99"))
+        #expect(try NativeSubscriptionStatus.paidThisYear(plan, read: read, on: futureDay) == fixture.money("19.98"))
     }
 
     @Test("A term that ends before the horizon is a fixed term")

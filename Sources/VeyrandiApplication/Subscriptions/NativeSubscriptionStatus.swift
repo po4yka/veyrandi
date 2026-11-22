@@ -100,30 +100,54 @@ public enum NativeSubscriptionStatus {
         return items.sorted { $0.0 < $1.0 }.map(\.1)
     }
 
-    /// The confirmed expenses of this payee from the first day of the year through `day`, in the currency of the
-    /// current terms. A record of another currency is left out. Nil when the subscription has no terms.
+    /// Accepted charges and refunds from the first day of the year through the financial cutoff.
     public static func paidThisYear(
-        _ plan: SubscriptionPlan, read: LedgerBook, on day: FinancialDate
+        _ plan: SubscriptionPlan, read: FinancialEngineRead, on day: FinancialDate,
+        rates: [ExchangeRateBasis] = []
     ) throws -> Money? {
-        guard
-            let currency = plan.terms(on: day)?.currency
-                ?? plan.terms.last(where: { $0.metadata.state.hasFinancialEffect })?.currency
-        else { return nil }
         let start = try FinancialDate(year: day.year, month: 1, day: 1)
-        let name = plan.subscription.name.lowercased()
-        let payees = Dictionary(read.catalog.counterparties.map { ($0.id, $0.name.lowercased()) }) { first, _ in first }
-        var total = Money(.zero, currency: currency)
-        for event in read.events
-        where event.metadata.state.isActive && event.dates.financialDate >= start && event.dates.financialDate <= day {
-            let expenses = event.components.filter { $0.purpose == .expense && $0.amount.currency == currency }
-            for component in expenses {
-                let payee = component.counterparty.flatMap { payees[$0.id] }
-                let matches =
-                    component.counterparty.map { $0.id == plan.subscription.counterparty?.id } == true
-                    || payee == name
-                if matches { total = try total.adding(component.amount) }
+        let result = try NativeSubscriptionPreparation.evaluate(
+            plan, read: read, cutoff: day, period: .init(start: start, end: day), rates: rates)
+        guard !result.gaps.contains("subscription actual FX"), let paid = result.value?.actual else { return nil }
+        return try NativeBudgetAnalysis.displayAmount(paid).money
+    }
+
+    /// Eligible components that no subscription already claims. Names and merchant hints do not create a link.
+    public static func chargeChoices(
+        _ plan: SubscriptionPlan, book: LedgerBook, through day: FinancialDate
+    ) -> [(event: LedgerEvent, component: EventComponent)] {
+        let used = Set(book.planning.subscriptions.filter { $0.subscription.metadata.state.hasFinancialEffect }
+            .flatMap(\.actualLinks).filter { $0.metadata.state.hasFinancialEffect }.map(\.actual.id))
+        return book.events.filter { $0.metadata.state.hasFinancialEffect && $0.dates.financialDate <= day }
+            .sorted { $0.dates.financialDate > $1.dates.financialDate }
+            .flatMap { event in
+                event.components.filter { !used.contains($0.id) && plan.acceptsCharge($0) }.map { (event, $0) }
             }
+    }
+
+    public static func changingChargeLink(
+        _ component: EntityID<EventComponent>, linked: Bool, plan: SubscriptionPlan,
+        book: LedgerBook, on day: FinancialDate, at instant: Date
+    ) throws -> SubscriptionPlan {
+        var links = plan.actualLinks
+        if linked {
+            guard
+                let choice = chargeChoices(plan, book: book, through: day).first(where: { $0.component.id == component }),
+                !links.contains(where: { $0.actual.id == component })
+            else { throw DomainValidationError.conflict }
+            let space = plan.subscription.metadata.spaceID
+            links.append(try .init(
+                metadata: RecordMetadata(spaceID: space, createdAt: instant),
+                subscription: .init(spaceID: space, id: plan.subscription.id), actual: .init(spaceID: space, id: component),
+                share: choice.component.amount))
+        } else {
+            guard let index = links.firstIndex(where: { $0.actual.id == component }) else {
+                throw DomainValidationError.missingReference("subscription charge link")
+            }
+            links.remove(at: index)
         }
-        return total
+        return try .init(
+            subscription: plan.subscription, rule: plan.rule, recurrences: plan.recurrences, terms: plan.terms,
+            access: plan.access, reportingCurrency: plan.reportingCurrency, horizon: plan.horizon, actualLinks: links)
     }
 }

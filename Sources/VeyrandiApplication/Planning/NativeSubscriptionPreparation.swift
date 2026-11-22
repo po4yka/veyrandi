@@ -68,18 +68,21 @@ public enum NativeSubscriptionPreparation {
     }
 
     public static func evaluate(
-        _ plan: SubscriptionPlan, read: FinancialEngineRead, cutoff: FinancialDate
+        _ plan: SubscriptionPlan, read: FinancialEngineRead, cutoff: FinancialDate,
+        period: FinancialDateRange? = nil, rates: [ExchangeRateBasis] = []
     ) throws -> FinancialCalculationResult<SubscriptionCostCalculation> {
         var records = SubscriptionCostRecords()
         records.recurrenceTerms = plan.recurrences; records.terms = plan.terms; records.access = plan.access
+        records.actualLinks = plan.effectiveActualLinks(in: read.ledger)
         records.subscriptions =
             read.ledger.planning.subscriptions.filter { $0.subscription.id != plan.subscription.id }.map(\.subscription)
             + [plan.subscription]
         return try SubscriptionCostEngine.evaluate(
             .init(
                 subscription: plan.subscription, rule: plan.rule,
-                period: plan.horizon, ledger: read.ledger, records: records),
-            context: .init(basis: read.basis, cutoff: cutoff, reportingCurrency: plan.reportingCurrency),
+                period: period ?? plan.horizon, ledger: read.ledger, records: records),
+            context: .init(
+                basis: read.basis, cutoff: cutoff, reportingCurrency: plan.reportingCurrency, rates: rates),
             current: read.basis)
     }
 
@@ -120,6 +123,12 @@ public enum NativeSubscriptionPreparation {
         }
         for item in plan.access {
             values += [item.id.rawValue.uuidString, state(item.metadata.state), range(item.dates), item.kind.rawValue]
+        }
+        for link in plan.actualLinks {
+            values += [
+                link.id.rawValue.uuidString, link.actual.id.rawValue.uuidString,
+                state(link.metadata.state), amount(link.share),
+            ]
         }
         return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
     }

@@ -23,7 +23,8 @@ public enum NativeSubscriptionDiscoveryReview {
         let ledger = read.ledger
         let currency = ledger.planning.subscriptions.first?.reportingCurrency ?? ledger.units.first?.currency ?? .eur
         let result = try SubscriptionDiscovery.evaluate(
-            ledger: ledger, tracked: [], dismissed: dismissed,
+            ledger: ledger, tracked: ledger.planning.subscriptions.flatMap { $0.effectiveActualLinks(in: ledger) },
+            dismissed: dismissed,
             context: .init(basis: read.basis, cutoff: today, reportingCurrency: currency), current: read.basis)
         let tracked = Set(ledger.planning.subscriptions.compactMap(\.subscription.counterparty?.id))
         // A tracked subscription without a payee can only be matched by its name.

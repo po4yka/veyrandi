@@ -56,7 +56,7 @@ extension NativeSubscriptionEditing {
         return try .init(
             subscription: subscription, rule: accepted.rule.name == earlier.rule.name ? accepted.rule : earlier.rule,
             recurrences: earlier.recurrences, terms: earlier.terms, access: earlier.access,
-            reportingCurrency: earlier.reportingCurrency, horizon: earlier.horizon)
+            reportingCurrency: earlier.reportingCurrency, horizon: earlier.horizon, actualLinks: earlier.actualLinks)
     }
 
     /// Cancel ends the terms after its day and keeps the day; Keep runs the terms to the end of the horizon again;
@@ -105,7 +105,7 @@ extension NativeSubscriptionEditing {
         return try .init(
             subscription: subscription, rule: original.rule, recurrences: recurrences,
             terms: terms, access: original.access, reportingCurrency: original.reportingCurrency,
-            horizon: original.horizon)
+            horizon: original.horizon, actualLinks: original.actualLinks)
     }
 
     /// A term that a cancel ended on `day` runs to `end` again. Other terms do not change.

@@ -28,8 +28,13 @@ extension LedgerRestoreMapper {
                 id: id(interval.id), metadata: metadata(interval.metadata),
                 subscription: reference(interval.subscription), dates: interval.dates, kind: interval.kind)
         }
+        let links = try value.actualLinks.map { link in
+            try SubscriptionActualLink(
+                id: id(link.id), metadata: metadata(link.metadata), subscription: reference(link.subscription),
+                actual: reference(link.actual), share: link.share)
+        }
         return try .init(
             subscription: subscription, rule: rule, recurrences: recurrences, terms: terms,
-            access: access, reportingCurrency: value.reportingCurrency, horizon: value.horizon)
+            access: access, reportingCurrency: value.reportingCurrency, horizon: value.horizon, actualLinks: links)
     }
 }

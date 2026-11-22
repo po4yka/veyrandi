@@ -96,7 +96,7 @@ public enum NativeSubscriptionEditing {
         return try .init(
             subscription: subscription, rule: rule, recurrences: recurrences,
             terms: terms, access: original.access, reportingCurrency: original.reportingCurrency,
-            horizon: original.horizon)
+            horizon: original.horizon, actualLinks: original.actualLinks)
     }
     // swiftlint:disable:next cyclomatic_complexity
     public static func lifecycle(
@@ -136,7 +136,7 @@ public enum NativeSubscriptionEditing {
         return try .init(
             subscription: subscription, rule: original.rule, recurrences: recurrences,
             terms: terms, access: original.access, reportingCurrency: original.reportingCurrency,
-            horizon: original.horizon)
+            horizon: original.horizon, actualLinks: original.actualLinks)
     }
 
     private static func pause(

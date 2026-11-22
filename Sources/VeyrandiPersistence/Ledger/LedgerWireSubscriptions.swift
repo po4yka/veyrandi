@@ -99,6 +99,25 @@ struct LedgerWireSubscriptionAccess: Codable {
             dates: dates.value(), kind: service)
     }
 }
+struct LedgerWireSubscriptionActualLink: Codable {
+    let id: UUID
+    let metadata: LedgerWireMetadata
+    let subscription: LedgerWireReference
+    let actual: LedgerWireReference
+    let share: LedgerWireMoney
+
+    init(_ value: SubscriptionActualLink) {
+        id = value.id.rawValue; metadata = .init(value.metadata); subscription = .init(value.subscription)
+        actual = .init(value.actual); share = .init(value.share)
+    }
+
+    func value() throws -> SubscriptionActualLink {
+        try .init(
+            id: .init(id), metadata: metadata.value(), subscription: subscription.value(),
+            actual: actual.value(), share: share.value())
+    }
+}
+
 struct LedgerWireSubscription: Codable {
     let id: UUID
     let metadata: LedgerWireMetadata
@@ -113,6 +132,7 @@ struct LedgerWireSubscription: Codable {
     let recurrences: [LedgerWireSubscriptionRecurrence]
     let terms: [LedgerWireSubscriptionTerms]
     let access: [LedgerWireSubscriptionAccess]
+    let actualLinks: [LedgerWireSubscriptionActualLink]
     let currency: String
     let horizon: LedgerWireDateRange
     init(_ value: SubscriptionPlan) {
@@ -125,6 +145,7 @@ struct LedgerWireSubscription: Codable {
         recurrences = value.recurrences.map(LedgerWireSubscriptionRecurrence.init)
         terms = value.terms.map(LedgerWireSubscriptionTerms.init)
         access = value.access.map(LedgerWireSubscriptionAccess.init)
+        actualLinks = value.actualLinks.map(LedgerWireSubscriptionActualLink.init)
         currency = value.reportingCurrency.code; horizon = .init(value.horizon)
     }
     func value() throws -> SubscriptionPlan {
@@ -135,7 +156,8 @@ struct LedgerWireSubscription: Codable {
             rule: .init(
                 id: .init(ruleID), metadata: ruleMetadata.value(), name: ruleName, terms: ruleTerms.map { $0.value() }),
             recurrences: recurrences.map { try $0.value() }, terms: terms.map { try $0.value() },
-            access: access.map { try $0.value() }, reportingCurrency: Currency(code: currency), horizon: horizon.value()
+            access: access.map { try $0.value() }, reportingCurrency: Currency(code: currency), horizon: horizon.value(),
+            actualLinks: actualLinks.map { try $0.value() }
         )
     }
 }

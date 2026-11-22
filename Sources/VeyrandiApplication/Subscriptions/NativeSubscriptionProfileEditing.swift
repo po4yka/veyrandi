@@ -18,7 +18,7 @@ extension NativeSubscriptionEditing {
         return try .init(
             subscription: subscription, rule: original.rule, recurrences: original.recurrences,
             terms: original.terms, access: original.access, reportingCurrency: original.reportingCurrency,
-            horizon: original.horizon)
+            horizon: original.horizon, actualLinks: original.actualLinks)
     }
 
     /// Starts tracking an ended subscription again with the same identity: new terms from `change.dates.start`.
@@ -34,7 +34,7 @@ extension NativeSubscriptionEditing {
         let grown = try SubscriptionPlan(
             subscription: original.subscription, rule: original.rule, recurrences: original.recurrences,
             terms: original.terms, access: original.access, reportingCurrency: original.reportingCurrency,
-            horizon: horizon)
+            horizon: horizon, actualLinks: original.actualLinks)
         return try datedChange(grown, change: change, at: instant)
     }
 }

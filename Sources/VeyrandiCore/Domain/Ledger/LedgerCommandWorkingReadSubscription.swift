@@ -39,6 +39,7 @@ extension LedgerCommandWorkingRead {
                 Set(old.access.map(\.id)).isSubset(of: Set(value.access.map(\.id)))
             else { throw DomainValidationError.invalidState("retained subscription identities") }
         }
+        let links = try subscriptionLinks(value, previous: old, reviewedAt: reviewedAt, at: instant)
         let removal = try subscriptionRemoval(value, previous: old)
         let subscription = try Subscription(
             id: value.subscription.id,
@@ -79,7 +80,30 @@ extension LedgerCommandWorkingRead {
         }
         let accepted = try SubscriptionPlan(
             subscription: subscription, rule: rule, recurrences: recurrences,
-            terms: terms, access: access, reportingCurrency: value.reportingCurrency, horizon: value.horizon)
+            terms: terms, access: access, reportingCurrency: value.reportingCurrency, horizon: value.horizon,
+            actualLinks: links)
         subscriptions.upsert(accepted, id: \.subscription.id)
+    }
+
+    private func subscriptionLinks(
+        _ value: SubscriptionPlan, previous: SubscriptionPlan?, reviewedAt: Date, at instant: Date
+    ) throws -> [SubscriptionActualLink] {
+        let previousLinks = Dictionary(uniqueKeysWithValues: (previous?.actualLinks ?? []).map { ($0.id, $0) })
+        return try value.actualLinks.map { link in
+            let old = previousLinks[link.id]
+            if old != link && link.metadata.state.hasFinancialEffect {
+                guard value.subscription.metadata.state.hasFinancialEffect,
+                    let actual = events.lazy.filter({ $0.metadata.state.hasFinancialEffect })
+                        .flatMap(\.components).first(where: { $0.id == link.actual.id }),
+                    value.acceptsCharge(actual), link.share.currency == actual.amount.currency,
+                    link.share.amount <= actual.amount.amount
+                else { throw DomainValidationError.invalidValue("subscription actual association") }
+            }
+            return try SubscriptionActualLink(
+                id: link.id,
+                metadata: subscriptionChildMetadata(
+                    link.metadata, previous: old?.metadata, reviewedAt: reviewedAt, at: instant),
+                subscription: link.subscription, actual: link.actual, share: link.share)
+        }
     }
 }
