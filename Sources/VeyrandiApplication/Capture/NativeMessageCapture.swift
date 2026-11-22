@@ -17,14 +17,28 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         self.receivedAt = receivedAt
     }
 
-    /// The text up to the capture limit. A longer text ends before its last started word; one word that is longer
-    /// than the limit has no white space, so it is cut at the limit.
+    /// Keep complete tokens, including numbers whose digit groups are separated by spaces.
     static func limited(_ text: String) -> String {
-        guard text.count > NativeCaptureInput.textLimit else { return text }
         let head = text.prefix(NativeCaptureInput.textLimit)
-        let next = text[head.endIndex]
-        guard !next.isWhitespace, let space = head.lastIndex(where: \.isWhitespace) else { return String(head) }
-        return String(head[..<space])
+        guard head.endIndex != text.endIndex else { return text }
+        let tail = text[head.endIndex...]
+        var retained = head
+        let cutsWord = tail.first?.isWhitespace == false && head.last?.isWhitespace == false
+        let joinsDigits =
+            tail.drop(while: \.isWhitespace).first?.isNumber == true
+            && head.last(where: { !$0.isWhitespace })?.isNumber == true
+        let cutsDigits = cutsWord && head.reversed().prefix(while: { !$0.isWhitespace }).contains(where: \.isNumber)
+        if cutsWord || joinsDigits {
+            while retained.last?.isWhitespace == true { retained = retained.dropLast() }
+            retained = retained.lastIndex(where: \.isWhitespace).map { retained[..<$0] } ?? retained.prefix(0)
+        }
+        if joinsDigits || cutsDigits {
+            while retained.last?.isNumber == true {
+                retained = retained.lastIndex(where: \.isWhitespace).map { retained[..<$0] } ?? retained.prefix(0)
+            }
+        }
+        while retained.last?.isWhitespace == true { retained = retained.dropLast() }
+        return String(retained)
     }
 
     /// True when the on-device reader finds an amount in the text. The app keeps no message without one, so the

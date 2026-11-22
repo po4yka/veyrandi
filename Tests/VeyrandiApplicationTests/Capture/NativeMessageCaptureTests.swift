@@ -44,6 +44,15 @@ struct NativeMessageCaptureTests {
         #expect(store.pending().isEmpty)
     }
 
+    @Test(arguments: ["$123.45", "1 234.56", "1\u{202F}234.56"])
+    func aShareBoundaryNeverCreatesASmallerAmount(_ amount: String) {
+        for keptCharacters in 1..<amount.count {
+            let padding = String(repeating: "x", count: NativeCaptureInput.textLimit - keptCharacters - 1)
+            let request = NativeMessageCaptureRequest(spaceID: nil, text: padding + " " + amount, receivedAt: .now)
+            #expect(!request.holdsAmount)
+        }
+    }
+
     @Test func aTextWithNoAmountHoldsNothingToKeep() {
         let now = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(NativeMessageCaptureRequest(spaceID: nil, text: "coffee 4.50", receivedAt: now).holdsAmount)

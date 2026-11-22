@@ -18,8 +18,7 @@ final class ShareViewController: UIViewController {
             if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
                 let text = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String
             {
-                // The app reads no more than the capture limit, so a very long note is cut here.
-                texts.append(String(text.prefix(NativeCaptureInput.textLimit)))
+                texts.append(text)
             } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
                 let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL
             {
@@ -35,12 +34,12 @@ final class ShareViewController: UIViewController {
         } else {
             saved = false
         }
-        show(saved: saved)
+        show(saved: saved, shortened: request.text != text)
     }
 
-    private func show(saved: Bool) {
+    private func show(saved: Bool, shortened: Bool) {
         let host = UIHostingController(
-            rootView: ShareResult(saved: saved) { [weak self] in
+            rootView: ShareResult(saved: saved, shortened: shortened) { [weak self] in
                 self?.extensionContext?.completeRequest(returningItems: nil)
             })
         addChild(host)
@@ -53,6 +52,7 @@ final class ShareViewController: UIViewController {
 
 private struct ShareResult: View {
     let saved: Bool
+    let shortened: Bool
     let done: () -> Void
 
     var body: some View {
@@ -62,6 +62,10 @@ private struct ShareResult: View {
                     .foregroundStyle(.secondary)
                 Text(saved ? "Saved for review in Veyrandi." : "Nothing was saved. Share text with an amount.")
                     .multilineTextAlignment(.center)
+                if shortened {
+                    Text("The end of the shared text was too long to read.")
+                        .multilineTextAlignment(.center)
+                }
             }
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
