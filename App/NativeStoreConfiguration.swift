@@ -193,18 +193,12 @@ struct NativeStoreConfiguration: Sendable {
         let reviews = try await store(.reviews) {
             try SwiftDataLedgerCommandReviewStore(storeURL: $0, spaceID: activeSpaceID)
         }
-        var executor: any NativeReviewedCommandExecutor = SwiftDataReviewedCommandExecutor(
-            ledger: ledger, reviews: reviews)
-        #if DEBUG
-            let failureRequested = ProcessInfo.processInfo.arguments.contains("-native-test-review-save-failure")
-            if isolatedNamespace != nil, failureRequested {
-                executor = NativeReviewTestingExecutor(
-                    writable: ledger, reviews: reviews, url: activeURL, spaceID: activeSpaceID, owner: localOwner)
-            }
-        #endif
+        let executor = reviewedExecutor(ledger: ledger, reviews: reviews)
         return NativeLocalServices(
             ledger: ledger,
-            drafts: try await store(.entryDrafts) { try SwiftDataEntryDraftStore(storeURL: $0, spaceID: activeSpaceID) },
+            drafts: try await store(.entryDrafts) {
+                try SwiftDataEntryDraftStore(storeURL: $0, spaceID: activeSpaceID)
+            },
             history: try await store(.analysisHistory) {
                 try SwiftDataAnalysisHistoryStore(storeURL: $0, spaceID: activeSpaceID)
             },
@@ -221,6 +215,21 @@ struct NativeStoreConfiguration: Sendable {
             attachments: try? SwiftDataAttachmentStore(
                 storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)
         )
+    }
+
+    private func reviewedExecutor(
+        ledger: SwiftDataLedgerRepository, reviews: SwiftDataLedgerCommandReviewStore
+    ) -> any NativeReviewedCommandExecutor {
+        var executor: any NativeReviewedCommandExecutor = SwiftDataReviewedCommandExecutor(
+            ledger: ledger, reviews: reviews)
+        #if DEBUG
+            let failureRequested = ProcessInfo.processInfo.arguments.contains("-native-test-review-save-failure")
+            if isolatedNamespace != nil, failureRequested {
+                executor = NativeReviewTestingExecutor(
+                    writable: ledger, reviews: reviews, url: activeURL, spaceID: activeSpaceID, owner: localOwner)
+            }
+        #endif
+        return executor
     }
 
 }

@@ -26,10 +26,11 @@ struct NativeFirstLaunchView: View {
             if let selected {
                 NativeAppView(
                     configuration: selected, demoAction: exampleAction,
-                    resetExample: example ? { await resetExample() } : nil)
-                    .id(selected.spaceID)
-                    .environment(\.nativeOverviewReferenceDate, referenceDate)
-                    .environment(\.nativeOverviewValuationInstant, valuationInstant)
+                    resetExample: example ? { await resetExample() } : nil
+                )
+                .id(selected.spaceID)
+                .environment(\.nativeOverviewReferenceDate, referenceDate)
+                .environment(\.nativeOverviewValuationInstant, valuationInstant)
             } else if failed {
                 ContentUnavailableView {
                     if example {
@@ -202,6 +203,9 @@ struct NativeFirstLaunchView: View {
         UserDefaults.standard.set(true, forKey: choiceKey(personal))
         referenceDate = nil; valuationInstant = nil; example = false; failed = false; selected = personal
     }
+}
+
+extension NativeFirstLaunchView {
     /// Deletes only the example space and opens a freshly seeded example. Personal stores are not touched.
     private func resetExample() async {
         guard let personal, example, !opening, !leavingExample else { return }

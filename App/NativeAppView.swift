@@ -1,5 +1,4 @@
 import Foundation
-import OSLog
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
@@ -71,34 +70,9 @@ struct NativeAppView: View {
             } else if emptyLocalRegistry, let localBooks {
                 NativeEmptyLocalBooks(session: localBooks)
             } else if failed {
-                ContentUnavailableView {
-                    Label {
-                        if demoAction != nil {
-                            Text(
-                                "The example could not be opened. Your data is kept.",
-                                bundle: VeyrandiTypography.localizationBundle)
-                        } else {
-                            Text("Your records could not be opened.", bundle: VeyrandiTypography.localizationBundle)
-                        }
-                    } icon: {
-                        Image(systemName: "exclamationmark.circle")
-                    }
-                } actions: {
-                    if resetExample != nil {
-                        Button(action: requestExampleReset) {
-                            Text("Reset example", bundle: VeyrandiTypography.localizationBundle)
-                        }
-                        .accessibilityIdentifier("native.example.reset")
-                        .disabled(opening || leavingExample)
-                    } else {
-                        Button {
-                            Task { await open() }
-                        } label: {
-                            Text("Retry", bundle: VeyrandiTypography.localizationBundle)
-                        }
-                        .disabled(opening)
-                    }
-                }
+                NativeOpenFailure(
+                    isExample: demoAction != nil, reset: resetExample.map { _ in requestExampleReset },
+                    retry: { Task { await open() } }, opening: opening, leavingExample: leavingExample)
             } else {
                 ProgressView()
             }
@@ -287,26 +261,32 @@ extension NativeAppView {
         aiSettings = assistant.settings; attachments = repository.attachments
         attachmentsUnavailable = repository.attachments == nil
         capture = assistant.capture; analysis = assistant.analysis
-        await configureOverview(
+        overview = await NativeMountComposition.overviewSession(
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
         purchases = await NativePurchaseComposition.session(
             repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
         life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
         ledger = NativeLedgerComposition.session(repository, preferences: preferences, configuration: selected)
-        sync = NativeSyncComposition.session((ledger, repository), registry, (configuration, selected), demoAction) {
-            await select($0, registry: registry, configuration: configuration)
-        }
-        sharing = NativeSyncComposition.sharingSession(
-            registry, (configuration, selected), bookName: book.name, demoAction
-        ) {
-            await select($0, registry: registry, configuration: configuration)
-        }
+        configureSync(repository, registry: registry, configurations: (configuration, selected), bookName: book.name)
         deviceServices.mount(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         let hidden = shell.amountsHidden
         shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
         emptyLocalRegistry = false
         await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)
+    }
+
+    private func configureSync(
+        _ repository: NativeLocalServices, registry: SwiftDataLocalDataRegistry,
+        configurations: (base: NativeStoreConfiguration, selected: NativeStoreConfiguration), bookName: String
+    ) {
+        let configuration = configurations.base
+        sync = NativeSyncComposition.session((ledger, repository), registry, configurations, demoAction) {
+            await select($0, registry: registry, configuration: configuration)
+        }
+        sharing = NativeSyncComposition.sharingSession(registry, configurations, bookName: bookName, demoAction) {
+            await select($0, registry: registry, configuration: configuration)
+        }
     }
 
     private func loadLocalBooks(
@@ -332,17 +312,6 @@ extension NativeAppView {
             services: NativeLedgerComposition.exportServices(deliveries: deliveries),
             capture: { try await capture.service.capture(spaceIDs: $0, at: $1, format: $2) },
             mayDisclose: { mayDisclose })
-    }
-
-    private func configureOverview(store: any NativeOverviewStore, read: FinancialEngineRead, namespace: UUID?) async {
-        var scopedStore = store
-        #if DEBUG
-            scopedStore = NativeOverviewTestComposition.store(store, namespace: namespace, read: read)
-        #endif
-        let session = NativeOverviewContentSession(
-            store: scopedStore, scope: .init(ownerID: read.basis.principal, spaceID: read.basis.spaceID))
-        await session.load()
-        overview = session
     }
 
     private func select(
@@ -400,21 +369,9 @@ extension NativeAppView {
         deliveries: SwiftDataDeferredDeliveryStore, aiPreferences: SwiftDataAIPreferencesStore
     ) {
         dataDeletion = NativeDataDeletionSession(
-            services: .init(
-                registry: registry,
-                cleanup: NativeDataAggregateDeletionRecovery(
-                    registry: registry, files: registry, deliveries: deliveries,
-                    aiPreferences: aiPreferences),
-                source: { spaceID in
-                    let current = try await registry.read()
-                    guard let descriptor = current.books.first(where: { $0.spaceID == spaceID }) else {
-                        throw DomainValidationError.scopeMismatch
-                    }
-                    var selected = configuration
-                    selected.selectedBook = descriptor
-                    return try await selected.open().ledger.read(spaceID: spaceID)
-                },
-                copies: NativeSyncComposition.copyDeletion(configuration, isExample: demoAction != nil)),
+            services: NativeMountComposition.deletionServices(
+                registry: registry, configuration: configuration, deliveries: deliveries,
+                aiPreferences: aiPreferences, isExample: demoAction != nil),
             mayDisclose: { mayDisclose },
             onRetired: { _ in invalidateFinancialMount() },
             onContinue: { await select($0, registry: registry, configuration: configuration) })
@@ -423,29 +380,8 @@ extension NativeAppView {
     private func configureRestore(
         registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration
     ) throws {
-        var restoreStore: any NativeLocalRestoreRecoveryStore = registry
-        #if DEBUG
-            restoreStore = try NativeRestorePreparationTesting.store(registry: registry, configuration: configuration)
-        #endif
-        let archives = NativeDataArchiveEncoder()
-        let backup = CryptoKitNativeBackupProtection()
         dataRestore = NativeDataRestoreSession(
-            services: .init(
-                registry: registry, store: restoreStore,
-                preparation: .init(files: NativeLocalBackupFileReader(), encoder: archives, protection: backup),
-                recovery: .init(
-                    store: restoreStore, encoding: NativeLocalRestoreIntentCodec(), archives: archives,
-                    backup: backup, protection: CryptoKitRestoreIntentProtection()),
-                source: { spaceID in
-                    let current = try await registry.read()
-                    guard let descriptor = current.books.first(where: { $0.spaceID == spaceID }) else {
-                        throw DomainValidationError.scopeMismatch
-                    }
-                    var selected = configuration
-                    selected.selectedBook = descriptor
-                    let services = try await selected.open()
-                    return try await services.ledger.read(spaceID: spaceID)
-                }),
+            services: try NativeMountComposition.restoreServices(registry: registry, configuration: configuration),
             mayDisclose: { mayDisclose },
             onAccepted: { await select($0, registry: registry, configuration: configuration) })
     }
@@ -477,29 +413,5 @@ private extension NativeAppView {
     func followDeviceTimeZone() async {
         guard let notifications else { return }
         await NativeNotificationComposition.followDeviceTimeZone(notifications, namespace: notificationNamespace)
-    }
-}
-
-/// Records why opening a book or leaving the example failed. The stage, domain, and code are public; the
-/// description can contain store paths or values, so it stays private.
-enum NativeStoreLog {
-    private static let logger = Logger(subsystem: "dev.po4yka.veyrandi", category: "store")
-
-    static func failure(_ stage: String, _ error: any Error) {
-        let bridged = error as NSError
-        logger.error(
-            """
-            \(stage, privacy: .public) failed: \(bridged.domain, privacy: .public) \(bridged.code, privacy: .public) \
-            \(String(reflecting: error), privacy: .private)
-            """)
-    }
-
-    /// Runs one store step. A failure logs the step name, for example a store file name, and throws the same error,
-    /// so callers keep their error handling. The name must not contain paths or user values.
-    static func step<T>(_ name: String, _ body: () async throws -> T) async throws -> T {
-        do { return try await body() } catch {
-            if !(error is CancellationError) { failure("store \(name)", error) }
-            throw error
-        }
     }
 }
