@@ -79,11 +79,14 @@
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.locale) private var locale
         @State private var session = NativeAnalyticsSession()
         @State private var loaded: NativeAnalyticsInput?
 
         private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
-        private var firstWeekday: Int { referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1 }
+        private var firstWeekday: Int {
+            NativeAnalyticsSession.firstWeekday(referenceDate: referenceDate, locale: locale)
+        }
 
         private var input: NativeAnalyticsInput? {
             guard let read = ledger?.financialRead, let preferences = currency?.value,

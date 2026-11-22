@@ -47,6 +47,11 @@
         private var shownMonth: NativeStoryMonth? { month ?? today.map(NativeStoryMonth.init(containing:)) }
         private var firstWeekday: Int { NativeCalendarWeekStart.firstWeekday(locale) }
 
+        private struct RecordedRequest: Hashable {
+            let input: NativeMonthReportInput?
+            let firstWeekday: Int
+        }
+
         private var input: NativeMonthReportInput? {
             guard let shownMonth else { return nil }
             return .make(
@@ -79,7 +84,7 @@
             .accessibilityIdentifier("native.calendar.page")
             .navigationTitle(Text.shell("Calendar"))
             .toolbarTitleDisplayMode(.inline)
-            .task(id: input) { await load() }
+            .task(id: RecordedRequest(input: input, firstWeekday: firstWeekday)) { await load() }
             .task(id: plannedRequest?.key) { await loadPlanned() }
             .sheet(item: $occurrence) { NativeOccurrenceRouteSheet(route: $0) }
             .sheet(isPresented: $subscriptionPicker, onDismiss: openChosenSubscription) {

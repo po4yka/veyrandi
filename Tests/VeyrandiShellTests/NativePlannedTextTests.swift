@@ -153,5 +153,14 @@
             #expect(text.tileLabel(current, today: today).contains("Today"))
             #expect(text.tileLabel(current, today: today).contains("1 planned item"))
         }
+        @Test func analyticsUsesTheSameWeekStartAsTheCalendar() {
+            let sunday = Locale(identifier: "en_US")
+            let monday = Locale(identifier: "en_GB")
+            #expect(NativeCalendarWeekStart.firstWeekday(sunday) == 1)
+            #expect(NativeCalendarWeekStart.firstWeekday(monday) == 2)
+            #expect(NativeAnalyticsSession.firstWeekday(referenceDate: nil, locale: sunday) == 7)
+            #expect(NativeAnalyticsSession.firstWeekday(referenceDate: nil, locale: monday) == 1)
+        }
+
     }
 #endif
