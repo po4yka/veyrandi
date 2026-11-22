@@ -137,7 +137,8 @@ public struct NativeImportCommand {
             dates: .init(financialDate: date, bank: .init(booking: date), recordedAt: instant),
             content: .init(
                 components: [component], movements: [movement], classifications: splits,
-                annotations: .init(note: row.note.isEmpty ? nil : String(row.note.prefix(500)))))
+                annotations: .init(note: row.note.isEmpty ? nil : String(row.note.prefix(500)))),
+            bankImportRow: NativeImportIdentity.bankRow(digest: file.digest, row: row.id))
     }
 
     func unit(of row: NativeImportRow, units: [String: AccountUnit]) throws -> AccountUnit {

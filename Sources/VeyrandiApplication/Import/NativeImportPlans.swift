@@ -92,6 +92,8 @@ enum NativeImportIdentity {
             ))
     }
 
+    static func bankRow(digest: String, row: String) -> UUID { uuid([digest, "bank-row", row]) }
+
     static func event(space: SpaceID, digest: String, row: String, generation: Int) -> EntityID<LedgerEvent> {
         .init(uuid([space.rawValue.uuidString, digest, "event", row, String(generation)]))
     }

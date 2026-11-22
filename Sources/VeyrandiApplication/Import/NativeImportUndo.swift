@@ -3,6 +3,8 @@ public import Foundation
 public import VeyrandiCore
 
 extension NativeImportCommand {
+    static let undoReason = "Undo bank import"
+
     /// Undo import: one Trash group holds the records of the import, so Trash can bring them back. The accounts,
     /// categories, and repeating payments that the import created are archived, unless another record, category,
     /// or payment record now uses them.
@@ -31,7 +33,7 @@ extension NativeImportCommand {
         let digest = SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
-            operations: operations, authorDeviceID: deviceID)
+            operations: operations, authorDeviceID: deviceID, reason: undoReason)
         _ = try book.applying(command, at: instant)
         return command
     }

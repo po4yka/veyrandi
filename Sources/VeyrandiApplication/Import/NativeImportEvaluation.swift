@@ -12,6 +12,8 @@ public struct NativeImportEvaluation {
     let dateFormatter: DateFormatter
     /// Lookups built once, so each row costs a constant number of reads of the book.
     let events: [EntityID<LedgerEvent>: Bool]
+    private let undoGroups: [Set<EntityID<LedgerEvent>>]
+    let importedRows: Set<UUID>
     let matches: NativeRecordMatchIndex
     let counterparties: [String: Counterparty]
 
@@ -51,6 +53,13 @@ public struct NativeImportEvaluation {
         dateFormatter = NativeImportValues.formatter(settings.dateFormat)
         events = Dictionary(
             book.events.map { ($0.id, $0.metadata.state.hasFinancialEffect) }, uniquingKeysWith: { first, _ in first })
+        let undoCommands = Set(book.journal.filter { $0.command.reason == NativeImportCommand.undoReason }
+            .map { $0.result.id })
+        let groups = book.trash.filter { undoCommands.contains($0.group.removalCommand.id) }
+            .map { Set($0.priorEvents.map(\.id)) }
+        undoGroups = groups
+        let undone = groups.reduce(into: Set<EntityID<LedgerEvent>>()) { $0.formUnion($1) }
+        importedRows = Set(book.events.filter { !undone.contains($0.id) }.compactMap(\.bankImportRow))
         matches = NativeRecordMatchIndex(book: book)
         var payees: [String: Counterparty] = [:]
         for payee in book.catalog.counterparties where payee.metadata.state.isActive {
@@ -88,7 +97,7 @@ public struct NativeImportEvaluation {
             }
             let removedTogether =
                 !known.isEmpty && !known.contains { events[$0] == true }
-                && book.trash.contains { Set($0.priorEvents.map(\.id)).isSuperset(of: known) }
+                && undoGroups.contains { $0.isSuperset(of: known) }
             guard removedTogether else { return generation }
             generation += 1
         }

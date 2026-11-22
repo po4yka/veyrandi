@@ -199,6 +199,37 @@ struct NativeImportUndoTests {
         #expect(context.preview.rows.map(\.state) == Array(repeating: .duplicate, count: 2))
     }
 
+    @Test("Moving the only imported record to Trash does not allow reimport")
+    func singleRecordTrashStaysImported() throws {
+        var context = try context("Date,Amount,Payee\n2026-09-24,-12.50,Bakery\n")
+        let fixture = context.fixture
+        _ = try context.commit(at: fixture.instant)
+        let event = try #require(context.book.events.first)
+        let trash = try NativeRecordActions.trash(
+            [.init(spaceID: fixture.space, id: event.id)], book: context.book, deviceID: fixture.device,
+            operationID: UUID(), at: fixture.instant)
+        context.book = try context.book.applying(trash, at: fixture.instant).book
+
+        #expect(context.preview.rows.map(\.state) == [.duplicate])
+        #expect(!context.preview.canCommit)
+    }
+
+    @Test("Restoring an undone import cannot duplicate a reimported row")
+    func restoreAfterReimportIsRefused() throws {
+        var context = try context("Date,Amount,Payee\n2026-09-24,-12.50,Bakery\n")
+        let fixture = context.fixture
+        let imported = try context.commit(at: fixture.instant)
+        try context.undo(imported, at: fixture.instant.addingTimeInterval(1))
+        _ = try context.commit(at: fixture.instant.addingTimeInterval(2))
+        let group = try #require(context.book.trash.first?.group)
+        #expect(throws: DomainValidationError.duplicateIdentity) {
+            try NativeRecordActions.restore(
+                .init(spaceID: fixture.space, id: group.id), book: context.book, deviceID: fixture.device,
+                operationID: UUID(), at: fixture.instant.addingTimeInterval(3))
+        }
+        #expect(try balance(fixture.sourceUnit, context) == Money("487.50", currency: .eur))
+    }
+
     @Test("Undo fails when the records already left the book")
     func undoOfRemovedRecordsFails() throws {
         var context = try context()

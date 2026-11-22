@@ -125,7 +125,9 @@ extension NativeImportEvaluation {
         if !issues.isEmpty { return .failed(Array(Set(issues)).sorted { $0.rawValue < $1.rawValue }) }
         let event = NativeImportIdentity.event(
             space: book.spaceID, digest: file.digest, row: draft.id, generation: generation)
-        if events[event] != nil { return .duplicate }
+        if events[event] != nil || importedRows.contains(NativeImportIdentity.bankRow(digest: file.digest, row: draft.id)) {
+            return .duplicate
+        }
         if let match, !settings.keptDuplicates.contains(draft.id) { return .possibleDuplicate(match) }
         return .ready
     }

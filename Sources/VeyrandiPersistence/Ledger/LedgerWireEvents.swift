@@ -105,11 +105,14 @@ struct LedgerWireEvent: Codable {
     let metadata: LedgerWireMetadata
     let dates: LedgerWireDates
     let content: LedgerWireContent
+    let bankImportRow: UUID?
     init(_ value: LedgerEvent) {
         id = value.id.rawValue; metadata = .init(value.metadata); dates = .init(value.dates)
-        content = .init(value.content)
+        content = .init(value.content); bankImportRow = value.bankImportRow
     }
     func value(units: [UUID: AccountUnit]) throws -> LedgerEvent {
-        try .init(id: .init(id), metadata: metadata.value(), dates: dates.value(), content: content.value(units: units))
+        try .init(
+            id: .init(id), metadata: metadata.value(), dates: dates.value(), content: content.value(units: units),
+            bankImportRow: bankImportRow)
     }
 }

@@ -1,3 +1,5 @@
+public import Foundation
+
 public enum ComponentPurpose: String, Hashable, Sendable, CaseIterable {
     case expense, income, transferPrincipal, fee, refund, interest, reconciliation
     case assetPrincipal, debtPrincipal, depositExposure, depositReturn, retainedDeposit
@@ -109,12 +111,14 @@ public struct LedgerEvent: Hashable, DomainEntity {
     public let metadata: RecordMetadata
     public let dates: DateRoles
     public let content: LedgerEventContent
+    /// Stable source identity across attempts to import one bank-file row.
+    public let bankImportRow: UUID?
     public var components: [EventComponent] { content.components }
     public var movements: [AccountMovement] { content.movements }
 
     public init(
         id: EntityID<LedgerEvent> = .init(), metadata: RecordMetadata,
-        dates: DateRoles, content: LedgerEventContent
+        dates: DateRoles, content: LedgerEventContent, bankImportRow: UUID? = nil
     ) throws {
         guard !content.components.isEmpty, !content.movements.isEmpty else {
             throw DomainValidationError.invalidValue("empty financial event")
@@ -123,6 +127,7 @@ public struct LedgerEvent: Hashable, DomainEntity {
         self.metadata = metadata
         self.dates = dates
         self.content = content
+        self.bankImportRow = bankImportRow
         try validateReferences()
         try validateTagLinks()
         try validateFinancialLifecycle()

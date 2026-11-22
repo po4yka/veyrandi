@@ -135,6 +135,9 @@ struct LedgerCommandWorkingRead {
         {
             throw DomainValidationError.invalidState("distribution cash requires reviewed command")
         }
+        if let old, let row = value.bankImportRow, old.bankImportRow != row {
+            throw DomainValidationError.conflict
+        }
         try DepositReturnCash.validate(value, previous: old, events: events)
         let updated = try rebasedEvent(value, previous: old, at: instant)
         events.upsert(updated, id: \.id)
@@ -251,7 +254,8 @@ extension LedgerCommandWorkingRead {
             id: value.id, metadata: metadata, dates: value.dates,
             content: .init(
                 components: components, movements: movements, classifications: classifications,
-                tagLinks: value.content.tagLinks, annotations: value.content.annotations))
+                tagLinks: value.content.tagLinks, annotations: value.content.annotations),
+            bankImportRow: previous?.bankImportRow ?? value.bankImportRow)
     }
 }
 
