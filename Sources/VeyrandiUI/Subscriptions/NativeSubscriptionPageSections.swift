@@ -264,14 +264,18 @@
                 let accepted = Set(plan.effectiveActualLinks(in: book).map(\.id))
                 Section {
                     ForEach(plan.actualLinks, id: \.id) { link in
-                        if accepted.contains(link.id), let event = book.events.first(where: {
-                            $0.components.contains { $0.id == link.actual.id }
-                        }) {
+                        if accepted.contains(link.id),
+                            let event = book.events.first(where: {
+                                $0.components.contains { $0.id == link.actual.id }
+                            })
+                        {
                             NativeTransactionRow(event: event)
                         } else {
                             Text.shell("Unavailable")
                         }
-                        Button { Task { await change(link.actual.id, linked: false) } } label: {
+                        Button {
+                            Task { await change(link.actual.id, linked: false) }
+                        } label: {
                             Text.shell("Unlink")
                         }
                         .buttonStyle(.borderless)
@@ -319,8 +323,9 @@
             saving = true
             defer { saving = false }
             let instant = NativeFinancialDay.instant(referenceDate)
-            guard let edited = try? NativeSubscriptionStatus.changingChargeLink(
-                component, linked: linked, plan: original, book: book, on: today, at: instant)
+            guard
+                let edited = try? NativeSubscriptionStatus.changingChargeLink(
+                    component, linked: linked, plan: original, book: book, on: today, at: instant)
             else { failed = true; return }
             failed = await !NativeSubscriptionQuickSave.save(
                 edited, original: original, ledger: ledger, today: today, at: instant)

@@ -51,8 +51,9 @@ public struct NativeImportEvaluation {
         dateFormatter = NativeImportValues.formatter(settings.dateFormat)
         events = Dictionary(
             book.events.map { ($0.id, $0.metadata.state.hasFinancialEffect) }, uniquingKeysWith: { first, _ in first })
-        let undoCommands = Set(book.journal.filter { $0.command.reason == NativeImportCommand.undoReason }
-            .map { $0.result.id })
+        let undoCommands = Set(
+            book.journal.filter { $0.command.reason == NativeImportCommand.undoReason }
+                .map { $0.result.id })
         let groups = book.trash.filter { undoCommands.contains($0.group.removalCommand.id) }
             .map { Set($0.priorEvents.map(\.id)) }
         undoGroups = groups

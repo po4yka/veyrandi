@@ -29,11 +29,13 @@ extension SubscriptionPlan {
     /// Corrections and Trash can make an old link unavailable while its identity stays in the plan.
     public func effectiveActualLinks(in book: LedgerBook) -> [SubscriptionActualLink] {
         guard subscription.metadata.state.hasFinancialEffect, !actualLinks.isEmpty else { return [] }
-        let parts = Dictionary(uniqueKeysWithValues: book.events
-            .filter { $0.metadata.state.hasFinancialEffect }.flatMap(\.components).map { ($0.id, $0) })
+        let parts = Dictionary(
+            uniqueKeysWithValues: book.events
+                .filter { $0.metadata.state.hasFinancialEffect }.flatMap(\.components).map { ($0.id, $0) })
         return actualLinks.filter { link in
             guard link.metadata.state.hasFinancialEffect, let part = parts[link.actual.id] else { return false }
-            return acceptsCharge(part) && link.share.currency == part.amount.currency && link.share.amount <= part.amount.amount
+            return acceptsCharge(part) && link.share.currency == part.amount.currency
+                && link.share.amount <= part.amount.amount
         }
     }
 }

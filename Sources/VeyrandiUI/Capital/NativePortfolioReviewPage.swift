@@ -82,7 +82,9 @@
             .navigationTitle(Text.shell("Portfolio review")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.portfolio")
             .sheet(isPresented: $editing) {
-                if let review, let query { NativePortfolioTargetsForm(lines: review.lines, locale: locale, query: query) }
+                if let review, let query {
+                    NativePortfolioTargetsForm(lines: review.lines, locale: locale, query: query)
+                }
             }
         }
 

@@ -15,7 +15,8 @@ struct NativeCapitalSnapshotTests {
         _ fixture: NativeLedgerFixture, _ book: LedgerBook, today: FinancialDate
     ) throws -> NativeOverviewCapital {
         try NativeOverviewProjection.calculate(
-            read: fixture.read(book), query: query(fixture, today: today)).capital
+            read: fixture.read(book), query: query(fixture, today: today)
+        ).capital
     }
 
     private func query(_ fixture: NativeLedgerFixture, today: FinancialDate) throws -> NativeOverviewQuery {
@@ -95,15 +96,18 @@ struct NativeCapitalSnapshotTests {
         ]
         let operations = try dates.map { date in
             try LedgerCommandOperation.capitalSnapshot(
-                .init(metadata: metadata, date: date, origin: .monthEnd, currency: .eur,
+                .init(
+                    metadata: metadata, date: date, origin: .monthEnd, currency: .eur,
                     assets: nil, liabilities: nil, netWorth: nil))
         }
         let stored = try book.applying(
-            fixture.command("existing snapshots", operations), at: fixture.instant).book
+            fixture.command("existing snapshots", operations), at: fixture.instant
+        ).book
         let today = try FinancialDate(year: 2026, month: 11, day: 4)
-        let prepared = try #require(try NativeCapitalSnapshotPreparation.monthEnds(
-            query: query(fixture, today: today), read: fixture.read(stored), deviceID: fixture.device,
-            at: fixture.instant))
+        let prepared = try #require(
+            try NativeCapitalSnapshotPreparation.monthEnds(
+                query: query(fixture, today: today), read: fixture.read(stored), deviceID: fixture.device,
+                at: fixture.instant))
         #expect(prepared.snapshots.map { $0.date.month } == Array(1...9))
         #expect(prepared.snapshots[1].date.day == 28)
         let saved = try stored.applying(prepared.command, at: fixture.instant).book

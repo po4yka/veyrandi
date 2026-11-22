@@ -116,8 +116,9 @@ public enum NativeSubscriptionStatus {
     public static func chargeChoices(
         _ plan: SubscriptionPlan, book: LedgerBook, through day: FinancialDate
     ) -> [(event: LedgerEvent, component: EventComponent)] {
-        let used = Set(book.planning.subscriptions.filter { $0.subscription.metadata.state.hasFinancialEffect }
-            .flatMap(\.actualLinks).filter { $0.metadata.state.hasFinancialEffect }.map(\.actual.id))
+        let used = Set(
+            book.planning.subscriptions.filter { $0.subscription.metadata.state.hasFinancialEffect }
+                .flatMap(\.actualLinks).filter { $0.metadata.state.hasFinancialEffect }.map(\.actual.id))
         return book.events.filter { $0.metadata.state.hasFinancialEffect && $0.dates.financialDate <= day }
             .sorted { $0.dates.financialDate > $1.dates.financialDate }
             .flatMap { event in
@@ -132,14 +133,17 @@ public enum NativeSubscriptionStatus {
         var links = plan.actualLinks
         if linked {
             guard
-                let choice = chargeChoices(plan, book: book, through: day).first(where: { $0.component.id == component }),
+                let choice = chargeChoices(plan, book: book, through: day).first(where: { $0.component.id == component }
+                ),
                 !links.contains(where: { $0.actual.id == component })
             else { throw DomainValidationError.conflict }
             let space = plan.subscription.metadata.spaceID
-            links.append(try .init(
-                metadata: RecordMetadata(spaceID: space, createdAt: instant),
-                subscription: .init(spaceID: space, id: plan.subscription.id), actual: .init(spaceID: space, id: component),
-                share: choice.component.amount))
+            links.append(
+                try .init(
+                    metadata: RecordMetadata(spaceID: space, createdAt: instant),
+                    subscription: .init(spaceID: space, id: plan.subscription.id),
+                    actual: .init(spaceID: space, id: component),
+                    share: choice.component.amount))
         } else {
             guard let index = links.firstIndex(where: { $0.actual.id == component }) else {
                 throw DomainValidationError.missingReference("subscription charge link")

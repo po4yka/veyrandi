@@ -69,15 +69,17 @@ struct NativeSubscriptionPreparationTests {
         let accepted = try #require(decoded.planning.subscriptions.first)
         #expect(decoded == book)
         #expect(accepted.effectiveActualLinks(in: decoded).map(\.actual.id) == [component])
-        #expect(try NativeSubscriptionStatus.paidThisYear(accepted, read: fixture.read(decoded), on: fixture.day)
-            == Money("20", currency: .eur))
+        #expect(
+            try NativeSubscriptionStatus.paidThisYear(accepted, read: fixture.read(decoded), on: fixture.day)
+                == Money("20", currency: .eur))
 
         let restored = try LedgerRestore.rebuild(decoded, destination: SpaceID()).book
         #expect(restored.planning.subscriptions.first?.effectiveActualLinks(in: restored).count == 1)
 
         let removed = try NativeSubscriptionStatus.changingChargeLink(
             component, linked: false, plan: accepted, book: decoded, on: fixture.day, at: fixture.instant)
-        let unlink = try helpers.ownerCommand(removed, original: accepted, read: fixture.read(decoded), fixture: fixture)
+        let unlink = try helpers.ownerCommand(
+            removed, original: accepted, read: fixture.read(decoded), fixture: fixture)
         let unlinked = try decoded.applying(unlink, at: fixture.instant).book
         #expect(unlinked.planning.subscriptions.first?.actualLinks.isEmpty == true)
         #expect(unlinked.events == decoded.events)

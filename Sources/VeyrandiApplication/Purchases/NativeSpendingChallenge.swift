@@ -125,7 +125,8 @@ public enum NativeChallenges {
         var result: [NativeChallengeExpense] = []
         for event in ledger.events
         where event.metadata.state.hasFinancialEffect && event.dates.financialDate <= cutoff
-            && challenge.period.contains(event.dates.financialDate) {
+            && challenge.period.contains(event.dates.financialDate)
+        {
             var totals: [String: Money] = [:]
             for component in event.components where [.expense, .refund].contains(component.purpose) {
                 let scoped = try scopedAmount(component, event: event, challenge: challenge, records: records)

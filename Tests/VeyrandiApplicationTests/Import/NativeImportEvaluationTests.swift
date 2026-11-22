@@ -98,8 +98,10 @@ struct NativeImportEvaluationTests {
         let opening = try AccountOpening(
             metadata: metadata, unit: unit, amount: Money("200", currency: .eur), date: fixture.day)
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
-            .applying(fixture.command("another account", [.account(other), .unit(unit), .opening(opening)]),
-                at: fixture.instant).book
+            .applying(
+                fixture.command("another account", [.account(other), .unit(unit), .opening(opening)]),
+                at: fixture.instant
+            ).book
         let file = try NativeImportFile.open(
             Data("Date,Amount,Account,Currency\n2026-09-24,-12.50,Source,EUR\n".utf8), fileName: "bank.csv")
         var settings = NativeImportSettings.suggested(for: file, target: fixture.sourceUnit.id)
@@ -114,10 +116,12 @@ struct NativeImportEvaluationTests {
         let command = try NativeImportCommand.prepare(
             preview, file: file, read: fixture.read(book), deviceID: fixture.device, instant: fixture.instant)
         let result = try book.applying(command, at: fixture.instant).book
-        #expect(try result.balance(for: fixture.sourceOpening.accountUnit, asOf: fixture.day).basis
-            == .anchored(Money("487.50", currency: .eur)))
-        #expect(try result.balance(for: opening.accountUnit, asOf: fixture.day).basis
-            == .anchored(Money("200", currency: .eur)))
+        #expect(
+            try result.balance(for: fixture.sourceOpening.accountUnit, asOf: fixture.day).basis
+                == .anchored(Money("487.50", currency: .eur)))
+        #expect(
+            try result.balance(for: opening.accountUnit, asOf: fixture.day).basis
+                == .anchored(Money("200", currency: .eur)))
     }
 
     @Test("The commit writes accounts, groups, categories, and records once; a second import finds duplicates")

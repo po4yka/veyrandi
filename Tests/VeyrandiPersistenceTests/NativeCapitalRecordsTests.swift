@@ -114,7 +114,8 @@ struct NativePortfolioReviewTests {
             position: original.position, costCurrency: .eur, records: .init(lots: [lot], corporateLots: [adjustment]))
         let book = try LedgerBook(
             spaceID: fixture.space, accounts: base.accounts, units: base.units, openings: base.openings,
-            capital: .init(assets: [updated, base.capital.assets[1], try InvestmentAsset(asset: target)],
+            capital: .init(
+                assets: [updated, base.capital.assets[1], try InvestmentAsset(asset: target)],
                 holdings: [holding, base.capital.holdings[1]]))
         let read = try fixture.read(book)
         let query = try query(fixture)

@@ -156,7 +156,8 @@ struct LedgerWireSubscription: Codable {
             rule: .init(
                 id: .init(ruleID), metadata: ruleMetadata.value(), name: ruleName, terms: ruleTerms.map { $0.value() }),
             recurrences: recurrences.map { try $0.value() }, terms: terms.map { try $0.value() },
-            access: access.map { try $0.value() }, reportingCurrency: Currency(code: currency), horizon: horizon.value(),
+            access: access.map { try $0.value() }, reportingCurrency: Currency(code: currency),
+            horizon: horizon.value(),
             actualLinks: actualLinks.map { try $0.value() }
         )
     }
