@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Veyrandi reads the image on this iPhone. You can choose to attach it to the record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi reads the image on this iPhone. You can choose to attach it to the record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi считывает изображение на этом iPhone. Вы можете прикрепить его к записи."
+          }
+        }
+      }
+    },
     "Could not open the folder. Choose it again." : {
       "extractionState" : "manual",
       "localizations" : {

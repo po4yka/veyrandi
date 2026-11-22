@@ -84,7 +84,7 @@
                 .accessibilityIdentifier("native.capture.image.library")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("The image is read on this iPhone and is not kept with the record.")
+                    Text.shell("Veyrandi reads the image on this iPhone. You can choose to attach it to the record.")
                     footer
                 }
             }
