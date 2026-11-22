@@ -183,6 +183,8 @@
                 }
                 .font(.subheadline)
                 .padding(.horizontal, 16).padding(.vertical, 8)
+                // An edge bar keeps the system bar material until pushed pages and sheets move to the surface layers.
+                // swiftlint:disable:next native_surface_material
                 .background(.bar)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.syncBanner")
@@ -254,6 +256,8 @@
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // An edge bar keeps the system bar material until pushed pages and sheets move to the surface layers.
+                // swiftlint:disable:next native_surface_material
                 .background(.bar)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.access.banner")

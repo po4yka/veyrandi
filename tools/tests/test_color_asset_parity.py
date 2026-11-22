@@ -74,6 +74,7 @@ class ColorAssetParityTests(unittest.TestCase):
         for name, (section, role) in color_tokens.OVERVIEW_COLORSET_SOURCES.items():
             expected[name] = TOKENS[section][role]
         expected['OverviewOnIdentity'] = TOKENS['onIdentity']
+        expected['LumenVeil'] = TOKENS['lumen']['card']
         self.assertEqual(names, sorted(expected), "a color set without a source role, or a missing source color set")
         self.assertIn("ShellTint", expected, "the default palette keeps the plain shell names")
         for name, want in expected.items():
@@ -91,6 +92,16 @@ class ColorAssetParityTests(unittest.TestCase):
         source = TOKENS["system"]["label2Alpha"]
         self.assertEqual(actual, {(False, False): source["light"], (True, False): source["dark"],
                                  (False, True): source["icl"], (True, True): source["icd"]})
+
+    def test_veil_keeps_source_alpha_and_is_opaque_with_increase_contrast(self):
+        asset = ASSETS / "LumenVeil.colorset/Contents.json"
+        actual = {}
+        for entry in json.loads(asset.read_text())["colors"]:
+            values = {a["value"] for a in entry.get("appearances", [])}
+            actual[("dark" in values, "high" in values)] = float(entry["color"]["components"]["alpha"])
+        source = TOKENS["veilAlpha"]
+        self.assertEqual(actual, {(False, False): source["light"], (True, False): source["dark"],
+                                 (False, True): 1.0, (True, True): 1.0})
 
 
 if __name__ == "__main__":

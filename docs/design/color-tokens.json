@@ -321,6 +321,12 @@
     "light": 0.14,
     "dark": 0.22
   },
+  "veilAlpha": {
+    "light": 0.4,
+    "dark": 0.35,
+    "icl": 1.0,
+    "icd": 1.0
+  },
   "surfaces": {
     "light": [
       "#FFFFFF",

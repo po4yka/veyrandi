@@ -53,6 +53,7 @@ section and the token to use.
 | `native_gradient` | A SwiftUI gradient type, `Gradient(`, `.conicGradient(` or `.gradient` | A gradient directly in `.mask`: the alpha masks of the 2026-10-12 and 2026-10-17 owner decisions |
 | `native_color_literal` | `Color(red:`, `Color(.sRGB`, `Color(hex:`, `UIColor(red:`, `#colorLiteral` | `*+Previews.swift` sample data |
 | `native_shadow` | `.shadow(` | None; the sticker modifier gets an exemption when it exists |
+| `native_surface_material` | `.glassEffect(`, a system material fill such as `.regularMaterial` or `Material.thin`, or `.bar` as the first argument of a call, such as `.background(.bar)` (DESIGN.md section 9, Surfaces, glass, and light) | `Sources/VeyrandiUI/DesignSystem`, which owns the veil and the floating glass surface; four edge bars with a suppression and its reason, until pushed pages and sheets move to the surface layers |
 | `native_repeat_forever` | `.repeatForever(` | None; a loop that a workflow state starts and stops uses `phaseAnimator` or a `TimelineView` |
 | `native_spacing_scale` | `.padding(` with a value outside the scale 4, 8, 12, 16, 20, 24, 28, 32 (DESIGN.md section 9) | An inset that follows a stroke or mark size, with a `swiftlint:disable:next` reason |
 | `native_bare_scale_transition` | A scale transition that does not start from a `Motion` value, also in a ternary, an `AnyTransition` value or `ScaleTransition(` | None |

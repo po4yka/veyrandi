@@ -46,7 +46,7 @@
         }
 
         var body: some View {
-            NativeAccountList(root: .capital) {
+            NativeAccountList(root: .capital, onRoot: true) {
                 NativeCapitalLead(snapshot: snapshot, failed: failed)
             } supplementary: {
                 investmentSection

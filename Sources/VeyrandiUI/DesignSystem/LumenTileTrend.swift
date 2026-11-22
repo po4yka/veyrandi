@@ -3,7 +3,7 @@
 
     /// A compact trend line of a tile (DESIGN.md section 5 and section 9, D9). `values` are geometry hints; `nil`
     /// breaks the line. The earlier periods are the neutral color; the line into the current period is the palette
-    /// tint, heavier, and ends with a tinted dot on a card-colored ring inside a soft halo. A soft tint wash under
+    /// tint, heavier, and ends with a tinted dot in a clear ring inside a soft halo. A soft tint wash under
     /// the line gives the trend its weight. A dashed rule at the level of the first value shows the start, so the
     /// distance from the line to the rule is the change since then. The line draws in from the leading edge when
     /// the tile first shows. With every value missing, or for hidden amounts, the chart draws a 3 pt neutral track
@@ -18,7 +18,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.lumenTileGrowth) private var growth
 
-        /// The card-colored ring around the end dot.
+        /// The clear ring around the end dot: the surface of the card shows in it.
         private static let ring: CGFloat = 2
 
         private var colors: OverviewColors { .init(palette: palette) }
@@ -66,6 +66,8 @@
             }
             // The dot keeps clear of the edge of the frame.
             .padding(.vertical, 8)
+            // The ring of the end dot cuts this layer only, not the card under it.
+            .compositingGroup()
             .mask {
                 Rectangle().padding(-8).scaleEffect(x: hidden ? 1 : growth, anchor: .leading)
             }
@@ -79,7 +81,7 @@
                         last, level: level, count: levels.count, in: geometry.frame(in: .local))
                     Circle().fill(tint)
                         .frame(width: NativeChartStyle.endDotDiameter, height: NativeChartStyle.endDotDiameter)
-                        .padding(Self.ring).background(Lumen.card, in: .circle)
+                        .padding(Self.ring).background { Circle().blendMode(.destinationOut) }
                         // The halo marks the point of today; it stays inside the 8 pt margin of the chart.
                         .padding(Self.ring).background(tint.opacity(0.24), in: .circle)
                         .position(point)

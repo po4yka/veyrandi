@@ -9,8 +9,14 @@
 
         /// The page under every card.
         static let page = Color("LumenPage", bundle: .module)
-        /// An opaque card.
+        /// The opaque card color: the veil with Reduce Transparency.
         static let card = Color("LumenCard", bundle: .module)
+        /// The veil (DESIGN.md section 9): the card color at `veilAlpha` of the token source, so the aurora shows
+        /// through. The color set is opaque with Increase Contrast.
+        static let veil = Color("LumenVeil", bundle: .module)
+
+        /// The fill of a content surface: the veil, or the opaque card with Reduce Transparency.
+        static func surface(reduceTransparency: Bool) -> Color { reduceTransparency ? card : veil }
         /// Secondary text with a 4.5:1 floor in every mode.
         static let secondaryInk = Color("ShellSecondaryLabel", bundle: .module)
         static let income = Color("OverviewPositive", bundle: .module)
@@ -20,6 +26,8 @@
         // MARK: Shape and space
 
         static let cardRadius: CGFloat = 30
+        /// The corner radius of a row with its own veil; it agrees with the system selection shape of a list.
+        static let rowRadius: CGFloat = 26
         static let innerRadius: CGFloat = 14
         /// The corner radius of a small chart bar.
         static let barRadius: CGFloat = 5

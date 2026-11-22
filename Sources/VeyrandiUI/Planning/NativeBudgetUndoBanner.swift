@@ -38,7 +38,7 @@
                     .accessibilityIdentifier("native.budget.notice.close")
                 }
                 .padding(.leading, 16).padding(.trailing, 4).padding(.vertical, 4)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .lumenFloating(cornerRadius: 16)
                 .padding(.horizontal, 16).padding(.bottom, 8)
                 .accessibilityElement(children: .contain)
                 .task(id: notice.token) { announce(message) }

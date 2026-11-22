@@ -1,15 +1,16 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The Lumen slab: an opaque card with a lit top edge. Dark mode has no shadow: the tonal step from the page
-    /// and the edge give the depth. Light mode adds a soft two-layer shadow. A `hue` adds a faint wash of that
-    /// color from the top leading corner, so a tile shows its subject before its title is read. Increase Contrast
-    /// makes the edge a plain strong hairline and removes the wash.
+    /// The Lumen card: a veil with a lit top edge, so the aurora shows through it (DESIGN.md section 9). It has no
+    /// shadow: a shadow shows through a translucent fill. A `hue` adds a faint wash of that color from the top
+    /// leading corner, so a tile shows its subject before its title is read. Increase Contrast makes the card
+    /// opaque, makes the edge a plain strong hairline, and removes the wash. Reduce Transparency makes the card opaque.
     private struct LumenCardModifier: ViewModifier {
         var padding: CGFloat
         var hue: Color?
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
         func body(content: Content) -> some View {
             let shape = RoundedRectangle(cornerRadius: Lumen.cardRadius, style: .continuous)
@@ -19,9 +20,7 @@
                 .padding(padding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background {
-                    shape.fill(Lumen.card)
-                        .shadow(color: .black.opacity(light ? 0.04 : 0), radius: 1, y: 1)
-                        .shadow(color: .black.opacity(light ? 0.07 : 0), radius: 20, y: 10)
+                    shape.fill(Lumen.surface(reduceTransparency: reduceTransparency))
                         .overlay {
                             if let hue, !strong {
                                 shape.fill(
@@ -78,7 +77,19 @@
     }
 
     extension View {
-        /// Puts the content on a Lumen slab, with an optional wash of `hue`.
+        /// The surface of an element that floats above content: Liquid Glass in a rounded rectangle (DESIGN.md
+        /// section 9). Do not put a glass control on it. The glass takes no touch, as the material fill before it:
+        /// a touch outside the controls of the element reaches the content below.
+        func lumenFloating(cornerRadius: CGFloat) -> some View {
+            lumenFloating(in: .rect(cornerRadius: cornerRadius))
+        }
+
+        /// The floating glass surface in `shape`.
+        func lumenFloating(in shape: some Shape) -> some View {
+            background { Color.clear.glassEffect(.regular, in: shape).allowsHitTesting(false) }
+        }
+
+        /// Puts the content on a Lumen veil, with an optional wash of `hue`.
         func lumenCard(padding: CGFloat = Lumen.cardPadding, hue: Color? = nil) -> some View {
             modifier(LumenCardModifier(padding: padding, hue: hue))
         }

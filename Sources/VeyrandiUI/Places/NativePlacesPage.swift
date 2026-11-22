@@ -109,6 +109,7 @@
         @Environment(\.horizontalSizeClass) private var sizeClass
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeRecordUndoBannerHeight) private var bannerHeight
         @State private var position = MapCameraPosition.automatic
         @State private var cardHeight: CGFloat = 134
         @State private var mapHeight: CGFloat = 0
@@ -167,9 +168,10 @@
                 }
                 .frame(height: height)
                 .frame(maxWidth: sizeClass == .regular ? 360 : .infinity)
-                .background(.regularMaterial, in: .rect(cornerRadius: 20))
+                .lumenFloating(cornerRadius: 20)
             }
-            .padding(.horizontal, 12).padding(.bottom, 8)
+            // The undo banner of the stack sits at the same edge; the card stays above it.
+            .padding(.horizontal, 12).padding(.bottom, 8 + bannerHeight)
         }
 
     }
@@ -195,7 +197,10 @@
                         .font(.caption2.weight(.semibold)).monospacedDigit().lineLimit(1)
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .foregroundStyle(selected ? Color(uiColor: .systemBackground) : .primary)
-                        .background(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(.regularMaterial), in: .capsule)
+                        // The selected label is a solid fill above the glass. A map annotation is not a view in one
+                        // container, so each label has its own glass.
+                        .background(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(.clear), in: .capsule)
+                        .lumenFloating(in: .capsule)
                 }
             }
             .frame(minWidth: 44, minHeight: 44)

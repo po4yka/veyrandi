@@ -110,15 +110,16 @@ The values are in `color-tokens.json`, section `lumen`.
 ## Depth and material
 
 - Content cards are veils (owner decision 2026-11-22): the card color at a
-  part of its opacity, so that the aurora shows through. Liquid Glass is on
-  the controls and on each element that floats: the toolbar, the month
-  stepper, chips, banners, and the floating actions.
+  part of its opacity, so that the aurora shows through. The part is
+  `veilAlpha` in `color-tokens.json`: 40 % in light mode and 35 % in dark
+  mode (owner decision 2026-11-22; text keeps 4.5:1 down to 30 % in light mode). The sections of a root list have the same veil.
+  Liquid Glass is on the controls and on each element that floats: the
+  toolbar, the month stepper, chips, banners, and the floating actions.
   [DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light)
-  owns these rules. The code draws opaque slabs until the change that adds
-  the veil.
-- Dark mode: no shadow; the tonal step and the lit edge give the depth.
-  Light mode, opaque slab only: the edge and a soft two-layer shadow
-  (1 pt / 4 %, 20 pt / 7 %). A veil has no shadow.
+  owns these rules.
+- A veil has no shadow. The lit edge gives the depth in the two modes.
+- Reduce Transparency and Increase Contrast make a veil the opaque card
+  color.
 - Reduce Transparency and Increase Contrast lower the aurora to 40 %.
 - Radius: card 30, inner element 14, chip capsule. Spacing grid 4; page
   margin 20; card padding 18; gap between cards 12.

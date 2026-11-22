@@ -47,6 +47,8 @@
                 VStack(spacing: 8) { footerButtons }
             }
             .padding(16)
+            // An edge bar keeps the system bar material until pushed pages and sheets move to the surface layers.
+            // swiftlint:disable:next native_surface_material
             .background(.bar)
         }
 

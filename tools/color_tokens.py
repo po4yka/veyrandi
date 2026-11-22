@@ -25,7 +25,7 @@ MODES = ('light', 'dark', 'icl', 'icd')
 BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appearance of each mode
 IC_OF = {'icl': 'light', 'icd': 'dark'}
 REQUIRED = ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity', 'system',
-            'trackAlpha', 'tileMix', 'surfaces', 'floors')
+            'trackAlpha', 'tileMix', 'veilAlpha', 'surfaces', 'floors')
 COVER_COLORSET_ROLES = ('Deep', 'Mid', 'Pale')
 COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
 OVERVIEW_COLORSET_SOURCES = {
@@ -39,7 +39,7 @@ OVERVIEW_COLORSET_SOURCES = {
         'page', 'card', 'surplusA', 'surplusB', 'surplusC', 'neutralC', 'deficitA', 'deficitB', 'deficitC',
         'arcSurplusA', 'arcSurplusB', 'arcDeficitA', 'arcDeficitB')},
 }
-SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity')) + r')\.colorset$')
+SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity', 'LumenVeil')) + r')\.colorset$')
 
 
 class InputError(Exception):
@@ -158,6 +158,8 @@ def colorset_files(d, directory):
     for name, (section, role) in OVERVIEW_COLORSET_SOURCES.items():
         files[Path(directory) / f'{name}.colorset/Contents.json'] = colorset(d[section][role])
     files[Path(directory) / 'OverviewOnIdentity.colorset/Contents.json'] = colorset(d['onIdentity'])
+    # The veil of DESIGN.md section 9: the card color at a part of its opacity; opaque with Increase Contrast.
+    files[Path(directory) / 'LumenVeil.colorset/Contents.json'] = colorset(d['lumen']['card'], d['veilAlpha'])
     return files
 
 

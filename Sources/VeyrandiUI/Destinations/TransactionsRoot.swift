@@ -6,7 +6,7 @@
     /// Searches the current accepted space. Navigation retains the query and every applied filter.
     struct TransactionsRoot: View {
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
+        @Environment(ShellState.self) var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeBookWritable) private var writable
@@ -21,9 +21,9 @@
         @State private var importPresented = false
         @State private var reviewingSelection = false
         @State private var batchEditing = false
-        @State private var rowTrash: LedgerEvent?
-        @State private var rowEditing = false
-        @State private var rowAdd: AddSheet.InitialSource?
+        @State var rowTrash: LedgerEvent?
+        @State var rowEditing = false
+        @State var rowAdd: AddSheet.InitialSource?
         @State private var drafts: NativeEntrySession?
         /// The last search result and its inputs; body evaluations reuse it until an input changes.
         @State private var memo: (key: ResultsKey, results: NativeTransactionResults?)?
@@ -72,24 +72,27 @@
             List(selection: besideRecordPane ? openRecord : nil) {
                 NativeRootHeader(
                     isSearchPresented: isSearchPresented, trailing: AnyView(NativeTransactionsMonthStepper()))
-                Section {
-                    if writable, selecting { selectionActions }
-                    if hidden && isSearchPresented {
-                        Text.shell("Amounts are hidden. Search does not match amounts.")
-                            .font(.footnote).foregroundStyle(Color.primary)
-                            .accessibilityIdentifier("native.transactions.hiddenSearch")
+                Group {
+                    Section {
+                        if writable, selecting { selectionActions }
+                        if hidden && isSearchPresented {
+                            Text.shell("Amounts are hidden. Search does not match amounts.")
+                                .font(.footnote).foregroundStyle(Color.primary)
+                                .accessibilityIdentifier("native.transactions.hiddenSearch")
+                        }
+                        // Search hides the root toolbar and its More menu, so Filters stays here while it is on.
+                        if isSearchPresented { NativeTransactionsFiltersButton { filtersPresented = true } }
+                        if query != NativeTransactionQuery(), let book = ledger.book {
+                            NativeTransactionFilterTokens(
+                                query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
+                                openCalendar: {
+                                    shell.open(.calendar(root: .transactions, spaceID: ledger.spaceID.rawValue))
+                                })
+                        }
                     }
-                    // Search hides the root toolbar and its More menu, so Filters stays here while it is on.
-                    if isSearchPresented { NativeTransactionsFiltersButton { filtersPresented = true } }
-                    if query != NativeTransactionQuery(), let book = ledger.book {
-                        NativeTransactionFilterTokens(
-                            query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
-                            openCalendar: {
-                                shell.open(.calendar(root: .transactions, spaceID: ledger.spaceID.rawValue))
-                            })
-                    }
+                    if isSearchPresented, query.text.isEmpty, !recents.isEmpty { recentSearches }
                 }
-                if isSearchPresented, query.text.isEmpty, !recents.isEmpty { recentSearches }
+                .lumenListRows(separate: besideRecordPane)
                 if let book = ledger.book {
                     results(book)
                 }
@@ -199,27 +202,39 @@
             if let results = shownResults {
                 switch query.state {
                 case .planned:
-                    if results.plans.isEmpty { noResults } else { NativeTransactionPlanRows(plans: results.plans) }
+                    veil {
+                        if results.plans.isEmpty { noResults } else { NativeTransactionPlanRows(plans: results.plans) }
+                    }
                 case .draft:
-                    if drafts?.retained.isEmpty != false { noResults } else { draftsBlock }
+                    veil { if drafts?.retained.isEmpty != false { noResults } else { draftsBlock } }
                 case .recorded, .future, nil:
-                    if query == NativeTransactionQuery() { draftsBlock }
-                    if results.days.isEmpty {
-                        noResults
-                    } else {
-                        NativeTransactionSummary(count: results.count, totals: results.totals)
-                        ForEach(results.days) { day in
-                            Section {
-                                ForEach(day.records, id: \.id) { recordRow($0, book: book) }
-                            } header: {
-                                NativeTransactionDayHeader(day: day, today: today)
+                    veil {
+                        if query == NativeTransactionQuery() { draftsBlock }
+                        if results.days.isEmpty {
+                            noResults
+                        } else {
+                            NativeTransactionSummary(count: results.count, totals: results.totals)
+                        }
+                    }
+                    // The record rows state their place, so the list stays lazy.
+                    ForEach(results.days) { day in
+                        Section {
+                            ForEach(Array(day.records.enumerated()), id: \.element.id) { index, event in
+                                recordRow(event, book: book, place: .init(index: index, count: day.records.count))
                             }
+                        } header: {
+                            NativeTransactionDayHeader(day: day, today: today)
                         }
                     }
                 }
             } else if let memo, memo.key == resultsKey {
-                Text.shell("Choose a valid date range and current-space filters.")
+                veil { Text.shell("Choose a valid date range and current-space filters.") }
             }
+        }
+
+        /// The rows that are not records, on the veil of their sections.
+        fileprivate func veil(@ViewBuilder _ rows: () -> some View) -> some View {
+            Group(content: rows).lumenListRows(separate: besideRecordPane)
         }
 
         @ViewBuilder fileprivate var draftsBlock: some View {
@@ -274,7 +289,7 @@
             }
         }
 
-        fileprivate func recordRow(_ event: LedgerEvent, book: LedgerBook) -> some View {
+        fileprivate func recordRow(_ event: LedgerEvent, book: LedgerBook, place: LumenRowPlace) -> some View {
             Button {
                 if selecting {
                     if !shell.transactions.selected.insert(event.id).inserted {
@@ -302,13 +317,18 @@
                     open: besideRecordPane && shell.shownRecordID == event.id.rawValue)
             )
             .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
+            // The open record keeps the system selection highlight, which a custom row background removes.
             // A Viewer has no row action that changes the book.
-            .swipeActions(edge: .trailing) { if writable, !selecting { trashAction(event) } }
-            .swipeActions(edge: .leading) {
+            .lumenSwipeRow(
+                selecting || !(besideRecordPane && shell.shownRecordID == event.id.rawValue) ? place : nil,
+                separate: besideRecordPane
+            ) {
                 if writable, !selecting {
                     if NativeRecordActions.canEdit(event) { editAction(event) }
                     selectAction(event)
                 }
+            } trailing: {
+                if writable, !selecting { trashAction(event) }
             }
             .contextMenu {
                 if writable, !selecting {
@@ -367,65 +387,6 @@
             .accessibilityLabel(Text.shell("Move selected records to Trash"))
             .accessibilityInputLabels([Text.shell("Move to Trash")])
             .accessibilityIdentifier("native.transactions.trashSelection")
-        }
-    }
-
-    /// The row swipe actions and the row menu.
-    extension TransactionsRoot {
-        fileprivate func editAction(_ event: LedgerEvent) -> some View {
-            Button {
-                rowAdd = .edit(event)
-                rowEditing = true
-            } label: {
-                Label {
-                    Text.shell("Edit")
-                } icon: {
-                    Image(systemName: "pencil")
-                }
-            }
-            .tint(.accentColor)
-            .accessibilityIdentifier("native.transaction.row.edit")
-        }
-
-        fileprivate func duplicateAction(_ event: LedgerEvent) -> some View {
-            Button {
-                rowAdd = .duplicate(event)
-                rowEditing = true
-            } label: {
-                Label {
-                    Text.shell("Duplicate")
-                } icon: {
-                    Image(systemName: "doc.on.doc")
-                }
-            }
-            .accessibilityIdentifier("native.transaction.row.duplicate")
-        }
-
-        fileprivate func selectAction(_ event: LedgerEvent) -> some View {
-            Button {
-                shell.transactions.selecting = true
-                shell.transactions.selected.insert(event.id)
-            } label: {
-                Label {
-                    Text.shell("Select")
-                } icon: {
-                    Image(systemName: "checkmark.circle")
-                }
-            }
-            .accessibilityIdentifier("native.transaction.row.select")
-        }
-
-        fileprivate func trashAction(_ event: LedgerEvent) -> some View {
-            Button(role: .destructive) {
-                rowTrash = event
-            } label: {
-                Label {
-                    Text.shell("Move to Trash")
-                } icon: {
-                    Image(systemName: "trash")
-                }
-            }
-            .accessibilityIdentifier("native.transaction.row.trash")
         }
     }
 #endif

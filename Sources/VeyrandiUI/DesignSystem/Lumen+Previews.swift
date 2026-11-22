@@ -40,4 +40,23 @@
     #Preview("Surplus") { LumenGallery(mood: .surplus, amount: "1979.03") }
     #Preview("Deficit") { LumenGallery(mood: .deficit, amount: "-412.80") }
     #Preview("Neutral") { LumenGallery(mood: .neutral, amount: "0") }
+    #Preview("Surplus, dark") { LumenGallery(mood: .surplus, amount: "1979.03").preferredColorScheme(.dark) }
+
+    /// The veil rows of a root list above the neutral aurora, with a floating glass element.
+    #Preview("List and floating") {
+        List {
+            Section {
+                ForEach(["Rent", "Groceries", "Transport"], id: \.self) { Text(verbatim: $0) }
+            }
+            .lumenListRows()
+        }
+        .scrollContentBackground(.hidden)
+        .background {
+            Lumen.page.ignoresSafeArea()
+            LumenBackdrop(mood: .neutral)
+        }
+        .safeAreaInset(edge: .bottom) {
+            Text(verbatim: "Record deleted").padding(16).lumenFloating(cornerRadius: 16)
+        }
+    }
 #endif

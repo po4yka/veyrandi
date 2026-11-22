@@ -25,7 +25,8 @@
                         spaceCommand
                     }
                 }
-                if let rootHeader { rootHeader }
+                // The header sits on the open page: a list gives it no row surface (DESIGN.md section 9).
+                if let rootHeader { rootHeader.listRowBackground(Color.clear) }
             }
         }
 

@@ -286,12 +286,14 @@ the Overview root to each screen. A screen has three layers:
 | Layer | What it is | Where |
 | --- | --- | --- |
 | Light | The aurora of the Lumen foundation, fixed to the screen | Behind each root and each pushed page. The Overview root uses the mood of the month; each other screen uses the neutral mood |
-| Veil | A translucent content surface: the card color at a part of its opacity, with the lit edge, so that the light shows through. It is not Liquid Glass | Cards, grouped blocks, and list sections |
+| Veil | A translucent content surface: the card color at a part of its opacity, with the lit edge, so that the light shows through. It is not Liquid Glass. A list section has the same lit edge as a card (owner decision 2026-11-22) | Cards, grouped blocks, and list sections |
 | Glass | System Liquid Glass: the system bars, the glass button styles, and `glassEffect` | Each element that floats above content, and each control that is not a row: bars, the sidebar, toolbar items, the period control, the space chip, filter chips, banners, and floating actions |
 
 - **Glass is not a content surface.** A card, a row, a chart, and an amount use the
   veil or the open page. [Apple Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
-  keeps glass in the layer above content.
+  keeps glass in the layer above content. **Owner decision (2026-11-22):** an
+  element that floats above a map or other content is glass also when it shows a
+  value. Examples are the card and the pin labels of the Places report.
 - **No glass on glass.** A glass element sits on the page or on a veil. Do not add
   one in a system bar, in a sheet, or on another glass element. Related glass
   elements share one `GlassEffectContainer`.
@@ -300,14 +302,16 @@ the Overview root to each screen. A screen has three layers:
 - **Design default:** a sheet keeps the system sheet background, which is Liquid
   Glass at a partial height. Do not give a sheet an opaque custom background.
 - **Fewer surfaces.** A block with one figure or one mark sits on the open page
-  with no surface. Related rows share one veil. A veil does not contain a second
+  with no surface, also when it has the control of that figure, such as the lead
+  of the Analytics root (owner decision 2026-11-22). The header that the app puts
+  on a root, such as the example-data band, also sits on the open page. Related rows share one veil. A veil does not contain a second
   veil; the `raised` cell of the Lumen foundation is the only surface in a veil.
   **Design default:** a veil has no shadow, because a shadow shows through a
   translucent fill.
 - **Contrast.** Text and marks on a veil meet the floors above over each aurora
   color at its full limit, in light and dark appearance. A test checks each pair,
-  as `LumenAuroraContrastTests` does for the page. The veil opacity is one token in
-  the `lumen` section of the token source. Set its value in SwiftUI previews and
+  as `LumenAuroraContrastTests` does for the page. The veil opacity is the
+  `veilAlpha` token of the token source. Set its value in SwiftUI previews and
   the Simulator together with that test.
 - **Accessibility settings.** With Reduce Transparency or Increase Contrast, the
   veil is the opaque card color. System glass follows the system. The aurora

@@ -44,17 +44,20 @@
         private var planningList: some View {
             List {
                 NativeRootHeader()
-                NativePlanningAgendaSection(routes: $agenda)
-                NativePlanningContextCard()
-                budgetsSection
-                subscriptionsSection
-                NativeRepeatingPaymentsSection(selected: $repeatingPayment)
-                NativePurchaseDecisionsLink()
-                NativeWorkComparisonLink()
-                NativePlansLink()
-                NativeLifeToolsLink(root: .planning)
-                goalsSection
-                NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
+                Group {
+                    NativePlanningAgendaSection(routes: $agenda)
+                    NativePlanningContextCard()
+                    budgetsSection
+                    subscriptionsSection
+                    NativeRepeatingPaymentsSection(selected: $repeatingPayment)
+                    NativePurchaseDecisionsLink()
+                    NativeWorkComparisonLink()
+                    NativePlansLink()
+                    NativeLifeToolsLink(root: .planning)
+                    goalsSection
+                    NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
+                }
+                .lumenListRows()
             }
             .accessibilityIdentifier("shell.root.planning")
             .safeAreaInset(edge: .bottom) {

@@ -7,6 +7,8 @@
     struct NativeAccountList<Lead: View, Supplementary: View>: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let root: RootDestination
+        /// True on the Capital root, which has the aurora: its rows get the veil. A pushed page keeps the system rows.
+        private let onRoot: Bool
         private let referenceDay: FinancialDate?
         private let lead: Lead
         private let supplementary: Supplementary
@@ -15,44 +17,48 @@
         @State private var addingAccount = false
 
         init(
-            root: RootDestination, cutoff: FinancialDate? = nil, @ViewBuilder lead: () -> Lead,
+            root: RootDestination, onRoot: Bool = false, cutoff: FinancialDate? = nil, @ViewBuilder lead: () -> Lead,
             @ViewBuilder supplementary: () -> Supplementary
         ) {
-            self.root = root; referenceDay = cutoff; self.lead = lead(); self.supplementary = supplementary()
+            self.root = root; self.onRoot = onRoot; referenceDay = cutoff
+            self.lead = lead(); self.supplementary = supplementary()
         }
 
         var body: some View {
             let cutoff = referenceDay ?? NativeFinancialDay.current(referenceDate)
             List {
                 if root == .capital { NativeRootHeader() }
-                lead
-                Section {
-                    if let book = ledger.book {
-                        ForEach(NativeAccountOrderSheet.orderedUnits(book), id: \.id) { unit in
-                            Button {
-                                shell.open(
-                                    .accountUnit(
-                                        root: root, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
-                            } label: {
-                                HStack {
-                                    NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
-                                    Image(systemName: "chevron.forward")
-                                        .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                Group {
+                    lead
+                    Section {
+                        if let book = ledger.book {
+                            ForEach(NativeAccountOrderSheet.orderedUnits(book), id: \.id) { unit in
+                                Button {
+                                    shell.open(
+                                        .accountUnit(
+                                            root: root, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
+                                } label: {
+                                    HStack {
+                                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
+                                        Image(systemName: "chevron.forward")
+                                            .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                                    }
+                                    .frame(minHeight: 44).contentShape(Rectangle())
                                 }
-                                .frame(minHeight: 44).contentShape(Rectangle())
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
                         }
+                    } header: {
+                        Text.shell("Accounts").foregroundStyle(Lumen.secondaryInk)
+                    } footer: {
+                        NativeBalanceDate(cutoff: cutoff)
                     }
-                } header: {
-                    Text.shell("Accounts").foregroundStyle(Lumen.secondaryInk)
-                } footer: {
-                    NativeBalanceDate(cutoff: cutoff)
+                    supplementary
+                    // Capital holds these commands in its More menu.
+                    if root != .capital { accountCommands }
                 }
-                supplementary
-                // Capital holds these commands in its More menu.
-                if root != .capital { accountCommands }
+                .lumenListRows(onRoot)
             }
             .accessibilityIdentifier("native.accounts")
             .sheet(isPresented: $addingAccount) {

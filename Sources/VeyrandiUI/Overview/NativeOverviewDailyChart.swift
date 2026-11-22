@@ -117,6 +117,9 @@
                 }
             }
             .chartYScale(domain: lower...upper)
+            // The breaks of the clipped columns cut this layer only, not the card under it.
+            .chartOverlay { proxy in outlierBreaks(proxy) }
+            .compositingGroup()
             .scrubLens(at: hidden ? nil : lensCenter)
             .chartXSelection(value: selectedDate)
             .nativeScrubHaptic(lensCenter == nil ? nil : selectedDate.wrappedValue)
@@ -349,17 +352,34 @@
             }
         }
 
-        /// The break of a clipped column: a cut in the surface color near its top, and its amount above the plot.
+        /// The breaks of the clipped columns: a gap near the top of each. A break removes what the plot drew under
+        /// it, so the surface of the card shows in the gap. A chart mark has no blend mode, so the breaks are an
+        /// overlay in the compositing group of the plot.
+        func outlierBreaks(_ proxy: ChartProxy) -> some View {
+            GeometryReader { geometry in
+                if let anchor = proxy.plotFrame, showAnnotations, !hidden {
+                    let plot = geometry[anchor]
+                    ForEach(snapshot.days.filter { $0.canSelect && $0.complete }, id: \.date) { day in
+                        if OverviewPresentation.geometry(day.netSpending) > upper,
+                            let date = NativeFinancialDay.display(day.date),
+                            let start = proxy.position(forX: date),
+                            let end = proxy.position(
+                                forX: Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date)
+                        {
+                            Rectangle().frame(width: end - start, height: 2.5)
+                                .position(x: plot.minX + (start + end) / 2, y: plot.minY + 8)
+                                .blendMode(.destinationOut)
+                        }
+                    }
+                }
+            }
+            .allowsHitTesting(false).accessibilityHidden(true)
+        }
+
+        /// The amount of a clipped column, above the plot.
         @ChartContentBuilder func outlierMarks(
             _ day: NativeOverviewDay, date: Date, selected: Bool
         ) -> some ChartContent {
-            // The break: a cut in the surface color near the top of the clipped column.
-            RectangleMark(
-                xStart: .value("Day", date),
-                xEnd: .value("Day", Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date),
-                y: .value("Expense", upper), height: .fixed(2.5)
-            )
-            .offset(y: 8).foregroundStyle(Lumen.card).accessibilityHidden(true)
             // The callout of a scrub says the amount of the selected day, so the two never stack.
             if !selected || textSize.isAccessibilitySize {
                 PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper))

@@ -1,6 +1,12 @@
 #if os(iOS)
     import SwiftUI
 
+    extension EnvironmentValues {
+        /// The height of the undo banner of the stack, or 0 while it does not show. A page that puts its own floating
+        /// element at the bottom edge moves it up by this value.
+        @Entry var nativeRecordUndoBannerHeight: CGFloat = 0
+    }
+
     /// The status banner of the last record write, above the tab bar of every stack. It has no timer. VoiceOver hears
     /// the text and then lands on the action.
     struct NativeRecordUndoBanner: View {
@@ -38,7 +44,7 @@
                     .accessibilityIdentifier("native.record.notice.close")
                 }
                 .padding(.leading, 16).padding(.trailing, 4).padding(.vertical, 4)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .lumenFloating(cornerRadius: 16)
                 .padding(.horizontal, 16).padding(.bottom, 8)
                 .accessibilityElement(children: .contain)
                 .task(id: notice.token) {

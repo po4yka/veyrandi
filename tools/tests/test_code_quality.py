@@ -122,6 +122,12 @@ class NativeDesignRuleTests(unittest.TestCase):
             "let ink = #colorLiteral(red: 0.1, green: 0.2, blue: 0.3, alpha: 1)",
         ],
         "native_shadow": ["let card = Rectangle().shadow(radius: 4)"],
+        "native_surface_material": [
+            "let bar = Text(name).background(.regularMaterial, in: .capsule)",
+            "let chip = Text(name).glassEffect()",
+            "let fill = Material.thin",
+            "let footer = Text(name).background(.bar)",
+        ],
         "native_repeat_forever": ["let pulse = Motion.short.repeatForever(autoreverses: true)"],
         "native_spacing_scale": [
             "let row = Text(name).padding(6)",

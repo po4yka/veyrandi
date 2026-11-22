@@ -284,6 +284,8 @@
                 .accessibilityIdentifier("native.analysis.send")
             }
             .padding(.horizontal, 16).padding(.vertical, 8)
+            // An edge bar keeps the system bar material until pushed pages and sheets move to the surface layers.
+            // swiftlint:disable:next native_surface_material
             .background(.bar)
         }
 

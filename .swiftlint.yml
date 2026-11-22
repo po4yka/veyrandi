@@ -131,6 +131,14 @@ custom_rules:
     excluded: '/Sources/VeyrandiUI/DesignSystem/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9, Hierarchy, shape, and artwork: only the sticker tile has a shadow.'
+  native_surface_material:
+    name: Native surface material
+    regex: '\.glassEffect\(|\.(?:ultraThin|thin|regular|thick|ultraThick)Material\b|\bMaterial\.(?:ultraThin|thin|regular|thick|ultraThick|bar)\b|\(\s*\.bar\b'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    # The design system owns the veil and the floating glass surface.
+    excluded: '/Sources/VeyrandiUI/DesignSystem/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 9, Surfaces, glass, and light: content uses lumenCard or lumenListRows; a floating element uses lumenFloating.'
   native_repeat_forever:
     name: Native endless animation
     regex: '\.repeatForever\('

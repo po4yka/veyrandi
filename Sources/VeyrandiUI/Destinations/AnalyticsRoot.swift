@@ -12,36 +12,40 @@
         var body: some View {
             List {
                 NativeRootHeader(trailing: analytics.map { AnyView(NativeAnalyticsPeriodStepper(session: $0)) })
-                if let analytics {
-                    NativeAnalyticsLead(session: analytics)
-                    if let report = analytics.report {
-                        if let comparison = report.comparison {
-                            NativeAnalyticsWeekCard(comparison: comparison)
+                // The lead is one figure: it sits on the open page.
+                if let analytics { NativeAnalyticsLead(session: analytics).lumenOpenRows() }
+                Group {
+                    if let analytics {
+                        if let report = analytics.report {
+                            if let comparison = report.comparison {
+                                NativeAnalyticsWeekCard(comparison: comparison)
+                            }
+                            Section {
+                                NativeOverviewCategoryBreakdown(
+                                    categories: report.categories, fullList: true
+                                ) { .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: false)) }
+                            }
+                        }
+                        if shell.capturedSpace.isPersonal {
+                            NativeAnalyticsInsights()
                         }
                         Section {
-                            NativeOverviewCategoryBreakdown(
-                                categories: report.categories, fullList: true
-                            ) { .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: false)) }
-                        }
-                    }
-                    if shell.capturedSpace.isPersonal {
-                        NativeAnalyticsInsights()
-                    }
-                    Section {
-                        NativeAnalyticsReportRows(report: analytics.report)
-                        NativePlacesRootRow(session: analytics)
-                        if shell.capturedSpace.isPersonal {
-                            NativeStoryRows()
-                            NavigationLink(value: ledger.spaceID.overviewRoute(in: .analytics, .trips)) {
-                                Text.shell("Trips and events")
+                            NativeAnalyticsReportRows(report: analytics.report)
+                            NativePlacesRootRow(session: analytics)
+                            if shell.capturedSpace.isPersonal {
+                                NativeStoryRows()
+                                NavigationLink(value: ledger.spaceID.overviewRoute(in: .analytics, .trips)) {
+                                    Text.shell("Trips and events")
+                                }
+                                .accessibilityIdentifier("native.analytics.trips")
                             }
-                            .accessibilityIdentifier("native.analytics.trips")
+                        } header: {
+                            Text.shell("Reports").foregroundStyle(Lumen.secondaryInk)
                         }
-                    } header: {
-                        Text.shell("Reports").foregroundStyle(Lumen.secondaryInk)
+                        NativeAnalyticsPurchaseRows()
                     }
-                    NativeAnalyticsPurchaseRows()
                 }
+                .lumenListRows()
             }
             .accessibilityIdentifier("native.analytics.results")
             .rootChrome(for: .analytics)

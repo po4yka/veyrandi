@@ -9,6 +9,7 @@
         @Environment(\.horizontalSizeClass) private var widthClass
         @Environment(\.dynamicTypeSize) private var textSize
         @Namespace private var tripZoom
+        @State private var bannerHeight: CGFloat = 0
 
         var body: some View {
             if destination == .analytics {
@@ -30,7 +31,16 @@
                     }
             }
             .environment(\.nativeTripZoom, tripZoom)
-            .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
+            .environment(\.nativeRecordUndoBannerHeight, bannerHeight)
+            .safeAreaInset(edge: .bottom) {
+                // The stack always holds this container, so its height is 0 when the banner does not show.
+                VStack(spacing: 0) { NativeRecordUndoBanner() }
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: {
+                        bannerHeight = $0
+                    }
+            }
         }
 
         private var path: Binding<[ShellRoute]> {
