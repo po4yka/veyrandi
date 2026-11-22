@@ -14,16 +14,26 @@ To change a value, change the token source and this subsection together.
 Use system semantic backgrounds, foregrounds, separators, and native control
 states. System appearance is the default; Settings permits Light or Dark. Each
 custom color has four values: light, dark, Increase Contrast light (IC light), and
-Increase Contrast dark (IC dark). No surface changes with the palette.
+Increase Contrast dark (IC dark). No surface changes with the palette. A screen
+that shows the light takes its page, card, and veil colors from the
+[Lumen foundation](../overview-visual-foundation.md#palette), not from the system
+backgrounds (Surfaces, glass, and light, below).
 
 **Color layers.** Four layers supply every color:
 
 | Layer | Tokens | Source | Changes with palette |
 | --- | --- | --- | --- |
-| System | `--bg`, `--label`, `--label2`, `--label3`, `--cap`, `--sep`, `--fill`, `--fill2`, `--seg-thumb` and `--seg-on` (the selected segment), the glass tokens, the lead surfaces | Apple semantic colors; `--label2` and `--cap` have tuned alphas | No |
+| System | `--bg`, `--label`, `--label2`, `--label3`, `--cap`, `--sep`, `--fill`, `--fill2`, `--seg-thumb` and `--seg-on` (the selected segment), the retired lead surfaces | Apple semantic colors; `--label2` and `--cap` have tuned alphas | No |
 | Palette | `--tint`, `--on-tint`, `--ink`, `--neutral`, `--track`, `--cv-deep`, `--cv-mid`, `--cv-pale` | The palette and cover tables | Yes |
 | Status | `--pos`, `--warn`, `--neg` | The status table | No |
 | Identity | `--c-housing` to `--c-health`, `--c-uncat`, `--on-identity`, `--tile-mix` | The category table | No |
+
+The `--name` form of a token is the name in this document. The token source uses
+camel-case keys, such as `onTint` and `label2Alpha`, and the native color sets have their own names,
+such as `ShellTintInk`. System glass has no token: the app gives it no color. The
+`lumen` section of the token source holds a fifth group, the page, card, and
+aurora colors; the [Lumen foundation](../overview-visual-foundation.md#palette)
+owns it.
 
 Status and identity colors are the same in every palette, so their meaning stays
 stable. The roles are:
@@ -125,8 +135,10 @@ text. Financial text sits on a surface with reliable contrast, not on artwork.
 | Stone | `#362B21` | `#7E6E60` | `#DFD6CD` |
 | Graphite | `#2E2E2E` | `#717171` | `#D7D7D7` |
 
-**Ink lead.** The Ink lead is a dark sheet (`#131315`) in light appearance; it
-remains a proposal. Inside it, `--tint`, `--on-tint`, the status tokens, the
+**Ink lead.** Retired with the lead sheet (2026-11-22, Surfaces, glass, and light,
+below): no screen uses it. The values stay because the token source and the gate
+still hold them. The Ink lead was a proposal for a dark sheet (`#131315`) in light
+appearance. Inside it, `--tint`, `--on-tint`, the status tokens, the
 category tokens, and `--on-identity` use their dark values, and their IC dark
 values under Increase Contrast. The token tool writes these overrides. The lead
 uses `--tint`; it has no separate lead tint. The lead surface does not change with
@@ -224,11 +236,15 @@ tint marks only these items:
 - the space monogram disc
 - the current period of a trend line
 - context covers and artwork, through the cover colors
+- the wash of a Lumen tile whose subject has no color of its own (owner decision
+  2026-11-22, Lumen wins; the
+  [Lumen foundation](../overview-visual-foundation.md#palette) owns the wash)
 
 The tint does not color other chart marks, row icons, decorative tiles, or emphasis
-text. **Owner decision (2026-10-14, tab tint):** the selected tab item uses the
+text. The Lumen foundation also puts the tint on the account monogram and the selected day of Over time; that conflict is open (section 15).
+**Owner decision (2026-10-14, tab tint):** the selected tab item uses the
 tint. Unselected tab items and toolbar glyphs stay monochrome on system glass, and
-the glass tokens stay neutral. A palette change applies at once to the controls, the
+the glass stays neutral. A palette change applies at once to the controls, the
 selected tab item, the covers and artwork, and the current period of trend lines.
 
 **Non-color cues.** A muted tint is a weak color cue, so every palette keeps these
@@ -263,7 +279,11 @@ IC value never has
 less contrast than its normal value. `--label3` and the
 track against its surface are exempt. The gate checks these surfaces: `#FFFFFF`
 and `#F2F2F7` in light appearance; `#000000`, `#1C1C1E`, and `#2C2C2E` in dark
-appearance; and the Ink lead `#131315`.
+appearance; and the Ink lead `#131315`. The gate does not check the Lumen page,
+the Lumen card, or the veil over the aurora. `LumenAuroraContrastTests` checks the
+secondary ink on the page, and the secondary ink, the status text, and each tint
+on the veil (Contrast, in the next subsection). Graphics on the veil and the
+Increase Contrast floor on the open page have no check yet (section 15).
 
 **Owner decision (2026-10-04):** Veyrandi's in-app surfaces use no gradients. They have no gradient
 element, gradient zone, gradient block, gradient cover, or animated gradient, and
@@ -274,7 +294,7 @@ pattern with hard edges, such as the planned-value stripes, is not a gradient.
 System materials such as Liquid Glass remain native. This decision replaces the
 earlier animated-gradient decision. **Owner decision (2026-10-12):** an alpha mask
 that fades system chrome is not a content gradient. It adds no color. Examples are
-the scroll edge band and the bottom fade of a scrolling sheet. **Owner decision (2026-10-17):** a transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture. Examples are the grain of the frost reveal and the leading edge of the ink bleed (section 10). **Owner decision (2026-11-16, extended on 2026-11-22):** the light of the [Lumen foundation](../overview-visual-foundation.md) is the one gradient on a screen. The next subsection owns its use.
+the scroll edge band and the bottom fade of a scrolling sheet. **Owner decision (2026-10-17):** a transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture. Examples are the grain of the frost reveal and the leading edge of the ink bleed (section 10). **Owner decision (2026-11-16, extended on 2026-11-22):** the light of the [Lumen foundation](../overview-visual-foundation.md) is the one gradient on a screen. The next subsection owns its use. **Owner decision (2026-11-22, Lumen wins):** on a screen that shows the light, the gradients that the [Lumen foundation](../overview-visual-foundation.md) defines are also current: the lit edge and the wash of a card, and the lit chart and tile marks of its Widgets section. The Lumen foundation is their one home. No other element has a gradient.
 
 ### Surfaces, glass, and light
 
@@ -295,8 +315,11 @@ the Overview root to each screen. A screen has three layers:
   element that floats above a map or other content is glass also when it shows a
   value. Examples are the card and the pin labels of the Places report.
 - **No glass on glass.** A glass element sits on the page or on a veil. Do not add
-  one in a system bar, in a sheet, or on another glass element. Related glass
+  one in a system bar or on another glass element. Related glass
   elements share one `GlassEffectContainer`.
+- **One glass action in a sheet.** **Owner decision (2026-11-22):** a sheet can
+  have one primary action with the system glass button style, docked at the
+  bottom. A sheet has no other glass and no custom glass panel.
 - **A floating element uses glass,** not a system material fill such as
   `.regularMaterial`.
 - **Design default:** a sheet keeps the system sheet background, which is Liquid
@@ -305,7 +328,10 @@ the Overview root to each screen. A screen has three layers:
   with no surface, also when it has the control of that figure, such as the lead
   of the Analytics root (owner decision 2026-11-22). The header that the app puts
   on a root, such as the example-data band, also sits on the open page. Related rows share one veil. A veil does not contain a second
-  veil; the `raised` cell of the Lumen foundation is the only surface in a veil.
+  veil; the raised cell of the Lumen foundation is the only surface in a veil.
+  **Owner decision (2026-11-22):** a list in the sidebar column of iPad has no
+  section shape, so each row there has its own rounded veil. The navigation
+  sidebar itself is glass (section 3).
   **Design default:** a veil has no shadow, because a shadow shows through a
   translucent fill.
 - **Contrast.** Text and marks on a veil meet the floors above over each aurora
@@ -317,23 +343,49 @@ the Overview root to each screen. A screen has three layers:
   veil is the opaque card color. System glass follows the system. The aurora
   follows the Lumen foundation.
 - **Color.** Neutral first stays in force. The veil and the glass add no color:
-  the glass tokens stay neutral, and only the one prominent action has tinted
-  glass.
+  the glass stays neutral, and only the one prominent action has tinted
+  glass. **Exception (owner decision 2026-11-22, Lumen wins):** a tile can have
+  the wash of the [Lumen foundation](../overview-visual-foundation.md#palette).
 - **One source.** Only `Sources/VeyrandiUI/DesignSystem` draws the light and the
   veil. A screen sets no opacity, material, blur, or gradient of its own for a
-  surface.
+  surface. The
+  [component list](../overview-visual-foundation.md#components-sourcesveyrandiuidesignsystem)
+  of the Lumen foundation names the modifiers for a card, a list, the open page,
+  and a floating element. The `native_surface_material` lint rule finds a material
+  or a `glassEffect` outside the design system.
 - **Evidence.** A hosted snapshot draws no glass ([testing](../../testing.md)).
   Review a changed screen in the Simulator in light and dark appearance, and with
   Reduce Transparency and Increase Contrast.
 
-A screen that does not yet show the light keeps its earlier surfaces, such as the
-lead surfaces below, until a change moves it to the three layers. Widgets keep the
-rules of [section 16](16-widgets.md).
+#### Stage boundary
+
+The three layers come in two stages.
+
+- **Stage 1, built (2026-11-22):** the five root screens show the light, the
+  veil, and glass. The example-data band of a root sits on the open page. On the
+  Places report, the card and the pin labels are glass. The undo banners are
+  glass.
+- **Stage 2, not built:** each pushed page, each sheet and form, the Settings
+  cover, the space-name Menu, and the four edge bars keep their earlier system
+  surface. The four edge bars are the footer of the AI change preview, the
+  composer of Ask AI, and the two banners of the sharing presentation; they keep
+  the system bar material.
+- "Earlier surface" means the system grouped list or form, with the system
+  background and the system row background. It does not mean the lead sheet,
+  which no screen uses now.
+- A stage 2 screen does not show the light and uses no veil. Do not give it a
+  part of the layers. A later change moves one screen group at a time, and the
+  rules above then apply to it.
+- The layer table and the rules above give the target for stage 2. The decisions
+  that stage 2 still needs are in [section 15](15-remaining-implementation-decisions.md).
+
+Widgets keep the rules of [section 16](16-widgets.md).
 
 ### Hierarchy, shape, and artwork
 
-**Owner decision (2026-10-08):** Paper remains the default lead surface (`#F2F2F7`
-light, `#1C1C1E` dark).
+History: the lead sheet of a root was Paper (`#F2F2F7` light, `#1C1C1E` dark,
+owner decision 2026-10-08). The three layers replaced it on 2026-11-22
+(Surfaces, glass, and light, above).
 
 Restrained stickers are the default decorative treatment for an existing sentence
 chip or trip cover. Use a small solid tile, a keyline, and a tilt of 6 degrees. The
@@ -389,6 +441,11 @@ and 32 points. Use these layout values in Veyrandi's custom views:
   minimum; text at large sizes makes a button taller (section 11).
 - Start with these values. Add a new value only when a screen needs it, and record
   the reason.
+- **Owner decision (2026-11-22, Lumen wins):** a Lumen card has its own padding,
+  gap between cards, card radius, and inner radius. The
+  [Lumen foundation](../overview-visual-foundation.md#depth-and-material) owns
+  these values. They are exceptions to the scale and the section gap above, and
+  to the concentric rule below.
 
 **Design defaults:** Use continuous content corners. Let control shape reflect its
 function. Precise corner radii are tuned in the actual adaptive layout.

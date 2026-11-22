@@ -25,7 +25,9 @@ Run it on the change, not on the whole app.
    diff with [removed signals](references/removed-signals.md), and give each remaining hit to the judge.
 3. **Evidence.** Render each affected state in a SwiftUI preview (Xcode `RenderPreview`), a snapshot test,
    or the Simulator with the [axe](../axe/SKILL.md) skill. Keep the screenshots in one folder under
-   `.local-output/` and keep its path.
+   `.local-output/` and keep its path. When the change adds or changes a surface, glass, or the light,
+   run the state in the Simulator, also with Reduce Transparency and with Increase Contrast: a
+   hosted snapshot draws no glass ([testing](../../../docs/testing.md)).
 4. **Judge.** Give the `design-reviewer` agent the diff base of step 1, the changed screens and states, the evidence
    folder, the owning DESIGN.md sections, the removed-signal hits, and the stated purpose of the change
    (the request or the OpenSpec task). It returns findings with a region, an evidence grade, and a class.
@@ -65,7 +67,14 @@ need a reviewer. Fix a hit in the requested scope, or record it as debt with a r
 - **S16 Wrong surface layer.** `.glassEffect` on a content surface (a card, a row, a chart, an amount);
   a floating element on a system material fill such as `.regularMaterial`, not on glass; or an opacity,
   material, blur, or gradient that a screen sets for a surface outside `Sources/VeyrandiUI/DesignSystem`.
-  The layers are in [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light).
+  The `native_surface_material` lint gates the glass and material cases. Also a hit: glass on glass; a
+  veil in a veil; a shadow on a veil; an opaque custom sheet background; glass in a sheet other than
+  one primary action with the system glass button style, docked at the bottom; a root without the
+  light. A stage 2 screen that keeps its system surface is not a hit (section 9, Stage boundary). The aurora, the lit edge, and the Lumen chart fills and tile
+  wash are not hits; only the design system draws them. The layers are in
+  [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light) and the
+  [Lumen foundation](../../../docs/design/overview-visual-foundation.md); the
+  [surface modifiers](../ios-build-test/references/native-ui-quality.md#controls-and-materials) name the API.
 - **S17 Copyable value not selectable.** A detail value that DESIGN.md section 6 names as copyable has
   no `.textSelection(.enabled)`, or a hidden value has it. Find the views that have it with
   `rg -n --glob '*.swift' 'textSelection' Sources App Widgets`. Check each copyable value of a changed
@@ -89,6 +98,7 @@ grading, run the static gates of step 2; a failed gate fails the run. The
 ## Completion
 
 Every changed screen has rendered evidence for each affected state at L and xxL, light and dark, English
-and Russian (or a stated reason for a missing variant). The lint exits 0. Each finding is fixed, sent to
+and Russian (or a stated reason for a missing variant). A changed surface also has the Simulator
+renders of step 3. The lint exits 0. Each finding is fixed, sent to
 the owner, or recorded with a reason. The report names the checks that did not run, such as VoiceOver or a
 device render.

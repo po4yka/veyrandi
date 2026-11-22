@@ -9,7 +9,20 @@ record a missing decision rather than invent a financial rule.
 Use native navigation, buttons, lists, forms, pickers, menus, sheets, and scrolling
 before a custom control. Put Liquid Glass in the navigation and control layer and
 on each element that floats. Keep financial content on the veil or the open page
-(DESIGN.md section 9). Group related glass controls only
+([DESIGN.md section 9](../../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light)).
+A screen builds no surface of its own: no material, opacity, blur, gradient, or
+opaque fill. Use the modifiers of `Sources/VeyrandiUI/DesignSystem`:
+
+| Need | Modifier |
+| --- | --- |
+| A card or a grouped block on the veil | `lumenCard` |
+| The sections of a `List` on the veil | `lumenListRows`; `lumenListRow` for one row of a long list |
+| A block with one figure on the open page | `lumenOpenRows`, or no surface |
+| An element that floats above content, on glass | `lumenFloating` |
+
+Only the design system draws the light, the veil, and the fills that the
+[Lumen foundation](../../../../docs/design/overview-visual-foundation.md) defines.
+Group related glass controls only
 when their geometry and interaction need that group. Check legibility over the
 actual content and palettes, including material accessibility settings.
 Verify glass API defaults, shape, and grouping behavior against the selected SDK.

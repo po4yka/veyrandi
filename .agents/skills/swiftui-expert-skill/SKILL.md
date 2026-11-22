@@ -5,6 +5,9 @@ description: Use when writing or refactoring SwiftUI code for iOS or macOS (for 
 
 # SwiftUI Expert Skill
 
+> **Veyrandi override.** The surface examples in the references are generic: a material, an opaque card or list background, a plot background, a custom sheet background, and tinted glass. In Veyrandi a screen uses the design-system surfaces and never a material or an opaque fill as a surface; `../ios-build-test/references/native-ui-quality.md` names the modifiers, and DESIGN.md section 9 (`docs/design/spec/09-visual-system.md`, Surfaces, glass, and light) owns the rule.
+> Only the one prominent action has tinted glass. iOS 26.0 APIs need no `#available` gate and no fallback, also where a reference such as `references/charts-accessibility.md` shows one.
+
 ## Operating Rules
 
 - Treat each `View` type as an invalidation boundary: give it only the data it reads and keep frequently changing dependencies close to the smallest affected subtree

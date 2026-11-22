@@ -8,7 +8,7 @@ This file holds section 13 of the [Veyrandi design](../../../DESIGN.md) router.
 | Missing comparison inputs | Name the missing basis and open its optional setup |
 | Unsupported or stale statistics | Show availability/freshness and retain ordinary reports |
 | Chart has too little data | Show exact available values; avoid a fabricated trend |
-| Loading | Keep the block frame with static placeholders; no figure and no zero stand in for the value; the latest input wins |
+| Loading | Keep the block frame with static placeholders; no figure and no zero stand in for the value; the latest input wins; the Lumen hero placeholders pulse (section 10) |
 | Load error | Name what did not load, keep the last good values with their time, and offer Retry |
 | Partial data | Show the exact available values with the word Incomplete and the reason, for example the count of records without a rate; no fabricated total |
 | Stale rates | Show the cached rate with its date, for example "cached rate, offline"; a total that uses it carries "≈" (Number display, section 2) |

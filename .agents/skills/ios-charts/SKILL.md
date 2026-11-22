@@ -78,6 +78,15 @@ other form in the table, no type is confirmed: run the command above before you 
   in a muted palette: the current period of a trend line also gets a heavier stroke
   and an end dot. `currentLineWidth`, `earlierLineWidth`, and `endDotDiameter` in
   `NativeChartStyle` own the widths.
+- **Surface.** A chart sits on the veil (`lumenCard`) or on the open page, with no
+  plot background, material, or glass of its own
+  ([DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light);
+  the [surface modifiers](../ios-build-test/references/native-ui-quality.md#controls-and-materials)).
+  The veil is translucent, so check the ink, the neutral, and most of all the
+  low-alpha track on it in the Simulator, in light and dark appearance. The chart
+  fills and the tile wash of the
+  [Lumen foundation](../../../docs/design/overview-visual-foundation.md) belong to
+  the design system only.
 - **Hidden amounts.** Read the `amountsHidden` environment value. Tracks stay;
   marks, rules, guides, annotations, readout values, and spoken values hide, as
   DESIGN.md sections 4 and 5 state for each form. Section 12 also hides direction

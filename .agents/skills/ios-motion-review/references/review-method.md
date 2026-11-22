@@ -44,9 +44,11 @@ using the affected domain contract.
 Use DESIGN.md section 10 with Reduce Motion enabled: the motion table and the
 owner decision on springs (a soft spring with no overshoot for figures, chart marks, layout, and sheets; only selection indicators and the goal-reached moment use a small bounce of about 0.1). Report other overshoot as a defect. Check
 the affected surface's readability with material and contrast settings. Report any
-gradient or decorative loop on an app surface as a defect, because Veyrandi uses
-none there (launcher material studies have a separate scope); chart marks remain
-stable.
+gradient or decorative loop that a screen adds as a defect (launcher material
+studies have a separate scope); chart marks remain stable. The aurora of the
+[Lumen foundation](../../../../docs/design/overview-visual-foundation.md) is the one
+permitted gradient and loop: only `Sources/VeyrandiUI/DesignSystem` draws it, and
+that document owns its motion and its Reduce Motion state.
 Focus, spoken values, and keyboard or menu equivalents carry the same meaning as
 touch movement. Read [ios-accessibility](../../ios-accessibility/SKILL.md) for
 those checks rather than treating reduced motion as the whole accessibility audit.

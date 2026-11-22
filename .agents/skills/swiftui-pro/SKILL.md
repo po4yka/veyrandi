@@ -7,6 +7,8 @@ metadata:
   version: "2.0.0"
 ---
 
+> **Veyrandi override.** The surface examples in the references are generic, such as the material card in `references/performance.md`. In Veyrandi a screen uses the design-system surfaces and never a material or an opaque fill as a surface; `../ios-build-test/references/native-ui-quality.md` names the modifiers, and DESIGN.md section 9 (`docs/design/spec/09-visual-system.md`, Surfaces, glass, and light) owns the rule. Report a material, an opaque surface fill, or a screen-set opacity as a finding. iOS 26.0 APIs need no `#available` gate.
+
 Review Swift and SwiftUI code for correctness, modern API usage, and adherence to project conventions. Report only genuine problems – do not nitpick or invent issues.
 
 Include deprecated API in review findings. During feature work or bug fixes, complete the requested change and suggest unrelated modernization separately; do not apply it without being asked.

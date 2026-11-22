@@ -22,8 +22,8 @@ Read the relevant [design baseline](../../../DESIGN.md), feature contract, and
 surrounding view. Name the unresolved question and its fixed constraints. Existing
 owner decisions stay fixed unless the user asks to revise them.
 
-Before you name the variants, research references with the Mobbin and 60fps MCP
-servers. Follow [design reference research](../design-review/references/design-research.md).
+Before you name the variants, research references with the MCP servers of the
+design reference research. Follow [design reference research](../design-review/references/design-research.md).
 
 Use two or three variants when they can give useful, different answers. Name each
 direction and its axis, such as hierarchy, density, or interaction. Color changes
@@ -45,7 +45,10 @@ values or recovery states could change the choice.
 
 Use SwiftUI and existing native controls in a local prototype surface. Present
 one variant at full size with realistic surrounding content. Keep navigation,
-input, sheets, and feedback native. Read
+input, sheets, and feedback native. Build each variant on the design-system
+surfaces, not on a material or a fill of its own; the
+[surface modifiers](../ios-build-test/references/native-ui-quality.md#controls-and-materials)
+name them. Read
 [SwiftUI expertise](../swiftui-expert-skill/SKILL.md) for the implementation topics
 that apply. Use [motion design](../ios-motion-design/SKILL.md) only when custom
 motion is part of the question.

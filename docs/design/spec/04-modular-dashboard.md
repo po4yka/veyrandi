@@ -133,8 +133,9 @@ category, an account, or a trip. A screen shows at most one summary sentence car
 a story page (section 7) is its own form.
 Rows or a chart follow it. The `DifferenceCard` snapshot tests show the
 Overview hero and its sentence in the value, state, text size, and hidden cases.
-Sticker styles and kinds, sentences with several stickers, card surface styles,
-and count, percent, days, and pace heroes stay proposals (section 15).
+Sticker styles and kinds, sentences with several stickers, and count, percent,
+days, and pace heroes stay proposals (section 15). The card surface is settled:
+see Surface below.
 
 **Design defaults:**
 

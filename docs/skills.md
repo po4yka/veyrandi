@@ -498,6 +498,42 @@ Additions on 2026-11-13, after the corrections:
   agree with the Xcode 27.2 SDK; `ipados-adaptive` cites the iPhone Duo decision of
   DESIGN.md section 11.
 
+Local corrections on 2026-11-22. An audit read the skills against the surface layers
+of DESIGN.md section 9 (Surfaces, glass, and light) and the Lumen foundation. The
+vendored skills below differ from their source by these corrections also.
+
+- `swiftui-expert-skill`: a project block at the top of `SKILL.md` states that the
+  surface examples of the references are generic, that a screen uses the
+  design-system surfaces, that only the one prominent action has tinted glass, and
+  that iOS 26.0 APIs need no gate. `references/charts-accessibility.md` has no
+  `#available` gate or fallback chart for iOS 26.0 APIs. The material, list
+  background, plot background, and sheet background examples are unchanged.
+- `swiftui-pro`: a project block at the top of `SKILL.md` with the same surface rule;
+  the material card example in `references/performance.md` is unchanged.
+- `sf-symbols`: the project block names the light of the Lumen foundation as the one
+  gradient.
+- `widget-generator`: `veyrandi-live-activity.md` states that the retired handoff and
+  its Python tests are not in the repository.
+
+The local skills had the same audit:
+
+- [Native UI quality](../.agents/skills/ios-build-test/references/native-ui-quality.md)
+  is the one home of the surface modifiers (`lumenCard`, `lumenListRows`,
+  `lumenListRow`, `lumenOpenRows`, `lumenFloating`). `design-review`,
+  `ios-ui-prototype`, `ios-charts`, and `ios-accessibility` link to it.
+- `design-review`: check S16 covers each surface layer; a changed surface needs a
+  Simulator render with Reduce Transparency and with Increase Contrast; the taste
+  review accepts the aurora, the lit edge, and the Lumen fills inside the design
+  system, and has the `native_surface_material` tell. The `design-reviewer` agent
+  applies S16.
+- `ios-accessibility`: the custom material snippet is removed. A screen builds no
+  surface; the design system makes the veil opaque and the aurora weaker.
+- `ios-motion-design`, `ios-motion-review`: the aurora is the one permitted gradient
+  and loop.
+- `ios-charts`, `ios-mapkit`, `ipados-adaptive`: each states the surface of its
+  content and links to section 9. The Places report reference states that its
+  mockup test is retired.
+
 ## Integrity and updates
 
 `skills-lock.json` records full GitHub commit revisions, source paths, licenses,

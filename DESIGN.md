@@ -39,11 +39,11 @@ follows the copy rules of section 2.
 | Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks interactive controls, the current period of a trend line, and context covers; each color cue has a non-color cue (2026-10-05, 2026-10-13) |
 | Surfaces | Light, translucent, and uncluttered in the whole app: the light behind the page, a translucent veil for content, and Liquid Glass for controls and each element that floats; glass is not a content surface (2026-11-22, section 9) |
 | Typography | Geist for hero figures and summary sentences; the system font for other content (2026-10-06); system text uses Footnote, Subheadline, and Body in Regular or Medium, with label and secondary label colors (2026-11-15, section 2) |
-| Interface metrics | Spacing scale 4–32 pt with 20 and 28; 12 pt label gap, 28 pt section gap, 12/20 pt row padding, 24/28 pt icons, 44 pt buttons; custom views only (2026-11-15, section 9) |
+| Interface metrics | Spacing scale 4–32 pt with 20 and 28; 12 pt label gap, 28 pt section gap, 12/20 pt row padding, 24/28 pt icons, 44 pt buttons; custom views only (2026-11-15, section 9); a Lumen card keeps its own padding, gap, and radii (2026-11-22, section 9) |
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
-| Gradients | None in app surfaces, except the light of the Lumen foundation behind a screen (2026-11-16, 2026-11-22); launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16); a transient monochrome mask is not a gradient (2026-10-17) |
+| Gradients | None in app surfaces, except the light of the Lumen foundation behind a screen and the Lumen marks that section 9 names (2026-11-16, 2026-11-22); launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16); a transient monochrome mask is not a gradient (2026-10-17) |
 | Theme | Follow the system; allow manual light or dark appearance; each custom color has light, dark, and Increase Contrast values that pass the contrast gate (2026-10-13) |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -74,22 +74,32 @@ baseline sets the experience across that scope; it does not declare every catalo
 feature ready for release. The [development workflow](docs/development-workflow.md)
 requires bounded implementation specifications and observed tests.
 
-Each of the five root screens on iPhone has one grouped-background lead sheet. The
-sheet holds the large title, the period control, the hero figure, the summary
-sentence where section 4 allows one, and the chart. Plain sections with inset
-hairlines follow. The sheet is the surface of the
+The lead of a root screen holds the large title, the period control, the hero
+figure, the summary sentence where section 4 allows one, and the chart. It is the
 first block in the Customize order. The owner accepted restrained sticker accents
-on 2026-10-08; Slate is the default palette since 2026-10-13. Paper remains the default lead surface;
-the Ink variant remains a proposal. The daily Over time chart with income dots
-replaced the income marker proposal on 2026-10-11 (section 5). The owner accepted
-the 48 pt hero of the lead sheet on 2026-10-07 (section 2).
+on 2026-10-08; Slate is the default palette since 2026-10-13. The daily Over time
+chart with income dots replaced the income marker proposal on 2026-10-11
+(section 5).
+
+History: until 2026-11-22 each root had one grouped-background lead sheet (Paper,
+with an Ink proposal) and plain sections with inset hairlines below it. The three
+layers below replaced that surface on each screen that shows the light. No root
+uses the lead sheet now.
 
 **Owner decision (2026-11-22):** the whole app is light, translucent, and
 uncluttered. Each screen has three layers: the light behind the page, a
 translucent veil for content, and Liquid Glass for controls and each element that
 floats. [Section 9](docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
-owns the rules. A screen that shows the light uses them in place of the lead sheet
-surface of the paragraph above.
+owns the rules. The five root screens and the Places report show the layers now.
+Each other screen keeps its system surface until stage 2
+([stage boundary](docs/design/spec/09-visual-system.md#stage-boundary)).
+
+**Owner decision (2026-11-22, Lumen wins):** where the
+[Lumen foundation](docs/design/overview-visual-foundation.md) and sections 2, 9,
+and 10 conflict, the Lumen value is the current rule on a screen that shows the
+light. The older rule stays for each other screen. The section that owns the topic
+names the exception and links to the Lumen foundation, which is the one home of
+the value.
 
 **Owner decision (2026-11-15):** SwiftUI code is the only design source. Design
 and review a screen in SwiftUI previews, snapshot tests, and the Simulator. The
@@ -147,6 +157,7 @@ every UI task. Then read only the files whose trigger matches the change. A cita
 | 7 | Reports, facts, and AI dialogue | [spec/07-reports-facts-and-ai-dialogue.md](docs/design/spec/07-reports-facts-and-ai-dialogue.md) | a change touches reports, facts, stories, or AI dialogue |
 | 8 | Trips and other contexts | [spec/08-trips-and-other-contexts.md](docs/design/spec/08-trips-and-other-contexts.md) | a change touches a trip or another context |
 | 9 | Visual system | [spec/09-visual-system.md](docs/design/spec/09-visual-system.md) | a change touches color, type, icon, cover, sticker, or any visual token |
+| — | Lumen foundation: the light, the veil, the surface components, and the Lumen values that replace values of sections 2, 9, and 10 | [overview-visual-foundation.md](docs/design/overview-visual-foundation.md) | a change touches a screen that shows the light, a card, a list surface, the aurora, or the hero |
 | 10 | Motion and feedback | [spec/10-motion-and-feedback.md](docs/design/spec/10-motion-and-feedback.md) | a change adds or edits motion, haptics, or feedback |
 | 11 | iPhone, iPad, accessibility, and localization | [spec/11-iphone-ipad-accessibility-and-localization.md](docs/design/spec/11-iphone-ipad-accessibility-and-localization.md) | a change touches layout size, iPad, accessibility, or localization |
 | 12 | Setup, spaces, and privacy | [spec/12-setup-spaces-and-privacy.md](docs/design/spec/12-setup-spaces-and-privacy.md) | a change touches setup, spaces, sharing, or private display |

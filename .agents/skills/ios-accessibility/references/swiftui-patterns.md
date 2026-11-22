@@ -143,16 +143,17 @@ items in an agenda.
 
 Native controls follow these settings without code. Read a setting only in a custom view.
 Each environment value below exists in the iOS 27 SDK; iOS 26.0 has all of them except one that
-the table marks. In the app now, only `accessibilityReduceMotion` (many views) and
-`colorSchemeContrast` (`AddButton`, `ActionCapsuleButtonStyle`, `NativeEntryToolbar`,
-`ThinkingOrb`) are read. No view code reads the others (one Simulator diagnostic in `App/` reads `legibilityWeight`); add a read when a custom view needs it.
+the table marks. Find the views that read a setting with
+`rg -n 'accessibilityReduceMotion|accessibilityReduceTransparency|colorSchemeContrast' Sources App Widgets`.
+The design system reads Reduce Transparency and Increase Contrast for the veil and the light; a
+screen does not read them for a surface. Add a read of another setting when a custom view needs it.
 
 | Setting | How to read or support it | What the view does |
 | --- | --- | --- |
 | Reduce Motion | `@Environment(\.accessibilityReduceMotion)` | Shows the final state with no decorative movement ([ios-motion-design](../../ios-motion-design/SKILL.md); its `references/native-crosswalk.md` maps the motion to native APIs) |
 | Prefer Cross-Fade Transitions | `@Environment(\.accessibilityPrefersCrossFadeTransitions)`; iOS 26.4, so gate it with `#available(iOS 26.4, *)` | A custom transition that moves or zooms becomes a cross-fade |
 | Dim Flashing Lights | `@Environment(\.accessibilityDimFlashingLights)` | A flash or a strobe becomes a steady state |
-| Reduce Transparency | `@Environment(\.accessibilityReduceTransparency)` | A custom material or glass becomes an opaque surface (snippet below) |
+| Reduce Transparency | `@Environment(\.accessibilityReduceTransparency)` | The design system makes the veil opaque and the aurora weaker; system glass follows the system (rule below) |
 | Increase Contrast | `@Environment(\.colorSchemeContrast)`, value `.increased` | Uses the Increase Contrast token value ([color contrast](../SKILL.md#color-contrast)) |
 | Differentiate Without Color | `@Environment(\.accessibilityDifferentiateWithoutColor)` | Adds a symbol, a word, or a shape to each color-only state |
 | Button Shapes | `@Environment(\.accessibilityShowBorders)` (back-deployed; the earlier name `accessibilityShowButtonShapes` is marked for deprecation) | A text action keeps its capsule or underline |
@@ -163,22 +164,14 @@ the table marks. In the app now, only `accessibilityReduceMotion` (many views) a
 | Voice Control | `.accessibilityInputLabels` | The spoken name matches the visible label |
 | VoiceOver | `@Environment(\.accessibilityVoiceOverEnabled)` | Do not branch layout or content on it; fix the semantics instead |
 
-A custom surface becomes opaque with Reduce Transparency or Increase Contrast:
+A screen builds no surface and writes no branch for these two settings. Put content on the
+[design-system surfaces](../../ios-build-test/references/native-ui-quality.md#controls-and-materials).
+With Reduce Transparency or Increase Contrast, the veil is the opaque card color and the aurora is
+weaker ([DESIGN.md section 9](../../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light),
+[Lumen foundation](../../../../docs/design/overview-visual-foundation.md)). Text on the veil keeps
+the [contrast floors](../SKILL.md#color-contrast);
+`Tests/VeyrandiShellTests/LumenAuroraContrastTests.swift` checks the pairs.
 
-```swift
-@Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-@Environment(\.colorSchemeContrast) private var contrast
-
-content.background {
-    if reduceTransparency || contrast == .increased {
-        Rectangle().fill(Color(.secondarySystemBackground))
-    } else {
-        Rectangle().fill(.regularMaterial)
-    }
-}
-```
-
-Use a project surface token instead of `secondarySystemBackground` when the design names one.
 A photo keeps its colors under Smart Invert:
 
 ```swift

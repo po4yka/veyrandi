@@ -91,9 +91,10 @@ tell only after the same failure appears in two Veyrandi screens or review round
 
 | Tell | Symptom | Owner | Class |
 | --- | --- | --- | --- |
-| T1 gradient | A SwiftUI gradient (`native_gradient`). An alpha mask directly in `.mask` is accepted. | DESIGN.md section 9 | gate |
-| T2 glow | Any shadow (`native_shadow`). Only the sticker tile has one; system glass and surfaces are not findings. | DESIGN.md section 9; section D | gate |
-| T5 infinite-animation | An animation that repeats forever (`native_repeat_forever`). A loop that a workflow state starts and stops is accepted. | DESIGN.md section 10 | gate |
+| T1 gradient | A SwiftUI gradient (`native_gradient`) outside `Sources/VeyrandiUI/DesignSystem`. An alpha mask directly in `.mask` is accepted. The light and the fills of the [Lumen foundation](../../../../docs/design/overview-visual-foundation.md) are not findings. | DESIGN.md section 9 | gate |
+| T2 glow | Any shadow (`native_shadow`) outside the design system. Only the sticker tile has one; system glass, the lit edge of a veil, and the Lumen card depth are not findings. | DESIGN.md section 9; section D | gate |
+| T3 surface-material | `.glassEffect(` or a system material fill in a screen (`native_surface_material`). Content uses the veil and a floating element uses the glass of the design system. | [DESIGN.md section 9](../../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light); check S16 | gate |
+| T5 infinite-animation | An animation that repeats forever (`native_repeat_forever`). A loop that a workflow state starts and stops is accepted. The aurora of the Lumen foundation is the one decorative loop. | DESIGN.md section 10 | gate |
 | T7 off-scale-spacing | A `.padding(` value that is not a spacing step (`native_spacing_scale`). | DESIGN.md section 9 | gate |
 | T18 zero-reduced-motion | Reduce Motion removes every transition, but the Reduced token is a 0.1 s crossfade. | DESIGN.md section 10 | advisory, until the owner decides |
 | `off-scale-gap` | A measured gap between siblings that is not a spacing step. | A14; DESIGN.md section 9 | advisory |
@@ -191,7 +192,7 @@ Run these on each changed screen after sections A to C. Record each result in on
 
 | Upstream rule | Veyrandi owner | Reason |
 | --- | --- | --- |
-| Gradients, grain, noise, ambient blobs, mesh, tinted shadows | DESIGN.md sections 1 and 9 | The owner decided: no gradient, and neutral color first. |
+| Gradients, grain, noise, ambient blobs, mesh, tinted shadows | DESIGN.md sections 1 and 9 | A screen draws no gradient, and color is neutral first. The one light is the aurora of the Lumen foundation, which only the design system draws. |
 | Lucide is discouraged or banned; use Phosphor, Tabler, or Radix | DESIGN.md section 2, icon roles | SF Symbols are for commands. Lucide is for categories and contexts. |
 | Display or serif headings; one brand font everywhere | DESIGN.md section 2, typography | Geist is for hero figures and summary sentences only. All other text uses the system font. |
 | Do not compare values with filled tracks | DESIGN.md section 5 | Neutral tracks and the even-pace marker on budget bars are decided. |
@@ -200,8 +201,8 @@ Run these on each changed screen after sections A to C. Record each result in on
 | Placeholder photos, CDN scripts, GSAP, Tailwind, React | DESIGN.md section 1 | SwiftUI is the only design source. |
 | Web Liquid Glass snippet | DESIGN.md section 9 | Use the system Liquid Glass of SwiftUI. |
 | Dials, hero rules, bento, logo walls, marquees, footers, 404, cookie banner | Upstream scope | These are landing-page rules. |
-| Generated reference images | [Design research](design-research.md) | References come from the Mobbin and 60fps research. |
-| Lit gradients, "aura" cards, soft pillow shadows on cards, glossy badges | DESIGN.md sections 1 and 9 | No gradient. The only extra depth is the restrained sticker tile. |
+| Generated reference images | [Design research](design-research.md) | References come from the design reference research. |
+| Lit gradients, "aura" cards, soft pillow shadows on cards, glossy badges | DESIGN.md sections 1 and 9 | A screen adds no gradient, glow, or shadow. The veil with its lit edge is the one card surface, and the restrained sticker tile is the only shadow. |
 | A photo, character, or illustration on each core screen | DESIGN.md section 9 | Veyrandi is neutral first. Color marks categories, statuses, controls, and covers. |
 | Three directions that differ in ground, type family, and accent hue | DESIGN.md sections 2 and 9 | The visual system is decided. Directions differ in structure only, where DESIGN.md leaves it open. |
 | Android, Material, and cross-platform pairs | `AGENTS.md` | The first release is iPhone and iPad. |

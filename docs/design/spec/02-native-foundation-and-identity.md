@@ -8,12 +8,9 @@ financial graphics, context artwork, readable comparisons, and meaningful
 transitions. Keep controls familiar across sections.
 
 **Owner decision (2026-11-22):** the app is light, translucent, and uncluttered.
-Liquid Glass serves navigation, controls, and each element that floats above
-content. Financial content uses the veil or the open page, with the light behind
-it; a chart, ledger row, or amount card is not glass.
-[Section 9](09-visual-system.md#surfaces-glass-and-light) owns the three layers and
-their rules. Related custom glass controls may form one
-functional group; keep content hierarchy and contrast clear. Follow
+A chart, ledger row, or amount card is not glass.
+[Section 9](09-visual-system.md#surfaces-glass-and-light) owns the three layers,
+their rules, and the [stage boundary](09-visual-system.md#stage-boundary). Follow
 [Apple Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
 and [Apple brand guidance](https://developer.apple.com/videos/play/wwdc2026/251/).
 
@@ -48,6 +45,10 @@ style or a weight only when a screen needs it, and record the reason.
 - Exceptions that stay: the Geist display styles above, the native large title and
   other navigation typography, the compact tile figure (semibold, owner decision
   2026-10-12), and chart axis labels in Caption (section 5).
+- **Owner decision (2026-11-22, Lumen wins):** a Lumen card title and a Lumen scope
+  line use the styles of the
+  [Lumen foundation](../overview-visual-foundation.md#typography). They are
+  exceptions to the table and the weight rule above.
 - Existing views that use another style or weight, such as Caption in a row or
   Headline as a block title, are recorded debt. Move a view to the set when a
   change touches it.
@@ -84,7 +85,13 @@ repeat it.
 digits; a negative sign is U+2212. A hero is 48 points on a lead sheet and 34 points
 on a card in the page. **Design default:** both sizes scale with the Large Title
 text style. **Exception:** a widget hero is 34 points on a small widget and 36 points
-on a medium or large widget (section 16).
+on a medium or large widget (section 16). **Owner decision (2026-11-22, Lumen
+wins):** on a screen that shows the light, the hero and the card figure use the
+size, weight, and tracking of the
+[Lumen foundation](../overview-visual-foundation.md#typography). The 48 and 34
+point values and their tracking below stay for each screen that does not yet show
+the light. "Lead sheet" in this section now
+means the lead of such a screen (section 9).
 
 **Design default (2026-11-03):** Geist tracking is set per size, in em, so that it
 scales with the font and Dynamic Type: -0.03 em for the 48 pt lead hero, -0.02 em for

@@ -15,6 +15,8 @@ elsewhere in the repository.
 | `spec/*.md` | Sections 2 to 16 of DESIGN.md, one file per section. Read the files that the section map in DESIGN.md names for the change. |
 | `decision-log.md` | The dated owner decisions. Add an entry when an owner decision changes a rule. |
 | `chart-recipes.md` | Long chart recipes of section 5. |
+| `overview-visual-foundation.md` | The Lumen foundation: the light, the veil, the surface components, and the Lumen values that are exceptions to sections 2, 9, and 10. It is the one home of those values. |
+| `shader-motion-research.md` | Research of 2026-10-17 for the shader effects of section 10. It is a dated record, not a rule. |
 | `color-tokens.json` | The color token source. Edit values here only; never edit a generated color set by hand. |
 | `README.md` | Map of this directory and the steps to design a screen. |
 

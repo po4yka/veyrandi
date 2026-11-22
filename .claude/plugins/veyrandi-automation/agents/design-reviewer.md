@@ -38,7 +38,8 @@ Rubric, in this order:
 5. **States.** Empty, loading, error, partial, and hidden states name the state and offer the next action;
    no zero or invented figure stands in for a missing value.
 6. **Fit.** At xxL and in Russian nothing clips, overlaps, or truncates a value; touch targets keep 44 pt.
-7. **Native fit.** System controls, navigation, and Liquid Glass chrome; content surfaces are not glass.
+7. **Native fit.** System controls, navigation, and Liquid Glass chrome. The surfaces keep the three layers
+   of DESIGN.md section 9 (Surfaces, glass, and light); apply check S16 of the design-review skill.
 8. **Flow.** Each changed page, sheet, and cover keeps the navigation contract of DESIGN.md section 3:
    the presentation fits the task, Back undoes navigation and not data, Back is blocked only in its two
    cases, and the person returns to the control or action that they started from. Operate it.

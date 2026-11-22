@@ -12,6 +12,7 @@ Which GPU-shaded animations give Veyrandi a recognizable motion language on iOS 
 - Time comes from `TimelineView(.animation(minimumInterval:paused:))`. A paused timeline schedules nothing, which is how the orbs stop when inactive, offscreen, or backgrounded (`Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrb.swift`). A one-shot effect does not need a timeline: a `withAnimation` on a progress value that the shader reads is enough, and the animation ends by itself.
 - A noise texture is passed as an `.image` argument and sampled with a repeating sampler; sampling it at a position offset by a first sample (domain warp) gives organic edges. Veyrandi uses noise only as a transient mask edge or grain, never as a visible texture (§9).
 - Liquid Glass is a system material. A shader may not try to redraw it; the native glass morph of a control into a menu or a sheet uses `GlassEffectContainer` with `glassEffectID`, not Metal. That morph is a native follow-up, not part of this research.
+- Correction 2026-11-22: this item is the state of 2026-10-17. The repository now has Metal code in `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`, the motion tokens are in `Sources/VeyrandiUI/Motion/Motion.swift`, and no symbol has the name `NativeOverviewMotion`. Read `NativeOverviewMotion` below as the `Motion` namespace.
 - The repository has no Metal code today. The native motion constants are `NativeOverviewMotion` in `Sources/VeyrandiUI/Overview/NativeOverviewChartMotion.swift` (stagger 18 ms, medium 350 ms, the settle curve, a 0.2 s fade). Every effect below reads those values or the DESIGN.md §10 tokens and adds no new duration.
 
 ## Selection rule
@@ -82,6 +83,8 @@ Each plan follows the motion design skill: trigger, identity, purpose, native me
 - **Acceptance scenario.** WHEN a save pushes Groceries over its limit THEN the over segment of that row grows once from the crossing point over 0.35 s, no other row moves, and a reload shows the static over bar.
 
 ## Web prototypes
+
+Correction 2026-11-22: the catalog, the root mockup, and the `--mo-*` tokens were retired on 2026-11-15. This section is a record of the prototypes; the Metal functions above and section 10 are the current sources.
 
 The catalog and the root mockup show the effects with DOM, CSS, and the Web Animations API through the existing root motion module (`moAnimate` and the `--mo-*` tokens): a blur filter and a grain mask for the frost, a translated band for the sweep, an SVG clip and a scaled copy of the columns for the lens, and a clip reveal with a noise mask edge for the bleed. A WebGL runner was considered and rejected: the targets are DOM text and bars with no raster to upload, the design index already mounts nine frames, headless tests run without a GPU, and GLSL in a page does not help a Metal port. The Metal functions above are the handoff.
 

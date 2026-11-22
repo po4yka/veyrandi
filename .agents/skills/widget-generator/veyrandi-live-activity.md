@@ -1,6 +1,6 @@
 # Live Activity and system surface proposal
 
-This text moved from the retired widget handoff (`docs/design/mockups/widgets.handoff.md` at commit `7506a713`) on 2026-11-15, word for word. Board and catalog names belong to the retired HTML mockups. The Live Activity stays a proposal; `DESIGN.md` sections 12 and 16 and `openspec/specs/` win over this file.
+This text moved from the retired widget handoff (`docs/design/mockups/widgets.handoff.md` at commit `7506a713`) on 2026-11-15, word for word. Board and catalog names belong to the retired HTML mockups. The handoff file, the mockup scripts, and the Python tests that this text names (`test_widget_mockup_context.py`, `test_widget_mockup_live_privacy_f07.py`) are not in the repository now; their results are history and not evidence for native code. The Live Activity stays a proposal; `DESIGN.md` sections 12 and 16 and `openspec/specs/` win over this file.
 
 ## System surfaces (2026-10-07)
 

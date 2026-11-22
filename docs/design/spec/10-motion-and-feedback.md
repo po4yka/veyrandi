@@ -21,6 +21,21 @@ decisions in this section are not gated again.
   table below.
 - **Rarely or once** (goal reached, first account saved): a richer moment is permitted.
 
+**Owner decision (2026-11-22, Lumen wins):** the motion of the
+[Lumen foundation](../overview-visual-foundation.md#motion) is current on a screen
+that shows the light, and that document is the one home of its values. It has
+four exceptions to this section:
+
+- The aurora and the hero current are loops. They are exceptions to "no decorative
+  loops" and to stable chart marks, with the stop conditions of the Lumen
+  foundation.
+- A Lumen card enters the viewport with a scroll transition. It is an exception to
+  the platform-only level of the frequency gate and to "no reveal on first view"
+  of section 4.
+- The hero placeholders have the `lumenShimmer` loading pulse. It is an exception
+  to static placeholders (this section and section 13).
+- The Lumen durations and scales are not in the token table below.
+
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators
 and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new custom
@@ -102,7 +117,8 @@ controls all haptics that Veyrandi adds and plays a sample when the person turns
 Native control feedback follows the system setting.
 
 Use no decorative loops; financial text and chart marks remain stable, except under
-a held finger on a chart (the scrub lens above).
+a held finger on a chart (the scrub lens above) and for the Lumen exceptions at the
+start of this section.
 A processing indicator may loop only while its owning workflow is active. **Owner decision (2026-10-17):** the indicator follows the input kind. A text or voice run shows the monochrome particle marks (the Thinking Orb). A document run (a receipt, a photo, a bank file) shows the scan sweep instead: one hard-edged band in the label color at 12 % that crosses the document in about 1.2 s and repeats while the run is active, and that stands still at 40 % with Reduce Motion. Both come with a readable, localized status and an optional native
 Cancel action. Stop scheduled drawing when inactive, offscreen, or backgrounded;
 Reduce Motion uses a static representative frame. The indicator does not measure
@@ -116,7 +132,8 @@ inspection can tune.
 ### Motion tokens
 
 **Design defaults:** every custom transition reads these tokens and no other
-duration or curve. The table below holds the values. A native build names them
+duration or curve, except the Lumen motion (the exceptions at the start of this
+section). The table below holds the values. A native build names them
 once and tunes them on the device.
 
 | Token | Value | Use |

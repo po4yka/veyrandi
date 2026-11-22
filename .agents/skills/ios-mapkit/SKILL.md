@@ -52,6 +52,11 @@ Details and typechecked code are in [SwiftUI map](references/swiftui-map.md).
 - The place card is an overlay in `.safeAreaInset(edge: .bottom)`, not a `.sheet`
   (a sheet covers the tab bar on iPhone and centers on iPad). One card height for
   all states; content scrolls inside it.
+- The place card and the pin labels float above the map, so they are glass through
+  `lumenFloating`, also when they show a value
+  ([DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light)).
+  `Sources/VeyrandiUI/Places/NativePlacesPage.swift` is the pattern. Put no glass
+  control on them and no material under them.
 - Each pin has one accessibility label: place, address, category, total, and
   record count. The list view is the location/list equivalent and is complete
   without the map. Use the [accessibility patterns](../ios-accessibility/references/swiftui-patterns.md).

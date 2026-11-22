@@ -102,8 +102,10 @@ Keep chart scope, period, units, selection, and source relationships clear while
 data changes. AI preview motion can highlight a proposal; saved feedback follows
 actual success. Preserve readable before/after values and unresolved states.
 
-Follow the DESIGN motion table for reduced motion. Veyrandi uses no gradients and no
-decorative loops; do not propose them. Keep financial text and chart marks stable. Plan for resizing, background/foreground changes,
+Follow the DESIGN motion table for reduced motion. A screen has no gradient and no
+decorative loop; do not propose them. The one exception is the aurora of the
+[Lumen foundation](../../../docs/design/overview-visual-foundation.md), which only the
+design system draws and moves. Keep financial text and chart marks stable. Plan for resizing, background/foreground changes,
 and dismissed tasks without stale callbacks or repeated success feedback.
 
 ## Load only the affected references

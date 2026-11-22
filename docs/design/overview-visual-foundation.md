@@ -4,10 +4,22 @@ Status: the owner of the UI layer selected this brief on 2026-11-16 for the
 Overview root, and replaced its first edition with the second edition
 ("Halo") on the same day. On 2026-11-22 the owner extended it to each screen;
 [DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light) owns the
-three surface layers. The rest of the app adopts it one screen at a time.
+three surface layers. The five root screens and the Places report show the
+layers now. Each other screen keeps its system surface until stage 2
+([stage boundary](spec/09-visual-system.md#stage-boundary)).
 This brief replaces the "no gradients" rule of DESIGN.md section 9 for the
 surfaces that it names. The gradient is not decoration: it encodes the state
-of the month. Other DESIGN.md rules stay in force.
+of the month.
+
+**Owner decision (2026-11-22, Lumen wins):** where this brief and DESIGN.md
+sections 2, 9, and 10 conflict, the value here is the current rule on a screen
+that shows the light. This covers the hero and card type, the card padding, gap,
+and radii, the aurora loop, `lumenShimmer`, the card scroll entrance, the
+durations that are not in the section 10 token table, the chart and tile
+gradients, and the tile wash. This brief is the one home of these values; the
+sections name them as exceptions and link here. Other DESIGN.md rules stay in
+force. The conflicts that this decision does not cover are open in
+[section 15](spec/15-remaining-implementation-decisions.md).
 
 ## Concept
 
@@ -18,7 +30,8 @@ data is the light:
 - The **aurora** is a set of slow, soft curtains of color behind the page. On the Overview
   root its color tells the state of the month before the person reads a
   number. The other four roots show it in the neutral mood (owner decision
-  2026-11-18), and so does each pushed page (owner decision 2026-11-22).
+  2026-11-18), and so does each pushed page from stage 2 (owner decision
+  2026-11-22).
 - The **current** is the one bright object on the screen (owner decision
   2026-11-18; it replaces the arc). It shows the cash flow as 24 fine threads
   of light, the rays of the aurora. The current is the larger of the income
@@ -74,15 +87,21 @@ the field. The bend is small, because a field that folds shows sharp lines.
 
 ## Palette
 
-The values are in `color-tokens.json`, section `lumen`.
+The page, card, and aurora values are in `color-tokens.json`, section `lumen`,
+each with light, dark, and two Increase Contrast values. The veil opacity is
+`veilAlpha` in the same file. The values below without a token are in
+`Sources/VeyrandiUI/DesignSystem`.
 
 - Page: light `#F1F2F6`, dark `#07090D`.
-- Card: light `#FFFFFF`, dark `#12151B`. A cell inside a card (`raised`):
-  light `#F3F4F8`, dark `#1A1E26`.
-- Card edge: a hairline that is lit from the top (dark 20 % to 5 %, light
-  10 % to 5 % of the label color). A card on a near-black page needs its
-  edge; the fill contrast alone is too low. Increase Contrast uses a plain
-  1.5 pt hairline at 30 %.
+- Card: light `#FFFFFF`, dark `#12151B`. A cell inside a card (the raised
+  cell) has no token: it is the system tertiary fill, and the system
+  secondary fill with Increase Contrast (`LumenRowPressStyle`). Correction
+  2026-11-22: an earlier text gave it a `raised` token with the values
+  `#F3F4F8` and `#1A1E26`; the token source and the code have no such value.
+- Card edge (no token; in `LumenSurface.swift`): a hairline that is lit from
+  the top (dark 20 % to 5 %, light 10 % to 5 % of the label color). A card
+  on a near-black page needs its edge; the fill contrast alone is too low.
+  Increase Contrast uses a plain 1.5 pt hairline at 30 %.
 - Ink: the system label colors. Secondary text uses `ShellSecondaryLabel`,
   which keeps 4.5:1.
 - Signals: income `OverviewPositive`; spending stays ink (no red for each
@@ -99,6 +118,10 @@ The values are in `color-tokens.json`, section `lumen`.
 
 ## Typography
 
+These values are current on a screen that shows the light (owner decision
+2026-11-22, Lumen wins). They are exceptions to the hero sizes and the system
+text set of [section 2](spec/02-native-foundation-and-identity.md).
+
 - Hero: Geist Bold 60 pt with tabular digits, tracking -1.6. The whole part
   is full size and full ink. The minor units, the decimal separator, and the
   currency symbol are at 0.58 of the size in secondary ink.
@@ -109,22 +132,26 @@ The values are in `color-tokens.json`, section `lumen`.
 
 ## Depth and material
 
-- Content cards are veils (owner decision 2026-11-22): the card color at a
-  part of its opacity, so that the aurora shows through. The part is
-  `veilAlpha` in `color-tokens.json`: 40 % in light mode and 35 % in dark
-  mode (owner decision 2026-11-22; text keeps 4.5:1 down to 30 % in light mode). The sections of a root list have the same veil.
-  Liquid Glass is on the controls and on each element that floats: the
-  toolbar, the month stepper, chips, banners, and the floating actions.
-  [DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light)
-  owns these rules.
-- A veil has no shadow. The lit edge gives the depth in the two modes.
-- Reduce Transparency and Increase Contrast make a veil the opaque card
-  color.
+- [DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light)
+  owns the rules of the veil and the glass: where each is, no shadow, and
+  the opaque veil with Reduce Transparency and Increase Contrast.
+- The veil opacity is `veilAlpha` in `color-tokens.json`: 40 % in light mode
+  and 35 % in dark mode (owner decision 2026-11-22; text keeps 4.5:1 down to
+  30 % in light mode).
+- The lit edge gives the depth in the two modes.
 - Reduce Transparency and Increase Contrast lower the aurora to 40 %.
-- Radius: card 30, inner element 14, chip capsule. Spacing grid 4; page
-  margin 20; card padding 18; gap between cards 12.
+- Radius: card 30, inner element 14, a row with its own veil 26, chip
+  capsule. Spacing grid 4; page margin 20; card padding 18; gap between
+  cards 12. These values are exceptions to the spacing scale, the section
+  gap, and the concentric rule of
+  [section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork) (owner
+  decision 2026-11-22, Lumen wins).
 
 ## Motion
+
+The loops, the scroll entrance, the loading pulse, and the durations below are
+current exceptions to [section 10](spec/10-motion-and-feedback.md) (owner
+decision 2026-11-22, Lumen wins). Section 10 names them and links here.
 
 - Tokens stay in `Motion.swift`: `Motion.lumen` is the 0.9 s crossfade of
   the aurora colors.
@@ -223,8 +250,22 @@ VoiceOver reads the spoken amount form
 
 ## Components (`Sources/VeyrandiUI/DesignSystem`)
 
-`Lumen` (tokens), `LumenMood`, `LumenBackdrop` (aurora), `LumenRootBackdrop`
-(the aurora of a root, in `rootChrome`), `LumenScroll`, `lumenCard(hue:)`,
+Surfaces. A screen uses these modifiers and draws no surface of its own
+([section 9](spec/09-visual-system.md#surfaces-glass-and-light), One source):
+
+| Modifier | Use |
+| --- | --- |
+| `LumenRootBackdrop` (in `rootChrome`), `LumenBackdrop` | The light: the aurora behind a root |
+| `lumenCard(padding:hue:)` | A veil card with the lit edge; `hue` adds the wash |
+| `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column |
+| `lumenListRow(_:separate:)` with `LumenRowPlace` | One row on its part of the section veil, for a long list of records |
+| `lumenSwipeRow` | A row with swipe actions on its part of the section veil |
+| `lumenOpenRows()` | Rows on the open page, with no surface and no separator |
+| `lumenFloating(cornerRadius:)`, `lumenFloating(in:)` | Liquid Glass behind an element that floats; put no glass control on it |
+| `lumenEntrance()` | The scroll entrance of a card |
+| `Lumen.surface(reduceTransparency:)`, `Lumen.veil`, `Lumen.card`, `Lumen.page` | The colors behind these modifiers, for a new design system component only |
+
+Other components: `Lumen` (tokens), `LumenMood`, `LumenScroll`,
 `LumenPressStyle`, `LumenMoneyText`, `LumenHeroCurrent`, `LumenHeroThreads`,
 `LumenCardHeader`, `LumenBadge`, `LumenPlaceholder`.
 

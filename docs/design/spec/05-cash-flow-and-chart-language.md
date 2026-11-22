@@ -230,7 +230,7 @@ records and indicate missing or stale valuation/rate inputs.
   the tiles keep the schedule.
 - The month grid is one sheet with two views on the same grid. Planned shows
   scheduled items, subscriptions, the weekly plan, and repayments. Recorded shows
-  the expenses of the month. The lead sheet holds the title row with the period
+  the expenses of the month. The lead of the sheet holds the title row with the period
   stepper and the Planned / Recorded control. It also holds the hero (the month
   total of the current view), one caption, two figures, and the grid. The
   day-grouped list follows, with the day sum
@@ -245,7 +245,8 @@ records and indicate missing or stale valuation/rate inputs.
   the list rows. Today shows its number in the on-tint color on the tint pill. Days
   outside the month stay muted and empty. The selected day has a keyline in the
   label color. The sheet's one action is a
-  glass capsule at the bottom. Each tile is one accessible element with the day,
+  glass capsule at the bottom (the one glass action of a sheet, section 9). The
+  glass rim of the disc is an open decision (section 15). Each tile is one accessible element with the day,
   the count, and the sum.
 - **Owner decision (2026-10-15):** the Add subscription picker shows a tracked
   service as a tile that reads "Added". A tap opens that subscription. The picker
