@@ -9,6 +9,7 @@ struct TripLiveActivity: Widget {
         ActivityConfiguration(for: TripActivityAttributes.self) { context in
             let model = TripActivityModel(context)
             TripActivityBanner(model: model)
+                .privacySensitive(model.hasPrivateContent)
                 .environment(\.surfacePalette, context.state.palette)
                 .activityBackgroundTint(nil)
                 .widgetURL(model.link.url)
@@ -19,21 +20,27 @@ struct TripLiveActivity: Widget {
                     TripCover(size: 36).environment(\.surfacePalette, context.state.palette)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(verbatim: model.name).font(.headline).lineLimit(1)
+                    Text(verbatim: model.name).font(.headline).lineLimit(1).privacySensitive(model.hasPrivateContent)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Text(verbatim: model.dayOf).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    TripActivityFigure(model: model).environment(\.surfacePalette, context.state.palette)
+                    TripActivityFigure(model: model).privacySensitive(model.hasPrivateContent)
+                        .environment(\.surfacePalette, context.state.palette)
                 }
             } compactLeading: {
-                Image(systemName: "suitcase.rolling.fill").accessibilityLabel(Text(verbatim: model.name))
+                Image(systemName: "suitcase.rolling.fill")
+                    .accessibilityLabel(Text(verbatim: model.name))
+                    .privacySensitive(model.hasPrivateContent)
             } compactTrailing: {
                 Text(verbatim: model.dayShort).font(.caption.weight(.semibold))
                     .accessibilityLabel(Text(verbatim: model.text("\(model.name), \(model.dayShort)")))
+                    .privacySensitive(model.hasPrivateContent)
             } minimal: {
-                Image(systemName: "suitcase.rolling.fill").accessibilityLabel(Text(verbatim: model.name))
+                Image(systemName: "suitcase.rolling.fill")
+                    .accessibilityLabel(Text(verbatim: model.name))
+                    .privacySensitive(model.hasPrivateContent)
             }
             .widgetURL(model.link.url)
         }
@@ -51,7 +58,8 @@ struct TripActivityModel {
 
     init(_ context: ActivityViewContext<TripActivityAttributes>) {
         let snapshot = SystemSurfaceSnapshotReader.read()
-        state = context.state
+        state = SystemSurfaceTripActivity.display(
+            context.state, snapshot: snapshot, spaceID: context.attributes.spaceID, tripID: context.attributes.tripID)
         link = .trip(spaceID: context.attributes.spaceID, tripID: context.attributes.tripID)
         isStale = context.isStale
         text = SystemSurfaceText(localeIdentifier: snapshot?.localeIdentifier ?? Locale.current.identifier)
@@ -63,6 +71,7 @@ struct TripActivityModel {
     var dayOf: String { text("Day \(state.day) of \(state.dayCount)") }
     var dayShort: String { text("Day \(state.day)") }
     var isShown: Bool { state.disclosure == .shown }
+    var hasPrivateContent: Bool { state.disclosure != .generic }
 
     var caption: String {
         var parts: [String]
@@ -131,7 +140,7 @@ struct TripActivityBanner: View {
             HStack(spacing: 10) {
                 TripCover(size: 36)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: model.name).font(.headline).lineLimit(1)
+                    Text(verbatim: model.name).font(.headline).lineLimit(1).privacySensitive(model.hasPrivateContent)
                     Text(verbatim: model.dayOf).font(.footnote).foregroundStyle(.secondary)
                 }
             }

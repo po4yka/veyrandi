@@ -92,7 +92,15 @@ struct SystemSurfaceHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .nativeSystemSurfaces(session)
-            .onChange(of: trigger, initial: true) { publish() }
+            .onChange(of: trigger, initial: true) { old, new in
+                if new.lockPreference.isEnabled || new.locked || (new.hidden && !old.hidden)
+                    || (old.preferences.lockScreenOutput == .namesAndAmounts
+                        && new.preferences.lockScreenOutput == .generic)
+                {
+                    publisher.invalidate()
+                }
+                publish()
+            }
             .onChange(of: session.preferences) {
                 SystemSurfacePreferenceStore.persist(session.preferences, namespace: input.namespace)
             }
@@ -201,17 +209,9 @@ struct SystemSurfaceHost: ViewModifier {
     }
 
     private func publish() {
-        // Each publication refreshes the hook, so Hide builds from the current inputs.
-        input.shell.willHideAmounts = publishHiddenNow
+        input.shell.willHideAmounts = publisher.invalidate
         guard let publication = publication(hidden: input.shell.amountsHidden) else { return }
         publisher.publish(publication, preferences: session.preferences, locale: input.locale)
-    }
-
-    /// Hide writes the hidden snapshot before the flag changes the screen (DESIGN.md section 12). The usual
-    /// publication follows the flag change and brings the Live Activity and the reminders.
-    private func publishHiddenNow() {
-        guard let publication = publication(hidden: true) else { return }
-        publisher.publishNow(publication)
     }
 
     private func publication(hidden: Bool) -> SystemSurfacePublication? {
@@ -258,11 +258,9 @@ final class SystemSurfacePublisher {
         warnings = UserNotificationsBudgetWarningCenter(isolatedTestNamespace: namespace)
     }
 
-    /// Writes `publication` on the main actor before it returns, and cancels the older publication first. Hide uses it,
-    /// so the widgets read the hidden snapshot before the screen changes.
-    func publishNow(_ publication: SystemSurfacePublication) {
+    func invalidate() {
         task?.cancel()
-        SystemSurfaceSnapshotWriter.writeNow(publication)
+        SystemSurfaceSnapshotWriter.invalidate()
     }
 
     func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {

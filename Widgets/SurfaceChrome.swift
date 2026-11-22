@@ -122,23 +122,34 @@ struct SurfaceWidgetView<Ready: View>: View {
     }
 
     var body: some View {
-        state
-            .environment(\.surfacePalette, entry.snapshot?.palette ?? .slate)
+        let snapshot = currentSnapshot
+        state(snapshot)
+            .environment(\.surfacePalette, snapshot?.palette ?? .slate)
             .containerBackground(for: .widget) {
                 if !isAccessory { Rectangle().fill(.background) }
             }
     }
 
-    @ViewBuilder private var state: some View {
+    private var currentSnapshot: SystemSurfaceSnapshot? {
+        #if DEBUG
+            if let preview = entry.previewSnapshot { return preview }
+        #endif
+        return entry.isPlaceholder ? nil : SystemSurfaceSnapshotReader.read()
+    }
+
+    @ViewBuilder private func state(_ snapshot: SystemSurfaceSnapshot?) -> some View {
         if entry.isPlaceholder {
             notice(SystemSurfaceText(localeIdentifier: Locale.current.identifier), kind: .loading)
-        } else if let snapshot = entry.snapshot {
+        } else if let snapshot {
             let text = SystemSurfaceText(localeIdentifier: snapshot.localeIdentifier)
             switch snapshot.state {
             case .locked: notice(text, kind: .locked)
             case .unavailable(let reason): notice(text, kind: .unavailable(reason))
-            case .ready(let current):
-                ready(page(snapshot, content: entry.selection.content(in: snapshot) ?? current, text: text))
+            case .ready:
+                if let content = entry.selection.content(in: snapshot) ?? snapshot.spaces.first {
+                    let page = page(snapshot, content: content, text: text)
+                    ready(page).privacySensitive(page.disclosure == .shown)
+                }
             }
         } else {
             notice(SystemSurfaceText(localeIdentifier: Locale.current.identifier), kind: .noSnapshot)

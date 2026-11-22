@@ -33,7 +33,7 @@
                 }
             }
             return SurfaceEntry(
-                date: Date(timeIntervalSince1970: 1_790_231_000), snapshot: snapshot, isPlaceholder: false)
+                date: Date(timeIntervalSince1970: 1_790_231_000), previewSnapshot: snapshot, isPlaceholder: false)
         }
 
         func value(_ text: String, _ estimated: Bool = false) -> SystemSurfaceAmount? {

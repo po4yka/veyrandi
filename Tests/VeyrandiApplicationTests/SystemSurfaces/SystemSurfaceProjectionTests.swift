@@ -70,6 +70,23 @@ struct SystemSurfaceProjectionTests {
         }
     }
 
+    @Test func retainedActivityPayloadRequiresTheMatchingCurrentSnapshot() throws {
+        let book = try content()
+        let tripID = try #require(book.trip?.tripID)
+        let today = try day(10, 5)
+        let now = Date(timeIntervalSince1970: 5)
+        let shown = try #require(SystemSurfaceTripActivity.content(
+            book, day: today, now: now, amountsHidden: false, appLocked: false, lockScreenOutput: .namesAndAmounts))
+        let payload = SystemSurfaceTripActivity.payload(shown)
+        #expect(payload.name == nil && payload.spent == nil && payload.planned == nil)
+        let snapshot = SystemSurfaceSnapshot(
+            generatedAt: now, day: today, timeZoneID: "UTC", localeIdentifier: "en_US",
+            amountsHidden: false, lockScreenOutput: .namesAndAmounts, state: .ready(book))
+        #expect(SystemSurfaceTripActivity.display(payload, snapshot: snapshot, spaceID: space, tripID: tripID).name == shown.name)
+        #expect(SystemSurfaceTripActivity.display(shown, snapshot: nil, spaceID: space, tripID: tripID).name == nil)
+        #expect(SystemSurfaceTripActivity.display(payload, snapshot: snapshot, spaceID: space, tripID: UUID()).name == nil)
+    }
+
     @Test func remindersFireTheDayBeforeWithTheirDisclosure() throws {
         let today = try day(9, 24)
         let shown = SystemSurfaceDueReminder.reminders(

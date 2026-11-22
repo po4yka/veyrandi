@@ -2,10 +2,12 @@ import Foundation
 import VeyrandiApplication
 import WidgetKit
 
-/// One timeline entry: the snapshot that the host app wrote, shown at `date`.
+/// A day and selection. WidgetKit can retain this entry after the app withdraws access.
 struct SurfaceEntry: TimelineEntry {
     let date: Date
-    let snapshot: SystemSurfaceSnapshot?
+    #if DEBUG
+        var previewSnapshot: SystemSurfaceSnapshot?
+    #endif
     /// True for the system placeholder, which draws the layout with redacted figures.
     let isPlaceholder: Bool
     /// What this widget is configured to show.
@@ -15,17 +17,15 @@ struct SurfaceEntry: TimelineEntry {
 /// Reads the snapshot that the host app wrote. The extension never calculates or invents a value.
 ///
 /// The timeline has the current entry and one entry at each of the next two local midnights, so day counts and the
-/// stale caption stay true without a refresh. The policy is `never`: the host app reloads the timelines when it
-/// writes a new snapshot.
+/// stale caption stay true. The view reads the most recent snapshot when WidgetKit renders each entry.
 struct SurfaceProvider<Intent: SurfaceConfigurationIntent>: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> SurfaceEntry {
-        SurfaceEntry(date: .now, snapshot: nil, isPlaceholder: true)
+        SurfaceEntry(date: .now, isPlaceholder: true)
     }
 
     func snapshot(for configuration: Intent, in context: Context) async -> SurfaceEntry {
-        let snapshot = SystemSurfaceSnapshotReader.read()
         return SurfaceEntry(
-            date: .now, snapshot: snapshot, isPlaceholder: snapshot == nil && context.isPreview,
+            date: .now, isPlaceholder: context.isPreview && SystemSurfaceSnapshotReader.read() == nil,
             selection: configuration.selection)
     }
 
@@ -35,7 +35,7 @@ struct SurfaceProvider<Intent: SurfaceConfigurationIntent>: AppIntentTimelinePro
         let zone = snapshot.flatMap { TimeZone(identifier: $0.timeZoneID) } ?? .current
         let dates = [now] + SurfaceMidnights.after(now, in: zone, count: 2)
         let entries = dates.map {
-            SurfaceEntry(date: $0, snapshot: snapshot, isPlaceholder: false, selection: configuration.selection)
+            SurfaceEntry(date: $0, isPlaceholder: false, selection: configuration.selection)
         }
         // The system asks for the next entries at the last midnight, so the day counts stay true when the app
         // is not opened for days.
