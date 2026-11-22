@@ -1,7 +1,7 @@
 # Veyrandi design
 
 Status: design baseline from the owner's interview on 2026-10-03, with dated owner
-decisions through 2026-11-03.
+decisions through 2026-11-22.
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
 
@@ -37,12 +37,13 @@ follows the copy rules of section 2.
 | Navigation | Overview, Transactions, Planning, Capital, Analytics |
 | Palette | Four muted palettes from one recipe: Slate (default), Sage, Stone, and Graphite; the tint keeps one hue in light and dark appearance and meets the text floor (2026-10-13) |
 | Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks interactive controls, the current period of a trend line, and context covers; each color cue has a non-color cue (2026-10-05, 2026-10-13) |
+| Surfaces | Light, translucent, and uncluttered in the whole app: the light behind the page, a translucent veil for content, and Liquid Glass for controls and each element that floats; glass is not a content surface (2026-11-22, section 9) |
 | Typography | Geist for hero figures and summary sentences; the system font for other content (2026-10-06); system text uses Footnote, Subheadline, and Body in Regular or Medium, with label and secondary label colors (2026-11-15, section 2) |
 | Interface metrics | Spacing scale 4–32 pt with 20 and 28; 12 pt label gap, 28 pt section gap, 12/20 pt row padding, 24/28 pt icons, 44 pt buttons; custom views only (2026-11-15, section 9) |
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
-| Gradients | None in app surfaces; launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16); a transient monochrome mask is not a gradient (2026-10-17) |
+| Gradients | None in app surfaces, except the light of the Lumen foundation behind a screen (2026-11-16, 2026-11-22); launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16); a transient monochrome mask is not a gradient (2026-10-17) |
 | Theme | Follow the system; allow manual light or dark appearance; each custom color has light, dark, and Increase Contrast values that pass the contrast gate (2026-10-13) |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -58,7 +59,7 @@ follows the copy rules of section 2.
 
 Each section marks its owner decisions as **Owner decision (date)** and keeps them in
 force. The [decision log](docs/design/decision-log.md) lists by date what each round of
-decisions covered, from 2026-10-03 to 2026-11-03.
+decisions covered, from 2026-10-03 to 2026-11-22.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -82,6 +83,13 @@ on 2026-10-08; Slate is the default palette since 2026-10-13. Paper remains the 
 the Ink variant remains a proposal. The daily Over time chart with income dots
 replaced the income marker proposal on 2026-10-11 (section 5). The owner accepted
 the 48 pt hero of the lead sheet on 2026-10-07 (section 2).
+
+**Owner decision (2026-11-22):** the whole app is light, translucent, and
+uncluttered. Each screen has three layers: the light behind the page, a
+translucent veil for content, and Liquid Glass for controls and each element that
+floats. [Section 9](docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
+owns the rules. A screen that shows the light uses them in place of the lead sheet
+surface of the paragraph above.
 
 **Owner decision (2026-11-15):** SwiftUI code is the only design source. Design
 and review a screen in SwiftUI previews, snapshot tests, and the Simulator. The

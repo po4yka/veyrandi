@@ -62,7 +62,10 @@ need a reviewer. Fix a hit in the requested scope, or record it as debt with a r
   [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md). Shape insets in charts, such as `.padding(9)` in `NativeOverviewTileChart.swift`, are not layout
   spacing. In a custom view, also check the fixed gaps, row padding, icon sizes, and button metrics of
   the section 9 metrics table; native controls keep their own metrics.
-- **S16 Glass on content.** `.glassEffect` on a content surface, not on a control.
+- **S16 Wrong surface layer.** `.glassEffect` on a content surface (a card, a row, a chart, an amount);
+  a floating element on a system material fill such as `.regularMaterial`, not on glass; or an opacity,
+  material, blur, or gradient that a screen sets for a surface outside `Sources/VeyrandiUI/DesignSystem`.
+  The layers are in [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light).
 - **S17 Copyable value not selectable.** A detail value that DESIGN.md section 6 names as copyable has
   no `.textSelection(.enabled)`, or a hidden value has it. Find the views that have it with
   `rg -n --glob '*.swift' 'textSelection' Sources App Widgets`. Check each copyable value of a changed

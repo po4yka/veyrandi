@@ -450,7 +450,8 @@ regeneration, apply a correction again only when the source has not fixed it.
   uses `npm run spec:check`.
 - `swiftui-expert-skill`: `#available` only for APIs newer than iOS 26.0; no gates
   or fallbacks in the Liquid Glass, chart, and layout references. The Liquid Glass
-  reference keeps glass on the control layer and uses system toolbars and button
+  reference keeps glass on the control layer and on floating elements (DESIGN.md
+  section 9) and uses system toolbars and button
   styles. It has no glass card, no hand-made segmented control, and no hand-made
   toolbar. `animation-basics.md` has a Reduce Motion section. The topic router has
   rows for haptics, symbol effects, zoom transitions, and tab bars.

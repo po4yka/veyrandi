@@ -7,10 +7,12 @@ keyboard behavior, and system feedback. Put the distinct visual identity in
 financial graphics, context artwork, readable comparisons, and meaningful
 transitions. Keep controls familiar across sections.
 
-Liquid Glass serves navigation and controls. Use native material for the tab bar,
-sidebar, toolbar, and suitable control groups. Financial content uses stable,
-readable surfaces. A chart, ledger row, or amount card does not become glass merely
-because the app uses Liquid Glass. Related custom glass controls may form one
+**Owner decision (2026-11-22):** the app is light, translucent, and uncluttered.
+Liquid Glass serves navigation, controls, and each element that floats above
+content. Financial content uses the veil or the open page, with the light behind
+it; a chart, ledger row, or amount card is not glass.
+[Section 9](09-visual-system.md#surfaces-glass-and-light) owns the three layers and
+their rules. Related custom glass controls may form one
 functional group; keep content hierarchy and contrast clear. Follow
 [Apple Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
 and [Apple brand guidance](https://developer.apple.com/videos/play/wwdc2026/251/).

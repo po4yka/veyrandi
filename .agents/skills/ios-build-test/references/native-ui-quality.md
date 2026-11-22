@@ -7,8 +7,9 @@ record a missing decision rather than invent a financial rule.
 ## Controls and materials
 
 Use native navigation, buttons, lists, forms, pickers, menus, sheets, and scrolling
-before a custom control. Put Liquid Glass in the navigation and control layer.
-Keep financial content on readable surfaces. Group related glass controls only
+before a custom control. Put Liquid Glass in the navigation and control layer and
+on each element that floats. Keep financial content on the veil or the open page
+(DESIGN.md section 9). Group related glass controls only
 when their geometry and interaction need that group. Check legibility over the
 actual content and palettes, including material accessibility settings.
 Verify glass API defaults, shape, and grouping behavior against the selected SDK.

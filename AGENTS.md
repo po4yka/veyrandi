@@ -111,6 +111,10 @@ the graph there first, then run `python3 tools/verify-project.py --write`.
 
 The deployment target is iOS 26.0 with the iOS 27 SDK. Gate newer APIs with
 `#available` or `@available`; do not add gates or fallbacks for iOS 26.0 APIs.
+Screens are light, translucent, and uncluttered. Use the three surface layers of
+`DESIGN.md` section 9: the light behind the page, the veil for content, and
+Liquid Glass for controls and each element that floats. Glass is not a content
+surface. Only `Sources/VeyrandiUI/DesignSystem` draws the light and the veil.
 For UI edits, inspect affected layout, actions, and values; use
 `.agents/skills/ios-accessibility/SKILL.md` when labels, colors, input, privacy,
 or motion change.

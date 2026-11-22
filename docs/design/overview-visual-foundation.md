@@ -2,8 +2,10 @@
 
 Status: the owner of the UI layer selected this brief on 2026-11-16 for the
 Overview root, and replaced its first edition with the second edition
-("Halo") on the same day. The rest of the app adopts it later, one screen at a time.
-This brief replaces the "no gradients" rule of DESIGN.md section 10 for the
+("Halo") on the same day. On 2026-11-22 the owner extended it to each screen;
+[DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light) owns the
+three surface layers. The rest of the app adopts it one screen at a time.
+This brief replaces the "no gradients" rule of DESIGN.md section 9 for the
 surfaces that it names. The gradient is not decoration: it encodes the state
 of the month. Other DESIGN.md rules stay in force.
 
@@ -16,7 +18,7 @@ data is the light:
 - The **aurora** is a set of slow, soft curtains of color behind the page. On the Overview
   root its color tells the state of the month before the person reads a
   number. The other four roots show it in the neutral mood (owner decision
-  2026-11-18).
+  2026-11-18), and so does each pushed page (owner decision 2026-11-22).
 - The **current** is the one bright object on the screen (owner decision
   2026-11-18; it replaces the arc). It shows the cash flow as 24 fine threads
   of light, the rays of the aurora. The current is the larger of the income
@@ -107,10 +109,16 @@ The values are in `color-tokens.json`, section `lumen`.
 
 ## Depth and material
 
-- Content cards are opaque slabs. Liquid Glass stays on controls: the
-  toolbar, the month stepper, and the floating actions.
+- Content cards are veils (owner decision 2026-11-22): the card color at a
+  part of its opacity, so that the aurora shows through. Liquid Glass is on
+  the controls and on each element that floats: the toolbar, the month
+  stepper, chips, banners, and the floating actions.
+  [DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light)
+  owns these rules. The code draws opaque slabs until the change that adds
+  the veil.
 - Dark mode: no shadow; the tonal step and the lit edge give the depth.
-  Light mode: the edge and a soft two-layer shadow (1 pt / 4 %, 20 pt / 7 %).
+  Light mode, opaque slab only: the edge and a soft two-layer shadow
+  (1 pt / 4 %, 20 pt / 7 %). A veil has no shadow.
 - Reduce Transparency and Increase Contrast lower the aurora to 40 %.
 - Radius: card 30, inner element 14, chip capsule. Spacing grid 4; page
   margin 20; card padding 18; gap between cards 12.

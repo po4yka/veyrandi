@@ -22,7 +22,7 @@
     "ios-build-test": {
       "files_sha256": {
         "SKILL.md": "bc458c055ebcb4f6ad7bb6870814ea80972dfd2011907af8e4d4a74f8cbb147a",
-        "references/native-ui-quality.md": "47b4e9c112fbf11713f3f70f7a960a163b35486ffc1e2027d311cfdd4007eda4",
+        "references/native-ui-quality.md": "1ab776cd498faa91cc6f3a9cd349e5318e55b4ebe156b0bcac2f6000d82be7d0",
         "references/swift-boundaries.md": "d566c8a7cbed1f86252a64975ab3f14e5c6d7ca7574e1072a95c7b53e9b69b84"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -30,7 +30,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "c6d68b93f9bca75cc3f731252fc2b4ec79bcdfbcd537fede7211345f8ecbbbb7"
+      "tree_sha256": "020008a827bed45d26560f2f05f647f4f74bd9a7d6e06756adf9aef83d0f2be6"
     },
     "ios-motion-design": {
       "files_sha256": {
@@ -259,7 +259,7 @@
     "swiftui-expert-skill": {
       "files_sha256": {
         "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
-        "SKILL.md": "4dadcfd71fd8baacbef62476f73d4183ad8e0b7777cdfdda9de71ea8b2986364",
+        "SKILL.md": "90d99fc77f2c50ffee1d296fc2a6ee595fccb9f2e7d1fc7ce970f169ecd0c84b",
         "agents/openai.yaml": "48dc200e480dac5598a4b7d3e3635fd5431e21d9dfef77e08b724fbb9871ced0",
         "assets/logo-small.png": "befad5069b4c95bbb3612e41e2b7fde601de7e022d8cc0d07570f0c7ec234d11",
         "assets/logo.png": "ab58235e3739a6c83ea8e29f5847ddc65895a6aa3772e17e901dacee101258a6",
@@ -277,7 +277,7 @@
         "references/iphone-duo.md": "683fd9c850bc66443c258a968bb5c53def9ecf5cb442baf5fbf16bff1ca5a7d5",
         "references/latest-apis.md": "18b3a71bb46195db05668df58cf2fcbe1026f595a818a920d41d1fa6b0b6d53c",
         "references/layout-best-practices.md": "02b6e28f7383cae2a324b64b80e5db248a26b77a1064291cde81a8f74d0276c1",
-        "references/liquid-glass.md": "7b2539e59dcc60ec0509bad63fa2e0caf3fdeb415f96cdac7666453b7ef0fa21",
+        "references/liquid-glass.md": "fd76121e1a605ec2c951b76e1ef443c9d0400b27fcee73b375b8d768db6f9cf3",
         "references/list-patterns.md": "2002b89b5c869e54b69f4ab3e61f9a3d715fd6b56a1d5284fe900dc2353f0537",
         "references/localization.md": "f6adcf85da40bd011e9aa585cd45cca96223f2d8f9ec4f55b5bda87c2538d574",
         "references/macos-scenes.md": "ac464e1f81b97638d799b1482196b553e85a27d7599fe5d571f8e9dad37d1fdf",
@@ -318,7 +318,7 @@
         "revision": "9897311e3e42cc77e87603226e74bea711092fbd",
         "type": "github"
       },
-      "tree_sha256": "5033f0e1e04b06f158d629775f2979ea7ec2e8cd34561226ef798b68ef0428f8"
+      "tree_sha256": "4f2b046b921b6a86835b2203be36257a30d61a5d4c72f11b812f93cf9ae57828"
     },
     "ios-app-icons": {
       "files_sha256": {
@@ -720,14 +720,14 @@
         "type": "local"
       },
       "files_sha256": {
-        "SKILL.md": "528a4a2c63c71e660cba3d0c0fcb38e5078cc01b7eb7e426b798f8f5a031570d",
-        "references/critique.md": "2f729be9dbd215d7c9d5ad94e4df4b890b5310030567f92639429eb0da22d455",
+        "SKILL.md": "bf6f3db954dabf1c87ee6ae451a10f5f53c3bcce14641294ec7c25821c768b28",
+        "references/critique.md": "e1676fde1874fc7ef7872607d9b87c99eb06f331332636f4c753abfc6e0d79ae",
         "references/design-research.md": "c399ccc043fa212cf2c4f3163d493e0110c3b47e121172ab957b7dfcc879a8c8",
         "references/removed-signals.md": "f23531e5778532188be314eba4da6bcc343520660890486cb27b428385736be1",
         "references/selling-screens.md": "737fa9118dee64a072167a9e0473e1c5bd5ddd1256c928a2afcf4312a24992fd",
         "references/taste-review.md": "9733283de2a604737324726b04c1be8fbb3158ad4b8fd24b99515914232ab46a"
       },
-      "tree_sha256": "4e034c074ace3e171ce223724f54ab7ee97ce2e97930a63c2c6cf2290c005814"
+      "tree_sha256": "3c89d62bc972550b747aa2cb7e6b3c1b7fc459186c9eb958bbfb1f7cced6ccdd"
     },
     "veyrandi-cli": {
       "files_sha256": {

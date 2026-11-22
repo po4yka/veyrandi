@@ -274,7 +274,57 @@ pattern with hard edges, such as the planned-value stripes, is not a gradient.
 System materials such as Liquid Glass remain native. This decision replaces the
 earlier animated-gradient decision. **Owner decision (2026-10-12):** an alpha mask
 that fades system chrome is not a content gradient. It adds no color. Examples are
-the scroll edge band and the bottom fade of a scrolling sheet. **Owner decision (2026-10-17):** a transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture. Examples are the grain of the frost reveal and the leading edge of the ink bleed (section 10). **Owner decision (2026-11-16):** the Overview root uses the [Lumen foundation](../overview-visual-foundation.md): one state-colored light behind the title and an opaque card with a light-mode shadow. Only `Sources/VeyrandiUI/DesignSystem` draws them.
+the scroll edge band and the bottom fade of a scrolling sheet. **Owner decision (2026-10-17):** a transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture. Examples are the grain of the frost reveal and the leading edge of the ink bleed (section 10). **Owner decision (2026-11-16, extended on 2026-11-22):** the light of the [Lumen foundation](../overview-visual-foundation.md) is the one gradient on a screen. The next subsection owns its use.
+
+### Surfaces, glass, and light
+
+**Owner decision (2026-11-22):** the whole app is light, translucent, and uncluttered:
+a quiet light behind the page, translucent content surfaces, and more Liquid Glass.
+This decision extends the [Lumen foundation](../overview-visual-foundation.md) from
+the Overview root to each screen. A screen has three layers:
+
+| Layer | What it is | Where |
+| --- | --- | --- |
+| Light | The aurora of the Lumen foundation, fixed to the screen | Behind each root and each pushed page. The Overview root uses the mood of the month; each other screen uses the neutral mood |
+| Veil | A translucent content surface: the card color at a part of its opacity, with the lit edge, so that the light shows through. It is not Liquid Glass | Cards, grouped blocks, and list sections |
+| Glass | System Liquid Glass: the system bars, the glass button styles, and `glassEffect` | Each element that floats above content, and each control that is not a row: bars, the sidebar, toolbar items, the period control, the space chip, filter chips, banners, and floating actions |
+
+- **Glass is not a content surface.** A card, a row, a chart, and an amount use the
+  veil or the open page. [Apple Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
+  keeps glass in the layer above content.
+- **No glass on glass.** A glass element sits on the page or on a veil. Do not add
+  one in a system bar, in a sheet, or on another glass element. Related glass
+  elements share one `GlassEffectContainer`.
+- **A floating element uses glass,** not a system material fill such as
+  `.regularMaterial`.
+- **Design default:** a sheet keeps the system sheet background, which is Liquid
+  Glass at a partial height. Do not give a sheet an opaque custom background.
+- **Fewer surfaces.** A block with one figure or one mark sits on the open page
+  with no surface. Related rows share one veil. A veil does not contain a second
+  veil; the `raised` cell of the Lumen foundation is the only surface in a veil.
+  **Design default:** a veil has no shadow, because a shadow shows through a
+  translucent fill.
+- **Contrast.** Text and marks on a veil meet the floors above over each aurora
+  color at its full limit, in light and dark appearance. A test checks each pair,
+  as `LumenAuroraContrastTests` does for the page. The veil opacity is one token in
+  the `lumen` section of the token source. Set its value in SwiftUI previews and
+  the Simulator together with that test.
+- **Accessibility settings.** With Reduce Transparency or Increase Contrast, the
+  veil is the opaque card color. System glass follows the system. The aurora
+  follows the Lumen foundation.
+- **Color.** Neutral first stays in force. The veil and the glass add no color:
+  the glass tokens stay neutral, and only the one prominent action has tinted
+  glass.
+- **One source.** Only `Sources/VeyrandiUI/DesignSystem` draws the light and the
+  veil. A screen sets no opacity, material, blur, or gradient of its own for a
+  surface.
+- **Evidence.** A hosted snapshot draws no glass ([testing](../../testing.md)).
+  Review a changed screen in the Simulator in light and dark appearance, and with
+  Reduce Transparency and Increase Contrast.
+
+A screen that does not yet show the light keeps its earlier surfaces, such as the
+lead surfaces below, until a change moves it to the three layers. Widgets keep the
+rules of [section 16](16-widgets.md).
 
 ### Hierarchy, shape, and artwork
 

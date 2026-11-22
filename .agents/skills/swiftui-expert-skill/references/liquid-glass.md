@@ -18,7 +18,7 @@
 
 Liquid Glass is Apple's new design language introduced in iOS 26. It provides translucent, dynamic surfaces that respond to content and user interaction. This reference covers the native SwiftUI APIs for implementing Liquid Glass effects.
 
-**Only adopt Liquid Glass when explicitly requested by the user.** Do not proactively convert existing UI to glass effects.
+**Veyrandi uses Liquid Glass for controls and each element that floats above content** (DESIGN.md section 9, Surfaces, glass, and light). Do not convert content to glass effects.
 
 ## Availability
 
@@ -27,7 +27,8 @@ The deployment target is iOS 26.0. Call the Liquid Glass APIs directly. Do not a
 ## Where Glass Belongs
 
 - Use glass for controls that float above content: toolbar items, floating buttons, and tab bars. The system draws these.
-- Do not apply `glassEffect` to content such as cards, list rows, and text blocks. Content stays on solid surfaces.
+- Also use glass for a custom element that floats or that is a control and not a row: a period control, a chip, a banner. Use `glassEffect` or a glass button style, not a material fill such as `.regularMaterial`.
+- Do not apply `glassEffect` to content such as cards, list rows, and text blocks. Content uses the veil of the design system or the open page.
 - Never add `glassEffect` to a view that is already inside a system bar, a sheet, or another glass surface.
 - Use a system `Picker` with `.pickerStyle(.segmented)` for a segmented control. It gets the system appearance. Do not build one from glass buttons.
 
@@ -274,7 +275,7 @@ Button("Add", systemImage: "plus") { }
 
 ### Content and Selection
 
-Keep cards, list rows, and text blocks on solid surfaces. Use `Picker` with `.pickerStyle(.segmented)` for a segmented control.
+Keep cards, list rows, and text blocks on the veil or the open page, not on glass. Use `Picker` with `.pickerStyle(.segmented)` for a segmented control.
 
 ## Design System Notes
 
@@ -300,7 +301,7 @@ An automatic scroll edge effect blurs and fades content under system toolbars to
 - Apply glass after layout modifiers
 - Use `.interactive()` only on tappable elements
 - Set container spacing for the merge distance of glass shapes; it need not equal the layout spacing
-- Keep glass on the control and navigation layer; keep content on solid surfaces
+- Keep glass on the control and navigation layer and on floating elements; keep content on the veil or the open page
 - Keep glass shapes consistent within a feature
 - Remove custom `presentationBackground(_:)` on sheets to use the default glass material
 

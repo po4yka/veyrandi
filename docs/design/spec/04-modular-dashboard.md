@@ -171,8 +171,9 @@ and count, percent, days, and pace heroes stay proposals (section 15).
   When it does not fit, the chip shows its glyph and words without the capsule. The
   line can then break between the words of the name or before the amount. An amount
   never breaks.
-- Surface: a card or a lead block at the top of the screen, on a solid surface. No
-  gradient, texture, or glass.
+- Surface: a card or a lead block at the top of the screen, on the veil or the open
+  page ([section 9](09-visual-system.md#surfaces-glass-and-light)). No gradient or
+  texture of its own, and no Liquid Glass.
 - Action: the whole card opens the detail. A chip is not a separate control. Its
   destination is a custom VoiceOver action and a context menu item of the card.
   Other secondary actions are in the context menu and the detail, not in text
