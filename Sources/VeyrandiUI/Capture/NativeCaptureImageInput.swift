@@ -43,6 +43,13 @@
                 NativeCaptureCropView(image: image, crop: $crop)
                     .disabled(session.busy)
                     .scanSweep(active: session.phase == .reading || session.phase == .analyzing)
+                DisclosureGroup {
+                    cropEdges
+                } label: {
+                    Text.shell("Adjust crop")
+                }
+                .disabled(session.busy)
+                .accessibilityIdentifier("native.capture.image.crop.controls")
                 Button {
                     crop = CGRect(x: 0, y: 0, width: 1, height: 1)
                 } label: {
@@ -165,6 +172,28 @@
         @concurrent
         private static func encode(_ image: UIImage) async -> Data? {
             image.jpegData(compressionQuality: 0.9)
+        }
+
+        private var cropEdges: some View {
+            VStack(alignment: .leading) {
+                Slider(value: edge(\.minX) { next in
+                    let left = min(next, max(0, crop.maxX - 0.1))
+                    crop = CGRect(x: left, y: crop.minY, width: crop.maxX - left, height: crop.height)
+                }, in: 0...max(0.001, crop.maxX - 0.1)) { Text.shell("Left edge") }
+                .accessibilityIdentifier("native.capture.image.crop.left")
+                Slider(value: edge(\.maxX) { crop.size.width = max(0.1, $0 - crop.minX) },
+                    in: min(0.999, crop.minX + 0.1)...1) { Text.shell("Right edge") }
+                Slider(value: edge(\.minY) { next in
+                    let top = min(next, max(0, crop.maxY - 0.1))
+                    crop = CGRect(x: crop.minX, y: top, width: crop.width, height: crop.maxY - top)
+                }, in: 0...max(0.001, crop.maxY - 0.1)) { Text.shell("Top edge") }
+                Slider(value: edge(\.maxY) { crop.size.height = max(0.1, $0 - crop.minY) },
+                    in: min(0.999, crop.minY + 0.1)...1) { Text.shell("Bottom edge") }
+            }
+        }
+
+        private func edge(_ path: KeyPath<CGRect, CGFloat>, set: @escaping (CGFloat) -> Void) -> Binding<CGFloat> {
+            Binding(get: { crop[keyPath: path] }, set: set)
         }
 
         private var footer: some View {

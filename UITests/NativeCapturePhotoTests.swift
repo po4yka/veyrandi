@@ -16,7 +16,9 @@ extension NativeEntryTests {
     }
 
     /// The picker runs out of process, so a photo is tapped at its frame.
-    private func choosePhoto(_ pick: (XCUIElementQuery) -> XCUIElement, in app: XCUIApplication) {
+    private func choosePhoto(
+        _ pick: (XCUIElementQuery) -> XCUIElement, in app: XCUIApplication, adjustCrop: Bool = false
+    ) {
         let library = app.buttons["native.capture.image.library"]
         XCTAssertTrue(library.waitForExistence(timeout: shellTimeout))
         library.tap()
@@ -26,6 +28,18 @@ extension NativeEntryTests {
         pick(grid).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let use = app.buttons["native.capture.image.use"]
         XCTAssertTrue(use.waitForExistence(timeout: shellTimeout), "The chosen photo opens in the crop step.")
+        if adjustCrop {
+            let controls = app.buttons["native.capture.image.crop.controls"]
+            showCoreControl(controls, in: app)
+            controls.tap()
+            let left = app.sliders["native.capture.image.crop.left"]
+            showCoreControl(left, in: app)
+            let original = left.value as? String
+            left.adjust(toNormalizedSliderPosition: 0.35)
+            XCTAssertNotEqual(left.value as? String, original)
+            left.adjust(toNormalizedSliderPosition: 0)
+            XCTAssertEqual(left.value as? String, original)
+        }
         capture(app, name: "Native Receipt crop EN")
         use.tap()
     }
@@ -43,7 +57,7 @@ extension NativeEntryTests {
 
     func testAReceiptPhotoIsReadOnThisIPhoneAndItsImageIsKeptWhenAsked() async {
         let app = await openReceipt()
-        choosePhoto({ $0.firstMatch }, in: app)
+        choosePhoto({ $0.firstMatch }, in: app, adjustCrop: true)
         let summary = app.shellElement("native.capture.summary")
         XCTAssertTrue(
             summary.waitForExistence(timeout: shellTimeout),
