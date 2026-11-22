@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UserNotifications
 import VeyrandiApplication
 import VeyrandiCore
 
@@ -237,5 +238,31 @@ struct NativeUpcomingDueNotificationCodecTests {
             spaceID: UUID(), spaceName: "Personal", reportingCurrency: "EUR", cashFlow: nil, budgets: [],
             accounts: nil, upcoming: .init(horizonEnd: date, total: nil, items: [item]), netWorth: nil, trips: [],
             subscriptions: .init(activeCount: 1, monthlyCost: nil))
+    }
+}
+
+
+struct UpcomingDueReplacementTests {
+    @Test func anAddFailureRestoresTheSingleDisplacedReminder() async {
+        struct Failure: Error {}
+        let content = UNMutableNotificationContent()
+        let old = UNNotificationRequest(identifier: "old", content: content, trigger: nil)
+        let new = UNNotificationRequest(identifier: "new", content: content, trigger: nil)
+        let action = await Task { () -> [String] in
+            var actions = [String]()
+            do {
+                try await UserNotificationsUpcomingDueCenter.install(new, displacing: old) { request in
+                    actions.append("add " + request.identifier)
+                    if request.identifier == "new" { throw Failure() }
+                } remove: { actions.append("remove " + $0) }
+                Issue.record("A rejected request must report the failure.")
+            } catch is Failure {
+                return actions
+            } catch {
+                Issue.record(error)
+            }
+            return actions
+        }.value
+        #expect(action == ["remove old", "add new", "add old"])
     }
 }
