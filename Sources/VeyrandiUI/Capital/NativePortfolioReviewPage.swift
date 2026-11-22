@@ -253,7 +253,7 @@
                 guard let targets, let read = ledger.financialRead else { return }
                 do {
                     let prepared = try NativePortfolioTargetsPreparation.prepare(
-                        targets: targets, operationID: operationID, read: read, query: query,
+                        .init(targets: targets, operationID: operationID, query: query), read: read,
                         deviceID: ledger.deviceID, at: Date())
                     guard
                         await ledger.retainReviewedCommand(

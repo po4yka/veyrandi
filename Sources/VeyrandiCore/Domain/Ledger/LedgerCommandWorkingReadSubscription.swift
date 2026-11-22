@@ -51,17 +51,8 @@ extension LedgerCommandWorkingRead {
             id: value.rule.id,
             metadata: rebasedMetadata(value.rule.metadata, previous: old?.rule.metadata, at: instant),
             name: value.rule.name, terms: value.rule.terms)
-        let recurrences = try value.recurrences.map { entry in
-            let previous = old?.recurrences.first { $0.terms.id == entry.terms.id }?.terms.metadata
-            return AnchoredRecurrenceTerms(
-                terms: try RecurrenceTerms(
-                    id: entry.terms.id,
-                    metadata: subscriptionChildMetadata(
-                        entry.terms.metadata,
-                        previous: previous, reviewedAt: reviewedAt, at: instant),
-                    effective: entry.terms.effective, settings: entry.terms.settings, pauses: entry.terms.pauses),
-                anchor: entry.anchor)
-        }
+        let recurrences = try subscriptionRecurrences(
+            value.recurrences, previous: old, reviewedAt: reviewedAt, at: instant)
         let terms = try value.terms.map { term in
             try SubscriptionTerms(
                 id: term.id,
@@ -83,6 +74,21 @@ extension LedgerCommandWorkingRead {
             terms: terms, access: access, reportingCurrency: value.reportingCurrency, horizon: value.horizon,
             actualLinks: links)
         subscriptions.upsert(accepted, id: \.subscription.id)
+    }
+
+    private func subscriptionRecurrences(
+        _ recurrences: [AnchoredRecurrenceTerms], previous: SubscriptionPlan?, reviewedAt: Date, at instant: Date
+    ) throws -> [AnchoredRecurrenceTerms] {
+        try recurrences.map { entry in
+            let old = previous?.recurrences.first { $0.terms.id == entry.terms.id }?.terms.metadata
+            return AnchoredRecurrenceTerms(
+                terms: try RecurrenceTerms(
+                    id: entry.terms.id,
+                    metadata: subscriptionChildMetadata(
+                        entry.terms.metadata, previous: old, reviewedAt: reviewedAt, at: instant),
+                    effective: entry.terms.effective, settings: entry.terms.settings, pauses: entry.terms.pauses),
+                anchor: entry.anchor)
+        }
     }
 
     private func subscriptionLinks(

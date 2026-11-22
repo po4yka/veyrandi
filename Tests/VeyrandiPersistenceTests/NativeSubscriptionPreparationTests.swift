@@ -61,8 +61,8 @@ struct NativeSubscriptionPreparationTests {
         book = try book.applying(create, at: fixture.instant).book
         let plan = try #require(book.planning.subscriptions.first)
         let component = try #require(book.events.first?.components.first?.id)
-        let new = try NativeSubscriptionStatus.changingChargeLink(
-            component, linked: true, plan: plan, book: book, on: fixture.day, at: fixture.instant)
+        let new = try plan.changingChargeLink(
+            component, linked: true, book: book, on: fixture.day, at: fixture.instant)
         let link = try helpers.ownerCommand(new, original: plan, read: fixture.read(book), fixture: fixture)
         book = try book.applying(link, at: fixture.instant).book
         let decoded = try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space)
@@ -76,8 +76,8 @@ struct NativeSubscriptionPreparationTests {
         let restored = try LedgerRestore.rebuild(decoded, destination: SpaceID()).book
         #expect(restored.planning.subscriptions.first?.effectiveActualLinks(in: restored).count == 1)
 
-        let removed = try NativeSubscriptionStatus.changingChargeLink(
-            component, linked: false, plan: accepted, book: decoded, on: fixture.day, at: fixture.instant)
+        let removed = try accepted.changingChargeLink(
+            component, linked: false, book: decoded, on: fixture.day, at: fixture.instant)
         let unlink = try helpers.ownerCommand(
             removed, original: accepted, read: fixture.read(decoded), fixture: fixture)
         let unlinked = try decoded.applying(unlink, at: fixture.instant).book

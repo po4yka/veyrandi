@@ -126,22 +126,24 @@ public enum NativeSubscriptionStatus {
             }
     }
 
-    public static func changingChargeLink(
-        _ component: EntityID<EventComponent>, linked: Bool, plan: SubscriptionPlan,
-        book: LedgerBook, on day: FinancialDate, at instant: Date
+}
+
+extension SubscriptionPlan {
+    public func changingChargeLink(
+        _ component: EntityID<EventComponent>, linked: Bool, book: LedgerBook, on day: FinancialDate, at instant: Date
     ) throws -> SubscriptionPlan {
-        var links = plan.actualLinks
+        var links = actualLinks
         if linked {
             guard
-                let choice = chargeChoices(plan, book: book, through: day).first(where: { $0.component.id == component }
-                ),
+                let choice = NativeSubscriptionStatus.chargeChoices(self, book: book, through: day)
+                    .first(where: { $0.component.id == component }),
                 !links.contains(where: { $0.actual.id == component })
             else { throw DomainValidationError.conflict }
-            let space = plan.subscription.metadata.spaceID
+            let space = subscription.metadata.spaceID
             links.append(
                 try .init(
                     metadata: RecordMetadata(spaceID: space, createdAt: instant),
-                    subscription: .init(spaceID: space, id: plan.subscription.id),
+                    subscription: .init(spaceID: space, id: subscription.id),
                     actual: .init(spaceID: space, id: component),
                     share: choice.component.amount))
         } else {
@@ -151,7 +153,7 @@ public enum NativeSubscriptionStatus {
             links.remove(at: index)
         }
         return try .init(
-            subscription: plan.subscription, rule: plan.rule, recurrences: plan.recurrences, terms: plan.terms,
-            access: plan.access, reportingCurrency: plan.reportingCurrency, horizon: plan.horizon, actualLinks: links)
+            subscription: subscription, rule: rule, recurrences: recurrences, terms: terms,
+            access: access, reportingCurrency: reportingCurrency, horizon: horizon, actualLinks: links)
     }
 }

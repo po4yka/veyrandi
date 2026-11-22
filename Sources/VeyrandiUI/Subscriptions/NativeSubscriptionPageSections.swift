@@ -94,7 +94,11 @@
                     plan, read: read, on: today, rates: currency?.value?.activeRates ?? [])
                 Section {
                     LabeledContent {
-                        NativePlanAmount(value: paid)
+                        if let paid {
+                            NativePlanAmount(value: paid)
+                        } else {
+                            Text.shell("Unavailable")
+                        }
                     } label: {
                         Text.shell("Paid this year")
                     }
@@ -324,8 +328,8 @@
             defer { saving = false }
             let instant = NativeFinancialDay.instant(referenceDate)
             guard
-                let edited = try? NativeSubscriptionStatus.changingChargeLink(
-                    component, linked: linked, plan: original, book: book, on: today, at: instant)
+                let edited = try? original.changingChargeLink(
+                    component, linked: linked, book: book, on: today, at: instant)
             else { failed = true; return }
             failed = await !NativeSubscriptionQuickSave.save(
                 edited, original: original, ledger: ledger, today: today, at: instant)

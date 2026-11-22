@@ -139,10 +139,22 @@ public struct NativePortfolioTargetsPrepared: Hashable, Sendable {
 
 /// Saves all changed allocation targets as one command, so a retry cannot apply a part of them.
 public enum NativePortfolioTargetsPreparation {
+    public struct Request: Sendable {
+        public let targets: [EntityID<Asset>: ExactDecimal?]
+        public let operationID: UUID
+        public let query: NativeOverviewQuery
+
+        public init(targets: [EntityID<Asset>: ExactDecimal?], operationID: UUID, query: NativeOverviewQuery) {
+            self.targets = targets
+            self.operationID = operationID
+            self.query = query
+        }
+    }
+
     public static func prepare(
-        targets: [EntityID<Asset>: ExactDecimal?], operationID: UUID, read: FinancialEngineRead,
-        query: NativeOverviewQuery, deviceID: UUID, at instant: Date
+        _ request: Request, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativePortfolioTargetsPrepared {
+        let targets = request.targets, query = request.query
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: query.today, reportingCurrency: query.reportingCurrency, rates: query.rates)
         let held = Set(try NativePortfolioReview.resolvedHoldings(read, context: context).map { $0.asset.asset.id })
@@ -170,7 +182,7 @@ public enum NativePortfolioTargetsPreparation {
         let basis = read.basis
         let values =
             [
-                operationID.uuidString, basis.storeID.uuidString, basis.spaceID.rawValue.uuidString,
+                request.operationID.uuidString, basis.storeID.uuidString, basis.spaceID.rawValue.uuidString,
                 String(basis.storeGeneration.rawValue), deviceID.uuidString,
                 String(instant.timeIntervalSinceReferenceDate),
             ]
@@ -180,7 +192,7 @@ public enum NativePortfolioTargetsPreparation {
             }
         let digest = SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
         let command = try LedgerCommand(
-            identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
+            identity: .init(operationID: request.operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: owners.map { .investmentAsset($0) }, authorDeviceID: deviceID, detailedHistory: true)
         _ = try read.ledger.applying(command, at: instant)
         return .init(owners: owners, command: command, expectedBasis: basis, preparedAt: instant)

@@ -52,10 +52,12 @@ struct NativePortfolioReviewTests {
     ) throws -> FinancialEngineRead {
         let assets = read.ledger.capital.assets
         let prepared = try NativePortfolioTargetsPreparation.prepare(
-            targets: [
-                assets[0].asset.id: try first.map { try ExactDecimal($0) },
-                assets[1].asset.id: try second.map { try ExactDecimal($0) },
-            ], operationID: UUID(), read: read, query: query(fixture), deviceID: fixture.device, at: fixture.instant)
+            .init(
+                targets: [
+                    assets[0].asset.id: try first.map { try ExactDecimal($0) },
+                    assets[1].asset.id: try second.map { try ExactDecimal($0) },
+                ], operationID: UUID(), query: query(fixture)), read: read, deviceID: fixture.device,
+            at: fixture.instant)
         return try fixture.read(read.ledger.applying(prepared.command, at: fixture.instant).book)
     }
 
@@ -123,8 +125,9 @@ struct NativePortfolioReviewTests {
         #expect(Set(try NativePortfolioReview.read(read, query: query).lines.map(\.asset)) == [target.id, other])
         #expect(throws: DomainValidationError.portfolioTargetsExceedTotal) {
             try NativePortfolioTargetsPreparation.prepare(
-                targets: [target.id: try ExactDecimal("0.7"), other: try ExactDecimal("0.4")],
-                operationID: UUID(), read: read, query: query, deviceID: fixture.device, at: fixture.instant)
+                .init(
+                    targets: [target.id: try ExactDecimal("0.7"), other: try ExactDecimal("0.4")],
+                    operationID: UUID(), query: query), read: read, deviceID: fixture.device, at: fixture.instant)
         }
     }
 
@@ -134,8 +137,12 @@ struct NativePortfolioReviewTests {
         let assets = read.ledger.capital.assets
         #expect(throws: DomainValidationError.portfolioTargetsExceedTotal) {
             try NativePortfolioTargetsPreparation.prepare(
-                targets: [assets[0].asset.id: try ExactDecimal("0.7"), assets[1].asset.id: try ExactDecimal("0.4")],
-                operationID: UUID(), read: read, query: query(fixture), deviceID: fixture.device, at: fixture.instant)
+                .init(
+                    targets: [
+                        assets[0].asset.id: try ExactDecimal("0.7"), assets[1].asset.id: try ExactDecimal("0.4"),
+                    ],
+                    operationID: UUID(), query: query(fixture)), read: read, deviceID: fixture.device,
+                at: fixture.instant)
         }
         let targeted = try setTargets(fixture, read, first: "0.6", second: "0.4")
         var input = try NativeInvestmentPriceInput(source: targeted.ledger.capital.assets[0], cutoff: fixture.day)
