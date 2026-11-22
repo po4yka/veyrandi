@@ -158,11 +158,17 @@ public final class NativeCaptureSession {
 
     public func readFile(_ url: URL, today: FinancialDate, locale: Locale) {
         start(.reading) { [services] in
-            let result = try await services.recognizer.read(fileAt: url)
-            try Task.checkCancellation()
-            self.image = nil
-            self.accept(result, name: url.deletingPathExtension().lastPathComponent)
-            self.analyze(today: today, locale: locale)
+            do {
+                let result = try await services.recognizer.read(fileAt: url)
+                try Task.checkCancellation()
+                self.image = nil
+                self.accept(result, name: url.deletingPathExtension().lastPathComponent)
+                self.analyze(today: today, locale: locale)
+            } catch NativeCaptureFailure.tooLong {
+                try Task.checkCancellation()
+                self.failure = .documentTooLong
+                self.phase = .input
+            }
         }
     }
 

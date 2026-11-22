@@ -62,6 +62,7 @@ public struct NativeCaptureResult: Hashable, Sendable {
 public struct NativeCaptureInput: Hashable, Sendable {
     public static let textLimit = 600
     public static let documentLimit = 20_000
+    public static let maximumDocumentPages = 10
     public let source: NativeCaptureSource
     public let text: String
     public let today: FinancialDate
@@ -97,6 +98,7 @@ extension NativeCaptureInput {
 public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
     case empty, tooLong, unreadable, locked, unsupported, tooLarge, cancelled, failed
     case microphoneDenied, speechUnsupported, speechModelMissing, audio
+    case camera, tooManyPages
     /// Cloud route failures after the data was sent or refused. None of them switches to another route.
     case cloudKeyRejected, cloudCredit, cloudRateLimited, cloudTimedOut, cloudOffline, cloudRefused, cloudUnavailable
     /// The monthly AI spending limit refused the send, or could not be checked. Nothing was sent.

@@ -16,7 +16,8 @@
         @State private var crop = CGRect(x: 0, y: 0, width: 1, height: 1)
         @State private var camera = false
         /// The chosen photo gave no data. The picker has closed, so the person needs a text.
-        @State private var loadFailed = false
+        @State private var inputFailure: NativeCaptureFailure?
+        @State private var processing: Task<Void, Never>?
 
         var body: some View {
             Form {
@@ -31,6 +32,10 @@
             .safeAreaInset(edge: .bottom) { dock }
             .onChange(of: item) { _, item in load(item) }
             .fullScreenCover(isPresented: $camera) { documentCamera }
+            .onDisappear {
+                processing?.cancel()
+                processing = nil
+            }
         }
 
         private func cropSection(_ image: UIImage) -> some View {
@@ -71,6 +76,7 @@
                         }
                     }
                     .accessibilityIdentifier("native.capture.image.camera")
+                    .disabled(processing != nil || session.busy)
                 }
                 // The picker label closure is not main-actor isolated, so it reads a captured bundle.
                 let bundle = VeyrandiTypography.localizationBundle
@@ -82,6 +88,8 @@
                     }
                 }
                 .accessibilityIdentifier("native.capture.image.library")
+                .disabled(processing != nil || session.busy)
+                if processing != nil { ProgressView() }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Veyrandi reads the image on this iPhone. You can choose to attach it to the record.")
@@ -106,7 +114,7 @@
 
         private func load(_ item: PhotosPickerItem?) {
             guard let item else { return }
-            loadFailed = false
+            inputFailure = nil
             Task {
                 let data = try? await item.loadTransferable(type: Data.self)
                 // A slow load of an earlier choice must not replace the photo that the person chose after it.
@@ -116,28 +124,53 @@
                 } else {
                     // The same photo can be chosen again only after the failed choice is cleared.
                     self.item = nil
-                    loadFailed = true
+                    inputFailure = .unreadable
                 }
             }
         }
 
         private var documentCamera: some View {
-            NativeDocumentCamera { pages in
-                camera = false; loadFailed = false
-                // The document camera crops while it captures, so its pages skip the crop step. A long receipt
-                // can take several pages, and each page is read.
-                let data = pages.compactMap { $0.jpegData(compressionQuality: 0.9) }
-                if !data.isEmpty { session.readImages(data, today: today, locale: locale) }
+            NativeDocumentCamera { scan in
+                camera = false
+                inputFailure = nil
+                guard scan.pageCount > 0 else { inputFailure = .camera; return }
+                guard scan.pageCount <= NativeCaptureInput.maximumDocumentPages else {
+                    inputFailure = .tooManyPages
+                    return
+                }
+                processing?.cancel()
+                processing = Task {
+                    defer { if !Task.isCancelled { processing = nil } }
+                    var data: [Data] = []
+                    for index in 0..<scan.pageCount {
+                        guard !Task.isCancelled else { return }
+                        guard let page = await Self.encode(scan.imageOfPage(at: index)) else {
+                            inputFailure = .camera
+                            return
+                        }
+                        data.append(page)
+                    }
+                    guard !Task.isCancelled else { return }
+                    if !data.isEmpty { session.readImages(data, today: today, locale: locale) }
+                }
             } cancel: {
                 camera = false
+            } fail: {
+                camera = false
+                inputFailure = .camera
             }
             .ignoresSafeArea()
+        }
+
+        @concurrent
+        private static func encode(_ image: UIImage) async -> Data? {
+            image.jpegData(compressionQuality: 0.9)
         }
 
         private var footer: some View {
             VStack(alignment: .leading, spacing: 4) {
                 NativeCapturePathCaption(session: session)
-                NativeCaptureFailureText(failure: loadFailed ? .capture(.unreadable) : session.failure)
+                NativeCaptureFailureText(failure: inputFailure.map { .capture($0) } ?? session.failure)
             }
         }
     }
@@ -221,8 +254,9 @@
 
     /// The system document camera. It asks for the camera at its use point.
     struct NativeDocumentCamera: UIViewControllerRepresentable {
-        let finish: @MainActor ([UIImage]) -> Void
+        let finish: @MainActor (VNDocumentCameraScan) -> Void
         let cancel: @MainActor () -> Void
+        let fail: @MainActor () -> Void
 
         func makeUIViewController(
             context: UIViewControllerRepresentableContext<Self>
@@ -246,7 +280,7 @@
             func documentCameraViewController(
                 _ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan
             ) {
-                parent.finish((0..<scan.pageCount).map { scan.imageOfPage(at: $0) })
+                parent.finish(scan)
             }
 
             func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
@@ -256,7 +290,7 @@
             func documentCameraViewController(
                 _ controller: VNDocumentCameraViewController, didFailWithError error: any Error
             ) {
-                parent.cancel()
+                parent.fail()
             }
         }
     }

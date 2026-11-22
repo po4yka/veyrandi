@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Use a document with no more than 10 pages." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a document with no more than 10 pages."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите документ объёмом не более 10 страниц."
+          }
+        }
+      }
+    },
+    "The camera could not scan the document. Try again or choose a photo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera could not scan the document. Try again or choose a photo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось отсканировать документ. Повторите попытку или выберите фото."
+          }
+        }
+      }
+    },
     "Veyrandi reads the image on this iPhone. You can choose to attach it to the record." : {
       "extractionState" : "manual",
       "localizations" : {
