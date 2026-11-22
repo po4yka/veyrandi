@@ -124,9 +124,19 @@ struct NativeStoreConfiguration: Sendable {
     }
 
     static func demonstration(beside personal: Self) throws -> Self {
-        try stored(
-            root: personal.rootURL.appending(path: "example", directoryHint: .isDirectory),
-            ownerName: "Example data", isolated: true)
+        try stored(root: demonstrationRoot(beside: personal), ownerName: "Example data", isolated: true)
+    }
+
+    /// Deletes the whole example space. The next `demonstration(beside:)` creates a new identity.
+    @concurrent
+    static func discardDemonstration(beside personal: Self) async throws {
+        let root = demonstrationRoot(beside: personal)
+        guard FileManager.default.fileExists(atPath: root.path) else { return }
+        try FileManager.default.removeItem(at: root)
+    }
+
+    private static func demonstrationRoot(beside personal: Self) -> URL {
+        personal.rootURL.appending(path: "example", directoryHint: .isDirectory)
     }
 
     /// Identifiers live beside the stores they name, never in UserDefaults alone.
