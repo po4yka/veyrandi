@@ -96,7 +96,7 @@ struct NativeStoreConfiguration: Sendable {
                 presentation: .init(
                     appearance: preferences.appearance, interface: preferences.interface,
                     authenticationPreference: {
-                        await NativeLockComposition.storedAuthenticationEnabled(namespace: isolatedNamespace)
+                        NativeLockComposition.storedAuthenticationEnabled(namespace: isolatedNamespace)
                     })),
             restoreIntents: registry, deliveryHistory: deliveries, access: NativeSpaceAccessDisk(root: rootURL))
         return (resolver, service)

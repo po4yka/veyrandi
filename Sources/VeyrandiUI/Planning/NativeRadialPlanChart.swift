@@ -40,6 +40,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.locale) private var locale
+        @State private var width: CGFloat = 0
 
         private var largest: Double { items.map(\.value).max() ?? 0 }
 
@@ -49,6 +50,46 @@
         }
 
         var body: some View {
+            Group {
+                if width > 0, Self.targetsFit(items.count, width: width), !textSize.isAccessibilitySize {
+                    chart
+                } else if width > 0 {
+                    VStack(alignment: .leading) {
+                        ForEach(items) { item in
+                            Button {
+                                selection = selection == item.id ? nil : item.id
+                            } label: {
+                                LabeledContent(item.name, value: item.spoken)
+                                    .frame(minHeight: 44)
+                                    .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text(verbatim: item.accessibilityLabel))
+                            .accessibilityAddTraits(selection == item.id ? .isSelected : [])
+                        }
+                    }
+                } else {
+                    Color.clear.frame(height: 0)
+                }
+            }
+            .frame(maxWidth: 372)
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                width = $0
+            }
+            .frame(maxWidth: .infinity)
+        }
+
+        static func targetsFit(_ count: Int, width: CGFloat) -> Bool {
+            guard width >= NativeRadialPlanLayout.target else { return false }
+            guard count > 1 else { return true }
+            let diameter = max(0, width - NativeRadialPlanLayout.target)
+            let chord = diameter * sin(.pi / CGFloat(count))
+            return chord >= NativeRadialPlanLayout.target * sqrt(2)
+        }
+
+        private var chart: some View {
             GeometryReader { geometry in
                 let layout = NativeRadialPlanLayout(side: min(geometry.size.width, geometry.size.height))
                 ZStack {
@@ -95,9 +136,6 @@
             }
         }
 
-        // Open owner question (design.md risk, radial plan label overlap): the labels overlap from about 23
-        // subscriptions on a 372 pt frame. The owner decides whether a cap, an Other spoke, or smaller discs apply;
-        // until then the plan draws one 44 pt label for each subscription. The "24 subscriptions" preview shows it.
         private func labels(_ layout: NativeRadialPlanLayout) -> some View {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 let direction = NativeRadialPlanGeometry.direction(index: index, count: items.count)

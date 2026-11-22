@@ -1,10 +1,7 @@
 /// The person's choices for system surfaces. Every choice discloses less by default.
 public struct SystemSurfacePreferences: Hashable, Sendable, Codable {
-    public var lockScreenOutput: SystemSurfaceLockScreenOutput
     /// Reminders for upcoming payments, separate from the daily logging reminder.
     public var upcomingReminders: Bool
-    /// Upcoming reminders show the title and the amount instead of generic text.
-    public var notificationAmounts: Bool
     /// Subscription renewals, three days before each one.
     public var renewalReminders: Bool
     /// A reminder on the first day of each month.
@@ -17,13 +14,10 @@ public struct SystemSurfacePreferences: Hashable, Sendable, Codable {
     public var upcomingHour: Int
 
     public init(
-        lockScreenOutput: SystemSurfaceLockScreenOutput = .generic, upcomingReminders: Bool = false,
-        notificationAmounts: Bool = false, renewalReminders: Bool = false, monthlyReview: Bool = false,
+        upcomingReminders: Bool = false, renewalReminders: Bool = false, monthlyReview: Bool = false,
         budgetWarnings: Bool = false, upcomingLeadDays: Int = 1, upcomingHour: Int = 9
     ) {
-        self.lockScreenOutput = lockScreenOutput
         self.upcomingReminders = upcomingReminders
-        self.notificationAmounts = notificationAmounts
         self.renewalReminders = renewalReminders
         self.monthlyReview = monthlyReview
         self.budgetWarnings = budgetWarnings

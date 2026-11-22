@@ -87,6 +87,11 @@
             .navigationTitle(Text.shell("Location"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar { controls }
+            .onDisappear {
+                resolving?.cancel()
+                search.cancel()
+                if !locked { saving?.cancel() }
+            }
         }
 
         @ToolbarContentBuilder private var controls: some ToolbarContent {
@@ -348,6 +353,7 @@
     final class NativePlaceSearch: NSObject, MKLocalSearchCompleterDelegate {
         private(set) var completions: [MKLocalSearchCompletion] = []
         @ObservationIgnored private let completer = MKLocalSearchCompleter()
+        @ObservationIgnored private var activeSearch: MKLocalSearch?
 
         override init() {
             super.init()
@@ -372,9 +378,17 @@
             MainActor.assumeIsolated { completions = [] }
         }
 
+        func cancel() {
+            completer.cancel()
+            activeSearch?.cancel()
+        }
+
         func resolve(_ completion: MKLocalSearchCompletion) async -> NativeRecordPlaceResult? {
-            let request = MKLocalSearch.Request(completion: completion)
-            guard let item = try? await MKLocalSearch(request: request).start().mapItems.first else { return nil }
+            activeSearch?.cancel()
+            let search = MKLocalSearch(request: .init(completion: completion))
+            activeSearch = search
+            defer { if activeSearch === search { activeSearch = nil } }
+            guard let item = try? await search.start().mapItems.first, !Task.isCancelled else { return nil }
             let coordinate = item.location.coordinate
             return NativeRecordPlaceResult(
                 name: item.name ?? completion.title,

@@ -34,7 +34,9 @@ struct NativeMessageCaptureHost: ViewModifier {
     }
 
     private func open() async {
-        guard let ledger, let book = ledger.book, let store = NativeMessageCaptureLocation.store else { return }
+        guard let ledger, let book = ledger.book, let store = NativeMessageCaptureLocation.store,
+            let drafts = ledger.draftStore as? any NativeMessageDraftStore
+        else { return }
         let mine = store.pending().filter { $0.spaceID == nil || $0.spaceID == book.spaceID.rawValue }
         guard !mine.isEmpty else { return }
         let units = book.units.filter { $0.metadata.state.isActive }
@@ -45,19 +47,19 @@ struct NativeMessageCaptureHost: ViewModifier {
         calendar.timeZone = .current
         var last: UUID?
         var finished: [NativeMessageCaptureRequest] = []
-        for request in mine {
+        for pending in mine {
             do {
+                guard let request = try store.claim(pending.id, for: book.spaceID.rawValue) else { continue }
                 // A message without an amount has nothing to review, so it leaves the inbox.
                 guard
-                    let drafts = try? request.drafts(
+                    let accepted = try? request.drafts(
                         in: book, unit: units.count == 1 ? units.first : nil, today: today, locale: locale,
                         calendar: calendar)
                 else {
                     finished.append(request)
                     continue
                 }
-                try await NativeMessageCaptureRequest.save(drafts, to: ledger.draftStore)
-                last = drafts.last?.id ?? last
+                last = try await drafts.importMessage(request.id, drafts: accepted) ?? last
                 finished.append(request)
             } catch {
                 continue

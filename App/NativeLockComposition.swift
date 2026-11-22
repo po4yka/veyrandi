@@ -39,14 +39,14 @@ enum NativeLockComposition {
         UserDefaults.standard.set(hidesInAppSwitcher, forKey: appSwitcherKey(namespace: namespace))
     }
 
-    static func storedAuthenticationEnabled(namespace: UUID?) -> Bool {
+    nonisolated static func storedAuthenticationEnabled(namespace: UUID?) -> Bool {
         guard let stored = UserDefaults.standard.string(forKey: preferenceKey(namespace: namespace)) else {
             return false
         }
         return (AppLockPreference(rawValue: stored) ?? .immediate).isEnabled
     }
 
-    private static func preferenceKey(namespace: UUID?) -> String {
+    private nonisolated static func preferenceKey(namespace: UUID?) -> String {
         namespace.map { "native.space.\($0.uuidString).app-lock" } ?? "native.app-lock"
     }
 

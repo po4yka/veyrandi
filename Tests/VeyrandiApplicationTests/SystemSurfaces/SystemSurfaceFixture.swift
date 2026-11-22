@@ -93,7 +93,7 @@ struct SystemSurfaceFixture {
         return try .init(
             read: read, spaceName: "Home", currency: .init(reportingCurrency: reporting, facts: rates),
             overview: overview, today: today, firstWeekday: 2, timeZone: .gmt, now: now, localeIdentifier: "en",
-            amountsHidden: hidden, appLocked: locked, lockScreenOutput: .generic)
+            amountsHidden: hidden, appLocked: locked)
     }
 
     func content(_ input: SystemSurfaceSnapshotBuilder.Input) throws -> SystemSurfaceContent? {

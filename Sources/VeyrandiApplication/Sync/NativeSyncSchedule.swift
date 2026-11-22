@@ -12,6 +12,13 @@ public enum NativeSyncSchedule {
         lowPower ? [] : books.filter(syncing.contains)
     }
 
+    public enum BackgroundOutcome: Equatable, Sendable { case newData, noData, failed }
+
+    public static func backgroundOutcome(changed: Bool, failed: Bool) -> BackgroundOutcome {
+        if changed { return .newData }
+        return failed ? .failed : .noData
+    }
+
     /// The system decides the actual time; this is the earliest time that the app asks for.
     public static func nextBackgroundRefresh(after instant: Date) -> Date { instant.addingTimeInterval(15 * 60) }
 }

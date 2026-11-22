@@ -110,7 +110,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @State private var position = MapCameraPosition.automatic
-        @State private var cardHeight: CGFloat = 0
+        @State private var cardHeight: CGFloat = 134
         @State private var mapHeight: CGFloat = 0
 
         var body: some View {
@@ -148,8 +148,7 @@
             .init(latitude: place.location.latitude, longitude: place.location.longitude)
         }
 
-        /// One height for the summary and every place: the tallest of them, at most a third of the map. Selecting a
-        /// place then moves no pin, and taller content scrolls in the card.
+        /// The visible card fits at most a third of the map. Taller content scrolls.
         private var height: CGFloat {
             mapHeight > 0 ? min(cardHeight, mapHeight / 3) : cardHeight
         }
@@ -160,33 +159,19 @@
                 ScrollView {
                     NativePlacesCard(report: report, access: access, place: selected, session: session)
                         .padding(16)
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.height
+                        } action: {
+                            cardHeight = $0
+                        }
                 }
                 .frame(height: height)
                 .frame(maxWidth: sizeClass == .regular ? 360 : .infinity)
                 .background(.regularMaterial, in: .rect(cornerRadius: 20))
-                .background(alignment: .top) { measure }
             }
             .padding(.horizontal, 12).padding(.bottom, 8)
         }
 
-        /// The hidden states set the height. They are not in the accessibility tree.
-        private var measure: some View {
-            ZStack(alignment: .top) {
-                NativePlacesCard(report: report, access: access, place: nil, session: session).padding(16)
-                ForEach(report.places) { place in
-                    NativePlacesCard(report: report, access: access, place: place, session: session).padding(16)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .hidden()
-            .accessibilityHidden(true)
-            .allowsHitTesting(false)
-            .onGeometryChange(for: CGFloat.self) {
-                $0.size.height
-            } action: {
-                cardHeight = $0
-            }
-        }
     }
 
     /// The category glyph on the color of its largest category, with the amount under it. Hidden amounts remove the

@@ -99,14 +99,25 @@
                 .disabled(session.hasRetainedCommand)
                 .accessibilityIdentifier("native.capture.account")
                 if session.canKeepImage {
-                    Toggle(isOn: $session.keepsImage) {
-                        Text.shell("Keep the image with the record")
+                    Button {
+                        session.keepsImage.toggle()
+                    } label: {
+                        HStack {
+                            Text.shell("Keep the image with the record")
+                            Spacer()
+                            Image(systemName: session.keepsImage ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(session.keepsImage ? Color.accentColor : Color.secondary)
+                                .accessibilityHidden(true)
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .disabled(session.busy)
+                    .accessibilityValue(session.keepsImage ? Text.shell("On") : Text.shell("Off"))
                     .accessibilityIdentifier("native.capture.keepImage")
                 }
             } footer: {
-                if session.canKeepImage {
+                if session.keepsImage {
                     Text.shell("The image stays on this device as an attachment of the saved record.")
                 }
             }

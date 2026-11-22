@@ -14,7 +14,7 @@ struct SystemSurfaceSelectionTests {
                 read: input.read, spaceName: input.spaceName, currency: input.currency, overview: input.overview,
                 today: input.today, firstWeekday: input.firstWeekday, timeZone: input.timeZone, now: input.now,
                 localeIdentifier: input.localeIdentifier, amountsHidden: hidden, appLocked: locked,
-                lockScreenOutput: .generic, palette: .sage, otherSpaces: others))
+                palette: .sage, otherSpaces: others))
     }
 
     @Test func emptySelectionKeepsTheDefaults() throws {
@@ -41,8 +41,7 @@ struct SystemSurfaceSelectionTests {
         let content = try #require(SystemSurfaceSelection(budgetID: second).content(in: snapshot(fixture)))
         #expect(content.budget?.budgetID == second)
         #expect(content.budget?.remaining?.money == (try fixture.eur("-50.50")))
-        let removed = try #require(SystemSurfaceSelection(budgetID: UUID()).content(in: snapshot(fixture)))
-        #expect(removed.budget?.budgetID == fixture.food.budget.id.rawValue)
+        #expect(try SystemSurfaceSelection(budgetID: UUID()).content(in: snapshot(fixture)) == nil)
     }
 
     @Test func selectedAccountsHaveTheirOwnTotal() throws {
@@ -54,6 +53,13 @@ struct SystemSurfaceSelectionTests {
         #expect(accounts.total?.money == (try fixture.eur("5899.50")))
         #expect(accounts.missingRates == 0)
         #expect(accounts.ratesDate == nil)
+    }
+
+    @Test func aMissingAccountDoesNotSubstituteAnotherAccount() throws {
+        let fixture = try SystemSurfaceFixture()
+        let value = try snapshot(fixture)
+        #expect(SystemSurfaceSelection(accountIDs: [UUID()]).content(in: value) == nil)
+        #expect(SystemSurfaceSelection(accountIDs: [fixture.pace.unit.id.rawValue, UUID()]).content(in: value) == nil)
     }
 
     @Test func selectedAccountWithoutRateIsIncomplete() throws {
@@ -82,7 +88,7 @@ struct SystemSurfaceSelectionTests {
         #expect(SystemSurfaceSelection(tripID: later.id).content(in: value)?.trip?.name == "Later")
     }
 
-    @Test func selectedSpaceReadsItsOwnContentAndARemovedSpaceShowsTheCurrentOne() throws {
+    @Test func selectedSpaceReadsOnlyItsOwnContent() throws {
         let fixture = try SystemSurfaceFixture()
         let otherFixture = try SystemSurfaceFixture()
         let other = SystemSurfaceSnapshotBuilder.OtherSpace(
@@ -91,7 +97,8 @@ struct SystemSurfaceSelectionTests {
         let selected = SystemSurfaceSelection(spaceID: otherFixture.space.rawValue)
         #expect(selected.content(in: value)?.spaceName == "Travel")
         #expect(selected.content(in: value)?.cashFlow?.expense?.money == (try fixture.eur("7")))
-        #expect(SystemSurfaceSelection(spaceID: UUID()).content(in: value)?.spaceName == "Home")
+        #expect(SystemSurfaceSelection(spaceID: UUID()).content(in: value) == nil)
+        #expect(try selected.content(in: snapshot(fixture)) == nil)
     }
 
     @Test func hiddenModeAndTheAppLockReachEverySpace() throws {
@@ -121,8 +128,7 @@ struct SystemSurfaceSelectionTests {
         let now = try fixture.trip("Now", from: fixture.day(9, 20), to: fixture.day(9, 28))
         let content = try fixture.content(fixture.input(trips: [now]))
         let activity = try SystemSurfaceTripActivity.content(
-            content, day: fixture.today, now: fixture.now, amountsHidden: false, appLocked: false,
-            lockScreenOutput: .generic, palette: .graphite)
+            content, day: fixture.today, now: fixture.now, palette: .graphite)
         #expect(activity?.palette == .graphite)
     }
 
@@ -134,7 +140,7 @@ struct SystemSurfaceSelectionTests {
             .init(
                 read: read, spaceName: "Home", currency: .init(reportingCurrency: .eur, facts: []), overview: nil,
                 today: fixture.today, firstWeekday: 2, timeZone: .gmt, now: fixture.instant, localeIdentifier: "en",
-                amountsHidden: false, appLocked: false, lockScreenOutput: .generic))
+                amountsHidden: false, appLocked: false))
         let envelopes = try #require(content?.budget?.envelopes)
         #expect(envelopes.map(\.name) == ["Groceries", "Eating out", "Transport"])
         #expect(envelopes.map(\.isOver) == [false, true, false])
@@ -149,7 +155,7 @@ struct SystemSurfaceSelectionTests {
             .init(
                 read: read, spaceName: "Home", currency: .init(reportingCurrency: .eur, facts: []), overview: nil,
                 today: fixture.today, firstWeekday: 2, timeZone: .gmt, now: fixture.instant, localeIdentifier: "en",
-                amountsHidden: true, appLocked: false, lockScreenOutput: .generic))
+                amountsHidden: true, appLocked: false))
         let envelopes = try #require(content?.budget?.envelopes)
         #expect(envelopes.allSatisfy { $0.remaining == nil && $0.isOver == nil })
         #expect(envelopes.first?.name == "Groceries")

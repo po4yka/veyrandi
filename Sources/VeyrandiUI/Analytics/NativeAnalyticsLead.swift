@@ -15,7 +15,9 @@
         @Environment(ShellState.self) private var shell
 
         private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
-        private var scope: NativeAnalyticsScope? { session.scope(today: today, referenceDate: referenceDate) }
+        private var scope: NativeAnalyticsScope? {
+            session.scope(today: today, referenceDate: referenceDate, locale: locale)
+        }
 
         var body: some View {
             Section {
@@ -136,7 +138,7 @@
         }
 
         var body: some View {
-            if let scope = session.scope(today: today, referenceDate: referenceDate) {
+            if let scope = session.scope(today: today, referenceDate: referenceDate, locale: locale) {
                 let back = bounds?.canStepBack(from: scope) ?? false
                 let forward = bounds?.canStepForward(from: scope) ?? false
                 NativeRootPeriodStepper(
@@ -166,22 +168,23 @@
         }
 
         private var menuScopes: [NativeAnalyticsScope] {
-            let firstWeekday = NativeAnalyticsSession.firstWeekday(referenceDate: referenceDate)
+            let firstWeekday = NativeAnalyticsSession.firstWeekday(referenceDate: referenceDate, locale: locale)
             return (try? bounds?.scopes(range: session.range, firstWeekday: firstWeekday)) ?? []
         }
     }
 
     extension NativeAnalyticsSession {
         /// The week start of the example book is Monday; otherwise the person's calendar sets it.
-        static func firstWeekday(referenceDate: Date?) -> Int {
-            referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1
+        nonisolated static func firstWeekday(referenceDate: Date?, locale: Locale) -> Int {
+            referenceDate == nil ? (NativeCalendarWeekStart.firstWeekday(locale) + 5) % 7 + 1 : 1
         }
 
         /// The selected period on the day `today`.
-        func scope(today: FinancialDate?, referenceDate: Date?) -> NativeAnalyticsScope? {
+        func scope(today: FinancialDate?, referenceDate: Date?, locale: Locale) -> NativeAnalyticsScope? {
             guard let today else { return nil }
             return try? .init(
-                range: range, containing: anchor ?? today, firstWeekday: Self.firstWeekday(referenceDate: referenceDate)
+                range: range, containing: anchor ?? today,
+                firstWeekday: Self.firstWeekday(referenceDate: referenceDate, locale: locale)
             )
         }
     }

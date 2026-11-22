@@ -17,14 +17,28 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         self.receivedAt = receivedAt
     }
 
-    /// The text up to the capture limit. A longer text ends before its last started word; one word that is longer
-    /// than the limit has no white space, so it is cut at the limit.
+    /// Keep complete tokens, including numbers whose digit groups are separated by spaces.
     static func limited(_ text: String) -> String {
-        guard text.count > NativeCaptureInput.textLimit else { return text }
         let head = text.prefix(NativeCaptureInput.textLimit)
-        let next = text[head.endIndex]
-        guard !next.isWhitespace, let space = head.lastIndex(where: \.isWhitespace) else { return String(head) }
-        return String(head[..<space])
+        guard head.endIndex != text.endIndex else { return text }
+        let tail = text[head.endIndex...]
+        var retained = head
+        let cutsWord = tail.first?.isWhitespace == false && head.last?.isWhitespace == false
+        let joinsDigits =
+            tail.drop(while: \.isWhitespace).first?.isNumber == true
+            && head.last(where: { !$0.isWhitespace })?.isNumber == true
+        let cutsDigits = cutsWord && head.reversed().prefix(while: { !$0.isWhitespace }).contains(where: \.isNumber)
+        if cutsWord || joinsDigits {
+            while retained.last?.isWhitespace == true { retained = retained.dropLast() }
+            retained = retained.lastIndex(where: \.isWhitespace).map { retained[..<$0] } ?? retained.prefix(0)
+        }
+        if joinsDigits || cutsDigits {
+            while retained.last?.isNumber == true {
+                retained = retained.lastIndex(where: \.isWhitespace).map { retained[..<$0] } ?? retained.prefix(0)
+            }
+        }
+        while retained.last?.isWhitespace == true { retained = retained.dropLast() }
+        return String(retained)
     }
 
     /// True when the on-device reader finds an amount in the text. The app keeps no message without one, so the
@@ -67,23 +81,9 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
     }
 }
 
-extension NativeMessageCaptureRequest {
-    /// Saves all drafts of one message or none. When a later draft fails, the earlier ones leave the store, so
-    /// the next try of the waiting message does not make them a second time.
-    public static func save(_ drafts: [NativeEntryDraft], to store: any NativeEntryDraftStore) async throws {
-        var saved: [NativeEntryDraft] = []
-        do {
-            for draft in drafts {
-                try await store.save(draft)
-                saved.append(draft)
-            }
-        } catch {
-            // A new task, so the removal also runs when the failure was a cancellation of this one.
-            let made = saved
-            await Task { for draft in made { try? await store.remove(id: draft.id, spaceID: draft.spaceID) } }.value
-            throw error
-        }
-    }
+/// A receipt and its drafts are accepted in the same transaction.
+public protocol NativeMessageDraftStore: NativeEntryDraftStore {
+    func importMessage(_ requestID: UUID, drafts: [NativeEntryDraft]) async throws -> UUID?
 }
 
 /// The messages that wait for their book, in one protected file. A message stays until its drafts are saved.
@@ -97,6 +97,21 @@ public struct NativeMessageCaptureStore: Sendable {
     }
 
     public func add(_ request: NativeMessageCaptureRequest) throws { try change { $0 + [request] } }
+
+    /// An unscoped share belongs to the first book that claims it, including after a restart.
+    public func claim(_ id: UUID, for spaceID: UUID) throws -> NativeMessageCaptureRequest? {
+        var claimed: NativeMessageCaptureRequest?
+        try change { pending in
+            pending.map { request in
+                guard request.id == id, request.spaceID == nil || request.spaceID == spaceID else { return request }
+                let scoped = NativeMessageCaptureRequest(
+                    spaceID: spaceID, text: request.text, receivedAt: request.receivedAt, id: request.id)
+                claimed = scoped
+                return scoped
+            }
+        }
+        return claimed
+    }
 
     public func remove(_ done: [NativeMessageCaptureRequest]) throws {
         let removed = Set(done.map(\.id))
@@ -114,7 +129,7 @@ public struct NativeMessageCaptureStore: Sendable {
                 if FileManager.default.fileExists(atPath: url.path) {
                     // A file that is there but cannot be read now, as before the first unlock, is not replaced.
                     let data = try Data(contentsOf: url)
-                    current = (try? JSONDecoder().decode([NativeMessageCaptureRequest].self, from: data)) ?? []
+                    current = try JSONDecoder().decode([NativeMessageCaptureRequest].self, from: data)
                 }
                 try write(edit(current))
             } catch { written = error }

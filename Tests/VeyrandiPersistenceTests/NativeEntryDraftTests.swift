@@ -5,6 +5,28 @@ import VeyrandiCore
 import VeyrandiPersistence
 
 struct NativeEntryDraftTests {
+    @Test func messageReplayKeepsEditedDraftsAndNeverReopensARemovedDraft() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "drafts.sqlite")
+        let fixture = try NativeLedgerFixture()
+        let receipt = UUID()
+        let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+        #expect(try await store.importMessage(receipt, drafts: [draft]) == draft.id)
+        draft.note = "Edited"
+        try await store.save(draft)
+
+        let reopened = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        let retried = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+        #expect(try await reopened.importMessage(receipt, drafts: [retried]) == draft.id)
+        #expect(try await reopened.read(spaceID: fixture.space) == [draft])
+        try await reopened.remove(id: draft.id, spaceID: fixture.space)
+        #expect(try await reopened.importMessage(receipt, drafts: [retried]) == nil)
+        #expect(try await reopened.read(spaceID: fixture.space).isEmpty)
+    }
+
     @Test func incompleteInputSurvivesDiskReopen() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

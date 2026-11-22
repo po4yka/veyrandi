@@ -77,9 +77,9 @@ struct SurfacePage {
     /// names that day and never calls old values today.
     var valuesDay: String { snapshot.day == day ? text("Today") : text.dayMonth(snapshot.day) }
     var time: String { text.time(snapshot.generatedAt, timeZoneID: snapshot.timeZoneID) }
-    var space: String { content.spaceName }
+    var space: String { isGeneric ? "" : content.spaceName }
     /// The compact space identifier of a small widget.
-    var spaceInitial: String { content.spaceName.first.map { String($0).uppercased() } ?? "" }
+    var spaceInitial: String { space.first.map { String($0).uppercased() } ?? "" }
     var currency: String { content.reportingCurrency }
 
     /// The visible stale fact, which closes the caption.
@@ -94,6 +94,7 @@ struct SurfacePage {
 
     /// An amount, or its mask in hidden mode.
     func amount(_ amount: SystemSurfaceAmount?, signed: Bool = false) -> String? {
+        if isGeneric { return nil }
         if isHidden { return text.mask(currencyCode: currency) }
         return amount.map { text.money($0, precision: precision, signed: signed) }
     }
@@ -111,34 +112,49 @@ struct SurfaceWidgetView<Ready: View>: View {
     let entry: SurfaceEntry
     @ViewBuilder let ready: (SurfacePage) -> Ready
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.showsWidgetContainerBackground) private var showsBackground
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isAccessory: Bool { [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) }
 
     private var audience: SystemSurfaceAudience {
-        if isAccessory { return .lockScreen }
-        return family == .systemSmall && !showsBackground ? .standBy : .homeScreen
+        .widget(
+            accessory: isAccessory, small: family == .systemSmall, showsBackground: showsBackground,
+            accented: renderingMode == .accented, vibrant: renderingMode == .vibrant)
     }
 
     var body: some View {
-        state
-            .environment(\.surfacePalette, entry.snapshot?.palette ?? .slate)
+        let snapshot = currentSnapshot
+        state(snapshot)
+            .environment(\.surfacePalette, snapshot?.palette ?? .slate)
             .containerBackground(for: .widget) {
                 if !isAccessory { Rectangle().fill(.background) }
             }
     }
 
-    @ViewBuilder private var state: some View {
+    private var currentSnapshot: SystemSurfaceSnapshot? {
+        #if DEBUG
+            if let preview = entry.previewSnapshot { return preview }
+        #endif
+        return entry.isPlaceholder ? nil : SystemSurfaceSnapshotReader.read()
+    }
+
+    @ViewBuilder private func state(_ snapshot: SystemSurfaceSnapshot?) -> some View {
         if entry.isPlaceholder {
             notice(SystemSurfaceText(localeIdentifier: Locale.current.identifier), kind: .loading)
-        } else if let snapshot = entry.snapshot {
+        } else if let snapshot {
             let text = SystemSurfaceText(localeIdentifier: snapshot.localeIdentifier)
             switch snapshot.state {
             case .locked: notice(text, kind: .locked)
             case .unavailable(let reason): notice(text, kind: .unavailable(reason))
-            case .ready(let current):
-                ready(page(snapshot, content: entry.selection.content(in: snapshot) ?? current, text: text))
+            case .ready:
+                if let content = entry.selection.content(in: snapshot) {
+                    let page = page(snapshot, content: content, text: text)
+                    ready(page).privacySensitive(page.disclosure == .shown)
+                } else {
+                    notice(text, kind: .unavailable(.calculationFailed))
+                }
             }
         } else {
             notice(SystemSurfaceText(localeIdentifier: Locale.current.identifier), kind: .noSnapshot)

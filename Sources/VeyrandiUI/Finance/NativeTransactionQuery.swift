@@ -74,6 +74,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
     public func results(
         in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate
     ) throws -> [LedgerEvent] {
+        try Task.checkCancellation()
         try validate(in: book)
         if state == .draft || state == .planned { return [] }
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -85,7 +86,8 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         let categoryNames = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
         let payeeNames = Dictionary(uniqueKeysWithValues: book.catalog.counterparties.map { ($0.id, $0.name) })
         let tagNames = Dictionary(uniqueKeysWithValues: book.catalog.tags.map { ($0.id, $0.name) })
-        return book.events.filter { event in
+        return try book.events.filter { event in
+            try Task.checkCancellation()
             guard event.metadata.state.isActive, matchesDate(event.dates.financialDate, today: today),
                 tag.map({ reference in event.content.tagLinks.contains { $0.tag == reference } }) ?? true
             else { return false }
@@ -221,6 +223,22 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         guard let minimumAmount, let maximumAmount else { return }
         if minimumAmount.currency != maximumAmount.currency || minimumAmount.amount > maximumAmount.amount {
             throw DomainValidationError.invalidValue("transaction amount range")
+        }
+    }
+}
+
+extension NativeTransactionQuery {
+    @concurrent
+    func search(
+        book: LedgerBook, locale: Locale, hidden: Bool, today: FinancialDate
+    ) async -> NativeTransactionResults? {
+        try? investigate(in: book, locale: locale, amountsHidden: hidden, today: today)
+    }
+
+    func firstRecord(in results: NativeTransactionResults?) -> EntityID<LedgerEvent>? {
+        switch state {
+        case .planned, .draft: nil
+        case .recorded, .future, nil: results?.days.first?.records.first?.id
         }
     }
 }

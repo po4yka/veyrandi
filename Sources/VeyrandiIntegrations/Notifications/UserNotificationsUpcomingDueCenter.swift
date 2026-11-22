@@ -1,6 +1,7 @@
 public import Foundation
 import UserNotifications
 public import VeyrandiApplication
+import VeyrandiCore
 
 /// Schedules the upcoming-due, renewal, and monthly review reminders. It is separate from the daily logging center:
 /// it owns only the requests with
@@ -38,43 +39,92 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         // Before the removal the record also holds the times of the pending requests. A late reminder keeps its
         // time, so a new publication does not move it later.
         let recorded = fired.times
-        try await removeOwned(now: now)
+        let requests = await center.pendingNotificationRequests()
+        let existing = Dictionary(
+            uniqueKeysWithValues: requests.filter {
+                NativeUpcomingDueNotificationCodec.owns($0.identifier, namespace: namespace)
+            }.map { ($0.identifier, $0) })
+        try Task.checkCancellation()
         let authorization = try await NativeNotificationRead.value { reply in
             UNUserNotificationCenter.current().getNotificationSettings { settings in
                 reply(NativeDailyLoggingNotificationCodec.authorization(settings))
             }
         }
         guard authorization.permitsScheduling else {
+            center.removePendingNotificationRequests(withIdentifiers: Array(existing.keys))
             fired.forgetUndelivered()
             return
         }
         fired.setPermitted(at: now)
         let language = NativeUpcomingDueNotificationCodec.language(locale)
         // The record keeps only times that have come. A payment that left the list leaves it.
-        let listed = Set(reminders.map(\.id))
-        var times = recorded.filter { listed.contains($0.key) && $0.value <= now }
+        var times = recorded
         let planned = NativeUpcomingDueNotificationCodec.schedule(
             reminders, fired: recorded, timeZone: timeZone, now: now)
-        let pending = await NativeNotificationBudget.pending(dueNamespace: namespace)
+        let pending = NativeNotificationBudget.held(requests.map(\.identifier), dueNamespace: namespace)
         let kept = NativeNotificationBudget.kept(planned, for: .upcomingDue, pending: pending) { $0.fire.date }
+        let limit = NativeNotificationBudget.allowance(for: .upcomingDue, pending: pending)
+        let desired = Set(kept.map { NativeUpcomingDueNotificationCodec.identifier($0.reminder, namespace: namespace) })
+        var obsolete = existing.keys.filter { !desired.contains($0) }.sorted()
+        var count = existing.count
         for (reminder, fire) in kept {
-            let content = UNMutableNotificationContent()
-            content.title = NativeUpcomingDueNotificationCodec.title(
-                reminder.disclosure, language: language, leadDays: fire.leadDays)
-            content.body = NativeUpcomingDueNotificationCodec.body(
-                reminder.disclosure, locale: locale, leadDays: fire.leadDays)
-            content.sound = .default
-            if let link = reminder.link { content.userInfo = ["link": link.url.absoluteString] }
-            let request = UNNotificationRequest(
-                identifier: NativeUpcomingDueNotificationCodec.identifier(reminder, namespace: namespace),
-                content: content,
-                trigger: UNCalendarNotificationTrigger(dateMatching: fire.components, repeats: false))
             try Task.checkCancellation()
-            try await center.add(request)
+            let id = NativeUpcomingDueNotificationCodec.identifier(reminder, namespace: namespace)
+            let next = request(id, reminder: reminder, fire: fire, locale: locale, language: language)
+            // Same-ID replacement keeps its slot. At capacity, move only one slot at a time and restore it if needed.
+            let isNew = existing[id] == nil
+            let displaced = isNew && count >= limit ? obsolete.popLast().flatMap { existing[$0] } : nil
+            try await Self.install(next, displacing: displaced)
+            if isNew && displaced == nil { count += 1 }
             times[reminder.id] = fire.date
             fired.replace(times)
         }
-        fired.replace(times)
+        try Task.checkCancellation()
+        center.removePendingNotificationRequests(withIdentifiers: obsolete)
+        let listed = Set(reminders.map(\.id))
+        let pendingIDs = Set(kept.map { $0.reminder.id })
+        fired.replace(times.filter { pendingIDs.contains($0.key) || (listed.contains($0.key) && $0.value <= now) })
+    }
+
+    private static func install(_ request: UNNotificationRequest, displacing old: UNNotificationRequest?) async throws {
+        try await install(request, displacing: old) { request in
+            try await UNUserNotificationCenter.current().add(request)
+        } remove: { id in
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        }
+    }
+
+    static func install(
+        _ request: UNNotificationRequest, displacing old: UNNotificationRequest?,
+        add: (UNNotificationRequest) async throws -> Void, remove: (String) -> Void
+    ) async throws {
+        if let old { remove(old.identifier) }
+        do {
+            try await add(request)
+        } catch {
+            if let old { try? await add(old) }
+            throw error
+        }
+    }
+
+    private func request(
+        _ id: String, reminder: SystemSurfaceDueReminder, fire: NativeUpcomingDueNotificationCodec.Fire,
+        locale: Locale, language: AppLanguage
+    ) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        let disclosure: SystemSurfaceDueReminder.Disclosure =
+            reminder.disclosure == .monthlyReview
+            ? .monthlyReview : .generic
+        content.title = NativeUpcomingDueNotificationCodec.title(
+            disclosure, language: language, leadDays: fire.leadDays)
+        content.body = NativeUpcomingDueNotificationCodec.body(
+            disclosure, locale: locale, leadDays: fire.leadDays)
+        content.sound = .default
+        content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = false
+        if let link = reminder.link { content.userInfo["link"] = link.url.absoluteString }
+        return UNNotificationRequest(
+            identifier: id, content: content,
+            trigger: UNCalendarNotificationTrigger(dateMatching: fire.components, repeats: false))
     }
 
     /// The removal waits for a running replacement, so that replacement cannot add requests after it.

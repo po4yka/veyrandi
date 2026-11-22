@@ -25,4 +25,10 @@ struct NativeSyncScheduleTests {
         let now = Date(timeIntervalSince1970: 1000)
         #expect(NativeSyncSchedule.nextBackgroundRefresh(after: now) == now.addingTimeInterval(15 * 60))
     }
+    @Test func aFailedRunReportsNewDataOnlyIfABookChanged() {
+        #expect(NativeSyncSchedule.backgroundOutcome(changed: true, failed: false) == .newData)
+        #expect(NativeSyncSchedule.backgroundOutcome(changed: true, failed: true) == .newData)
+        #expect(NativeSyncSchedule.backgroundOutcome(changed: false, failed: true) == .failed)
+        #expect(NativeSyncSchedule.backgroundOutcome(changed: false, failed: false) == .noData)
+    }
 }

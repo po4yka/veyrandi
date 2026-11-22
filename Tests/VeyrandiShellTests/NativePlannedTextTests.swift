@@ -101,6 +101,18 @@
 
         // MARK: Week start
 
+        @Test func reportsUseGregorianMonthsWithAnAlternateDisplayCalendar() throws {
+            let locale = Locale(identifier: "en_US@calendar=islamic-umalqura")
+            let day = try FinancialDate(year: 2026, month: 11, day: 22)
+            let date = try #require(NativeFinancialDay.display(day))
+            let period = try #require(OverviewPresentation.month(containing: date))
+            #expect(period.start == (try FinancialDate(year: 2026, month: 11, day: 1)))
+            #expect(period.end == (try FinancialDate(year: 2026, month: 11, day: 30)))
+            #expect(OverviewPresentation.monthLabel(date, locale: locale) == "Nov 2026")
+            let next = try #require(OverviewPresentation.adjacentMonth(to: date, step: 1))
+            #expect(NativeFinancialDay.from(next) == (try FinancialDate(year: 2026, month: 12, day: 1)))
+        }
+
         @Test func weekStartComesFromTheRegionAndOrdersTheHeader() {
             let monday = NativeCalendarWeekStart.firstWeekday(Locale(identifier: "ru_RU"))
             let sunday = NativeCalendarWeekStart.firstWeekday(Locale(identifier: "en_US"))
@@ -140,6 +152,21 @@
             let current = try NativePlannedDay(date: today, items: [try charge(on: today)])
             #expect(text.tileLabel(current, today: today).contains("Today"))
             #expect(text.tileLabel(current, today: today).contains("1 planned item"))
+        }
+        @Test func analyticsUsesTheSameWeekStartAsTheCalendar() {
+            let sunday = Locale(identifier: "en_US")
+            let monday = Locale(identifier: "en_GB")
+            #expect(NativeCalendarWeekStart.firstWeekday(sunday) == 1)
+            #expect(NativeCalendarWeekStart.firstWeekday(monday) == 2)
+            #expect(NativeAnalyticsSession.firstWeekday(referenceDate: nil, locale: sunday) == 7)
+            #expect(NativeAnalyticsSession.firstWeekday(referenceDate: nil, locale: monday) == 1)
+        }
+
+        @Test func aDenseSpokeRingUsesTheList() {
+            #expect(NativeRadialPlanChart.targetsFit(4, width: 280))
+            #expect(!NativeRadialPlanChart.targetsFit(12, width: 280))
+            #expect(NativeRadialPlanChart.targetsFit(12, width: 372))
+            #expect(!NativeRadialPlanChart.targetsFit(30, width: 372))
         }
     }
 #endif

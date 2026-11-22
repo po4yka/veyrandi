@@ -39,7 +39,9 @@
                     .accessibilityIdentifier("native.data.restore.automatic")
                 }
             }
-            .task { await automatic?.load() }
+            .task {
+                await fileSync?.load(); await automatic?.load()
+            }
         }
 
         @ViewBuilder private var replace: some View {
@@ -75,13 +77,20 @@
 
         /// The restore reads the file later, so it reads a local copy, not the folder of the provider.
         private func chooseFileSync(_ fileSync: NativeFileSyncSession) async {
-            guard let url = fileSync.fileURL, let value = await fileSync.code() else { fileFailed = true; return }
-            let access = fileSync.folder?.startAccessingSecurityScopedResource() ?? false
-            defer { if access { fileSync.folder?.stopAccessingSecurityScopedResource() } }
+            guard let folder = fileSync.folder, let url = fileSync.fileURL, let value = await fileSync.code(),
+                fileSync.folder == folder, let copy = await Self.copyFileSync(url, in: folder)
+            else { fileFailed = true; return }
+            file = copy; code = value.displayText; pendingID = nil; fileFailed = false
+        }
+
+        @concurrent
+        private static func copyFileSync(_ url: URL, in folder: URL) async -> URL? {
+            let access = folder.startAccessingSecurityScopedResource()
+            defer { if access { folder.stopAccessingSecurityScopedResource() } }
             let copy = FileManager.default.temporaryDirectory.appending(path: NativeFileSync.fileName)
             try? FileManager.default.removeItem(at: copy)
-            guard (try? FileManager.default.copyItem(at: url, to: copy)) != nil else { fileFailed = true; return }
-            file = copy; code = value.displayText; pendingID = nil; fileFailed = false
+            guard (try? FileManager.default.copyItem(at: url, to: copy)) != nil else { return nil }
+            return copy
         }
 
         /// The open space, when it can take a new name: Personal keeps its built-in name, and a member does not

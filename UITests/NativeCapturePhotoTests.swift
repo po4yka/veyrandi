@@ -7,7 +7,7 @@ import XCTest
 extension NativeEntryTests {
     private func openReceipt() async -> XCUIApplication {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        await createAccountFixture(named: "Entry source", balance: "500", in: app)
         app.shellElement("shell.toolbar.add").tap()
         let method = app.shellElement("native.entry.capture.receipt")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
@@ -16,7 +16,9 @@ extension NativeEntryTests {
     }
 
     /// The picker runs out of process, so a photo is tapped at its frame.
-    private func choosePhoto(_ pick: (XCUIElementQuery) -> XCUIElement, in app: XCUIApplication) {
+    private func choosePhoto(
+        _ pick: (XCUIElementQuery) -> XCUIElement, in app: XCUIApplication, adjustCrop: Bool = false
+    ) {
         let library = app.buttons["native.capture.image.library"]
         XCTAssertTrue(library.waitForExistence(timeout: shellTimeout))
         library.tap()
@@ -26,6 +28,22 @@ extension NativeEntryTests {
         pick(grid).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let use = app.buttons["native.capture.image.use"]
         XCTAssertTrue(use.waitForExistence(timeout: shellTimeout), "The chosen photo opens in the crop step.")
+        if adjustCrop {
+            let controls = app.buttons["Adjust crop"]
+            showCoreControl(controls, in: app)
+            controls.tap()
+            let left = app.steppers["native.capture.image.crop.left"]
+            XCTAssertTrue(left.waitForExistence(timeout: shellTimeout), app.debugDescription)
+            XCTAssertTrue(left.label.contains("Left edge"))
+            if !left.isHittable { showCoreControl(left, in: app) }
+            let image = app.shellElement("native.capture.image.crop")
+            let original = image.value as? String
+            XCTAssertNotNil(original)
+            left.buttons["native.capture.image.crop.left-Increment"].tap()
+            XCTAssertNotEqual(image.value as? String, original)
+            left.buttons["native.capture.image.crop.left-Decrement"].tap()
+            XCTAssertEqual(image.value as? String, original)
+        }
         capture(app, name: "Native Receipt crop EN")
         use.tap()
     }
@@ -43,16 +61,18 @@ extension NativeEntryTests {
 
     func testAReceiptPhotoIsReadOnThisIPhoneAndItsImageIsKeptWhenAsked() async {
         let app = await openReceipt()
-        choosePhoto({ $0.firstMatch }, in: app)
+        choosePhoto({ $0.firstMatch }, in: app, adjustCrop: true)
         let summary = app.shellElement("native.capture.summary")
         XCTAssertTrue(
             summary.waitForExistence(timeout: shellTimeout),
             "The receipt text becomes a draft. The run needs the synthetic receipt in the photo library first.")
         XCTAssertTrue(summary.label.contains("24.00"), summary.label)
-        let keep = app.switches["native.capture.keepImage"]
+        let keep = app.buttons["native.capture.keepImage"]
         XCTAssertTrue(keep.exists, "The image can be kept with the record.")
-        XCTAssertEqual(keep.value as? String, "0", "The image is not kept unless the person asks.")
-        setShellSwitch(keep, to: "1")
+        XCTAssertEqual(keep.value as? String, "Off", "The image is not kept unless the person asks.")
+        XCTAssertTrue(keep.isEnabled && keep.isHittable, "Keep image must be operable.")
+        keep.tap()
+        XCTAssertTrue(waitForShell(keep, property: "value", equals: "On"), "Keep image must turn on after one tap.")
         capture(app, name: "Native Receipt review EN")
         app.buttons["native.capture.save"].tap()
         XCTAssertTrue(app.staticTexts["Saved 1 record"].waitForExistence(timeout: shellTimeout))

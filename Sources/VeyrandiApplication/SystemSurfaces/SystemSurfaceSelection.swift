@@ -20,11 +20,20 @@ public struct SystemSurfaceSelection: Hashable, Sendable {
         self.accountIDs = accountIDs; self.tripID = tripID
     }
 
-    /// The content that the widget shows, or nil when the snapshot is not ready. A selection that no longer exists
-    /// keeps the default for that field, and a widget of a removed space shows the current space.
+    /// An explicit selection must be present in full before the widget can show its figures.
     public func content(in snapshot: SystemSurfaceSnapshot) -> SystemSurfaceContent? {
         guard case .ready(let current) = snapshot.state else { return nil }
-        let space = snapshot.otherSpaces.first { $0.spaceID == spaceID } ?? current
+        let space: SystemSurfaceContent
+        if let spaceID, spaceID != current.spaceID {
+            guard let selected = snapshot.otherSpaces.first(where: { $0.spaceID == spaceID }) else { return nil }
+            space = selected
+        } else {
+            space = current
+        }
+        guard budgetID.map({ id in space.budgets.contains { $0.budgetID == id } }) ?? true,
+            tripID.map({ id in space.trips.contains { $0.tripID == id } }) ?? true,
+            accountIDs.isSubset(of: Set((space.accounts?.rows ?? []).map(\.unitID)))
+        else { return nil }
         return .init(
             spaceID: space.spaceID, spaceName: space.spaceName, reportingCurrency: space.reportingCurrency,
             cashFlow: period == .current ? space.cashFlow : space.previousCashFlow,
@@ -40,7 +49,7 @@ public struct SystemSurfaceSelection: Hashable, Sendable {
 }
 
 extension SystemSurfaceAccounts {
-    /// The rows of `ids` with their own total. An empty set, or a set with no current account, keeps every row.
+    /// The rows of an accepted set with their own total. An empty set keeps every row.
     fileprivate func selecting(_ ids: Set<UUID>, reportingCurrency: String) -> SystemSurfaceAccounts {
         let selected = rows.filter { ids.contains($0.unitID) }
         guard !selected.isEmpty, selected.count != rows.count else { return self }

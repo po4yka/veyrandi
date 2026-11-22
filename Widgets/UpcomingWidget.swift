@@ -27,6 +27,11 @@ struct UpcomingView: View {
         Group {
             if page.isAccessory {
                 UpcomingAccessoryView(page: page)
+            } else if page.isGeneric {
+                let title = items.isEmpty ? text("Nothing planned") : text("\(items.count) upcoming")
+                SurfaceGenericSmall(
+                    page: page, block: .upcoming, title: title, period: text("Next 14 days"),
+                    label: text("Upcoming, \(title), open to view"))
             } else if items.isEmpty {
                 SurfaceEmpty(
                     page: page, block: .upcoming, title: text("Nothing planned"), caption: text("Next 14 days"),

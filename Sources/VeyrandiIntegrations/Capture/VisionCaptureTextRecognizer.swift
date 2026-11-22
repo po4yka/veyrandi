@@ -10,7 +10,6 @@
     /// On-device text from a receipt image, a PDF, or a text file. Nothing leaves the device here.
     public struct VisionCaptureTextRecognizer: NativeCaptureTextRecognizer {
         public static let fileLimit = 10 * 1024 * 1024
-        static let pageLimit = 10
 
         public init() {}
 
@@ -51,7 +50,8 @@
                 guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     throw NativeCaptureFailure.unreadable
                 }
-                return .init(text: String(text.prefix(NativeCaptureInput.documentLimit)), pageCount: 1)
+                guard text.count <= NativeCaptureInput.documentLimit else { throw NativeCaptureFailure.tooLong }
+                return .init(text: text, pageCount: 1)
             }
             throw NativeCaptureFailure.unsupported
         }
@@ -59,8 +59,11 @@
         private static func readPDF(_ url: URL) async throws -> NativeCaptureDocumentText {
             guard let document = PDFDocument(url: url) else { throw NativeCaptureFailure.unreadable }
             guard !document.isLocked else { throw NativeCaptureFailure.locked }
+            guard document.pageCount <= NativeCaptureInput.maximumDocumentPages else {
+                throw NativeCaptureFailure.tooManyPages
+            }
             var pages: [String] = []
-            for index in 0..<min(document.pageCount, Self.pageLimit) {
+            for index in 0..<document.pageCount {
                 try Task.checkCancellation()
                 guard let page = document.page(at: index) else { continue }
                 if let text = page.string, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -71,7 +74,8 @@
             }
             let text = pages.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { throw NativeCaptureFailure.unreadable }
-            return .init(text: String(text.prefix(NativeCaptureInput.documentLimit)), pageCount: pages.count)
+            guard text.count <= NativeCaptureInput.documentLimit else { throw NativeCaptureFailure.tooLong }
+            return .init(text: text, pageCount: document.pageCount)
         }
 
         /// Lines on the same baseline join left to right, so a label and its amount stay on one line.

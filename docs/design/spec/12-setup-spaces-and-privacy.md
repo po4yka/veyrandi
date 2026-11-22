@@ -61,14 +61,10 @@ Apply privacy to accessibility values, detail popovers, app previews, widgets,
 notifications, and share previews where implemented. A percentile remains
 sensitive even if exact money is hidden.
 
-**Owner decision (2026-11-11):** a notification states one fact about one entity
-in plain text. A budget warning names the envelope and says how much it is over in
-the current period. It comes once for each envelope and period. A shared-space
-event names the space, the member, and the amount. Without the permission for
-names and amounts, each notification gives only the kind of fact. Hidden mode
-replaces each amount before delivery. Settings lists the delivered notifications
-of the app in an inbox: a glyph on a neutral circle names the kind, then the title,
-the time, and the body. A row opens its entity.
+Financial notifications show the kind of fact in plain text, with no names or
+amounts. A budget warning appears once for each envelope and period. Settings
+shows delivered notifications in an inbox with each notification's kind, title,
+time, and body. A row opens its entity.
 
 **Owner decision (2026-10-04):** hidden mode also hides direction words and the
 sign of a difference, such as "less" or "more". It also hides a chart part that
@@ -76,8 +72,9 @@ shows for only one sign, such as a Difference node that shows only when positive
 Typed digits stay visible only in the active amount field while the person types;
 the saved result follows hiding.
 
-**Design default:** Hide changes the hidden state in the model, the app snapshot,
-widgets, and previews before the screen changes. The table below is the one list of
+**Design default:** Hide changes the hidden state in the model and previews. It
+revokes the prior shared snapshot before the screen changes. Widgets and financial
+notifications always show generic content. The table below is the one list of
 what hidden mode does to each component; other sections name a component and agree
 with it.
 

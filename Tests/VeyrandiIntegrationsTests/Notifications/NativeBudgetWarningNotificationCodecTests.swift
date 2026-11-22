@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UserNotifications
 import VeyrandiApplication
 import VeyrandiCore
 
@@ -26,5 +27,22 @@ struct BudgetWarningTextTests {
         #expect(NativeBudgetWarningNotificationCodec.title(.generic, locale: english) == "Budget")
         #expect(
             NativeBudgetWarningNotificationCodec.body(.generic, locale: english) == "An envelope is over its limit.")
+    }
+    @Test func revocationKeepsGenericAndUnrelatedRequests() {
+        let namespace = UUID()
+        func request(_ id: String, details: Bool?) -> UNNotificationRequest {
+            let content = UNMutableNotificationContent()
+            if let details { content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = details }
+            return UNNotificationRequest(identifier: id, content: content, trigger: nil)
+        }
+        let due = NativeUpcomingDueNotificationCodec.prefix(namespace: namespace) + "due.planned"
+        let budget = NativeBudgetWarningNotificationCodec.base + namespace.uuidString + ".warn.envelope"
+        #expect(NativeFinancialNotificationPrivacy.requiresRemoval(request(due, details: true), namespace: namespace))
+        #expect(NativeFinancialNotificationPrivacy.requiresRemoval(request(budget, details: nil), namespace: namespace))
+        #expect(
+            !NativeFinancialNotificationPrivacy.requiresRemoval(request(budget, details: false), namespace: namespace))
+        #expect(!NativeFinancialNotificationPrivacy.requiresRemoval(request(budget, details: true), namespace: nil))
+        #expect(
+            !NativeFinancialNotificationPrivacy.requiresRemoval(request("daily", details: true), namespace: namespace))
     }
 }

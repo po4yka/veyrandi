@@ -222,6 +222,8 @@
                 .locked: "This document is locked. Unlock it, or use the form.",
                 .unsupported: "This file type is not supported. Use a PDF, an image, or a text file.",
                 .tooLarge: "The file is larger than 10 MB.",
+                .camera: "The camera could not scan the document. Try again or choose a photo.",
+                .tooManyPages: "Use a document with no more than 10 pages.",
                 .microphoneDenied: "Microphone access is off. Turn it on in Settings, or use the Text card.",
                 .speechUnsupported: "Voice entry does not support this language. Use the Text card.",
                 .speechModelMissing: "The speech model is not on this iPhone yet. Download it, or use the Text card.",

@@ -92,7 +92,12 @@ struct SystemSurfaceHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .nativeSystemSurfaces(session)
-            .onChange(of: trigger, initial: true) { publish() }
+            .onChange(of: trigger, initial: true) { old, new in
+                if new.lockPreference.isEnabled || new.locked || (new.hidden && !old.hidden) {
+                    publisher.invalidate()
+                }
+                publish()
+            }
             .onChange(of: session.preferences) {
                 SystemSurfacePreferenceStore.persist(session.preferences, namespace: input.namespace)
             }
@@ -126,6 +131,10 @@ struct SystemSurfaceHost: ViewModifier {
                 isPresented: $entryRequestFailed
             ) {}
             .onChange(of: input.localBooks?.value) { openPendingLink() }
+            .onChange(of: input.localBooks?.isBusy) { openPendingLink() }
+            .onChange(of: input.ledger?.isSaving) { openPendingLink() }
+            .onChange(of: input.ledger?.isLoading) { openPendingLink() }
+            .onChange(of: input.shell.sheet) { openPendingLink() }
             .onChange(of: input.ledger?.financialRead?.basis) {
                 openPendingLink()
                 openEntryRequests()
@@ -179,10 +188,14 @@ struct SystemSurfaceHost: ViewModifier {
         guard let ledger = input.ledger, let link = inbox.pending, !switchingSpace, ledger.financialRead != nil
         else { return }
         let mounted = ledger.spaceID.rawValue
-        if let space = link.spaceID, space != mounted, input.localBooks?.value == nil { return }
-        let spaces = Set((input.localBooks?.value?.books ?? []).map(\.spaceID.rawValue)).subtracting([mounted])
-        let target = SystemSurfaceLinkTarget.resolve(
-            link, mountedSpaceID: mounted, otherSpaces: spaces, keepsSpace: input.shell.sheet != nil || input.example)
+        let spaces = input.localBooks?.value.map { Set($0.books.map(\.spaceID.rawValue)).subtracting([mounted]) }
+        let canLeave =
+            !input.example && input.shell.sheet == nil && input.localBooks?.isBusy == false
+            && !ledger.isSaving && !ledger.isLoading
+        guard
+            let target = SystemSurfaceLinkTarget.resolveWhenReady(
+                link, mountedSpaceID: mounted, otherSpaces: spaces, canLeaveSpace: canLeave)
+        else { return }
         if case .space(let space) = target, let books = input.localBooks {
             switchingSpace = true
             Task {
@@ -190,8 +203,8 @@ struct SystemSurfaceHost: ViewModifier {
                 // Only the review of this link opens a space, never one that the person left open in the list.
                 var opened = false
                 if books.review?.target.spaceID == SpaceID(space) { opened = await books.acceptSelection() }
-                // A link that came during the switch stays.
-                if !opened, inbox.pending == link { _ = inbox.take() }
+                // A link that came during the switch, or one that raced a ledger operation, stays.
+                if !opened, !ledger.isSaving, !ledger.isLoading, inbox.pending == link { _ = inbox.take() }
                 switchingSpace = false
             }
             return
@@ -201,17 +214,9 @@ struct SystemSurfaceHost: ViewModifier {
     }
 
     private func publish() {
-        // Each publication refreshes the hook, so Hide builds from the current inputs.
-        input.shell.willHideAmounts = publishHiddenNow
+        input.shell.willHideAmounts = publisher.invalidate
         guard let publication = publication(hidden: input.shell.amountsHidden) else { return }
         publisher.publish(publication, preferences: session.preferences, locale: input.locale)
-    }
-
-    /// Hide writes the hidden snapshot before the flag changes the screen (DESIGN.md section 12). The usual
-    /// publication follows the flag change and brings the Live Activity and the reminders.
-    private func publishHiddenNow() {
-        guard let publication = publication(hidden: true) else { return }
-        publisher.publishNow(publication)
     }
 
     private func publication(hidden: Bool) -> SystemSurfacePublication? {
@@ -219,7 +224,6 @@ struct SystemSurfaceHost: ViewModifier {
         let now = Date()
         let timeZone = TimeZone.current
         guard let today = SystemSurfaceDisplay.financialDay(now, timeZone: timeZone) else { return nil }
-        let preferences = session.preferences
         let appLocked = input.lock.preference.isEnabled
         if input.ledger != nil { mountedBook = true }
         let publication: SystemSurfacePublication
@@ -229,7 +233,7 @@ struct SystemSurfaceHost: ViewModifier {
                     read: read, spaceName: input.shell.capturedSpace.name, currency: currency,
                     overview: input.overview?.value, today: today, firstWeekday: input.locale.calendar.firstWeekday,
                     timeZone: timeZone, now: now, localeIdentifier: input.locale.identifier, amountsHidden: hidden,
-                    appLocked: appLocked, lockScreenOutput: preferences.lockScreenOutput, palette: input.palette,
+                    appLocked: appLocked, palette: input.palette,
                     otherSpaces: others.filter { $0.read.basis.spaceID != read.basis.spaceID }))
         } else {
             publication = .unavailable(
@@ -237,7 +241,6 @@ struct SystemSurfaceHost: ViewModifier {
                 .init(
                     appLocked: appLocked, day: today, timeZone: timeZone, now: now,
                     localeIdentifier: input.locale.identifier, amountsHidden: hidden,
-                    lockScreenOutput: preferences.lockScreenOutput,
                     keepsCatalog: !appLocked && !input.example && (input.ledger != nil || !mountedBook),
                     palette: input.palette))
         }
@@ -252,17 +255,18 @@ final class SystemSurfacePublisher {
     private let reminders: any NativeUpcomingDueCenter
     private let warnings: any NativeBudgetWarningCenter
     private var task: Task<Void, Never>?
+    private let namespace: UUID?
+    private var revokedNotificationDetails = false
 
     init(namespace: UUID?) {
+        self.namespace = namespace
         reminders = UserNotificationsUpcomingDueCenter(isolatedTestNamespace: namespace)
         warnings = UserNotificationsBudgetWarningCenter(isolatedTestNamespace: namespace)
     }
 
-    /// Writes `publication` on the main actor before it returns, and cancels the older publication first. Hide uses it,
-    /// so the widgets read the hidden snapshot before the screen changes.
-    func publishNow(_ publication: SystemSurfacePublication) {
+    func invalidate() {
         task?.cancel()
-        SystemSurfaceSnapshotWriter.writeNow(publication)
+        SystemSurfaceSnapshotWriter.invalidate()
     }
 
     func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {
@@ -272,10 +276,18 @@ final class SystemSurfacePublisher {
         previous?.cancel()
         let generation = SystemSurfaceSnapshotWriter.generation
         let writer = self.writer
+        let namespace = self.namespace
         let reminders = self.reminders
         let warnings = self.warnings
         task = Task {
             await previous?.value
+            guard !Task.isCancelled else { return }
+            if !revokedNotificationDetails {
+                do {
+                    try await NativeFinancialNotificationPrivacy.revoke(namespace: namespace)
+                    revokedNotificationDetails = true
+                } catch {}
+            }
             guard !Task.isCancelled, let published = try? await writer.publish(publication, generation: generation),
                 !Task.isCancelled
             else { return }
@@ -283,9 +295,8 @@ final class SystemSurfacePublisher {
             let appLocked = snapshot.state == .locked
             let timeZone = TimeZone(identifier: snapshot.timeZoneID) ?? .current
             let activity = SystemSurfaceTripActivity.content(
-                published.content, day: snapshot.day, now: snapshot.generatedAt,
-                amountsHidden: snapshot.amountsHidden, appLocked: appLocked,
-                lockScreenOutput: snapshot.lockScreenOutput, palette: snapshot.palette)
+                appLocked ? nil : published.content, day: snapshot.day, now: snapshot.generatedAt,
+                palette: snapshot.palette)
             var trip: SystemSurfaceLiveActivity.Trip?
             if let content = published.content, let activity, let value = content.trip {
                 trip = .init(tripID: value.tripID, spaceID: content.spaceID, content: activity)
@@ -299,12 +310,12 @@ final class SystemSurfacePublisher {
             guard !Task.isCancelled else { return }
             let due = SystemSurfaceDueReminder.reminders(
                 published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
-                appLocked: appLocked, showAmounts: preferences.notificationAmounts, plan: .init(preferences))
+                appLocked: appLocked, showAmounts: false, plan: .init(preferences))
             try? await reminders.replaceUpcomingDue(due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
             if preferences.budgetWarnings, let content = published.content, !Task.isCancelled {
                 let over = SystemSurfaceBudgetWarning.warnings(
                     content.budgets, spaceID: content.spaceID, appLocked: appLocked,
-                    showAmounts: preferences.notificationAmounts)
+                    showAmounts: false)
                 try? await warnings.send(over, locale: locale)
             }
         }

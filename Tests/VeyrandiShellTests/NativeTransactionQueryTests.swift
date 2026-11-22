@@ -528,3 +528,18 @@ private struct TransactionQueryFixture {
             planning: .init(repeatingPayments: [plan]))
     }
 }
+
+extension NativeTransactionQueryTests {
+    @Test func aCancelledSearchDoesNotReturnAnOlderMatch() async throws {
+        let fixture = try TransactionQueryFixture()
+        let book = try fixture.book()
+        let outcome = await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            var query = NativeTransactionQuery()
+            query.text = "CAFÉ"
+            return try query.results(
+                in: book, locale: .init(identifier: "en_US"), amountsHidden: false, today: fixture.today)
+        }.result
+        #expect(throws: CancellationError.self) { try outcome.get() }
+    }
+}

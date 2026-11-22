@@ -13,7 +13,9 @@ enum NativeAutomationCatalogStore {
     }
 
     static func read() -> NativeAutomationCatalog? {
-        guard let url, let data = try? Data(contentsOf: url) else { return nil }
+        guard !NativeLockComposition.storedAuthenticationEnabled(namespace: nil),
+            let url, let data = try? Data(contentsOf: url)
+        else { return nil }
         return try? NativeAutomationCatalog.decode(data)
     }
 

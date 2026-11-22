@@ -2,24 +2,21 @@
 
 This file holds section 16 of the [Veyrandi design](../../../DESIGN.md) router.
 
-A widget keeps one block of the app visible on the Home Screen, the Lock Screen, in
-StandBy, and in Control Center. It shows the block name, one figure, one caption, and
-one chart or list on the system widget background, neutral first. It is not a second
-dashboard. It repeats a block of section 4 or section 5 with the same defined
-figure, and it opens that block.
-Check the set in the full-color, tinted, and clear Home Screen looks, on the Lock Screen and in Control Center, in hidden mode, with a stale snapshot, and at a larger text size. The [widgets feature](../../features/experience/f-084-home-lock-widgets.md)
-owns the scope and the platform gates.
-
-**Design defaults for the set:**
+A widget keeps one block of the app available on the Home Screen, the Lock
+Screen, in StandBy, and in Control Center. Widgets show generic facts and open
+the selected space and destination. Check full-color, tinted, and clear Home
+Screen appearances, the Lock Screen, a stale snapshot, and larger text.
+The [widgets feature](../../features/experience/f-084-home-lock-widgets.md)
+owns the scope and platform gates.
 
 | Widget | Families | Shows | Opens |
 | --- | --- | --- | --- |
-| Cash flow | small, medium, large | The Difference of the period. Medium adds Income and Expense with the weekly expense columns. Large adds the week labels and the share strip with its rows as one list: the three largest categories and Other (the exception to the grouping of section 5). | Overview, the space and the period |
-| Budget | small, medium, large; inline, circular, rectangular | Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status. | Planning |
-| Accounts | small, medium, large | The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six. | Capital, Accounts, or one account |
-| Upcoming | medium, large; circular, rectangular | The next planned occurrences with the ring icon of a planned item. Medium shows three with the 14-day total. Large shows six. | Planning, Upcoming |
-| Net worth | small, medium | Net worth as of today with the change since the last month end. Medium adds the trend line with the tinted current period. | Capital |
-| Trip | small, medium | The cover, the days until the start or the days left as the figure, the name, the dates, and spent of planned during the trip. | The trip page |
+| Cash flow | small, medium, large | The financial period. | Overview, the space and the period |
+| Budget | small, medium, large; inline, circular, rectangular | The period and days left. | Planning |
+| Accounts | small, medium, large | The number of selected accounts. | Capital, Accounts, or one account |
+| Upcoming | medium, large; circular, rectangular | Counts and dates for planned payments. | Planning, Upcoming |
+| Net worth | small, medium | The as-of date. | Capital |
+| Trip | small, medium | The day count and dates. | The trip page |
 | Add entry | Control Center, Lock Screen control, Action button | Opens entry with the current space prefilled. | Entry |
 
 - Configuration: a widget has the space, and where it applies the period, the budget,
@@ -76,31 +73,14 @@ owns the scope and the platform gates.
   category colors become opacity steps, and the icon and the name keep categories
   apart. Income keeps its marker shape. The clear look draws no background of its
   own.
-- Lock Screen: vibrant rendering, monochrome. By default a Lock Screen widget shows
-  generic output: days left, counts, and dates, with no amount, no name, and no
-  share mark. Names, amounts, and financial marks require explicit permission in
-  the app's Settings for Lock Screen and StandBy output. The app marks permitted
-  financial content with `privacySensitive`; the person's system privacy settings
-  control its redaction. This permission does not authenticate the person, and the
-  modifier alone does not guarantee that content stays hidden until unlock. See
-  [Apple's widget privacy guidance](https://developer.apple.com/documentation/widgetkit/creating-a-widget-extension#Hide-sensitive-content).
-  Hidden mode and app lock still take priority under the privacy rule below.
-  Native lock enforcement needs platform validation before release. A circular
-  widget is a gauge with the value only, or a count over the symbol. A rectangular
-  widget has a title line, one bar or one fact line, and one status line with its
-  symbol. The Add entry control can take a Lock Screen control slot.
-- StandBy shows the small layouts at system scale without the widget background,
-  monochrome red at night, with the Lock Screen privacy rule.
-- Privacy: hidden mode (section 12) applies before the snapshot leaves the app. The
-  currency symbol stays next to the hidden value, and the tracks stay. The marks,
-  the share strip, the income marker, and the words about pace hide. A locked
-  app shows the widget name with the lock symbol and no figure.
-- Stale data: when the snapshot is older than its refresh policy, the caption shows
-  the time of the data, such as Updated 08:12. It stays in addition to the period or
-  as-of date and space. Totals and figures stay. The timeline has an entry at each
-  local
-  midnight, so day counts stay true without a data refresh. A widget never shows an invented current value and
-  never claims a refresh that did not happen.
+- Lock Screen: vibrant rendering. A circular widget shows a count over its
+  symbol. A rectangular widget shows the block name and a short fact.
+- StandBy uses the small layouts at system scale with the system's colors.
+- Privacy: widgets and Live Activities always show generic content. Counts,
+  days, and dates can stay. Names, amounts, and financial marks stay in the
+  app. An app lock replaces each widget with the block name and lock symbol.
+- Stale data: the caption shows the time of the data, such as Updated 08:12.
+  Each local midnight has its own timeline entry, so day counts stay current.
 - Other states: a placeholder redacts the figure and the caption on the same layout.
   A locked app shows the block name, the lock symbol, and Locked with no figure. An
   empty block states the fact, such as Nothing planned. An Incomplete total shows

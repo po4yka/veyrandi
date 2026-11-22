@@ -17,7 +17,6 @@ public enum SystemSurfaceSnapshotBuilder {
         public let localeIdentifier: String
         public let amountsHidden: Bool
         public let appLocked: Bool
-        public let lockScreenOutput: SystemSurfaceLockScreenOutput
         public let palette: NativePalette
         public let otherSpaces: [OtherSpace]
 
@@ -25,13 +24,13 @@ public enum SystemSurfaceSnapshotBuilder {
             read: FinancialEngineRead, spaceName: String, currency: NativeCurrencyPreferences,
             overview: NativeOverviewState?, today: FinancialDate, firstWeekday: Int, timeZone: TimeZone, now: Date,
             localeIdentifier: String, amountsHidden: Bool, appLocked: Bool,
-            lockScreenOutput: SystemSurfaceLockScreenOutput, palette: NativePalette = .slate,
+            palette: NativePalette = .slate,
             otherSpaces: [OtherSpace] = []
         ) {
             self.read = read; self.spaceName = spaceName; self.currency = currency; self.overview = overview
             self.today = today; self.firstWeekday = firstWeekday; self.timeZone = timeZone; self.now = now
             self.localeIdentifier = localeIdentifier; self.amountsHidden = amountsHidden; self.appLocked = appLocked
-            self.lockScreenOutput = lockScreenOutput; self.palette = palette; self.otherSpaces = otherSpaces
+            self.palette = palette; self.otherSpaces = otherSpaces
         }
     }
 
@@ -93,18 +92,18 @@ public enum SystemSurfaceSnapshotBuilder {
         return .init(
             generatedAt: input.now, day: input.today, timeZoneID: input.timeZone.identifier,
             localeIdentifier: input.localeIdentifier, amountsHidden: input.amountsHidden,
-            lockScreenOutput: input.lockScreenOutput, palette: input.palette, state: state, otherSpaces: others)
+            palette: input.palette, state: state, otherSpaces: others)
     }
 
     /// A snapshot without content, for example before a space is open. The app lock takes priority.
     public static func unavailable(  // swiftlint:disable:this function_parameter_count
         _ reason: SystemSurfaceUnavailableReason, appLocked: Bool, day: FinancialDate, timeZone: TimeZone,
-        now: Date, localeIdentifier: String, amountsHidden: Bool, lockScreenOutput: SystemSurfaceLockScreenOutput,
+        now: Date, localeIdentifier: String, amountsHidden: Bool,
         palette: NativePalette = .slate
     ) -> SystemSurfaceSnapshot {
         .init(
             generatedAt: now, day: day, timeZoneID: timeZone.identifier, localeIdentifier: localeIdentifier,
-            amountsHidden: amountsHidden, lockScreenOutput: lockScreenOutput, palette: palette,
+            amountsHidden: amountsHidden, palette: palette,
             state: appLocked ? .locked : .unavailable(reason))
     }
 
@@ -130,6 +129,6 @@ extension SystemSurfaceSnapshotBuilder.Input {
         .init(
             read: other.read, spaceName: other.spaceName, currency: currency, overview: other.overview, today: today,
             firstWeekday: firstWeekday, timeZone: timeZone, now: now, localeIdentifier: localeIdentifier,
-            amountsHidden: amountsHidden, appLocked: appLocked, lockScreenOutput: lockScreenOutput, palette: palette)
+            amountsHidden: amountsHidden, appLocked: appLocked, palette: palette)
     }
 }

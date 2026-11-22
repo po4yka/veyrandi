@@ -35,6 +35,23 @@
         }
       }
     },
+    "The end of the shared text was too long to read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end of the shared text was too long to read."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец текста не поместился и не был прочитан."
+          }
+        }
+      }
+    },
     "Saved for review in Veyrandi." : {
       "extractionState" : "stale",
       "localizations" : {

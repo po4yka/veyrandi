@@ -21,7 +21,7 @@
         }
 
         static func entry(
-            hidden: Bool = false, locked: Bool = false, output: SystemSurfaceLockScreenOutput = .generic
+            hidden: Bool = false, locked: Bool = false
         ) -> SurfaceEntry {
             let fixture = Self(hidden: hidden)
             let snapshot = day(9, 24).flatMap { today in
@@ -29,11 +29,11 @@
                     SystemSurfaceSnapshot(
                         generatedAt: Date(timeIntervalSince1970: 1_790_230_000), day: today,
                         timeZoneID: "Europe/Berlin", localeIdentifier: "en_US", amountsHidden: hidden,
-                        lockScreenOutput: output, palette: .sage, state: locked ? .locked : .ready($0))
+                        palette: .sage, state: locked ? .locked : .ready($0))
                 }
             }
             return SurfaceEntry(
-                date: Date(timeIntervalSince1970: 1_790_231_000), snapshot: snapshot, isPlaceholder: false)
+                date: Date(timeIntervalSince1970: 1_790_231_000), previewSnapshot: snapshot, isPlaceholder: false)
         }
 
         func value(_ text: String, _ estimated: Bool = false) -> SystemSurfaceAmount? {
@@ -122,7 +122,6 @@
     extension SurfacePreviewFixture {
         static var shown: SurfaceEntry { entry() }
         static var hiddenEntry: SurfaceEntry { entry(hidden: true) }
-        static var named: SurfaceEntry { entry(output: .namesAndAmounts) }
         static var lockedEntry: SurfaceEntry { entry(locked: true) }
     }
 
@@ -137,7 +136,7 @@
     #Preview("Budget M hidden", as: .systemMedium) { BudgetWidget() } timeline: { Fixture.hiddenEntry }
     #Preview("Budget L", as: .systemLarge) { BudgetWidget() } timeline: { Fixture.shown }
     #Preview("Budget inline generic", as: .accessoryInline) { BudgetWidget() } timeline: { Fixture.shown }
-    #Preview("Budget rectangle named", as: .accessoryRectangular) { BudgetWidget() } timeline: { Fixture.named }
+    #Preview("Budget rectangle generic", as: .accessoryRectangular) { BudgetWidget() } timeline: { Fixture.shown }
     #Preview("Accounts M", as: .systemMedium) { AccountsWidget() } timeline: { Fixture.shown }
     #Preview("Upcoming L", as: .systemLarge) { UpcomingWidget() } timeline: { Fixture.shown }
     #Preview("Upcoming rectangle", as: .accessoryRectangular) { UpcomingWidget() } timeline: { Fixture.shown }

@@ -42,13 +42,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device and is not kept."
+            "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ввод чека делает фото чека или счёта. Фото распознаётся на этом устройстве и не сохраняется."
+            "value" : "Ввод чека делает фото чека или счёта. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью."
           }
         }
       }

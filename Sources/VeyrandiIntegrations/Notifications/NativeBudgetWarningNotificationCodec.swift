@@ -29,6 +29,16 @@ enum NativeBudgetWarningNotificationCodec {
     }
 
     static func identifier(_ warning: SystemSurfaceBudgetWarning, namespace: UUID?) -> String {
-        (namespace.map { base + $0.uuidString + "." } ?? base) + warning.id
+        prefix(namespace: namespace) + warning.id
+    }
+
+    static func owns(_ identifier: String, namespace: UUID?) -> Bool {
+        let prefix = prefix(namespace: namespace)
+        guard identifier.hasPrefix(prefix) else { return false }
+        return namespace != nil || identifier.dropFirst(prefix.count).hasPrefix("warn.")
+    }
+
+    private static func prefix(namespace: UUID?) -> String {
+        namespace.map { base + $0.uuidString + "." } ?? base
     }
 }

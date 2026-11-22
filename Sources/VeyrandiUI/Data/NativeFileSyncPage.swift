@@ -37,10 +37,10 @@
                 }
             }
             .navigationTitle(Text.shell("File sync")).toolbarTitleDisplayMode(.inline)
-            .onAppear { session.refresh() }
+            .task { await session.load() }
             .onDisappear { shownCode = nil }
             .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
-                if case .success(let url) = result { session.choose(url) }
+                if case .success(let url) = result { Task { await session.choose(url) } }
             }
         }
 
@@ -61,6 +61,7 @@
                     Text.shell(session.folder == nil ? "Choose folder" : "Change folder")
                 }
                 .accessibilityIdentifier("native.fileSync.choose")
+                if session.folderFailed { Text.shell("Could not open the folder. Choose it again.") }
             } footer: {
                 Text.shell(
                     "The folder can be in iCloud Drive or another provider in Files. It gets only encrypted data.")

@@ -27,12 +27,37 @@
                 accuracyMeters: accuracy)
             try Task.checkCancellation()
             let named = await NativePlaceTimeLimit.value { () -> (name: String?, address: String?) in
-                let item = try await MKReverseGeocodingRequest(location: location)?.mapItems.first
-                let short = item?.address?.shortAddress
-                return (item?.name ?? short, short ?? item?.address?.fullAddress)
+                guard let lookup = ReverseLookup(location: location) else { return (nil, nil) }
+                return try await lookup.result()
             }
             guard let name = named?.name else { throw Failure.unavailable }
             return .init(name: name, location: geo, address: named?.address)
+        }
+
+        @MainActor
+        private final class ReverseLookup {
+            private let request: MKReverseGeocodingRequest
+
+            init?(location: CLLocation) {
+                guard let request = MKReverseGeocodingRequest(location: location) else { return nil }
+                self.request = request
+            }
+
+            func result() async throws -> (name: String?, address: String?) {
+                try await withTaskCancellationHandler {
+                    try Task.checkCancellation()
+                    return try await withCheckedThrowingContinuation { reply in
+                        request.getMapItems { items, error in
+                            if let error { reply.resume(throwing: error); return }
+                            let item = items?.first
+                            let short = item?.address?.shortAddress
+                            reply.resume(returning: (item?.name ?? short, short ?? item?.address?.fullAddress))
+                        }
+                    }
+                } onCancel: {
+                    Task { @MainActor in self.request.cancel() }
+                }
+            }
         }
 
         /// The system prompt has no time limit: the person reads the consent, and the prompt holds the screen.
@@ -89,6 +114,7 @@
         static func value<Value: Sendable>(
             within limit: Duration = .seconds(10), _ work: @escaping @MainActor () async throws -> Value
         ) async -> Value? {
+            guard !Task.isCancelled else { return nil }
             let stop = Stop()
             return await withTaskCancellationHandler {
                 await withCheckedContinuation { continuation in

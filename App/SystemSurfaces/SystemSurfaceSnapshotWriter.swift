@@ -16,7 +16,6 @@ enum SystemSurfacePublication: Sendable {
         let now: Date
         let localeIdentifier: String
         let amountsHidden: Bool
-        let lockScreenOutput: SystemSurfaceLockScreenOutput
         /// True while the app starts and no book is mounted yet: an action that opened the app still reads the catalog.
         let keepsCatalog: Bool
         let palette: NativePalette
@@ -48,22 +47,19 @@ actor SystemSurfaceSnapshotWriter {
     }
     private var controlPalette: NativePalette?
 
-    /// Counts the writes of Hide. A publication that started before a Hide must not write after it: its file
-    /// would show amounts again until the next publication.
-    private static let hides = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+    /// A publication shares its generation with every file it writes.
+    private static let publications = OSAllocatedUnfairLock<UInt64>(initialState: 0)
 
-    /// The count that a new publication carries to `publish`.
-    nonisolated static var generation: UInt64 { hides.withLock { $0 } }
+    nonisolated static var generation: UInt64 { publications.withLock { $0 } }
 
     func publish(_ publication: SystemSurfacePublication, generation: UInt64) throws -> SystemSurfacePublished {
         let published: SystemSurfacePublished
         switch publication {
         case .space(let input):
             let snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
-            // As the snapshot file: a publication from before a Hide must not write its amounts after it. The
-            // check and the write share the lock of Hide. The app lock only removes the catalog, so it always runs.
-            Self.hides.withLock { count in
-                if input.appLocked || count == generation { Self.writeCatalog(input, snapshot: snapshot) }
+            try Self.publications.withLock { count in
+                guard count == generation else { throw CancellationError() }
+                Self.writeCatalog(input, snapshot: snapshot)
             }
             let content: SystemSurfaceContent?
             if case .ready(let ready) = snapshot.state {
@@ -73,11 +69,14 @@ actor SystemSurfaceSnapshotWriter {
             }
             published = .init(snapshot: snapshot, content: content)
         case .unavailable(let reason, let context):
-            if !context.keepsCatalog { NativeAutomationCatalogStore.write(nil) }
+            try Self.publications.withLock { count in
+                guard count == generation else { throw CancellationError() }
+                if !context.keepsCatalog { NativeAutomationCatalogStore.write(nil) }
+            }
             let snapshot = SystemSurfaceSnapshotBuilder.unavailable(
                 reason, appLocked: context.appLocked, day: context.day, timeZone: context.timeZone,
                 now: context.now, localeIdentifier: context.localeIdentifier, amountsHidden: context.amountsHidden,
-                lockScreenOutput: context.lockScreenOutput, palette: context.palette)
+                palette: context.palette)
             published = .init(snapshot: snapshot, content: nil)
         }
         try Task.checkCancellation()
@@ -87,39 +86,27 @@ actor SystemSurfaceSnapshotWriter {
             throw CancellationError()
         } catch {
             // A failed write must not leave older, less private content readable: remove the previous snapshot.
-            removeSnapshot()
+            Self.publications.withLock { count in
+                if count == generation { Self.removeSnapshot() }
+            }
+            WidgetCenter.shared.reloadAllTimelines()
         }
         return published
     }
 
-    /// Builds and writes the snapshot of `publication` at once on the caller's actor, for Hide. It writes the file
-    /// only; the action catalog and the Live Activity follow with the next ordinary publication.
-    nonisolated static func writeNow(_ publication: SystemSurfacePublication) {
-        let snapshot: SystemSurfaceSnapshot
-        switch publication {
-        case .space(let input): snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
-        case .unavailable(let reason, let context):
-            snapshot = SystemSurfaceSnapshotBuilder.unavailable(
-                reason, appLocked: context.appLocked, day: context.day, timeZone: context.timeZone,
-                now: context.now, localeIdentifier: context.localeIdentifier, amountsHidden: context.amountsHidden,
-                lockScreenOutput: context.lockScreenOutput, palette: context.palette)
-        }
-        guard let container = SystemSurfaceSnapshotReader.containerURL(),
-            let data = try? SystemSurfaceSnapshotFile.encode(snapshot)
-        else { return }
-        let url = SystemSurfaceSnapshotFile.url(in: container)
-        hides.withLock { count in
-            count += 1
-            let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
-            if (try? data.write(to: url, options: options)) == nil { try? FileManager.default.removeItem(at: url) }
+    /// Revokes file access before a more private state appears. A replacement is built off the main actor.
+    nonisolated static func invalidate() {
+        publications.withLock { count in
+            count &+= 1
+            NativeAutomationCatalogStore.write(nil)
+            removeSnapshot()
         }
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    private func removeSnapshot() {
+    private nonisolated static func removeSnapshot() {
         guard let container = SystemSurfaceSnapshotReader.containerURL() else { return }
         try? FileManager.default.removeItem(at: SystemSurfaceSnapshotFile.url(in: container))
-        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// An unsigned build has no App Group container, so it writes nothing.
@@ -131,8 +118,7 @@ actor SystemSurfaceSnapshotWriter {
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
         let data = try SystemSurfaceSnapshotFile.encode(snapshot)
         try Task.checkCancellation()
-        try Self.hides.withLock { count in
-            // Hide wrote a newer, more private snapshot while this one was built.
+        try Self.publications.withLock { count in
             guard count == generation else { throw CancellationError() }
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }

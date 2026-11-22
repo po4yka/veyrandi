@@ -3,7 +3,18 @@ public import VeyrandiCore
 
 /// The kind of system surface that shows a snapshot. Lock Screen and StandBy can be seen without unlocking.
 public enum SystemSurfaceAudience: Hashable, Sendable {
-    case homeScreen, lockScreen, standBy
+    case homeScreen, lockScreen, standBy, externalDisplay
+
+    /// On iOS, an accented system widget is on Home or Today View. A full-color small widget with its
+    /// background removed can be in CarPlay, so it cannot use the Lock Screen permission.
+    public static func widget(accessory: Bool, small: Bool, showsBackground: Bool, accented: Bool, vibrant: Bool)
+        -> Self
+    {
+        if accessory { return .lockScreen }
+        if small, vibrant { return .standBy }
+        if small, !showsBackground, !accented { return .externalDisplay }
+        return .homeScreen
+    }
 }
 
 /// What a surface may show of a snapshot, after the app lock, hidden mode, and the Lock Screen choice.
@@ -23,10 +34,7 @@ public enum SystemSurfaceDisplay {
         _ snapshot: SystemSurfaceSnapshot, audience: SystemSurfaceAudience
     ) -> SystemSurfaceDisclosure {
         if case .locked = snapshot.state { return .locked }
-        // The generic Lock Screen choice wins over hidden mode: hidden mode keeps names, generic output does not.
-        if audience != .homeScreen, snapshot.lockScreenOutput == .generic { return .generic }
-        if snapshot.amountsHidden { return .hidden }
-        return .shown
+        return .generic
     }
 
     /// A timeline entry after the snapshot day shows the content as stale.

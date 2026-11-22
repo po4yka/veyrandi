@@ -28,3 +28,34 @@ struct OnDeviceCaptureExtractorBoundaryTests {
         #expect(throws: CancellationError.self) { try outcome.get() }
     }
 }
+
+#if os(iOS)
+    import Foundation
+    import UIKit
+
+    struct CaptureDocumentBoundaryTests {
+        @MainActor
+        @Test func aPDFBeyondThePageLimitIsRejectedBeforeRecognition() async throws {
+            let bounds = CGRect(x: 0, y: 0, width: 200, height: 200)
+            let renderer = UIGraphicsPDFRenderer(bounds: bounds)
+            let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).pdf")
+            defer { try? FileManager.default.removeItem(at: url) }
+            try renderer.writePDF(to: url) { context in
+                for _ in 0...NativeCaptureInput.maximumDocumentPages { context.beginPage() }
+            }
+            await #expect(throws: NativeCaptureFailure.tooManyPages) {
+                try await VisionCaptureTextRecognizer().read(fileAt: url)
+            }
+        }
+
+        @Test func anOverlongTextFileDoesNotReturnAPartialAmount() async throws {
+            let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).txt")
+            defer { try? FileManager.default.removeItem(at: url) }
+            let text = String(repeating: "x", count: NativeCaptureInput.documentLimit - 4) + " $123.45"
+            try Data(text.utf8).write(to: url)
+            await #expect(throws: NativeCaptureFailure.tooLong) {
+                try await VisionCaptureTextRecognizer().read(fileAt: url)
+            }
+        }
+    }
+#endif
