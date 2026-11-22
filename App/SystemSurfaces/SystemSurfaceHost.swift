@@ -131,6 +131,10 @@ struct SystemSurfaceHost: ViewModifier {
                 isPresented: $entryRequestFailed
             ) {}
             .onChange(of: input.localBooks?.value) { openPendingLink() }
+            .onChange(of: input.localBooks?.isBusy) { openPendingLink() }
+            .onChange(of: input.ledger?.isSaving) { openPendingLink() }
+            .onChange(of: input.ledger?.isLoading) { openPendingLink() }
+            .onChange(of: input.shell.sheet) { openPendingLink() }
             .onChange(of: input.ledger?.financialRead?.basis) {
                 openPendingLink()
                 openEntryRequests()
@@ -184,10 +188,12 @@ struct SystemSurfaceHost: ViewModifier {
         guard let ledger = input.ledger, let link = inbox.pending, !switchingSpace, ledger.financialRead != nil
         else { return }
         let mounted = ledger.spaceID.rawValue
-        if let space = link.spaceID, space != mounted, input.localBooks?.value == nil { return }
-        let spaces = Set((input.localBooks?.value?.books ?? []).map(\.spaceID.rawValue)).subtracting([mounted])
-        let target = SystemSurfaceLinkTarget.resolve(
-            link, mountedSpaceID: mounted, otherSpaces: spaces, keepsSpace: input.shell.sheet != nil || input.example)
+        let spaces = input.localBooks?.value.map { Set($0.books.map(\.spaceID.rawValue)).subtracting([mounted]) }
+        let canLeave = !input.example && input.shell.sheet == nil && input.localBooks?.isBusy == false
+            && !ledger.isSaving && !ledger.isLoading
+        guard let target = SystemSurfaceLinkTarget.resolveWhenReady(
+            link, mountedSpaceID: mounted, otherSpaces: spaces, canLeaveSpace: canLeave)
+        else { return }
         if case .space(let space) = target, let books = input.localBooks {
             switchingSpace = true
             Task {
@@ -195,8 +201,8 @@ struct SystemSurfaceHost: ViewModifier {
                 // Only the review of this link opens a space, never one that the person left open in the list.
                 var opened = false
                 if books.review?.target.spaceID == SpaceID(space) { opened = await books.acceptSelection() }
-                // A link that came during the switch stays.
-                if !opened, inbox.pending == link { _ = inbox.take() }
+                // A link that came during the switch, or one that raced a ledger operation, stays.
+                if !opened, !ledger.isSaving, !ledger.isLoading, inbox.pending == link { _ = inbox.take() }
                 switchingSpace = false
             }
             return

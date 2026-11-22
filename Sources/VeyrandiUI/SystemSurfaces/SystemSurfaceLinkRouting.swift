@@ -36,6 +36,17 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
         return .route(route)
     }
 
+    /// Nil means retry when a sheet closes, a save or load ends, or the book list arrives.
+    public static func resolveWhenReady(
+        _ link: SystemSurfaceLink, mountedSpaceID: UUID, otherSpaces: Set<UUID>?, canLeaveSpace: Bool
+    ) -> Self? {
+        if let space = link.spaceID, space != mountedSpaceID {
+            guard canLeaveSpace, let otherSpaces else { return nil }
+            return resolve(link, mountedSpaceID: mountedSpaceID, otherSpaces: otherSpaces)
+        }
+        return resolve(link, mountedSpaceID: mountedSpaceID)
+    }
+
     // A flat switch over every link; splitting it would hide the mapping.
     // swiftlint:disable:next cyclomatic_complexity
     private static func parts(_ link: SystemSurfaceLink) -> (RootDestination, ShellRoute?) {

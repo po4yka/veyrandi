@@ -60,6 +60,19 @@ struct SystemSurfaceLinkRoutingTests {
         #expect(SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: space, otherSpaces: [UUID()]) == .none)
     }
 
+    @Test func aKnownLinkWaitsForTheRegistryAndAnIdleShell() {
+        let link = SystemSurfaceLink.budget(spaceID: other, budgetID: item)
+        #expect(SystemSurfaceLinkTarget.resolveWhenReady(
+            link, mountedSpaceID: space, otherSpaces: nil, canLeaveSpace: true) == nil)
+        #expect(SystemSurfaceLinkTarget.resolveWhenReady(
+            link, mountedSpaceID: space, otherSpaces: [other], canLeaveSpace: false) == nil)
+        #expect(SystemSurfaceLinkTarget.resolveWhenReady(
+            link, mountedSpaceID: space, otherSpaces: [other], canLeaveSpace: true) == .space(other))
+        let missing = SystemSurfaceLinkTarget.resolveWhenReady(
+            link, mountedSpaceID: space, otherSpaces: [], canLeaveSpace: true)
+        #expect(missing == SystemSurfaceLinkTarget.none)
+    }
+
     @Test("An Overview link with a month returns to the root of Overview in that month")
     func overviewMonth() throws {
         let state = makeShellState()
