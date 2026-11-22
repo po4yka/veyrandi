@@ -7,14 +7,19 @@ final class ShellSetupReadiness {
     private let identifier: String
     private let requiresEnabled: Bool
     private let requiresVisibleKeyboard: Bool
+    private let usesHardwareInput: Bool
     private let started = ContinuousClock.now
     private var sampleCount = 0
     private var samples: [ShellSetupReadinessSample] = []
 
-    init(identifier: String, requiresEnabled: Bool, requiresVisibleKeyboard: Bool = false) {
+    init(
+        identifier: String, requiresEnabled: Bool, requiresVisibleKeyboard: Bool = false,
+        usesHardwareInput: Bool = false
+    ) {
         self.identifier = identifier
         self.requiresEnabled = requiresEnabled
         self.requiresVisibleKeyboard = requiresVisibleKeyboard
+        self.usesHardwareInput = usesHardwareInput
     }
 
     private var elapsed: Double {
@@ -85,9 +90,14 @@ final class ShellSetupReadiness {
         }
         if let keyboard = keyboards.first {
             let frame = keyboard.frame
+            let hardware =
+                usesHardwareInput && !requiresVisibleKeyboard && Self.valid(frame)
+                && !window.frame.intersects(frame)
             guard
-                Self.keyboardIsClear(
-                    frame, action: action.frame, window: window.frame, requiresVisibleKeyboard: requiresVisibleKeyboard)
+                hardware
+                    || Self.keyboardIsClear(
+                        frame, action: action.frame, window: window.frame,
+                        requiresVisibleKeyboard: requiresVisibleKeyboard)
             else { return false }
         }
         return true
