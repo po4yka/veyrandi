@@ -19,20 +19,14 @@ public enum NativeCommitmentRule: Hashable, Sendable {
         case (.waitAtOrAbove(let old, let oldDays), .waitAtOrAbove(let new, let newDays)):
             return old.currency != new.currency || new.amount > old.amount || newDays < oldDays
         case (.cap(let oldCategory, let oldPeriod, let old), .cap(let newCategory, let newPeriod, let new)):
-            // Another category narrows nothing for this one. Otherwise a change is looser when it allows more in
-            // any week or in any month: with Monday weeks a month can touch six weeks (November 2026), so a weekly
-            // cap allows six times its amount in a month, and a monthly cap allows its whole amount in one week.
-            guard oldCategory == newCategory, old.currency == new.currency,
-                let oldMonth = try? Self.monthly(oldPeriod, old.amount),
-                let newMonth = try? Self.monthly(newPeriod, new.amount)
-            else { return true }
-            return new.amount > old.amount || newMonth > oldMonth
+            guard oldCategory == newCategory, old.currency == new.currency else { return true }
+            guard oldPeriod != newPeriod else { return new.amount > old.amount }
+            // A week can touch two months, and a month can touch six Monday weeks.
+            let periods: Int64 = newPeriod == .monthly ? 2 : 6
+            guard let maximum = try? new.amount.multiplied(by: ExactDecimal(integer: periods)) else { return true }
+            return maximum > old.amount
         default: return true
         }
-    }
-
-    private static func monthly(_ period: NativeCapPeriod, _ amount: ExactDecimal) throws -> ExactDecimal {
-        period == .weekly ? try amount.multiplied(by: ExactDecimal(integer: 6)) : amount
     }
 }
 

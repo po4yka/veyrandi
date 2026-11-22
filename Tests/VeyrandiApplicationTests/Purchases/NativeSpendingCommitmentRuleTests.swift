@@ -53,13 +53,27 @@ struct NativeSpendingCommitmentRuleTests {
         #expect(try cap(.monthly, "550.00").isLooser(cap(.weekly, "100.00")))
         #expect(try !cap(.monthly, "600.00").isLooser(cap(.weekly, "100.00")))
         #expect(try cap(.weekly, "100.00").isLooser(cap(.monthly, "450.00")))
-        #expect(try !cap(.weekly, "100.00").isLooser(cap(.monthly, "100.00")))
+        #expect(try !cap(.weekly, "100.00").isLooser(cap(.monthly, "50.00")))
         let other = NativeCommitmentRule.cap(
             category: fixture.eatingOut.id, period: .weekly, limit: try fixture.money("10.00"))
         #expect(try cap(.weekly, "100.00").isLooser(other))
         let dollars = NativeCommitmentRule.cap(
             category: fixture.shopping.id, period: .weekly, limit: try Money("10.00", currency: .usd))
         #expect(try cap(.weekly, "100.00").isLooser(dollars))
+    }
+
+    @Test("A two-month week can make a lower monthly cap less strict")
+    func monthlyCapAcrossBoundary() throws {
+        let now = try fixture.berlin(10, 30, 14, 0)
+        let weekly = try cap(.weekly, "100")
+        let monthly = try cap(.monthly, "60")
+        var commitment = NativeSpendingCommitment(rule: weekly)
+        commitment.change(to: monthly, paused: false, at: now)
+        let effective = now.addingTimeInterval(NativeSpendingCommitment.looseningDelay)
+        #expect(commitment.effectiveRule(at: effective.addingTimeInterval(-1)) == weekly)
+        #expect(commitment.effectiveRule(at: effective) == monthly)
+        #expect(try weekly.isLooser(cap(.monthly, "50.01")))
+        #expect(try !weekly.isLooser(cap(.monthly, "50")))
     }
 
     @Test("A pause waits 48 hours like a raise; a resume applies at once")
