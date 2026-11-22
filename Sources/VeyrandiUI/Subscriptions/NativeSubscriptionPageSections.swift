@@ -97,7 +97,7 @@
                         if let paid {
                             NativePlanAmount(value: paid)
                         } else {
-                            Text.shell("Unavailable")
+                            Text.shell("Not available")
                         }
                     } label: {
                         Text.shell("Paid this year")
