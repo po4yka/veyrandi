@@ -50,6 +50,7 @@
 - [ ] 6.3 Run the design review of the three changed roots with rendered evidence, and an independent code review of the full patch. Verify: each finding is fixed or recorded with its reason.
   - Evidence (2026-11-23): open. The code review is complete: three passes covered the full patch, and each finding is fixed or recorded in "Review record" below. The design review with rendered evidence comes from the `period-row-design` session.
 - [ ] 6.4 Run `./tools/openspec.sh validate replace-root-period-stepper-with-period-row --strict --no-interactive` and the project gate once. Verify: both exit with code 0.
+  - Evidence (2026-11-23): open. The validate command exits 0. `mise exec -- ./tools/check.sh` at `9a47be73` exits 1: each step before the package tests passes (lint included), then 10 issues in `VeyrandiApplicationTests` (diagnostics store, automation request store, personal API records), each `NSCocoaErrorDomain` 513 on a temporary file. The run was inside the agent sandbox, and these tests do not use the changed code. Run the gate one time outside the sandbox to close this task.
 
 ## Review record (2026-11-23)
 
