@@ -17,7 +17,7 @@ public enum LumenFigureRoleAttribute: AttributedStringKey {
 /// The text runs of an exact amount, each with its role. The value is final: the view does not round.
 public enum LumenFigureParts {
     /// The runs of `money` in `locale`. A hidden amount keeps the symbol in locale order and shows `••••` with no
-    /// sign. A negative sign is U+2212.
+    /// sign. A negative sign is U+2212. The sign takes the role of the digits (owner decision 2026-11-22).
     public nonisolated static func parts(
         _ money: Money?, currency: Currency, hidden: Bool, signed: Bool, locale: Locale
     ) -> AttributedString {
@@ -51,6 +51,11 @@ public enum LumenFigureParts {
         return result
     }
 
+    /// An estimate: "≈" and a no-break space before the parts, in the symbol role. Give no mark to a hidden amount.
+    public nonisolated static func estimate(_ parts: AttributedString) -> AttributedString {
+        part("≈\u{00A0}", .symbol) + parts
+    }
+
     private nonisolated static func part(_ text: String, _ role: LumenFigureRole) -> AttributedString {
         var part = AttributedString(text)
         part[LumenFigureRoleAttribute.self] = role
@@ -82,8 +87,9 @@ public enum LumenFigureParts {
 
         var body: some View {
             if let currency = money?.currency ?? currency, money != nil || hidden {
-                let parts = LumenFigureParts.parts(
+                let figure = LumenFigureParts.parts(
                     money, currency: currency, hidden: hidden, signed: signed, locale: locale)
+                let parts = estimated && !hidden ? LumenFigureParts.estimate(figure) : figure
                 Text(styled(parts))
                     .lineLimit(1)
                     .minimumScaleFactor(0.3)
@@ -120,13 +126,7 @@ public enum LumenFigureParts {
         }
 
         private func styled(_ parts: AttributedString) -> AttributedString {
-            var styled = AttributedString()
-            if estimated && !hidden {
-                var mark = AttributedString("≈\u{00A0}")
-                mark.font = minorFont
-                mark.foregroundColor = Lumen.secondaryInk
-                styled += mark
-            }
+            // The secondary ink color set has its own Increase Contrast value, so the small parts follow that setting.
             var runs = parts
             for (role, range) in parts.runs[LumenFigureRoleAttribute.self] {
                 runs[range].font = role == .whole ? wholeFont : minorFont
@@ -137,8 +137,7 @@ public enum LumenFigureParts {
             if let sign = runs.characters.firstIndex(where: { $0 == "+" || $0 == "\u{2212}" }) {
                 runs[sign..<runs.characters.index(after: sign)].tracking = 0
             }
-            styled += runs
-            return styled
+            return runs
         }
 
         private func accessibilityText(_ currency: Currency) -> Text {
@@ -148,5 +147,43 @@ public enum LumenFigureParts {
             return Text(
                 verbatim: OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: signed))
         }
+    }
+#endif
+
+#if os(iOS) && DEBUG
+    /// The figure states of the Lumen split on the open page, with synthetic amounts.
+    private struct LumenMoneyTextStates: View {
+        var body: some View {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    LumenMoneyText(money: money("1234.50", "EUR"), size: .hero)
+                    LumenMoneyText(money: money("1234.50", "USD"), size: .card)
+                    LumenMoneyText(money: money("1234.50", "RUB"), size: .card)
+                    LumenMoneyText(money: money("123456", "JPY"), size: .card)
+                    LumenMoneyText(money: money("12.345", "KWD"), size: .card)
+                    LumenMoneyText(money: money("-412.80", "EUR"), size: .hero, signed: true)
+                    LumenMoneyText(money: money("66.00", "EUR"), size: .card, estimated: true)
+                    LumenMoneyText(money: money("1234.50", "CHF"), size: .card)
+                    LumenMoneyText(money: money("987654321098.76", "EUR"), size: .hero)
+                    LumenMoneyText(money: money("0", "EUR"), size: .card, signed: true)
+                    LumenMoneyText(money: nil, currency: currency("EUR"), size: .card)
+                    LumenMoneyText(money: money("1234.50", "EUR"), size: .card).environment(\.amountsHidden, true)
+                }
+                .padding(.horizontal, Lumen.pageMargin)
+            }
+            .background(Lumen.page)
+        }
+
+        private func currency(_ code: String) -> Currency? { try? Currency(code: code) }
+
+        private func money(_ text: String, _ code: String) -> Money? {
+            currency(code).flatMap { try? Money(text, currency: $0) }
+        }
+    }
+
+    #Preview("English") { LumenMoneyTextStates().environment(\.locale, Locale(identifier: "en_US")) }
+    #Preview("Russian") { LumenMoneyTextStates().environment(\.locale, Locale(identifier: "ru_RU")) }
+    #Preview("Russian, dark") {
+        LumenMoneyTextStates().environment(\.locale, Locale(identifier: "ru_RU")).preferredColorScheme(.dark)
     }
 #endif

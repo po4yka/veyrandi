@@ -44,9 +44,9 @@
             if let report = session.report {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Expense").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                    OverviewAmount(
-                        money: OverviewPresentation.money(report.expense), prominent: true,
-                        estimated: report.estimate.expense
+                    LumenMoneyText(
+                        money: OverviewPresentation.money(report.expense), currency: currency?.value?.reportingCurrency,
+                        size: .hero, estimated: report.estimate.expense
                     )
                     .accessibilityIdentifier("native.analytics.expense")
                     Text(

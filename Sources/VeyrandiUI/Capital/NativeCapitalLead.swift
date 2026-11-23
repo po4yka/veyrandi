@@ -12,7 +12,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
         @State private var selection: FinancialDate?
         @State private var basisPresented = false
         @State private var addingRate = false
@@ -54,28 +53,17 @@
 
         @ViewBuilder private func hero(_ capital: NativeOverviewCapital, currency: Currency) -> some View {
             if hidden {
-                // The figure has no value to read, so VoiceOver says why instead of the symbol and the dots.
-                HeroFigure(.hidden(currency))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text.shell("Amounts are hidden"))
+                // The figure says "Amounts are hidden" instead of the symbol and the dots.
+                LumenMoneyText(money: nil, currency: currency, size: .hero)
                     .accessibilityIdentifier("native.capital.netWorth")
             } else if let worth = capital.netWorth {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    if capital.isEstimated { Text(verbatim: "≈").font(.title).accessibilityHidden(true) }
-                    HeroFigure(.amount(worth), signed: false)
-                }
-                // VoiceOver reads the amount in words, as the net worth history does, not the symbol and the digits.
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: spoken(worth, estimated: capital.isEstimated)))
-                .accessibilityIdentifier("native.capital.netWorth")
+                // The figure reads the amount in words, as the net worth history does.
+                LumenMoneyText(money: worth, size: .hero, estimated: capital.isEstimated)
+                    .accessibilityIdentifier("native.capital.netWorth")
             } else {
                 Text(verbatim: "—").font(.largeTitle.bold()).accessibilityLabel(Text.shell("Unavailable"))
                     .accessibilityIdentifier("native.capital.netWorth")
             }
-        }
-
-        private func spoken(_ worth: Money, estimated: Bool) -> String {
-            NativeNetWorthHistorySpeech.amount(worth, estimated: estimated, locale: locale)
         }
 
         private func state(_ capital: NativeOverviewCapital) -> some View {

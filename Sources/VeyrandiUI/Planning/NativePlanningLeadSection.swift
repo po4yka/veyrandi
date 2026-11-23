@@ -37,7 +37,7 @@
                     }
                 }
                 if let figure = lead.remaining ?? lead.pace.overBy {
-                    NativePlanAmount(value: figure.money).font(.largeTitle.weight(.semibold))
+                    LumenMoneyText(money: figure.money, size: .hero)
                         .accessibilityIdentifier("native.planning.lead.remaining")
                 }
                 NativePlanningLeadSentence(lead: lead)
