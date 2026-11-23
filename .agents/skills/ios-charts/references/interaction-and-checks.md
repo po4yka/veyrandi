@@ -13,7 +13,10 @@ band by default, and the Over time exception (dim, guide, category split). On a
 screen that shows the light, the selection follows the
 [Lumen foundation](../../../../docs/design/overview-visual-foundation.md): the
 selected day of Over time is in the tint, and a selected strip segment grows and
-glows (owner decision 2026-11-22). List
+glows (owner decision 2026-11-22). A selected value on a line chart shows the
+glass marker `NativeChartValueMarker` on the line, with a dotted guide to the
+baseline, in a chart overlay; Over time keeps the scrub lens (owner decision
+2026-11-23, DESIGN.md section 10, Chart scrub). List
 rows make the same selection. A selected mark reveals its value and its records,
 and visible actions (Show operations, Clear selection) do what gestures do.
 

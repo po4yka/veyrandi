@@ -69,6 +69,77 @@
         }
     }
 
+    /// The chart on a veil above the light, as a screen shows it, with the readout of the selected point above the
+    /// plot. The glass marker samples the veil and the light below it. A hosted snapshot draws no glass, so check
+    /// these states in the canvas or on the Simulator.
+    struct TrendLineMarkerStage: View {
+        let selectedIndex: Int?
+        /// The selection comes and goes every 1.5 s, so the arrival and the exit of the marker show.
+        var cycles = false
+        @State private var selection: FinancialDate?
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+
+        init(selectedIndex: Int?, cycles: Bool = false) {
+            self.selectedIndex = selectedIndex
+            self.cycles = cycles
+            _selection = State(initialValue: selectedIndex.map { TrendLinePreviewFixture.days[$0] })
+        }
+
+        var body: some View {
+            let points = TrendLinePreviewFixture.points(TrendLinePreviewFixture.loaded, locale: locale)
+            let selected = points.first { $0.day == selection }
+            let axis = NativeChartGeometry.axis(values: points.compactMap(\.value), includeZero: false)
+            let labels = NativeAmountAxisLabels(
+                ticks: axis.ticks, currency: .eur, locale: locale, notation: .wholeUnits)
+            ZStack(alignment: .top) {
+                Lumen.page.ignoresSafeArea()
+                LumenBackdrop(mood: .neutral)
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        let shown = selected ?? points.last
+                        Text(
+                            shown.flatMap { NativeFinancialDay.display($0.day) } ?? .now,
+                            format: .dateTime.day().month().year()
+                        )
+                        .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: hidden ? "Amounts are hidden" : shown?.spoken ?? "")
+                            .font(.title3.weight(.semibold)).monospacedDigit()
+                    }
+                    NativeTrendLineChart(
+                        points: points, selection: $selection, title: "Balance history", showsMarks: true,
+                        axisDays: [TrendLinePreviewFixture.days.first, TrendLinePreviewFixture.days.last]
+                            .compactMap { $0 },
+                        axisText: { labels($0) }
+                    )
+                    .frame(height: 160)
+                }
+                .lumenCard()
+                .padding(.horizontal, Lumen.pageMargin)
+                .padding(.top, 120)
+            }
+            .task {
+                while cycles, !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    selection = selection == nil ? selectedIndex.map { TrendLinePreviewFixture.days[$0] } : nil
+                }
+            }
+        }
+    }
+
+    #Preview("Marker at the start") { TrendLineMarkerStage(selectedIndex: 0) }
+    #Preview("Marker in the middle") { TrendLineMarkerStage(selectedIndex: 2) }
+    #Preview("Marker at the end") { TrendLineMarkerStage(selectedIndex: 4) }
+    #Preview("Marker in the middle, dark") { TrendLineMarkerStage(selectedIndex: 2).preferredColorScheme(.dark) }
+    /// Reduce Motion is a system setting that a preview cannot set. Turn it on for the device of the canvas or the
+    /// Simulator: the marker then only fades.
+    #Preview("Marker arrives and leaves, for Reduce Motion") {
+        TrendLineMarkerStage(selectedIndex: 2, cycles: true)
+    }
+    #Preview("Marker with amounts hidden") {
+        TrendLineMarkerStage(selectedIndex: 2).environment(\.amountsHidden, true)
+    }
+
     #Preview("Neutral August and tinted September") {
         TrendLinePreviewHost(TrendLinePreviewFixture.loaded)
     }
