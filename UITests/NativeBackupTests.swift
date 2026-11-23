@@ -159,9 +159,9 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); setShellSwitch(hide, to: "1")
         XCTAssertEqual(hide.value as? String, "1"); app.buttons["shell.sheet.close"].tap()
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(avatar.label, "Settings · Local space 2")
+        // With more than one space, the avatar is the space menu and its label names the space.
+        XCTAssertEqual(avatar.label, "Space: Local space 2")
         XCTAssertFalse(app.staticTexts[savedName].exists)
-        XCTAssertTrue(app.staticTexts["Local space 2"].firstMatch.exists)
         let root = XCTAttachment(screenshot: app.screenshot())
         root.name = "Hidden actual restored-space root and neutral ordinal avatar"
         root.lifetime = .keepAlways; add(root)
@@ -283,8 +283,9 @@ final class NativeBackupTests: XCTestCase {
     }
 
     private func assertRestoredContext(in app: XCUIApplication) {
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["Recovered backup"].firstMatch.exists)
+        let avatar = app.shellElement("shell.toolbar.avatar")
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(avatar.label.contains("Recovered backup"), "The avatar must name the restored space.")
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         revealNativeOverview(account, in: app)

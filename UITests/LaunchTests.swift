@@ -26,9 +26,10 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(avatar.label, "Настройки · Личное")
 
-        let spaceMenu = app.shellElement("shell.space.menu")
-        XCTAssertTrue(spaceMenu.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(spaceMenu.label, "Пространство: Личное")
+        XCTAssertFalse(app.shellElement("shell.space.menu").exists, "No space name shows below the large title.")
+        let period = app.buttons["native.overview.period"]
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout), "Overview shows the period row.")
+        XCTAssertFalse((period.value as? String ?? "").isEmpty, "The selected period carries its name as the value.")
 
         add.tap()
         let close = app.shellElement("shell.sheet.close")

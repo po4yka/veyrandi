@@ -111,31 +111,22 @@ final class ShellSheetTests: XCTestCase {
         }
     }
 
-    func testSpaceMenuListsTheActiveSpaceAndSettings() {
-        assertSpaceMenus(in: launchShell(ShellLaunch.english))
+    func testAvatarOpensSettingsOnEveryRoot() {
+        assertAvatarSettings(in: launchShell(ShellLaunch.english))
     }
 
-    func testSpaceMenuOpensAfterFreshSetupOnEveryRoot() async {
-        assertSpaceMenus(in: await launchAcceptedShell(ShellLaunch.english))
+    func testAvatarOpensSettingsAfterFreshSetupOnEveryRoot() async {
+        assertAvatarSettings(in: await launchAcceptedShell(ShellLaunch.english))
     }
 
-    private func assertSpaceMenus(in app: XCUIApplication) {
+    private func assertAvatarSettings(in app: XCUIApplication) {
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
-            let settings = openSpaceMenu(in: app, root: root, spaceName: "Personal", settingsLabel: "Settings")
-            dismissShellMenu(settings, root: root, in: app)
+            guard assertNativeAvatarOpensSettings(root, russian: false, in: app) else { return }
         }
-
-        selectShellRoot(.overview, in: app)
-        let settings = openSpaceMenu(in: app, root: .overview, spaceName: "Personal", settingsLabel: "Settings")
-        settings.tap()
-        XCTAssertTrue(
-            app.shellElement("shell.settings.amounts").waitForExistence(timeout: shellTimeout),
-            "The Settings command of the space menu must open the Settings sheet."
-        )
     }
 
-    func testRussianSheetsAndSpaceMenu() async throws {
+    func testRussianSheets() async throws {
         let app = await launchAcceptedShell(ShellLaunch.russian)
         selectShellRoot(.overview, in: app)
 
@@ -155,8 +146,6 @@ final class ShellSheetTests: XCTestCase {
             in: app, root: .overview, title: "Скрыть суммы", section: "Конфиденциальность",
             footer: Self.russianFooter)
         closeShellSheet(in: app)
-
-        _ = openSpaceMenu(in: app, root: .overview, spaceName: "Личное", settingsLabel: "Настройки")
     }
 
     func testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
@@ -309,33 +298,6 @@ final class ShellSheetTests: XCTestCase {
             if frames.count == labels.count { return frames }
         }
         return [:]
-    }
-
-    /// Opens the space menu of the selected root and asserts its content: the active space as a selected row and
-    /// the Settings command, and nothing else. The row has no identifier, because a picker row loses it on iOS 27.0.
-    /// Returns the Settings command.
-    private func openSpaceMenu(
-        in app: XCUIApplication, root: ShellRoot, spaceName: String, settingsLabel: String
-    ) -> XCUIElement {
-        let spaceMenu = app.shellElement("shell.space.menu")
-        XCTAssertTrue(spaceMenu.waitForExistence(timeout: shellTimeout), "The space menu must exist on \(root).")
-        let geometry = XCTAttachment(
-            string: "menu: \(spaceMenu.frame); label: \(spaceMenu.label); root: \(root)\n" + app.debugDescription)
-        geometry.name = "Native space Menu before ordinary center tap"
-        geometry.lifetime = .keepAlways
-        add(geometry)
-        spaceMenu.tap()
-
-        let settings = app.shellElement("shell.space.settings")
-        XCTAssertTrue(settings.waitForExistence(timeout: shellTimeout), "The space menu must open on \(root).")
-        XCTAssertEqual(settings.label, settingsLabel, "The Settings command must read \(settingsLabel).")
-
-        let menu = app.collectionViews.containing(.button, identifier: "shell.space.settings").firstMatch
-        let row = menu.buttons.matching(NSPredicate(format: "label == %@", spaceName)).firstMatch
-        XCTAssertTrue(row.exists, "The space menu of \(root) must list \(spaceName).")
-        XCTAssertTrue(row.isSelected, "The active space must be selected on \(root).")
-        XCTAssertEqual(menu.cells.count, 2, "The space menu of \(root) must hold the space and Settings only.")
-        return settings
     }
 
     /// Checks the original privacy boundary inside the complete native Settings form.

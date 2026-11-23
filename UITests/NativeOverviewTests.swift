@@ -103,10 +103,10 @@ final class NativeOverviewTests: XCTestCase {
         }; save.tap()
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
         let currentMonth = Date().formatted(
-            .dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.abbreviated))
-        let period = app.staticTexts["native.overview.period"]
+            .dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
+        let period = app.buttons["native.overview.period"]
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(waitForShell(period, property: "label", equals: currentMonth))
+        XCTAssertTrue(waitForShell(period, property: "value", equals: currentMonth))
         app.buttons["shell.toolbar.add"].tap()
         XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.manual"].tap()
@@ -143,10 +143,10 @@ final class NativeOverviewTests: XCTestCase {
 
     private func assertReplacementOverview(in app: XCUIApplication) async {
         let currentMonth = Date().formatted(
-            .dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.abbreviated))
-        let period = app.staticTexts["native.overview.period"]
+            .dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
+        let period = app.buttons["native.overview.period"]
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(waitForShell(period, property: "label", equals: currentMonth))
+        XCTAssertTrue(waitForShell(period, property: "value", equals: currentMonth))
         let difference = app.buttons["summary.difference"]
         XCTAssertTrue(difference.waitForExistence(timeout: shellTimeout))
         let accepted = XCTNSPredicateExpectation(

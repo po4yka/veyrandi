@@ -6,6 +6,52 @@ import XCTest
 
 @MainActor
 final class NativeTransactionsTests: XCTestCase {
+    /// One launch of the example book covers the period row: an earlier period, the menu, and the way back.
+    func testPeriodRowSelectsEarlierPeriodAndItsMenuChoosesMonths() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        selectShellRoot(.transactions, in: app)
+        let identifier = "native.transactions.month"
+        let period = app.buttons[identifier]
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout), "The selected period must exist.")
+        XCTAssertEqual(period.value as? String, "September 2026", "The example opens on the current month.")
+
+        // The menu of the current month: its "Current month" command is disabled.
+        period.tap()
+        let current = menuEntry("Current month", in: app)
+        XCTAssertNotNil(current, "The period menu must show \"Current month\".")
+        guard let current else { return }
+        XCTAssertFalse(current.isEnabled, "\"Current month\" must be disabled on the current month.")
+        dismissShellMenu(current, root: .transactions, in: app)
+
+        // An earlier period is selected at once, and its month has no records.
+        guard movePeriod(identifier, .earlier(fromIndex: 0), expecting: "August 2026", in: app) else { return }
+        let next = app.buttons["\(identifier).1"]
+        XCTAssertTrue(next.waitForExistence(timeout: shellTimeout), "The first earlier period must exist.")
+        XCTAssertTrue(next.label.hasPrefix("July"), "The first earlier period must be July: \(next.label)")
+        let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in"))
+        XCTAssertTrue(empty.firstMatch.waitForExistence(timeout: shellTimeout), "An empty month must say so.")
+
+        // After a step back, "Current month" is enabled, and the year submenu lists the months.
+        period.tap()
+        let enabled = menuEntry("Current month", in: app)
+        XCTAssertEqual(enabled?.isEnabled, true, "\"Current month\" must be enabled after a step back.")
+        guard let year = menuEntry("2026", in: app) else {
+            XCTFail("The period menu must show the year submenu \"2026\".")
+            return
+        }
+        year.tap()
+        var lastMonth: XCUIElement?
+        for name in ["March", "July", "September"] {
+            lastMonth = menuEntry(name, in: app)
+            XCTAssertNotNil(lastMonth, "The submenu \"2026\" must list \(name).")
+        }
+        if let lastMonth { dismissShellMenu(lastMonth, root: .transactions, in: app) }
+
+        // A month chosen in the menu is selected, and "Current month" returns to the current month.
+        movePeriod(identifier, .month(year: "2026", name: "July"), expecting: "July 2026", in: app)
+        movePeriod(identifier, .current(label: "Current month"), expecting: "September 2026", in: app)
+    }
+
     func testSavedExpenseIsSearchableAndCorrectableWithoutLosingQuery() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
@@ -127,7 +173,7 @@ final class NativeTransactionsTests: XCTestCase {
             XCTAssertTrue(row.frame.contains(leaves.firstMatch.frame))
         }
         XCTAssertEqual(field.value as? String, "30,80")
-        XCTAssertFalse(app.shellElement("shell.space.menu").exists)
+        XCTAssertFalse(app.shellElement("native.transactions.month").exists, "Search hides the period row.")
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
 
         let close = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Закрыть"))
@@ -234,7 +280,7 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(row.label, note + ", \u{2212}30,80\u{00A0}€, Groceries · Everyday")
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "30,80")
-        XCTAssertFalse(app.shellElement("shell.space.menu").exists)
+        XCTAssertFalse(app.shellElement("native.transactions.month").exists, "Search hides the period row.")
         let close = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Закрыть"))
         XCTAssertEqual(close.count, 1)
         XCTAssertTrue(close.firstMatch.isHittable)

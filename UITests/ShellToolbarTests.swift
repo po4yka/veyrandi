@@ -56,9 +56,11 @@ final class ShellToolbarTests: XCTestCase {
         XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
         switch root {
         case .overview:
-            XCTAssertTrue(app.staticTexts["native.overview.period"].waitForExistence(timeout: shellTimeout))
-            XCTAssertTrue(app.buttons["native.overview.previous"].exists)
-            XCTAssertTrue(app.buttons["native.overview.next"].exists)
+            let period = app.buttons["native.overview.period"]
+            XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+            XCTAssertFalse((period.value as? String ?? "").isEmpty, "The selected month must carry its name.")
+            XCTAssertFalse(app.buttons["native.overview.previous"].exists, "The period stepper no longer exists.")
+            XCTAssertFalse(app.buttons["native.overview.next"].exists, "The period stepper no longer exists.")
         case .capital:
             let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             let account = rows.firstMatch
@@ -93,7 +95,8 @@ final class ShellToolbarTests: XCTestCase {
         }
     }
 
-    /// Asserts the toolbar of the selected root: the avatar, the context item, More, Add, and the space menu.
+    /// Asserts the toolbar of the selected root: the avatar, the context item, More, Add, and, below the title, the
+    /// period row.
     private func assertToolbar(of root: ShellRoot, contextLabel: String, in app: XCUIApplication) {
         let add = app.shellElement("shell.toolbar.add")
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout), "Add must exist on \(root).")
@@ -117,11 +120,16 @@ final class ShellToolbarTests: XCTestCase {
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on \(root).")
         XCTAssertEqual(more.label, "More")
 
-        let spaceMenu = app.shellElement("shell.space.menu")
-        XCTAssertTrue(spaceMenu.waitForExistence(timeout: shellTimeout), "The space menu must exist on \(root).")
-        XCTAssertEqual(spaceMenu.label, "Space: Personal")
+        XCTAssertFalse(app.shellElement("shell.space.menu").exists, "No space menu shows on \(root).")
         let name = app.staticTexts.matching(NSPredicate(format: "label == %@", "Personal"))
-        XCTAssertEqual(name.count, 1, "Exactly one element carries the space name at the large title.")
+        XCTAssertEqual(name.count, 0, "No element shows the space name at the large title of \(root).")
+        if let periodIdentifier = root.periodIdentifier {
+            let period = app.buttons[periodIdentifier]
+            XCTAssertTrue(period.waitForExistence(timeout: shellTimeout), "The period row must exist on \(root).")
+            XCTAssertEqual(period.label, root == .analytics ? "Period" : "Month")
+        } else {
+            XCTAssertFalse(app.buttons["native.overview.period"].exists, "\(root) has no period row.")
+        }
     }
 
     /// Asserts that the five tabs, the avatar, the context item, More, and Add can be activated on every root.

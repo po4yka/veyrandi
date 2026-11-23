@@ -570,6 +570,11 @@ extension XCTestCase {
         XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must exist.")
         control.tap()
         let close = app.shellElement("shell.sheet.close")
+        // With more than one space, the avatar is the space menu, and its Settings command opens the sheet.
+        let command = app.buttons["shell.space.settings"]
+        if identifier == "shell.toolbar.avatar", !close.waitForExistence(timeout: 2), command.exists {
+            command.tap()
+        }
         let appeared = close.waitForExistence(timeout: shellTimeout)
         if !appeared {
             let facts = XCTAttachment(string: app.debugDescription)

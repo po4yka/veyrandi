@@ -1,37 +1,105 @@
 import UIKit
 import XCTest
 
+/// A move of the selected period of a root: Overview, Transactions, or Analytics.
+enum ShellPeriodMove {
+    /// Taps the earlier period next to the selected one. `fromIndex` counts from the newest period (the newest is 0).
+    case earlier(fromIndex: Int)
+    /// Opens the menu of the selected period and chooses "Current month" ("Current period" on Analytics).
+    case current(label: String = "Current month")
+    /// Opens the menu of the selected period, opens the year submenu, and chooses the month.
+    case month(year: String, name: String)
+}
+
+extension ShellRoot {
+    /// The identifier of the selected period of the root. Planning and Capital have no period row.
+    var periodIdentifier: String? {
+        switch self {
+        case .overview: "native.overview.period"
+        case .transactions: "native.transactions.month"
+        case .analytics: "native.analytics.period"
+        case .planning, .capital: nil
+        }
+    }
+}
+
 @MainActor
 extension XCTestCase {
-    func assertNativeSpaceHeader(_ root: ShellRoot, russian: Bool, in app: XCUIApplication) -> Bool {
-        let headers = app.buttons.matching(identifier: "shell.space.menu")
-        let header = headers.firstMatch
-        guard positionNativeRootControl(header, root: root, in: app) else { return false }
-        XCTAssertEqual(headers.count, 1, "Each selected root must have one space header.")
-        XCTAssertTrue(app.windows.firstMatch.frame.contains(header.frame))
-        XCTAssertTrue(header.isHittable)
-        header.tap()
-        let settings = app.buttons["shell.space.settings"]
-        guard settings.waitForExistence(timeout: shellTimeout) else {
-            captureNativeHeader(header, root: root, in: app, name: "Space menu absent after center activation")
-            XCTFail("Standard center activation must open the native space menu.")
+    /// Moves the selected period and waits until its accessibility value changes (or equals `value`). The one helper
+    /// for every period step of the UI tests: back = tap the earlier period; forward = choose it in the menu.
+    @discardableResult
+    func movePeriod(
+        _ identifier: String, _ move: ShellPeriodMove, expecting value: String? = nil, in app: XCUIApplication
+    ) -> Bool {
+        let selected = app.buttons[identifier]
+        guard selected.waitForExistence(timeout: shellTimeout) else {
+            XCTFail("The selected period \(identifier) must exist.")
             return false
         }
-        XCTAssertEqual(settings.label, russian ? "Настройки" : "Settings")
-        let menu = app.collectionViews.containing(.button, identifier: "shell.space.settings").firstMatch
-        let checked = menu.buttons.matching(NSPredicate(format: "label == %@", russian ? "Личное" : "Personal"))
-        XCTAssertEqual(checked.count, 1)
-        XCTAssertTrue(checked.firstMatch.isSelected, "The current personal space must remain checked.")
-        XCTAssertEqual(menu.cells.count, 2, "The native menu must keep only the space and Settings commands.")
-        captureNativeHeader(header, root: root, in: app, name: "Native space menu on \(root)")
-        if root == .overview {
-            chooseShellMenuItem(settings, root: root)
-            XCTAssertTrue(app.shellElement("shell.settings.amounts").waitForExistence(timeout: shellTimeout))
-            closeShellSheet(in: app)
-        } else {
-            dismissShellMenu(settings, root: root, in: app)
+        let before = selected.value as? String ?? ""
+        switch move {
+        case .earlier(let index):
+            let earlier = app.buttons["\(identifier).\(index + 1)"]
+            guard earlier.waitForExistence(timeout: shellTimeout) else {
+                XCTFail("The earlier period \(identifier).\(index + 1) must exist.")
+                return false
+            }
+            earlier.tap()
+        case .current(let label):
+            selected.tap()
+            guard tapPeriodMenuEntry(label, in: app) else { return false }
+        case .month(let year, let name):
+            selected.tap()
+            guard tapPeriodMenuEntry(year, in: app), tapPeriodMenuEntry(name, in: app) else { return false }
         }
-        XCTAssertTrue(shellTabButton(root, in: app).isSelected, "The menu must preserve the selected root.")
+        let predicate =
+            value.map { NSPredicate(format: "value == %@", $0) } ?? NSPredicate(format: "value != %@", before)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: selected)
+        let changed = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        XCTAssertTrue(changed, "The value of \(identifier) must change after \(move); it was \(before).")
+        return changed
+    }
+
+    /// The entry of an open menu with the label. It looks in the menu popup first. The earlier periods of the row
+    /// are buttons with month names too, so a query of the whole app comes last.
+    func menuEntry(_ label: String, in app: XCUIApplication) -> XCUIElement? {
+        let popup = app.collectionViews.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", label)).firstMatch
+        if popup.waitForExistence(timeout: shellTimeout) { return popup }
+        let button = app.buttons[label]
+        return button.waitForExistence(timeout: shellTimeout) ? button : nil
+    }
+
+    private func tapPeriodMenuEntry(_ label: String, in app: XCUIApplication) -> Bool {
+        guard let entry = menuEntry(label, in: app) else {
+            XCTFail("The period menu must show \"\(label)\".")
+            return false
+        }
+        entry.tap()
+        return true
+    }
+
+    /// With one space, the avatar of the navigation bar shows the active space and opens Settings. The root shows no
+    /// space name below its large title.
+    func assertNativeAvatarOpensSettings(_ root: ShellRoot, russian: Bool, in app: XCUIApplication) -> Bool {
+        let avatars = app.buttons.matching(identifier: "shell.toolbar.avatar")
+        let avatar = revealRootTop(in: app)
+        guard avatar.waitForExistence(timeout: shellTimeout) else {
+            captureNativeHeader(avatar, root: root, in: app, name: "Avatar absent on \(root)")
+            XCTFail("The avatar must show in the navigation bar of \(root).")
+            return false
+        }
+        XCTAssertEqual(avatars.count, 1, "Each selected root must have one avatar.")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(avatar.frame))
+        XCTAssertTrue(avatar.isHittable)
+        XCTAssertEqual(avatar.label, russian ? "Настройки · Личное" : "Settings · Personal")
+        XCTAssertFalse(
+            app.shellElement("shell.space.menu").exists, "No root shows a space menu below its large title.")
+        captureNativeHeader(avatar, root: root, in: app, name: "Avatar on \(root)")
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        XCTAssertTrue(app.shellElement("shell.settings.amounts").waitForExistence(timeout: shellTimeout))
+        closeShellSheet(in: app)
+        XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Settings must preserve the selected root.")
         XCTAssertTrue(app.shellElement(root.containerIdentifier).exists)
         return true
     }
@@ -55,11 +123,14 @@ extension XCTestCase {
             if positioned { return true }
             guard movement < 12, viewport.height > 88 else { break }
             let maximumDistance = viewport.height - 22 - 1 / scale
-            // The space Menu is the first row. When it is in the viewport the list is at its start, so a control
-            // that the lazy list did not build is toward the end. A short landscape viewport at the largest text
-            // size holds only the Menu and the period stepper (`663b39b3`).
-            let menu = app.buttons["shell.space.menu"].firstMatch
-            let atStart = menu.exists && menu.frame.minY >= viewport.minY && menu.frame.minY < viewport.maxY
+            // The period row is the first row of Overview, Transactions, and Analytics. When it is in the viewport
+            // the list is at its start, so a control that the lazy list did not build is toward the end. Planning
+            // and Capital have no period row: their callers pass `towardEndWhenAbsent`.
+            let periodRow = root.periodIdentifier.map { app.buttons[$0].firstMatch }
+            let atStart =
+                periodRow.map {
+                    $0.exists && $0.frame.minY >= viewport.minY && $0.frame.minY < viewport.maxY
+                } ?? false
             var upward = towardEndWhenAbsent || (!header.exists && atStart)
             var targetBefore: CGRect?
             var overflow = maximumDistance
@@ -302,31 +373,33 @@ private extension XCTestCase {
             guard materializeNativeBodyElement(app.shellElement(root.acceptedContentIdentifier), root: root, in: app)
             else { return false }
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
-            guard assertNativeSpaceHeader(root, russian: russian, in: app) else { return false }
-            let menus = app.buttons.matching(identifier: "shell.space.menu")
-            guard positionNativeRootControl(menus.firstMatch, root: root, in: app) else { return false }
-            XCTAssertEqual(menus.count, 1, "The example must keep exactly one space Menu on every root.")
+            guard assertNativeAvatarOpensSettings(root, russian: russian, in: app) else { return false }
+            if let periodIdentifier = root.periodIdentifier {
+                let periods = app.buttons.matching(identifier: periodIdentifier)
+                guard positionNativeRootControl(periods.firstMatch, root: root, in: app) else { return false }
+                XCTAssertEqual(periods.count, 1, "The example must keep exactly one period row on \(root).")
+            }
             XCTAssertEqual(app.staticTexts.matching(identifier: "native.overview.demo.label").count, 1)
             guard positionNativeRootControl(banner, root: root, in: app) else { return false }
             XCTAssertTrue(banner.isHittable)
-            captureNativeHeader(banner, root: root, in: app, name: "Example banner and Menu coexist on \(root)")
+            captureNativeHeader(banner, root: root, in: app, name: "Example banner and period row coexist on \(root)")
         }
         return true
     }
 
     func assertDemoSearch(_ app: XCUIApplication, banner: XCUIElement, russian: Bool, largest: Bool) async -> Bool {
         selectShellRoot(.transactions, in: app)
-        let menu = app.shellElement("shell.space.menu")
-        XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
-        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
-        XCTAssertTrue(menu.isHittable)
+        let period = app.shellElement("native.transactions.month")
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+        guard positionNativeRootControl(period, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(period.isHittable)
         guard positionNativeRootControl(banner, root: .transactions, in: app) else { return false }
         XCTAssertTrue(banner.isHittable)
         captureNativeHeader(banner, root: .transactions, in: app, name: "Example banner before native Search")
         app.shellElement("shell.toolbar.search").tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(menu.waitForNonExistence(timeout: shellTimeout), "Only the space Menu hides during Search.")
+        XCTAssertTrue(period.waitForNonExistence(timeout: shellTimeout), "The period row hides during Search.")
         captureNativeHeader(banner, root: .transactions, in: app, name: "Example banner after native Search opens")
         let query = russian ? "30,80" : "30.80"
         let field = app.searchFields.firstMatch
@@ -491,7 +564,7 @@ private extension XCTestCase {
         XCTContext.runActivity(named: "Restore native Search focus only after query and exit checks") { _ in field.tap()
         }
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.shellElement("shell.space.menu").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.transactions.month").waitForNonExistence(timeout: shellTimeout))
         let actualQuery = field.value as? String
         let selected = shellTabButton(.transactions, in: app).isSelected
         if actualQuery != query || !selected {
@@ -505,7 +578,7 @@ private extension XCTestCase {
     func assertDemoCloseAndReopen(
         _ app: XCUIApplication, banner: XCUIElement, query: String, russian: Bool
     ) async -> Bool {
-        let menu = app.shellElement("shell.space.menu")
+        let period = app.shellElement("native.transactions.month")
         let field = app.searchFields.firstMatch
         let closeLabel = russian ? "Закрыть" : "close"
         let clearLabel = russian ? "Очистить поиск и фильтры" : "Clear search and filters"
@@ -519,13 +592,13 @@ private extension XCTestCase {
         XCTAssertTrue(closeReady); guard closeReady else { return false }
         XCTAssertTrue(close.firstMatch.isHittable)
         close.firstMatch.tap()
-        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
-        XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.buttons.matching(identifier: "shell.space.menu").count, 1)
+        guard positionNativeRootControl(period, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.buttons.matching(identifier: "native.transactions.month").count, 1)
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
-        captureNativeHeader(menu, root: .transactions, in: app, name: "Space Menu restored beside example banner")
-        // The lazy list builds the banner only near the viewport, and the period stepper fills a short landscape
-        // viewport with the Menu (`663b39b3`). The banner must be reachable, not only in the tree.
+        captureNativeHeader(period, root: .transactions, in: app, name: "Period row restored beside example banner")
+        // The lazy list builds the banner only near the viewport, and the period row fills a short landscape
+        // viewport. The banner must be reachable, not only in the tree.
         guard positionNativeRootControl(banner, root: .transactions, in: app) else { return false }
         let closedValue = field.exists ? field.value as? String : nil
         XCTAssertNotEqual(closedValue, query)
@@ -533,7 +606,7 @@ private extension XCTestCase {
         app.shellElement("shell.toolbar.search").tap()
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(menu.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(period.waitForNonExistence(timeout: shellTimeout), "The period row hides during Search.")
         XCTAssertNotEqual(field.value as? String, query)
         XCTAssertFalse(app.buttons[clearLabel].exists)
         field.typeText(query)
@@ -548,12 +621,12 @@ private extension XCTestCase {
         XCTAssertTrue(reopenedCloseReady); guard reopenedCloseReady else { return false }
         XCTAssertTrue(close.firstMatch.isHittable)
         close.firstMatch.tap()
-        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
-        XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.buttons.matching(identifier: "shell.space.menu").count, 1)
+        guard positionNativeRootControl(period, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.buttons.matching(identifier: "native.transactions.month").count, 1)
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
         captureNativeHeader(
-            menu, root: .transactions, in: app, name: "Close and reopened-empty Search preserve example")
+            period, root: .transactions, in: app, name: "Close and reopened-empty Search preserve example")
         return positionNativeRootControl(banner, root: .transactions, in: app)
     }
 }
@@ -625,7 +698,7 @@ extension XCTestCase {
         }
     }
 
-    /// The row is inside the popup of the open More menu. `isHittable` records a failure for a row outside the
+    /// The row is inside the popup of the open More period. `isHittable` records a failure for a row outside the
     /// popup, so the frames decide.
     private func isInRootMoreMenu(_ row: XCUIElement, in app: XCUIApplication) -> Bool {
         guard row.exists else { return false }

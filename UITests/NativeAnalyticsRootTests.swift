@@ -29,16 +29,28 @@ final class NativeAnalyticsRootTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
     }
 
-    func testLeadChangesScopeAndStepperStopsAtTheCurrentPeriod() {
+    func testLeadChangesScopeAndTheCurrentPeriodCommandIsDisabledAtTheCurrentPeriod() {
         let app = launchAnalytics()
         XCTAssertTrue(app.shellElement("native.analytics.expense").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.buttons["native.analytics.next"].isEnabled, "Next stops at the current period.")
+        app.buttons["native.analytics.period"].tap()
+        let currentPeriod = app.buttons["Current period"]
+        XCTAssertTrue(currentPeriod.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(currentPeriod.isEnabled, "Current period is disabled while the current period is selected.")
+        dismissShellMenu(currentPeriod, root: .analytics, in: app)
         let caption = app.shellElement("native.analytics.caption")
         XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
         let month = caption.label
+        let period = app.buttons["native.analytics.period"]
+        let monthValue = period.value as? String ?? ""
         app.segmentedControls["native.analytics.range"].buttons["Week"].tap()
         expectation(for: NSPredicate(format: "label != %@", month), evaluatedWith: caption)
         waitForExpectations(timeout: shellTimeout)
+        // The Week range names its period by week, and its earlier periods keep a label.
+        expectation(for: NSPredicate(format: "value != %@", monthValue), evaluatedWith: period)
+        waitForExpectations(timeout: shellTimeout)
+        let earlier = app.buttons["native.analytics.period.1"]
+        XCTAssertTrue(earlier.waitForExistence(timeout: shellTimeout), "The Week range must show earlier periods.")
+        XCTAssertFalse(earlier.label.isEmpty, "An earlier week must carry a label.")
         XCTAssertFalse(
             app.shellElement("native.analytics.weekOverWeek").exists, "The Week view has no week comparison.")
         app.segmentedControls["native.analytics.range"].buttons["Year"].tap()
@@ -68,7 +80,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         let caption = app.shellElement("native.analytics.caption")
         XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
         let month = caption.label
-        app.buttons["native.analytics.previous"].tap()
+        XCTAssertTrue(movePeriod("native.analytics.period", .earlier(fromIndex: 0), in: app))
         expectation(for: NSPredicate(format: "label != %@", month), evaluatedWith: caption)
         waitForExpectations(timeout: shellTimeout)
         open("native.analytics.story.current", in: app)

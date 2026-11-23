@@ -45,18 +45,33 @@ extension NativeBackupTests {
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(avatar.label.contains(secondName), "The restored space must be open: \(avatar.label)")
 
+        // With two spaces, the avatar menu lists both spaces and Settings. Choosing a space opens it.
+        for (target, expectsSecond) in [("Personal", false), (secondName, true)] {
+            avatar.tap()
+            XCTAssertNotNil(menuEntry("Settings", in: app), "The avatar menu must show Settings.")
+            XCTAssertNotNil(menuEntry("Personal", in: app), "The avatar menu must list the first space.")
+            XCTAssertNotNil(menuEntry(secondName, in: app), "The avatar menu must list the second space.")
+            menuEntry(target, in: app)?.tap()
+            let opened = NSPredicate(format: "label CONTAINS %@", secondName)
+            let expected = expectsSecond ? opened : NSCompoundPredicate(notPredicateWithSubpredicate: opened)
+            let changed = await XCTWaiter.fulfillment(
+                of: [XCTNSPredicateExpectation(predicate: expected, object: avatar)], timeout: shellTimeout)
+            XCTAssertEqual(changed, .completed, "Choosing \(target) must open it: \(avatar.label)")
+        }
+
         // The first space has the test store identity as its space identifier.
         app.open(try SurfaceLink.url("accounts", space: identity))
-        // A pushed page has no avatar; its space menu names the open space.
-        let space = app.buttons["shell.space.menu"]
+        // A pushed page has no avatar. The avatar of the root below it names the open space.
+        let space = app.buttons["shell.toolbar.avatar"]
         let accounts = app.shellElement("native.accounts")
         let shown = accounts.waitForExistence(timeout: shellTimeout)
+        if shown, !space.exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
         let named = space.waitForExistence(timeout: shellTimeout)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "App after a link to the first space"
         screen.lifetime = .keepAlways
         add(screen)
-        XCTAssertTrue(named, "The page must name its space.")
+        XCTAssertTrue(named, "The avatar must name its space.")
         if named {
             XCTAssertFalse(space.label.contains(secondName), "The link must open the first space: \(space.label)")
         }

@@ -60,7 +60,7 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertEqual(grabber.value as? String, "Half screen", "Retain the original native medium detent.")
         XCTAssertTrue(app.buttons["shell.sheet.close"].isHittable)
         XCTAssertFalse(app.buttons["shell.toolbar.add"].isHittable)
-        XCTAssertFalse(app.buttons["shell.space.menu"].isHittable)
+        XCTAssertFalse(app.buttons["shell.toolbar.avatar"].isHittable)
         for root in ShellRoot.allCases {
             XCTAssertFalse(shellTabButton(root, in: app).isHittable, "Keep the presenting tabs inactive.")
         }
@@ -89,13 +89,10 @@ final class ShellAccessibilityTests: XCTestCase {
         try assertAddCaptionContrast(in: chooser, viewport: viewport)
         try auditPresentedSurface(in: app)
         closeShellSheet(in: app)
-        let menu = app.shellElement("shell.space.menu")
-        let returned = await waitForNativeAction(menu, in: app)
-        XCTAssertTrue(returned, "Closing the chooser must restore the original root Menu.")
-        menu.tap()
-        let settings = app.shellElement("shell.space.settings")
-        XCTAssertTrue(settings.waitForExistence(timeout: shellTimeout))
-        settings.tap()
+        let avatar = app.shellElement("shell.toolbar.avatar")
+        let returned = await waitForNativeAction(avatar, in: app)
+        XCTAssertTrue(returned, "Closing the chooser must restore the avatar of the root.")
+        avatar.tap()
         XCTAssertTrue(app.shellElement("native.settings.form").waitForExistence(timeout: shellTimeout))
         closeShellSheet(in: app)
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
@@ -213,7 +210,7 @@ final class ShellAccessibilityTests: XCTestCase {
             string: "window: \(app.windows.firstMatch.frame); grabber: \(grabber.frame); "
                 + "value: \(String(describing: grabber.value)); "
                 + "presenting Add hittable: \(app.buttons["shell.toolbar.add"].isHittable); "
-                + "presenting Menu hittable: \(app.buttons["shell.space.menu"].isHittable)\n"
+                + "presenting avatar hittable: \(app.buttons["shell.toolbar.avatar"].isHittable)\n"
                 + app.debugDescription)
         geometry.name = "Add detent " + phase; geometry.lifetime = .keepAlways; add(geometry)
         let pixels = XCTAttachment(screenshot: app.screenshot())
@@ -311,12 +308,8 @@ final class ShellAccessibilityTests: XCTestCase {
         try auditPresentedSurface(in: app)
         dismissShellMenu(item, root: .overview, in: app)
 
-        let spaceMenu = app.shellElement("shell.space.menu")
-        XCTAssertTrue(spaceMenu.waitForExistence(timeout: shellTimeout), "The space menu must exist.")
-        spaceMenu.tap()
-        let settings = app.shellElement("shell.space.settings")
-        XCTAssertTrue(settings.waitForExistence(timeout: shellTimeout), "The space menu must open.")
-        try auditPresentedSurface(in: app)
+        XCTAssertFalse(app.shellElement("shell.space.menu").exists, "No root shows a space menu.")
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
 
     /// Retains each real issue without filtering it from the enforced audit.
@@ -760,100 +753,5 @@ private struct SettingsStageObservation {
             && ShellFrameContainment.equivalentFrame(clear, initial.clear)
             && ShellFrameContainment.equivalentFrame(scope, initial.scope.offsetBy(dx: 0, dy: -travel))
             && ShellFrameContainment.equivalentFrame(row, initial.row.offsetBy(dx: 0, dy: -travel))
-    }
-}
-
-@MainActor
-final class SpaceMenuRegionDiagnosticTests: XCTestCase {
-    func testEnglishNormalEffectiveRegion() async throws {
-        try await measure(ShellLaunch.english)
-    }
-
-    func testRussianNormalEffectiveRegion() async throws {
-        try await measure(ShellLaunch.russian)
-    }
-
-    func testEnglishLargestEffectiveRegion() async throws {
-        try await measure(ShellLaunch.english + ShellLaunch.largestText)
-    }
-
-    func testRussianLargestEffectiveRegion() async throws {
-        try await measure(ShellLaunch.russian + ShellLaunch.largestText)
-    }
-
-    private func measure(_ arguments: [String]) async throws {
-        let app = await launchAcceptedShell(arguments)
-        selectShellRoot(.overview, in: app)
-        let menu = app.shellElement("shell.space.menu")
-        XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
-        let frame = menu.frame
-        let region = CGRect(x: frame.midX - 22, y: frame.midY - 22, width: 44, height: 44)
-        let expectedTitle = ShellRoot.overview.titles[arguments.contains("(ru)") ? 1 : 0]
-        let navigation = app.navigationBars[expectedTitle]
-        XCTAssertTrue(navigation.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(navigation.identifier, expectedTitle)
-        let titles = try navigation.snapshot().allDescendants.filter {
-            $0.elementType == .staticText && $0.label == navigation.identifier
-                && !$0.allDescendants.contains { $0.identifier == "shell.space.menu" }
-        }
-        attach(
-            "Before activation", app: app,
-            facts: "AX frame: \(frame); symmetric44: \(region); "
-                + "title frames: \(titles.map(\.frame)); hittable: \(menu.isHittable)")
-        XCTAssertTrue(app.windows.firstMatch.frame.contains(region))
-        XCTAssertTrue(menu.isHittable)
-        XCTAssertFalse(titles.isEmpty)
-
-        // Standard center activation is always the first public boundary, before any coordinate probe.
-        menu.tap()
-        let after = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        after.name = "Immediately after standard center full screen"
-        after.lifetime = .keepAlways
-        add(after)
-        attach("Immediately after standard center", app: app, facts: "AX center: \(frame.midX),\(frame.midY)")
-        let appScreen = XCTAttachment(screenshot: app.screenshot())
-        appScreen.name = "Immediately after standard center app screen"
-        appScreen.lifetime = .keepAlways
-        add(appScreen)
-        let settings = app.shellElement("shell.space.settings")
-        XCTAssertTrue(
-            settings.waitForExistence(timeout: shellTimeout), "Standard center activation must open the menu.")
-        attach("Standard center opened", app: app, facts: "center: \(frame.midX),\(frame.midY)")
-        dismissShellMenu(settings, root: .overview, in: app)
-        for title in titles {
-            XCTAssertLessThanOrEqual(
-                title.frame.maxY, region.minY, "The effective44pt target must not cover the visible native title.")
-        }
-        try app.performAccessibilityAudit(for: [.elementDetection, .hitRegion, .sufficientElementDescription, .trait])
-
-        // Sample each outer half-point of the same44pt square symmetrically.
-        // Never select a favorable sliver.
-        for (index, offset) in [
-            (-21.5, -21.5), (0.0, -21.5), (21.5, -21.5),
-            (-21.5, 0.0), (21.5, 0.0),
-            (-21.5, 21.5), (0.0, 21.5), (21.5, 21.5),
-        ].enumerated() {
-            let actual = menu.frame
-            XCTAssertEqual(
-                actual, frame, "Opening and dismissing the native menu must keep the measured target stable.")
-            let point = CGPoint(x: frame.midX + offset.0, y: frame.midY + offset.1)
-            attach("Before symmetric probe \(index)", app: app, facts: "point: \(point); symmetric44: \(region)")
-            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
-            XCTAssertTrue(
-                settings.waitForExistence(timeout: shellTimeout), "Symmetric44pt point \(point) must open the menu.")
-            attach("Symmetric probe opened \(index)", app: app, facts: "point: \(point)")
-            dismissShellMenu(settings, root: .overview, in: app)
-        }
-    }
-
-    private func attach(_ name: String, app: XCUIApplication, facts: String) {
-        let geometry = XCTAttachment(string: facts + "\n" + app.debugDescription)
-        geometry.name = name + " geometry"
-        geometry.lifetime = .keepAlways
-        add(geometry)
-        let screen = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        screen.name = name + " screen"
-        screen.lifetime = .keepAlways
-        add(screen)
     }
 }

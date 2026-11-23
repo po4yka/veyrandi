@@ -53,7 +53,7 @@ final class ShellIPadTests: XCTestCase {
         app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch.tap()
         XCTAssertTrue(
             app.shellElement(ShellRoot.analytics.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
-        _ = assertNativeSpaceHeader(.analytics, russian: false, in: app)
+        _ = assertNativeAvatarOpensSettings(.analytics, russian: false, in: app)
     }
 
     func testNativeChromeAndSheetsAtLargestRussianTextSize() async {
@@ -138,7 +138,7 @@ final class ShellIPadTests: XCTestCase {
     }
 
     private func assertNativeChrome(_ root: ShellRoot, addLabel: String, in app: XCUIApplication) {
-        guard assertNativeSpaceHeader(root, russian: addLabel != "Add", in: app) else { return }
+        guard assertNativeAvatarOpensSettings(root, russian: addLabel != "Add", in: app) else { return }
         for identifier in ["shell.toolbar.avatar", root.contextIdentifier, "shell.toolbar.more", "shell.toolbar.add"] {
             let control = app.shellElement(identifier)
             XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must remain on \(root).")
@@ -159,7 +159,9 @@ final class ShellIPadTests: XCTestCase {
             app.shellElement("shell.toolbar.search").tap()
             let field = app.searchFields.firstMatch
             XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
-            XCTAssertTrue(app.shellElement("shell.space.menu").waitForNonExistence(timeout: shellTimeout))
+            let hiddenPeriod = app.shellElement("native.transactions.month")
+                .waitForNonExistence(timeout: shellTimeout)
+            XCTAssertTrue(hiddenPeriod, "The period row hides during Search.")
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
             let originalQuery = field.value as? String
             // An empty month names itself after Close, for example "No records in Nov 2026".
@@ -184,7 +186,7 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
             XCTAssertGreaterThan(result.label.count, emptyTitle.count, "The empty month must state its name.")
             captureNativeHeader(result, root: root, in: app, name: "Original empty Transactions after native Close")
-            _ = assertNativeSpaceHeader(root, russian: addLabel != "Add", in: app)
+            _ = assertNativeAvatarOpensSettings(root, russian: addLabel != "Add", in: app)
         }
     }
 

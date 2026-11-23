@@ -146,39 +146,35 @@ final class NativeTypedRouteTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
-        let month = app.staticTexts["native.overview.period"]
+        let month = app.buttons["native.overview.period"]
         XCTAssertTrue(month.waitForExistence(timeout: shellTimeout))
-        let current = month.label
-        app.buttons["native.overview.previous"].tap()
-        XCTAssertTrue(month.waitForExistence(timeout: shellTimeout))
-        let earlier = month.label
+        let current = month.value as? String
+        XCTAssertTrue(movePeriod("native.overview.period", .earlier(fromIndex: 0), in: app))
+        let earlier = month.value as? String
         XCTAssertNotEqual(earlier, current, "The picker must move to the earlier month.")
 
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
         XCTAssertTrue(month.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(month.label, earlier, "Landscape must keep the selected month.")
+        XCTAssertEqual(month.value as? String, earlier, "Landscape must keep the selected month.")
         XCUIDevice.shared.orientation = .portrait
         XCTAssertTrue(waitForShellWindow(in: app, landscape: false))
         XCTAssertTrue(month.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(month.label, earlier, "Portrait must keep the selected month.")
+        XCTAssertEqual(month.value as? String, earlier, "Portrait must keep the selected month.")
     }
 
-    func testSettingsFromTheSpaceMenuClosesBackToTheSameRoot() async {
+    func testSettingsFromTheAvatarClosesBackToTheSameRoot() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         selectShellRoot(.planning, in: app)
-        let menu = app.shellElement("shell.space.menu")
-        XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
-        menu.tap()
-        let settings = app.buttons["shell.space.settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: shellTimeout))
-        settings.tap()
+        let avatar = app.shellElement("shell.toolbar.avatar")
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
+        avatar.tap()
         let close = app.buttons["shell.sheet.close"]
         XCTAssertTrue(close.waitForExistence(timeout: shellTimeout))
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(menu.exists, "The presenting menu must still be on the same root.")
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout), "The avatar must return to the same root.")
     }
 
     private func sourceIdentifiers(in app: XCUIApplication) -> [String] {

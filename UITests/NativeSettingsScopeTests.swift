@@ -44,7 +44,8 @@ extension NativeBackupTests {
 
         // Open the first space; its space identifier is the test store identity.
         app.open(try SurfaceLink.url("overview", space: identity))
-        let first = NSPredicate(format: "label CONTAINS %@ AND NOT (label CONTAINS %@)", "Settings", secondName)
+        // With more than one space, the avatar is the space menu and its label names the space.
+        let first = NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "Space:", secondName)
         let switched = await XCTWaiter.fulfillment(
             of: [XCTNSPredicateExpectation(predicate: first, object: avatar)], timeout: shellTimeout)
         XCTAssertEqual(switched, .completed, "The link must open the first space: \(avatar.label)")
