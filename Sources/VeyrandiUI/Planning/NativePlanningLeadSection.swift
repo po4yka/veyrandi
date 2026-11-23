@@ -3,49 +3,51 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The lead of Planning: the Remaining hero, the summary sentence, the share bar and the pace chart of the first
-    /// expense-limit budget, with the scope sheet behind the info button. A space with no budget gets `No budget yet`
-    /// and the capsule `Set a budget` instead.
+    /// The lead of Planning: the main budget card of the first expense-limit budget, with the scope sheet behind
+    /// the info button in its header. A space with no budget gets `No budget yet` instead.
     struct NativePlanningLeadBlock: View {
         let lead: NativePlanningLead
         let plan: BudgetPlan?
         let shares: NativeBudgetBarShares?
-        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var scope = false
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text.shell(lead.remaining == nil ? "Over" : "Remaining").font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    if plan != nil {
-                        Button {
-                            scope = true
-                        } label: {
-                            Label {
-                                Text.shell("Budget scope")
-                            } icon: {
-                                Image(systemName: "info.circle")
-                            }
-                            .labelStyle(.iconOnly)
+            NativeBudgetLeadCard(
+                lead: lead, name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale), shares: shares
+            ) {
+                if plan != nil {
+                    Button {
+                        scope = true
+                    } label: {
+                        Label {
+                            Text.shell("Budget scope")
+                        } icon: {
+                            Image(systemName: "info.circle")
                         }
-                        .buttonStyle(.borderless)
-                        .accessibilityIdentifier("native.planning.lead.scope")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(.rect)
                     }
+                    .buttonStyle(.borderless)
+                    // The 44 pt target reaches over the card padding, so the header line keeps the height of its text.
+                    .padding(.vertical, -10)
+                    .accessibilityIdentifier("native.planning.lead.scope")
                 }
-                if let figure = lead.remaining ?? lead.pace.overBy {
-                    NativePlanAmount(value: figure.money).font(.largeTitle.weight(.semibold))
-                        .accessibilityIdentifier("native.planning.lead.remaining")
-                }
-                NativePlanningLeadSentence(lead: lead)
-                if let shares { NativeBudgetBar(shares: shares, style: .lead) }
-                NativeBudgetPaceChart(pace: lead.pace)
+            } extra: {
+                EmptyView()
             }
-            .padding(.vertical, 4)
             .sheet(isPresented: $scope) { if let plan { NativeBudgetScopeSheet(plan: plan) } }
+        }
+    }
+
+    /// The name in the header of the main budget card. Hidden amounts hide the name too, as the budget rows do.
+    enum NativeBudgetLeadName {
+        static func text(_ plan: BudgetPlan?, hidden: Bool, locale: Locale) -> String {
+            guard let plan else { return Localizer(locale: locale)("Budget") }
+            return NativePlanningOwnerLabel.text(
+                plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale)
         }
     }
 

@@ -21,6 +21,8 @@
         @State private var cashEditor: CashBudgetEditorRoute?
         @State private var bars: NativeBudgetBars = [:]
         @State private var lead: NativePlanningLead?
+        /// True until the first calculation of the main budget ends; the card shows its progress state meanwhile.
+        @State private var leadPending = true
         @State private var repeatingPayment: NativeRepeatingPaymentRoute?
         @State private var isCreatingRepeatingPayment = false
         @State private var agenda = NativePlanningAgendaRoutes()
@@ -67,7 +69,12 @@
             // After rootChrome, so the toolbar's More menu reads the Planning items.
             .environment(\.planningMenu, menu)
             .sheet(item: $planForm) { NativePlanForm(route: $0, locale: locale) }
-            .onChange(of: ledger.spaceID) { _, _ in notice?.clear() }
+            .onChange(of: ledger.spaceID) { _, _ in
+                notice?.clear()
+                // The card of the earlier space does not stay while the new space calculates.
+                lead = nil
+                leadPending = true
+            }
             .task(id: ledger.spaceID) { await reloadDrafts() }
             .budgetBars($bars, today: NativeFinancialDay.current(referenceDate))
             .task(
@@ -161,6 +168,8 @@
         fileprivate func reloadLead() async {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
                 lead = nil
+                // With a read but no day, no calculation follows; without a read, the book still loads.
+                if ledger.financialRead != nil { leadPending = false }
                 return
             }
             let rates = currency?.value?.activeRates ?? []
@@ -172,7 +181,10 @@
             } onCancel: {
                 task.cancel()
             }
-            if !Task.isCancelled, ledger.financialRead?.basis == read.basis { lead = result }
+            if !Task.isCancelled, ledger.financialRead?.basis == read.basis {
+                lead = result
+                leadPending = false
+            }
         }
 
         /// The block is absent until the book has a budget.
@@ -188,13 +200,8 @@
                     NativePlanningLeadBlock(
                         lead: lead, plan: budgets.first { $0.budget.id == lead.budgetID },
                         shares: bars[lead.budgetID])
-                    NavigationLink(
-                        value: ShellRoute.budget(
-                            root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue)
-                    ) {
-                        Text.shell("Open budget")
-                    }
-                    .accessibilityIdentifier("native.planning.lead.open")
+                } else if leadPending, let plan = budgets.first(where: { $0.budget.definition.mode == .expenseLimit }) {
+                    NativeBudgetLeadLoading(name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale))
                 } else if ledger.book != nil, !budgets.contains(where: { $0.budget.definition.mode == .expenseLimit }) {
                     NativePlanningNoBudget()
                 }

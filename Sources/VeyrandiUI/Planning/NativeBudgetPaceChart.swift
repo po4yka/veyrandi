@@ -6,9 +6,11 @@
     /// The budget pace chart: the Health-style readout, then the plot (DESIGN.md section 5, Planning). The
     /// readout shows the spending, the dates and the currency of the period, and what is left or how far over the
     /// limit the budget is; VoiceOver reads it before the plot. A period with incomplete inputs shows its state
-    /// text and no chart. The plot draws the planned-aware even-pace line.
+    /// text and no chart. The plot draws the planned-aware even-pace line. The main budget card of Planning states
+    /// the same values in its figure and its sentence, so it draws the compact chart without the readout.
     struct NativeBudgetPaceChart: View {
         let pace: NativeBudgetPace
+        var showsReadout = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
@@ -17,8 +19,8 @@
             VStack(alignment: .leading, spacing: 12) {
                 switch pace.state {
                 case .ready:
-                    readout
-                    NativeBudgetPacePlot(pace: pace)
+                    if showsReadout { readout }
+                    NativeBudgetPacePlot(pace: pace, compact: !showsReadout)
                 case .incomplete:
                     Text.shell("Budget source inputs are incomplete.").foregroundStyle(Color.primary)
                 case .unavailable:
