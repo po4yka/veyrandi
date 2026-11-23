@@ -61,7 +61,6 @@
         func body(content: Content) -> some View {
             content
                 .modifier(LumenRootBackdrop(mood: mood))
-                .environment(\.shellRootDestination, destination)
                 .transformAnchorPreference(key: NativeRootHeaderGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
                 }
@@ -155,11 +154,6 @@
     public extension EnvironmentValues {
         /// Optional app-level first row inside each root's scrollable content.
         @Entry var nativeRootHeader: AnyView?
-    }
-
-    extension EnvironmentValues {
-        /// The destination whose chrome contains the view. Header controls use it to claim focus after a sheet.
-        @Entry var shellRootDestination: RootDestination?
     }
 
     extension View {
