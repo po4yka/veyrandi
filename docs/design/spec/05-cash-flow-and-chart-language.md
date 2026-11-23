@@ -195,14 +195,15 @@ records and indicate missing or stale valuation/rate inputs.
   label shows the difference at today. Keep the totals table.
 - A signed delta names its comparison period, for example "+12% vs August" or
   "€40 less than last week". A signed transaction amount is a value, not a delta.
-- Analytics reports use a Week, Month, and Year control and a named period stepper
-  with an In progress line. A custom range stays in Filters. A year in progress
+- Analytics reports use a Week, Month, and Year control and the period row of
+  section 3 with an In progress line. A custom range stays in Filters. A year in progress
   shows a partial-year state. Week follows the person's week-start preference. The
   scope caption shows once.
-- Every period stepper, including the one in Transactions, stops at the data
-  bounds. Previous turns off at the period that contains the earliest record,
-  including imported history and opening balances. Next turns off at the current
-  period, or at the latest period with a future-dated record. The accessible label
+- Every period control, which includes the period row of a root and each period
+  stepper, stops at the data bounds. The earliest period is the period that contains
+  the earliest record, including imported history and opening balances. The latest
+  period is the current period, or the latest period with a future-dated record. A
+  stepper turns off Previous and Next at these periods. The accessible label
   names the end, and the period menu still reaches any period.
 - A ring or a round-capped bar below its target keeps a visible gap. The arc gap is
   at least two stroke widths, so at least one stroke width of track shows between

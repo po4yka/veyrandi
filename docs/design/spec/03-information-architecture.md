@@ -33,17 +33,36 @@ root. While spaces do not persist, the space menu lists the active space with a
 checkmark and a Settings command. The app shows no space switching, New space,
 Join, or disabled placeholder until a later change makes spaces persist.
 
-**Owner decision (2026-10-16):** place the space-name Menu in a native scroll
-header directly below the system large title. List roots use a native section
-header; Overview keeps its existing scroll composition. Keep a target of at least
-44 by 44 points, the selected current space, and Settings. The collapsed native
-navigation bar shows the plain space name only after the Menu leaves the
-unobscured content viewport completely. A partially visible Menu keeps the inline
-subtitle absent. Returning to the header restores the original Menu without a
-duplicate visible space name. Active Transactions Search hides only the Menu;
-app-provided content, including the example banner and its exit, stays available.
-From stage 2, the space name is a glass capsule (section 9, Edge bars and the space
-name; not built).
+**Owner decision (2026-11-23):** the avatar is the one place that shows the space.
+No root shows the space name below the large title. With one space, the avatar
+opens Settings. With more than one space, the avatar is the space menu: the list of
+spaces with the selected one, and Settings. This replaces the decision of
+2026-10-16, which put a space-name Menu in a scroll header below the large title.
+
+**Owner decision (2026-11-23):** Overview, Transactions, and Analytics show a period
+row directly below the large title. Capital and Planning have none. The row is
+text only:
+
+- The selected period is the first word, in a heavier weight, on the leading edge
+  of the title. The earlier periods follow it, from the newest to the oldest, and
+  each is fainter the farther it is from the selected one.
+- On Overview and Transactions a month reads as its full name. The selected month
+  and each December show their year as a caption. An earlier month shows its net
+  result in the reporting currency as a caption when that result is complete.
+- A drag along the row selects the period that stops at the title edge. A tap on
+  another period selects it. The selected period is a menu with the current period
+  and, for months, each month by year.
+- The row draws no glow, gradient, or colored mark. The light behind the page is
+  the one luminous element of a root.
+- The collapsed navigation bar shows the selected period as its subtitle, only
+  after the row leaves the content viewport completely. The avatar leaves the bar
+  at the same time, so the inline title fits. Active Transactions Search hides the
+  row; app-provided content, including the example banner and its exit, stays
+  available.
+
+The owner accepted the row in SwiftUI prototype renders, with the period names in
+the Title 2 style. That size is an exception to the system text styles of section 2
+for this row only.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its

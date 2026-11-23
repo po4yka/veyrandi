@@ -339,9 +339,9 @@ A screen has three layers:
   root. The full-screen Settings cover counts as a page: it has the neutral light
   and the veil.
 - **Edge bars and the space name.** **Owner decision (2026-11-22):** an edge bar
-  is its own glass element, inset from the edges, like the undo banners. The
-  space name is a glass capsule. In a sheet, an edge bar becomes the one glass
-  action.
+  is its own glass element, inset from the edges, like the undo banners. In a
+  sheet, an edge bar becomes the one glass action. The space name has no element
+  of its own since 2026-11-23: the avatar shows the space (section 3).
 - **Form of a custom glass element.** **Owner decision (2026-11-22):** an element
   with one line is a capsule. An element with more lines is a rounded rectangle
   with the Lumen row radius (`Lumen.rowRadius`). Its padding comes from the
@@ -399,7 +399,7 @@ The three layers come in two stages.
   Places report, the card and the pin labels are glass. The undo banners are
   glass.
 - **Stage 2, not built:** each pushed page, each sheet and form, the Settings
-  cover, the space-name Menu, and the four edge bars keep their earlier system
+  cover and the four edge bars keep their earlier system
   surface. The four edge bars are the footer of the AI change preview, the
   composer of Ask AI, and the two banners of the sharing presentation; they keep
   the system bar material.

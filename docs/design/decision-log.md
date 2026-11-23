@@ -148,3 +148,14 @@ The owner answered the last four open rows of section 15.
 - With Reduce Motion, the light of the old page cross-fades to the light of the new page with no movement, in the reduced duration (section 10). Not built.
 - "Recently" for the category chips is the last 90 days. Categories with an equal count are in order of their names; with no record in the period, the order is by name (section 6; `docs/product-decisions.md`). Not built: the code counts all records.
 - The owner asked for the glass marker of the reference images on line charts. A selected value on the net worth chart, and on each trend line that takes a selection, shows a small round marker of floating glass on the line, with a solid dot in the tint and a dotted guide down to the baseline (sections 5 and 10). From the decision of 2026-10-17, these stay: the 36 pt magnifier of the Over time columns while the finger is down, the readout as the source of truth, the fast duration, and no lens with Reduce Motion. A column has no line for the marker to sit on, so Over time keeps the magnifier. Built.
+
+The owner reviewed SwiftUI prototypes of the top of a root and selected the plain type period row.
+
+- The avatar is the one place that shows the space. With one space it opens Settings; with more than one space it is the space menu. No root shows the space name below the large title. This replaces the decision of 2026-10-16 (section 3).
+- Overview, Transactions, and Analytics show a period row below the large title in place of the period stepper: the selected period first, the earlier periods after it, a drag or a tap to select, and a menu on the selected period (sections 3 and 5).
+- A control and a text row draw no glow, gradient, or colored mark. The owner rejected three prototypes with light in the period control; the light stays behind the page (section 3).
+- An earlier month shows its net result in the reporting currency as a caption, only when the result is complete (section 3). Not built: the row shows names and years.
+- Transactions shows the record count and one tile for each currency, with the net result first (section 3; the `app-shell` contract).
+- The collapsed navigation bar shows the selected period, not the space name (section 3).
+- The period names of the row use the Title 2 style, as in the accepted prototype. This is an exception to the system text styles of section 2 for this row.
+- The space-name glass capsule of 2026-11-22 has no subject now (section 9).
