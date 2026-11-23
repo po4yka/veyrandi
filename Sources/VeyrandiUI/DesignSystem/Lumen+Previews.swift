@@ -42,6 +42,62 @@
     #Preview("Neutral") { LumenGallery(mood: .neutral, amount: "0") }
     #Preview("Surplus, dark") { LumenGallery(mood: .surplus, amount: "1979.03").preferredColorScheme(.dark) }
 
+    /// Two veil cards in one row, each above a different stop of the surplus aurora at its strongest field in
+    /// dark mode. The two cards differ only because the light behind them differs (overview-visual-foundation.md,
+    /// Concept). The fields are fixed, so the preview shows the same mixes at each run.
+    private struct LumenVeilRow: View {
+        @Environment(\.colorScheme) private var colorScheme
+
+        var body: some View {
+            let mood = LumenMood.surplus
+            let part = LumenBackdrop.crown * (colorScheme == .dark ? LumenBackdrop.dark : 1)
+            let fields = zip(mood.stops, mood.limits(colorScheme)).map { $0.opacity($1 * part) }
+            ZStack {
+                Lumen.page.ignoresSafeArea()
+                HStack(spacing: 0) {
+                    fields[0]
+                    fields[2]
+                }
+                .ignoresSafeArea()
+                HStack(spacing: Lumen.cardGap) {
+                    tile("Week", amount: "190,72 €")
+                    tile("Top spending", amount: "143,70 €")
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Lumen.pageMargin)
+            }
+        }
+
+        private func tile(_ title: String, amount: String) -> some View {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(verbatim: title).font(.headline)
+                Text(verbatim: "21–24 Sep").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: amount).font(Lumen.figureFont(28, weight: .semibold, relativeTo: .title))
+            }
+            .lumenCard()
+        }
+    }
+
+    #Preview("Veil row, dark") { LumenVeilRow().preferredColorScheme(.dark) }
+    #Preview("Veil row") { LumenVeilRow() }
+
+    /// The weak neutral aurora on the near-black page: the field shows no bands, and the dither shows no grain.
+    /// A list section shows its lit edge.
+    #Preview("Neutral light, dark") {
+        List {
+            Section {
+                ForEach(["Rent", "Groceries", "Transport"], id: \.self) { Text(verbatim: $0) }
+            }
+            .lumenListRows()
+        }
+        .scrollContentBackground(.hidden)
+        .background {
+            Lumen.page.ignoresSafeArea()
+            LumenBackdrop(mood: .neutral)
+        }
+        .preferredColorScheme(.dark)
+    }
+
     /// The veil rows of a root list above the neutral aurora, with a floating glass element.
     #Preview("List and floating") {
         List {
