@@ -18,15 +18,18 @@
                     .font(.footnote)
                     .foregroundStyle(Lumen.secondaryInk)
                 if !hidden {
-                    // Two tiles stand side by side. More tiles, or an accessibility text size, stack them.
-                    let layout =
-                        totals.lines.count > 2 || textSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(spacing: Lumen.cardGap))
-                        : AnyLayout(HStackLayout(spacing: Lumen.cardGap))
-                    layout {
-                        ForEach(totals.lines, id: \.self) { tile($0) }
+                    // Two tiles stand side by side while each line of each tile fits. More tiles, an accessibility
+                    // text size, or a line that does not fit stacks them.
+                    let stack = VStack(spacing: Lumen.cardGap) { tiles(sideBySide: false) }
+                    if totals.lines.count > 2 || textSize.isAccessibilitySize {
+                        stack
+                    } else {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Lumen.cardGap) { tiles(sideBySide: true) }
+                                .fixedSize(horizontal: false, vertical: true)
+                            stack
+                        }
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -36,33 +39,54 @@
             .accessibilityIdentifier("native.transactions.summary")
         }
 
-        private func tile(_ line: NativeTransactionTotals.Line) -> some View {
+        private func tiles(sideBySide: Bool) -> some View {
+            ForEach(totals.lines, id: \.self) { tile($0, sideBySide: sideBySide) }
+        }
+
+        /// A tile that stands beside another one keeps each part on one line and takes no less than the width of
+        /// its lines, so the pair reports its full width and no value is cut.
+        private func tile(_ line: NativeTransactionTotals.Line, sideBySide: Bool) -> some View {
             VStack(alignment: .leading, spacing: 8) {
                 LumenMoneyText(money: line.difference, signed: true)
-                VStack(alignment: .leading, spacing: 2) {
-                    part("Income", money: line.income)
-                    part("Expense", money: line.expense)
+                if sideBySide {
+                    ZStack(alignment: .leading) {
+                        parts(line, stacked: false).fixedSize().hidden().accessibilityHidden(true)
+                        parts(line, stacked: false)
+                    }
+                } else {
+                    // Both parts keep one layout: each on one line, or each as a label above its value.
+                    ViewThatFits(in: .horizontal) {
+                        parts(line, stacked: false)
+                        parts(line, stacked: true)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .lumenCard(padding: 14, hue: line.difference.amount.decimalValue < 0 ? Lumen.overspend : Lumen.income)
         }
 
-        private func part(_ title: LocalizedStringKey, money: Money) -> some View {
+        private func parts(_ line: NativeTransactionTotals.Line, stacked: Bool) -> some View {
+            VStack(alignment: .leading, spacing: 2) {
+                part("Income", money: line.income, stacked: stacked)
+                part("Expense", money: line.expense, stacked: stacked)
+            }
+            .font(.footnote).lineLimit(1)
+        }
+
+        @ViewBuilder
+        private func part(_ title: LocalizedStringKey, money: Money, stacked: Bool) -> some View {
             let label = Text.shell(title).foregroundStyle(Lumen.secondaryInk)
             let value = Text(verbatim: Localizer(locale: locale).money(money, signed: false)).monospacedDigit()
-            return ViewThatFits(in: .horizontal) {
+            if stacked {
+                label
+                value
+            } else {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     label
                     Spacer(minLength: 4)
                     value
                 }
-                VStack(alignment: .leading, spacing: 0) {
-                    label
-                    value
-                }
             }
-            .font(.footnote).lineLimit(1)
         }
 
         private var spokenValue: String {
