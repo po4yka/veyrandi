@@ -193,10 +193,12 @@
     }
 
     extension NativeOverviewScreen {
-        /// The lead sheet (DESIGN.md section 9, Paper): the space row with the month, and the first block.
+        /// The lead of the page: the month row and the first block.
         fileprivate var leadSheet: some View {
             VStack(alignment: .leading, spacing: 28) {
-                NativeRootHeader(placement: .scroll, trailing: AnyView(monthPicker))
+                // The row runs from one edge of the page to the other.
+                NativeRootHeader(placement: .scroll, period: AnyView(monthPicker))
+                    .padding(.horizontal, -Lumen.pageMargin)
                 if content?.failed == true {
                     recovery
                 }
@@ -344,38 +346,26 @@
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood
         }
 
-        var monthPicker: some View {
-            NativeRootPeriodStepper(
-                identifier: "native.overview", canStepBack: canMove(-1), canStepForward: canMove(1), step: moveMonth
-            ) {
-                Text(verbatim: OverviewPresentation.monthLabel(shell.overviewMonth, locale: locale))
-                    .accessibilityIdentifier("native.overview.period")
+        /// The month row. Its bounds are the data bounds of DESIGN.md section 5.
+        @ViewBuilder var monthPicker: some View {
+            if let today = NativeFinancialDay.from(referenceDate ?? now),
+                let day = NativeFinancialDay.from(shell.overviewMonth)
+            {
+                let earliest = min(
+                    ledger.book?.events.map(\.dates.financialDate).min() ?? today,
+                    ledger.book?.openings.map(\.date).min() ?? today)
+                let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
+                RootMonthRow(
+                    identifier: "native.overview.period", bounds: earliest...latest, today: today,
+                    selected: NativeStoryMonth(containing: day), inset: Lumen.pageMargin
+                ) { month in
+                    guard let next = month.displayDate(in: .current) else { return }
+                    chartMotion.request()
+                    monthSteps += 1
+                    outgoing = current?.query.period
+                    shell.overviewMonth = next
+                }
             }
-        }
-
-        func moveMonth(_ delta: Int) {
-            guard canMove(delta),
-                let next = OverviewPresentation.adjacentMonth(to: shell.overviewMonth, step: delta)
-            else {
-                return
-            }
-            chartMotion.request()
-            monthSteps += 1
-            outgoing = current?.query.period
-            shell.overviewMonth = next
-        }
-
-        func canMove(_ delta: Int) -> Bool {
-            guard let next = OverviewPresentation.adjacentMonth(to: shell.overviewMonth, step: delta),
-                let period = OverviewPresentation.month(containing: next),
-                let today = NativeFinancialDay.from(referenceDate ?? now)
-            else { return false }
-            let earliest = min(
-                ledger.book?.events.map(\.dates.financialDate).min() ?? today,
-                ledger.book?.openings.map(\.date).min() ?? today
-            )
-            let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
-            return period.end >= earliest && period.start <= latest
         }
     }
 

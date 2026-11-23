@@ -11,7 +11,7 @@
 
         var body: some View {
             List {
-                NativeRootHeader(trailing: analytics.map { AnyView(NativeAnalyticsPeriodStepper(session: $0)) })
+                NativeRootHeader(period: analytics.map { AnyView(NativeAnalyticsRootPeriodRow(session: $0)) })
                 // The lead is one figure: it sits on the open page.
                 if let analytics { NativeAnalyticsLead(session: analytics).lumenOpenRows() }
                 Group {

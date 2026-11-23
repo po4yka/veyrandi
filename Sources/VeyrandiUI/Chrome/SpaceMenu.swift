@@ -3,7 +3,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The native root header command. The system picker exposes the active space as selected.
+    /// The avatar of a device with more than one space: the list of spaces and Settings. The system picker exposes
+    /// the active space as selected.
     struct SpaceMenu: View {
         @Environment(ShellState.self) private var state
         @Environment(\.shellRootDestination) private var destination
@@ -28,16 +29,9 @@
                     }
                     .pickerStyle(.inline)
                     .accessibilityIdentifier("shell.space.list")
-                } else {
-                    Picker(selection: .constant(state.space)) {
-                        Text(verbatim: state.space.name).tag(state.space)
-                    } label: {
-                        EmptyView()
-                    }
-                    .pickerStyle(.inline)
                 }
                 Button {
-                    state.present(.settings, from: "shell.space.menu")
+                    state.present(.settings, from: "shell.toolbar.avatar")
                 } label: {
                     Label {
                         Text.shell("Settings")
@@ -47,14 +41,11 @@
                 }
                 .accessibilityIdentifier("shell.space.settings")
             } label: {
-                Text(verbatim: state.space.name)
-                    .font(.subheadline)
-                    .multilineTextAlignment(.leading)
+                SpaceMonogram(space: state.space)
             }
-            .buttonStyle(.actionCapsule)
             .accessibilityLabel(Text.shell("Space: \(state.space.name)"))
-            .accessibilityIdentifier("shell.space.menu")
-            .returnSheetFocus(destination: destination ?? state.selection, origin: "shell.space.menu")
+            .accessibilityIdentifier("shell.toolbar.avatar")
+            .returnSheetFocus(destination: destination ?? state.selection, origin: "shell.toolbar.avatar")
         }
 
         private func selection(

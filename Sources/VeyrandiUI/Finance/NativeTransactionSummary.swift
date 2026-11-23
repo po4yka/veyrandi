@@ -3,25 +3,30 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The count and the totals of what the list shows. Hidden mode keeps the count and shows no amount or direction.
+    /// The count of what the list shows, and one tile for each currency: the net result first, then the income and
+    /// the expense. Hidden mode keeps the count and shows no tile.
     struct NativeTransactionSummary: View {
         let count: Int
         let totals: NativeTransactionTotals
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 Text.shell("\(count) records")
                     .font(.footnote)
-                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                    .foregroundStyle(Lumen.secondaryInk)
                 if !hidden {
-                    ForEach(totals.lines, id: \.self) { line in
-                        ViewThatFits(in: .horizontal) {
-                            HStack(alignment: .firstTextBaseline, spacing: 20) { figures(line) }
-                            VStack(alignment: .leading, spacing: 6) { figures(line) }
-                        }
+                    // Two tiles stand side by side. More tiles, or an accessibility text size, stack them.
+                    let layout =
+                        totals.lines.count > 2 || textSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: Lumen.cardGap))
+                        : AnyLayout(HStackLayout(spacing: Lumen.cardGap))
+                    layout {
+                        ForEach(totals.lines, id: \.self) { tile($0) }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -31,18 +36,33 @@
             .accessibilityIdentifier("native.transactions.summary")
         }
 
-        @ViewBuilder private func figures(_ line: NativeTransactionTotals.Line) -> some View {
-            figure("Difference", money: line.difference, signed: true)
-            figure("Income", money: line.income).foregroundStyle(Color("OverviewPositive", bundle: .module))
-            figure("Expense", money: line.expense)
+        private func tile(_ line: NativeTransactionTotals.Line) -> some View {
+            VStack(alignment: .leading, spacing: 8) {
+                LumenMoneyText(money: line.difference, signed: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    part("Income", money: line.income)
+                    part("Expense", money: line.expense)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .lumenCard(padding: 14, hue: line.difference.amount.decimalValue < 0 ? Lumen.overspend : Lumen.income)
         }
 
-        private func figure(_ title: LocalizedStringKey, money: Money, signed: Bool = false) -> some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text.shell(title).font(.caption)
-                Text(verbatim: Localizer(locale: locale).money(money, signed: signed))
-                    .font(.subheadline.weight(.medium)).monospacedDigit()
+        private func part(_ title: LocalizedStringKey, money: Money) -> some View {
+            let label = Text.shell(title).foregroundStyle(Lumen.secondaryInk)
+            let value = Text(verbatim: Localizer(locale: locale).money(money, signed: false)).monospacedDigit()
+            return ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    label
+                    Spacer(minLength: 4)
+                    value
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    label
+                    value
+                }
             }
+            .font(.footnote).lineLimit(1)
         }
 
         private var spokenValue: String {

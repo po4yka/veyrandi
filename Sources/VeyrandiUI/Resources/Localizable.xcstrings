@@ -16274,6 +16274,24 @@
         }
       }
     },
+    "Current month" : {
+      "comment" : "Command of the period menu of a root. It selects the month of today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий месяц"
+          }
+        }
+      }
+    },
     "Current period" : {
       "comment" : "Kind of the net worth snapshot of today.",
       "extractionState" : "manual",
@@ -31156,23 +31174,6 @@
         }
       }
     },
-    "No earlier records" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No earlier records"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Более ранних записей нет"
-          }
-        }
-      }
-    },
     "No end date" : {
       "comment" : "Life tools: jobs, habits, and owned items.",
       "extractionState" : "manual",
@@ -31359,23 +31360,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без ключа и без непроверенного текста."
-          }
-        }
-      }
-    },
-    "No later records" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No later records"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Более поздних записей нет"
           }
         }
       }

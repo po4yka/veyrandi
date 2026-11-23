@@ -1,19 +1,20 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The toolbar of every root: the space avatar, the context item, the More menu, and Add. The space menu sits
-    /// under the large title. While the menu is out of view, the avatar leaves, so the inline title has its room.
+    /// The toolbar of every root: the space avatar, the context item, the More menu, and Add. While the top of the
+    /// root is out of view, the avatar leaves, so the inline title has its room, and the selected period shows as
+    /// the subtitle.
     struct RootToolbar: ToolbarContent {
-        @Environment(ShellState.self) private var state
         @Environment(\.nativeBookWritable) private var writable
         let destination: RootDestination
         /// The presentation state of the search field of the root. Only Transactions has a field.
         let isSearchPresented: Binding<Bool>
         let isRegularWidth: Bool
-        let isSpaceMenuVisible: Bool
+        let isHeaderVisible: Bool
+        let periodName: String?
 
         var body: some ToolbarContent {
-            if isSpaceMenuVisible {
+            if isHeaderVisible {
                 ToolbarItem(placement: .topBarLeading) {
                     SpaceAvatarButton(destination: destination)
                 }
@@ -29,9 +30,9 @@
                     AddButton(destination: destination)
                 }
             }
-            if !isSpaceMenuVisible {
+            if !isHeaderVisible, let periodName {
                 ToolbarItem(placement: .subtitle) {
-                    Text(verbatim: state.space.name)
+                    Text(verbatim: periodName)
                 }
             }
         }

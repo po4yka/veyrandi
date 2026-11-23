@@ -122,7 +122,8 @@ struct OverviewRouteResolutionTests {
 
 /// The example book, seeded through the public sample dataset into an in-memory repository.
 enum SeededOverview {
-    static func snapshot() async throws -> NativeOverviewSnapshot {
+    /// The seeded read of the example book and the dataset that made it.
+    static func seeded() async throws -> (read: FinancialEngineRead, dataset: NativeOverviewSampleDataset) {
         let space = SpaceID()
         let owner = EntityID<LocalIdentity>()
         let basis = try CalculationReadBasis(
@@ -131,12 +132,17 @@ enum SeededOverview {
         let repository = SeedRepository(read: try FinancialEngineRead(ledger: .init(spaceID: space), basis: basis))
         let dataset = try NativeOverviewSampleDataset(scope: .init(ownerID: owner, spaceID: space), deviceID: UUID())
         let seeded = try await dataset.seed(repository: repository, overviewStore: OverviewContentTestStore())
+        return (seeded.read, dataset)
+    }
+
+    static func snapshot() async throws -> NativeOverviewSnapshot {
+        let (read, dataset) = try await seeded()
         let period = try FinancialDateRange(
             start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 30))
         let query = try NativeOverviewQuery(
             period: period, today: dataset.referenceDate, firstWeekday: 2, reportingCurrency: dataset.reportingCurrency,
             rates: dataset.manualRates().map(\.basis), valuationInstant: dataset.referenceInstant, timeZone: .gmt)
-        return try NativeOverviewProjection.calculate(read: seeded.read, query: query)
+        return try NativeOverviewProjection.calculate(read: read, query: query)
     }
 }
 

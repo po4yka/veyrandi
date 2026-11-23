@@ -4,8 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The lead of Analytics: the Week, Month, and Year control, the expense, and its scope. The named period
-    /// stepper sits beside the space Menu.
+    /// The lead of Analytics: the Week, Month, and Year control, the expense, and its scope. The period row is in
+    /// the root header.
     struct NativeAnalyticsLead: View {
         let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -122,9 +122,9 @@
         }
     }
 
-    /// The named period stepper of Analytics beside the space Menu. The name opens a menu of every period with
-    /// records.
-    struct NativeAnalyticsPeriodStepper: View {
+    /// The period row of Analytics below the large title. It lists every period of the selected range inside the
+    /// data bounds, from the newest to the oldest.
+    struct NativeAnalyticsRootPeriodRow: View {
         let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -138,31 +138,28 @@
         }
 
         var body: some View {
-            if let scope = session.scope(today: today, referenceDate: referenceDate, locale: locale) {
-                let back = bounds?.canStepBack(from: scope) ?? false
-                let forward = bounds?.canStepForward(from: scope) ?? false
-                NativeRootPeriodStepper(
-                    identifier: "native.analytics", canStepBack: back, canStepForward: forward,
-                    backLabel: back ? Text.shell("Previous period") : Text.shell("No earlier records"),
-                    forwardLabel: forward ? Text.shell("Next period") : Text.shell("No later records"),
-                    step: { delta in
-                        if let next = try? scope.stepped(by: delta) { session.anchor = next.period.start }
+            if let today, let scope = session.scope(today: today, referenceDate: referenceDate, locale: locale) {
+                let scopes = menuScopes.contains(scope) ? menuScopes : [scope]
+                let name = NativeAnalyticsText.name(of: scope, locale: locale)
+                RootPeriodRow(
+                    identifier: "native.analytics.period",
+                    items: scopes.enumerated().map { offset, item in
+                        RootPeriodItem(id: offset, name: NativeAnalyticsText.name(of: item, locale: locale))
                     },
-                    name: {
-                        Menu {
-                            ForEach(menuScopes, id: \.self) { item in
-                                Button {
-                                    session.anchor = item.period.start
-                                } label: {
-                                    Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
-                                }
-                            }
+                    selection: scopes.firstIndex(of: scope) ?? 0,
+                    select: { session.anchor = scopes[$0].period.start },
+                    label: Text.shell("Period"), value: name, subtitle: name, inset: 0,
+                    choices: {
+                        Button {
+                            session.anchor = today
                         } label: {
-                            // The name alone is lower than the smallest touch target.
-                            Text(verbatim: NativeAnalyticsText.name(of: scope, locale: locale))
-                                .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+                            Label {
+                                Text.shell("Current period")
+                            } icon: {
+                                Image(systemName: "calendar")
+                            }
                         }
-                        .accessibilityIdentifier("native.analytics.period")
+                        .disabled(scope.period.start <= today && today <= scope.period.end)
                     })
             }
         }

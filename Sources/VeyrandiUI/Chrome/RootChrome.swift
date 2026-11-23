@@ -2,15 +2,15 @@
     public import SwiftUI
     import UIKit
 
-    /// Required space command plus optional app content, owned below each root's environment boundary.
+    /// The period row of a root plus optional app content, owned below each root's environment boundary. The header
+    /// reports its frame, so the chrome knows when the top of the root is out of view.
     struct NativeRootHeader: View {
         enum Placement { case list, scroll }
         var placement: Placement = .list
         var isSearchPresented = false
-        /// A control on the trailing side of the space Menu, such as the Overview month stepper.
-        var trailing: AnyView?
+        /// The period row of Overview, Transactions, or Analytics. Capital and Planning have none.
+        var period: AnyView?
         @Environment(\.nativeRootHeader) private var rootHeader
-        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             Group {
@@ -19,10 +19,10 @@
                         Section {
                             EmptyView()
                         } header: {
-                            spaceCommand
+                            measured.listRowInsets(EdgeInsets())
                         }
                     } else {
-                        spaceCommand
+                        measured
                     }
                 }
                 // The header sits on the open page: a list gives it no row surface (DESIGN.md section 9).
@@ -30,63 +30,55 @@
             }
         }
 
-        @ViewBuilder private var spaceCommand: some View {
-            if let trailing, textSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    spaceMenuRow
-                    trailing
-                }
-            } else {
-                spaceMenuRow
+        /// The period row, or a marker of one point on a root with no period.
+        private var measured: some View {
+            Group {
+                if let period { period } else { Color.clear.frame(height: 1).accessibilityHidden(true) }
             }
-        }
-
-        private var spaceMenuRow: some View {
-            HStack {
-                SpaceMenu()
-                    .background {
-                        GeometryReader { proxy in
-                            Color.clear.preference(
-                                key: NativeRootSpaceMenuGeometry.self,
-                                value: .init(menus: [proxy.frame(in: .global)]))
-                        }
-                        .allowsHitTesting(false)
-                    }
-                Spacer(minLength: 0)
-                if let trailing, !textSize.isAccessibilitySize { trailing }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(
+                        key: NativeRootHeaderGeometry.self,
+                        value: .init(frames: [proxy.frame(in: .global)]))
+                }
+                .allowsHitTesting(false)
             }
             .textCase(nil)
-            .accessibilityElement(children: .contain)
         }
-
     }
 
-    /// The system large title, the root toolbar, and the aurora behind the page. Scroll content owns the space Menu.
+    /// The system large title, the root toolbar, and the aurora behind the page. Scroll content owns the period row.
     struct RootChrome: ViewModifier {
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
         var mood: LumenMood = .neutral
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismissSearch) private var dismissSearch
-        @State private var isSpaceMenuVisible = true
+        @State private var isHeaderVisible = true
+        @State private var periodName: String?
 
         func body(content: Content) -> some View {
             content
                 .modifier(LumenRootBackdrop(mood: mood))
                 .environment(\.shellRootDestination, destination)
-                .transformAnchorPreference(key: NativeRootSpaceMenuGeometry.self, value: .bounds) { value, anchor in
+                .transformAnchorPreference(key: NativeRootHeaderGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
                 }
-                .backgroundPreferenceValue(NativeRootSpaceMenuGeometry.self) { geometry in
+                .backgroundPreferenceValue(NativeRootHeaderGeometry.self) { geometry in
                     GeometryReader { proxy in
                         Color.clear.preference(
-                            key: NativeRootSpaceMenuVisibility.self,
-                            value: menuIsVisible(geometry, in: proxy))
+                            key: NativeRootHeaderVisibility.self,
+                            value: headerIsVisible(geometry, in: proxy))
                     }
                     .allowsHitTesting(false)
                 }
-                .onPreferenceChange(NativeRootSpaceMenuVisibility.self) { visible in
-                    if isSpaceMenuVisible != visible { isSpaceMenuVisible = visible }
+                // A lazy list removes the row when it scrolls out, so the last name stays for the subtitle.
+                .onPreferenceChange(NativeRootPeriodName.self) { name in
+                    if let name { periodName = name }
+                }
+                .onPreferenceChange(NativeRootHeaderVisibility.self) { visible in
+                    if isHeaderVisible != visible { isHeaderVisible = visible }
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { NativeRootAccessBanner() }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
@@ -110,21 +102,22 @@
                             destination: destination,
                             isSearchPresented: isSearchPresented,
                             isRegularWidth: horizontalSizeClass == .regular,
-                            isSpaceMenuVisible: isSpaceMenuVisible
+                            isHeaderVisible: isHeaderVisible,
+                            periodName: periodName
                         )
                     }
                 }
         }
 
-        private func menuIsVisible(_ geometry: NativeRootSpaceMenuGeometry.Value, in proxy: GeometryProxy) -> Bool {
-            guard !geometry.menus.isEmpty else { return false }
+        private func headerIsVisible(_ geometry: NativeRootHeaderGeometry.Value, in proxy: GeometryProxy) -> Bool {
+            guard !geometry.frames.isEmpty else { return false }
             guard let anchor = geometry.viewport else { return true }
             let origin = proxy.frame(in: .global).origin
             let viewport = proxy[anchor].offsetBy(dx: origin.x, dy: origin.y)
             guard validBounds(viewport) else { return true }
-            return geometry.menus.contains { menu in
-                guard validBounds(menu) else { return true }
-                let intersection = menu.intersection(viewport)
+            return geometry.frames.contains { frame in
+                guard validBounds(frame) else { return true }
+                let intersection = frame.intersection(viewport)
                 return !intersection.isNull && intersection.width > 0 && intersection.height > 0
             }
         }
@@ -135,10 +128,10 @@
         }
     }
 
-    /// Global Menu frames cross native List hosts; only the root resolves an anchor in its own host.
-    nonisolated private struct NativeRootSpaceMenuGeometry: PreferenceKey {
+    /// Global header frames cross native List hosts; only the root resolves an anchor in its own host.
+    nonisolated private struct NativeRootHeaderGeometry: PreferenceKey {
         struct Value {
-            var menus: [CGRect] = []
+            var frames: [CGRect] = []
             var viewport: Anchor<CGRect>?
         }
 
@@ -146,12 +139,12 @@
 
         static func reduce(value: inout Value, nextValue: () -> Value) {
             let next = nextValue()
-            value.menus.append(contentsOf: next.menus)
+            value.frames.append(contentsOf: next.frames)
             if let viewport = next.viewport { value.viewport = viewport }
         }
     }
 
-    nonisolated private struct NativeRootSpaceMenuVisibility: PreferenceKey {
+    nonisolated private struct NativeRootHeaderVisibility: PreferenceKey {
         static let defaultValue = false
 
         static func reduce(value: inout Bool, nextValue: () -> Bool) {

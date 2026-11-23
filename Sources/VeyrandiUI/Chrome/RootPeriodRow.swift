@@ -1,0 +1,145 @@
+#if os(iOS)
+    import SwiftUI
+
+    /// One period of the root period row. `id` counts from the newest period, which is 0.
+    struct RootPeriodItem: Identifiable, Equatable {
+        let id: Int
+        let name: String
+        /// The caption while another period is selected: the year of the last period of a year and the result.
+        /// Nil shows the name alone.
+        var caption: String?
+        /// The caption while this period is selected: its year.
+        var selectedCaption: String?
+    }
+
+    /// The period control of Overview, Transactions, and Analytics: a row of period names below the large title.
+    ///
+    /// The selected period is the first word, on the leading edge of the title, and it is the period menu. The
+    /// earlier periods follow it. A drag along the row selects the period that stops at the leading edge, and a tap
+    /// on another period selects it. The row is text only: the page light is the one luminous element of a root.
+    struct RootPeriodRow<Choices: View>: View {
+        /// The identifier of the selected period. The other periods add their `id` to it.
+        let identifier: String
+        /// The periods inside the data bounds, from the newest to the oldest.
+        let items: [RootPeriodItem]
+        let selection: Int
+        let select: (Int) -> Void
+        let label: Text
+        /// The spoken value: the selected period and what its caption states.
+        let value: String
+        /// The selected period for the collapsed navigation bar.
+        let subtitle: String
+        /// The distance from the leading edge of the row to the leading edge of the large title.
+        var inset: CGFloat = 16
+        @ViewBuilder let choices: () -> Choices
+        @State private var position: Int?
+        @ScaledMetric(relativeTo: .title2) private var height: CGFloat = 52
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            GeometryReader { proxy in
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: 18) {
+                        ForEach(items) { item in
+                            period(item).id(item.id)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollPosition(id: $position, anchor: .leading)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollIndicators(.hidden)
+                .contentMargins(.leading, inset, for: .scrollContent)
+                // The oldest period can reach the leading edge too.
+                .contentMargins(.trailing, max(proxy.size.width - 120, 0), for: .scrollContent)
+                .mask {
+                    LinearGradient(
+                        stops: [.init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
+                        startPoint: .leading, endPoint: .trailing)
+                }
+            }
+            .frame(height: height)
+            .preference(key: NativeRootPeriodName.self, value: subtitle)
+            .onAppear { position = selection }
+            // A drag selects the period when the scroll stops, so the root reads its data one time.
+            .onScrollPhaseChange { _, phase in
+                if phase == .idle, let position, position != selection { select(position) }
+            }
+            .onChange(of: selection) { _, new in
+                guard position != new else { return }
+                withAnimation(reduceMotion ? nil : Motion.settle()) { position = new }
+            }
+        }
+
+        @ViewBuilder private func period(_ item: RootPeriodItem) -> some View {
+            if item.id == selection {
+                Menu {
+                    choices()
+                } label: {
+                    sized(item, selected: true)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(label)
+                .accessibilityValue(Text(verbatim: value))
+                .accessibilityAdjustableAction { direction in
+                    // A later period has a smaller id.
+                    let next = selection + (direction == .increment ? -1 : 1)
+                    if items.contains(where: { $0.id == next }) { select(next) }
+                }
+                .accessibilityIdentifier(identifier)
+            } else {
+                Button {
+                    // The change of the selection moves the row.
+                    select(item.id)
+                } label: {
+                    sized(item, selected: false)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(
+                    Text(verbatim: [item.name, item.caption].compactMap { $0 }.joined(separator: ", "))
+                )
+                .accessibilityIdentifier("\(identifier).\(item.id)")
+            }
+        }
+
+        /// A period keeps one width in both states. A width that changes with the selection moves the row while it
+        /// comes to rest, and the selected period then stops off the title edge.
+        private func sized(_ item: RootPeriodItem, selected: Bool) -> some View {
+            ZStack(alignment: .topLeading) {
+                word(item, selected: !selected).hidden()
+                word(item, selected: selected)
+            }
+        }
+
+        private func word(_ item: RootPeriodItem, selected: Bool) -> some View {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(verbatim: item.name)
+                        .font(.title2.weight(selected ? .bold : .regular))
+                        .foregroundStyle(selected ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Lumen.secondaryInk))
+                    if selected {
+                        Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.primary)
+                    }
+                }
+                // An empty caption keeps the height of the row.
+                Text(verbatim: (selected ? item.selectedCaption : item.caption) ?? " ")
+                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+            }
+            .lineLimit(1).fixedSize()
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+            // An earlier period is fainter the farther it is from the selected period.
+            .opacity(selected || item.id < selection ? 1 : max(1 - 0.22 * Double(item.id - selection - 1), 0.3))
+        }
+    }
+
+    /// The selected period of the root, for the subtitle of the collapsed navigation bar.
+    nonisolated struct NativeRootPeriodName: PreferenceKey {
+        static let defaultValue: String? = nil
+
+        static func reduce(value: inout String?, nextValue: () -> String?) {
+            value = value ?? nextValue()
+        }
+    }
+#endif

@@ -68,7 +68,8 @@ public enum NativeOverviewProjection {
         }
     }
 
-    static func report(
+    /// The report of `period` with the cutoff, the reporting currency, and the rates of `query`.
+    public static func report(
         read: FinancialEngineRead, query: NativeOverviewQuery, period: FinancialDateRange
     ) throws -> FinancialCalculationResult<FinancialReport> {
         try NativeFinancialReport.calculate(

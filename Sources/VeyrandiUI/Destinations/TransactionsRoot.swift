@@ -71,7 +71,8 @@
             @Bindable var shell = shell
             List(selection: besideRecordPane ? openRecord : nil) {
                 NativeRootHeader(
-                    isSearchPresented: isSearchPresented, trailing: AnyView(NativeTransactionsMonthStepper()))
+                    isSearchPresented: isSearchPresented,
+                    period: AnyView(NativeTransactionsPeriodRow()))
                 Group {
                     Section {
                         if writable, selecting { selectionActions }
@@ -210,11 +211,11 @@
                 case .recorded, .future, nil:
                     veil {
                         if query == NativeTransactionQuery() { draftsBlock }
-                        if results.days.isEmpty {
-                            noResults
-                        } else {
-                            NativeTransactionSummary(count: results.count, totals: results.totals)
-                        }
+                        if results.days.isEmpty { noResults }
+                    }
+                    // The tiles are surfaces of their own, so their row sits on the open page.
+                    if !results.days.isEmpty {
+                        NativeTransactionSummary(count: results.count, totals: results.totals).lumenOpenRows()
                     }
                     // The record rows state their place, so the list stays lazy.
                     ForEach(results.days) { day in
