@@ -30,17 +30,16 @@ Open decisions that sections above mention in passing:
 | Ink lead surface | 9 | Closed on 2026-11-22: the three layers replaced the lead sheet, so no screen uses Paper or Ink |
 | Sign of a difference at the currency size | 16 | Closed on 2026-11-22: the sign stays with the digits, in widgets too (section 2) |
 
-The owner answered the open rows of the design document review on 2026-11-22. The
-[decision log](../decision-log.md) lists the answers, and each section holds its
-rule. These points stay open. Each needs an owner decision; do not build from a
-guess.
+The owner answered the open rows of the design document review on 2026-11-22
+and the last four rows on 2026-11-23. The [decision log](../decision-log.md) lists
+the answers, and each section holds its rule. No row of that review is open.
 
 | Decision | Section | State |
 | --- | --- | --- |
-| Aurora loop on a pushed page | 10, Lumen | The owner decided that each page has its own light. No rule says if the aurora loop runs on a pushed page |
-| Effect of a sheet on the light | 9, 10 | A sheet shows no light. No rule says what the light of the page below does while a sheet is open |
-| Reduce Motion form of the light in a transition | 10 | The row "Light in a transition" of section 10 has no Reduce Motion equivalent |
-| Period of "recently" for the category chips | 6 | The order is by frequency of recent choices. No rule gives the period or the order of a tie |
+| Aurora loop on a pushed page | 10, Lumen | Closed on 2026-11-23: the loop runs on a pushed page, as on a root |
+| Effect of a sheet on the light | 9, 10 | Closed on 2026-11-23: the light of the page below stays visible and its loop stops while a sheet is open |
+| Reduce Motion form of the light in a transition | 10 | Closed on 2026-11-23: a cross-fade with no movement, in the reduced duration |
+| Period of "recently" for the category chips | 6 | Closed on 2026-11-23: the last 90 days; a tie is in order of the names |
 
 The retired HTML mockups showed these surfaces, but the owner has not accepted
 them. Each is a proposal, and a native build needs an owner decision first.

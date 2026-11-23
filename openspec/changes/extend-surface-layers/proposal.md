@@ -14,7 +14,8 @@ The `surface-layers` contract covers stage 1 only: the five roots, the undo bann
 - An empty state or an error of the whole screen sits on the open page; an empty state of one block stays in its veil.
 - A chart stays on the veil with transparent gaps.
 - The tint also marks the account monogram and the selected day of Over time.
-- Each page has its own light, and the light moves with the page in a transition.
+- Each page has its own light, and the light moves with the page in a transition; with Reduce Motion the lights cross-fade.
+- The aurora loop also runs on a pushed page. It stops while a sheet is open above the page (owner decisions 2026-11-23).
 - The map pin labels of the Places report enter the glass requirement. They are built, and the contract did not name them.
 
 The built stage 1 behavior does not change.
@@ -29,7 +30,7 @@ None.
 
 - `surface-layers`: the glass requirement names the pin labels, the edge bars, and the space name; new requirements for pushed pages, sheets, the Settings cover, iPad, dark appearance, whole-screen states, charts, custom glass, and the contrast of the layers.
 - `color-system`: the tint roles include the account monogram and the selected day of Over time.
-- `motion-system`: a new requirement for the light in a page transition.
+- `motion-system`: new requirements for the light in a page transition and for the aurora loop on a pushed page and under a sheet.
 
 ## Impact
 

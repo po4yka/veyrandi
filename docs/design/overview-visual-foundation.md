@@ -19,8 +19,7 @@ durations that are not in the section 10 token table, the chart and tile
 gradients, and the tile wash. This brief is the one home of these values; the
 sections name them as exceptions and link here. Other DESIGN.md rules stay in
 force. The owner answered the other conflicts on the same day
-([decision log](decision-log.md)); the points that stay open are in
-[section 15](spec/15-remaining-implementation-decisions.md).
+and the last four points on 2026-11-23 ([decision log](decision-log.md)).
 
 ## Concept
 
@@ -182,6 +181,9 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
 - The aurora is a loop. It moves at 30 frames each second only while
   its root is on screen, the scene is active, Reduce Motion is off, and Low
   Power Mode is off. In each other condition the GPU draws no new frame.
+  **Owner decisions (2026-11-23):** the loop also runs on a pushed page. It stops
+  while a sheet is open above the page and continues from the same frame when
+  the sheet closes. Not built.
 - The hero current is the second loop: it flows (owner decision 2026-11-18).
   This is an exception to the rule of DESIGN.md section 10 against loops and
   moving chart marks, for this mark only. A slow wave moves through the

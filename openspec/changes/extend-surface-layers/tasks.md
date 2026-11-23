@@ -15,6 +15,7 @@ Slice order: the contrast gate and the design system first, then the screens in 
 - [ ] 2.2 Add the neutral backdrop for a pushed page and the section veil for a sheet with no backdrop; verify with the Lumen previews and the affected analysis lane
 - [ ] 2.3 Give the floating glass surface the capsule and the rounded rectangle forms and one glass container for adjacent elements; verify with Simulator captures of an undo banner next to a second floating element
 - [ ] 2.4 Make a chart gap transparent and calculate the tile mix and the track from the opaque card color; verify with a capture of a split Over time column on the veil
+- [ ] 2.5 Run the aurora loop on a pushed page under the conditions of a root, stop it while the page presents a sheet, and continue from the same frame; cross-fade the lights with Reduce Motion; verify with a unit test of the loop state and Simulator captures with a sheet open and with Reduce Motion
 
 ## 3. Detail pages
 

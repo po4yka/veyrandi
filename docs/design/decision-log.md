@@ -138,3 +138,12 @@ Corrections of 2026-11-22 to earlier entries of this log. The entries above stay
 - 2026-11-22, first entry: the veil is built. The change is archived at `openspec/changes/archive/2026-11-22-add-veil-and-glass-surfaces`. It added the `surface-layers` contract and changed the "Tint and glass" requirement of the app-shell contract; it did not replace that requirement.
 - 2026-11-22, second entry: "the sidebar column of iPad" means a list that iPad shows in the sidebar column, such as Transactions. The navigation sidebar is glass (section 3).
 - Rounds with no entry: sections mark owner decisions of 2026-10-07, 2026-10-08, 2026-10-11, 2026-10-12, 2026-10-16, 2026-10-19, 2026-10-22, 2026-10-29, and 2026-11-11. This log has no entry for them; the section text is the record.
+
+## 2026-11-23
+
+The owner answered the last four open rows of section 15.
+
+- The aurora loop also runs on a pushed page, as on a root (section 10; the [Lumen foundation](overview-visual-foundation.md)). Not built.
+- While a sheet is open, the light of the page below stays visible and its loop stops. It continues from the same frame when the sheet closes (sections 9 and 10). Not built.
+- With Reduce Motion, the light of the old page cross-fades to the light of the new page with no movement, in the reduced duration (section 10). Not built.
+- "Recently" for the category chips is the last 90 days. Categories with an equal count are in order of their names; with no record in the period, the order is by name (section 6; `docs/product-decisions.md`). Not built: the code counts all records.

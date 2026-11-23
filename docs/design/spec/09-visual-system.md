@@ -334,7 +334,7 @@ A screen has three layers:
   `.regularMaterial`.
 - **Design default:** a sheet keeps the system sheet background, which is Liquid
   Glass at a partial height. Do not give a sheet an opaque custom background.
-- **Sheets and covers.** **Owner decision (2026-11-22):** a sheet shows no light.
+- **Sheets and covers.** **Owner decision (2026-11-22):** a sheet shows no light. While a sheet is open, the light of the page below stays visible and its loop stops (owner decision 2026-11-23, section 10).
   Its form sections and list sections have the veil with the lit edge, as on a
   root. The full-screen Settings cover counts as a page: it has the neutral light
   and the veil.

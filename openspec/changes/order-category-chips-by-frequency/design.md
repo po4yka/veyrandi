@@ -2,7 +2,7 @@
 
 ## Context
 
-`NativeEntryCategoryChips.chips(for:in:)` filters the active categories that the record type permits, counts the classifications of each category in the active events of the book, orders by the count and then by the localized name, and returns six. It reads the ledger book and stores nothing. The owner decision adds "recently"; no rule gives its period (DESIGN.md section 15).
+`NativeEntryCategoryChips.chips(for:in:)` filters the active categories that the record type permits, counts the classifications of each category in the active events of the book, orders by the count and then by the localized name, and returns six. It reads the ledger book and stores nothing. The owner decisions of 2026-11-22 and 2026-11-23 add the period: the last 90 days (DESIGN.md section 6).
 
 ## Goals / Non-Goals
 
@@ -19,18 +19,11 @@
 ## Decisions
 
 - **Count from the records at read time.** The order is a pure function of the book and the record type. Alternative rejected: a stored counter, because the owner decided that the data needs no new field.
-- **A tie orders by name.** The code does this, and it gives a stable order. The owner has not confirmed it; section 15 lists it as open. The requirement states it so that the order is deterministic and testable.
-- **The period is a parameter of the function.** When the owner gives the length, the function counts only the records in that period, and the scenarios get dates. Until then the count covers all records.
+- **A tie orders by name.** The code does this, and the owner confirmed it on 2026-11-23.
+- **The period is 90 calendar days that end today.** The function takes today as a financial date of the space, so that a test can set it. A record dated 89 days before today is in the period; a record dated 90 days before today is not. Alternative rejected: read the clock inside the function, because the result is then not testable.
 - **Test boundary:** the function, in the application tests.
 
 ## Risks / Trade-offs
 
-- With all records in the count, an old habit keeps its chip for a long time. This is the reason for the period.
+- A person who records seldom can have fewer than six categories in the period. The other chips then follow by name.
 - A large book makes the count a full scan on each form open. Measure it on the large fixture; cache only if the measurement needs it.
-
-## Open Questions
-
-Owner decisions (DESIGN.md section 15). The first one blocks task 2.1.
-
-- What is the period of "recently"?
-- Is the order of a tie by name correct?
