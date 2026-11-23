@@ -27,6 +27,19 @@
             return Localizer(locale: locale)("Over \(amount)")
         }
 
+        /// The even-pace amount at today, for example "Even pace: EUR 200.00". The main budget block states it once.
+        static func evenPace(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {
+            let amount = isSpoken ? spoken(figure, locale: locale) : shown(figure, locale: locale)
+            return Localizer(locale: locale)("Even pace: \(amount)")
+        }
+
+        /// The spending above the even pace at today, for example "Ahead of even pace by EUR 60.00". The view adds
+        /// the warning symbol.
+        static func ahead(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {
+            let amount = isSpoken ? spoken(figure, locale: locale) : shown(figure, locale: locale)
+            return Localizer(locale: locale)("Ahead of even pace by \(amount)")
+        }
+
         /// The days on which the line changes, and the last day: the marks that VoiceOver and the audio graph
         /// read. A day that holds the value of the day before adds nothing to say.
         static func marked(_ pace: NativeBudgetPace) -> [NativeBudgetPace.Day] {

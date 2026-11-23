@@ -13,6 +13,9 @@
     ///   total is EUR 66.80, with EUR 333.20 left.
     /// - Over the limit: limit EUR 400.00, spending EUR 300.00 on 2 September and EUR 207.72 on 10 September. The
     ///   total is EUR 507.72, which is EUR 107.72 over, and the line crosses the limit on 10 September.
+    /// - Ahead of even pace: limit EUR 400.00, spending EUR 200.00 on 2 September and EUR 150.00 on 20 September.
+    ///   The total is EUR 350.00, EUR 30.00 above the even pace of EUR 320.00 on 24 September.
+    /// - Main budget card: `lead`, optionally with a monthly planned payment due on the 5th.
     /// - Past period: the first scenario read on 5 October 2026 for the September period.
     /// - Unavailable: a budget in the trash, which has no calculation.
     /// - Bars: EUR 243.10 of EUR 250.00 (EUR 6.90 left), EUR 168.40 of EUR 120.00 (EUR 48.40 over), nothing spent
@@ -33,6 +36,9 @@
         ]
         static let overTheLimit = [
             Expense(amount: "300.00", month: 9, day: 2), Expense(amount: "207.72", month: 9, day: 10),
+        ]
+        static let aheadOfPace = [
+            Expense(amount: "200.00", month: 9, day: 2), Expense(amount: "150.00", month: 9, day: 20),
         ]
 
         static func day(_ month: Int, _ day: Int) throws -> FinancialDate {
@@ -70,6 +76,26 @@
                 catalog: built.read.ledger.catalog)
         }
 
+        /// The main budget card of the September period, read on 24 September: the lead, its plan, and its bar.
+        /// `planned` adds a monthly payment due on the 5th, in EUR or in another currency; EUR 400.00 with no
+        /// planned payment gives an even pace of EUR 320.00 on 24 September, and a planned EUR 100.00 gives
+        /// EUR 340.00. A payment in USD has no rate, so the pace is unknown.
+        static func lead(
+            limit: String = "400", expenses: [Expense], planned: (amount: String, currency: Currency)? = nil
+        ) -> (lead: NativePlanningLead, plan: BudgetPlan, shares: NativeBudgetBarShares?)? {
+            guard let built = try? book(limit: limit, expenses: expenses, planned: planned),
+                let today = try? day(9, 24),
+                let start = try? day(9, 1),
+                let period = built.plan.periods.first(where: { $0.definition.dates.start == start }),
+                let lead = NativePlanningLead.make(read: built.read, today: today),
+                let evaluation = try? NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: today)
+            else { return nil }
+            let shares = NativeBudgetBarShares.make(
+                plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id },
+                catalog: built.read.ledger.catalog)
+            return (lead, built.plan, shares)
+        }
+
         /// A budget with four monthly periods, September to December 2026, for the period stepper.
         static func plan() -> BudgetPlan? {
             guard let metadata = try? RecordMetadata(spaceID: space, createdAt: instant),
@@ -82,7 +108,8 @@
         }
 
         private static func book(
-            limit: String?, expenses: [Expense], category: Bool = false, inactive: Bool = false
+            limit: String?, expenses: [Expense], category: Bool = false, inactive: Bool = false,
+            planned: (amount: String, currency: Currency)? = nil
         ) throws -> (plan: BudgetPlan, read: FinancialEngineRead) {
             let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
             let removal = instant.addingTimeInterval(100)
@@ -116,15 +143,52 @@
             }
             let opening = try AccountOpening(
                 metadata: metadata, unit: unit, amount: Money("5000", currency: .eur), date: day(8, 1))
+            let (units, payments) = try plannedPayments(planned, account: account, unit: unit, metadata: metadata)
             let ledger = try LedgerBook(
-                spaceID: space, accounts: [account], units: [unit], openings: [opening], events: events,
-                catalog: .init(categories: [groceries]), planning: .init(budgets: [plan]))
+                spaceID: space, accounts: [account], units: units, openings: [opening], events: events,
+                catalog: .init(categories: [groceries]), planning: .init(budgets: [plan], repeatingPayments: payments))
             let read = try FinancialEngineRead(
                 ledger: ledger,
                 basis: .init(
                     spaceID: space, principal: EntityID<LocalIdentity>(), storeID: UUID(),
                     storeGeneration: ledger.generation, accessRevision: .init(spaceID: space, generation: .initial)))
             return (plan, read)
+        }
+
+        /// The units of the book and its planned payments. A payment in another currency gets a unit of its own.
+        private static func plannedPayments(
+            _ planned: (amount: String, currency: Currency)?, account: Account, unit: AccountUnit,
+            metadata: RecordMetadata
+        ) throws -> ([AccountUnit], [RepeatingPaymentPlan]) {
+            guard let planned else { return ([unit], []) }
+            let payer =
+                planned.currency == .eur
+                ? unit
+                : try AccountUnit(
+                    metadata: metadata, account: .init(spaceID: space, id: account.id), currency: planned.currency)
+            let units = payer.id == unit.id ? [unit] : [unit, payer]
+            let amount = try Money(planned.amount, currency: planned.currency)
+            return (units, [try payment(amount, unit: payer, metadata: metadata)])
+        }
+
+        /// A monthly payment of `amount`, due on the 5th from 1 September 2026.
+        private static func payment(
+            _ amount: Money, unit: AccountUnit, metadata: RecordMetadata
+        ) throws -> RepeatingPaymentPlan {
+            let start = try day(9, 1)
+            let terms = try RecurrenceTerms(
+                metadata: metadata, effective: .init(start: start, end: start.adding(days: 365)),
+                settings: .init(
+                    schedule: .monthly(every: 1, day: 5), clock: .init(timeZoneIdentifier: "Europe/Berlin")))
+            let rule = try RecurrenceRule(
+                metadata: metadata, name: "Rent", terms: [.init(spaceID: space, id: terms.id)])
+            return try RepeatingPaymentPlan(
+                payment: .init(metadata: metadata, rule: .init(spaceID: space, id: rule.id)), rule: rule,
+                terms: [
+                    .init(
+                        recurrence: .init(terms: terms, anchor: start), amount: amount, isEstimate: false,
+                        account: .init(spaceID: space, id: unit.id), category: nil, note: nil)
+                ])
         }
 
         private static func event(

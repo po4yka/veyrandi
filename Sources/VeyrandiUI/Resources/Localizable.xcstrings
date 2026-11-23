@@ -34654,23 +34654,6 @@
         }
       }
     },
-    "Open budget" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open budget"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть бюджет"
-          }
-        }
-      }
-    },
     "Open Cash flow" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -61917,6 +61900,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваша расшифровка (символов: %1$lld) отправляется получателю %2$@."
+          }
+        }
+      }
+    },
+    "Even pace: %@" : {
+      "comment" : "The even-pace amount at today in the main budget card of Planning; the argument is the amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Even pace: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ровный темп: %@"
+          }
+        }
+      }
+    },
+    "Ahead of even pace by %@" : {
+      "comment" : "Spending above the even pace at today in the main budget card of Planning; the argument is the amount above it. A warning symbol stands before it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahead of even pace by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выше ровного темпа на %@"
           }
         }
       }

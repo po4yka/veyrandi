@@ -14,6 +14,8 @@
     /// the amount label.
     struct NativeBudgetPacePlot: View {
         let pace: NativeBudgetPace
+        /// The compact plot of the main budget card is three quarters of the height of the detail plot.
+        var compact = false
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
@@ -40,7 +42,7 @@
         var body: some View {
             if let xDomain {
                 chart(xDomain)
-                    .frame(height: max(100, plotHeight))
+                    .frame(height: compact ? max(88, plotHeight * 0.75) : max(100, plotHeight))
                     .accessibilityIdentifier("native.chart.budgetPace.plot")
             }
         }
