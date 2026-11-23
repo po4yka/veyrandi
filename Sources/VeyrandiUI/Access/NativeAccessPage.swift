@@ -47,10 +47,17 @@
         }
 
         var body: some View {
-            Form {
-                if !session.access.isEmpty { statusSection }
-                offersSection
-                if session.isOffered { actionsSection }
+            ScrollViewReader { proxy in
+                Form {
+                    if !session.access.isEmpty { statusSection }
+                    offersSection
+                    if session.isOffered { actionsSection }
+                }
+                // The outcome is the last text of the page, below the last action. On a tall screen Restore shows
+                // above the fold with its outcome below, so the page scrolls to its end.
+                .onChange(of: session.outcome) { _, outcome in
+                    if outcome != nil { withAnimation { proxy.scrollTo(lastActionID, anchor: .top) } }
+                }
             }
             .accessibilityIdentifier("native.access.page")
             .navigationTitle(Text.shell("Purchases and access"))
@@ -130,18 +137,26 @@
                 }
                 .disabled(session.isBusy)
                 .accessibilityIdentifier("native.access.restore")
-                if session.access.contains(where: \.isSubscription) {
+                .id(Self.restoreID)
+                if managesAccess {
                     Button {
                         managesSubscriptions = true
                     } label: {
                         Text.shell("Manage subscriptions")
                     }
                     .accessibilityIdentifier("native.access.manage")
+                    .id(Self.manageID)
                 }
             } footer: {
                 NativeAccessOutcomeText(outcome: session.outcome)
             }
         }
+
+        private static let restoreID = "native.access.restore"
+        private static let manageID = "native.access.manage"
+
+        private var managesAccess: Bool { session.access.contains(where: \.isSubscription) }
+        private var lastActionID: String { managesAccess ? Self.manageID : Self.restoreID }
     }
 
     private struct NativeAccessOfferPage: View {
