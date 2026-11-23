@@ -82,7 +82,7 @@ funding, authority, or retention in a screen or adapter.
 | No business tools (2026-11-11) | The app has no business tools: no business page, clients, income allocation, business tax or invoices. Remove them from the app and from the mockups |
 | Amounts in widgets (2026-11-22) | Widgets show real amounts and names. On a locked device and in hidden mode the system mask covers the values. This replaces generic widget content. Not built yet. Design: [DESIGN.md section 16](design/spec/16-widgets.md) |
 | Undo of an approval (2026-11-22) | After Approve of a planned occurrence, the same glass undo banner as for records and budgets shows. Undo deletes the created record and returns the occurrence to pending. Not built yet |
-| Category order for the form chips (2026-11-22) | By frequency. The categories that the person chose most often recently come first. The app computes the order from the records; the data needs no new field. Not built yet |
+| Category order for the form chips (2026-11-22) | By frequency. The categories that the person chose most often recently come first. The app computes the order from the records; the data needs no new field. The code counts all records and puts a tie in order of the names; the period of "recently" is open |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale

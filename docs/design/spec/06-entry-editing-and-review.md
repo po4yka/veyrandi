@@ -43,7 +43,9 @@ Income, expense, transfer, and planning records retain distinct semantics.
   type, then All, which opens the native picker with search. **Owner decision
   (2026-11-22):** the order is by frequency: the categories that the person chose
   most often recently come first. The app computes the order from the records, so
-  the data needs no new field. This order is not built. Chips
+  the data needs no new field. The code counts
+  all records and puts a tie in order of the names; the period of "recently" is
+  open (section 15). Chips
   wrap to at most two lines. A second tap on the selected chip clears the category.
   A matching payee rule shows its result as selected, with "From rule:" and the
   payee. At AX3 and larger, the form keeps the category row. The period that

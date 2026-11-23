@@ -127,7 +127,7 @@ Also on 2026-11-22, the owner answered the open rows of section 15. Each rule is
 - An empty state or an error of the whole screen sits on the open page; an empty state of one block stays in its veil (section 13).
 - A custom glass element with one line is a capsule; with more lines it is a rounded rectangle with the Lumen row radius; padding from the scale; adjacent elements share one container (section 9).
 - After Approve, the glass undo banner shows; Undo deletes the created record and returns the occurrence to pending (section 5; `docs/product-decisions.md`). Not built.
-- The category chips of a form are in order of frequency, computed from the records (section 6; `docs/product-decisions.md`). Not built.
+- The category chips of a form are in order of frequency, computed from the records (section 6; `docs/product-decisions.md`). The code counts all records; the period of "recently" is open.
 - The sign of a difference stays with the digits, in widgets too (sections 2 and 16).
 
 Corrections of 2026-11-22 to earlier entries of this log. The entries above stay as written.

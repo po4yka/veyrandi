@@ -25,7 +25,7 @@ Keep a selected financial question visible outside the main app.
 
 ## Dependencies, defaults and gates
 
-Use scoped read results. The owner decision of 2026-11-22 replaces the earlier default of generic Lock Screen output with a separate permission for financial values: a widget shows its values, and the system mask is the control on a locked device and in hidden mode. This is not built; the code still follows the earlier default. The decision covers widgets only, not Live Activities or notifications. Refresh and interactive families need platform acceptance. F-229 opaque shortcut buttons remain conditional on documented OS support. Unavailable refresh is visible rather than a saved-data claim.
+Use scoped read results. The owner decision of 2026-11-22 replaces generic widget output: a widget shows its values, and the system mask is the control on a locked device and in hidden mode. This is not built; the code shows generic content in every widget. The OpenSpec change `show-amounts-in-widgets` holds the contract. The decision covers widgets only, not Live Activities or notifications. Refresh and interactive families need platform acceptance. F-229 opaque shortcut buttons remain conditional on documented OS support. Unavailable refresh is visible rather than a saved-data claim.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and
