@@ -23,7 +23,8 @@
     /// axes; `showsMarks` draws a small neutral mark on every earlier point, for a chart whose marks are the
     /// selection targets. A chart with a `selection` binding takes a tap on the nearest point, a second tap on the
     /// selected point clears it, and a touch and hold then a drag scrubs; a chart without a binding (a tile) takes
-    /// no gesture. `title` names the chart for the audio graph, such as Balance history.
+    /// no gesture. `title` names the chart for the audio graph, such as Balance history. A selected point shows the
+    /// glass marker on the line and a dotted guide down to the baseline (DESIGN.md section 10, Chart scrub).
     struct NativeTrendLineChart: View {
         let points: [NativeTrendPoint]
         var selection: Binding<FinancialDate?>?
@@ -38,7 +39,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
-        @GestureState private var lensCenter: CGPoint?
+        @GestureState private var isScrubbing = false
 
         private var colors: OverviewColors { .init(palette: palette) }
 
@@ -72,6 +73,12 @@
 
         private var hidesAxes: Bool { compact || textSize.isAccessibilitySize }
 
+        /// A chart that can show the marker keeps half of the marker free on each side of the plot, so the marker
+        /// stays in the plot and never covers the readout above the chart or the axis labels.
+        private var markerInset: CGFloat {
+            selection == nil || compact ? 0 : NativeChartValueMarker.diameter / 2
+        }
+
         var body: some View {
             selectable(plot)
                 .chartXAxis { xAxis }
@@ -103,30 +110,40 @@
                 if let endPoint {
                     mark(endPoint, diameter: NativeChartStyle.endDotDiameter, style: AnyShapeStyle(.tint))
                 }
-                if let selectedPoint, let date = NativeFinancialDay.display(selectedPoint.day) {
-                    RuleMark(x: .value("Date", date)).foregroundStyle(colors.neutral)
-                        .lineStyle(.init(lineWidth: NativeChartStyle.ruleWidth))
-                    mark(selectedPoint, diameter: NativeChartStyle.endDotDiameter + 4, style: AnyShapeStyle(.tint))
+                if let selectedPoint, let value = selectedPoint.value,
+                    let date = NativeFinancialDay.display(selectedPoint.day)
+                {
+                    RuleMark(
+                        x: .value("Date", date), yStart: .value("Value", value),
+                        yEnd: .value("Value", axis.domain.lowerBound)
+                    )
+                    .foregroundStyle(colors.neutral)
+                    .lineStyle(
+                        .init(
+                            lineWidth: NativeChartStyle.ruleWidth, lineCap: .round,
+                            dash: NativeChartValueMarker.guideDash)
+                    )
+                    .accessibilityHidden(true)
                 }
             }
-            .chartYScale(domain: axis.domain)
-            .chartXScale(domain: dateDomain)
+            .chartYScale(domain: axis.domain, range: .plotDimension(padding: markerInset))
+            .chartXScale(domain: dateDomain, range: .plotDimension(padding: markerInset))
+            .chartOverlay { proxy in markerLayer(proxy) }
         }
 
         /// A chart with a selection binding takes the selection and the gestures; a tile without one takes none.
         @ViewBuilder private func selectable<Content: View>(_ content: Content) -> some View {
             if let selection {
                 content
-                    .scrubLens(at: hidden ? nil : lensCenter)
                     .chartXSelection(value: selectedDate(selection))
-                    .nativeScrubHaptic(lensCenter == nil ? nil : selection.wrappedValue)
+                    .nativeScrubHaptic(isScrubbing ? selection.wrappedValue : nil)
                     .chartGesture { proxy in
                         SpatialTapGesture().onEnded { tapped(atX: $0.location.x, proxy: proxy, selection: selection) }
                             .exclusively(
                                 before: LongPressGesture(minimumDuration: 0.25)
                                     .sequenced(before: DragGesture(minimumDistance: 0))
-                                    .updating($lensCenter) { value, state, _ in
-                                        if case .second(true, let drag?) = value { state = drag.location }
+                                    .updating($isScrubbing) { value, state, _ in
+                                        if case .second(true, _?) = value { state = true }
                                     }
                                     .onChanged { value in
                                         if case .second(true, let drag?) = value {
@@ -227,6 +244,64 @@
                     AxisValueLabel { Text(verbatim: axisText(number)) }.foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
+        }
+    }
+
+    extension NativeTrendLineChart {
+        /// The glass marker over the plot. Only the arrival and the exit animate; a scrub moves the marker with the
+        /// finger at once. DESIGN.md section 10: hide removes the marker at once.
+        fileprivate func markerLayer(_ proxy: ChartProxy) -> some View {
+            GeometryReader { geometry in
+                if let center = markerCenter(proxy: proxy, geometry: geometry) {
+                    NativeChartValueMarker()
+                        .position(center)
+                        // `position` fills the overlay, so the scale is anchored at the marker to keep it in place.
+                        .transition(
+                            reduceMotion
+                                ? .opacity
+                                : .scale(scale: Motion.menuFrom, anchor: anchor(center, in: geometry.size))
+                                    .combined(with: .opacity))
+                }
+            }
+            .animation(
+                hidden ? nil : Motion.settle(reduceMotion ? Motion.reduced : Motion.fast),
+                value: selectedPoint == nil
+            )
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+
+        private func anchor(_ point: CGPoint, in size: CGSize) -> UnitPoint {
+            UnitPoint(x: size.width > 0 ? point.x / size.width : 0.5, y: size.height > 0 ? point.y / size.height : 0.5)
+        }
+
+        /// The marker sits on the line at the selected value. The readout states the value; the marker only shows
+        /// where it is.
+        private func markerCenter(proxy: ChartProxy, geometry: GeometryProxy) -> CGPoint? {
+            guard let selectedPoint, let value = selectedPoint.value,
+                let date = NativeFinancialDay.display(selectedPoint.day), let plotFrame = proxy.plotFrame,
+                let across = proxy.position(forX: date), let down = proxy.position(forY: value)
+            else { return nil }
+            let origin = geometry[plotFrame].origin
+            return CGPoint(x: origin.x + across, y: origin.y + down)
+        }
+    }
+
+    /// The glass marker of a selected value on a line: a small round lens of floating glass with a solid dot in
+    /// the tint at its center (owner decision 2026-11-23). The glass follows Reduce Transparency as the system
+    /// glass does. VoiceOver reads the readout of the chart, not the marker.
+    struct NativeChartValueMarker: View {
+        static let diameter: CGFloat = 24
+        static let dotDiameter: CGFloat = 7
+        /// The dotted guide from the marker down to the baseline.
+        static let guideDash: [CGFloat] = [1, 3]
+
+        var body: some View {
+            Circle().fill(.tint)
+                .frame(width: Self.dotDiameter, height: Self.dotDiameter)
+                .frame(width: Self.diameter, height: Self.diameter)
+                .lumenFloating(in: .circle)
+                .accessibilityHidden(true)
         }
     }
 

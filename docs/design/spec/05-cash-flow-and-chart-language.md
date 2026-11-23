@@ -136,6 +136,10 @@ of the day, Show operations, and Clear selection. List rows make the same select
   selected day of Over time is in the tint, and a selected strip segment grows
   and glows. These are exceptions to the selection rule above and to the share
   strip rule below.
+- **Owner decision (2026-11-23):** a selected value on a line chart shows a round
+  glass marker on the line and a dotted guide down to the baseline. Section 10
+  (Chart scrub) states its size, colors, and motion. The readout states the date
+  and the exact amount.
 - The share strip uses the grouping of the rows. The rows are its legend and its
   accessible equivalent. The strip does not show in hidden mode, with an incomplete
   total, or when a category has a negative net amount. A caption gives the reason;

@@ -56,8 +56,9 @@
         }
     }
 
-    /// The scrub lens: a distortion effect centered on the touch, with a hairline rim. It exists only while a
-    /// finger is down.
+    /// The scrub lens of a column chart (Over time): a distortion effect centered on the touch, with a hairline
+    /// rim. It exists only while a finger is down. A line chart shows the glass marker of the selected value
+    /// instead (`NativeChartValueMarker`): a column has no line for the marker to sit on.
     /// The scrub lens appears and leaves over the fast duration (DESIGN.md section 10); it keeps its last point
     /// while it leaves. Reduce Motion shows no lens.
     private struct ScrubLensModifier: ViewModifier {
