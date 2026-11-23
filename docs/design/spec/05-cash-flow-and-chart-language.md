@@ -110,7 +110,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
   text fits. Otherwise the rows name the segment. The strip stays hidden from
   VoiceOver; the rows are its equivalent.
 - A budget bar can show an even-pace marker: a thin tick in the label color at the
-  share of the period that has passed.
+  even-pace share of the limit (the even-pace rule below).
 - A trend line of one measure, such as net worth or a balance, draws the earlier
   periods in the neutral color. It draws the current period in the palette tint, with a
   heavier stroke and an end dot (section 9). These are two solid lines that meet at
@@ -141,9 +141,13 @@ of the day, Show operations, and Clear selection. List rows make the same select
   total, or when a category has a negative net amount. A caption gives the reason;
   in hidden mode it says only that amounts are hidden. A selected row keeps its
   segment at full strength, and the other segments become fainter.
-- The domain model defines the even-pace basis and which budgets are spread over
-  their period. Only a budget spread over its period shows the marker; a budget with
-  dated planned payments does not. On pace shows the tick only. "Ahead of even pace"
+- The even-pace basis is the planned-aware line of the
+  [product decisions](../../product-decisions.md) (Budget even pace, 2026-11-09):
+  each known planned payment counts in full on its due day, and the rest of the limit
+  spreads evenly by calendar day. The marker sits at the even-pace amount of today
+  as a share of the limit, also for a budget with dated planned payments. When a
+  planned payment has no rate, the pace is unknown, and no line, tick, or status
+  shows. On pace shows the tick only. "Ahead of even pace"
   with a warning symbol shows when the spent share is above the even-pace share and
   the limit is not reached. An over budget shows "Over" with the negative symbol and
   no tick. Hidden mode hides the tick and the words about pace.
@@ -211,7 +215,7 @@ records and indicate missing or stale valuation/rate inputs.
   labels the amount ahead of or behind the even pace at today, and the block states
   the even-pace amount once, outside the sentence. With the forecast on,
   only known planned items after today show, as dashed steps; the chart does not
-  extrapolate. The domain model defines the even-pace basis before implementation.
+  extrapolate. The chart rules above give the even-pace basis.
 - **Owner decision (2026-10-17):** under the figures, the main budget block shows a 14 pt spent-versus-limit bar: the ink for the spent part on the neutral track, the negative color for the part over the limit, and no even-pace marker, because the chart carries the pace. When a save or a Cover flips the budget from within to over its limit, the over part plays the ink bleed of section 10 once; the envelope rows update at once.
 - An envelope bar uses its category color, or the ink for a total budget, on a
   neutral track. It has the even-pace marker of the chart rules above. An over

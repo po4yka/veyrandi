@@ -51,9 +51,11 @@ to avoid resizing. Every screen must work at every window size the system allows
 - Use `inspector(isPresented:content:)` for secondary context next to the content.
 - Build dashboard columns from content and width; do not fix a column count to the
   device. Check the narrowest and widest windows, and one larger text size.
-- The sidebar and the bars are system glass. [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
-  owns the surfaces, and section 15 lists the iPad surface questions that are open; do not
-  give a column or a pane a background of its own.
+- The sidebar and the bars are system glass, and a sidebar row has no veil. A window
+  has one light that does not break between the columns. The list column and the
+  detail pane put content on the veil, and a popover stays a system popover (owner
+  decision 2026-11-22). [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
+  owns the surfaces; do not give a column or a pane a background of its own.
 
 ## Menu bar, keyboard, and pointer
 

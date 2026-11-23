@@ -95,7 +95,7 @@ func amountText(_ money: Money, signed: Bool, locale: Locale) -> String {
 | Row, detail, list | `amountText` with `.monospacedDigit()` | Sign and color by record type (DESIGN.md section 6) |
 | Summary sentence | `Localizer.money` in a typed placeholder | One localized string for each sentence |
 | Chart axis or label | Whole units allowed | Exact value in the accessible value and the detail |
-| Widget | Small and Lock Screen: whole units; medium and large: the exact amount | DESIGN.md section 16; the accessible value is exact; hidden mode |
+| Widget | Small and Lock Screen: whole units; medium and large: the exact amount | DESIGN.md section 16; the accessible value is exact; on a locked device and in hidden mode the system mask covers the amount (owner decision 2026-11-22, not built) |
 | Percent | `percentText` in the reference | The domain rounds; the view only formats |
 
 A row keeps the whole amount on one line: give the amount `.fixedSize()` and let

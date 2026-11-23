@@ -18,8 +18,13 @@ Each surface reads the snapshot that the app wrote. None of them writes financia
 
 ## Privacy on the Lock Screen and in StandBy
 
-Section 16 requires this by default: a Lock Screen widget shows generic output (days left, counts, dates).
-Names, amounts, and financial marks need the permission in Settings for Lock Screen and StandBy output.
+Owner decision (2026-11-22, section 16): a widget shows real amounts and names.
+On a locked device and in hidden mode, the system mask covers the values; counts, days, and dates can stay.
+This decision covers widgets only. A Live Activity keeps generic content.
+
+Not built. The code still follows the earlier rule: a Lock Screen widget shows generic output (days left, counts, dates),
+and names, amounts, and financial marks need the permission in Settings for Lock Screen and StandBy output.
+Do not extend the earlier rule to a new surface. Change it only in the OpenSpec change that builds the decision.
 Hidden mode applies before the snapshot leaves the app.
 A locked app shows the widget name with the lock symbol and no figure.
 `privacySensitive` alone does not guarantee that content stays hidden.

@@ -9,7 +9,11 @@ iPad.
 ## Selection
 
 DESIGN.md section 5 states the selection behavior of each chart: a quiet neutral
-band by default, and the Over time exception (dim, guide, category split). List
+band by default, and the Over time exception (dim, guide, category split). On a
+screen that shows the light, the selection follows the
+[Lumen foundation](../../../../docs/design/overview-visual-foundation.md): the
+selected day of Over time is in the tint, and a selected strip segment grows and
+glows (owner decision 2026-11-22). List
 rows make the same selection. A selected mark reveals its value and its records,
 and visible actions (Show operations, Clear selection) do what gestures do.
 

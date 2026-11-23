@@ -76,6 +76,7 @@ Contrast has numeric floors (WCAG 2.2; `docs/design/color-tokens.json` `floors`,
 | Text (label, secondary label, caption, tint as text, status text, on-tint on tint, white on cover deep) on each surface of its mode | 4.5:1 | 7:1 |
 | Graphics (chart ink and neutral, category colors, on-identity on a category color, a status glyph on a fill) and large or bold text | 3:1 | 3:1 |
 
+- The surfaces include the Lumen page, the card, and the veil over the aurora: text 4.5:1 and graphic marks 3:1. A mark that fails gets a new color. With Increase Contrast, text keeps 7:1 on each surface, also on the open page; the aurora weakens as much as needed, down to off (owner decisions 2026-11-22, DESIGN.md §9). Not built: the gate and the tests do not cover these pairs yet.
 - An Increase Contrast value is never lower in contrast than its normal value.
 - Every custom color token has a light, a dark, an Increase Contrast light, and an Increase Contrast dark value. A custom color with no IC value is a defect; the IC values are required, not optional.
 - The tertiary label is allowed only for disabled controls and decorative text, which WCAG exempts. A placeholder, a hint, or any text that carries meaning uses the secondary label.

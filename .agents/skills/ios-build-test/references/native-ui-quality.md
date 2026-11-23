@@ -22,6 +22,21 @@ opaque fill. Use the modifiers of `Sources/VeyrandiUI/DesignSystem`:
 
 Only the design system draws the light, the veil, and the fills that the
 [Lumen foundation](../../../../docs/design/overview-visual-foundation.md) defines.
+
+Section 9 also holds these owner decisions of 2026-11-22. Read its Stage boundary
+before you change a pushed page, a sheet, or an edge bar: stage 2 is not built.
+
+| Topic | Rule |
+| --- | --- |
+| Sheet | No light. Form and list sections use the veil. One primary action with the system glass button style, docked at the bottom, and no other glass |
+| Settings cover | A page: the neutral light and the veil |
+| Edge bar; space name | Its own glass element, inset from the edges; the space name is a glass capsule. In a sheet, the bar becomes the one glass action |
+| Custom glass element | One line: a capsule. More lines: a rounded rectangle with `Lumen.rowRadius`. Padding from the spacing scale. Adjacent elements share one `GlassEffectContainer` |
+| Empty or error state | Of the whole screen: on the open page. Of one block: in the veil of that block (section 13) |
+| Tint | The closed list of section 9, which includes the account monogram and the selected day of Over time |
+| Dark appearance | The same three layers: the aurora in the night |
+| Stage 2 order | The detail pages, then the Analytics reports and the Overview details, then the rest |
+
 Group related glass controls only
 when their geometry and interaction need that group. Check legibility over the
 actual content and palettes, including material accessibility settings.

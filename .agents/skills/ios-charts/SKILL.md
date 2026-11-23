@@ -45,6 +45,13 @@ Use Swift Charts when the chart has a scale, an axis, or a selection. Use plain
 SwiftUI shapes for a one-row strip or bar, and a custom view for a form that
 Swift Charts cannot draw.
 
+A chart stays on the veil. A gap between marks is transparent; do not fill it with
+a surface color. Calculate the category tile mix and the track contrast from the
+opaque card color, not from the translucent veil. The day-tile disc has an ordinary
+rim, a thin line in the tint or the neutral color, and no glass (owner decisions
+2026-11-22; [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light),
+section 5).
+
 Native types that exist for a form: the daily columns (`NativeOverviewDailyChart`), flow
 (`NativeOverviewFlowChart`), the trend line (`NativeTrendLineChart`), the net worth
 history (`NativeNetWorthHistoryChart`), the budget pace chart (`NativeBudgetPaceChart`), the

@@ -167,7 +167,8 @@ screen does not read them for a surface. Add a read of another setting when a cu
 A screen builds no surface and writes no branch for these two settings. Put content on the
 [design-system surfaces](../../ios-build-test/references/native-ui-quality.md#controls-and-materials).
 With Reduce Transparency or Increase Contrast, the veil is the opaque card color and the aurora is
-weaker ([DESIGN.md section 9](../../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light),
+weaker. With Increase Contrast the aurora weakens as much as the 7:1 floor needs, down to off
+(owner decision 2026-11-22, not built) ([DESIGN.md section 9](../../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light),
 [Lumen foundation](../../../../docs/design/overview-visual-foundation.md)). Text on the veil keeps
 the [contrast floors](../SKILL.md#color-contrast);
 `Tests/VeyrandiShellTests/LumenAuroraContrastTests.swift` checks the pairs.

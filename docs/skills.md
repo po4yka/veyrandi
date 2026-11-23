@@ -145,7 +145,7 @@ Use these procedures for distinct design and investigation tasks:
   It requires a baseline and a repeat measurement in the same configuration.
 - For iPad layout, windows, menu bar commands, keyboard, or pointer behavior, use
   [ipados-adaptive](../.agents/skills/ipados-adaptive/SKILL.md). DESIGN.md
-  section 11 owns the iPad decisions.
+  section 11 owns the iPad decisions, and section 9 owns the iPad surfaces.
 - When a change adds platform-specific code or discusses a Mac app, use
   [macos-readiness](../.agents/skills/macos-readiness/SKILL.md). It keeps shared
   code portable and adds no Mac target; the Mac route is a separate product decision.

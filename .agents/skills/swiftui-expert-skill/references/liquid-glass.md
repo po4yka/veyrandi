@@ -29,7 +29,8 @@ The deployment target is iOS 26.0. Call the Liquid Glass APIs directly. Do not a
 - Use glass for controls that float above content: toolbar items, floating buttons, and tab bars. The system draws these.
 - Also use glass for a custom element that floats or that is a control and not a row: a period control, a chip, a banner. Use `glassEffect` or a glass button style, not a material fill such as `.regularMaterial`.
 - Do not apply `glassEffect` to content such as cards, list rows, and text blocks. Content uses the veil of the design system or the open page.
-- Never add `glassEffect` to a view that is already inside a system bar, a sheet, or another glass surface.
+- Never add `glassEffect` to a view that is already inside a system bar, a sheet, or another glass surface. Veyrandi exception: a sheet can have one primary action with the system glass button style, docked at the bottom, and no other glass (DESIGN.md section 9).
+- A custom glass element with one line is a capsule. With more lines it is a rounded rectangle with `Lumen.rowRadius`. Its padding comes from the spacing scale, and adjacent glass elements share one `GlassEffectContainer` (DESIGN.md section 9).
 - Use a system `Picker` with `.pickerStyle(.segmented)` for a segmented control. It gets the system appearance. Do not build one from glass buttons.
 
 ## Core APIs
@@ -164,7 +165,7 @@ Button("Settings", systemImage: "gear") { }
     .buttonStyle(.glass)
 ```
 
-Do not use `buttonStyle(.glass)` or `glassEffect` on a view that is already inside a system bar, a sheet, or another glass surface.
+Do not use `buttonStyle(.glass)` or `glassEffect` on a view that is already inside a system bar, a sheet, or another glass surface. The one primary action of a Veyrandi sheet is the exception (rule above).
 
 ## Morphing Transitions
 
