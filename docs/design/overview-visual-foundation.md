@@ -71,6 +71,13 @@ because a color shows more on the near-black page. The neutral mood uses
 40 % in dark mode, so a root that tells no state of the month is quieter
 than the Overview root.
 
+In dark mode the page is near black, and the aurora is the only source of
+color on it. A veil takes the color of the aurora behind it, so two cards in
+one row can have different colors. This is the intended look, not a defect:
+do not give a card a fill to make the cards equal. The text of a card must
+pass its contrast floor above the brightest part of the aurora, not only
+above the dark page ([section 9](spec/09-visual-system.md#surfaces-glass-and-light)).
+
 Page text can be at each place below the bars, so no strength goes above the
 limits. A mix of two colors is darker than each of them, so the lowest
 value at the full limits is 4.53:1. `LumenAuroraContrastTests` checks each mix of each mood in the two
@@ -86,6 +93,9 @@ longer down the page than across it, and it leans. The layers of noise go in
 different directions at about 40 pt each second, so the curtains change
 their form and the field has no common drift. A second noise bends
 the field. The bend is small, because a field that folds shows sharp lines.
+The last step of the shader is a dither of one 8-bit step, so a weak field
+shows no bands. The dither fades out with the field: a page with no aurora
+has no grain. It is not a texture, and a screen adds no grain of its own.
 
 ## Palette
 

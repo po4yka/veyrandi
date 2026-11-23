@@ -87,6 +87,9 @@ Inspect each variant through the same selected scenarios. Use
 behavior, [privacy](../ios-privacy/SKILL.md) for sensitive presentation, and
 [build and test](../ios-build-test/SKILL.md) for applicable execution and image
 checks. Select the environments that can change the answer to the design question.
+When a variant changes a surface or sits on the light, show it in dark appearance
+too, and above the brightest part of the aurora: a variant that reads well on the
+dark page can lose its secondary text there.
 
 Report the variant, axis, useful context, trade-off, and prototype location.
 State which interactions ran, which images were inspected, and which behavior

@@ -203,6 +203,9 @@ Run these on each changed screen after sections A to C. Record each result in on
 | Dials, hero rules, bento, logo walls, marquees, footers, 404, cookie banner | Upstream scope | These are landing-page rules. |
 | Generated reference images | [Design research](design-research.md) | References come from the design reference research. |
 | Lit gradients, "aura" cards, soft pillow shadows on cards, glossy badges | DESIGN.md sections 1 and 9 | A screen adds no gradient, glow, or shadow. The veil with its lit edge is the one card surface, and the restrained sticker tile is the only shadow. |
+| A glass tile in a glass card; a pool of colored light in a selected tab or control; a floating tab bar built by hand | DESIGN.md sections 3 and 9 | Glass is not a content surface, and a veil holds no second veil. A control and a text row draw no glow; the light stays behind the page. The tab bar is the system one. |
+| A smooth curve or a row of bars with no axis, no value, and no readout | DESIGN.md section 5 | A chart states its values. A selection shows the day and the amount as text. |
+| Faint secondary text on a bright part of a translucent card | DESIGN.md section 9, contrast | Text keeps 4.5:1 above the strongest aurora mix, and 7:1 with Increase Contrast. A dark reference image does not prove the floor. |
 | A photo, character, or illustration on each core screen | DESIGN.md section 9 | Veyrandi is neutral first. Color marks categories, statuses, controls, and covers. |
 | Three directions that differ in ground, type family, and accent hue | DESIGN.md sections 2 and 9 | The visual system is decided. Directions differ in structure only, where DESIGN.md leaves it open. |
 | Android, Material, and cross-platform pairs | `AGENTS.md` | The first release is iPhone and iPad. |

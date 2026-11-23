@@ -27,7 +27,11 @@ Run it on the change, not on the whole app.
    or the Simulator with the [axe](../axe/SKILL.md) skill. Keep the screenshots in one folder under
    `.local-output/` and keep its path. When the change adds or changes a surface, glass, or the light,
    run the state in the Simulator, also with Reduce Transparency and with Increase Contrast: a
-   hosted snapshot draws no glass ([testing](../../../docs/testing.md)).
+   hosted snapshot draws no glass ([testing](../../../docs/testing.md)). The aurora has a new pattern
+   at each launch, so one capture does not show the worst case. For a changed veil, capture the
+   state in light and in dark appearance until one capture has the brightest part of the aurora
+   behind the text, and read the secondary text there. Look also for bands in a weak aurora on the
+   dark page.
 4. **Judge.** Give the `design-reviewer` agent the diff base of step 1, the changed screens and states, the evidence
    folder, the owning DESIGN.md sections, the removed-signal hits, and the stated purpose of the change
    (the request or the OpenSpec task). It returns findings with a region, an evidence grade, and a class.

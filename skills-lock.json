@@ -72,7 +72,7 @@
     "ios-ui-prototype": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "7af42811d0e592bb51b0b32f3de268431588da3e746ad700be32672377a802c0",
+        "SKILL.md": "06187f04088bd2a927b0e8c0769ab466962ff76affd8c1a68e6091347dd0f728",
         "agents/openai.yaml": "1c9a3b48cb4365676c6490ae0efe639d672bce6008623cc066779ab8dee593a9"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -80,7 +80,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "9c4723c8d2a31ac58d1da0b5dcfec85ccd79eab04638832fbeaee92c25ac21de"
+      "tree_sha256": "2998df63de9cf8125803d08d1bcd8c4bc3ae8e6d02344054f25e489096e5f0c7"
     },
     "ios-ui-stress-test": {
       "files_sha256": {
@@ -720,14 +720,14 @@
         "type": "local"
       },
       "files_sha256": {
-        "SKILL.md": "f58a13454cd4172d8c24212f8ec3c0e211a53987ebaafd2929bdfa26009064c0",
+        "SKILL.md": "7f99ab6eebe5abc5f8501eb7d3aff9dd2bcb68121e442ed9cb71b1718bde0c07",
         "references/critique.md": "025ebaf03d80cf8dc7112f9ab199af99238152b46792b8e1998d8430c0816393",
         "references/design-research.md": "c399ccc043fa212cf2c4f3163d493e0110c3b47e121172ab957b7dfcc879a8c8",
         "references/removed-signals.md": "f23531e5778532188be314eba4da6bcc343520660890486cb27b428385736be1",
         "references/selling-screens.md": "737fa9118dee64a072167a9e0473e1c5bd5ddd1256c928a2afcf4312a24992fd",
-        "references/taste-review.md": "2236fe0a81c41e09dbf931c60c0e96c4b092b7f1f4060222ee36bec8f67c7346"
+        "references/taste-review.md": "0e7f73741c42ec210dc916627aa00e8b770afaa1fb5138457c5215f28d13aff7"
       },
-      "tree_sha256": "17f97235c3ad26cd32d45564eef6f2f3bf46e5fd2c5143ed0ce65ddb4ae318dd"
+      "tree_sha256": "9fb677279674ddd338d604cf560edb8ce16947fa5f8f9f349165b56337369af8"
     },
     "veyrandi-cli": {
       "files_sha256": {
