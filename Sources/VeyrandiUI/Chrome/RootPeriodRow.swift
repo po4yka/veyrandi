@@ -34,7 +34,14 @@
         @ViewBuilder let choices: () -> Choices
         @State private var position: Int?
         @ScaledMetric(relativeTo: .title2) private var height: CGFloat = 52
+        @ScaledMetric(relativeTo: .title2) private var plainHeight: CGFloat = 44
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.colorSchemeContrast) private var contrast
+
+        /// A row in which no period has a caption has no caption line.
+        private var hasCaptions: Bool {
+            items.contains { $0.caption != nil || $0.selectedCaption != nil }
+        }
 
         var body: some View {
             GeometryReader { proxy in
@@ -58,7 +65,7 @@
                         startPoint: .leading, endPoint: .trailing)
                 }
             }
-            .frame(height: height)
+            .frame(height: hasCaptions ? height : plainHeight)
             .preference(key: NativeRootPeriodName.self, value: subtitle)
             .onAppear { position = selection }
             // A drag selects the period when the scroll stops, so the root reads its data one time.
@@ -122,15 +129,20 @@
                             .foregroundStyle(Color.primary)
                     }
                 }
-                // An empty caption keeps the height of the row.
-                Text(verbatim: (selected ? item.selectedCaption : item.caption) ?? " ")
-                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                if hasCaptions {
+                    // An empty caption keeps the height of the row.
+                    Text(verbatim: (selected ? item.selectedCaption : item.caption) ?? " ")
+                        .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                }
             }
             .lineLimit(1).fixedSize()
-            .frame(minHeight: 44, alignment: .leading)
+            .frame(minHeight: 44, alignment: .topLeading)
             .contentShape(.rect)
-            // An earlier period is fainter the farther it is from the selected period.
-            .opacity(selected || item.id < selection ? 1 : max(1 - 0.22 * Double(item.id - selection - 1), 0.3))
+            // An earlier period is fainter the farther it is from the selected period. Increase Contrast keeps each
+            // period at the full secondary ink.
+            .opacity(
+                selected || item.id < selection || contrast == .increased
+                    ? 1 : max(1 - 0.22 * Double(item.id - selection - 1), 0.3))
         }
     }
 
