@@ -7,7 +7,7 @@ The `surface-layers` contract covers stage 1 only: the five roots, the undo bann
 ## What Changes
 
 - The veil and the neutral light extend to pushed pages and to the Settings cover. A sheet shows no light; its form and list sections use the veil; it has at most one glass action.
-- The four edge bars and the space name become floating Liquid Glass. A custom glass element has a fixed form.
+- The four edge bars become floating Liquid Glass. A custom glass element has a fixed form.
 - The contrast gate covers the Lumen page, the card, and the veil over the aurora: text 4.5:1 and graphic marks 3:1. With Increase Contrast, text keeps 7:1 on each surface, and the aurora weakens as much as needed, down to off.
 - An iPad window has one light. The sidebar is system glass with no veil rows. The list column and the detail pane use the veil. A popover stays a system popover.
 - Dark appearance has the same three layers.
@@ -28,13 +28,13 @@ None.
 
 ### Modified Capabilities
 
-- `surface-layers`: the glass requirement names the pin labels, the edge bars, and the space name; new requirements for pushed pages, sheets, the Settings cover, iPad, dark appearance, whole-screen states, charts, custom glass, and the contrast of the layers.
+- `surface-layers`: the glass requirement names the pin labels and the edge bars; new requirements for pushed pages, sheets, the Settings cover, iPad, dark appearance, whole-screen states, charts, custom glass, and the contrast of the layers.
 - `color-system`: the tint roles include the account monogram and the selected day of Over time.
 - `motion-system`: new requirements for the light in a page transition and for the aurora loop on a pushed page and under a sheet.
 
 ## Impact
 
-- Code: `Sources/VeyrandiUI/DesignSystem` (the light, the veil, the floating glass), about 35 pushed pages, about 105 sheets and forms, the Settings cover, the four edge bars, the space-name Menu, `LumenAuroraContrastTests`, and the `native_surface_material` lint rule.
+- Code: `Sources/VeyrandiUI/DesignSystem` (the light, the veil, the floating glass), about 35 pushed pages, about 105 sheets and forms, the Settings cover, the four edge bars, `LumenAuroraContrastTests`, and the `native_surface_material` lint rule.
 - Documents: DESIGN.md section 9 (Stage boundary) and the Lumen foundation lose their "not built" notes when each slice lands.
 - The `app-shell` requirement "Tint and glass" does not change. The active change `add-app-navigation-shell` also holds that requirement, so this change does not touch it.
 - No data, storage, or dependency change.

@@ -4,7 +4,7 @@
 
 ### Requirement: Liquid Glass on floating elements
 
-An element that floats above content SHALL use Liquid Glass and SHALL NOT use a system material fill. The elements are the record undo banner, the budget undo banner, the floating card and the pin labels of the Places report, the edge bars, and the space name. The text, actions, identifiers, and timing of an element SHALL NOT change when its surface changes to glass.
+An element that floats above content SHALL use Liquid Glass and SHALL NOT use a system material fill. The elements are the record undo banner, the budget undo banner, the floating card and the pin labels of the Places report, and the edge bars. The text, actions, identifiers, and timing of an element SHALL NOT change when its surface changes to glass.
 
 #### Scenario: Undo banner
 
@@ -27,11 +27,6 @@ An element that floats above content SHALL use Liquid Glass and SHALL NOT use a 
 - **WHEN** a page shows the Ask AI composer, the footer of the AI change preview, or a sharing banner
 - **THEN** the bar is one Liquid Glass element that is inset from the screen edges
 - **AND** it does not use the system bar material
-
-#### Scenario: Space name
-
-- **WHEN** a root shows the space name below its title
-- **THEN** the space name is a Liquid Glass capsule that opens the same menu as before
 
 #### Scenario: Reduce Transparency on glass
 
@@ -85,7 +80,7 @@ A custom Liquid Glass element with one line of content SHALL be a capsule. With 
 
 #### Scenario: One line
 
-- **WHEN** a floating element shows one line, such as the space name
+- **WHEN** a floating element shows one line, such as an undo banner
 - **THEN** its shape is a capsule
 
 #### Scenario: More lines

@@ -4,7 +4,7 @@
 
 Stage 1 is built and archived (`openspec/changes/archive/2026-11-22-add-veil-and-glass-surfaces`). The design system draws the light and the veil: `LumenBackdrop`, `LumenRootBackdrop`, `lumenCard`, `lumenListRows`, `lumenListRow`, `lumenOpenRows`, and `lumenFloating`. Only `Sources/VeyrandiUI/DesignSystem` draws these layers; the `native_surface_material` lint rule enforces this.
 
-These parts keep a system surface today: about 35 pushed pages, about 105 sheets and forms, the Settings cover, the space-name Menu, and four edge bars that use the system bar material (the footer of the AI change preview, the Ask AI composer, and two sharing banners). The code fixes the aurora to the screen. `LumenAuroraContrastTests` checks text on the veil only. No view uses a glass container.
+These parts keep a system surface today: about 35 pushed pages, about 105 sheets and forms, the Settings cover and four edge bars that use the system bar material (the footer of the AI change preview, the Ask AI composer, and two sharing banners). The code fixes the aurora to the screen. `LumenAuroraContrastTests` checks text on the veil only. No view uses a glass container.
 
 DESIGN.md sections 9 and 10 hold each rule of this change. The owner answered the last open questions of section 15 on 2026-11-23.
 
