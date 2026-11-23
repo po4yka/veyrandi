@@ -47,42 +47,19 @@ public struct HeroFigure: View {
     /// The figure as the system currency format writes it, with a role on every run. The currency symbol and the
     /// unattributed space next to it are `.symbol`; digits, separators, and the sign are `.figure`. A hyphen-minus
     /// sign becomes U+2212. Hidden mode keeps the symbol in locale order and puts four dots in place of the number.
+    /// The runs come from `LumenFigureParts`, so each figure has one formatter.
     public nonisolated static func parts(for value: Value, locale: Locale, signed: Bool = true) -> AttributedString {
-        let (amount, currency, hidden): (Decimal, Currency, Bool) =
+        let (money, currency, hidden): (Money?, Currency, Bool) =
             switch value {
-            case .amount(let money): (money.amount.decimalValue, money.currency, false)
-            case .hidden(let currency): (.zero, currency, true)
+            case .amount(let money): (money, money.currency, false)
+            case .hidden(let currency): (nil, currency, true)
             }
-        let style = Decimal.FormatStyle.Currency(code: currency.code, locale: locale)
-            .precision(.fractionLength(currency.minorUnits))
-            .sign(strategy: signed ? .always(showZero: false) : .automatic)
-        let formatted = amount.formatted(style.attributed)
-        var parts = AttributedString()
-        var placedDots = false
-        for run in formatted.runs {
-            let piece = String(formatted[run.range].characters)
-            let isNumber = run.numberPart != nil || (run.numberSymbol != nil && run.numberSymbol != .currency)
-            guard isNumber else {
-                parts += part(piece, .symbol)
-                continue
-            }
-            if hidden {
-                guard run.numberSymbol != .sign, !placedDots else { continue }
-                placedDots = true
-                parts += part("••••", .figure)
-            } else if run.numberSymbol == .sign {
-                parts += part(piece.replacingOccurrences(of: "-", with: "\u{2212}"), .figure)
-            } else {
-                parts += part(piece, .figure)
-            }
+        var parts = LumenFigureParts.parts(money, currency: currency, hidden: hidden, signed: signed, locale: locale)
+        for (role, range) in parts.runs[LumenFigureRoleAttribute.self] {
+            parts[range][HeroRoleAttribute.self] = role == .symbol ? .symbol : .figure
+            parts[range][LumenFigureRoleAttribute.self] = nil
         }
         return parts
-    }
-
-    private nonisolated static func part(_ text: String, _ role: HeroRole) -> AttributedString {
-        var part = AttributedString(text)
-        part[HeroRoleAttribute.self] = role
-        return part
     }
 
     public var body: some View {
