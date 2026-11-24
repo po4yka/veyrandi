@@ -40,29 +40,38 @@
 
         var body: some View {
             NavigationStack {
-                Form {
-                    if saved {
-                        Text.shell("Account saved").accessibilityIdentifier("native.accountCorrection.saved")
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Done")
+                ScrollViewReader { proxy in
+                    Form {
+                        if saved {
+                            Text.shell("Account saved").accessibilityIdentifier("native.accountCorrection.saved")
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text.shell("Done")
+                            }
+                            .buttonStyle(.actionCapsule)
+                            .accessibilityIdentifier("native.accountCorrection.done")
+                        } else {
+                            fields
+                            if invalid || failure != nil { recovery }
+                            Button {
+                                submit()
+                            } label: {
+                                Text.shell(
+                                    command == nil
+                                        ? "Save"
+                                        : submission?.isRetained == false ? "Retry review" : "Retry original save")
+                            }
+                            .disabled(busy || (command == nil && parsed == nil))
+                            .accessibilityIdentifier("native.accountCorrection.save")
                         }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityIdentifier("native.accountCorrection.done")
-                    } else {
-                        fields
-                        if invalid || failure != nil { recovery }
-                        Button {
-                            submit()
-                        } label: {
-                            Text.shell(
-                                command == nil
-                                    ? "Save"
-                                    : submission?.isRetained == false ? "Retry review" : "Retry original save")
-                        }
-                        .disabled(busy || (command == nil && parsed == nil))
-                        .accessibilityIdentifier("native.accountCorrection.save")
+                    }
+                    // A rotation or the keyboard can leave the focused row outside the viewport. The form then
+                    // discards the row, and the keyboard closes.
+                    .onScrollGeometryChange(for: CGSize.self) { geometry in
+                        geometry.visibleRect.size
+                    } action: { _, _ in
+                        if let focused { proxy.scrollTo(focused, anchor: .center) }
                     }
                 }
                 .navigationTitle(Text.shell("Edit account"))
@@ -93,7 +102,7 @@
         private var fields: some View {
             Section {
                 TextField(text: nameText) { Text.shell("Account name") }
-                    .focused($focused, equals: "name")
+                    .focused($focused, equals: "name").id("name")
                 LabeledContent {
                     Text.shell(LocalizedStringKey(source.account.type.rawValue.capitalized))
                 } label: {
@@ -111,6 +120,7 @@
                 .keyboardType(.numbersAndPunctuation).focused($focused, equals: "amount")
                 .accessibilityLabel(Text.shell("Opening balance"))
                 .accessibilityIdentifier("native.accountCorrection.opening")
+                .id("amount")
                 DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
                 Toggle(isOn: $expires) { Text.shell("Expires") }
                     .accessibilityIdentifier("native.accountCorrection.expires")
@@ -124,30 +134,6 @@
                 }
             }
             .disabled(busy || command != nil)
-        }
-
-        @ToolbarContentBuilder private var controls: some ToolbarContent {
-            if !saved {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        discard = true
-                    } label: {
-                        Text.shell("Cancel")
-                    }
-                    .disabled(submission?.canClose == false)
-                }
-                if focused != nil {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            focused = nil
-                        } label: {
-                            Text.shell("Done")
-                        }
-                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                        .accessibilityIdentifier("native.accountCorrection.inputDone")
-                    }
-                }
-            }
         }
 
         private var recovery: some View {
@@ -212,6 +198,30 @@
     }
 
     extension NativeAccountCorrectionForm {
+        @ToolbarContentBuilder private var controls: some ToolbarContent {
+            if !saved {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        discard = true
+                    } label: {
+                        Text.shell("Cancel")
+                    }
+                    .disabled(submission?.canClose == false)
+                }
+                if focused != nil {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            focused = nil
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        .accessibilityIdentifier("native.accountCorrection.inputDone")
+                    }
+                }
+            }
+        }
+
         private var nameText: Binding<String> {
             Binding(
                 get: { nameDisplay.text(name, hidden: hidden, focused: focused == "name") },
