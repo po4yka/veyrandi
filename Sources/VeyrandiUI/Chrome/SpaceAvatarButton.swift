@@ -13,7 +13,7 @@
 
         var body: some View {
             if let books = localBooks?.value?.books, books.count > 1 {
-                SpaceMenu()
+                SpaceMenu(destination: destination)
             } else {
                 Button {
                     state.present(.settings, from: "shell.toolbar.avatar")
