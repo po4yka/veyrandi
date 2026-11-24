@@ -93,7 +93,9 @@ struct SystemSurfaceHost: ViewModifier {
         content
             .nativeSystemSurfaces(session)
             .onChange(of: trigger, initial: true) { old, new in
-                if new.lockPreference.isEnabled || new.locked || (new.hidden && !old.hidden) {
+                if SystemSurfaceDisplay.revokesSnapshot(
+                    appLocked: new.lockPreference.isEnabled || new.locked, wasHidden: old.hidden, isHidden: new.hidden)
+                {
                     publisher.invalidate()
                 }
                 publish()

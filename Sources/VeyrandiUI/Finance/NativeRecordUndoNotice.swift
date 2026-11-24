@@ -1,15 +1,16 @@
 public import Foundation
 public import Observation
-import VeyrandiApplication
+public import VeyrandiApplication
 public import VeyrandiCore
 
-/// The one notice of the last Trash or in-place edit of a record. It has no timer: it stays until the next such
-/// write or a dismiss (DESIGN.md section 2). A retry sends the same command, so it cannot apply twice, and an
-/// unknown outcome keeps the notice until that retry settles it.
+/// The one notice of the last Trash or in-place edit of a record, or of the last Approve of a planned payment. It has
+/// no timer: it stays until the next such write or a dismiss (DESIGN.md section 2). A retry sends the same command,
+/// so it cannot apply twice, and an unknown outcome keeps the notice until that retry settles it.
 @MainActor @Observable
 public final class NativeRecordUndoNotice {
     public enum Message: Hashable, Sendable {
         case movedToTrash, recordUpdated, restored, reviewChanged, couldNotSave, unknownOutcome
+        case paymentApproved, paymentChanged
 
         /// The English catalog key of the notice text.
         public var key: String {
@@ -20,6 +21,8 @@ public final class NativeRecordUndoNotice {
             case .reviewChanged: "Review changed"
             case .couldNotSave: "Could not save"
             case .unknownOutcome: "The save outcome is unknown. Retry the original command or check its outcome."
+            case .paymentApproved: "Payment approved"
+            case .paymentChanged: "The payment changed. Nothing was undone."
             }
         }
     }
@@ -27,6 +30,7 @@ public final class NativeRecordUndoNotice {
     private enum Reversal {
         case trash(Set<EntityID<LedgerEvent>>)
         case edit(prior: LedgerEvent, edited: LedgerEvent)
+        case approval(NativeOccurrenceApproval)
     }
 
     private struct Submission {
@@ -42,10 +46,14 @@ public final class NativeRecordUndoNotice {
     public private(set) var isUndoing = false
     private var reversal: Reversal?
     private var submission: Submission?
+    @ObservationIgnored private var announced: Int?
 
     public init() {}
 
-    public var canUndo: Bool { reversal != nil && (message == .movedToTrash || message == .recordUpdated) }
+    public var canUndo: Bool {
+        guard reversal != nil, let message else { return false }
+        return [.movedToTrash, .recordUpdated, .paymentApproved].contains(message)
+    }
     public var canRetry: Bool { submission != nil && (message == .couldNotSave || message == .unknownOutcome) }
     public var canClose: Bool { !isUndoing && message != .unknownOutcome }
 
@@ -61,6 +69,19 @@ public final class NativeRecordUndoNotice {
             return
         }
         dropSubmission(); reversal = .edit(prior: prior, edited: edited); message = .recordUpdated
+    }
+
+    /// The notice of a saved Approve. Undo trashes its record and returns the payment to pending.
+    public func postApproval(_ approval: NativeOccurrenceApproval) {
+        guard message != .unknownOutcome else { return }
+        dropSubmission(); reversal = .approval(approval); message = .paymentApproved
+    }
+
+    /// True one time for each notice text. The stack under a sheet shows the same banner, and only one speaks.
+    public func claimAnnouncement() -> Bool {
+        guard announced != token else { return false }
+        announced = token
+        return true
     }
 
     public func clear() {
@@ -81,20 +102,22 @@ public final class NativeRecordUndoNotice {
         guard !isUndoing, canUndo || canRetry else { return }
         isUndoing = true
         defer { isUndoing = false }
+        // An approval has its own texts: the payment is pending again in place, and a refusal names the payment.
+        let approval = if case .approval = reversal { true } else { false }
         guard let current = submission ?? prepare(ledger: ledger, at: instant) else {
-            reversal = nil; message = .reviewChanged
+            reversal = nil; message = approval ? .paymentChanged : .reviewChanged
             return
         }
         submission = current
         let accepted = await ledger.commit(current.command, expectedBasis: current.basis, at: current.instant)
         if accepted {
-            submission = nil; reversal = nil; message = .restored
+            submission = nil; reversal = nil; message = approval ? nil : .restored
         } else if ledger.failure == .unknownOutcome {
             message = .unknownOutcome
         } else if ledger.failure == .conflict {
             // This undo is dropped, so its command leaves no kept review.
             await ledger.releaseUnsaved(current.command, expectedBasis: current.basis)
-            submission = nil; reversal = nil; message = .reviewChanged
+            submission = nil; reversal = nil; message = approval ? .paymentChanged : .reviewChanged
         } else {
             message = .couldNotSave
         }
@@ -114,6 +137,11 @@ public final class NativeRecordUndoNotice {
         case .edit(let prior, let edited):
             command = try? NativeRecordActions.revert(
                 (edited: edited, prior: prior), book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
+        case .approval(let approval):
+            command =
+                (try? NativeOccurrenceCommands.undoApproval(
+                    approval, read: read,
+                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: instant)))?.command
         }
         return command.map { .init(command: $0, basis: read.basis, instant: instant, ledger: ledger) }
     }

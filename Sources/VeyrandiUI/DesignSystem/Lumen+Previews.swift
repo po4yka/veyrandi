@@ -115,4 +115,73 @@
             Text(verbatim: "Record deleted").padding(16).lumenFloating(cornerRadius: 16)
         }
     }
+
+    /// A pushed page: the neutral light moves with the page in a push and a pop. Two floating elements at one
+    /// edge share one glass container: a block with two lines and a capsule with one line.
+    #Preview("Pushed page and glass forms") {
+        NavigationStack {
+            List {
+                Section {
+                    NavigationLink {
+                        List {
+                            Section {
+                                ForEach(["Amount", "Date", "Account"], id: \.self) { Text(verbatim: $0) }
+                            }
+                            .lumenListRows()
+                        }
+                        .lumenPage()
+                        .safeAreaInset(edge: .bottom) {
+                            LumenFloatingGroup {
+                                VStack(spacing: 8) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(verbatim: "Record deleted")
+                                        Text(verbatim: "Rent, 1 May").font(.footnote)
+                                            .foregroundStyle(Lumen.secondaryInk)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(16).lumenFloating(.block)
+                                    Text(verbatim: "Shared with Anna").padding(.horizontal, 16).padding(.vertical, 12)
+                                        .lumenFloating(.line)
+                                }
+                                .padding(.horizontal, 16)
+                            }
+                        }
+                    } label: {
+                        Text(verbatim: "Rent")
+                    }
+                }
+                .lumenListRows()
+            }
+            .modifier(LumenRootBackdrop(mood: .surplus))
+        }
+    }
+
+    /// A sheet: the system sheet background with no light, and each form section on the veil.
+    #Preview("Sheet sections") {
+        Color.clear
+            .modifier(LumenRootBackdrop(mood: .neutral))
+            .sheet(isPresented: .constant(true)) {
+                Form {
+                    Section {
+                        ForEach(["Amount", "Date", "Account"], id: \.self) { Text(verbatim: $0) }
+                    }
+                    .lumenListRows()
+                }
+                .lumenSheet()
+            }
+    }
+
+    /// The tile of each category color: the opaque card color with the color mixed in.
+    #Preview("Category tiles") {
+        HStack {
+            ForEach(Array(["Housing", "Eating", "Travel", "Health"].enumerated()), id: \.offset) { _, role in
+                let color = Color("OverviewCategory" + role, bundle: .module)
+                Circle().fill(color).frame(width: 16, height: 16).padding(12)
+                    .background(LumenTile(color: color), in: .rect(cornerRadius: Lumen.innerRadius))
+            }
+        }
+        .lumenCard()
+        .padding(Lumen.pageMargin)
+        .modifier(LumenRootBackdrop(mood: .deficit))
+    }
 #endif

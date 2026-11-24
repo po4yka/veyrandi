@@ -22,15 +22,7 @@ struct AccountsView: View {
     var body: some View {
         Group {
             if let accounts = page.content.accounts, !accounts.rows.isEmpty {
-                let lines = AccountsLines(page: page, accounts: accounts)
-                if page.isGeneric {
-                    SurfaceGenericSmall(
-                        page: page, block: .accounts, title: lines.countPhrase, period: page.valuesDay,
-                        label: page.text("\(SurfaceBlock.accounts.name(page.text)), \(lines.countPhrase), open to view")
-                    )
-                } else {
-                    lines.layout
-                }
+                AccountsLines(page: page, accounts: accounts).layout
             } else {
                 SurfaceEmpty(page: page, block: .accounts, title: page.text("No accounts"))
             }

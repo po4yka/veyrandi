@@ -41,14 +41,7 @@ struct TripView: View {
     var body: some View {
         Group {
             if let trip = page.content.trip {
-                if page.isGeneric {
-                    let day = days(trip)
-                    SurfaceGenericSmall(
-                        page: page, block: .trip, title: day, period: text.range(trip.dates),
-                        label: text("Trip, \(day), open to view"))
-                } else {
-                    layout(trip)
-                }
+                layout(trip)
             } else {
                 SurfaceEmpty(page: page, block: .trip, title: text("No trip planned"))
             }
@@ -56,7 +49,7 @@ struct TripView: View {
         .widgetURL(SurfaceBlock.trip.link(page.content).url)
     }
 
-    /// A day count is not an amount, so it stays in hidden mode and in generic output.
+    /// A day count is not an amount, so it stays in hidden mode.
     private func days(_ trip: SystemSurfaceTrip) -> String {
         switch SystemSurfaceDisplay.tripPhase(trip.dates, on: page.day) {
         case .upcoming(let count): text("\(count) days to start")
@@ -64,9 +57,6 @@ struct TripView: View {
         case .ended: text("Trip ended")
         }
     }
-
-    /// Generic output names no trip.
-    private func title(_ trip: SystemSurfaceTrip) -> String { page.isGeneric ? name : trip.name }
 
     private func layout(_ trip: SystemSurfaceTrip) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -78,7 +68,7 @@ struct TripView: View {
                 }
                 Spacer(minLength: 0)
                 hero(trip)
-                Text(verbatim: title(trip)).font(.footnote.weight(.semibold)).lineLimit(1)
+                Text(verbatim: trip.name).font(.footnote.weight(.semibold)).lineLimit(1)
                 SurfaceCaption(text: text, facts: [text.range(trip.dates)], updated: page.updated, isCompact: true)
             } else {
                 SurfaceHeader(block: .trip, text: text, trailing: page.space)
@@ -87,7 +77,7 @@ struct TripView: View {
                     TripCover(size: 44)
                     VStack(alignment: .leading, spacing: 0) {
                         hero(trip)
-                        Text(verbatim: text("\(title(trip)) · \(text.range(trip.dates))"))
+                        Text(verbatim: text("\(trip.name) · \(text.range(trip.dates))"))
                             .font(.footnote.weight(.semibold))
                             .lineLimit(1)
                     }
@@ -152,7 +142,7 @@ struct TripView: View {
 
     private func label(_ trip: SystemSurfaceTrip) -> String {
         let range = text.range(trip.dates)
-        let head = text("\(name), \(page.space): \(title(trip)), \(days(trip)), \(range)")
+        let head = text("\(name), \(page.space): \(trip.name), \(days(trip)), \(range)")
         guard page.family == .systemMedium, !page.isHidden, let planned = trip.planned else {
             return page.isHidden ? text.clauses([head, text("amounts hidden")]) : head
         }

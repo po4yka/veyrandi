@@ -1298,26 +1298,26 @@ The host app SHALL be the only writer of one dated system surface snapshot. With
 
 ### Requirement: Lock Screen and StandBy output permission
 
-Lock Screen accessories, StandBy, and the trip Live Activity SHALL show only days, counts, and dates unless the person chose Names and amounts in Settings. Hidden mode and the app lock SHALL take priority over that choice. Permitted financial content SHALL be marked privacy sensitive.
+Widgets and Live Activities SHALL show generic content in all render contexts. They MAY show days, counts, and dates. They SHALL omit names, amounts, and financial marks, and SHALL provide no detailed-output preference.
 
 #### Scenario: Generic Lock Screen budget
 
-- **WHEN** the choice is Generic and the budget has 6 days left
-- **THEN** the inline accessory shows "Budget · 6 days left" with no amount
+- **WHEN** A budget widget has 6 days left in its selected period
+- **THEN** It can show the days left, and its title and accessibility label contain no budget name or amount
 
 #### Scenario: Live Activity after revocation
 
-- **WHEN** the person changes the choice to Generic during a trip
-- **THEN** the next submitted Live Activity content has the title Trip, no amount, and the day count
+- **WHEN** A named trip with a budget is in progress
+- **THEN** The Live Activity shows Trip and a day count, and its payload contains no trip name or amount
 
 ### Requirement: Upcoming-due notification
 
-Upcoming-due reminders SHALL be opt-in and separate from daily logging. Each SHALL use the generic title "Planned payment" and the body "Due tomorrow." unless amounts in notifications are permitted. Hidden mode SHALL remove the amount before the request is scheduled.
+Upcoming-due reminders SHALL be opt-in and separate from daily logging. Payment reminders SHALL contain the kind of event and when it occurs. They SHALL omit names and amounts, and the app SHALL remove previously delivered or pending financial notifications that carry details.
 
 #### Scenario: Generic reminder
 
-- **WHEN** reminders are on, amounts are not permitted, and Rent is due tomorrow
-- **THEN** the pending request has the title "Planned payment" and the body "Due tomorrow."
+- **WHEN** Reminders are on and Rent is due tomorrow
+- **THEN** The pending request has the title "Planned payment" and the body "Due tomorrow."
 
 ### Requirement: System surface links
 
@@ -1531,3 +1531,21 @@ The category chip field of an Expense or Income form SHALL show six active categ
 
 - **WHEN** a record is removed and the form opens again
 - **THEN** the count of its category does not include the removed record
+
+### Requirement: Scoped system output
+
+Widgets SHALL preserve their configured financial scope and distinguish render contexts.
+
+#### Scenario: Scoped widget output remains correct
+
+- **WHEN** A configured book or entity is unavailable
+- **THEN** The widget says that its configured content is unavailable and does not show another scope
+
+### Requirement: Platform session completion
+
+Audio and location work SHALL follow the lifetime of their requests. Background sync SHALL report actual changes and refresh affected mounted data. A temporarily busy space SHALL retain its pending link.
+
+#### Scenario: Platform session completion remains correct
+
+- **WHEN** The person stops audio, dismisses location, or receives a system link during work
+- **THEN** Work stops at the request boundary and valid pending navigation survives

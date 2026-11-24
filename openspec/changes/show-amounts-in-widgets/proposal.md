@@ -20,7 +20,7 @@ None.
 
 ### Modified Capabilities
 
-- `service-models`: the requirement "Lock Screen and StandBy output permission" is replaced by two requirements: one for amounts and names in widgets, and one that keeps generic content for the trip Live Activity.
+- `service-models`: the requirement "Lock Screen and StandBy output permission" is replaced by three requirements: one for amounts and names in widgets, one for the change of a privacy state, and one that keeps generic content for the trip Live Activity.
 
 ## Impact
 

@@ -10,14 +10,23 @@ struct SystemSurfaceDisplayTests {
             timeZoneID: "GMT", localeIdentifier: "en", amountsHidden: hidden, state: state)
     }
 
-    @Test func everyWidgetAudienceUsesGenericOutput() throws {
-        let audiences: [SystemSurfaceAudience] = [.homeScreen, .lockScreen, .standBy, .externalDisplay]
-        for hidden in [true, false] {
-            let value = try snapshot(.unavailable(.noSpace), hidden: hidden)
-            let locked = try snapshot(.locked, hidden: hidden)
-            #expect(audiences.allSatisfy { SystemSurfaceDisplay.disclosure(value, audience: $0) == .generic })
-            #expect(audiences.allSatisfy { SystemSurfaceDisplay.disclosure(locked, audience: $0) == .locked })
-        }
+    @Test func aWidgetShowsItsContentUnlessTheAppLockOrHiddenModeApplies() throws {
+        #expect(SystemSurfaceDisplay.disclosure(try snapshot(.unavailable(.noSpace))) == .shown)
+        #expect(SystemSurfaceDisplay.disclosure(try snapshot(.unavailable(.noSpace), hidden: true)) == .hidden)
+        // The app lock takes priority over hidden mode.
+        #expect(SystemSurfaceDisplay.disclosure(try snapshot(.locked)) == .locked)
+        #expect(SystemSurfaceDisplay.disclosure(try snapshot(.locked, hidden: true)) == .locked)
+    }
+
+    /// The host removes the snapshot and requests a reload of the widget timelines when this rule is true.
+    @Test func theSnapshotIsRevokedWhenHiddenModeComesOnOrTheAppLockIsOn() {
+        #expect(SystemSurfaceDisplay.revokesSnapshot(appLocked: false, wasHidden: false, isHidden: true))
+        #expect(SystemSurfaceDisplay.revokesSnapshot(appLocked: true, wasHidden: false, isHidden: false))
+        #expect(SystemSurfaceDisplay.revokesSnapshot(appLocked: true, wasHidden: true, isHidden: true))
+        // Hidden mode that stays on, goes off, or stays off keeps the snapshot; the next publication replaces it.
+        #expect(!SystemSurfaceDisplay.revokesSnapshot(appLocked: false, wasHidden: true, isHidden: true))
+        #expect(!SystemSurfaceDisplay.revokesSnapshot(appLocked: false, wasHidden: true, isHidden: false))
+        #expect(!SystemSurfaceDisplay.revokesSnapshot(appLocked: false, wasHidden: false, isHidden: false))
     }
 
     @Test func snapshotIsStaleOnlyAfterItsDay() throws {
@@ -68,16 +77,5 @@ struct SystemSurfaceDisplayTests {
         #expect(
             SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 2).map(\.date.day) == [24, 27])
         #expect(SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 1).map(\.date.day) == [24])
-    }
-    @Test func aBackgroundlessAccentedWidgetRemainsOnHomeAndCarPlayIsGeneric() {
-        let home = SystemSurfaceAudience.widget(
-            accessory: false, small: true, showsBackground: false, accented: true, vibrant: false)
-        let standBy = SystemSurfaceAudience.widget(
-            accessory: false, small: true, showsBackground: false, accented: false, vibrant: true)
-        let external = SystemSurfaceAudience.widget(
-            accessory: false, small: true, showsBackground: false, accented: false, vibrant: false)
-        #expect(home == .homeScreen)
-        #expect(standBy == .standBy)
-        #expect(external == .externalDisplay)
     }
 }

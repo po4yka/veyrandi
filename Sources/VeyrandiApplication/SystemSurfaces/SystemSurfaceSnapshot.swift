@@ -4,7 +4,7 @@ public import VeyrandiCore
 /// The one read that widgets, the Live Activity, notifications, and App Intents receive from the host app.
 ///
 /// The host app is its only writer. Privacy is applied before the snapshot leaves the app: an app lock
-/// removes all content, and hidden mode removes every amount and financial mark. Widgets render generic facts.
+/// removes all content, and hidden mode removes every amount and financial mark. A widget shows the rest.
 public struct SystemSurfaceSnapshot: Hashable, Sendable, Codable {
     public enum State: Hashable, Sendable, Codable {
         /// The app lock is on. No figure, name, or count leaves the app.

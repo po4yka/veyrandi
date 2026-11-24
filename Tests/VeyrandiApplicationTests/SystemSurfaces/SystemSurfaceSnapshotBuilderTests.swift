@@ -99,6 +99,18 @@ struct SystemSurfaceSnapshotBuilderTests {
         #expect(chosen?.spent?.money == (try fixture.eur("0")))
     }
 
+    /// The Home Screen budget scenario: the snapshot carries the name, the amount left, and the days left.
+    @Test func shownSnapshotCarriesTheNameAndTheAmountLeftOfTheBudget() throws {
+        let fixture = try SystemSurfaceFixture()
+        let snapshot = SystemSurfaceSnapshotBuilder.snapshot(try fixture.input())
+        #expect(SystemSurfaceDisplay.disclosure(snapshot) == .shown)
+        let json = try #require(String(bytes: SystemSurfaceSnapshotFile.encode(snapshot), encoding: .utf8))
+        let budget = try #require(snapshot.spaces.first?.budget)
+        #expect(json.contains("\"\(budget.name)\""))
+        #expect(json.contains("\"399.5\"") || json.contains("\"399.50\""))
+        #expect(budget.daysLeft == 6)
+    }
+
     @Test func hiddenSnapshotHoldsNoAmountAndNoFinancialMark() throws {
         let fixture = try SystemSurfaceFixture()
         let trip = try fixture.trip("Now", from: fixture.day(9, 22), to: fixture.day(9, 26))
@@ -108,6 +120,7 @@ struct SystemSurfaceSnapshotBuilderTests {
             Issue.record("A hidden snapshot keeps its content.")
             return
         }
+        #expect(SystemSurfaceDisplay.disclosure(snapshot) == .hidden)
         #expect(content.budget?.daysLeft == 6)
         #expect(content.trip?.name == "Now")
         #expect(content.accounts?.rows.count == 2)
@@ -135,6 +148,7 @@ struct SystemSurfaceSnapshotBuilderTests {
         let fixture = try SystemSurfaceFixture()
         let snapshot = SystemSurfaceSnapshotBuilder.snapshot(try fixture.input(locked: true))
         #expect(snapshot.state == .locked)
+        #expect(SystemSurfaceDisplay.disclosure(snapshot) == .locked)
         let json = try #require(String(bytes: SystemSurfaceSnapshotFile.encode(snapshot), encoding: .utf8))
         #expect(!json.contains("Home"))
         #expect(!json.contains("Food"))
