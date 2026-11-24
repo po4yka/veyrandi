@@ -212,8 +212,10 @@
             .accessibilityValue(Text(verbatim: amount))
         }
 
-        private func edge(_ path: KeyPath<CGRect, CGFloat>, set: @escaping (CGFloat) -> Void) -> Binding<CGFloat> {
-            Binding(get: { crop[keyPath: path] }, set: set)
+        private typealias EdgeSetter = @MainActor (CGFloat) -> Void
+
+        private func edge(_ path: KeyPath<CGRect, CGFloat>, set: @escaping EdgeSetter) -> Binding<CGFloat> {
+            Binding(get: { crop[keyPath: path] }, set: { set($0) })
         }
 
         private var footer: some View {
