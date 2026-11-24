@@ -120,6 +120,59 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(account.label.contains("1,000.00"), "Pause, Resume and End move no cash: \(account.label).")
     }
 
+    /// Approve shows the undo banner. Undo removes the record, and the payment is pending again.
+    func testUndoAfterApproveReturnsThePendingPayment() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createAccount(app)
+        shellTabButton(.planning, in: app).tap()
+        let new = revealRootMoreItem("native.repeating.new", in: app)
+        new.tap()
+        let name = app.textFields["native.repeating.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Rent")
+        let amount = app.textFields["native.repeating.amount"]
+        amount.tap(); amount.typeText("40")
+        app.buttons["native.repeating.save"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.repeating.row."))
+            .firstMatch
+        openRule(row, in: app)
+        let payment = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.occurrence.row."))
+            .firstMatch
+        XCTAssertTrue(payment.waitForExistence(timeout: shellTimeout))
+        payment.tap()
+
+        let approve = app.buttons["native.occurrence.approve"]
+        XCTAssertTrue(approve.waitForExistence(timeout: shellTimeout))
+        approve.tap()
+        let confirm = app.buttons["native.occurrence.approve.confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["Approved"].waitForExistence(timeout: shellTimeout))
+        let notice = app.staticTexts["native.record.notice"].firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout), "Approve must show the undo banner.")
+        XCTAssertEqual(notice.label, "Payment approved")
+        XCTAssertTrue(app.buttons["native.record.notice.close"].firstMatch.exists)
+
+        // The stack under the sheet shows the same banner; the copy in the sheet is the one that a tap can reach.
+        let banners = app.buttons.matching(identifier: "native.record.undo").allElementsBoundByIndex
+        let undo = banners.first(where: \.isHittable)
+        XCTAssertNotNil(undo, "Undo must be reachable in the sheet.")
+        undo?.tap()
+        XCTAssertTrue(approve.waitForExistence(timeout: shellTimeout), "The payment must be pending again.")
+        XCTAssertFalse(app.staticTexts["Approved"].exists)
+        XCTAssertTrue(notice.waitForNonExistence(timeout: shellTimeout), "A done Undo closes the banner.")
+
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["native.repeating.done"].tap()
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        revealNativeOverview(account, in: app)
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(account.label.contains("1,000.00"), "Undo must return the balance: \(account.label).")
+    }
+
     private func openRule(_ row: XCUIElement, in app: XCUIApplication) {
         scrollTo(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()

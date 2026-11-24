@@ -22,6 +22,6 @@ None.
 
 ## Impact
 
-- Code: `Sources/VeyrandiApplication/Planning/NativeOccurrenceCommands.swift` (an inverse command of Approve), the Planning occurrence views, and the existing undo banner of the design system.
+- Code: `Sources/VeyrandiApplication/Planning/NativeOccurrenceApprovalUndo.swift` (an inverse command of Approve), the Planning occurrence sheet, the record undo notice and its banner, and one ledger rule in `Sources/VeyrandiCore/Domain/Planning/RepeatingPayment.swift` (an update can drop a stored entry whose outcome is a record).
 - Text: one banner message and one stale-state message in the String Catalog, in English and Russian.
 - No schema change: the record and the occurrence outcome already exist.
