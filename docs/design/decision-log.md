@@ -146,7 +146,7 @@ The owner answered the last four open rows of section 15.
 - The aurora loop also runs on a pushed page, as on a root (section 10; the [Lumen foundation](overview-visual-foundation.md)). Not built.
 - While a sheet is open, the light of the page below stays visible and its loop stops. It continues from the same frame when the sheet closes (sections 9 and 10). Not built.
 - With Reduce Motion, the light of the old page cross-fades to the light of the new page with no movement, in the reduced duration (section 10). Not built.
-- "Recently" for the category chips is the last 90 days. Categories with an equal count are in order of their names; with no record in the period, the order is by name (section 6; `docs/product-decisions.md`). Not built: the code counts all records.
+- "Recently" for the category chips is the last 90 days. Categories with an equal count are in order of their names; with no record in the period, the order is by name (section 6; `docs/product-decisions.md`).
 - The owner asked for the glass marker of the reference images on line charts. A selected value on the net worth chart, and on each trend line that takes a selection, shows a small round marker of floating glass on the line, with a solid dot in the tint and a dotted guide down to the baseline (sections 5 and 10). From the decision of 2026-10-17, these stay: the 36 pt magnifier of the Over time columns while the finger is down, the readout as the source of truth, the fast duration, and no lens with Reduce Motion. A column has no line for the marker to sit on, so Over time keeps the magnifier. Built.
 
 The owner reviewed SwiftUI prototypes of the top of a root and selected the plain type period row.
@@ -166,3 +166,10 @@ The owner answered the open point of the widget amounts decision of 2026-11-22.
 
 - Hidden mode and the app lock reach a widget at its next render. When one of them comes on, the app removes the snapshot and requests a reload of the widget timelines at once. The system gives no confirmation of a reload, so an earlier render with amounts can stay visible on an unlocked device until the system renders the widget again. On a locked device the system mask covers the values (section 16, Privacy; `docs/product-decisions.md`).
 - The widget amounts of 2026-11-22 are built. The Budget widget shows the name of its budget in its header (section 16, Header).
+
+The owner answered the open questions of the design review of the period row (section 3).
+
+- Only the period names are fainter with distance. A result caption keeps the full secondary ink at every distance.
+- The trailing edge of the row keeps its fade. A mask that fades text out at a scroll edge is allowed: it draws no color, so it is not a gradient of the rule of 2026-11-23.
+- A period keeps one width in both states, so the row does not move when the selection changes. The gaps between the names stay slightly uneven.
+- The current month, when it is not selected, shows its result to date with the words "in progress" after it. A month after today shows no result.

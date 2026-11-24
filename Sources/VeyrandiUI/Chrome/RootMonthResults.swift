@@ -29,7 +29,8 @@
 
             /// Income minus expense of each month in the reporting currency. A month has no entry when it has no
             /// income, expense, or refund record, or when one of those amounts has no accepted value in that
-            /// currency. A result of zero has no sign.
+            /// currency. A result of zero has no sign. The month of today shows its result to date and states that
+            /// the month is in progress.
             func captions() -> [NativeStoryMonth: String] {
                 let localizer = Localizer(locale: locale)
                 var captions: [NativeStoryMonth: String] = [:]
@@ -61,8 +62,11 @@
                                 || OverviewPresentation.wasRounded(report.value?.totals.netSpending)
                         } ?? false
                     let estimated = incomeEstimated || expenseEstimated
-                    captions[month] =
+                    let result =
                         (estimated ? "\u{2248}\u{00A0}" : "") + localizer.money(totals.difference, signed: true)
+                    captions[month] =
+                        month == NativeStoryMonth(containing: today)
+                        ? result + " · " + localizer("in progress") : result
                 }
                 return captions
             }

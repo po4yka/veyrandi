@@ -46,7 +46,7 @@ Income, expense, transfer, and planning records retain distinct semantics.
   the data needs no new field. **Owner
   decision (2026-11-23):** "recently" is the last 90 days, and categories with an
   equal count are in order of their names. With no record in the period, the order
-  is by name. Not built: the code counts all records. Chips
+  is by name. Chips
   wrap to at most two lines. A second tap on the selected chip clears the category.
   A matching payee rule shows its result as selected, with "From rule:" and the
   payee. At AX3 and larger, the form keeps the category row. The period that

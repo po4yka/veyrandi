@@ -161,6 +161,9 @@
                         }
                         .disabled(scope.period.start <= today && today <= scope.period.end)
                     })
+            } else {
+                // No row: the collapsed bar shows no period.
+                Color.clear.frame(height: 0).preference(key: NativeRootPeriodName.self, value: "")
             }
         }
 

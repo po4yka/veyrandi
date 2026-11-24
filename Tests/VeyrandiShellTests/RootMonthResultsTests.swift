@@ -20,11 +20,25 @@
             return (input, september, august)
         }
 
-        @Test("A month shows the difference that Overview shows for it, with the estimate mark")
+        @Test("The month of today shows the difference that Overview shows for it, and states that it is in progress")
         func monthWithRecords() async throws {
             let (input, september, _) = try await input(rates: true)
-            // Overview shows this figure for September of the example book.
-            #expect(input.captions()[september] == "\u{2248}\u{00A0}+€1,979.03")
+            // Overview shows this figure for September of the example book. Today is 24 September.
+            #expect(input.captions()[september] == "\u{2248}\u{00A0}+€1,979.03 · in progress")
+        }
+
+        @Test("Only the month of today states that it is in progress, in the language of the row")
+        func monthInProgress() throws {
+            let book = try MonthBook()
+            let events = try [
+                book.event(.income, "100", month: 9), book.event(.expense, "40", month: 9),
+                book.event(.income, "100", month: 8), book.event(.expense, "40", month: 8),
+            ]
+            let english = try book.input(events: events).captions()
+            #expect(try english[book.month(9)] == "+€60.00 · in progress")
+            #expect(try english[book.month(8)] == "+€60.00")
+            let russian = try book.input(events: events, locale: Locale(identifier: "ru_RU")).captions()
+            #expect(try russian[book.month(9)] == "+60,00\u{00A0}€ · период не завершён")
         }
 
         @Test("A month with no income or expense record has no result")
