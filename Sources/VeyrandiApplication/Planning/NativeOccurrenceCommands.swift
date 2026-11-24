@@ -10,7 +10,8 @@ public struct NativeOccurrenceStamp: Hashable, Sendable {
     }
 }
 
-/// How to take one change back. Approve and Record have none: the user moves their record to Trash.
+/// How to take one change back. Record has none: the user moves the record to Trash. Approve has its own receipt,
+/// `NativeOccurrenceApproval`.
 public enum NativeOccurrenceUndo: Hashable, Sendable {
     case override(plan: EntityID<RepeatingPayment>, slot: FinancialDate, previous: CalendarOverride?)
     case unlink(plan: EntityID<RepeatingPayment>, coverage: EntityID<PaidCoverage>)
