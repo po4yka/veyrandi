@@ -64,13 +64,17 @@
         }
     }
 
-    /// The six most used categories of the kind as chips. The picker below holds All.
+    /// The six categories of the kind that the records of the last 90 days use most, as chips. The picker below
+    /// holds All.
     struct NativeEntryCategoryChipRow: View {
         let entry: NativeEntrySession
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
-            if let book = entry.ledger.book, let draft = entry.draft {
-                let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book)
+            if let book = entry.ledger.book, let draft = entry.draft,
+                let today = NativeFinancialDay.current(referenceDate)
+            {
+                let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book, today: today)
                 if !chips.isEmpty {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {

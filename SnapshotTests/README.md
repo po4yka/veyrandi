@@ -1,20 +1,20 @@
 # Shell snapshot tests
 
-These seven XCTest cases compare hosted renders of the app shell with reviewed PNG baselines. A hosted render draws no tab bar, sidebar, toolbar items, or glass (see "Evidence limits"), so each case hosts content that the software renderer can draw. `ShellSnapshotContent` is the root chrome: the large title and the space name in the tint. It has no toolbar, no avatar, and no root content: the root content needs a ledger session, so the installed-app UI tests check it.
+These seven XCTest cases compare hosted renders of the app shell with reviewed PNG baselines. A hosted render draws no tab bar, sidebar, toolbar items, or glass (see "Evidence limits"), so each case hosts content that the software renderer can draw. `ShellSnapshotContent` is the large title of a root. It has no toolbar, no avatar, and no root content. The avatar is the one place that shows the space, so no hosted image shows it; the root content needs a ledger session, so the installed-app UI tests check it.
 
 | Case | Hosted content | Fixed layout | Scale | Appearance | Dynamic Type | Locale |
 | --- | --- | --- | --- | --- | --- | --- |
-| `testShellPhoneLight` | Overview root, space "Personal" | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
-| `testShellPhoneDark` | Overview root, space "Personal" | iPhone 13 Pro portrait | 3 | Dark | Large | `en_US_POSIX` |
-| `testShellPhoneAccessibility5` | Overview root, space "Household budget" | iPhone 13 Pro portrait | 3 | Light | Accessibility 5 (maximum) | `en_US_POSIX` |
-| `testShellPhoneRussian` | Planning root, space "Личное" | iPhone 13 Pro portrait | 3 | Light | Large | `ru_RU` |
-| `testShellPadPortrait` | Overview root, space "Personal" | iPad Pro 11 portrait | 2 | Light | Large | `en_US_POSIX` |
-| `testShellPadLandscape` | Overview root, space "Personal" | iPad Pro 11 landscape | 2 | Light | Large | `en_US_POSIX` |
+| `testShellPhoneLight` | Overview root | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
+| `testShellPhoneDark` | Overview root | iPhone 13 Pro portrait | 3 | Dark | Large | `en_US_POSIX` |
+| `testShellPhoneAccessibility5` | Overview root | iPhone 13 Pro portrait | 3 | Light | Accessibility 5 (maximum) | `en_US_POSIX` |
+| `testShellPhoneRussian` | Planning root | iPhone 13 Pro portrait | 3 | Light | Large | `ru_RU` |
+| `testShellPadPortrait` | Overview root | iPad Pro 11 portrait | 2 | Light | Large | `en_US_POSIX` |
+| `testShellPadLandscape` | Overview root | iPad Pro 11 landscape | 2 | Light | Large | `en_US_POSIX` |
 | `testPrivacyCover` | Direct `PrivacyCover` surface, without a synthetic scene or window | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
 
 Each case builds a fixed `ShellState` and hosts the content with the environment that `AppShell` gives (the shared `shellEnvironment(_:)` modifier: the state, the Hide amounts value, and the tint), UTC, and no animation. `SnapshotVerification.swift` holds the profile guard, the baseline directory, the recording flag, and the comparison for this file and for `DifferenceCardSnapshotTests`. `testPrivacyCover` compares only the production cover surface with its reviewed image. It does not exercise the scene/window integration, trigger, or native sheet coverage. The duplicate `testPrivacyCoverSheet` and its two identical baselines were retired when the cover moved above native presentation boundaries; a hosted synthetic scene cannot prove that wiring. Installed `ShellPrivacyCoverTests` prove the root and Settings cards and mutation of the sole AppShell integration.
 
-A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text recognition on the maximum-text render of the Overview root. It checks that the title "Overview" and the space name "Personal" are readable at that size. Two more tests check the reading order of the recognized text.
+A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text recognition on the maximum-text render of the Overview root. It checks that the title "Overview" is readable at that size. Two more tests check the reading order of the recognized text.
 
 `DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the `add-summary-card` change. Each renders at its content size at 3x with synthetic
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
@@ -52,7 +52,7 @@ that reference and comparison need the same Simulator environment. See the
 Each case fixes the device layout, safe area, display scale, appearance, content
 size, left-to-right layout, locale, and UTC time zone. The SwiftUI
 transaction disables animation. Images use exact pixel comparison. The hosted views are
-real app views (the root title, the space name and the privacy cover surface) and have no invented product data.
+real app views (the root title and the privacy cover surface) and have no invented product data.
 
 ## Baseline review
 

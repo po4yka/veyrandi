@@ -355,9 +355,10 @@
                     ledger.book?.events.map(\.dates.financialDate).min() ?? today,
                     ledger.book?.openings.map(\.date).min() ?? today)
                 let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
+                // The system large title starts 16 points from the edge in a compact width and 20 in a regular one.
                 RootMonthRow(
                     identifier: "native.overview.period", bounds: earliest...latest, today: today,
-                    selected: NativeStoryMonth(containing: day), inset: Lumen.pageMargin
+                    selected: NativeStoryMonth(containing: day), inset: widthClass == .regular ? Lumen.pageMargin : 16
                 ) { month in
                     guard let next = month.displayDate(in: .current) else { return }
                     chartMotion.request()
