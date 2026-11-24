@@ -21,6 +21,7 @@
                     // Two tiles stand side by side while each line of each tile fits. More tiles, an accessibility
                     // text size, or a line that does not fit stacks them.
                     let stack = VStack(spacing: Lumen.cardGap) { tiles(sideBySide: false) }
+                        .fixedSize(horizontal: false, vertical: true)
                     if totals.lines.count > 2 || textSize.isAccessibilitySize {
                         stack
                     } else {
@@ -79,7 +80,8 @@
             let value = Text(verbatim: Localizer(locale: locale).money(money, signed: false)).monospacedDigit()
             if stacked {
                 label
-                value
+                // A figure wider than the tile continues on the next line; no figure is cut.
+                value.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     label
@@ -105,6 +107,32 @@
                 .joined(separator: ", ")
         }
     }
+
+    #if DEBUG
+        extension NativeTransactionTotals {
+            /// The totals of a preview or a render check.
+            init(lines: [Line]) { self.lines = lines }
+
+            /// Three currencies with long figures: the tiles stack, and each line must fit.
+            static func threeCurrencies() throws -> Self {
+                let sides: [(String, String, Currency)] = [
+                    ("1234567.89", "234567.80", .eur), ("0", "150.71", .gel), ("98765.40", "100000", .usd),
+                ]
+                return try .init(
+                    lines: sides.map { income, expense, currency in
+                        let income = try Money(income, currency: currency)
+                        let expense = try Money(expense, currency: currency)
+                        return .init(income: income, expense: expense, difference: try income.subtracting(expense))
+                    })
+            }
+        }
+
+        #Preview("Three currencies") {
+            if let totals = try? NativeTransactionTotals.threeCurrencies() {
+                NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
+            }
+        }
+    #endif
 
     /// `Today · Thu 24 Sep` and the income and expense of the day. A year shows only outside the current year.
     struct NativeTransactionDayHeader: View {
