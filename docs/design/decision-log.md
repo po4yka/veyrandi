@@ -159,3 +159,12 @@ The owner reviewed SwiftUI prototypes of the top of a root and selected the plai
 - The collapsed navigation bar shows the selected period, not the space name (section 3).
 - The period names of the row use the Title 2 style, as in the accepted prototype. This is an exception to the system text styles of section 2 for this row.
 - The space-name glass capsule of 2026-11-22 has no subject now (section 9).
+
+## 2026-11-24
+
+The owner answered the open questions of the design review of the period row (section 3).
+
+- Only the period names are fainter with distance. A result caption keeps the full secondary ink at every distance.
+- The trailing edge of the row keeps its fade. A mask that fades text out at a scroll edge is allowed: it draws no color, so it is not a gradient of the rule of 2026-11-23.
+- A period keeps one width in both states, so the row does not move when the selection changes. The gaps between the names stay slightly uneven.
+- The current month, when it is not selected, shows its result to date with the words "in progress" after it. A month after today shows no result.
