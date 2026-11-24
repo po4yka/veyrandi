@@ -32,14 +32,31 @@ A widget SHALL show the amounts and names of its block on the Home Screen, on th
 
 #### Scenario: Hidden mode
 
-- **WHEN** hidden mode is on and a widget is shown on the Home Screen, on the Lock Screen, or in StandBy
+- **WHEN** hidden mode is on and a widget is rendered for the Home Screen, the Lock Screen, or StandBy
 - **THEN** the widget shows no amount, no sign, and no financial mark
 - **AND** its accessibility label contains no amount
 
 #### Scenario: App lock
 
-- **WHEN** the app lock is on
-- **THEN** each widget shows its name, the lock symbol, and Locked with no figure
+- **WHEN** the app lock is on and a widget is rendered
+- **THEN** the widget shows its name, the lock symbol, and Locked with no figure
+
+### Requirement: Widget privacy state change
+
+When hidden mode or the app lock comes on, the app SHALL remove the system surface snapshot and request a new render of each widget. The new state SHALL apply to a widget at its next render.
+
+#### Scenario: Hidden mode comes on
+
+- **WHEN** the person turns on hidden mode while a widget shows amounts
+- **THEN** the app removes the snapshot and requests a reload of all widget timelines
+- **AND** the next render of the widget shows no amount
+- **AND** an earlier render can stay visible on an unlocked device until that render
+
+#### Scenario: App lock comes on
+
+- **WHEN** the person turns on the app lock while a widget shows amounts
+- **THEN** the app removes the snapshot and requests a reload of all widget timelines
+- **AND** the next render of the widget shows its name, the lock symbol, and Locked
 
 ### Requirement: Generic Live Activity content
 

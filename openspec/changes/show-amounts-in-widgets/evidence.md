@@ -1,60 +1,105 @@
 # Evidence
 
-Revision: `4cdfc9e0` (branch `claude/widget-amounts-a09597`), 2026-11-24. No code is changed. The two
-preconditions of task group 1 do not pass, so the build did not start.
+Branch `claude/widget-amounts-a09597`, 2026-11-24. Code commit `ba814e10`; `main` merged in at `bac3b189`
+(`b79ec1a6`) and `23a77e12` (`3ffe4584`). The Simulator is a dedicated iPhone 17 with iOS 27.0.
 
-## 1.1 Archive of `fix-native-audit`: not done, the archive gate fails
+## Commands
 
-| Command | Result |
-| --- | --- |
-| `./tools/openspec.sh validate fix-native-audit --strict --no-interactive` | exit 0, "Change 'fix-native-audit' is valid" |
-| `./tools/openspec.sh list --json` | `fix-native-audit`: 21 of 21 tasks, status complete |
-| `ls -la openspec/changes/fix-native-audit` | `.openspec.yaml`, `design.md`, `proposal.md`, `specs`, `tasks.md`; no `evidence.md` |
-| `git log --all --oneline -- openspec/changes/fix-native-audit/evidence.md` | no commit |
+| Id | Command | Revision | Result |
+| --- | --- | --- | --- |
+| T1 | `swift test --filter SystemSurface` | `bac3b189` | exit 0; 54 tests in 9 suites passed |
+| L | `./tools/lint.sh` | `bac3b189` | exit 0 |
+| U | `./tools/test-ios.sh ui VeyrandiUITests/NativeTripLiveActivityTests VeyrandiUITests/NativeSurfaceLinkTests` | `bac3b189` | exit 0; 2 of 2 tests passed |
+| A | `./tools/analyze.sh --changed-since 4cdfc9e0` | `4cdfc9e0` with the edits of `ba814e10` | exit 1; see "Analysis lane" |
+| S | `python3 tools/verify-skills.py` | `8b513643` | exit 0; "Verified 43 skills" |
+| V | `./tools/openspec.sh validate show-amounts-in-widgets --strict --no-interactive` | `23a77e12` | exit 0, valid |
 
-The project archive gate (`.agents/skills/openspec-archive-change/SKILL.md`, step 5) requires an `evidence.md`
-that records the actual commands and results. `fix-native-audit` has no such file in this branch, in the Git
-history, or in the shared checkout. The change is not archived, and the canonical requirement "Lock Screen and
-StandBy output permission" keeps its earlier text.
+The second merge of `main` (`3ffe4584`) changed no file of the widgets, of `App/SystemSurfaces`, of
+`Sources/VeyrandiApplication/SystemSurfaces`, or of their tests, so T1, L, and U were not run again.
 
-## 1.2 Audit finding: the system mask does not cover all of its risk
+## Analysis lane
 
-The finding, from `openspec/changes/fix-native-audit/design.md`:
+`./tools/analyze.sh` stopped at its compiler-log check with one first-party warning:
+`Sources/VeyrandiUI/Capture/NativeCaptureImageInput.swift:216:56: warning: passing non-Sendable parameter 'set' to
+function expecting a '@Sendable' closure`. This change does not touch that file; the warning is on `main`
+(`4cdfc9e0`), and the archived change `order-category-chips-by-frequency` records the same stop. Before the stop,
+the fresh unsigned test builds of the `Veyrandi` and `VeyrandiStoreKit` schemes passed (`TEST BUILD SUCCEEDED` two
+times), which compiles the widget extension and each changed file, with no warning in a changed file. The semantic
+analysis groups of the 16 changed files did not run.
 
-> Keep explicit widget selections and apply privacy before publishing. System-cached output needs a safe
-> projection because refresh has no delivery acknowledgement.
+## Tasks
 
-What the code history shows:
+- 1.1: `fix-native-audit` got its evidence file and was archived on 2026-11-24, after each stated check of its 21
+  tasks ran again (see its `evidence.md`). The canonical requirement "Lock Screen and StandBy output permission"
+  had its text in `openspec/specs/service-models/spec.md` after that archive.
+- 1.2: the audit finding is in `openspec/changes/archive/2026-11-24-fix-native-audit/design.md`: system-cached
+  output needs a safe projection, because a reload request has no delivery acknowledgement. The system mask covers
+  an earlier render only on a locked device. On an unlocked device an earlier render with amounts can stay after
+  hidden mode or the app lock comes on, until WidgetKit renders the widget again. The owner accepted this interval
+  on 2026-11-24. It is recorded in the requirement "Widget privacy state change", in `design.md` (Risks), in
+  DESIGN.md section 16 (Privacy), in `docs/design/decision-log.md`, and in `docs/product-decisions.md`.
+- 2.1: T1. `aWidgetShowsItsContentUnlessTheAppLockOrHiddenModeApplies` covers the three states. The audience type
+  is removed, because each surface uses one rule. `theSnapshotIsRevokedWhenHiddenModeComesOnOrTheAppLockIsOn`
+  covers the rule that removes the snapshot and requests the reload. The Live Activity projection test
+  `activityKitReceivesOnlyDayCountAndPresentation` stays and passes.
+- 2.2: T1. The snapshot carried the amounts and names before this change. `shownSnapshotCarriesTheNameAndTheAmountLeftOfTheBudget`,
+  `hiddenSnapshotHoldsNoAmountAndNoFinancialMark`, `hiddenSnapshotHoldsNoSpendingCategory`, and
+  `lockedSnapshotHoldsNoContent` pass. On the Simulator, the hidden snapshot file had no `amount` field.
+- 3.1 and 3.2: the project has no widget unit-test target, so the task text now names the checks that ran: the
+  build of the widget extension (A, U), the static review, and the captures of 4.1. The root of each widget is
+  privacy sensitive when its content is shown.
+- 4.1: open. Four captures match their scenarios; the capture of the system mask on a locked device is not
+  possible on the Simulator (see "Captures"). The task stays unchecked, and the change stays active, until a
+  physical device with a passcode shows the mask.
+- 4.2: see "Privacy review".
+- 4.3: S. The four "not built" notes are removed, and `skills-lock.json` has the new hashes of the changed skill
+  file.
+- 4.4: V.
 
-- `0e14a6ce` (2026-11-22 10:58) removed the snapshot from the timeline entry, made the view read the snapshot
-  file when WidgetKit renders it, and added `SystemSurfaceSnapshotWriter.invalidate()`, which deletes the file
-  and asks for a reload before a more private state appears. `Widgets/SurfaceTimeline.swift` records the
-  reason: "WidgetKit can retain this entry after the app withdraws access."
-- `eab43174` (2026-11-22 11:07) then made `SystemSurfaceDisplay.disclosure` return generic for each audience,
-  because a reload request is not a guarantee that the system replaced its rendered output.
+## Captures
 
-The risk: after the person turns on hidden mode or the app lock, the system can show a widget view that it
-rendered before, with amounts and names, until WidgetKit renders the widget again. The app cannot confirm that
-render and cannot force it.
+Synthetic data only: one account "Main" with 2500 EUR and one budget "Groceries" with a 400 EUR limit, in an
+isolated test store. The images stay in the ignored `.local-output/` folder.
 
-| Case | Covered by the system mask |
-| --- | --- |
-| Locked device, Lock Screen or StandBy: the old render has privacy-sensitive content, and the system covers it when it shows the widget | Yes |
-| Unlocked device, Home Screen, Today View, or unlocked Lock Screen: the old render stays visible after hidden mode or the app lock comes on | No |
+| Capture | Observed | Scenario |
+| --- | --- | --- |
+| Home Screen, Budget small | "Groceries", "€400", "Nov · Remaining", "29 days left", pace bar | Unlocked device: matches |
+| Home Screen, Budget small, hidden mode on | "Groceries", "€••••", "Nov · Remaining", "29 days left", no pace mark | Hidden mode: matches |
+| Lock Screen, Budget rectangular, hidden mode on | "Budget · Nov", "29 days left", no amount | Hidden mode: matches |
+| Lock Screen, Budget rectangular | "Budget · Nov", "€400 left · 29 days", pace bar | Unlocked device: matches |
+| Lock Screen, Budget rectangular, locked device | Not possible | Locked device: not verified |
 
-The scenarios "Hidden mode" and "App lock" of this change require no amount in those states. With detailed
-widget content, the app cannot hold them at each moment on an unlocked device. Generic content removed this
-risk, because no render held an amount.
+The Simulator has no passcode, so it has no locked state with data protection, and the system does not apply the
+privacy mask. After the lock button, the Lock Screen showed the same content as before. The scenario "Locked
+device" needs a physical device with a passcode.
 
-Task 1.2 tells the builder to return to the owner in this case. Options for the owner:
+Hidden mode reached the Home Screen widget at the next render after the app wrote the snapshot and requested the
+reload; the capture a few seconds later showed the masked amount.
 
-1. Accept the interval: hidden mode and the app lock apply to a widget at its next render. Record this in the
-   design and in the scenarios.
-2. Keep generic widget content, and close this change.
-3. Show amounts only on the surfaces where the interval is acceptable to the owner.
+## Privacy review
 
-## Not started
+Read-only review by the project privacy reviewer on the patch of `ba814e10`. No blocker.
 
-Task groups 2, 3, and 4. Notes for the build: the snapshot already carries the amounts and names (the intents
-read them), and the detailed widget views with their accessible strings are in `Widgets/`. The disclosure rule
-in `SystemSurfaceDisplay.disclosure` is the main code change.
+- Data at rest: no new data. The snapshot carried the amounts and names before this change, for the intents.
+- Storage: App Group container `group.dev.po4yka.veyrandi`, file `SystemSurfaces/snapshot.json`, protection class
+  `completeUntilFirstUserAuthentication`. The file is not excluded from a device backup.
+- Hidden mode writes no amount, and the app lock writes no content.
+- No change to logs, network, entitlements, usage descriptions, or the privacy manifest. The trip Live Activity
+  is not changed.
+- Low, earlier than this change, not fixed: `SystemSurfaceSnapshotWriter.removeSnapshot` ignores a file removal
+  error.
+
+## Code review
+
+Independent static review of the patch. Fixed: two preview names; the spoken label of the hidden Budget widget
+now includes the budget name; the root privacy mark now applies on each surface when content is shown, so an
+inner view cannot cancel it. Not fixed, earlier than this change: with the app lock preference on, each trigger
+removes the snapshot and requests a reload, which uses the reload budget.
+
+## Not verified
+
+- The system mask on a locked device, Always-On display, StandBy, and CarPlay: need a physical device.
+- VoiceOver on a widget on a locked device.
+- The interval before WidgetKit applies a reload on a device under load.
+- The semantic analysis groups (see "Analysis lane"), the full `./tools/check.sh` gate, and the complete `ui`,
+  `ipad`, `e2e`, and `snapshot` lanes.
