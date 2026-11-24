@@ -168,3 +168,8 @@ The owner answered the open questions of the design review of the period row (se
 - The trailing edge of the row keeps its fade. A mask that fades text out at a scroll edge is allowed: it draws no color, so it is not a gradient of the rule of 2026-11-23.
 - A period keeps one width in both states, so the row does not move when the selection changes. The gaps between the names stay slightly uneven.
 - The current month, when it is not selected, shows its result to date with the words "in progress" after it. A month after today shows no result.
+
+The owner answered the question of the contrast gate about the system secondary style (section 9).
+
+- Text on the page, the veil, and the card uses the secondary ink (`Lumen.secondaryInk`), not the system `.secondary` style, which is below 4.5:1 there in light appearance.
+- Each screen slice of `extend-surface-layers` makes this replacement on the screens that it moves. No separate change replaces all uses at once.
