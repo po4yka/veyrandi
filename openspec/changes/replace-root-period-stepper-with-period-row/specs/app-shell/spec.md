@@ -342,7 +342,8 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 #### Scenario: No drawn marks
 
 - **WHEN** the row is shown in light or dark appearance
-- **THEN** it shows no glow, gradient, colored mark, or shape behind or between its words
+- **THEN** it shows no glow, color gradient, colored mark, or shape behind or between its words
+- **AND** the only fade is the mask that fades the text out at the trailing edge
 - **AND** no period overlaps another period or its caption
 
 #### Scenario: Same place on each root
@@ -447,6 +448,27 @@ Each period other than the selected one SHALL show its net result as a caption: 
 
 - **WHEN** amounts are hidden
 - **THEN** no period shows a result
+
+### Requirement: Current month and distant captions
+
+The caption of the month of today SHALL show the result to date and the words "in progress" after it. A month after today SHALL show no result. A caption SHALL keep the full secondary text color at every distance from the selected period.
+
+#### Scenario: Current month in progress
+
+- **WHEN** today is 24 September 2026, August is selected, and September has a net result to date of 60.00 EUR
+- **THEN** the caption of "September" shows a positive result of 60 EUR and the words "in progress"
+- **AND** the caption of an earlier month shows its result with no such words
+
+#### Scenario: Month after today
+
+- **WHEN** a month after the month of today has a record
+- **THEN** that month shows its name and no result
+
+#### Scenario: Caption at a distance
+
+- **WHEN** a period three places after the selected period has a result
+- **THEN** its name is fainter than the name next to the selected period
+- **AND** its caption has the same text color as the caption next to the selected period
 
 ### Requirement: Collapsed period subtitle
 
