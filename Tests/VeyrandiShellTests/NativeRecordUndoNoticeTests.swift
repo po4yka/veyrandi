@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+@testable import VeyrandiUI
 
 @MainActor
 struct NativeRecordUndoNoticeTests {
@@ -119,5 +119,22 @@ struct NativeRecordUndoNoticeTests {
         #expect(copy.eventID != event.id && copy.original == nil && copy.date == day)
         #expect(copy.amountText == "12.50" && copy.source == event.movements.first?.accountUnit)
         #expect(await repository.commands.count == before, "Nothing is saved until the person saves.")
+    }
+}
+
+/// The two texts of the approval notice. Neither holds an amount, so hidden mode shows the same text.
+@MainActor
+struct NativeApprovalUndoNoticeStringsTests {
+    @Test(
+        arguments: [
+            (NativeRecordUndoNotice.Message.paymentApproved, "Платёж подтверждён"),
+            (.paymentChanged, "Платёж изменился. Ничего не отменено."),
+        ]
+    )
+    func noticeTextResolvesInBothLanguagesWithNoValue(message: NativeRecordUndoNotice.Message, russianText: String) {
+        let key = String.LocalizationValue(message.key)
+        #expect(Localizer(locale: englishLocale)(key) == message.key)
+        #expect(Localizer(locale: russianLocale)(key) == russianText)
+        #expect(!message.key.contains("%") && !message.key.contains(where: \.isNumber))
     }
 }
