@@ -135,8 +135,8 @@
     #Preview("Budget S", as: .systemSmall) { BudgetWidget() } timeline: { Fixture.shown }
     #Preview("Budget M hidden", as: .systemMedium) { BudgetWidget() } timeline: { Fixture.hiddenEntry }
     #Preview("Budget L", as: .systemLarge) { BudgetWidget() } timeline: { Fixture.shown }
-    #Preview("Budget inline generic", as: .accessoryInline) { BudgetWidget() } timeline: { Fixture.shown }
-    #Preview("Budget rectangle generic", as: .accessoryRectangular) { BudgetWidget() } timeline: { Fixture.shown }
+    #Preview("Budget inline", as: .accessoryInline) { BudgetWidget() } timeline: { Fixture.shown }
+    #Preview("Budget rectangle", as: .accessoryRectangular) { BudgetWidget() } timeline: { Fixture.shown }
     #Preview("Accounts M", as: .systemMedium) { AccountsWidget() } timeline: { Fixture.shown }
     #Preview("Upcoming L", as: .systemLarge) { UpcomingWidget() } timeline: { Fixture.shown }
     #Preview("Upcoming rectangle", as: .accessoryRectangular) { UpcomingWidget() } timeline: { Fixture.shown }

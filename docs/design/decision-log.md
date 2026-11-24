@@ -162,6 +162,11 @@ The owner reviewed SwiftUI prototypes of the top of a root and selected the plai
 
 ## 2026-11-24
 
+The owner answered the open point of the widget amounts decision of 2026-11-22.
+
+- Hidden mode and the app lock reach a widget at its next render. When one of them comes on, the app removes the snapshot and requests a reload of the widget timelines at once. The system gives no confirmation of a reload, so an earlier render with amounts can stay visible on an unlocked device until the system renders the widget again. On a locked device the system mask covers the values (section 16, Privacy; `docs/product-decisions.md`).
+- The widget amounts of 2026-11-22 are built. The Budget widget shows the name of its budget in its header (section 16, Header).
+
 The owner answered the open questions of the design review of the period row (section 3).
 
 - Only the period names are fainter with distance. A result caption keeps the full secondary ink at every distance.

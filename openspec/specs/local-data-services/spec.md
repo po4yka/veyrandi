@@ -391,3 +391,12 @@ The local registry SHALL accept book selection only from a review that fixes the
 - **THEN** the validation app uses local ad hoc signing with its own application identifier, without a signing team or paid account
 - **AND** the same device-only, nonsynchronizing Keychain implementation protects the original preparation across relaunch
 - **AND** an unsigned compiler build remains a separate compilation check and cannot prove Keychain operation
+
+### Requirement: Responsive file sync
+
+File-provider work SHALL run away from the interface. A failed new bookmark SHALL preserve the accepted folder and its state.
+
+#### Scenario: Responsive file sync remains correct
+
+- **WHEN** A provider is slow or a chosen folder cannot be retained
+- **THEN** The interface stays responsive and the accepted destination survives

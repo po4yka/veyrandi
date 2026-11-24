@@ -12,7 +12,7 @@ Each surface reads the snapshot that the app wrote. None of them writes financia
 | --- | --- | --- | --- |
 | Home Screen widget (small, medium, large) | Section 16: design defaults table, figure, caption, header, content | `SurfaceWidgetView` (`Widgets/SurfaceChrome.swift`); one widget per block, for example `BudgetWidget.swift`; `SurfaceProvider` (`Widgets/SurfaceTimeline.swift`) | Calculate or invent a value. Add a text link, a second chart, or a summary sentence. |
 | Accessory widget (inline, circular, rectangular) | Section 16: Lock Screen | `BudgetAccessoryView` (`Widgets/BudgetAccessories.swift`) | Show an amount, a name, or a share mark when `page.disclosure` is not `.shown`. |
-| StandBy | Section 16: StandBy | `SurfaceWidgetView.audience` (`Widgets/SurfaceChrome.swift`): a small widget with no container background is `.standBy` | Draw a widget background. Skip the Lock Screen privacy rule. |
+| StandBy | Section 16: StandBy | `SurfaceWidgetView` (`Widgets/SurfaceChrome.swift`): the small layout. The code does not detect StandBy: a small full-color widget with no container background can be in StandBy or in CarPlay, and each surface has the same content rule | Draw a widget background. Skip the privacy mark. |
 | Control | Section 16: Add entry row | `AddEntryControl` (`Widgets/AddEntryControl.swift`) | Write data. Add a second interactive surface: the first release has only the Add control. |
 | Live Activity (trip) | Sections 12 and 16 for the output boundary. Section 16 has no Live Activity table; [the Live Activity proposal](veyrandi-live-activity.md) records it. | `TripLiveActivity` (`Widgets/TripLiveActivity.swift`), `TripActivityAttributes` (`Widgets/Shared/TripActivityAttributes.swift`), the host code in `App/SystemSurfaces/SystemSurfaceLiveActivity.swift` | Compute or project privacy in the extension: the app projects the content first. Request a push token. |
 
@@ -22,18 +22,17 @@ Owner decision (2026-11-22, section 16): a widget shows real amounts and names.
 On a locked device and in hidden mode, the system mask covers the values; counts, days, and dates can stay.
 This decision covers widgets only. A Live Activity keeps generic content.
 
-Not built. The code shows generic output in every widget: days left, counts, and dates, with no name and no amount,
-and Settings has no preference for detailed output.
-The OpenSpec change `show-amounts-in-widgets` holds the contract. Change the rule only in that change.
+Settings has no preference for detailed output.
+Hidden mode and the app lock reach a widget at its next render: the system does not confirm a reload (owner decision 2026-11-24).
 Hidden mode applies before the snapshot leaves the app.
 A locked app shows the widget name with the lock symbol and no figure.
 `privacySensitive` alone does not guarantee that content stays hidden.
 
 How the code does it:
 
-- `SystemSurfaceDisplay.disclosure(_:audience:)` (`Sources/VeyrandiApplication/SystemSurfaces/SystemSurfaceDisplay.swift`) returns `.locked`, `.generic`, `.hidden`, or `.shown`.
-- `SurfacePage.isSensitive` is `disclosure == .shown && audience != .homeScreen` (`Widgets/SurfaceChrome.swift`).
-  Views pass it to `.privacySensitive(_:)`. Patterns: `Widgets/SurfaceParts.swift`, `Widgets/BudgetAccessories.swift`.
+- `SystemSurfaceDisplay.disclosure(_:)` (`Sources/VeyrandiApplication/SystemSurfaces/SystemSurfaceDisplay.swift`) returns `.locked`, `.hidden`, or `.shown`. The rule is the same on each surface.
+- `SurfacePage.isSensitive` is `disclosure == .shown`. `SurfaceWidgetView` marks the whole ready content with it (`Widgets/SurfaceChrome.swift`), so the system covers it on a locked device.
+  Views also pass it to `.privacySensitive(_:)`; an inner false value must not cancel the mark of the root. Patterns: `Widgets/SurfaceParts.swift`, `Widgets/BudgetAccessories.swift`.
 - Hidden mode is a snapshot fact: views read `page.isHidden` and draw a masked figure, no marks, and no pace words (`Widgets/BudgetWidget.swift`, `Widgets/AccountsWidget.swift`).
 - The placeholder uses `.redacted(reason: .placeholder)` (`Widgets/SurfaceChrome.swift`).
 - The widget code does not read `redactionReasons` or `isLuminanceReduced`. Both exist in the SDK (SwiftUICore). Add one only for a concrete need, and check the privacy rule first.
@@ -43,9 +42,8 @@ How the code does it:
 - Section 16: use the system widget background in both appearances, concentric corners, no gradient, and no glass drawn by the app.
   The tinted and clear looks keep the symbol and the word. The clear look draws no background of its own.
 - `SurfaceWidgetView` sets `.containerBackground(for: .widget)` to `Rectangle().fill(.background)`, and to nothing for accessory families (`Widgets/SurfaceChrome.swift`).
-- It reads `showsWidgetContainerBackground` to detect StandBy.
 - The hero figure and the chart ink call `.widgetAccentable()` (`Widgets/SurfaceParts.swift`, `Widgets/SurfaceCharts.swift`, `Widgets/BudgetAccessories.swift`).
-- The widget code does not read `widgetRenderingMode` (`fullColor`, `accented`, `vibrant`). Section 16 asks that category colors become opacity steps in the tinted look. Before you add a branch, read the mode with `@Environment(\.widgetRenderingMode)`, and keep the symbol and the word.
+- The widget code does not read `widgetRenderingMode` (`fullColor`, `accented`, `vibrant`) or `showsWidgetContainerBackground`. Section 16 asks that category colors become opacity steps in the tinted look. Before you add a branch, read the mode with `@Environment(\.widgetRenderingMode)`, and keep the symbol and the word.
 
 ## Controls
 

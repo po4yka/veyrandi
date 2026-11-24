@@ -110,3 +110,12 @@ A center SHALL schedule more than its share only when no center of higher import
 #### Scenario: Center of higher importance at its share
 - **WHEN** the upcoming-due center holds 32 requests and the warranty center holds none
 - **THEN** the purchase center schedules at most 16 requests
+
+### Requirement: Reminder reconciliation
+
+Reminder updates SHALL preserve unchanged pending requests on failure and remove app-owned detailed output when its disclosure is withdrawn.
+
+#### Scenario: Reminder reconciliation remains correct
+
+- **WHEN** A reminder update fails or the person revokes detailed output
+- **THEN** Unchanged valid requests survive failure and the app reconciles its owned pending and delivered content
