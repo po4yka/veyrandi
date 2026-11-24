@@ -270,7 +270,8 @@ records and indicate missing or stale valuation/rate inputs.
   and Skip. Approve changes the status in place after success, and handled items
   move to a collapsed group. **Owner decision (2026-11-22):** after Approve, the
   glass undo banner of records and budgets shows. Undo deletes the created record
-  and returns the occurrence to pending. This undo is not built.
+  and returns the occurrence to pending. The banner shows in the sheet of the
+  occurrence and stays above the tab bar after the sheet closes.
 - **Owner decision (2026-10-05):** a planned occurrence shows its category icon in
   a solid ring of the category color, with no filled tile. This applies in every
   list, including Overview Upcoming and Transactions. The ring remains visible on

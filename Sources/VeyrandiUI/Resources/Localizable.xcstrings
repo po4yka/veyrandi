@@ -36935,6 +36935,24 @@
         }
       }
     },
+    "Payment approved" : {
+      "comment" : "Notice after Approve of a planned payment; Undo follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment approved"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платёж подтверждён"
+          }
+        }
+      }
+    },
     "Payment dates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -52656,6 +52674,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок действия счёта оплаты «%@» заканчивается."
+          }
+        }
+      }
+    },
+    "The payment changed. Nothing was undone." : {
+      "comment" : "Notice when Undo of an approval finds a newer change of the record or the plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The payment changed. Nothing was undone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платёж изменился. Ничего не отменено."
           }
         }
       }

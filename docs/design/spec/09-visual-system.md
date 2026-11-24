@@ -94,19 +94,19 @@ have no alias; an unknown palette id selects Slate.
 | Slate (default) | `--tint` | `#3D5E7A` | `#92B6D5` | `#213E56` | `#D4EBFF` |
 |  | `--on-tint` | `#FFFFFF` | `#0A1723` | `#FFFFFF` | `#030E19` |
 |  | `--ink` | `#1B2025` | `#E8F0F6` | `#0D1217` | `#F3F9FF` |
-|  | `--neutral` | `#7A8187` | `#80878D` | `#636A70` | `#989FA6` |
+|  | `--neutral` | `#777D83` | `#80878D` | `#636A70` | `#989FA6` |
 | Sage | `--tint` | `#3C635E` | `#92BBB5` | `#20433E` | `#CFEEEA` |
 |  | `--on-tint` | `#FFFFFF` | `#041A18` | `#FFFFFF` | `#00110F` |
 |  | `--ink` | `#192120` | `#E7F1EF` | `#0C1312` | `#F1FBF9` |
-|  | `--neutral` | `#798281` | `#7F8887` | `#626B6A` | `#97A19F` |
+|  | `--neutral` | `#767E7D` | `#7F8887` | `#626B6A` | `#97A19F` |
 | Stone | `--tint` | `#675849` | `#BFAE9E` | `#46392D` | `#F3E6DB` |
 |  | `--on-tint` | `#FFFFFF` | `#1F1307` | `#FFFFFF` | `#160A02` |
 |  | `--ink` | `#221F1C` | `#F2EDE9` | `#14110E` | `#FCF7F3` |
-|  | `--neutral` | `#837F7C` | `#898581` | `#6C6864` | `#A29D9A` |
+|  | `--neutral` | `#7F7B78` | `#898581` | `#6C6864` | `#A29D9A` |
 | Graphite | `--tint` | `#4D4D4D` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
 |  | `--on-tint` | `#FFFFFF` | `#161616` | `#FFFFFF` | `#0D0D0D` |
 |  | `--ink` | `#1F1F1F` | `#EEEEEE` | `#121212` | `#F8F8F8` |
-|  | `--neutral` | `#808080` | `#868686` | `#696969` | `#9E9E9E` |
+|  | `--neutral` | `#7C7C7C` | `#868686` | `#696969` | `#9E9E9E` |
 
 Each palette has one tint per mode, and the tint keeps one hue in both appearances.
 The tint meets 4.5:1 as text on every surface and fill of its mode, and 7:1 in IC.
@@ -149,7 +149,7 @@ Add uses the dark-appearance tint and on-tint ink too. It sits over the dark she
 
 | Status | Token | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- | --- |
-| Positive, income | `--pos` | `#057836` | `#64CF80` | `#035D28` | `#7CE695` |
+| Positive, income | `--pos` | `#057032` | `#64CF80` | `#035D28` | `#7CE695` |
 | Warning | `--warn` | `#8E5300` | `#F59E3B` | `#6F4000` | `#FFBB77` |
 | Negative, error, Over | `--neg` | `#B71824` | `#FE9088` | `#940015` | `#FEB5AE` |
 
@@ -287,10 +287,13 @@ appearance; and the Ink lead `#131315`. **Owner decision
 in the gate too, for text at 4.5:1 and for graphic marks at 3:1. A mark that
 fails gets a new color in the token source. With Increase Contrast, text keeps
 7:1 everywhere, also on the open page; the aurora then weakens as much as that
-needs, down to off, and a test checks it. Not built: today
-`LumenAuroraContrastTests` checks the secondary ink on the page, and the
-secondary ink, the status text, and each tint on the veil, at 4.5:1. The checks
-of graphic marks and of 7:1 on the open page do not exist yet.
+needs, down to off, and a test checks it. `LumenAuroraContrastTests` is that
+gate: it checks the secondary ink, the status text, and each tint at 4.5:1, the
+chart ink, the neutral chart color, and each category color at 3:1, and the
+text at 7:1 with Increase Contrast, on the page, the card, and the veil. It also
+checks each category color on its tile and on the track. The system `.secondary`
+style is below 4.5:1 in light appearance on each of these surfaces; the test
+keeps it as a known issue until the screens use the secondary ink.
 
 **Owner decision (2026-10-04):** Veyrandi's in-app surfaces use no gradients. They have no gradient
 element, gradient zone, gradient block, gradient cover, or animated gradient, and
@@ -407,9 +410,12 @@ The three layers come in two stages.
   changes. First the detail pages: transaction, account, budget, and goal. Then
   the Analytics reports and the Overview details. Then the rest. A form and a
   list on a pushed page get the section veil.
+- **Built in the design system (2026-11-24), on no stage 2 screen yet:** the
+  neutral light of a pushed page that moves with its page (section 10), the
+  section veil of a sheet, the two forms of the floating glass surface with one
+  glass container, and the extended contrast gate.
 - **Decided on 2026-11-22 and not built:** the rules above for sheets and covers,
-  edge bars and the space name, the one light of an iPad window, the light that
-  moves with its page (section 10), and the extended contrast gate.
+  edge bars and the space name, and the one light of an iPad window.
 - "Earlier surface" means the system grouped list or form, with the system
   background and the system row background. It does not mean the lead sheet,
   which no screen uses now.

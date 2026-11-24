@@ -17,6 +17,19 @@
 
         /// The fill of a content surface: the veil, or the opaque card with Reduce Transparency.
         static func surface(reduceTransparency: Bool) -> Color { reduceTransparency ? card : veil }
+        /// The tile of an identity color on a card or a veil: the opaque card color with the color mixed in at
+        /// the tile mix, 14 % in light and 22 % in dark appearance (`tileMix` of the token source). The veil
+        /// changes with the aurora behind it, so the mix does not use it (DESIGN.md section 9, Charts on the veil).
+        static func tile(_ color: Color, in colorScheme: ColorScheme) -> Color {
+            card.mix(with: color, by: colorScheme == .dark ? 0.22 : 0.14, in: .device)
+        }
+
+        /// The track of a bar or a ring on a card or a veil: the opaque card color with the chart ink mixed in
+        /// at the track opacity. As the tile, it does not change with the aurora behind the veil.
+        static func track(_ ink: Color, in colorScheme: ColorScheme) -> Color {
+            card.mix(with: ink, by: NativeChartStyle.trackOpacity(colorScheme), in: .device)
+        }
+
         /// Secondary text with a 4.5:1 floor in every mode.
         static let secondaryInk = Color("ShellSecondaryLabel", bundle: .module)
         static let income = Color("OverviewPositive", bundle: .module)
@@ -55,6 +68,24 @@
                 return .system(style, weight: weight).monospacedDigit()
             }
             return Font.custom(face, size: size, relativeTo: style).monospacedDigit()
+        }
+    }
+
+    /// `Lumen.tile` as a fill that reads the appearance from the environment.
+    struct LumenTile: ShapeStyle {
+        let color: Color
+
+        func resolve(in environment: EnvironmentValues) -> Color {
+            Lumen.tile(color, in: environment.colorScheme)
+        }
+    }
+
+    /// `Lumen.track` as a fill that reads the appearance from the environment.
+    struct LumenTrack: ShapeStyle {
+        let ink: Color
+
+        func resolve(in environment: EnvironmentValues) -> Color {
+            Lumen.track(ink, in: environment.colorScheme)
         }
     }
 

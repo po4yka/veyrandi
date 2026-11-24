@@ -222,9 +222,15 @@ extension LedgerCommandWorkingRead {
     mutating func updateRepeatingPayment(_ value: RepeatingPaymentPlan, at instant: Date) throws {
         let old = repeatingPayments.first { $0.payment.id == value.payment.id }
         if let old {
+            // An approved entry owns no obligation and no link. The undo of its approval trashes the record in the
+            // same command and can then take the entry out. An entry with a live record stays.
+            let kept = old.occurrences.filter { entry in
+                guard case .actual(let record) = entry.outcome else { return true }
+                return events.contains { $0.id == record.id && $0.metadata.state.hasFinancialEffect }
+            }
             guard value.rule.id == old.rule.id,
                 Set(old.terms.map(\.recurrence.terms.id)).isSubset(of: Set(value.terms.map(\.recurrence.terms.id))),
-                Set(old.occurrences.map(\.id)).isSubset(of: Set(value.occurrences.map(\.id))),
+                Set(kept.map(\.id)).isSubset(of: Set(value.occurrences.map(\.id))),
                 Set(old.obligations.map(\.id)).isSubset(of: Set(value.obligations.map(\.id))),
                 Set(old.coverage.map(\.id)).isSubset(of: Set(value.coverage.map(\.id)))
             else { throw DomainValidationError.invalidState("retained repeating payment identities") }
