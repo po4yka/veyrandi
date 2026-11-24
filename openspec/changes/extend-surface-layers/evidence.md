@@ -81,6 +81,12 @@ Limits of this slice:
 | `MISE_XCODEGEN_VERSION=2.46.0 python3 tools/verify-project.py` | 0 | The project matches `project.yml` |
 | `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | The change is valid |
 
+After the merge of `refs/heads/main` (`b79ec1a6`) into the branch: `./tools/lint.sh` 0;
+`./tools/test-ios.sh unit VeyrandiShellTests` 0, 953 of 953 tests; `./tools/test-ios.sh snapshot` 0, 34 of 34
+tests; the token gate 0; the project check 0; the OpenSpec validation 0. After the second merge (`3ffe4584`),
+whose inputs for this change are the project file and the app build: the project check 0; `./tools/lint.sh` 0;
+the focused tests of the first table 0, 13 of 13 tests; the OpenSpec validation 0.
+
 Independent review: a static review of the patch found no blocker. Its two findings, a wrong comment about
 padding and a wrong comment about `.secondary` in dark appearance, are corrected. Its doubt about the tile
 color in dark appearance became a test expectation: the tile equals the card mix of its appearance.
