@@ -76,6 +76,9 @@
         @State private var periodName: String?
         /// The content is past the height of the large title.
         @State private var isPastTitle = false
+        @State private var inlineTitleWidth: CGFloat = 0
+        @State private var barWidth: CGFloat = 0
+        @State private var itemWidths = RootBarItemWidths()
 
         func body(content: Content) -> some View {
             content
@@ -101,33 +104,61 @@
                     if isHeaderVisible != visible { isHeaderVisible = visible }
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { NativeRootAccessBanner() }
+                .background { inlineTitleMeasure }
+                // The bar puts its items in the safe area, as the root puts its content.
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
+                    barWidth = width
+                }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
                 .toolbarTitleDisplayMode(
                     destination == .transactions && isSearchPresented.wrappedValue && horizontalSizeClass == .regular
                         ? .inline : .large
                 )
-                .toolbar {
-                    if destination == .transactions && isSearchPresented.wrappedValue {
-                        if horizontalSizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button(role: .close) {
-                                    dismissSearch()
-                                    isSearchPresented.wrappedValue = false
-                                }
-                                .accessibilityIdentifier("shell.search.close")
-                            }
+                .toolbar { toolbar }
+        }
+
+        @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+            if destination == .transactions && isSearchPresented.wrappedValue {
+                if horizontalSizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) {
+                            dismissSearch()
+                            isSearchPresented.wrappedValue = false
                         }
-                    } else {
-                        RootToolbar(
-                            destination: destination,
-                            isSearchPresented: isSearchPresented,
-                            isRegularWidth: horizontalSizeClass == .regular,
-                            // A root with a period row measures the row; another root reads its scroll position.
-                            isHeaderVisible: periodName == nil ? !isPastTitle : isHeaderVisible,
-                            periodName: periodName
-                        )
+                        .accessibilityIdentifier("shell.search.close")
                     }
                 }
+            } else {
+                RootToolbar(
+                    destination: destination,
+                    isSearchPresented: isSearchPresented,
+                    isRegularWidth: horizontalSizeClass == .regular,
+                    // A root with a period row measures the row; another root reads its scroll position.
+                    isHeaderVisible: periodName == nil ? !isPastTitle : isHeaderVisible,
+                    periodName: periodName,
+                    titleWidth: inlineTitleWidth,
+                    barWidth: barWidth,
+                    itemWidths: $itemWidths
+                )
+            }
+        }
+
+        /// The lines of the inline title in the text styles of the bar. With a subtitle, the bar shows the title
+        /// in the smaller style. The bar scales its text with the text size up to xxL.
+        private var inlineTitleMeasure: some View {
+            VStack {
+                Text.shell(LocalizedStringKey(destination.titleKey))
+                    .font(periodName == nil ? .headline : .subheadline.weight(.semibold))
+                if let periodName { Text(verbatim: periodName) }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .fixedSize()
+            .hidden()
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                inlineTitleWidth = width
+            }
         }
 
         private func headerIsVisible(_ geometry: NativeRootHeaderGeometry.Value, in proxy: GeometryProxy) -> Bool {

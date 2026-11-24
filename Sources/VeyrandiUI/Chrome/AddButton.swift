@@ -3,13 +3,16 @@
 
     /// The Add control of the root toolbar: a tinted button with the plus symbol and the text label.
     ///
-    /// Compact horizontal bars use the symbol and text. Regular width and vertical bars use the symbol only.
+    /// Compact horizontal bars use the symbol and text. Regular width and vertical bars use the symbol only, and so
+    /// does a collapsed bar where the word leaves no room for the title.
     /// Icon-only bars keep the localized title and approved image in a native semantic label.
     /// With the top tab bar of an iPad, the labeled button (74 points) does not fit beside the centered tab bar, and
     /// the system moves it into an overflow menu that is named "More", like the More menu of the shell. The symbol
     /// uses less space. RootToolbar also distributes controls between both edges at regular width.
     struct AddButton: View {
         let destination: RootDestination
+        /// The bar has room for the word.
+        var showsWord = true
         @Environment(ShellState.self) private var state
         @Environment(\.nativePalette) private var palette
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -22,9 +25,10 @@
                 state.present(.add, from: "shell.toolbar.add")
             } label: {
                 if #available(iOS 27.1, *) {
-                    VerticalAddPresentation(title: actionTitle, icon: plus)
+                    VerticalAddPresentation(title: actionTitle, icon: plus, showsWord: showsWord)
                 } else {
-                    AddLabelPresentation(title: actionTitle, icon: plus, iconOnly: horizontalSizeClass == .regular)
+                    AddLabelPresentation(
+                        title: actionTitle, icon: plus, iconOnly: !showsWord || horizontalSizeClass == .regular)
                 }
             }
             .buttonStyle(.borderedProminent)
@@ -77,12 +81,14 @@
     private struct VerticalAddPresentation<Title: View>: View {
         let title: Title
         let icon: Image
+        let showsWord: Bool
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.toolbarVerticalEdge) private var verticalEdge
 
         var body: some View {
             AddLabelPresentation(
-                title: title, icon: icon, iconOnly: verticalEdge != nil || horizontalSizeClass == .regular)
+                title: title, icon: icon,
+                iconOnly: !showsWord || verticalEdge != nil || horizontalSizeClass == .regular)
         }
     }
 #endif

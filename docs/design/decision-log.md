@@ -168,3 +168,9 @@ The owner answered the open questions of the design review of the period row (se
 - The trailing edge of the row keeps its fade. A mask that fades text out at a scroll edge is allowed: it draws no color, so it is not a gradient of the rule of 2026-11-23.
 - A period keeps one width in both states, so the row does not move when the selection changes. The gaps between the names stay slightly uneven.
 - The current month, when it is not selected, shows its result to date with the words "in progress" after it. A month after today shows no result.
+
+The owner answered the open defect of the collapsed navigation bar (section 3; the `app-shell` contract).
+
+- When the collapsed navigation bar of a root has no room for its title and the period, Add shows its "+" symbol with no word. Its accessibility label stays.
+- The rule applies to all five roots.
+- The room of the bar makes the selection, for each language and device. A text size alone does not make it: Add keeps its word where the title and the period fit.

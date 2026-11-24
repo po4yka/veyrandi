@@ -51,6 +51,9 @@
   - Evidence (2026-11-23): open. The code review is complete: three passes covered the full patch, and each finding is fixed or recorded in "Review record" below. The design review with rendered evidence comes from the `period-row-design` session.
 - [ ] 6.4 Run `./tools/openspec.sh validate replace-root-period-stepper-with-period-row --strict --no-interactive` and the project gate once. Verify: both exit with code 0.
   - Evidence (2026-11-23): open. The validate command exits 0. `mise exec -- ./tools/check.sh` at `9a47be73` exits 1: each step before the package tests passes (lint included), then 10 issues in `VeyrandiApplicationTests` (diagnostics store, automation request store, personal API records), each `NSCocoaErrorDomain` 513 on a temporary file. The run was inside the agent sandbox, and these tests do not use the changed code. Run the gate one time outside the sandbox to close this task.
+- [x] 6.5 Keep the collapsed inline title and the period subtitle at each text size: Add shows its "+" symbol only when its word leaves no room (owner decision 2026-11-24). `RootToolbar` compares measured widths: the inline title, the trailing items with the word of Add, and the width of the bar. Verify: screenshots of the five collapsed roots, and `./tools/test-ios.sh ui VeyrandiUITests/ShellCollapsedTitleFitTests` passes.
+  - Evidence (2026-11-24): iPhone 17, iOS 27.0, example book, screenshots in `.local-output/root-title-fit/` of the worktree `root-title-fit-ef956d`. `final-ru-extra-extra-extra-large/sheet.png` and `final-ru-accessibility-large/sheet.png`: each of the five roots shows its full title and period, and Add shows "+". `final-ru-large/sheet.png`: Capital and Analytics keep the word of Add; Overview, Transactions, and Planning show "+", because the word leaves no room for "Сентябрь 2026" or "Планирование". `final-en-large/sheet.png`: Add keeps its word on the five roots. `before-ru-extra-extra-extra-large/` and `before-ru-accessibility-large/` show the defect. `./tools/test-ios.sh ui VeyrandiUITests/ShellCollapsedTitleFitTests` exits 0 (2 of 2 tests: Russian at xxxL on Overview and Planning; English at the default size keeps the word). `./tools/lint.sh` exits 0.
+  - A position that a toolbar item reads in the scene is not reliable: the value is not final at the first layout, and it does not change when the bar moves the item. The rule uses widths only. The space that the system puts around the items is one constant, from measured frames.
 
 ## Review record (2026-11-23)
 
@@ -101,7 +104,7 @@ Fixed:
 
 Open:
 
-- Russian, text size xxxL and larger: the collapsed bar of Overview shows no title and no period. Commit 744b93ca shows the title there with the space name, so the wider period subtitle caused it. At 744b93ca, Planning and Capital already show no title in the same state: the system removes an inline title that has no room beside the toolbar items. Options for the owner: a shorter period in the bar at large text sizes, or an Add button with no word at accessibility sizes.
+- Russian, text size xxxL and larger: the collapsed bar of Overview showed no title and no period. Closed by task 6.5: the owner selected the Add button with no word, and the room of the bar selects it, not the text size.
 - The thinking-orb snapshot cases do not set the text size: they fail on a Simulator that has a larger text size.
 
 Evidence: `.local-output/period-row-review/` in the worktree of the review (`ba-phone.png`, `ba-pad.png`, `after-phone.png`, `after-phone-c.png`, `after-pad.png`, `after-landscape.png`, `after-rt.png`, `hosted-tiles.png`, `hosted-row.png`, `probe3.png`, `base-ax3-ru.png`).

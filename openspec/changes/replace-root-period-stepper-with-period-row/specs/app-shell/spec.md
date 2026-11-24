@@ -25,7 +25,7 @@ The space avatar in the navigation bar of every root SHALL show the active space
 
 ### Requirement: Root toolbar
 
-Every root SHALL show a system large title. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
+Every root SHALL show a system large title. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
 
 #### Scenario: Toolbar on every root
 
@@ -57,6 +57,18 @@ Every root SHALL show a system large title. Its navigation bar SHALL show the sp
 - **THEN** the navigation bar shows the inline title "Transactions" without truncation, the context item, the More menu, and Add
 - **AND** it shows no avatar
 - **AND** the avatar returns when the root is at the top of its content again
+
+#### Scenario: Collapsed title at a large text size
+
+- **WHEN** a root is scrolled on an iPhone in Russian at text size xxxL or larger until the large title is collapsed
+- **THEN** the navigation bar shows the inline title of the root, and the period subtitle on Overview, Transactions, and Analytics
+- **AND** Add shows its symbol with no text label, and its accessibility label is "Добавить"
+- **AND** Add shows its text label again when the root is at the top of its content
+
+#### Scenario: Collapsed title with room for the Add label
+
+- **WHEN** Transactions is scrolled on an iPhone in English at the default text size until the period row is out of view
+- **THEN** the navigation bar shows the inline title, the period subtitle, and Add with its text label
 
 ### Requirement: Five root destinations
 
