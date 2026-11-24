@@ -4,18 +4,18 @@ Slice order: the contrast gate and the design system first, then the screens in 
 
 ## 1. Contrast gate
 
-- [ ] 1.1 Extend `LumenAuroraContrastTests` with text on the open page and on a card over each aurora mix at 4.5:1; verify that the new cases run and that a lowered value fails with the pair named
-- [ ] 1.2 Add the graphic marks (chart ink, neutral, each category color, the track, the category tile mix) on the open page, the card, and the veil at 3:1; give a mark that fails a new color in `docs/design/color-tokens.json`; verify with `python3 tools/color_tokens.py --check --gate` and the test
-- [ ] 1.3 Add the Increase Contrast cases at 7:1 on each surface and make the aurora strength for Increase Contrast a bounded value; verify that a raised strength fails the test
+- [x] 1.1 Extend `LumenAuroraContrastTests` with text on the open page and on a card over each aurora mix at 4.5:1; verify that the new cases run and that a lowered value fails with the pair named
+- [x] 1.2 Add the graphic marks (chart ink, neutral, each category color, the track, the category tile mix) on the open page, the card, and the veil at 3:1; give a mark that fails a new color in `docs/design/color-tokens.json`; verify with `python3 tools/color_tokens.py --check --gate` and the test
+- [x] 1.3 Add the Increase Contrast cases at 7:1 on each surface and make the aurora strength for Increase Contrast a bounded value; verify that a raised strength fails the test
 - [ ] 1.4 Add the contrast case for `.secondary` text on each surface; verify with the test
 
 ## 2. Design system
 
-- [ ] 2.1 Make the light a part of each page, so that it moves with the page in a push and a pop; verify with a Simulator capture during an interactive pop
+- [x] 2.1 Make the light a part of each page, so that it moves with the page in a push and a pop; verify with a Simulator capture during an interactive pop
 - [ ] 2.2 Add the neutral backdrop for a pushed page and the section veil for a sheet with no backdrop; verify with the Lumen previews and the affected analysis lane
-- [ ] 2.3 Give the floating glass surface the capsule and the rounded rectangle forms and one glass container for adjacent elements; verify with Simulator captures of an undo banner next to a second floating element
-- [ ] 2.4 Make a chart gap transparent and calculate the tile mix and the track from the opaque card color; verify with a capture of a split Over time column on the veil
-- [ ] 2.5 Run the aurora loop on a pushed page under the conditions of a root, stop it while the page presents a sheet, and continue from the same frame; cross-fade the lights with Reduce Motion; verify with a unit test of the loop state and Simulator captures with a sheet open and with Reduce Motion
+- [x] 2.3 Give the floating glass surface the capsule and the rounded rectangle forms and one glass container for adjacent elements; verify with Simulator captures of an undo banner next to a second floating element
+- [x] 2.4 Make a chart gap transparent and calculate the tile mix and the track from the opaque card color; verify with a capture of a split Over time column on the veil
+- [x] 2.5 Run the aurora loop on a pushed page under the conditions of a root, stop it while the page presents a sheet, and continue from the same frame; cross-fade the lights with Reduce Motion; verify with a unit test of the loop state and Simulator captures with a sheet open and with Reduce Motion
 
 ## 3. Detail pages
 
