@@ -38,5 +38,154 @@
             let (input, september, _) = try await input(rates: false)
             #expect(input.captions()[september] == nil)
         }
+
+        @Test("A converted amount gives the estimate mark also when its rate has the date of the cutoff")
+        func rateOnTheCutoffDay() throws {
+            let book = try MonthBook()
+            // 100 EUR of income minus 100 GEL of expense at 0.5 EUR for 1 GEL: 100 - 50 = 50.
+            let input = try book.input(
+                events: [book.event(.income, "100", month: 7), book.event(.expense, "100", month: 7, lari: true)],
+                rates: [
+                    .manual(pair: .init(source: .gel, destination: .eur), rate: "0.5", date: book.today)
+                ])
+            #expect(try input.captions()[book.month(7)] == "\u{2248}\u{00A0}+€50.00")
+        }
+
+        @Test("A deficit month starts with the minus sign U+2212 and has no estimate mark in one currency")
+        func deficitMonth() throws {
+            let book = try MonthBook()
+            // 100 - 250.50 = -150.50
+            let input = try book.input(events: [
+                book.event(.income, "100", month: 6), book.event(.expense, "250.50", month: 6),
+            ])
+            #expect(try input.captions()[book.month(6)] == "\u{2212}€150.50")
+        }
+
+        @Test("A result of zero has no sign")
+        func zeroResult() throws {
+            let book = try MonthBook()
+            let input = try book.input(events: [
+                book.event(.income, "80", month: 5), book.event(.expense, "80", month: 5),
+            ])
+            #expect(try input.captions()[book.month(5)] == "€0.00")
+        }
+
+        @Test("A Russian result has the decimal comma and the currency after the number")
+        func russianFormat() throws {
+            let book = try MonthBook()
+            let input = try book.input(
+                events: [
+                    book.event(.income, "100", month: 6), book.event(.expense, "250.50", month: 6),
+                    book.event(.income, "100", month: 7), book.event(.expense, "100", month: 7, lari: true),
+                ],
+                rates: [
+                    .manual(pair: .init(source: .gel, destination: .eur), rate: "0.5", date: book.today)
+                ], locale: Locale(identifier: "ru_RU"))
+            let captions = input.captions()
+            #expect(try captions[book.month(6)] == "\u{2212}150,50\u{00A0}€")
+            #expect(try captions[book.month(7)] == "\u{2248}\u{00A0}+50,00\u{00A0}€")
+        }
+
+        @Test("A month with only a transfer or only an opening has no result")
+        func noIncomeOrExpense() throws {
+            let book = try MonthBook()
+            let input = try book.input(
+                events: [book.transfer("100", month: 4)],
+                openings: [
+                    AccountOpening(
+                        metadata: book.metadata, unit: book.euro, amount: Money("900", currency: .eur),
+                        date: FinancialDate(year: 2026, month: 3, day: 2))
+                ])
+            let captions = input.captions()
+            #expect(try captions[book.month(4)] == nil)
+            #expect(try captions[book.month(3)] == nil)
+        }
+
+        @Test("A month after today has no result, also with a record in it")
+        func futureMonth() throws {
+            let book = try MonthBook()
+            let input = try book.input(events: [
+                book.event(.income, "100", month: 10), book.event(.expense, "500", month: 10),
+            ])
+            #expect(try input.captions()[book.month(10)] == nil)
+        }
+    }
+
+    /// A small book in 2026 with a EUR unit, a GEL unit, and a second EUR unit. Today is 24 September 2026 and
+    /// the reporting currency is EUR.
+    private struct MonthBook {
+        let space = SpaceID()
+        let metadata: RecordMetadata
+        let account: Account
+        let savings: Account
+        let euro: AccountUnit
+        let lari: AccountUnit
+        let savingsEuro: AccountUnit
+        let today: FinancialDate
+        private let instant = Date(timeIntervalSince1970: 1_790_208_000)
+
+        init() throws {
+            metadata = try RecordMetadata(spaceID: space, createdAt: instant)
+            account = try Account(metadata: metadata, name: "Checking", type: .bank)
+            savings = try Account(metadata: metadata, name: "Savings", type: .bank)
+            euro = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .eur)
+            lari = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .gel)
+            savingsEuro = try AccountUnit(
+                metadata: metadata, account: .init(spaceID: space, id: savings.id), currency: .eur)
+            today = try FinancialDate(year: 2026, month: 9, day: 24)
+        }
+
+        func month(_ month: Int) throws -> NativeStoryMonth { try .init(year: 2026, month: month) }
+
+        /// An income or an expense on day 5 of the month, in EUR or in GEL.
+        func event(
+            _ purpose: ComponentPurpose, _ amount: String, month: Int, lari: Bool = false
+        ) throws -> LedgerEvent {
+            let unit = lari ? self.lari : euro
+            let money = try Money(amount, currency: unit.currency)
+            let component = try EventComponent(metadata: metadata, purpose: purpose, amount: money)
+            let movement = try AccountMovement(
+                metadata: metadata, component: .init(spaceID: space, id: component.id), unit: unit,
+                amount: purpose == .income ? money : money.negated())
+            return try LedgerEvent(
+                metadata: metadata,
+                dates: .init(financialDate: FinancialDate(year: 2026, month: month, day: 5), recordedAt: instant),
+                content: .init(components: [component], movements: [movement]))
+        }
+
+        /// A transfer of EUR from the checking account to the savings account on day 5 of the month.
+        func transfer(_ amount: String, month: Int) throws -> LedgerEvent {
+            let money = try Money(amount, currency: .eur)
+            let component = try EventComponent(metadata: metadata, purpose: .transferPrincipal, amount: money)
+            let reference = ScopedReference<EventComponent>(spaceID: space, id: component.id)
+            return try LedgerEvent(
+                metadata: metadata,
+                dates: .init(financialDate: FinancialDate(year: 2026, month: month, day: 5), recordedAt: instant),
+                content: .init(
+                    components: [component],
+                    movements: [
+                        AccountMovement(metadata: metadata, component: reference, unit: euro, amount: money.negated()),
+                        AccountMovement(metadata: metadata, component: reference, unit: savingsEuro, amount: money),
+                    ]))
+        }
+
+        /// The input of the captions for each month of 2026 that this suite uses.
+        func input(
+            events: [LedgerEvent], openings: [AccountOpening] = [], rates: [ExchangeRateBasis] = [],
+            locale: Locale = Locale(identifier: "en_US")
+        ) throws -> RootMonthResults.Input {
+            let owner = EntityID<LocalIdentity>()
+            let ledger = try LedgerBook(
+                spaceID: space, accounts: [account, savings], units: [euro, lari, savingsEuro], openings: openings,
+                events: events)
+            let read = try FinancialEngineRead(
+                ledger: ledger,
+                basis: .init(
+                    spaceID: space, principal: owner, storeID: UUID(), storeGeneration: .initial,
+                    accessRevision: .init(spaceID: space, generation: .initial)))
+            return try .init(
+                read: read, reportingCurrency: .eur, rates: rates, today: today,
+                months: (3...10).map { try month($0) }, locale: locale)
+        }
     }
 #endif

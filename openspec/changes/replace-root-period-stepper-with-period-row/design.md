@@ -34,7 +34,7 @@ Constraints: the deployment target is iOS 26.0; only `Sources/VeyrandiUI/DesignS
 
 3. **The scroll position and the period state stay two values that follow each other.** The root owns the period. The row sets its scroll position when the period changes from the menu, a tap, or VoiceOver, and reports a new period when the scroll comes to rest on another word. The latest input wins.
 
-4. **The selected word is a `Menu`; the other words are buttons.** Only the row as a whole is an accessibility element with an adjustable action; the other words are hidden from VoiceOver. This is the same split as the prototype.
+4. **The selected word is a `Menu`; the other words are buttons.** The selected word is the one element with the label, the value, and the adjustable action. Each other word stays a button whose label is its name and its caption, so VoiceOver can read the result of an earlier period and a UI test can find the word by its identifier. The prototype hid the other words; production does not, because a hidden word has no route to its result.
 
 5. **Period results come from one read for each root, off the main actor.** The read returns the net result in the reporting currency for each period inside the data bounds, or no value when a conversion is not available. It uses the existing calculation and rate services; it adds no new financial rule. The row shows names at once and adds captions when the read returns. A new book version or a new Analytics range starts a new read and cancels the old one. Alternative: compute in the view. Rejected: business rules stay apart from views.
 

@@ -6,8 +6,9 @@
     /// The avatar of a device with more than one space: the list of spaces and Settings. The system picker exposes
     /// the active space as selected.
     struct SpaceMenu: View {
+        /// The root whose toolbar holds the avatar. A toolbar does not get the environment of the root content.
+        let destination: RootDestination
         @Environment(ShellState.self) private var state
-        @Environment(\.shellRootDestination) private var destination
         @Environment(\.nativeLocalBooksSession) private var localBooks
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -45,7 +46,7 @@
             }
             .accessibilityLabel(Text.shell("Space: \(state.space.name)"))
             .accessibilityIdentifier("shell.toolbar.avatar")
-            .returnSheetFocus(destination: destination ?? state.selection, origin: "shell.toolbar.avatar")
+            .returnSheetFocus(destination: destination, origin: "shell.toolbar.avatar")
         }
 
         private func selection(
@@ -58,7 +59,6 @@
                     Task { _ = await session.open(spaceID: spaceID) }
                 })
         }
-
     }
 
     /// The sidebar header: the space button opens the same space menu (DESIGN.md section 11, iPad sidebar).
