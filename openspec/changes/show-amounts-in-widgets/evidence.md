@@ -1,7 +1,7 @@
 # Evidence
 
 Branch `claude/widget-amounts-a09597`, 2026-11-24. Code commit `ba814e10`; `main` merged in at `bac3b189`
-(`b79ec1a6`) and `23a77e12` (`3ffe4584`). The Simulator is a dedicated iPhone 17 with iOS 27.0.
+(`b79ec1a6`) and `23a77e12` (`9b82446d`). The Simulator is a dedicated iPhone 17 with iOS 27.0.
 
 ## Commands
 
@@ -14,7 +14,7 @@ Branch `claude/widget-amounts-a09597`, 2026-11-24. Code commit `ba814e10`; `main
 | S | `python3 tools/verify-skills.py` | `8b513643` | exit 0; "Verified 43 skills" |
 | V | `./tools/openspec.sh validate show-amounts-in-widgets --strict --no-interactive` | `23a77e12` | exit 0, valid |
 
-The second merge of `main` (`3ffe4584`) changed no file of the widgets, of `App/SystemSurfaces`, of
+The second merge of `main` (`9b82446d`) changed no file of the widgets, of `App/SystemSurfaces`, of
 `Sources/VeyrandiApplication/SystemSurfaces`, or of their tests, so T1, L, and U were not run again.
 
 ## Analysis lane
