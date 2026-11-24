@@ -81,3 +81,28 @@ Questions for the owner:
 - The current month, when it is not selected, shows its result to date with no cue that the month is in progress. Accept, hide the result, or add a cue.
 - Overview holds its "today" in state; Transactions and Analytics read the clock on each render. After midnight the roots can name a different current month until Overview refreshes. Accept, or give the roots one clock.
 - A currency with only transfers in the month has no summary tile; the spec says "each currency that has a record in it". Change the spec text or the tiles.
+
+## Review record (2026-11-24)
+
+Owner decisions, recorded in `docs/design/decision-log.md` and DESIGN.md section 3:
+
+- Only the period names fade with distance; a caption keeps the full secondary ink. Built in `RootPeriodRow.swift`.
+- The trailing fade of the row stays: a mask is not a drawn gradient. No code change.
+- A period keeps one width in both states; the gaps stay slightly uneven. No code change.
+- The month of today, when it is not selected, shows its result to date and "in progress" (the existing string). Built in `RootMonthResults.swift`; test `monthInProgress`.
+
+Fixed:
+
+- Planning and Capital had about 108 pt between the title and the first content. The marker section is gone; a root with no period row reads its scroll position to hide the avatar.
+- The Analytics row on an iPad started about 47 pt after the title. The row of a list now starts on the title edge.
+- Transactions and Analytics had about 22 pt more between the row and the content than Overview. The header section now has a spacing that matches Overview.
+- A stacked summary tile no longer cuts a long figure, and stacked tiles keep their own height. A debug fixture and a preview show three currencies.
+- The collapsed bar shows no period when Analytics has no session or no period.
+
+Open:
+
+- Russian, text size xxxL and larger: the collapsed bar of Overview shows no title and no period. Commit 744b93ca shows the title there with the space name, so the wider period subtitle caused it. At 744b93ca, Planning and Capital already show no title in the same state: the system removes an inline title that has no room beside the toolbar items. Options for the owner: a shorter period in the bar at large text sizes, or an Add button with no word at accessibility sizes.
+- The thinking-orb snapshot cases do not set the text size: they fail on a Simulator that has a larger text size.
+
+Evidence: `.local-output/period-row-review/` in the worktree of the review (`ba-phone.png`, `ba-pad.png`, `after-phone.png`, `after-phone-c.png`, `after-pad.png`, `after-landscape.png`, `after-rt.png`, `hosted-tiles.png`, `hosted-row.png`, `probe3.png`, `base-ax3-ru.png`).
+

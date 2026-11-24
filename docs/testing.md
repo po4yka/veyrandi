@@ -394,7 +394,7 @@ SDK 27.2, as the table above shows. The name stays `xcode27.1-ios27.0` so that t
 baseline folder does not change; Xcode 27A9275 and SDK 27.1 now fail the profile check.
 
 Six render contracts cover phone light, phone dark, phone at the largest
-accessibility text category (`.accessibility5`, with a wrapping space name), phone in
+accessibility text category (`.accessibility5`), phone in
 Russian, tablet portrait, and tablet landscape. One more render contract shows the
 PrivacyCover view directly. It checks its visual surface only. The installed-app
 root and Settings app-switcher tests prove the scene cover above native presentation

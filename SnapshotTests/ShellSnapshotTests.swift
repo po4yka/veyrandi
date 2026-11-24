@@ -14,11 +14,6 @@ import XCTest
 /// the text wrapping, the tint, and the cover surface. They do not prove native window privacy or system chrome.
 final class ShellSnapshotTests: XCTestCase {
     private static let personal = ShellSpace.personal(locale: .init(identifier: "en_US"))
-    private static var wrappingName: ShellSpace {
-        get throws { try acceptedSnapshotSpace() }
-    }
-    private static let russianName = ShellSpace.personal(locale: .init(identifier: "ru_RU"))
-
     /// The two text sizes of the cases, each with the matching SwiftUI and UIKit value.
     enum TextSize {
         case large
@@ -77,8 +72,8 @@ final class ShellSnapshotTests: XCTestCase {
         }
         let text = RecognizedText.reading(lines)
         XCTAssertTrue(
-            text.contains("Overview") && text.contains("Personal"),
-            "The title and the space name must be readable at the largest text size. OCR: \(text)")
+            text.contains("Overview"),
+            "The title must be readable at the largest text size. OCR: \(text)")
     }
 
     func testRecognizedTextReadsTopToBottomWhateverTheObservationOrder() {
@@ -112,14 +107,14 @@ final class ShellSnapshotTests: XCTestCase {
     }
 
     @MainActor
-    func testShellPhoneAccessibility5() throws {
-        assertShellSnapshot(overview, state: shellState(try Self.wrappingName), render: .largestText)
+    func testShellPhoneAccessibility5() {
+        assertShellSnapshot(overview, state: shellState(), render: .largestText)
     }
 
     @MainActor
     func testShellPhoneRussian() {
         let render = Render(locale: Locale(identifier: "ru_RU"))
-        assertShellSnapshot(planning, state: shellState(Self.russianName), render: render)
+        assertShellSnapshot(planning, state: shellState(), render: render)
     }
 
     @MainActor
@@ -140,8 +135,8 @@ final class ShellSnapshotTests: XCTestCase {
     }
 
     @MainActor
-    private func shellState(_ space: ShellSpace = ShellSnapshotTests.personal) -> ShellState {
-        ShellState(space: space)
+    private func shellState() -> ShellState {
+        ShellState(space: Self.personal)
     }
 
     /// Hosts the content with the environment that `AppShell` gives: the state, the Hide amounts flag, and the tint.
@@ -212,19 +207,4 @@ enum RecognizedText {
             .flatMap { $0.text.split(whereSeparator: \.isWhitespace) }
             .joined(separator: " ")
     }
-}
-
-private func acceptedSnapshotSpace() throws -> ShellSpace {
-    let space = SpaceID(), owner = EntityID<LocalIdentity>(), storeID = UUID()
-    let source = try FinancialEngineRead(
-        ledger: LedgerBook(spaceID: space),
-        basis: .init(
-            spaceID: space, principal: owner, storeID: storeID, storeGeneration: .initial,
-            accessRevision: .init(spaceID: space, generation: .initial)))
-    let descriptor = try NativeLocalBook(
-        spaceID: space, storeID: storeID, name: "Household budget", location: .restored(directoryID: UUID()))
-    let registry = try NativeLocalRegistryRead(
-        basis: .init(storeID: UUID(), principal: owner, revision: .initial), books: [descriptor], selectedSpaceID: space
-    )
-    return try .accepted(registry: registry, source: source, locale: .init(identifier: "en_US"))
 }

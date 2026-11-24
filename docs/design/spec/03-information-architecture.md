@@ -60,6 +60,17 @@ text only:
   row; app-provided content, including the example banner and its exit, stays
   available.
 
+**Owner decision (2026-11-24):** these rules complete the row:
+
+- Only the period names are fainter with distance. A result caption keeps the full
+  secondary ink at every distance.
+- The trailing edge of the row fades the text out. A mask that fades text at a
+  scroll edge is allowed: it draws no color, so it is not a gradient.
+- A period keeps one width in both states, so the row never moves when the
+  selection changes. The gaps between the names can be slightly uneven.
+- The current month, when it is not selected, shows its result to date with the
+  words "in progress" after it. A month after today shows no result.
+
 The owner accepted the row in SwiftUI prototype renders, with the period names in
 the Title 2 style. That size is an exception to the system text styles of section 2
 for this row only.
