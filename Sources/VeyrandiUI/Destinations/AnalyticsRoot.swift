@@ -48,6 +48,10 @@
                 .lumenListRows()
             }
             .accessibilityIdentifier("native.analytics.results")
+            // No session gives no row: the collapsed bar shows no period.
+            .transformPreference(NativeRootPeriodName.self) { name in
+                if analytics == nil { name = "" }
+            }
             .rootChrome(for: .analytics)
         }
     }
