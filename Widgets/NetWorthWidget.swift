@@ -25,14 +25,7 @@ struct NetWorthView: View {
     var body: some View {
         Group {
             if let worth = page.content.netWorth {
-                if page.isGeneric {
-                    let date = text.dayMonth(page.snapshot.day)
-                    SurfaceGenericSmall(
-                        page: page, block: .netWorth, title: text("As of \(date)"),
-                        label: text("\(name), as of \(date), open to view"))
-                } else {
-                    layout(worth)
-                }
+                layout(worth)
             } else {
                 SurfaceEmpty(page: page, block: .netWorth, title: text("Not available"))
             }

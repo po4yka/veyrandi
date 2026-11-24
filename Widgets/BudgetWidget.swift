@@ -26,7 +26,8 @@ struct BudgetFacts {
     let budget: SystemSurfaceBudget
 
     var text: SystemSurfaceText { page.text }
-    var name: String { SurfaceBlock.budget.name(text) }
+    /// The name that the person gave the budget. The header and the spoken label use it.
+    var name: String { budget.name }
     var days: Int { SystemSurfaceDisplay.daysLeft(in: budget.period, on: page.day) }
     var month: String { text.monthShort(budget.period.start) }
     var monthName: String { text.monthName(budget.period.start) }
@@ -73,8 +74,7 @@ struct BudgetFacts {
 
     /// The label of a home screen widget.
     var label: String {
-        if page.isHidden { return page.hiddenLabel(.budget, period: monthName) }
-        if page.isGeneric { return text("\(name), \(monthName), \(spokenDays) left") }
+        if page.isHidden { return page.hiddenLabel(.budget, name: name, period: monthName) }
         let unavailable = text("not available")
         if isOver {
             let over = overAmount.map { text.spoken($0) } ?? unavailable
@@ -101,9 +101,6 @@ struct BudgetView: View {
                 let facts = BudgetFacts(page: page, budget: budget)
                 if page.isAccessory {
                     BudgetAccessoryView(facts: facts)
-                } else if page.isGeneric {
-                    SurfaceGenericSmall(
-                        page: page, block: .budget, title: facts.daysLeft, period: facts.month, label: facts.label)
                 } else {
                     BudgetSystemView(facts: facts)
                 }
@@ -149,7 +146,8 @@ struct BudgetSystemView: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 4) {
             SurfaceHeader(
-                block: .budget, text: text, trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
+                block: .budget, text: text, title: facts.name,
+                trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
             // The large layout lists its parts from the top; the smaller ones keep the figure near the bottom.
             if page.family != .systemLarge { Spacer(minLength: 0) }
             SurfaceHero(page: page, amount: facts.budget.remaining)

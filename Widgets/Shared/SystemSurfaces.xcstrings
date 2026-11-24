@@ -343,42 +343,6 @@
         }
       }
     },
-    "%@, %@, as of %@, open to view" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@, as of %3$@, open to view"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@, на %3$@, откройте, чтобы посмотреть"
-          }
-        }
-      }
-    },
-    "%@, %@, open to view" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@, open to view"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@, откройте, чтобы посмотреть"
-          }
-        }
-      }
-    },
     "%@, %@: %@ %@ as of today" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -645,24 +609,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, суммы скрыты"
-          }
-        }
-      }
-    },
-    "%@, as of %@, open to view" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, as of %2$@, open to view"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, на %2$@, откройте, чтобы посмотреть"
           }
         }
       }
@@ -1749,24 +1695,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Суммы скрыты"
-          }
-        }
-      }
-    },
-    "As of %@" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As of %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На %@"
           }
         }
       }
@@ -3243,24 +3171,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "из %@ по плану"
-          }
-        }
-      }
-    },
-    "open to view" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "open to view"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "откройте, чтобы посмотреть"
           }
         }
       }
