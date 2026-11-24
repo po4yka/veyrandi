@@ -76,7 +76,37 @@
         }
     }
 
+    /// The form of a custom glass element (DESIGN.md section 9, Form of a custom glass element).
+    enum LumenFloatingForm: Sendable {
+        /// One line of content: a capsule.
+        case line
+        /// More than one line: a rounded rectangle with `Lumen.rowRadius`.
+        case block
+    }
+
+    /// One glass container for floating elements that are adjacent, so they are one glass surface and not two
+    /// that overlap (DESIGN.md section 9). Each element in the content has `lumenFloating`.
+    struct LumenFloatingGroup<Content: View>: View {
+        /// The distance between the elements, from the spacing scale.
+        var spacing: CGFloat = 8
+        @ViewBuilder var content: Content
+
+        var body: some View {
+            GlassEffectContainer(spacing: spacing) { content }
+        }
+    }
+
     extension View {
+        /// The floating glass surface in the form for its content. The caller sets the padding of the content.
+        /// The glass is an effect of the content, not a background: a glass container draws its glass above
+        /// each view that is not glass, so a background of glass would cover the text.
+        @ViewBuilder func lumenFloating(_ form: LumenFloatingForm) -> some View {
+            switch form {
+            case .line: glassEffect(.regular, in: .capsule)
+            case .block: glassEffect(.regular, in: .rect(cornerRadius: Lumen.rowRadius, style: .continuous))
+            }
+        }
+
         /// The surface of an element that floats above content: Liquid Glass in a rounded rectangle (DESIGN.md
         /// section 9). Do not put a glass control on it. The glass takes no touch, as the material fill before it:
         /// a touch outside the controls of the element reaches the content below.

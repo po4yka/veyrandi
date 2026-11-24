@@ -29,7 +29,7 @@
         "icd": "#F3F9FF"
       },
       "neutral": {
-        "light": "#7A8187",
+        "light": "#777D83",
         "dark": "#80878D",
         "icl": "#636A70",
         "icd": "#989FA6"
@@ -61,7 +61,7 @@
         "icd": "#F1FBF9"
       },
       "neutral": {
-        "light": "#798281",
+        "light": "#767E7D",
         "dark": "#7F8887",
         "icl": "#626B6A",
         "icd": "#97A19F"
@@ -93,7 +93,7 @@
         "icd": "#FCF7F3"
       },
       "neutral": {
-        "light": "#837F7C",
+        "light": "#7F7B78",
         "dark": "#898581",
         "icl": "#6C6864",
         "icd": "#A29D9A"
@@ -125,7 +125,7 @@
         "icd": "#F8F8F8"
       },
       "neutral": {
-        "light": "#808080",
+        "light": "#7C7C7C",
         "dark": "#868686",
         "icl": "#696969",
         "icd": "#9E9E9E"
@@ -139,7 +139,7 @@
   },
   "status": {
     "pos": {
-      "light": "#057836",
+      "light": "#057032",
       "dark": "#64CF80",
       "icl": "#035D28",
       "icd": "#7CE695"
