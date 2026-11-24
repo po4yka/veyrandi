@@ -39,7 +39,8 @@ Notes:
   system secondary label is below 4.5:1 on each surface: 3.04 on the page, 3.20 on the veil, 3.43 on the opaque
   card. A token cannot correct a system color. The test keeps the case as a known issue for light appearance;
   dark appearance passes. The correction is `Lumen.secondaryInk` in place of `.secondary` on each Lumen
-  surface, in the screen slices. This needs an owner decision, because about 200 uses exist.
+  surface. Owner decision (2026-11-24): each screen slice makes this replacement on the screens that it
+  moves; about 200 uses exist.
 
 ### 2. Design system
 
