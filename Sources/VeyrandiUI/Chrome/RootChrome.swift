@@ -11,18 +11,24 @@
         /// The period row of Overview, Transactions, or Analytics. Capital and Planning have none.
         var period: AnyView?
         @Environment(\.nativeRootHeader) private var rootHeader
+        @Environment(\.nativeRootTitleEdge) private var titleEdge
+        /// The leading edge of the header in the scene.
+        @State private var leadingEdge: CGFloat?
 
         var body: some View {
             Group {
-                if !isSearchPresented {
+                if !isSearchPresented, let period {
                     if placement == .list {
                         Section {
                             EmptyView()
                         } header: {
-                            measured.listRowInsets(EdgeInsets())
+                            measured(period).listRowInsets(EdgeInsets())
                         }
+                        // The header is not a section of content. With this spacing the content starts as far
+                        // below the row as on Overview.
+                        .listSectionSpacing(.custom(12))
                     } else {
-                        measured
+                        measured(period)
                     }
                 }
                 // The header sits on the open page: a list gives it no row surface (DESIGN.md section 9).
@@ -30,21 +36,32 @@
             }
         }
 
-        /// The period row, or a marker of one point on a root with no period.
-        private var measured: some View {
-            Group {
-                if let period { period } else { Color.clear.frame(height: 1).accessibilityHidden(true) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                GeometryReader { proxy in
-                    Color.clear.preference(
-                        key: NativeRootHeaderGeometry.self,
-                        value: .init(frames: [proxy.frame(in: .global)]))
+        /// The period row with its frame for the chrome. A list can start its content after the edge of the large
+        /// title, as on an iPad; the row of a list then starts before the list content, on the title edge.
+        private func measured(_ period: AnyView) -> some View {
+            period
+                .padding(.leading, placement == .list ? min(shift, 0) : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.frame(in: .global).minX
+                } action: { edge in
+                    leadingEdge = edge
                 }
-                .allowsHitTesting(false)
-            }
-            .textCase(nil)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: NativeRootHeaderGeometry.self,
+                            value: .init(frames: [proxy.frame(in: .global)]))
+                    }
+                    .allowsHitTesting(false)
+                }
+                .textCase(nil)
+        }
+
+        /// The distance from the header to the title edge: negative when the header starts after the title.
+        private var shift: CGFloat {
+            guard let titleEdge, let leadingEdge else { return 0 }
+            return titleEdge - leadingEdge
         }
     }
 
@@ -57,9 +74,12 @@
         @Environment(\.dismissSearch) private var dismissSearch
         @State private var isHeaderVisible = true
         @State private var periodName: String?
+        /// The content is past the height of the large title.
+        @State private var isPastTitle = false
 
         func body(content: Content) -> some View {
             content
+                .modifier(RootTopGeometry(isRegularWidth: horizontalSizeClass == .regular, isPastTitle: $isPastTitle))
                 .modifier(LumenRootBackdrop(mood: mood))
                 .transformAnchorPreference(key: NativeRootHeaderGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
@@ -72,9 +92,10 @@
                     }
                     .allowsHitTesting(false)
                 }
-                // A lazy list removes the row when it scrolls out, so the last name stays for the subtitle.
+                // A lazy list removes the row when it scrolls out, so the last name stays for the subtitle. An empty
+                // name comes from a root that shows no row: the bar then shows no period.
                 .onPreferenceChange(NativeRootPeriodName.self) { name in
-                    if let name { periodName = name }
+                    if let name { periodName = name.isEmpty ? nil : name }
                 }
                 .onPreferenceChange(NativeRootHeaderVisibility.self) { visible in
                     if isHeaderVisible != visible { isHeaderVisible = visible }
@@ -101,7 +122,8 @@
                             destination: destination,
                             isSearchPresented: isSearchPresented,
                             isRegularWidth: horizontalSizeClass == .regular,
-                            isHeaderVisible: isHeaderVisible,
+                            // A root with a period row measures the row; another root reads its scroll position.
+                            isHeaderVisible: periodName == nil ? !isPastTitle : isHeaderVisible,
                             periodName: periodName
                         )
                     }
@@ -124,6 +146,36 @@
         private func validBounds(_ bounds: CGRect) -> Bool {
             bounds.minX.isFinite && bounds.minY.isFinite && bounds.width.isFinite && bounds.height.isFinite
                 && bounds.width > 0 && bounds.height > 0
+        }
+    }
+
+    /// The two measurements of the top of a root that the scroll content cannot give: the edge of the large title
+    /// and the scroll position.
+    private struct RootTopGeometry: ViewModifier {
+        let isRegularWidth: Bool
+        @Binding var isPastTitle: Bool
+        /// The leading edge of the large title in the scene.
+        @State private var titleEdge: CGFloat?
+
+        func body(content: Content) -> some View {
+            content
+                .environment(\.nativeRootTitleEdge, titleEdge)
+                // The system large title starts 16 points after the leading edge in a compact width and 20 in a
+                // regular one. An iPad reports the inset of its readable content as a safe area, and its title
+                // starts before that inset.
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.frame(in: .global).minX
+                        - (UIDevice.current.userInterfaceIdiom == .pad ? proxy.safeAreaInsets.leading : 0)
+                } action: { edge in
+                    titleEdge = edge + (isRegularWidth ? 20 : 16)
+                }
+                // A root with no period row has no header to measure: its top is in view until the content moves
+                // by the height of the inline bar.
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top > 44
+                } action: { _, past in
+                    isPastTitle = past
+                }
         }
     }
 
@@ -154,6 +206,11 @@
     public extension EnvironmentValues {
         /// Optional app-level first row inside each root's scrollable content.
         @Entry var nativeRootHeader: AnyView?
+    }
+
+    extension EnvironmentValues {
+        /// The leading edge of the large title of the root in the scene.
+        @Entry var nativeRootTitleEdge: CGFloat?
     }
 
     extension View {
