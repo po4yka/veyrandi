@@ -121,9 +121,14 @@
         private func word(_ item: RootPeriodItem, selected: Bool) -> some View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    // The name of an earlier period is fainter the farther it is from the selected period. A caption
+                    // keeps the full secondary ink, and Increase Contrast keeps each name at it too.
                     Text(verbatim: item.name)
                         .font(.title2.weight(selected ? .bold : .regular))
                         .foregroundStyle(selected ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Lumen.secondaryInk))
+                        .opacity(
+                            selected || item.id < selection || contrast == .increased
+                                ? 1 : max(1 - 0.22 * Double(item.id - selection - 1), 0.3))
                     if selected {
                         Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
                             .foregroundStyle(Color.primary)
@@ -138,15 +143,11 @@
             .lineLimit(1).fixedSize()
             .frame(minHeight: 44, alignment: .topLeading)
             .contentShape(.rect)
-            // An earlier period is fainter the farther it is from the selected period. Increase Contrast keeps each
-            // period at the full secondary ink.
-            .opacity(
-                selected || item.id < selection || contrast == .increased
-                    ? 1 : max(1 - 0.22 * Double(item.id - selection - 1), 0.3))
         }
     }
 
-    /// The selected period of the root, for the subtitle of the collapsed navigation bar.
+    /// The selected period of the root, for the subtitle of the collapsed navigation bar. An empty name states that
+    /// the root shows no period row.
     nonisolated struct NativeRootPeriodName: PreferenceKey {
         static let defaultValue: String? = nil
 
