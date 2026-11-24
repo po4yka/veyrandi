@@ -57,6 +57,9 @@ final class NativeChartTests: XCTestCase {
         app.shellRootControl(.capital).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        // Capital has no row below its title, so on a short phone the first account rests behind the tab bar.
+        let account = rows.firstMatch
+        guard positionNativeRootControl(account, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
         rows.firstMatch.tap()
         XCTAssertTrue(app.buttons["native.account.edit"].waitForExistence(timeout: shellTimeout))
         for _ in 0..<3 { app.swipeUp() }

@@ -9,7 +9,10 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         shellTabButton(.capital, in: app).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        // Capital has no row below its title, so on a short phone the first account rests behind the tab bar.
+        guard positionNativeRootControl(account, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
+        account.tap()
         app.buttons["native.account.edit"].tap()
         let amount = app.textFields["native.accountCorrection.opening"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.press(forDuration: 1)

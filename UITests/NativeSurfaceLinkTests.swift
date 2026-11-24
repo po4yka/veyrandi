@@ -65,7 +65,11 @@ extension NativeBackupTests {
         let space = app.buttons["shell.toolbar.avatar"]
         let accounts = app.shellElement("native.accounts")
         let shown = accounts.waitForExistence(timeout: shellTimeout)
-        if shown, !space.exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        if shown {
+            // The avatar of the root stays in the tree while the page moves in. Go back only from the complete page.
+            XCTAssertTrue(space.waitForNonExistence(timeout: shellTimeout), "A pushed page must have no avatar.")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
         let named = space.waitForExistence(timeout: shellTimeout)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "App after a link to the first space"
