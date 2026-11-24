@@ -33,6 +33,9 @@
         var inset: CGFloat = 16
         @ViewBuilder let choices: () -> Choices
         @State private var position: Int?
+        /// True after a VoiceOver adjustment, until the new selected period has the focus.
+        @State private var adjusted = false
+        @AccessibilityFocusState private var selectedFocused: Bool
         @ScaledMetric(relativeTo: .title2) private var height: CGFloat = 52
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -66,6 +69,12 @@
                 if phase == .idle, let position, position != selection { select(position) }
             }
             .onChange(of: selection) { _, new in
+                // The selected period is a new view after each change. Without the focus, a second VoiceOver
+                // adjustment does nothing.
+                if adjusted {
+                    adjusted = false
+                    selectedFocused = true
+                }
                 guard position != new else { return }
                 withAnimation(reduceMotion ? nil : Motion.settle()) { position = new }
             }
@@ -84,8 +93,12 @@
                 .accessibilityAdjustableAction { direction in
                     // A later period has a smaller id.
                     let next = selection + (direction == .increment ? -1 : 1)
-                    if items.contains(where: { $0.id == next }) { select(next) }
+                    if items.contains(where: { $0.id == next }) {
+                        adjusted = true
+                        select(next)
+                    }
                 }
+                .accessibilityFocused($selectedFocused)
                 .accessibilityIdentifier(identifier)
             } else {
                 Button {
