@@ -137,10 +137,13 @@
             }
         }
 
+        /// Asks for the sidebar at each width. The system shows the tab bar at compact width by itself. A placement
+        /// that follows the size class makes the system present each open sheet of a tab again when a regular-width
+        /// iPhone rotates to portrait, and the sheet loses its input.
         @ViewBuilder
         private func adaptivePlacement(_ content: some View) -> some View {
             if #available(iOS 27.0, *) {
-                content.defaultTabBarPlacement(horizontalSizeClass == .regular ? .sidebar : .tabBar)
+                content.defaultTabBarPlacement(.sidebar)
             } else {
                 content
             }
