@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Asks for the name of a template and stores the plan as a template of the space.
     struct NativePlanTemplateNameSheet: View {
         let plan: NativePlan
         @Environment(\.nativeLifeSession) private var life
@@ -45,9 +44,7 @@
         }
     }
 
-    /// The plan templates of the space. A row shows what the template holds, with Use and Delete template.
     struct NativePlanTemplatesSheet: View {
-        /// Called with a new plan from the chosen template, after the sheet closes.
         let use: (NativePlan) -> Void
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.dismiss) private var dismiss

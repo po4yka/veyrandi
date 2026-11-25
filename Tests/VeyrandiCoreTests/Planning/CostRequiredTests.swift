@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// `required` decides completion only; an optional cost stays in the totals, so an unknown price keeps them unknown.
 struct CostRequiredTests {
     @Test func optionalComponentWithoutAPriceKeepsTheTotalsUnknown() throws {
         let fixture = try RemainingPlanFixture()

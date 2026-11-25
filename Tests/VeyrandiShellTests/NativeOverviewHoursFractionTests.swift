@@ -3,9 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The fill of the hours bar: the hours over the paid hours, clamped to 0...1, and nothing for an unavailable
-/// share. The expected values are calculated by hand: a purchase of EUR 1,200.00 against a net pay of EUR 3,000.00
-/// is 2/5 of the pay, which fills 0.4 of the track.
 struct NativeOverviewHoursFractionTests {
     private func share(_ numerator: String, over denominator: String) throws -> ExactRational {
         try ExactRational(numerator: ExactDecimal(numerator), denominator: ExactDecimal(denominator))

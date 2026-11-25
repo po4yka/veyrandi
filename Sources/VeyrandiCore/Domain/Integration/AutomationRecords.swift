@@ -108,7 +108,6 @@ public struct ActionInvocation: Hashable, DomainEntity {
         self.expectedAccess = expectedAccess
     }
 
-    /// The invocation ran against one access revision; any other revision or space makes it stale.
     public func requireCurrent(access: AccessRevision) throws {
         guard access == expectedAccess else { throw DomainValidationError.conflict }
     }
@@ -142,7 +141,6 @@ public struct ReviewCheckpoint: Hashable, DomainEntity {
         self.reviewState = reviewState
     }
 
-    /// An approval holds only while every record it covered keeps the revision that the reviewer saw.
     public func requireCurrent(_ revisions: [EntityPointer: Revision]) throws {
         guard metadata.state == .active else { throw DomainValidationError.invalidState("inactive review checkpoint") }
         guard reviewState == .approved else { throw DomainValidationError.invalidState("review not approved") }
@@ -180,7 +178,6 @@ public struct AutomationOutcome: Hashable, DomainEntity {
         self.command = command
     }
 
-    /// The caller loads the invocation and the command result that this outcome references.
     public func validate(invocation resolved: ActionInvocation, command resolvedCommand: CommandResult?) throws {
         guard invocation.spaceID == resolved.metadata.spaceID, invocation.id == resolved.id else {
             throw DomainValidationError.missingReference("invocation")

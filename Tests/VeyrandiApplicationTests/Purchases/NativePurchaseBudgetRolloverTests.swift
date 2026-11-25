@@ -4,8 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// A budget with rollover, whose earlier period lacks a rate, has an unknown capacity today. The Shopping budget is
-/// 50.00 EUR for each of September and October; today is 20 Oct.
 @Suite("Native purchase check: a rollover budget whose earlier period has a record in another currency")
 struct NativePurchaseBudgetRolloverTests {
     let fixture: NativePurchaseFixture

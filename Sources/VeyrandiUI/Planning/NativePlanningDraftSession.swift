@@ -3,7 +3,6 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Raw input is recoverable provenance; only the common reviewed-command boundary can authorize dispatch.
 @MainActor @Observable
 public final class NativePlanningDraftSession {
     public enum Failure: Hashable, Sendable { case storage, changedSource, unresolved }
@@ -16,8 +15,6 @@ public final class NativePlanningDraftSession {
     public private(set) var failure: Failure?
     @ObservationIgnored private var pendingInput: NativePlanningDraftContent?
     @ObservationIgnored private var inputWriter: Task<Void, Never>?
-    /// The draft as the store last accepted it. `draft` can be ahead of it after a failed input write, and the
-    /// store removes only the value that it holds.
     @ObservationIgnored private var stored: NativePlanningDraft?
 
     public init(ledger: NativeLedgerSession) { self.ledger = ledger }
@@ -45,7 +42,6 @@ public final class NativePlanningDraftSession {
             failure = nil
             return true
         } catch {
-            // The store holds nothing, so the session holds nothing: a later discard has no draft to remove.
             draft = nil; stored = nil; failure = .storage; return false
         }
     }
@@ -88,7 +84,6 @@ public final class NativePlanningDraftSession {
         } catch { failure = error as? DomainValidationError == .conflict ? .changedSource : .storage }
     }
 
-    /// Bindings publish complete raw edits synchronously; one writer then compares accepted revisions.
     public func updateInput(_ content: NativePlanningDraftContent) {
         guard !busy, !saved, review == nil, var value = draft, value.preparedReference == nil else { return }
         value.content = content
@@ -115,7 +110,6 @@ public final class NativePlanningDraftSession {
         } catch { failure = .storage; return false }
     }
 
-    /// Stage never dispatches. A failed pointer write leaves the exact common review recoverable.
     public func stage(_ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date) async -> Bool {
         guard !busy, !saved, let value = draft, value.content.operationID == command.identity.operationID,
             sameOrigin(value.sourceBasis, expectedBasis)
@@ -138,8 +132,6 @@ public final class NativePlanningDraftSession {
         }
     }
 
-    /// True when no draft remains. A session whose draft was never stored has nothing to discard, so the form
-    /// that owns it can close.
     public func discard() async -> Bool {  // swiftlint:disable:this cyclomatic_complexity
         guard !busy else { return false }
         guard let value = draft else { return true }
@@ -156,8 +148,6 @@ public final class NativePlanningDraftSession {
             case .discarded: break
             }
         } else if let pointer = value.preparedReference, !saved {
-            // The review of this pointer is lost. The executor checks the receipt under the store lock: only a
-            // command with no financial outcome is cancelled, and the draft can then go.
             let outcome = await ledger.abandonReviewedCommand(
                 operationID: pointer.operationID, payloadDigest: pointer.payloadDigest,
                 expectedBasis: value.sourceBasis, lostReview: true)

@@ -4,8 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The preview of the "Check a purchase" action (rule 8): headphones for 90.00 EUR in Shopping, with 50.00 left in
-/// the Shopping budget and 10 days left in its period, today included.
 @Suite("Native purchase check preview for Shortcuts and Siri")
 struct NativePurchaseSnippetTests {
     private func check(_ price: String, category: Bool = true) throws -> NativePurchaseCheck {
@@ -15,7 +13,6 @@ struct NativePurchaseSnippetTests {
         let read = try budget.read(plan, [], categories: [shopping.record])
         let input = NativePurchaseCheckInput(
             price: try Money(price, currency: .eur), category: category ? shopping.record.id : nil)
-        // 21 Sep in a period of 1–30 Sep: 10 days remain.
         return try NativePurchaseChecks.evaluate(
             input, read: read, rates: [], book: .init(), today: budget.day(9, 21), commitments: Date())
     }
@@ -37,11 +34,9 @@ struct NativePurchaseSnippetTests {
         }
         #expect(line.envelope.remaining == (try eur("50")))
         #expect(line.after == (try eur("-40.00")))
-        // The capacity is what the budget has left: 50.00 ÷ 10 = 5.00 a day before; after, 0.00 and 40.00 short.
         #expect(
             allowance
                 == .value(.init(days: 10, before: try eur("5.00"), perDay: try eur("0.00"), shortBy: try eur("40.00"))))
-        // 90.00 is in the 1-day tier. The order is fixed and no action is a default.
         #expect(actions == [.buyNow, .wait(days: 1), .skip])
     }
 
@@ -59,7 +54,6 @@ struct NativePurchaseSnippetTests {
             return
         }
         #expect(line.after == (try eur("25.01")))
-        // 25.01 ÷ 10 = 2.501, rounded once to 2.50.
         #expect(allowance == .value(.init(days: 10, before: try eur("5.00"), perDay: try eur("2.50"))))
         #expect(actions == [.buyNow, .skip])
     }

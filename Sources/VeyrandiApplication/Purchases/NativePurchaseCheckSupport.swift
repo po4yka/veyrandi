@@ -19,11 +19,9 @@ extension NativePurchaseChecks {
             }
             if matched { count += 1 }
         }
-        // After a failed read the reporting currency is unknown, so the total has no currency to be in.
         return .value(.init(count: count, total: try rates.isAvailable ? net.total() : .currencySettingsUnavailable))
     }
 
-    /// The expense records that the similar purchases line counts, newest first, for its record list.
     public static func similarRecords(
         _ input: NativePurchaseCheckInput, ledger: LedgerBook, today: FinancialDate
     ) throws -> [EntityID<LedgerEvent>] {
@@ -31,8 +29,6 @@ extension NativePurchaseChecks {
         return records(input, ledger: ledger, in: window)
     }
 
-    /// The expense records in `window` with the payee, or with a split in the category or its subcategories, newest
-    /// first. A cap of a commitment opens the same list for its period.
     public static func records(
         _ input: NativePurchaseCheckInput, ledger: LedgerBook, in window: FinancialDateRange
     ) -> [EntityID<LedgerEvent>] {
@@ -48,8 +44,6 @@ extension NativePurchaseChecks {
         .sorted { $0.dates.financialDate > $1.dates.financialDate }.map(\.id)
     }
 
-    /// The part of a component that matches: all of it for the payee, otherwise its splits in the category or its
-    /// subcategories, as a budget selects them.
     static func similarAmounts(
         _ component: EventComponent, in event: LedgerEvent, _ input: NativePurchaseCheckInput,
         records: [EntityID<VeyrandiCore.Category>: VeyrandiCore.Category]
@@ -75,17 +69,12 @@ extension NativePurchaseChecks {
     }
 }
 
-/// The conversion of money with the rates of today, for one read. A value stays exact until a caller rounds it.
 public struct NativeRatesToday: Sendable {
     private let context: FinancialCalculationContext
-    /// False after a failed read of the currency settings: rates and the reporting currency are then unknown, not
-    /// absent.
     public let isAvailable: Bool
     public var reportingCurrency: Currency { context.reportingCurrency }
-    /// The rates to read with, or nil after a failed read.
     var settingsRates: [ExchangeRateBasis]? { isAvailable ? context.rates : nil }
 
-    /// `rates` nil means that the currency settings could not be read.
     public init(
         read: FinancialEngineRead, rates: [ExchangeRateBasis]?, today: FinancialDate, reportingCurrency: Currency
     ) throws {
@@ -94,8 +83,6 @@ public struct NativeRatesToday: Sendable {
             basis: read.basis, cutoff: today, reportingCurrency: reportingCurrency, rates: rates ?? [])
     }
 
-    /// The rates for a price. The price currency stands in only for loaded settings with no reporting currency; after a
-    /// failed read a caller checks `isAvailable` before it uses the reporting currency.
     public static func forPurchase(
         price: Money, read: FinancialEngineRead, rates: [ExchangeRateBasis]?, reportingCurrency: Currency?,
         today: FinancialDate
@@ -103,12 +90,10 @@ public struct NativeRatesToday: Sendable {
         try .init(read: read, rates: rates, today: today, reportingCurrency: reportingCurrency ?? price.currency)
     }
 
-    /// The exact value in `target`, or nil without a rate.
     func exact(_ money: Money, in target: Currency) throws -> ExactQuantity? {
         try context.converted(money, to: target)
     }
 
-    /// The value rounded to the minor units of `target`, half to even, as other converted money.
     func rounded(_ quantity: ExactQuantity, to target: Currency) throws -> Money {
         try MoneyCalculations.quantize(quantity, using: DecimalQuantization(scale: target.minorUnits)).money
     }
@@ -117,15 +102,11 @@ public struct NativeRatesToday: Sendable {
         .init(sources: sources.sorted { $0.code < $1.code }, target: target, asOf: context.cutoff)
     }
 
-    /// Why a conversion has no value: a missing rate, or a failed read that cannot say that a rate is missing.
     func gap(_ sources: [Currency], to target: Currency) -> NativeCheckGap {
         isAvailable ? .missingRate(missing(sources, to: target)) : .currencySettingsUnavailable
     }
 }
 
-/// Expenses less refunds in the reporting currency, each converted with the rate of today (F-035 budget logic). A
-/// currency without a rate makes the total a missing rate that names each such currency; the total is never a partial
-/// sum.
 struct NativeNetSpending {
     private let rates: NativeRatesToday
     private var sum: ExactQuantity
@@ -144,8 +125,6 @@ struct NativeNetSpending {
         sum = try refund ? sum.subtracting(converted) : sum.adding(converted)
     }
 
-    /// The net sum, rounded once. Only the final sum floors at zero, so a later expense still nets against a refund in
-    /// the same period, and a refund cannot read as negative spending.
     func total() throws -> NativeNetTotal {
         let target = rates.reportingCurrency
         guard missing.isEmpty else {

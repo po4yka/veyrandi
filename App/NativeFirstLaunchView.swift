@@ -6,7 +6,6 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// The example has its own owner, space, files, and preferences. Personal stores are never seeded.
 @MainActor
 struct NativeFirstLaunchView: View {
     @State private var personal: NativeStoreConfiguration?
@@ -116,7 +115,6 @@ struct NativeFirstLaunchView: View {
             valuationInstant = prepared.instant
             selected = demonstration
         } catch {
-            // A personal failure after a reset must offer Retry, not another example reset.
             example = reachedExample
             NativeStoreLog.failure(reachedExample ? "example open" : "book open", error)
             failed = true
@@ -135,7 +133,6 @@ struct NativeFirstLaunchView: View {
         }
         try Task.checkCancellation()
         let calendar = Calendar(identifier: .gregorian)
-        // The last minute of the day: a reviewed command that uses this day as its clock must not precede the seed.
         guard
             let day = calendar.date(
                 from: .init(
@@ -195,7 +192,6 @@ struct NativeFirstLaunchView: View {
     }
 
     private func finishStartingOwn(_ personal: NativeStoreConfiguration) async throws {
-        // This also cleans up an example whose preparation failed before NativeAppView was mounted.
         if let exampleNamespace, exampleNamespace != personal.isolatedNamespace {
             try await UserNotificationsDailyLoggingCenter(isolatedTestNamespace: exampleNamespace).removeDailyLogging()
         }
@@ -206,7 +202,6 @@ struct NativeFirstLaunchView: View {
 }
 
 extension NativeFirstLaunchView {
-    /// Deletes only the example space and opens a freshly seeded example. Personal stores are not touched.
     private func resetExample() async {
         guard let personal, example, !opening, !leavingExample else { return }
         opening = true; failed = false; selected = nil
@@ -238,7 +233,6 @@ extension NativeFirstLaunchView {
     }
 }
 
-/// In the financial mount this inherits the person's language, appearance, privacy cover, and lock.
 @MainActor
 struct NativeOverviewDemoBanner: View {
     @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -268,7 +262,6 @@ struct NativeOverviewDemoBanner: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // A system fill shows on the page and on the Overview lead sheet.
         .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 16))
     }
     private var label: some View {

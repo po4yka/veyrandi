@@ -1,11 +1,9 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The stored names of a saved installment plan, in the language of the person who saves it.
 public struct NativeInstallmentNames: Sendable {
     public let fees: String
     public let interest: String
-    /// The name of a stage from its number and the count of payments.
     public let payment: @Sendable (Int, Int) -> String
 
     public init(fees: String, interest: String, payment: @escaping @Sendable (Int, Int) -> String) {
@@ -15,8 +13,6 @@ public struct NativeInstallmentNames: Sendable {
     }
 }
 
-/// Connects a purchase decision to its purchase plan. The wait owns the decision and the plan shows it, so one sync
-/// after each decision is enough, and a retry after a partial save changes nothing that already saved.
 public enum NativePurchasePlans {
     public static func waiting(_ book: NativePurchaseBook) -> [NativePurchaseWait] {
         book.waits.filter { $0.outcome == nil }
@@ -26,8 +22,6 @@ public enum NativePurchasePlans {
         book.waits.last { $0.plan == plan }
     }
 
-    /// Creates the plan on first use and brings it to the state of the decision. Returns the ledger command that
-    /// consumes held money when a confirmed record pays a plan that holds some.
     public static func sync(
         _ wait: NativePurchaseWait, in book: inout NativeLifeBook, read: FinancialEngineRead,
         context: NativePlanFundingContext
@@ -47,7 +41,6 @@ public enum NativePurchasePlans {
             }
         case .skipped, .removed:
             plan.wishlist = .removed
-            // A completed plan stays completed; it can only be reopened.
             if plan.status != .cancelled, plan.status != .completed {
                 plan = try NativePlanLifecycle.transition(plan, to: .cancelled, reason: nil, at: instant)
             }
@@ -74,8 +67,6 @@ public enum NativePurchasePlans {
         return try NativePlanLifecycle.transition(plan, to: .active, reason: nil, at: instant)
     }
 
-    /// Links the whole record once. The person confirmed the purchase, so its costs count as delivered, and the plan
-    /// completes unless a stage still waits for a payment.
     private static func confirm(
         _ event: EntityID<LedgerEvent>, plan: NativePlan, others: [NativePlan], read: FinancialEngineRead,
         context: NativePlanFundingContext
@@ -104,8 +95,6 @@ public enum NativePurchasePlans {
         return (next, command)
     }
 
-    /// An active purchase plan whose stages are the stated payments. The costs are the price and the stated fees and
-    /// interest, so the price counts once and each payment is an obligation, not another purchase.
     public static func installmentPlan(
         for wait: NativePurchaseWait, terms: NativePayInParts, names: NativeInstallmentNames, at instant: Date
     ) throws -> NativePlan {
@@ -130,7 +119,6 @@ public enum NativePurchasePlans {
         return plan
     }
 
-    /// Saves an installment plan. A plan that already exists takes the costs and the stages, and keeps the rest.
     public static func adopt(_ installment: NativePlan, in book: inout NativeLifeBook, at instant: Date) throws {
         guard let index = book.plans.firstIndex(where: { $0.id == installment.id }) else {
             book.plans.append(installment)

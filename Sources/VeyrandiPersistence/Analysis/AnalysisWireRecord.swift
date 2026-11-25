@@ -56,7 +56,6 @@ struct AnalysisWireFact: Codable {
 }
 
 struct AnalysisWireRecord: Codable {
-    /// The conversation turn: what the run sent besides its facts, and the reply as the model wrote it.
     let conversation: AnalysisWireConversation
     let reply: AnalysisWireReply?
     let format: Int
@@ -71,16 +70,11 @@ struct AnalysisWireRecord: Codable {
     let runtime: String
     let state: String
     let spending: AnalysisWireSpending
-    /// The usage that a cloud provider reported, kept with the result. A usage that reports no field is still a
-    /// usage, so its presence is stored apart from its fields. A record with a reply holds it as the usage of that
-    /// reply; a record without one holds it as the usage of a reply that was withheld.
     let hasUsage: Bool
     let inputTokens: Int?
     let outputTokens: Int?
     let reportedCostUSD: String?
-    /// The prices of a calculated charge. The charge itself comes again from these prices and the token counts.
     let pricing: AnalysisWirePricing?
-    /// The upper estimate of the send at the prices of its review, as exact decimal text in US dollars.
     let estimateUSD: String?
     let failure: String?
     let revision: UInt64
@@ -112,8 +106,6 @@ struct AnalysisWireRecord: Codable {
         let usage = NativeAIUsage(
             inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: reportedCostUSD)
         guard let pricing else { return usage }
-        // The stored prices give the same charge again. The price table of a later app version can differ, and the
-        // model list of a provider is not in the table.
         let priced = usage.priced(try pricing.value())
         guard priced.calculatedFrom != nil else { throw LedgerPersistenceError.invalidArchive }
         return priced
@@ -144,7 +136,6 @@ struct AnalysisWireRecord: Codable {
             return value
         }
         let request = try request.value()
-        // The key reference of a cloud route is stored once, in the reviewed request.
         let credential = request.authorization.provider.credential
         let basis = try source.value()
         let prepared = try NativeAnalysisPrepared(
@@ -165,7 +156,6 @@ struct AnalysisWireRecord: Codable {
     }
 }
 
-/// The dated prices of a calculated charge, as exact decimal text in US dollars for one token.
 struct AnalysisWirePricing: Codable, Equatable {
     let prompt: String
     let completion: String

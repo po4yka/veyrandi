@@ -6,7 +6,6 @@ import XCTest
 
 @MainActor
 final class NativeTransactionsTests: XCTestCase {
-    /// One launch of the example book covers the period row: an earlier period, the menu, and the way back.
     func testPeriodRowSelectsEarlierPeriodAndItsMenuChoosesMonths() {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         selectShellRoot(.transactions, in: app)
@@ -15,7 +14,6 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout), "The selected period must exist.")
         XCTAssertEqual(period.value as? String, "September 2026", "The example opens on the current month.")
 
-        // The menu of the current month: its "Current month" command is disabled.
         period.tap()
         let current = menuEntry("Current month", in: app)
         XCTAssertNotNil(current, "The period menu must show \"Current month\".")
@@ -23,16 +21,13 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertFalse(current.isEnabled, "\"Current month\" must be disabled on the current month.")
         dismissShellMenu(current, root: .transactions, in: app)
 
-        // An earlier period is selected at once, and its month has no records.
         guard movePeriod(identifier, .earlier(fromIndex: 0), expecting: "August 2026", in: app) else { return }
-        // The number of a period counts from the newest one: September is 0, August is 1, and July is 2.
         let next = app.buttons["\(identifier).2"]
         XCTAssertTrue(next.waitForExistence(timeout: shellTimeout), "The first earlier period must exist.")
         XCTAssertTrue(next.label.hasPrefix("July"), "The first earlier period must be July: \(next.label)")
         let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in"))
         XCTAssertTrue(empty.firstMatch.waitForExistence(timeout: shellTimeout), "An empty month must say so.")
 
-        // After a step back, "Current month" is enabled, and the year submenu lists the months.
         period.tap()
         let enabled = menuEntry("Current month", in: app)
         XCTAssertEqual(enabled?.isEnabled, true, "\"Current month\" must be enabled after a step back.")
@@ -41,11 +36,9 @@ final class NativeTransactionsTests: XCTestCase {
             return
         }
         year.tap()
-        // The earliest record of the example book is in May.
         for name in ["May", "September"] {
             XCTAssertNotNil(menuEntry(name, in: app), "The submenu \"2026\" must list \(name).")
         }
-        // A month of the open submenu is selected. A month entry has no identifier for the measured dismissal.
         guard let july = menuEntry("July", in: app) else {
             XCTFail("The submenu \"2026\" must list July.")
             return
@@ -53,7 +46,6 @@ final class NativeTransactionsTests: XCTestCase {
         july.tap()
         XCTAssertTrue(waitForShell(period, property: "value", equals: "July 2026"), "July must be selected.")
 
-        // A month chosen from the closed menu is selected, and "Current month" returns to the current month.
         movePeriod(identifier, .month(year: "2026", name: "May"), expecting: "May 2026", in: app)
         movePeriod(identifier, .current(label: "Current month"), expecting: "September 2026", in: app)
     }
@@ -105,7 +97,6 @@ final class NativeTransactionsTests: XCTestCase {
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap(); search.typeText("Synthetic cafe")
-        // The record id keeps the query off the buttons of the record pane on an iPad.
         let row = app.buttons.matching(
             NSPredicate(format: "identifier MATCHES %@", #"native\.transaction\.[0-9A-Fa-f-]{36}"#)
         ).firstMatch
@@ -134,7 +125,6 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
         XCTAssertTrue(app.staticTexts["\u{2212}€20.00"].firstMatch.waitForExistence(timeout: shellTimeout))
-        // An iPad shows the record beside the list, so only a phone goes back to the results.
         if UIDevice.current.userInterfaceIdiom != .pad { app.navigationBars.buttons.firstMatch.tap() }
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "Synthetic cafe")
         XCTAssertTrue(row.label.contains("€20.00"))
@@ -353,7 +343,6 @@ extension NativeTransactionsTests {
             NSPredicate(
                 format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
                 "native.transaction.", "Income", Self.extremeIncomeText))
-        // At the largest text size the row is below the actions. The list creates a row only near the window.
         guard positionNativeRootControl(rows.firstMatch, root: .transactions, in: app, towardEndWhenAbsent: true)
         else { return }
         XCTAssertEqual(rows.count, 1)
@@ -386,7 +375,6 @@ extension NativeTransactionsTests {
         retained.tap()
         XCTAssertEqual(retained.value as? String, "Selected")
         await setExtremeIncomePrivacy(true, in: app)
-        // A privacy change replaces the results, and the list returns to its start.
         guard positionNativeRootControl(retained, root: .transactions, in: app, towardEndWhenAbsent: true)
         else { return }
         XCTAssertEqual(retained.value as? String, "Selected")
@@ -523,7 +511,6 @@ extension NativeTransactionsTests {
         return (image, lines)
     }
 
-    /// The window clips the amount, so the check reads the complete visible line that holds the fragment.
     private func extremeIncomeFragment(
         _ fragment: String, in lines: [ShellTextReading.Line]
     ) -> ShellTextReading.Line? {
@@ -557,7 +544,6 @@ extension NativeTransactionsTests {
                 return
             }
             guard step < 8 else { break }
-            // The amount line starts after the icon column. A drag that starts before it is a content swipe back.
             let lineStart = original.band.minX + 0.05
             let startX: CGFloat = left ? 0.85 : lineStart
             let endX: CGFloat = left ? 0.15 : 0.95
@@ -571,14 +557,12 @@ extension NativeTransactionsTests {
     private func extremeIncomeSharesLine(_ observed: CGRect, original: CGRect) -> Bool {
         let unit = CGRect(x: 0, y: 0, width: 1, height: 1)
         guard [observed, original].allSatisfy({ !$0.isEmpty && unit.contains($0) }) else { return false }
-        // Glyph boxes can differ on one line; a displaced or two-line box must fail.
         return original.minY < observed.midY && observed.midY < original.maxY
             && observed.minY < original.midY && original.midY < observed.maxY
             && observed.height < original.height * 2 && original.height < observed.height * 2
     }
 
     private func setExtremeIncomePrivacy(_ hidden: Bool, in app: XCUIApplication) async {
-        // The avatar is out of the toolbar while the list is scrolled to the record; each caller positions again.
         let avatar = revealRootTop(in: app)
         let ready = await waitForNativeAction(avatar, in: app)
         XCTAssertTrue(ready)

@@ -4,7 +4,6 @@
     import UniformTypeIdentifiers
     import VeyrandiApplication
 
-    /// Stable presenter outside lazy List rows. Every callback captures this immutable attempt.
     struct NativeDataFileExporter: View {
         let attempt: NativeDataDeliveryAttempt
         let delivery: NativeDataDeliverySnapshot

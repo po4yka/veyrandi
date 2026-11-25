@@ -244,7 +244,6 @@ extension NativeDataExportSessionBoundaryTests {
         #expect(session.byteVerification == .unavailable)
     }
 
-    /// The fixture session with an exchangeable delivery store, verifier, and source book.
     private func exportSession(
         _ fixture: ExportPresentationFixture, deliveries: any NativeDeferredDataDeliveryStore,
         verification: any NativeDataDeliveryVerifying = ExportControlledVerification(), sourceSpace: SpaceID? = nil,
@@ -273,7 +272,6 @@ extension NativeDataExportSessionBoundaryTests {
 
 @MainActor private final class ExportBoundaryGate { var permitted = true }
 
-/// A device lock that a background verifier can set.
 private final class ExportBoundaryLock: Sendable {
     private let locked = Mutex(false)
     var isLocked: Bool { locked.withLock { $0 } }
@@ -288,7 +286,6 @@ private struct ExportBoundaryUnreadableVerification: NativeDataDeliveryVerifying
     }
 }
 
-/// The saved bytes match, but the device locks before the result returns.
 private struct ExportBoundaryLockingVerification: NativeDataDeliveryVerifying {
     let lock: ExportBoundaryLock
     func verify(bytes: Data, atURL url: URL) -> NativeDataDeliveryVerification {
@@ -297,7 +294,6 @@ private struct ExportBoundaryLockingVerification: NativeDataDeliveryVerifying {
     }
 }
 
-/// The controlled delivery store with one-shot actions before a list read or after a save.
 private actor ExportBoundaryDeliveries: NativeDeferredDataDeliveryStore {
     private let base: ExportPresentationDeliveryStore
     private var beforePending: (@MainActor @Sendable () -> Void)?

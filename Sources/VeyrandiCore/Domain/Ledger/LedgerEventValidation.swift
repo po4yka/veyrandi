@@ -3,14 +3,12 @@ extension LedgerEvent {
         guard Set(content.conversionRates.map(\.id)).count == content.conversionRates.count,
             Set(content.conversionRates.map(\.pair)).count == content.conversionRates.count
         else { throw DomainValidationError.duplicateIdentity }
-        // Consumers select a rate dated on or before the financial date, so a later rate would be invisible.
         for rate in content.conversionRates where rate.provenance.date > dates.financialDate {
             throw DomainValidationError.invalidValue("conversion rate date")
         }
         for component in components {
             let related = movements.filter { $0.component.id == component.id }
             guard !related.isEmpty else { throw DomainValidationError.missingReference("component movement") }
-            // A retained deposit moves no money, so nothing converts it.
             for movement in related
             where movement.amount.currency != component.amount.currency && component.purpose != .retainedDeposit {
                 _ = try convertedBasis(component, currency: movement.amount.currency)
@@ -37,7 +35,6 @@ extension LedgerEvent {
             throw DomainValidationError.invalidValue("mixed-denomination component needs separate parts")
         }
         try validateDirection(related, purpose: component.purpose)
-        // The return of a deposit needs the other returns of that deposit: see `DepositReturnCash`.
         let isForeign = groups.keys.contains { $0 != component.amount.currency }
         if component.purpose == .depositReturn, content.annotations.settles != nil, isForeign { return }
         let isPrincipal = [.transferPrincipal, .debtPrincipal].contains(component.purpose)
@@ -45,13 +42,11 @@ extension LedgerEvent {
         if component.purpose == .transferPrincipal, groups.count > 1 {
             try validateCrossCurrencySides(nets)
         }
-        // Sorted so that the first reported error does not depend on hash order.
         for currency in groups.keys.sorted(by: { $0.code < $1.code }) {
             let expected = try convertedBasis(component, currency: currency)
             var total = Money(.zero, currency: currency)
             for movement in groups[currency] ?? [] { total = try total.adding(movement.amount) }
             if isPrincipal, total.isZero {
-                // Offsetting movements on one unit net out, so they cannot stand for a second side.
                 let currencyNets = nets.filter { $0.currency == currency && !$0.isZero }
                 guard currencyNets.count >= 2 else {
                     throw DomainValidationError.invalidValue("principal settlement sides")
@@ -68,14 +63,12 @@ extension LedgerEvent {
         }
     }
 
-    /// A retained deposit reclassifies money that its deposit exposure already took, so it moves none.
     private func validateNeutralRetention(_ movements: [AccountMovement]) throws {
         guard movements.allSatisfy(\.amount.isZero) else {
             throw DomainValidationError.invalidValue("retained deposit cash movement")
         }
     }
 
-    /// Totals the movements of one component per account unit.
     private func unitNets(_ movements: [AccountMovement]) throws -> [Money] {
         var nets: [ScopedReference<AccountUnit>: Money] = [:]
         for movement in movements {
@@ -86,7 +79,6 @@ extension LedgerEvent {
         return Array(nets.values)
     }
 
-    /// A cross-currency transfer moves value out of one currency and into one other currency.
     private func validateCrossCurrencySides(_ nets: [Money]) throws {
         let byCurrency = Dictionary(grouping: nets.filter { !$0.isZero }, by: \.currency)
         let outgoing = byCurrency.values.filter { $0.allSatisfy(\.isNegative) }
@@ -96,7 +88,6 @@ extension LedgerEvent {
         }
     }
 
-    /// A deposit keeps the rate that it accepted, also as an exact inverse. Another entry stores its direct rate.
     private func convertedBasis(_ component: EventComponent, currency: Currency) throws -> Money {
         let amount = component.amount
         guard amount.currency != currency else { return amount }

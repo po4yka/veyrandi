@@ -10,7 +10,6 @@
         case cancel = "Cancel subscription", keep = "Keep subscription", delete = "Delete permanently"
     }
 
-    /// When a cancel ends local tracking.
     enum SubscriptionCancelEnd: String, CaseIterable {
         case periodEnd = "End of the period", today = "Today", date = "On a date"
     }
@@ -32,13 +31,11 @@
         @State private var cancelEnd: SubscriptionCancelEnd
         @State private var undoing: NativeSubscriptionSubmission?
         @State private var undoFailed = false
-        /// The day before the next charge: access lasts through the paid period. Nil when no charge is left.
         private let periodEnd: FinancialDate?
 
         init(original: SubscriptionPlan, choice: SubscriptionLifecycleChoice, day: FinancialDate) {
             self.original = original; self.choice = choice
             _start = State(initialValue: day); _end = State(initialValue: max(day, original.horizon.end))
-            // A charge today starts a paid period, so access lasts until the day before the charge after today.
             let next = try? NativeSubscriptionStatus.nextCharge(original, after: day)
             periodEnd = next.flatMap { try? $0.adding(days: -1) }.map { max($0, day) }
             _cancelEnd = State(initialValue: next == nil ? .today : .periodEnd)
@@ -189,7 +186,6 @@
                 invalid = true; return
             }
             do {
-                // The example book reads a fixed day, so its instant follows that day.
                 let instant = NativeFinancialDay.instant(referenceDate)
                 let action = try lifecycleAction()
                 let plan = try NativeSubscriptionEditing.lifecycle(original, action: action, at: instant)
@@ -233,7 +229,6 @@
                 }.padding().background(.background)
             }
         }
-        /// The last day of local tracking that the cancel choice gives.
         private var cancelDay: FinancialDate {
             switch cancelEnd {
             case .periodEnd: periodEnd ?? start
@@ -253,14 +248,11 @@
             }
         }
 
-        /// Saves the plan as it was before this change, on top of the saved revision.
         private func undo(_ accepted: SubscriptionPlan) {
             guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
                 return
             }
             let instant = NativeFinancialDay.instant(referenceDate)
-            // A failed undo keeps its command. A retry sends that command again; only a conflict, which the store
-            // can never apply, is taken back and prepared again from the current read.
             if let model = undoing, model.pending != nil {
                 undoFailed = false
                 Task {

@@ -39,7 +39,6 @@ struct HistoryCurrencyTests {
 }
 
 struct HistoryLargeRecordSetTests {
-    /// 400 days with one buy of 1 unit costing 10 and, the next day, one sell of that unit for 12.
     private struct PairSet {
         var lots: [CostLot] = []
         var trades: [Trade] = []
@@ -66,7 +65,6 @@ struct HistoryLargeRecordSetTests {
     private func records(
         _ scenario: HistoryScenario, set: PairSet, shuffled: Bool
     ) -> CostBasisRecords {
-        /// 7919 is prime and does not divide 800, so this reorders without losing records.
         func mixed<T>(_ values: [T]) -> [T] {
             shuffled
                 ? values.indices.sorted { ($0 * 7919) % values.count < ($1 * 7919) % values.count }.map { values[$0] }
@@ -289,7 +287,6 @@ struct HistoryCorporateChainTests {
         ScopedReference(spaceID: scenario.metadata.spaceID, id: id)
     }
 
-    /// The only lot of the scenario with the quantity and cost the conversion should leave.
     private func reviewed(
         _ scenario: HistoryScenario, lot: CostLot, action: CorporateAction, quantity: String
     ) throws -> CorporateLotAdjustment {
@@ -366,7 +363,6 @@ struct HistoryCorporateChainTests {
             result.value?.inventory.lots.map(\.cost) == [try MoneyCalculations.quantity(Money("100", currency: .usd))])
     }
 
-    /// A distribution does not change the quantity, so it belongs to the asset held at the start of its date.
     @Test(arguments: [true, false])
     func distributionOfTheOldAssetOnTheConversionDateIsAcceptedInEitherIDOrder(distributionFirst: Bool) throws {
         let scenario = try HistoryScenario(quantity: "3", cost: "100")

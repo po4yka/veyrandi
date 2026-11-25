@@ -11,7 +11,6 @@ struct NativeSyncEngineTests {
 
     init() throws { records = try NativeSyncRecords() }
 
-    /// Device A holds a book and turns sync on; device B joins with the kit.
     private func pair() async throws -> (NativeSyncTestDevice, NativeSyncTestDevice, NativeSyncRecoveryKit) {
         let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
         try await first.commit(records.setup, at: records.start)
@@ -114,7 +113,6 @@ struct NativeSyncEngineTests {
         _ = try await second.engine.sync()
         try await third.commit([.event(early)], expected: earlyExpected, at: records.start.addingTimeInterval(10))
         _ = try await third.engine.sync()
-        // The second device applied the later edit from the first device; a rebuild now rejects it.
         let status = try await second.engine.sync()
         #expect(status.conflicts.map(\.origin) == [.otherDevice])
         #expect(try await second.book().events.first?.content.note == "Earlier")
@@ -137,7 +135,6 @@ struct NativeSyncEngineTests {
         await cloud.setFailCreate(false)
         let kit = try await first.engine.enable()
         #expect(try await first.engine.recoveryKit() == kit)
-        // A repeated Turn on with the kit on this device resumes instead of failing.
         #expect(try await first.engine.enable() == kit)
     }
 
@@ -150,7 +147,6 @@ struct NativeSyncEngineTests {
         let stored = try #require(await cloud.key)
         await cloud.setFailCreate(false)
         let kit = try await first.engine.enable()
-        // The retry opens the record that iCloud already holds; it makes no new key.
         #expect(await cloud.key == stored)
         #expect(try await first.engine.recoveryKit() == kit)
         #expect(try await first.engine.status() != .off)

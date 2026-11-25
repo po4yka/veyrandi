@@ -24,12 +24,10 @@ final class NativeDataDeletionTests: XCTestCase {
         assertEmptyRegistrySurvivesRelaunch(app)
     }
 
-    /// The synthetic cloud loses the response of the first delete request, so the result starts as unknown.
     func testICloudCopyDeletionStatesTheLimitAndResolvesAnUnknownResult() async {
         let app = launchShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-icloud-deletion"])
         guard await openDeletionReview(app) else { return }
-        // Sync is off in a fresh store, so the choice starts off and states what stays.
         let toggle = app.switches["native.data.delete.icloud"]
         for _ in 0..<5 where !toggle.exists || !toggle.isHittable { app.swipeUp() }
         XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout))
@@ -56,7 +54,6 @@ final class NativeDataDeletionTests: XCTestCase {
         unknown.name = "Per-copy result with an unknown iCloud outcome"
         unknown.lifetime = .keepAlways
         add(unknown)
-        // The unsettled copy stays visible with its original check after Continue, also with no space left.
         app.buttons["native.data.delete.continue"].tap()
         XCTAssertTrue(app.shellElement("native.localBooks.name").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.data.delete.icloud.unknown").waitForExistence(timeout: shellTimeout))

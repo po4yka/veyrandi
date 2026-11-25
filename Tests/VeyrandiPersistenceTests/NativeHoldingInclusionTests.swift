@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A holding can leave net worth without losing its records, and later changes keep that choice.
 struct NativeHoldingInclusionTests {
     private func capital(_ fixture: NativeLedgerFixture, _ book: LedgerBook) throws -> NativeOverviewCapital {
         try NativeOverviewProjection.calculate(
@@ -35,11 +34,9 @@ struct NativeHoldingInclusionTests {
         let excluded = try include(false, fixture, read.ledger)
         #expect(excluded.capital.holdings[0].position.includedInNetWorth == false)
         #expect(!holdingRow(try capital(fixture, excluded)))
-        // Records and cash stay as entered.
         #expect(excluded.capital.holdings[0].records == read.ledger.capital.holdings[0].records)
         #expect(try excluded.balances(asOf: fixture.day) == read.ledger.balances(asOf: fixture.day))
 
-        // A later trade and a corporate action keep the choice.
         let review = try InvestmentTradeFixture.review(
             fixture, read: fixture.read(excluded), side: .buy, quantity: "1", gross: "10", fee: "1")
         let traded = try excluded.applying(
@@ -77,7 +74,6 @@ struct NativeHoldingInclusionTests {
             position: read.ledger.capital.holdings[0].position.id, included: false, read: read,
             deviceID: fixture.device, operationID: UUID(), at: fixture.instant)
         let excluded = try include(false, fixture, read.ledger)
-        // A command prepared on the earlier read names an older revision of the position.
         #expect(throws: (any Error).self) { try excluded.applying(stale.command, at: fixture.instant) }
     }
 }

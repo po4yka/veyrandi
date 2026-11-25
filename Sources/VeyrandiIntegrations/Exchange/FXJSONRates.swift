@@ -47,8 +47,6 @@ extension FXNormalization {
         }
         return try table(rows, next: next)
     }
-    /// The ExchangeRate-API historical response has no timestamp. The day is in `year`, `month` and `day`, and it
-    /// must be the requested day.
     private func history(_ root: FXJSON) throws -> FXTable {
         let parts = try ["year", "month", "day"].map { key in
             guard let value = try Int(root.required(key).text) else { throw FXError.invalidResponse }

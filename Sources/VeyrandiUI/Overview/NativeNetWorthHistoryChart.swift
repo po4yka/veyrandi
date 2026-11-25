@@ -4,12 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The net worth history (DESIGN.md section 5, Planning and Capital screens): the trend line of the month-end
-    /// snapshots and today with its readout and range control, or the dated figures as a two-point comparison
-    /// below three complete snapshots. A selected mark shows its date, value, and change since the previous
-    /// snapshot and offers its detail. The Snapshots list is the list equivalent; Show as list moves to it.
-    /// Hidden amounts keep the gridlines and the dates and hide the line and the readout values. The selection
-    /// lives in the caller, so a list row and a chart mark select the same snapshot.
     struct NativeNetWorthHistoryChart: View {
         let history: NativeNetWorthHistory
         let currency: Currency
@@ -45,7 +39,6 @@
                 case .line: line
                 case .comparison: NativeNetWorthComparison(history: history)
                 }
-                // Without a snapshot there is no list to move to and no mark to select.
                 if !history.rows.isEmpty { actions }
             }
             .onChange(of: hidden) { _, isHidden in
@@ -92,17 +85,12 @@
             }
         }
 
-        /// A selection that the range or a new history no longer shows is cleared.
         private func clearUncoveredSelection() {
             guard let selection, !shownRows.contains(where: { $0.date == selection && $0.isComplete }) else { return }
             self.selection = nil
         }
     }
 
-    /// The plot of the net worth history: the shared trend line with a mark on every snapshot as a selection
-    /// target, the first and the current date on the axis, and gridlines in the compact reporting currency. The
-    /// domain includes zero only when a snapshot is negative. The plot keeps at least 100 pt of height, and the
-    /// axis labels hide at an accessibility text size before the plot shrinks.
     struct NativeNetWorthHistoryPlot: View {
         let rows: [NativeNetWorthHistory.Row]
         let currency: Currency
@@ -112,8 +100,6 @@
 
         private var includesZero: Bool { rows.contains { ($0.plotted ?? 0) < 0 } }
 
-        /// The labels come from the ticks of the axis that the chart draws, so each gridline label is exact and
-        /// no two gridlines share a label.
         private var labels: NativeAmountAxisLabels {
             let axis = NativeChartGeometry.axis(values: rows.compactMap(\.plotted), includeZero: includesZero)
             return NativeAmountAxisLabels(ticks: axis.ticks, currency: currency, locale: locale)

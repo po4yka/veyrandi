@@ -7,7 +7,6 @@
     struct NativeNoncashRoute: Identifiable {
         let id = UUID()
         let input: NativeNoncashInput
-        /// A new position always states a value. An edit of an existing one may leave every valuation as it is.
         let addsValue: Bool
     }
 
@@ -63,7 +62,6 @@
                 || (value != nil && !input.valuationSource.trimmingCharacters(in: .whitespaces).isEmpty)
         }
 
-        /// Other rows that may state this same value. The identity of a row is stable for its record.
         private var economicChoices: [(id: String, name: String)] {
             guard let book = ledger.book else { return [] }
             let debts = book.capital.debts.map { ("debt:\($0.debt.id.rawValue)", $0.debt.definition.name) }
@@ -111,7 +109,6 @@
                     }
                 }
             }
-            // On iPad a page-sized sheet keeps every row readable at large text sizes.
             .presentationSizing(.page)
             .interactiveDismissDisabled(!saved)
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
@@ -184,8 +181,6 @@
                     } label: {
                         Text.shell("Currency")
                     }
-                    // A pushed list, not a menu: on iPad a menu opens in its own window, and opening it while the
-                    // keyboard changes ends the app inside UIKit.
                     .pickerStyle(.navigationLink)
                     .accessibilityIdentifier("native.noncash.currency")
                     DatePicker(
@@ -262,8 +257,6 @@
             }
             saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
-            // A review of an older read cannot save. Once the ledger confirms that it did not apply, the fields come
-            // back with the input, so the person can review again.
             if !saved, !unknown,
                 case .discarded = await ledger.abandonReviewedCommand(
                     operationID: pending.command.identity.operationID,

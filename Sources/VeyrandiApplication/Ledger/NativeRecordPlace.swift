@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// One Apple Maps result, without MapKit types.
 public struct NativeRecordPlaceResult: Hashable, Sendable {
     public let name: String
     public let location: GeoLocation?
@@ -14,7 +13,6 @@ public struct NativeRecordPlaceResult: Hashable, Sendable {
     }
 }
 
-/// What the person chose on the Location level. An empty name removes the location.
 public struct NativeRecordPlaceChoice: Hashable, Sendable {
     public static let removed = NativeRecordPlaceChoice(name: "")
 
@@ -29,14 +27,12 @@ public struct NativeRecordPlaceChoice: Hashable, Sendable {
     }
 }
 
-/// The Location of a record. A record refers to a place, not to a name, so two places with one name stay apart.
 public enum NativeRecordPlace {
     public static func canEdit(_ event: LedgerEvent) -> Bool {
         event.metadata.state.isActive && event.content.annotations.transferTopology == .local
             && !event.components.contains { $0.purpose == .transferPrincipal }
     }
 
-    /// An empty name removes the location. `nil` means that nothing changes.
     public static func prepare(  // swiftlint:disable:this function_parameter_count
         name: String, saved: ScopedReference<Place>?, result: NativeRecordPlaceResult?,
         record: ScopedReference<LedgerEvent>, book: LedgerBook, deviceID: UUID, operationID: UUID, at instant: Date
@@ -63,7 +59,6 @@ public enum NativeRecordPlace {
             operationID: operationID, at: instant)
     }
 
-    /// The place that a record refers to after this choice, and a new place to add in the same write as the record.
     static func placement(
         _ choice: NativeRecordPlaceChoice, current: ScopedReference<Place>?, book: LedgerBook, at instant: Date
     ) throws -> (target: ScopedReference<Place>?, created: Place?) {
@@ -77,8 +72,6 @@ public enum NativeRecordPlace {
         return (.init(spaceID: book.spaceID, id: created.id), created)
     }
 
-    /// In order: the chosen saved place, the saved place of the chosen result, the current place when its name was
-    /// retyped, and the one saved place with this name.
     private static func resolve(
         _ name: String, saved: ScopedReference<Place>?, result: NativeRecordPlaceResult?,
         current: ScopedReference<Place>?, book: LedgerBook

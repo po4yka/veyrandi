@@ -1,13 +1,10 @@
 import Foundation
 
-/// A repeating payment that is not a subscription, such as rent or groceries. The rule holds the schedule. Each terms
-/// record holds the amount and the account for its part of the schedule.
 public struct RepeatingPayment: DomainEntity, Hashable, Sendable {
     public static let stableTag = "RepeatingPayment"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let rule: ScopedReference<RecurrenceRule>
-    /// The last allowed day when the user ended the payment. The terms keep a far end date otherwise.
     public let lastDay: FinancialDate?
 
     public init(
@@ -48,8 +45,6 @@ public struct RepeatingPaymentTerms: Hashable, Sendable {
     }
 }
 
-/// One accepted owner with its overrides and payment records. An occurrence exists only for a slot with a payment.
-/// A skip or a new due date is an override, so the slot of the rule never moves.
 public struct RepeatingPaymentPlan: Hashable, Sendable {
     public let payment: RepeatingPayment
     public let rule: RecurrenceRule
@@ -85,7 +80,6 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
     private static func requireOverrideCurrencies(
         _ overrides: [CalendarOverride], terms: [RepeatingPaymentTerms]
     ) throws {
-        // An override amount replaces the amount of the terms of its slot, so it has their currency.
         for override in overrides {
             guard let amount = override.amount else { continue }
             let owners = terms.filter { $0.recurrence.terms.effective.contains(override.key.slot) }
@@ -103,8 +97,6 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         let obligationIDs = Set(obligations.map(\.id))
         for value in obligations {
             try value.metadata.require(spaceID: space)
-            // A repeating payment is money that the person pays, and it owns its obligations. The stored record
-            // holds neither field, so another direction or owner would not come back from the store.
             guard value.terms.direction == .payable, value.terms.owner == .independent else {
                 throw DomainValidationError.invalidValue("repeating payment obligation")
             }
@@ -127,7 +119,6 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         }
     }
 
-    /// The terms that apply last. Terms that start after the last day make no payment.
     public var currentTerms: RepeatingPaymentTerms? {
         let usable = terms(startingBy: payment.lastDay)
         return usable.max { $0.recurrence.terms.effective.start < $1.recurrence.terms.effective.start }
@@ -139,9 +130,6 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         return usable.isEmpty ? terms : usable
     }
 
-    /// What each active link pays now. A trashed record pays nothing. A corrected record that is smaller than its
-    /// links pays them in the order they were made, so one record never pays more than it holds. A link with
-    /// nothing left has no entry.
     public static func paidCoverage(
         in plans: [RepeatingPaymentPlan], events: [LedgerEvent]
     ) throws -> [EntityID<PaidCoverage>: Money] {
@@ -168,8 +156,6 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         return result
     }
 
-    /// The records that an active occurrence saves or covers, with the amount that each one uses.
-    /// An approved record is used in full, and a link on it comes on top. A trashed record uses nothing.
     public static func usedAmount(
         of component: EventComponent, event: LedgerEvent, in plans: [RepeatingPaymentPlan]
     ) throws -> Money {
@@ -222,8 +208,6 @@ extension LedgerCommandWorkingRead {
     mutating func updateRepeatingPayment(_ value: RepeatingPaymentPlan, at instant: Date) throws {
         let old = repeatingPayments.first { $0.payment.id == value.payment.id }
         if let old {
-            // An approved entry owns no obligation and no link. The undo of its approval trashes the record in the
-            // same command and can then take the entry out. An entry with a live record stays.
             let kept = old.occurrences.filter { entry in
                 guard case .actual(let record) = entry.outcome else { return true }
                 return events.contains { $0.id == record.id && $0.metadata.state.hasFinancialEffect }
@@ -287,7 +271,6 @@ extension LedgerCommandWorkingRead {
             terms: value.terms)
     }
 
-    /// A retired link keeps its trashed state, so history shows what it paid.
     private func rebased(_ value: PaidCoverage, old: RepeatingPaymentPlan?, at instant: Date) throws -> PaidCoverage {
         let previous = old?.coverage.first { $0.id == value.id }
         guard previous != value else { return value }
@@ -305,7 +288,6 @@ extension LedgerCommandWorkingRead {
             guard case .actual(let reference) = occurrence.outcome,
                 let event = events.first(where: { $0.id == reference.id && $0.metadata.state.hasFinancialEffect })
             else { continue }
-            // An approved record is used in full, so it cannot also pay a link or a second occurrence.
             for component in event.components {
                 let used = try RepeatingPaymentPlan.usedAmount(of: component, event: event, in: repeatingPayments)
                 guard used.amount <= component.amount.amount else {
@@ -315,8 +297,6 @@ extension LedgerCommandWorkingRead {
         }
     }
 
-    /// Only a new or changed link or approved record is checked. A later correction of a record must stay possible,
-    /// so a read limits a link to what the record holds at that time.
     private func requireCoverageFits(_ plan: RepeatingPaymentPlan, old: RepeatingPaymentPlan?) throws {
         try requireOccurrenceRecordsFit(plan, old: old)
         let earlier = Set(old?.coverage ?? [])
@@ -342,7 +322,6 @@ extension LedgerCommandWorkingRead {
                 throw DomainValidationError.outOfRange("repeating payment coverage")
             }
         }
-        // An edit cannot lower a due amount below what its links already pay: the remaining amount would be negative.
         let earlierDue = Dictionary(
             (old?.obligations ?? []).map { ($0.id, $0.terms.due) }, uniquingKeysWith: { first, _ in first })
         for obligation in plan.obligations where obligation.metadata.state.hasFinancialEffect {
@@ -354,8 +333,6 @@ extension LedgerCommandWorkingRead {
         }
     }
 
-    /// What the active links of `obligation` pay now, in its currency. A link that its record pays in part counts
-    /// for the same part of its obligation amount, so a link in another currency stays in the obligation currency.
     private func coveredTotal(_ obligation: Obligation, in plan: RepeatingPaymentPlan) throws -> ExactRational {
         let paid = try RepeatingPaymentPlan.paidCoverage(in: repeatingPayments, events: events)
         var total = ExactRational.zero
@@ -371,6 +348,5 @@ extension LedgerCommandWorkingRead {
 }
 
 extension DomainValidationError {
-    /// The edit lowers the due amount of an obligation below the amount that its links pay.
     public static let repeatingPaymentDueBelowLinks = outOfRange("repeating payment due below its links")
 }

@@ -1,12 +1,10 @@
 public import Foundation
 public import VeyrandiCore
 
-/// A source that the person turned on, the area they chose, and the last table that it gave.
 public struct NativeStatisticsSourceState: Hashable, Sendable {
     public let source: NativeStatisticalSource
     public let geography: String
     public let table: NativeStatisticalTable?
-    /// The last read, also a failed one; a source is read at most once a day.
     public let checkedAt: Date?
 
     public init(
@@ -20,8 +18,6 @@ public struct NativeStatisticsSourceState: Hashable, Sendable {
     }
 }
 
-/// A fact that the person saved: a dated snapshot of its result with the release that it came from. It never
-/// changes; a newer release or a source that is off marks it as old.
 public struct NativeRetainedFact: Hashable, Sendable, Identifiable {
     public let id: UUID
     public let source: NativeStatisticalSource
@@ -40,8 +36,6 @@ public struct NativeRetainedFact: Hashable, Sendable, Identifiable {
     }
 }
 
-/// Personal facts of the device: the sources that are on, the private income profile, and the saved facts. Nothing
-/// here leaves the device; a source request names only its series and area.
 public struct NativeStatisticsPreferences: Hashable, Sendable {
     public let sources: [NativeStatisticsSourceState]
     public let profile: NativeIncomeProfile?
@@ -63,8 +57,6 @@ public struct NativeStatisticsPreferences: Hashable, Sendable {
         sources.first { $0.source == source }
     }
 
-    /// The same preferences with `state` for its source, or without that source when `state` is nil. Turning a
-    /// source off drops its table; saved facts stay and read as old.
     public func replacing(
         _ source: NativeStatisticalSource, with state: NativeStatisticsSourceState?
     ) throws -> Self {
@@ -81,8 +73,6 @@ public struct NativeStatisticsPreferences: Hashable, Sendable {
         try .init(sources: sources, profile: profile, facts: facts, revision: revision)
     }
 
-    /// The fact of the profile for each source that is on, has a table, and uses the currency of the income, in
-    /// source order. No rate converts the income: a source in another currency has no fact.
     public func currentFacts() throws -> [(table: NativeStatisticalTable, fact: NativeIncomeFact)] {
         guard let profile else { return [] }
         return try sources.compactMap { state in
@@ -93,14 +83,12 @@ public struct NativeStatisticsPreferences: Hashable, Sendable {
         }
     }
 
-    /// True when the source of a saved fact is off, has another area, or has a newer release.
     public func isOld(_ fact: NativeRetainedFact) -> Bool {
         guard let table = state(fact.source)?.table else { return true }
         return table.geography != fact.geography || table.release != fact.release
     }
 }
 
-/// Keeps the personal facts of the device. Each write checks the revision that the caller read.
 public protocol NativeStatisticsStore: Sendable {
     func read() async throws -> NativeStatisticsPreferences
     func save(_ value: NativeStatisticsPreferences, expectedRevision: Revision) async throws

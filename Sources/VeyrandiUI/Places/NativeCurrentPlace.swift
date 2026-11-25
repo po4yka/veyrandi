@@ -5,9 +5,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The current place of the person. It asks for when-in-use access when the person chooses this action, reads one
-    /// position, and stops. Apple Maps receives that position to name the place. The position is saved only when the
-    /// record is saved.
     enum NativeCurrentPlace {
         enum Failure: Error { case denied, unavailable }
 
@@ -16,7 +13,6 @@
             let session = CLServiceSession(authorization: .whenInUse)
             defer { session.invalidate() }
             try await awaitConsent()
-            // A cancelled request reads no position and sends none to Apple Maps.
             try Task.checkCancellation()
             guard let location = await NativePlaceTimeLimit.value({ try await position() }) else {
                 throw Failure.unavailable
@@ -60,7 +56,6 @@
             }
         }
 
-        /// The system prompt has no time limit: the person reads the consent, and the prompt holds the screen.
         @MainActor
         private static func awaitConsent() async throws {
             let manager = CLLocationManager()
@@ -88,8 +83,6 @@
         }
     }
 
-    /// Done waits for a MapKit or Core Location result. A stalled service must not hold the sheet, and a MapKit call
-    /// can outlive its cancellation, so the wait ends at the limit whether or not the work stops.
     enum NativePlaceTimeLimit {
         @MainActor
         private final class Waiter<Value: Sendable> {
@@ -108,8 +101,6 @@
             var run: (() -> Void)?
         }
 
-        /// The work runs in its own task, so the limit can end the wait. A cancelled caller stops the work at once:
-        /// a request that the person cancelled must not go on to read or send a position.
         @MainActor
         static func value<Value: Sendable>(
             within limit: Duration = .seconds(10), _ work: @escaping @MainActor () async throws -> Value

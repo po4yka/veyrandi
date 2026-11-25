@@ -3,8 +3,6 @@ import UserNotifications
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Schedules warranty-end reminders at 09:00 local time (F-059). It owns only the requests with its own prefix. The
-/// text names no item, so a locked device shows nothing private. A pending request is not delivery evidence.
 public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderScheduler {
     static let prefix = "dev.po4yka.veyrandi.warranty."
     private let center = UNUserNotificationCenter.current()
@@ -22,7 +20,6 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
 
     private var last: Task<Bool, Never>?
 
-    /// Calls run one after another: two replacements that interleave across their waits could leave a stale request.
     @discardableResult
     public func replace(_ requests: [NativeWarrantyReminderRequest]) async -> Bool {
         let previous = last

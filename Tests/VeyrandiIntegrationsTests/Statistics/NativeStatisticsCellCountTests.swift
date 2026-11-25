@@ -9,7 +9,6 @@ struct NativeStatisticsCellCountTests {
         #expect(NativeStatisticsOffices.cells([]) == 1)
     }
 
-    /// The sizes come from the response. A plain product of these values stops the app.
     @Test func sizesThatOverflowOrAreBelowOneHaveNoCellCount() {
         #expect(NativeStatisticsOffices.cells([4_294_967_296, 4_294_967_296]) == nil)
         #expect(NativeStatisticsOffices.cells([-3, -3]) == nil)

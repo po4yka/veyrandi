@@ -7,7 +7,6 @@ extension DebtCalculationTests {
         let active = try DebtFixture(principal: "100")
         let trashed = try DebtFixture(principal: "50", state: .trashedNow, space: active.metadata.spaceID)
         let policy = DebtCalculationPolicy(accrual: .interestFree)
-        // The payment links to an event that is not among the input events.
         let orphan = try trashed.payment(principal: "50", on: 2)
         let broken = try trashed.input(settlements: [orphan.settlement], events: [], policy: policy)
         let context = try active.context(cutoff: active.day(5))

@@ -6,7 +6,6 @@ struct PlanActualPurposeTests {
         result.gaps.contains { $0.hasPrefix(prefix) }
     }
 
-    // F446: a deposit purpose belongs to a deposit cost, and an exposure belongs to an active deposit cost.
     @Test func depositExposureActualLinkedToAnItemCostIsRejected() throws {
         let fixture = try RemainingDepositFixture()
         let item = try fixture.plan.cost("Item", price: "100")
@@ -46,7 +45,6 @@ struct PlanActualPurposeTests {
         }
     }
 
-    // F435: a retained deposit link needs an active exposure on its cost.
     @Test func retainedDepositLinkWithoutExposureAddsAGap() throws {
         let fixture = try RemainingDepositFixture()
         let cost = try fixture.plan.cost("Deposit", price: "100", kind: .deposit)
@@ -63,7 +61,6 @@ struct PlanActualPurposeTests {
         #expect(result.value?.variance == nil)
     }
 
-    // F452: a refund beyond the payments of its cost is reported.
     private func refundResult(refund: String, payment: String?) throws -> FinancialCalculationResult<
         PlanActualCalculation
     > {
@@ -121,7 +118,6 @@ struct PlanActualPurposeTests {
         #expect(result.value?.variance != nil)
     }
 
-    // G-planning-plans-subs-17: payable commitments are the total, surviving commitments are the cancelled subtotal.
     @Test func payableCommitmentsAreTheTotalAndSurvivingAreTheCancelledSubtotal() throws {
         let fixture = try RemainingPlanFixture()
         let space = fixture.finance.metadata.spaceID

@@ -4,8 +4,6 @@
     import VeyrandiCore
 
     enum NativeAnalysisConsent {
-        /// Called only by the affirmative account-context review command. The route is the model that the
-        /// readiness check reported; a cloud route names its recipients and the person's own account as payer.
         static func request(  // swiftlint:disable:this function_parameter_count
             read: FinancialEngineRead, units: Set<EntityID<AccountUnit>>, cutoff: FinancialDate,
             language: NativeAnalysisLanguage, model: NativeAnalysisModelInfo, spending: NativeSpendingRequest,
@@ -24,7 +22,6 @@
                     validity: GrantValidity(issuedAt: now, expiresAt: now.addingTimeInterval(600))))
             let provider = try providerProfile(model, owner: principal)
             let profile = try AIProfile(provider: provider.id, modelID: model.modelID, funding: funding)
-            // A follow-up keeps the thread identity with its own consent, so a thread gives no standing permission.
             let conversation = AIConversation(
                 id: thread ?? .init(), metadata: metadata, profile: profile.id, consent: consent.id)
             let run = try AnalysisRun(

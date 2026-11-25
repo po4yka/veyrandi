@@ -5,14 +5,12 @@ public struct FXConversion: Hashable, Sendable {
     public let legs: [FXObservation]
     public let date: FinancialDate
 
-    /// The date used to judge how old the conversion is: the oldest freshness date of its legs.
     public var freshnessDate: FinancialDate { legs.map(\.evidence.freshnessDate).min() ?? date }
 
     public static func resolve(
         table: FXTable, from: String, to destination: String,
         asOf: FinancialDate, kind: FXRateKind
     ) throws -> Self {
-        // A bank buy or sell rate is one-sided: inverting it is wrong, so only `bankResolve` may use these kinds.
         guard kind != .bankBuy, kind != .bankSell else { throw FXError.invalidRequest }
         return try resolveRows(table: table, from: from, to: destination, asOf: asOf, kind: kind)
     }
@@ -24,7 +22,6 @@ public struct FXConversion: Hashable, Sendable {
         try resolveRows(rows: table.observations, from: from, to: destination, asOf: asOf, kind: kind)
     }
 
-    /// Resolves over the rows of one kind, grouped by reference date once; the newest date with a path wins.
     static func resolveRows(
         rows: [FXObservation], from: String, to destination: String,
         asOf: FinancialDate, kind: FXRateKind
@@ -39,7 +36,6 @@ public struct FXConversion: Hashable, Sendable {
         for date in byDate.keys.sorted(by: >) {
             let dayRows = byDate[date, default: []].sorted(by: FXObservation.ordersBefore)
             let paths = try candidates(rows: dayRows, from: from, to: destination)
-            // Candidates come in row order and share one leg count, so the first is the smallest by row key.
             guard let first = paths.first else { continue }
             guard paths.allSatisfy({ $0.multiplier == first.multiplier }) else { throw FXError.conflict }
             return first
@@ -47,7 +43,6 @@ public struct FXConversion: Hashable, Sendable {
         throw FXError.unavailable
     }
 
-    /// The direct and inverse observations of the pair; only when there are none, the paths through a common pivot.
     private static func candidates(rows: [FXObservation], from: String, to destination: String) throws -> [Self] {
         var direct: [Self] = []
         for row in rows {

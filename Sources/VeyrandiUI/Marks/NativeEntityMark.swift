@@ -3,17 +3,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The leading mark of a row and the disc of a calendar tile (DESIGN.md sections 5 and 9). The mark is decoration:
-    /// the row names the category. In hidden mode a mark has no color and shows no category.
     struct NativeEntityMark: View {
         enum Form {
-            /// A recorded row: the identity color on the tile color, 40 pt.
             case tile
-            /// The lead of a record page: the tile at 56 pt.
             case lead
-            /// A planned occurrence: a solid ring with no fill, 40 pt.
             case ring
-            /// A day of the calendar: the on-identity color on a disc of the identity color, 30 pt.
             case disc
         }
 
@@ -62,7 +56,6 @@
         }
     }
 
-    /// The colors and glyph of one identity. One mapping serves every row and tile.
     struct NativeEntityStyle {
         let glyph: String
         let color: Color
@@ -97,8 +90,6 @@
         }
     }
 
-    /// The tile step of an identity color: the color over the actual surface at the tile mix, 14% in light and 22% in
-    /// dark appearance (`tileMix` in `docs/design/color-tokens.json`).
     struct NativeTileMix: ShapeStyle {
         let color: Color
         init(_ color: Color) { self.color = color }
@@ -108,7 +99,6 @@
         }
     }
 
-    /// The sticker tile of a trip cover: the mid cover color, a white keyline, and the tilt of DESIGN.md section 9.
     struct NativeCoverSticker: View {
         let mid: Color
         private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -133,7 +123,6 @@
     }
 
     extension NativeOverviewCategory {
-        /// The Other group and Uncategorized have no category, so they use the neutral tile.
         var identity: NativeEntityIdentity {
             if let categoryID, let icon, let color { return .category(categoryID, icon, color) }
             return .uncategorized
@@ -141,7 +130,6 @@
     }
 
     extension CategoryColor {
-        /// The name of the color in the category editor. It names the hue, not the category of the token.
         var nativeTitle: LocalizedStringKey {
             switch self {
             case .housing: "Red"
@@ -157,7 +145,6 @@
     }
 
     extension CategoryIcon {
-        /// The name of the icon in the category editor.
         var nativeTitle: LocalizedStringKey {
             switch self {
             case .tag: "Tag"

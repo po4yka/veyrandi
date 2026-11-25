@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// Reads an envelope request from its rule. A retained slot never asks twice for money it already received.
 public enum NativeCashBudgetFunding {
     public static func run(
         currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
@@ -27,14 +26,12 @@ public enum NativeCashBudgetFunding {
         }
     }
 
-    /// The outstanding money of one period.
     public static func held(
         _ source: NativeCashBudgetSource, period: BudgetPeriod, run: FundingRun
     ) throws -> Money {
         try outstanding(source, run: run) { $0 == period.definition.dates }
     }
 
-    /// Earlier and current holds can reduce a refill. A later hold does not.
     static func heldThrough(
         _ source: NativeCashBudgetSource, period: BudgetPeriod, run: FundingRun
     ) throws -> Money {
@@ -45,21 +42,18 @@ public enum NativeCashBudgetFunding {
         try outstanding(source, run: run) { _ in true }
     }
 
-    /// The amount this period still asks for, or nil when the rule makes no request here.
     public static func request(
         _ source: NativeCashBudgetSource, period: BudgetPeriod, run: FundingRun
     ) throws -> Money? {
         if case .amountByDate(let due) = source.target.definition.policy, due < run.read.cutoff { return nil }
         let currency = source.plan.budget.definition.currency
         let dates = period.definition.dates
-        // A refill follows what is held now, so money that left this period can ask again.
         if case .topUp = source.target.definition.policy {
             let held = try outstanding(source, run: run) { $0.start <= dates.start }
             let plan = try FundingEngine.contributions(
                 target: source.target, funded: held, input: .init(asOf: dates.start, slots: [dates.start]))
             return plan.suggestions.first?.money
         }
-        // Another rule keeps one slot: what this period already received never asks again.
         let earlier = try outstanding(source, run: run) { $0.start < dates.start }
         let received = try allocations(source, run: run).filter { $0.period == dates }
             .reduce(Money(.zero, currency: currency)) { try $0.adding($1.assignment.money) }
@@ -79,8 +73,6 @@ public enum NativeCashBudgetFunding {
         return request.isPositive ? request : nil
     }
 
-    /// The uses of one period that Core leaves out, because the record was removed or corrected below its
-    /// consumed total. The money of each stays assigned.
     public static func inactiveUses(
         _ source: NativeCashBudgetSource, period: BudgetPeriod, run: FundingRun, book: LedgerBook
     ) -> [NativeInactiveLink] {

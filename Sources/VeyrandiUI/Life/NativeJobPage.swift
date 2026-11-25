@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One job: the estimate from its shifts, confirmed receipts, dated pay terms, shifts, and hours for a purchase.
     struct NativeJobPage: View {
         let jobID: EntityID<Job>
         @Environment(NativeLedgerSession.self) private var ledger
@@ -229,7 +228,6 @@
         }
     }
 
-    /// The hours of a purchase, with the arithmetic that names its pay basis.
     struct NativeWorkHoursRow: View {
         let price: Money
         let job: NativeJob
@@ -296,7 +294,6 @@
             return parts.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         }
 
-        /// A net hourly rate at the entry precision of its currency.
         static func rate(_ net: ExactQuantity, locale: Locale) -> String? {
             guard case .money(let currency) = net.unit,
                 let policy = try? DecimalQuantization(scale: currency.minorUnits),

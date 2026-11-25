@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The count of what the list shows, and one tile for each currency: the net result first, then the income and
-    /// the expense. Hidden mode keeps the count and shows no tile.
     struct NativeTransactionSummary: View {
         let count: Int
         let totals: NativeTransactionTotals
@@ -18,8 +16,6 @@
                     .font(.footnote)
                     .foregroundStyle(Lumen.secondaryInk)
                 if !hidden {
-                    // Two tiles stand side by side while each line of each tile fits. More tiles, an accessibility
-                    // text size, or a line that does not fit stacks them.
                     let stack = VStack(spacing: Lumen.cardGap) { tiles(sideBySide: false) }
                         .fixedSize(horizontal: false, vertical: true)
                     if totals.lines.count > 2 || textSize.isAccessibilitySize {
@@ -44,8 +40,6 @@
             ForEach(totals.lines, id: \.self) { tile($0, sideBySide: sideBySide) }
         }
 
-        /// A tile that stands beside another one keeps each part on one line and takes no less than the width of
-        /// its lines, so the pair reports its full width and no value is cut.
         private func tile(_ line: NativeTransactionTotals.Line, sideBySide: Bool) -> some View {
             VStack(alignment: .leading, spacing: 8) {
                 LumenMoneyText(money: line.difference, signed: true)
@@ -55,7 +49,6 @@
                         parts(line, stacked: false)
                     }
                 } else {
-                    // Both parts keep one layout: each on one line, or each as a label above its value.
                     ViewThatFits(in: .horizontal) {
                         parts(line, stacked: false)
                         parts(line, stacked: true)
@@ -80,7 +73,6 @@
             let value = Text(verbatim: Localizer(locale: locale).money(money, signed: false)).monospacedDigit()
             if stacked {
                 label
-                // A figure wider than the tile continues on the next line; no figure is cut.
                 value.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -110,10 +102,8 @@
 
     #if DEBUG
         extension NativeTransactionTotals {
-            /// The totals of a preview or a render check.
             init(lines: [Line]) { self.lines = lines }
 
-            /// Three currencies with long figures: the tiles stack, and each line must fit.
             static func threeCurrencies() throws -> Self {
                 let sides: [(String, String, Currency)] = [
                     ("1234567.89", "234567.80", .eur), ("0", "150.71", .gel), ("98765.40", "100000", .usd),
@@ -134,7 +124,6 @@
         }
     #endif
 
-    /// `Today · Thu 24 Sep` and the income and expense of the day. A year shows only outside the current year.
     struct NativeTransactionDayHeader: View {
         let day: NativeTransactionDay
         let today: FinancialDate?

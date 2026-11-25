@@ -2,7 +2,6 @@ import SwiftUI
 import VeyrandiApplication
 import WidgetKit
 
-/// The open trip: days to its start or the day of the trip, with its dates and plan.
 struct TripWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
@@ -16,7 +15,6 @@ struct TripWidget: Widget {
     }
 }
 
-/// The cover tile of a trip: the palette cover color with a white luggage glyph.
 struct TripCover: View {
     let size: CGFloat
     @Environment(\.surfacePalette) private var palette
@@ -49,7 +47,6 @@ struct TripView: View {
         .widgetURL(SurfaceBlock.trip.link(page.content).url)
     }
 
-    /// A day count is not an amount, so it stays in hidden mode.
     private func days(_ trip: SystemSurfaceTrip) -> String {
         switch SystemSurfaceDisplay.tripPhase(trip.dates, on: page.day) {
         case .upcoming(let count): text("\(count) days to start")
@@ -90,8 +87,6 @@ struct TripView: View {
         .accessibilityLabel(Text(verbatim: page.spoken(label(trip))))
     }
 
-    /// The day count as the hero figure (DESIGN.md section 16): the digits in Geist Bold, the words at 0.58 of the
-    /// digit size in the caption color. Styling the digit runs of the localized phrase keeps the Russian order.
     private func hero(_ trip: SystemSurfaceTrip) -> some View {
         let size: CGFloat = page.family == .systemSmall ? 34 : 36
         var phrase = AttributedString()
@@ -118,7 +113,6 @@ struct TripView: View {
             .widgetAccentable()
     }
 
-    /// Hidden mode drops the caption part that holds an amount.
     @ViewBuilder private func planned(_ trip: SystemSurfaceTrip) -> some View {
         let value = page.isHidden ? nil : trip.planned.map { text.money($0, precision: .exact) }
         SurfaceCaption(text: text, facts: [text("Planned")] + (value.map { [$0] } ?? []), updated: page.updated)
@@ -132,7 +126,6 @@ struct TripView: View {
         }
     }
 
-    /// The spent share of the plan, shown only when something is spent.
     private func spentFraction(_ trip: SystemSurfaceTrip) -> Double? {
         guard !page.isHidden, let spent = trip.spent?.plotted, let planned = trip.planned?.plotted,
             spent > 0, planned > 0

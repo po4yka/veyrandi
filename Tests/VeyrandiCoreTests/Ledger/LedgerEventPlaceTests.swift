@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// A ledger event can name the one place where it happened. The place must belong to the space of the event.
 @Suite struct LedgerEventPlaceTests {
     private let base: FinancialEngineFixture
 

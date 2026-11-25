@@ -6,7 +6,6 @@ import VeyrandiCore
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// The Undo notice of an approved payment, against a real store: a rule of EUR 100 that is due on the fixture day.
 @MainActor
 struct NativeApprovalUndoNoticeTests {
     private func instant(_ fixture: NativePlanningSubmissionFixture, _ offset: Int) -> Date {
@@ -27,7 +26,6 @@ struct NativeApprovalUndoNoticeTests {
         book?.events.filter { $0.metadata.state.hasFinancialEffect }.count ?? 0
     }
 
-    /// Saves the rule, approves its first payment, and posts the notice of that approval.
     private func approved(_ fixture: NativePlanningSubmissionFixture) async throws -> NativeRecordUndoNotice {
         let start = try #require(fixture.session.financialRead)
         let unit = try #require(start.ledger.units.first)
@@ -58,7 +56,6 @@ struct NativeApprovalUndoNoticeTests {
         let fixture = try await NativePlanningSubmissionFixture.make()
         defer { fixture.dispose() }
         let notice = try await approved(fixture)
-        // The notice text is announced one time, also when two banners show it.
         #expect(notice.claimAnnouncement())
         #expect(!notice.claimAnnouncement())
 
@@ -89,7 +86,6 @@ struct NativeApprovalUndoNoticeTests {
         #expect(liveRecords(stored.ledger) == 1)
         #expect(stored.ledger.planning.repeatingPayments.first?.occurrences.count == 1)
 
-        // Retry sends the same command, and it applies once.
         fixture.fault.enabled.withLock { $0 = false }
         await notice.runUndo(ledger: fixture.session, at: instant(fixture, 4))
         #expect(notice.message == nil)
@@ -110,7 +106,6 @@ struct NativeApprovalUndoNoticeTests {
         #expect(notice.message == .paymentChanged && !notice.canUndo && !notice.canRetry && notice.canClose)
         #expect(liveRecords(fixture.session.book) == 1)
         #expect(try payments(fixture).first?.status == .approved)
-        // The refusal is a new text, so VoiceOver hears it.
         #expect(notice.claimAnnouncement())
         notice.clear()
         #expect(notice.message == nil)

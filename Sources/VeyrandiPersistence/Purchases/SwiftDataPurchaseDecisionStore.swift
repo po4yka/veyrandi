@@ -11,8 +11,6 @@ final class StoredPurchaseBook {
     init(id: String, contents: Data) { self.id = id; self.contents = contents }
 }
 
-/// The purchase decisions of one book: waits, review answers, commitments, challenges, and Wallet drafts. It is
-/// separate from the ledger because none of it moves money.
 public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
@@ -61,7 +59,6 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
         }
     }
 
-    /// Writes the book of a restored space into a fresh store. A store that already holds a book is a conflict.
     static func install(_ book: NativePurchaseBook, storeURL: URL, spaceID: SpaceID) throws {
         let store = try SwiftDataPurchaseDecisionStore(storeURL: storeURL, spaceID: spaceID)
         try store.gate.criticalSection.withLock { _ in
@@ -75,7 +72,6 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
         }
     }
 
-    /// A book that the store cannot read back is refused, so one invalid value never makes every later read fail.
     private static func encode(_ book: NativePurchaseBook) throws -> Data {
         let wire = PurchaseWireBook(book)
         _ = try wire.value()

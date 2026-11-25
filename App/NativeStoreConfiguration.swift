@@ -14,7 +14,6 @@ struct NativeLocalServices: Sendable {
     let overview: SwiftDataOverviewStore
     let purchases: SwiftDataPurchaseDecisionStore
     let life: SwiftDataLifeBookStore
-    /// Nil when the attachment store cannot open. It holds no financial data, so the book still opens.
     let attachments: SwiftDataAttachmentStore?
 }
 
@@ -24,9 +23,7 @@ struct NativePersonServices: Sendable {
     let interface: SwiftDataInterfaceStore
     let currency: SwiftDataCurrencyStore
     let notifications: SwiftDataNotificationStore
-    /// AI route, model choices, and model lists. AI keys stay in the Keychain.
     let aiPreferences: SwiftDataAIPreferencesStore
-    /// Statistics sources, the private income profile, and saved facts. Local only.
     let statistics: SwiftDataStatisticsStore
 }
 
@@ -84,7 +81,6 @@ struct NativeStoreConfiguration: Sendable {
                     local: .init(
                         cancellations: cancellations, overview: services.overview, purchases: services.purchases,
                         life: services.life,
-                        // A store that cannot open stops the capture. A backup never drops attachments in silence.
                         attachments: try SwiftDataAttachmentStore(
                             storeURL: book.storeURL(.attachments, in: rootURL), spaceID: book.spaceID))))
         }
@@ -129,7 +125,6 @@ struct NativeStoreConfiguration: Sendable {
         try stored(root: demonstrationRoot(beside: personal), ownerName: "Example data", isolated: true)
     }
 
-    /// Deletes the whole example space. The next `demonstration(beside:)` creates a new identity.
     @concurrent
     static func discardDemonstration(beside personal: Self) async throws {
         let root = demonstrationRoot(beside: personal)
@@ -141,7 +136,6 @@ struct NativeStoreConfiguration: Sendable {
         personal.rootURL.appending(path: "example", directoryHint: .isDirectory)
     }
 
-    /// Identifiers live beside the stores they name, never in UserDefaults alone.
     private static func stored(root: URL, ownerName: String, isolated: Bool) throws -> Self {
         let identity = try NativeLocalStoreIdentity.loadOrCreate(root: root)
         return try .init(
@@ -211,7 +205,6 @@ struct NativeStoreConfiguration: Sendable {
                 try SwiftDataPurchaseDecisionStore(storeURL: $0, spaceID: activeSpaceID)
             },
             life: try await store(.life) { try SwiftDataLifeBookStore(storeURL: $0, spaceID: activeSpaceID) },
-            // A store that cannot open leaves records usable; the record page says that attachments are unavailable.
             attachments: try? SwiftDataAttachmentStore(
                 storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)
         )

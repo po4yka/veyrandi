@@ -8,9 +8,7 @@ public struct NativeHoldingInclusionPrepared: Hashable, Sendable {
     public let expectedBasis: CalculationReadBasis
 }
 
-/// Prepares the choice to count a holding in net worth. Records, cost and cash stay as entered.
 public enum NativeHoldingInclusionPreparation {
-    // The reviewed intent, its read, and its retry identity stay explicit at this boundary.
     // swiftlint:disable:next function_parameter_count
     public static func prepare(
         position: EntityID<AssetPosition>, included: Bool, read: FinancialEngineRead, deviceID: UUID,

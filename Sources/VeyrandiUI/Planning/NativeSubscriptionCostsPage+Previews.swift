@@ -3,11 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic plans for previews only. Today is 24 September 2026, so the window is October 2026 to
-    /// September 2027. Music streaming charges EUR 9.99 on the 28th, Cloud storage EUR 2.99 on the 3rd, and Domain
-    /// renewal EUR 23.91 every 7 October, all through 30 September 2027. The 12-month totals are 119.88, 35.88, and
-    /// 23.91, the plan is EUR 179.67 with 25 charges, October is EUR 36.89 and every other month EUR 12.98, and the
-    /// average month is about EUR 14.97. The incomplete plan leaves one price out.
     private enum SubscriptionCostsPreview {
         static let space = SpaceID()
 
@@ -69,7 +64,6 @@
             return make(plans + [hosting])
         }
 
-        /// Hosting is the only subscription and it charges USD 5.00 every month: the plot currency has no charge.
         static var onlyAnotherCurrency: NativeSubscriptionPlan? {
             guard
                 let hosting = try? plan(
@@ -86,7 +80,6 @@
         let plan: NativeSubscriptionPlan?
         var mode = NativeSubscriptionPlanMode.month
         var month: String?
-        /// The index of the ranked row to select in By subscription; the identifiers are made at run time.
         var pickedRow: Int?
 
         private var subscription: String? {

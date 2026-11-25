@@ -3,9 +3,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// "Record a Wallet payment" for a Shortcuts transaction automation (F-019). It saves a draft for review and
-/// changes no total. A repeat of the same payment is one draft. The reply is generic, so a locked device shows
-/// no amount (F-268). An event with no amount saves no draft, because a draft needs an amount, and the reply says so.
 struct RecordWalletPaymentIntent: AppIntent {
     static let title = LocalizedStringResource("Record a Wallet payment", table: "AppIntents")
     static let description = IntentDescription(

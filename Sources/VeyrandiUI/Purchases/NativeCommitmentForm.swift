@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Adds or changes a commitment. The form says when a change takes effect.
     struct NativeCommitmentForm: View {
         let session: NativePurchaseSession
         let original: NativeSpendingCommitment?
@@ -146,7 +145,6 @@
                 amount = LocalizedMoneyInput.text(money, locale: locale)
             case .cap(let id, let value, let limit):
                 isCap = true; category = id; period = value; currency = limit.currency
-                // The parser reads the field in the locale, so the stored amount is written in the locale.
                 amount = LocalizedMoneyInput.text(limit, locale: locale)
             }
         }

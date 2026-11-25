@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// Personal facts, opened from Settings › Privacy only (owner decision 2026-11-08). The comparisons read only the
-    /// statistics sources that the person turned on (owner decision 2026-11-11); the private inputs stay here.
     struct NativePersonalFactsHub: View {
         @Environment(\.nativeStatisticsSession) private var statistics
 

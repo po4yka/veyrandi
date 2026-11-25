@@ -32,7 +32,6 @@ final class ShellSearchTests: XCTestCase {
         let search = shellContextItem(.transactions, in: app)
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout), "The Search control must exist.")
         XCTAssertEqual(search.label, "Search")
-        // An empty month names itself; "No matching records" is the text under Search or a filter.
         let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in ")).firstMatch
         XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout), "The accepted space has no transaction records.")
         let message = app.staticTexts["No matching records"]
@@ -94,8 +93,6 @@ final class ShellSearchTests: XCTestCase {
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
     }
 
-    /// Taps the single native Close control. The system owns the compact cancellation control; regular iPad
-    /// chrome uses the app cancellation action. Both labels are localized and can differ in case.
     private func cancelSearch(label: String, in app: XCUIApplication) {
         let buttons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", label))
         let cancel = buttons.firstMatch

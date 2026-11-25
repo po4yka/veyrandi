@@ -35,7 +35,6 @@
         PrivacyCover()
     }
 
-    /// A read-only fresh preview. It is never composed into the application.
     private actor SetupPreviewRepository: LedgerRepository, NativeEntryDraftStore, NativeEntryDefaultsStore {
         private let storeID = UUID()
         private let ownerID = EntityID<LocalIdentity>()

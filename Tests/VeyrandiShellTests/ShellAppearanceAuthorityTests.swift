@@ -48,7 +48,6 @@ struct ShellAppearanceAuthorityTests {
     }
 }
 
-/// Mask comments and string literals before matching property writes; preserve their line positions.
 private func executableAppearanceSource(_ source: String) -> String {
     let input = Array(source)
     var output = input, index = 0, commentDepth = 0

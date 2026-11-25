@@ -1,16 +1,10 @@
 import Testing
 import VeyrandiCore
 
-/// Card funding validation and the funding evaluation keep their exact results for a card with hundreds of purchases
-/// and repayments. The `.timeLimit` trait only catches a hang: the code before the change also finishes within it. The
-/// pinned results prove that the indexing keeps them, and the growth for doubled input is recorded in evidence.md and
-/// not asserted.
 @Suite struct CardFundingScaleTests {
     private let purchases = 300
     private let repayments = 100
 
-    /// A card with `purchases` purchases that each moved 10 from an envelope to the card reserve, and `repayments`
-    /// repayments that each consumed 10 of a reserve allocation. Every record is linked as the engine would link it.
     private func read() throws -> (fixture: CardFundingFixture, read: CardFundingRead) {
         let fixture = try CardFundingFixture()
         let base = fixture.base
@@ -84,7 +78,6 @@ import VeyrandiCore
         return (fixture, CardFundingRead(funding: funding, bindings: fixture.read.bindings, links: links))
     }
 
-    /// A card purchase event of one expense component that the card paid.
     private func purchaseEvent(
         _ fixture: CardFundingFixture, amount: Money
     ) throws -> (LedgerEvent, ScopedReference<EventComponent>) {

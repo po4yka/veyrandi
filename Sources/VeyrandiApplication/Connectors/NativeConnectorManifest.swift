@@ -1,7 +1,6 @@
 public import Foundation
 import VeyrandiCore
 
-/// Read datasets, not provider execution permissions.
 public enum NativeSourceReadScope: String, Codable, Hashable, Sendable, CaseIterable {
     case accounts, balances, transactions, holdings, trades, transfers, fees, income
 }

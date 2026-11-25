@@ -13,7 +13,6 @@ struct HistoryCutoffTests {
 }
 
 struct HistoryFutureRecordTests {
-    /// An opening lot of 3 units and a buy of 2 units on January 20 that has no lots and no cash event in the input.
     private func recordsWithABareFutureBuy(_ scenario: HistoryScenario) throws -> CostBasisRecords {
         let lot = try scenario.lot(quantity: "3", cost: "100")
         let buy = try scenario.trade(.buy, quantity: "2", gross: "20", day: 20)

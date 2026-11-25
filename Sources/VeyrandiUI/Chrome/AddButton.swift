@@ -1,17 +1,8 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The Add control of the root toolbar: a tinted button with the plus symbol and the text label.
-    ///
-    /// Compact horizontal bars use the symbol and text. Regular width and vertical bars use the symbol only, and so
-    /// does a collapsed bar where the word leaves no room for the title.
-    /// Icon-only bars keep the localized title and approved image in a native semantic label.
-    /// With the top tab bar of an iPad, the labeled button (74 points) does not fit beside the centered tab bar, and
-    /// the system moves it into an overflow menu that is named "More", like the More menu of the shell. The symbol
-    /// uses less space. RootToolbar also distributes controls between both edges at regular width.
     struct AddButton: View {
         let destination: RootDestination
-        /// The bar has room for the word.
         var showsWord = true
         @Environment(ShellState.self) private var state
         @Environment(\.nativePalette) private var palette

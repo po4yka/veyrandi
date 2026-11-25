@@ -3,9 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Previews of the main budget card of Planning on the veil above the light, from `NativeBudgetPreviewFixture`:
-    /// on pace, ahead of even pace, over, a planned payment, a planned payment with no rate, nothing spent, hidden
-    /// amounts, loading, Russian, an accessibility size, and dark appearance.
     struct NativeBudgetLeadPreviewHost<Card: View>: View {
         @ViewBuilder let card: Card
 
@@ -23,7 +20,6 @@
         }
     }
 
-    /// The card of the production block for one fixture case.
     struct NativeBudgetLeadPreviewCard: View {
         let expenses: [NativeBudgetPreviewFixture.Expense]
         var planned: (amount: String, currency: Currency)?

@@ -121,7 +121,6 @@ struct DifferenceRussianTests {
         #expect(hidden.text == "Суммы скрыты.")
         #expect(hidden.menu.map(\.title) == ["Открыть движение денег", "Показать суммы"])
         let loading = DifferenceCardContent(summary: try Fixture.summary(.loading), locale: Fixture.russian)
-        // The period ends with the abbreviation dot of "сент.", so the label does not add a second dot.
         #expect(loading.accessibilityLabel == "Разница, загрузка, \(loading.period)")
         for content in [empty, error, hidden, loading] {
             #expect(!content.text.contains("..") && !content.accessibilityLabel.contains(".."), "\(content.text)")
@@ -132,8 +131,6 @@ struct DifferenceRussianTests {
     }
 }
 
-/// Every sentence form, label shape, caption, menu title, and action in Russian; a missing translation falls back
-/// to English and shows a Latin word.
 @Test("Every Russian string is translated")
 func everyRussianStringIsTranslated() throws {
     let chip = SummaryChip(kind: .category(Fixture.housingID, color: .brown), name: "Жильё", glyph: "house")
@@ -166,7 +163,6 @@ func everyRussianStringIsTranslated() throws {
                 difference: try Fixture.eur("0.00"), income: nil, expense: nil,
                 missingRates: incomplete(.both, ["GEL", "TRY"]))),
     ]
-    // Currency codes, and the entered category name of the shared fixture, stay as written.
     let allowed: Set<String> = ["GEL", "TRY", "EUR", "Housing"]
     for phase in phases {
         for hidden in [false, true] {

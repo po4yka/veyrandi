@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Revises the estimate of a plan: the target of a plan with no costs, the range, the quote, and why it changed.
-    /// Save appends one revision. Recorded payments and the ledger do not change.
     struct NativePlanEstimateSheet: View {
         let plan: NativePlan
         @Environment(\.nativeLifeSession) private var life
@@ -37,7 +35,6 @@
             _confidence = State(initialValue: plan.quote.confidence)
         }
 
-        /// The currency of the plan, as the plan defines it. A plan with no amount yet takes the chosen one.
         private var currency: Currency? { plan.currency ?? chosen }
 
         var body: some View {
@@ -162,7 +159,6 @@
                 return false
             }
             message = nil
-            // The revision applies to the stored plan, so payments or links saved meanwhile stay.
             let reason = reason
             return await life.updatePlan(plan.id) {
                 $0 = try NativePlanEstimates.revise($0, estimate: estimate, quote: quote, reason: reason, at: Date())

@@ -1,7 +1,5 @@
 import XCTest
 
-/// A real save failure retains a reviewed asset-details correction or trade. After relaunch, Unfinished
-/// changes reopens the original facts, masks them in hidden mode, and saves the original command once.
 @MainActor
 final class NativeInvestmentRecoveryTests: XCTestCase {
     func testRetainedAssetDetailsRecoverFromUnfinishedChanges() async {
@@ -107,8 +105,6 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         attach(app, named: "Reopened accepted asset details")
     }
 
-    /// Typed trade input and the exact projection that the review shows for it, from 10 shares with a
-    /// €100 FIFO cost and €500 cash.
     private struct TradeCase {
         let side: String, quantity: String, gross: String, fee: String
         let afterQuantity: String, afterCost: String, afterCash: String, gain: String?
@@ -176,7 +172,6 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 }
 
 extension NativeInvestmentRecoveryTests {
-    /// Opens the one retained review from Settings, with amounts hidden or shown.
     private func openRetainedReview(hidden: Bool, in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         if hidden {
@@ -191,7 +186,6 @@ extension NativeInvestmentRecoveryTests {
         reviews.firstMatch.tap()
     }
 
-    /// A failed Save shows its result between the navigation bar and the docked Save, without scrolling.
     private func assertVisibleFailure(_ id: String, save: String, in app: XCUIApplication) {
         let failure = app.shellElement(id)
         XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout), "\(id) must exist.")
@@ -210,7 +204,6 @@ extension NativeInvestmentRecoveryTests {
         XCTAssertTrue(saved); return saved
     }
 
-    /// A hidden fact keeps its title for VoiceOver and shows no original value.
     private func assertHidden(_ id: String, original: [String], in app: XCUIApplication) {
         let element = app.shellElement(id)
         reach(element, in: app)
@@ -233,7 +226,6 @@ extension NativeInvestmentRecoveryTests {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
-    /// Creates 10 shares with a known €100 cost, dated yesterday, so that a trade today follows the opening.
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
@@ -310,9 +302,7 @@ extension NativeInvestmentRecoveryTests {
         return ready
     }
 
-    /// Drags the visible list until the target sits inside the viewport, clear of the bars.
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        // Lazy rows exist only near the viewport; the largest text needs many drags in each direction.
         for step in 0..<48 {
             let viewport = clearArea(in: app)
             if target.exists && target.isHittable && viewport.contains(target.frame) { break }
@@ -325,8 +315,6 @@ extension NativeInvestmentRecoveryTests {
         XCTAssertTrue(target.isHittable, "\(target) must be hittable.")
     }
 
-    /// The part of the open form that no docked action, keyboard, or bar covers. An iPad form sheet is
-    /// smaller than the window, so the window alone is not the visible area.
     private func clearArea(in app: XCUIApplication) -> CGRect {
         var area = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)
         let forms = ["native.investment.form", "native.investment.asset.form", "native.investment.trade.form"]

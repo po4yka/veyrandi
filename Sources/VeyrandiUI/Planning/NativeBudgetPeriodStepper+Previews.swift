@@ -3,10 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The period stepper over the four periods of `NativeBudgetPreviewFixture.plan()` (September to December 2026),
-    /// read on 10 November 2026, the period of November. The bounds follow the records of each preview: the earliest
-    /// record on 2 September and a future record on 5 December (both steps on), no future record (Next stops at
-    /// November), and no bounds yet (both steps off).
     private struct StepperPreviewHost: View {
         let periods: [BudgetPeriod]
         let bounds: NativeBudgetPace.Bounds?
@@ -40,7 +36,6 @@
         let bounds: NativeBudgetPace.Bounds?
         let currentID: EntityID<BudgetPeriod>?
 
-        /// The periods of the fixture and the bounds of a book with records on 2 September and on `latest`.
         init(latest: (month: Int, day: Int)?) {
             guard let plan = NativeBudgetPreviewFixture.plan(),
                 let today = try? NativeBudgetPreviewFixture.day(11, 10),

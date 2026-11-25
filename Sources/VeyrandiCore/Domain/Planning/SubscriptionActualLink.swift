@@ -26,7 +26,6 @@ extension SubscriptionPlan {
             && (subscription.counterparty == nil || subscription.counterparty == part.counterparty)
     }
 
-    /// Corrections and Trash can make an old link unavailable while its identity stays in the plan.
     public func effectiveActualLinks(in book: LedgerBook) -> [SubscriptionActualLink] {
         guard subscription.metadata.state.hasFinancialEffect, !actualLinks.isEmpty else { return [] }
         let parts = Dictionary(

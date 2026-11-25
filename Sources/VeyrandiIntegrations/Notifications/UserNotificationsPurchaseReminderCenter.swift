@@ -3,9 +3,6 @@ import UserNotifications
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Schedules the purchase review and return-window reminders at 09:00 local time (F-263, F-066). It owns only the
-/// requests with its own prefix. The text names no purchase and no amount, so a locked device shows nothing private.
-/// A pending request is not delivery evidence.
 public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderScheduler {
     static let prefix = "dev.po4yka.veyrandi.purchase."
     static let fireHour = NativePurchaseReminders.fireHour
@@ -20,7 +17,6 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
 
     private var last: Task<Bool, Never>?
 
-    /// Calls run one after another: two replacements that interleave across their waits could leave a stale request.
     @discardableResult
     public func replace(_ requests: [NativePurchaseReminderRequest]) async -> Bool {
         let previous = last
@@ -59,8 +55,6 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
         return true
     }
 
-    /// The fire hour on the request day in `timeZone`. A request with `notBefore` that this falls before moves day
-    /// by day until it is at or after that instant, so a wait-ended notice never comes before the end.
     static func fire(_ request: NativePurchaseReminderRequest, timeZone: TimeZone) -> DateComponents? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone

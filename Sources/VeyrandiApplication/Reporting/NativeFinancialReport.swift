@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// A report retains one accepted ledger basis and explicit reporting inputs.
 public enum NativeFinancialReport {
     public static func calculate(
         read: FinancialEngineRead, query: FinancialReportQuery, cutoff: FinancialDate,

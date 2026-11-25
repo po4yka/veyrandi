@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One reviewed plan command. A retry sends the same command, so an unknown outcome cannot apply it twice.
     @MainActor @Observable
     final class NativePlanFundingSubmission {
         let ledger: NativeLedgerSession
@@ -25,7 +24,6 @@
             return saved
         }
 
-        /// Clears a held command when the ledger confirms that it did not apply, so the user can review again.
         func reviewAgain() async -> Bool {
             guard let review = pending else { return true }
             let outcome = await ledger.abandonReviewedCommand(
@@ -47,7 +45,6 @@
         }
     }
 
-    /// Assign and release money for a plan. A zero or empty amount changes nothing; expected money never counts.
     struct NativePlanFundingSheet: View {
         let plan: NativePlan
         let figures: NativePlanFigures?
@@ -183,7 +180,6 @@
         }
     }
 
-    /// Links one confirmed record to a plan, with the share of it that belongs to this plan.
     struct NativePlanRecordSheet: View {
         let plan: NativePlan
         let stage: EntityID<PaymentStage>?
@@ -196,7 +192,6 @@
         @State private var amount = ""
         @State private var selectedStage: EntityID<PaymentStage>?
         @State private var message: LocalizedStringKey?
-        /// A consumed-funding command that already applied, so a retry saves only the link.
         @State private var pendingLink: NativePlan?
 
         init(plan: NativePlan, stage: EntityID<PaymentStage>?, role: NativePlanPaymentRole, locale: Locale) {
@@ -308,8 +303,6 @@
         }
     }
 
-    /// Changes the status of a plan with an optional reason. A cancel offers to release held money, and keeps
-    /// every payment and deposit.
     struct NativePlanStatusSheet: View {
         let plan: NativePlan
         let status: NativePlanStatus

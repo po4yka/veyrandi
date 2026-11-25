@@ -5,8 +5,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The planned 12 months by subscription type, and the next 12 months against the payments that the records
-    /// hold for the last 12 months (F-064). Amounts stay in the plot currency; no rate is assumed.
     struct NativeSubscriptionTypeSection: View {
         let plan: NativeSubscriptionPlan
         @Environment(NativeLedgerSession.self) private var ledger
@@ -28,7 +26,6 @@
             }
         }
 
-        /// Every input of `refresh`. The plan arrives after the book, so the generation alone leaves an old plan.
         private struct RefreshKey: Hashable {
             let generation: Revision?
             let plan: NativeSubscriptionPlan
@@ -83,7 +80,6 @@
             }
         }
 
-        /// One stacked column per month, a part per type. The rows below carry the values for VoiceOver.
         private var columns: some View {
             Chart(parts) { part in
                 if let month = NativeFinancialDay.display(part.month) {
@@ -104,7 +100,6 @@
             .accessibilityIdentifier("native.subscription.types.columns")
         }
 
-        /// The running totals of the next 12 months and of the last 12 months, month 1 to 12.
         private func cumulative(_ lines: NativeSubscriptionCumulative) -> some View {
             let localizer = Localizer(locale: locale)
             let next = localizer("Next 12 months, planned")
@@ -127,7 +122,6 @@
             .accessibilityIdentifier("native.subscription.types.cumulative")
         }
 
-        /// Geometry only; the shown amounts come from the formatter.
         private func plotted(_ value: Money) -> Double {
             NSDecimalNumber(decimal: value.amount.decimalValue).doubleValue
         }

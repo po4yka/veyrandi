@@ -30,7 +30,6 @@
 
     private enum NativeRestoreRetentionFailure: Error { case injected }
 
-    /// Injects one real storage acknowledgement boundary; every outcome uses the actual registry.
     private actor NativeRestoreRetentionTestingStore: NativeLocalRestoreRecoveryStore {
         let registry: SwiftDataLocalDataRegistry
         let faulted: SwiftDataLocalDataRegistry

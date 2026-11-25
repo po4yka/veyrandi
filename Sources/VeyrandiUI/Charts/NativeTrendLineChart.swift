@@ -5,26 +5,14 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// One point of a trend line. `value` is geometry only; `spoken` is the formatter text of the exact amount.
-    /// A `nil` value is a missing snapshot: it breaks the line, and no change is inferred across it.
     struct NativeTrendPoint: Identifiable, Hashable, Sendable {
         let day: FinancialDate
         let value: Double?
-        /// In the period that contains today (DESIGN.md section 5). The line from the preceding point is tinted.
         let isCurrent: Bool
         let spoken: String
         var id: FinancialDate { day }
     }
 
-    /// The trend line of one measure, such as net worth or a balance (DESIGN.md section 5 and section 9, D9):
-    /// the earlier periods in the neutral color, the current period in the palette tint with a heavier stroke
-    /// and an end dot, two solid lines that meet at the start of the current period. Hidden amounts keep three
-    /// gridlines and the dates and remove the marks and the selection. `compact` draws the tile form without
-    /// axes; `showsMarks` draws a small neutral mark on every earlier point, for a chart whose marks are the
-    /// selection targets. A chart with a `selection` binding takes a tap on the nearest point, a second tap on the
-    /// selected point clears it, and a touch and hold then a drag scrubs; a chart without a binding (a tile) takes
-    /// no gesture. `title` names the chart for the audio graph, such as Balance history. A selected point shows the
-    /// glass marker on the line and a dotted guide down to the baseline (DESIGN.md section 10, Chart scrub).
     struct NativeTrendLineChart: View {
         let points: [NativeTrendPoint]
         var selection: Binding<FinancialDate?>?
@@ -47,14 +35,12 @@
             hidden ? [] : NativeChartGeometry.runs(points) { $0.value != nil }
         }
 
-        /// Hidden amounts keep three fixed gridlines, so the spacing does not describe the data.
         private var axis: (domain: ClosedRange<Double>, ticks: [Double]) {
             hidden
                 ? (0...1, [0, 0.5, 1])
                 : NativeChartGeometry.axis(values: points.compactMap(\.value), includeZero: includeZero)
         }
 
-        /// An empty chart keeps a one-day domain, so the gridlines of hidden mode still draw.
         private var dateDomain: ClosedRange<Date> {
             let dates = points.compactMap { NativeFinancialDay.display($0.day) }
             let first = dates.min() ?? Date.distantPast
@@ -73,8 +59,6 @@
 
         private var hidesAxes: Bool { compact || textSize.isAccessibilitySize }
 
-        /// A chart that can show the marker keeps half of the marker free on each side of the plot, so the marker
-        /// stays in the plot and never covers the readout above the chart or the axis labels.
         private var markerInset: CGFloat {
             selection == nil || compact ? 0 : NativeChartValueMarker.diameter / 2
         }
@@ -86,7 +70,6 @@
                 .chartXAxis(hidesAxes ? .hidden : .automatic)
                 .chartYAxis(hidesAxes ? .hidden : .automatic)
                 .animation(reduceMotion ? nil : Motion.settle(), value: points)
-                // DESIGN.md section 10: hide replaces the marks at once; only the show fades them in.
                 .animation(reduceMotion || hidden ? nil : Motion.fade, value: hidden)
                 .accessibilityChartDescriptor(
                     NativeTrendDescriptor(
@@ -99,7 +82,6 @@
                 ForEach(Array(runs.enumerated()), id: \.offset) { index, run in
                     let earlier = run.filter { !$0.isCurrent }
                     segment(earlier, series: "earlier \(index)", current: false, spoken: true)
-                    // The boundary point is in both series; the earlier series already speaks it.
                     segment(currentSegment(run), series: "current \(index)", current: true, spoken: earlier.isEmpty)
                     if showsMarks {
                         ForEach(run.filter { !$0.isCurrent }) { point in
@@ -131,7 +113,6 @@
             .chartOverlay { proxy in markerLayer(proxy) }
         }
 
-        /// A chart with a selection binding takes the selection and the gestures; a tile without one takes none.
         @ViewBuilder private func selectable<Content: View>(_ content: Content) -> some View {
             if let selection {
                 content
@@ -157,13 +138,11 @@
             }
         }
 
-        /// The current period starts at the last earlier point, so the two lines meet there.
         private func currentSegment(_ run: [NativeTrendPoint]) -> [NativeTrendPoint] {
             guard let first = run.firstIndex(where: \.isCurrent) else { return [] }
             return Array(run[max(0, first - 1)...])
         }
 
-        /// `spoken` is false when the first point of the segment is the boundary that the earlier series speaks.
         @ChartContentBuilder private func segment(
             _ points: [NativeTrendPoint], series: String, current: Bool, spoken: Bool
         ) -> some ChartContent {
@@ -200,9 +179,6 @@
             }
         }
 
-        /// The raw date under the finger becomes the nearest point with a value. The setter only assigns: a scrub
-        /// writes many values, and several writes that map to one point must not flip the selection. Hidden amounts
-        /// ignore the selection. The caller keeps a visible Clear action.
         private func selectedDate(_ selection: Binding<FinancialDate?>) -> Binding<Date?> {
             .init(
                 get: { selectedPoint.flatMap { NativeFinancialDay.display($0.day) } },
@@ -213,7 +189,6 @@
             )
         }
 
-        /// A tap selects the nearest point with a value; a second tap on the selected point clears the selection.
         private func tapped(atX position: CGFloat, proxy: ChartProxy, selection: Binding<FinancialDate?>) {
             guard !hidden else { return }
             let tappedDate = proxy.value(atX: position, as: Date.self)
@@ -248,14 +223,11 @@
     }
 
     extension NativeTrendLineChart {
-        /// The glass marker over the plot. Only the arrival and the exit animate; a scrub moves the marker with the
-        /// finger at once. DESIGN.md section 10: hide removes the marker at once.
         fileprivate func markerLayer(_ proxy: ChartProxy) -> some View {
             GeometryReader { geometry in
                 if let center = markerCenter(proxy: proxy, geometry: geometry) {
                     NativeChartValueMarker()
                         .position(center)
-                        // `position` fills the overlay, so the scale is anchored at the marker to keep it in place.
                         .transition(
                             reduceMotion
                                 ? .opacity
@@ -275,8 +247,6 @@
             UnitPoint(x: size.width > 0 ? point.x / size.width : 0.5, y: size.height > 0 ? point.y / size.height : 0.5)
         }
 
-        /// The marker sits on the line at the selected value. The readout states the value; the marker only shows
-        /// where it is.
         private func markerCenter(proxy: ChartProxy, geometry: GeometryProxy) -> CGPoint? {
             guard let selectedPoint, let value = selectedPoint.value,
                 let date = NativeFinancialDay.display(selectedPoint.day), let plotFrame = proxy.plotFrame,
@@ -287,13 +257,9 @@
         }
     }
 
-    /// The glass marker of a selected value on a line: a small round lens of floating glass with a solid dot in
-    /// the tint at its center (owner decision 2026-11-23). The glass follows Reduce Transparency as the system
-    /// glass does. VoiceOver reads the readout of the chart, not the marker.
     struct NativeChartValueMarker: View {
         static let diameter: CGFloat = 24
         static let dotDiameter: CGFloat = 7
-        /// The dotted guide from the marker down to the baseline.
         static let guideDash: [CGFloat] = [1, 3]
 
         var body: some View {
@@ -306,13 +272,9 @@
     }
 
     private extension FinancialDate {
-        /// A date for the accessible label of a mark; the view formats the visible axis itself.
         var accessibleDate: Date { NativeFinancialDay.display(self) ?? Date.distantPast }
     }
 
-    /// The audio graph of a trend line: the x axis counts days from the first point; every spoken value is the
-    /// formatter text of the exact amount, never the `Double`. A missing value breaks the audio series as it
-    /// breaks the line, so one series is published per run. Hidden amounts give an empty graph that says so.
     private struct NativeTrendDescriptor: AXChartDescriptorRepresentable {
         let points: [NativeTrendPoint]
         let title: String

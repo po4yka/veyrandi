@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Annuity schedules with hand-computed expectations. The period rate is effective per payment period.
 struct AmortizationTests {
     private func dates(_ count: Int) throws -> [FinancialDate] {
         try (1...count).map { try CapitalCalculationFixture.date($0) }
@@ -18,7 +17,6 @@ struct AmortizationTests {
 
     @Test func zeroDecimalCurrencyRoundsEachPeriodToWholeUnits() throws {
         let lines = try schedule(Money("1000", currency: Currency(code: "JPY")), rate: "0.01", periods: 3)
-        // The annuity is 340.02 and rounds to 340. Interest is 10, 6.7 -> 7 and 3.37 -> 3.
         #expect(lines.map(\.interest.amount) == (try amounts(["10", "7", "3"])))
         #expect(lines.map(\.principal.amount) == (try amounts(["330", "333", "337"])))
         #expect(lines.map(\.remainingPrincipal.amount) == (try amounts(["670", "337", "0"])))
@@ -27,7 +25,6 @@ struct AmortizationTests {
 
     @Test func threeDecimalCurrencyKeepsThreeDigitsAndSettlesTheRemainderLast() throws {
         let lines = try schedule(Money("1000", currency: Currency(code: "KWD")), rate: "0.005", periods: 4)
-        // The annuity is 253.13279... and rounds to 253.133. The last payment is 253.131.
         #expect(lines.map(\.interest.amount) == (try amounts(["5", "3.759", "2.512", "1.259"])))
         #expect(lines.map(\.principal.amount) == (try amounts(["248.133", "249.374", "250.621", "251.872"])))
         #expect(
@@ -47,7 +44,6 @@ struct AmortizationTests {
 
     @Test func veryHighPeriodRateStillRepaysEveryPeriodAndSettlesOnTheLastOne() throws {
         let lines = try schedule(Money("100", currency: .usd), rate: "5", periods: 3)
-        // The annuity is 502.3255... and rounds to 502.33; interest is 500, 488.35 and 418.45.
         #expect(lines.map(\.interest.amount) == (try amounts(["500", "488.35", "418.45"])))
         #expect(lines.map(\.principal.amount) == (try amounts(["2.33", "13.98", "83.69"])))
         #expect(lines.map(\.remainingPrincipal.amount) == (try amounts(["97.67", "83.69", "0"])))

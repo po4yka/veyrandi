@@ -299,8 +299,6 @@ final class NativeCapitalTests: XCTestCase {
             !$0.isNull && !$0.isEmpty && !$0.isInfinite
                 && [$0.minX, $0.minY, $0.width, $0.height].allSatisfy(\.isFinite)
         }
-        // The owner is the direct parent of the pager. Its frame need not contain the pager: with text on the
-        // pasteboard the menu also has Paste, and the system then draws Next Page 2 points past the owner's edge.
         let ready =
             menuItemCount >= 1 && nextCount == 1 && samePager && finite
             && windowFrame.contains(ownerFrame) && windowFrame.contains(nextFrame)

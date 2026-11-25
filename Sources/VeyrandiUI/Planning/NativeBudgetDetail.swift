@@ -8,7 +8,6 @@
     struct NativeBudgetDetail: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let budgetID: EntityID<Budget>
-        /// The root of the stack that holds the page, which the pages it pushes inherit.
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeCurrencySession) private var currency
@@ -17,7 +16,6 @@
         @State private var editor: BudgetEditorRoute?
         @State private var cover: NativeBudgetCoverRoute?
 
-        /// A removed budget is archived; a route or link that still names it shows Unavailable.
         private var plan: BudgetPlan? {
             ledger.book?.planning.budgets.first { $0.budget.id == budgetID && $0.budget.metadata.state.isActive }
         }

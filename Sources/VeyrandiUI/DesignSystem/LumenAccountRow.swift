@@ -3,9 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One account row of a Lumen card: the monogram in the color of the account, the name and currency, and the
-    /// balance at the trailing edge, so that the balances of a card align in one column.
-    /// It shows the same facts as `NativeAccountRow` in the Lumen figure style.
     struct LumenAccountRow: View {
         let book: LedgerBook
         let unit: AccountUnit
@@ -49,8 +46,6 @@
             .accessibilityElement(children: .combine)
         }
 
-        /// The identifier marks a shown balance only, and VoiceOver reads the balance text, as in `NativeAccountRow`;
-        /// the account rows of other screens read the same words.
         @ViewBuilder private var balanceText: some View {
             let text = LumenMoneyText(money: balance, currency: unit.currency, size: .row)
                 .accessibilityLabel(Text(verbatim: amountLabel))

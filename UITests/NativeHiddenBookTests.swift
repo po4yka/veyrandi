@@ -1,10 +1,7 @@
 import XCTest
 
-/// Hidden mode on the populated example book: what the screen shows and what VoiceOver reads. Each page keeps its
-/// neutral labels: a typed name can hold an amount, and a place or a category tells where the money went.
 @MainActor
 final class NativeHiddenBookTests: XCTestCase {
-    /// The example book holds these names. No hidden page below may show or speak them.
     private let names = [
         "Everyday", "Savings", "Central Market", "Corner Cafe", "Old Town", "Station Square", "Groceries",
         "Eating out", "Housing", "Music streaming",
@@ -101,7 +98,6 @@ final class NativeHiddenBookTests: XCTestCase {
         link.tap()
     }
 
-    /// Reads the labels and values of the whole accessibility tree, which is also what VoiceOver reads.
     private func assertNoPrivateText(in app: XCUIApplication, page: String) {
         let tree = app.debugDescription
         for name in names {

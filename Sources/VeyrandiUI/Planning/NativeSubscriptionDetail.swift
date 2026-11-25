@@ -18,7 +18,6 @@
             else { return nil }
             return OverviewColors.category(category.color)
         }
-        /// A deleted subscription has no page.
         private var owner: SubscriptionPlan? {
             ledger.book?.planning.subscriptions.first {
                 $0.subscription.id == ownerID && $0.subscription.metadata.state.hasFinancialEffect
@@ -91,7 +90,6 @@
                 NativeSubscriptionLifecycleForm(original: route.original, choice: route.choice, day: route.day)
             }
         }
-        /// Today, when the subscription is active but its terms have ended, so it can start again.
         private func endedDay(_ owner: SubscriptionPlan) -> FinancialDate? {
             guard let day = NativeFinancialDay.current(referenceDate), owner.subscription.metadata.state.isActive,
                 !owner.isLive(on: day)

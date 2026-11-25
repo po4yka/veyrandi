@@ -4,8 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The goal funding that skipped purchases moved: only the allocations that the book still holds count, with one
-/// total for each currency. Amounts: 45.00 and 30.00 held, 20.00 to a missing allocation, 15.00 to a trashed one.
 @Suite("Native purchase funding moved to goals")
 struct NativePurchaseMovedTotalsTests {
     let fixture: NativePurchaseFixture

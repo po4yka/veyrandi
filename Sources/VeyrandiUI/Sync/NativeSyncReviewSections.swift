@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The devices of this person that sync the book. Another device can be removed; this one cannot.
     struct NativeSyncDevicesSection: View {
         let session: NativeSyncSession
         @State private var removing: NativeSyncDevice?
@@ -66,7 +65,6 @@
         }
     }
 
-    /// Both versions of a record that changed on two devices. The person keeps one; every device gets it.
     struct NativeSyncConflictPage: View {
         let session: NativeSyncSession
         let conflict: NativeSyncConflict
@@ -74,7 +72,6 @@
         @State private var versions: NativeSyncConflictVersions?
         @State private var loaded = false
 
-        /// The rejected command is the version of the device where it was made.
         private var rejectedIsMine: Bool { conflict.origin == .thisDevice }
 
         var body: some View {
@@ -119,7 +116,6 @@
                 }
                 .disabled(session.busy)
             } else if loaded, versions == nil {
-                // A failed read is not "the same version": closing the conflict here would drop a version unseen.
                 Section {
                     Text.shell("The versions could not be read.")
                     Button {
@@ -160,7 +156,6 @@
         }
     }
 
-    /// The records whose changes iCloud has not acknowledged yet.
     struct NativeSyncWaitingRecords: View {
         let events: Set<UUID>
         @Environment(NativeLedgerSession.self) private var ledger

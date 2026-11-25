@@ -1,6 +1,5 @@
 import XCTest
 
-/// The Analytics root is the entry to its reports. Each report stays in the Analytics stack and reads the chosen scope.
 @MainActor
 final class NativeAnalyticsRootTests: XCTestCase {
     private func launchAnalytics() -> XCUIApplication {
@@ -17,7 +16,6 @@ final class NativeAnalyticsRootTests: XCTestCase {
         element.tap()
     }
 
-    /// A `List` loads a row only near the visible area, so a lower row exists only after the list scrolls to it.
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<15 where !(element.exists && element.isHittable) {
             app.swipeUp()
@@ -45,7 +43,6 @@ final class NativeAnalyticsRootTests: XCTestCase {
         app.segmentedControls["native.analytics.range"].buttons["Week"].tap()
         expectation(for: NSPredicate(format: "label != %@", month), evaluatedWith: caption)
         waitForExpectations(timeout: shellTimeout)
-        // The Week range names its period by week, and its earlier periods keep a label.
         expectation(for: NSPredicate(format: "value != %@", monthValue), evaluatedWith: period)
         waitForExpectations(timeout: shellTimeout)
         let earlier = app.buttons["native.analytics.period.1"]
@@ -74,7 +71,6 @@ final class NativeAnalyticsRootTests: XCTestCase {
             "Back from a report must return to the Analytics root, not Overview.")
     }
 
-    /// The story month can differ from the Analytics scope. The Cash flow link of a story moves the scope first.
     func testStoryCashFlowLinkMovesTheScopeToTheStoryMonth() {
         let app = launchAnalytics()
         let caption = app.shellElement("native.analytics.caption")

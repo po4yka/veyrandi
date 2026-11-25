@@ -1,7 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// Uses native scroll insets once, after keyboard and footer layout reach the scroll view.
     enum NativeBudgetInputViewport {
         nonisolated static func frame(containerSize: CGSize, contentInsets: EdgeInsets) -> CGRect? {
             guard containerSize.width > 0, containerSize.height > 0,

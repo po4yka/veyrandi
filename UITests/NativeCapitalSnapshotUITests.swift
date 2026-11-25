@@ -1,7 +1,5 @@
 import XCTest
 
-/// Capital saves the last month end by itself, and the person can save a snapshot at any time. Both stay after a
-/// relaunch.
 @MainActor
 final class NativeCapitalSnapshotUITests: XCTestCase {
     func testMonthEndAndSavedSnapshotsSurviveRelaunch() {

@@ -3,13 +3,10 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct ConnectorState: Sendable {
-    /// The store keeps this number of receipts for one book.
     static let receiptLimit = 4096
     var connections: [NativeConnectorConnection]
     var receipts: [NativeConnectorReceipt]
 
-    /// Keeps the newest `limit` receipts. The receipt of the current state of each connection always stays, so
-    /// each connection keeps its evidence; a book has fewer connections than the limit.
     mutating func retainNewestReceipts(limit: Int) {
         var excess = receipts.count - limit
         guard excess > 0 else { return }
@@ -64,8 +61,6 @@ struct ConnectorWireState: Codable {
     }
     func value(current: CalculationReadBasis) throws -> ConnectorState {
         let stored = try basis.value()
-        // A sync rebuild raises the access generation of the book. The connections and receipts of an earlier
-        // access generation stay readable as evidence; the store refuses to continue them (see `accept`).
         guard format == "native-connector-state", stored.isSameStoreNotNewer(than: current),
             connections.count <= 1024, receipts.count <= ConnectorState.receiptLimit,
             Set(connections.map(\.id)).count == connections.count

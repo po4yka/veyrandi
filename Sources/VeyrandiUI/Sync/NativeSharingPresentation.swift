@@ -32,7 +32,6 @@
         }
     }
 
-    /// An invitation link that the system opened. It holds a secret, so it stays only in memory.
     @MainActor @Observable
     public final class NativeSharingLinkInbox {
         public static let shared = NativeSharingLinkInbox()
@@ -46,7 +45,6 @@
     }
 
     public extension View {
-        /// Provides the session, shows the access of this person above the app, and opens a received invitation.
         @MainActor
         func nativeSharing(
             _ session: NativeSharingSession?, syncedAt: Date?, syncFailure: NativeSyncError?
@@ -59,7 +57,6 @@
     private struct NativeSharingPresenter: ViewModifier {
         let session: NativeSharingSession?
         let syncedAt: Date?
-        /// A removal ends the sync with a failure, and the banner must show it without a later success.
         let syncFailure: NativeSyncError?
         @Environment(\.scenePhase) private var phase
         @State private var received: ReceivedLink?
@@ -84,7 +81,6 @@
                     received = .init(text: text)
                 }
                 .onChange(of: phase) { _, value in
-                    // A link that nothing opened does not keep its secret while the app is in the background.
                     if value == .background { _ = inbox.take() }
                 }
                 .sheet(item: $received) { link in
@@ -104,8 +100,6 @@
         }
     }
 
-    /// The access banner of a root screen. It sits inside the navigation stack, above the tab bar and below the
-    /// toolbar.
     struct NativeRootAccessBanner: View {
         @Environment(\.nativeSharingSession) private var session
         @Environment(\.nativeSyncSession) private var sync
@@ -124,7 +118,6 @@
         }
     }
 
-    /// "Added by" on a record of a shared book, when another member added it. A private book shows nothing.
     struct NativeRecordAuthorRow: View {
         let event: EntityID<LedgerEvent>
         @Environment(\.nativeSharingSession) private var sharing
@@ -144,7 +137,6 @@
                 Color.clear.frame(height: 0).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                     .listRowSeparator(.hidden).accessibilityHidden(true)
                     .task(id: participant) {
-                        // The members come from iCloud; they load once when a record of another member opens.
                         if sharing?.overview.members.isEmpty == true { await sharing?.load() }
                     }
             }
@@ -164,7 +156,6 @@
         }
     }
 
-    /// The one sync state that needs the person, with Details to the Sync and backup page.
     struct NativeSyncRootBanner: View {
         let session: NativeSyncSession
         @State private var details = false
@@ -183,7 +174,6 @@
                 }
                 .font(.subheadline)
                 .padding(.horizontal, 16).padding(.vertical, 8)
-                // An edge bar keeps the system bar material until pushed pages and sheets move to the surface layers.
                 // swiftlint:disable:next native_surface_material
                 .background(.bar)
                 .accessibilityElement(children: .combine)
@@ -228,7 +218,6 @@
         }
     }
 
-    /// States the access of this person and what changed. Each root screen shows it, so no screen needs its own copy.
     struct NativeSpaceAccessBanner: View {
         let access: NativeSpaceAccessRecord
         let bookName: String
@@ -256,7 +245,6 @@
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // An edge bar keeps the system bar material until pushed pages and sheets move to the surface layers.
                 // swiftlint:disable:next native_surface_material
                 .background(.bar)
                 .accessibilityElement(children: .combine)

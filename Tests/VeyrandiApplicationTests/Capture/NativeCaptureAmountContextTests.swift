@@ -12,7 +12,6 @@ private func parse(
         try NativeCaptureInput(source: source, text: text, today: today(), localeIdentifier: locale))
 }
 
-/// Numbers next to the amount of a bank message: a card mask, a year, a balance, a date.
 struct NativeCaptureAmountContextTests {
     @Test func aCardMaskIsNotPartOfTheAmount() throws {
         let item = try #require(try parse("Card *1234 500.00 RUB").items.first)

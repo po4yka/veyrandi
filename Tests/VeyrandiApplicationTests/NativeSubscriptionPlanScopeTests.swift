@@ -5,15 +5,11 @@ import VeyrandiCore
 
 private typealias PlanFixture = NativeSubscriptionPlanFixture
 
-/// Which records of a plan decide the currency of its charges and whether its schedule counts.
 struct NativeSubscriptionPlanScopeTests {
-    /// The record of a subscription that is archived while the subscription itself stays active.
     enum InactiveRecord: CaseIterable {
         case rule, recurrence
     }
 
-    // A past term in another currency does not decide the currency of the window: only the terms that price a day
-    // of the window do (the edit form keeps the old terms with their currency when the price changes).
     @Test func aCurrencyThatEndedBeforeTheWindowDoesNotKeepTheSubscriptionOutOfThePlot() throws {
         let fixture = try PlanFixture()
         let end = try fixture.day(2027, 9, 30)
@@ -24,7 +20,6 @@ struct NativeSubscriptionPlanScopeTests {
                 .init(first: fixture.day(2026, 10, 1), last: end, amount: "8.99"),
             ])
         let plan = try fixture.project([switched])
-        // 12 charges of 8.99 = 107.88 in the reporting currency.
         #expect(plan.otherCurrency.isEmpty)
         #expect(plan.rows.map(\.name) == ["Music streaming"])
         #expect(plan.chargeCount == 12)
@@ -41,7 +36,6 @@ struct NativeSubscriptionPlanScopeTests {
                 .init(first: fixture.day(2026, 12, 15), last: end, amount: "8.99"),
             ])
         let plan = try fixture.project([switched])
-        // The window holds USD and EUR prices of one subscription, so no sum in one currency exists.
         #expect(plan.rows.isEmpty)
         #expect(plan.chargeCount == 0)
         #expect(plan.total == (try fixture.money("0")))
@@ -62,13 +56,10 @@ struct NativeSubscriptionPlanScopeTests {
                 .init(first: fixture.day(2026, 10, 1), last: end, amount: "5.00", currency: .usd),
             ])
         let plan = try fixture.project([switched])
-        // The EUR term ended before the window: 12 charges of USD 5.00 stay out of the plot at their own amount.
         #expect(plan.rows.isEmpty)
         #expect(plan.otherCurrency.first?.total == (try fixture.money("60.00", .usd)))
     }
 
-    // The engine records a gap for an inactive rule and for inactive recurrence terms; the plan reports a gap on
-    // every date and never a zero, and the plan is incomplete.
     @Test(arguments: InactiveRecord.allCases)
     func aSubscriptionWithAnInactiveScheduleIsAGapAndAgreesWithTheEngine(inactive: InactiveRecord) throws {
         let fixture = try PlanFixture()

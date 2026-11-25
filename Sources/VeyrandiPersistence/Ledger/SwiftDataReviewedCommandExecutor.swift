@@ -54,15 +54,11 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
         at instant: Date
     ) throws -> NativeReviewedCommandAbandonment {
         let current = try ledger.readLocked(spaceID: expectedBasis.spaceID)
-        // A sync rebuild raises the access generation. Such a review can never run, so it must stay discardable.
-        // A review of another store or another person can never run here either: `execute` refuses its identity.
         let foreign = Self.isForeign(expectedBasis, current.basis)
         guard foreign || expectedBasis.isSameStoreNotNewer(than: current.basis) else {
             throw DomainValidationError.conflict
         }
         let retained = try reviews.lookupLocked(operationID: operationID, spaceID: expectedBasis.spaceID)
-        // The receipt is read before the cancellation. Sync keeps a command that a rebuild rejected and tries it
-        // again, so a command that ran here can get its receipt back after its lost review was cancelled.
         if let receipt = current.ledger.journal.first(where: { $0.command.identity.operationID == operationID }) {
             guard receipt.command.identity.payloadDigest == payloadDigest else {
                 throw DomainValidationError.conflict
@@ -71,7 +67,6 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             return .init(read: current, disposition: .saved)
         }
         if let prior = try cancellationDisk.lookup(operationID, spaceID: expectedBasis.spaceID) {
-            // The pointer of a form can carry an older store generation than the review that was cancelled.
             guard prior.payloadDigest == payloadDigest,
                 lostReview
                     ? !foreign && prior.basis.isSameStoreNotNewer(than: current.basis)
@@ -80,23 +75,16 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             try requireAndRemove(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
             return .init(read: current, disposition: .discarded)
         }
-        // Only this store can prove that no receipt exists; a lost review of another store keeps the refusal.
         guard retained != nil || (lostReview && !foreign) else { throw DomainValidationError.conflict }
         if let retained {
             try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
         }
         if foreign {
-            // The cancellation rows belong to this store and person, so this removal writes none. Without the
-            // review, and with another identity, the command still cannot run.
             try removeRetained(retained)
             return .init(read: current, disposition: .discarded)
         }
-        // No receipt exists under the store lock, so the command has no financial outcome. Without a review
-        // (a lost one, with only the pointer of its form left), the cancellation is the proof: `execute`
-        // refuses this operation from now on.
         let cancellation = try NativeCancelledLedgerCommand(
             operationID: operationID, payloadDigest: payloadDigest, basis: expectedBasis, cancelledAt: instant)
-        // Cancellation is durable before the review is removed. A failed removal cannot revive execution.
         try cancellationDisk.retain(cancellation, observer: cancellationObserver)
         try removeRetained(retained)
         return .init(read: current, disposition: .discarded)

@@ -3,8 +3,6 @@ public import VeyrandiCore
 
 public enum NativePlanCostFrequency: String, Hashable, Sendable, CaseIterable { case once, monthly, yearly }
 
-/// One cost of a plan: a whole quantity times a price each. A nil price keeps the cost visible with an unknown amount;
-/// it is never read as zero. An included cost is part of the price of the first separate cost next to it.
 public struct NativePlanCost: Hashable, Sendable, Identifiable {
     public var id: EntityID<CostComponent>
     public var name: String
@@ -32,7 +30,6 @@ public struct NativePlanCost: Hashable, Sendable, Identifiable {
 
 public enum NativePlanStageKind: String, Hashable, Sendable, CaseIterable { case deposit, payment, balance }
 
-/// One dated payment of a plan. A refundable stage is a deposit: it counts as cash needed, not as spending.
 public struct NativePlanStage: Hashable, Sendable, Identifiable {
     public var id: EntityID<PaymentStage>
     public var name: String
@@ -40,7 +37,6 @@ public struct NativePlanStage: Hashable, Sendable, Identifiable {
     public var amount: Money
     public var dueDate: FinancialDate?
     public var refundable: Bool
-    /// The user-recorded booking fact. Booked never means paid.
     public var bookingNote: String?
 
     public init(
@@ -56,11 +52,9 @@ public struct NativePlanStage: Hashable, Sendable, Identifiable {
         self.bookingNote = bookingNote
     }
 
-    /// The identity of the deposit cost that a refundable stage adds to the estimate.
     public var depositCost: EntityID<CostComponent> { .init(id.rawValue) }
 }
 
-/// A candidate way to satisfy a plan. The costs of an option count only while it is selected or compared.
 public struct NativePlanOption: Hashable, Sendable, Identifiable {
     public var id: EntityID<PlanVariant>
     public var name: String
@@ -79,7 +73,6 @@ public enum NativePlanPaymentRole: String, Hashable, Sendable, CaseIterable {
     case depositRetained
 }
 
-/// The link from a plan to one confirmed record. The record owns the money; a link only states the share of it.
 public struct NativePlanPayment: Hashable, Sendable, Identifiable {
     public let id: EntityID<PlanActualLink>
     public let event: EntityID<LedgerEvent>
@@ -102,20 +95,16 @@ public struct NativePlanPayment: Hashable, Sendable, Identifiable {
 }
 
 extension NativePlan {
-    /// The whole-plan estimate counts only while the plan has no cost of its own and no selected option.
     public var usesStatedEstimate: Bool { costs.isEmpty && selectedOption == nil }
 
-    /// The cost that stands for the stated estimate of a plan with no costs.
     public var statedCost: EntityID<CostComponent> { .init(id) }
 
-    /// The single currency that the plan reports in, when any amount names one.
     public var currency: Currency? {
         let selected = options.first { $0.id == selectedOption }?.costs ?? []
         return estimate?.currency ?? (costs + selected).lazy.compactMap(\.price).first?.currency
             ?? stages.first?.amount.currency
     }
 
-    /// The costs that count now: those of the plan and those of its selected option.
     public var selectedCosts: [NativePlanCost] {
         costs + (options.first { $0.id == selectedOption }?.costs ?? [])
     }
@@ -144,12 +133,10 @@ extension NativeLifeRules {
             guard let stage = plan.stages.first(where: { $0.id == id }) else {
                 throw DomainValidationError.missingReference("plan payment stage")
             }
-            // Paid and due amounts of a stage are compared and summed without a rate.
             try payment.amount.require(currency: stage.amount.currency)
         }
     }
 
-    /// A range orders low, estimate, high in one currency; a quote is valid from its observed day.
     private static func validateQuote(_ plan: NativePlan) throws {
         let quote = plan.quote
         try text(quote.source, maximumLength: 200)
@@ -206,7 +193,6 @@ extension NativeLifeRules {
     }
 }
 
-/// One change of a plan status, with its date and the reason the user gave.
 public struct NativePlanLifecycleEntry: Hashable, Sendable {
     public let status: NativePlanStatus
     public let reason: String?
@@ -219,7 +205,6 @@ public struct NativePlanLifecycleEntry: Hashable, Sendable {
     }
 }
 
-/// A money receipt that a scenario assumes. Nil date leaves the scenario incomplete.
 public struct NativePlanScenarioReceipt: Hashable, Sendable, Identifiable {
     public let id: EntityID<ForecastAssumption>
     public var name: String
@@ -236,11 +221,9 @@ public struct NativePlanScenarioReceipt: Hashable, Sendable, Identifiable {
     }
 }
 
-/// A what-if over one plan. It never changes the plan, its deadlines, or money until the user applies it.
 public struct NativePlanScenario: Hashable, Sendable, Identifiable {
     public let id: EntityID<Scenario>
     public var name: String
-    /// 1 to 24 months from the day of the run.
     public var horizonMonths: Int
     public var floor: Money
     public var stageDates: [EntityID<PaymentStage>: FinancialDate]

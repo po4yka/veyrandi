@@ -1,13 +1,9 @@
 public import Foundation
 public import VeyrandiCore
 
-/// An official statistics office that the person can turn on (owner decision 2026-11-11). Each source is off until
-/// the person accepts its disclosure, and each one turns on and off by itself. A request names a country and a
-/// series only: no income, record, or other private value. Each source needs a rights check before release.
 public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
     case geostat, eurostat, rosstat
 
-    /// The office, as the attribution names it.
     public var publisher: String {
         switch self {
         case .geostat: "National Statistics Office of Georgia"
@@ -16,7 +12,6 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The host that receives the request, for the disclosure.
     public var host: String {
         switch self {
         case .geostat: "pc-axis.geostat.ge"
@@ -25,7 +20,6 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The series of the source. Each one has a fixed contract; see `NativeStatisticalTable.Values`.
     public var series: String {
         switch self {
         case .geostat: "income.px"
@@ -34,10 +28,8 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// False while the source has no channel that the app can read. Such a source cannot be turned on.
     public var hasChannel: Bool { self != .rosstat }
 
-    /// The areas that the person can choose. Eurostat covers the EU and each member state.
     public var geographies: [String] {
         switch self {
         case .geostat: ["GE"]
@@ -46,7 +38,6 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The currency of the values of the source.
     public var currency: Currency {
         switch self {
         case .geostat: .gel
@@ -55,7 +46,6 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The page that the attribution links to.
     public var attributionURL: URL? {
         switch self {
         case .geostat: URL(string: "https://www.geostat.ge/en/modules/categories/50/household-incomes")
@@ -70,12 +60,9 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
     ]
 }
 
-/// The latest published table of one series. Values stay exact as the source gives them.
 public struct NativeStatisticalTable: Hashable, Sendable {
     public enum Values: Hashable, Sendable {
-        /// Eurostat `ilc_di01`: the top cut-off of deciles 1 to 9 of the annual equivalised net income of persons.
         case deciles([ExactDecimal])
-        /// Geostat `income.px`: the average monthly total income per person, cash and non-cash.
         case monthlyAverage(ExactDecimal)
     }
 
@@ -83,7 +70,6 @@ public struct NativeStatisticalTable: Hashable, Sendable {
     public let geography: String
     public let year: Int
     public let values: Values
-    /// The identity of the release: the source's update stamp, or the year and values when it gives none.
     public let release: String
     public let retrievedAt: Date
 
@@ -109,7 +95,6 @@ public struct NativeStatisticalTable: Hashable, Sendable {
     }
 }
 
-/// Reads the latest table of a source for one area. A request carries no private value.
 public protocol NativeStatisticalSourceReader: Sendable {
     func latest(_ source: NativeStatisticalSource, geography: String) async throws -> NativeStatisticalTable
 }

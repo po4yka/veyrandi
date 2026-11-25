@@ -23,7 +23,6 @@ enum NativeLocalBookDiskCleanup {
             else {
                 throw DomainValidationError.scopeMismatch
             }
-            // Only the registry's exclusively allocated namespace may be removed as a directory.
             guard directory.resolvingSymlinksInPath() == directory.standardizedFileURL else {
                 throw DomainValidationError.scopeMismatch
             }

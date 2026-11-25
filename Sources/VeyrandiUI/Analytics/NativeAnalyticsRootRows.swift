@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The one entry to the comparison. It leads with one sentence and the largest category change.
     struct NativeAnalyticsWeekCard: View {
         let comparison: NativeAnalyticsWeekComparison
         @Environment(ShellState.self) private var shell
@@ -44,7 +43,6 @@
         }
     }
 
-    /// The fact card and the fact rows. Each row opens the page that names its basis and limit.
     struct NativeAnalyticsInsights: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -89,7 +87,6 @@
         }
     }
 
-    /// The Cash flow and Categories rows. A row names the scope and its leading fact.
     struct NativeAnalyticsReportRows: View {
         let report: NativeAnalyticsReport?
         @Environment(\.amountsHidden) private var hidden
@@ -132,7 +129,6 @@
         }
     }
 
-    /// Reviews to answer and Purchase patterns read the book of the open space, in every space.
     struct NativeAnalyticsPurchaseRows: View {
         @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger

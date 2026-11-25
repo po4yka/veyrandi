@@ -11,7 +11,6 @@ struct PlanCostIncludedChildTests {
             spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
     }
 
-    /// A cost of the fixture variant. `estimate` is low, target, high; `parent` makes it an included child.
     private func cost(
         _ fixture: RemainingPlanFixture, _ name: String, kind: CostKind = .item, price: String? = nil,
         estimate: (low: String, target: String, high: String)? = nil, includedIn parent: CostComponent? = nil,

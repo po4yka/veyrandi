@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// An editor owns its input until the scoped store acknowledges saving it.
     struct NativeOverviewTripEditor: View {
         private enum SaveFailure: Equatable { case validation, save }
         let original: NativeOverviewTrip?
@@ -77,7 +76,6 @@
                             }
                         }
                         Button {
-                            // Keep links added since the last explicit review without restoring a user's unlink.
                             let currentLinks = current.trips.first { $0.id == tripID }?.linkedEventIDs ?? []
                             links.formUnion(currentLinks.subtracting(reviewedLinks))
                             reviewedLinks = currentLinks
@@ -173,7 +171,6 @@
             }
         }
 
-        /// The saved extras. A plan by category in another currency than the new budget leaves the trip.
         static func extras(_ saved: NativeTripExtras?, currency: Currency) -> NativeTripExtras {
             guard let saved else { return .none }
             return .init(

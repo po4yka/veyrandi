@@ -61,7 +61,6 @@ extension LedgerCommandOperation {
         }
     }
 
-    /// A retained Capital snapshot, or a planning owner.
     private func requireRecordOwnerSpace(_ spaceID: SpaceID) throws {
         if case .capitalSnapshot(let value) = self {
             try value.metadata.require(spaceID: spaceID)
@@ -70,7 +69,6 @@ extension LedgerCommandOperation {
         }
     }
 
-    /// The holding of a reviewed trade or corporate action reversal.
     private var reversedPosition: AssetPosition? {
         switch self {
         case .reviewedInvestmentReversal(let value): value.source.position

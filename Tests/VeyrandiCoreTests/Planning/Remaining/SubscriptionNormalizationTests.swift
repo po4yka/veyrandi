@@ -1,9 +1,7 @@
 import Testing
 import VeyrandiCore
 
-/// Subscription cost review F804: monthly normalization for every schedule case and paid actuals with refunds.
 struct SubscriptionNormalizationTests {
-    /// A day-31 charge with Skip falls in the 7 long months; a Feb-29 yearly charge with Skip in 97 of 400 years.
     @Test func skippedSlotsAreNotCharges() throws {
         let ten = try Money("10.00", currency: .eur)
         let day31 = RecurrenceSchedule.monthly(every: 1, day: 31)
@@ -17,11 +15,9 @@ struct SubscriptionNormalizationTests {
                 == Money("97.00", currency: .eur))
     }
 
-    /// A schedule of every N months or years visits only the slots on its stride from the anchor.
     @Test func skippedSlotsFollowTheStrideFromTheAnchor() throws {
         let hundred = try Money("100.00", currency: .eur)
         let january = try FinancialDate(year: 2026, month: 1, day: 31)
-        // January, April, July, October: April has no day 31, so three charges a year.
         #expect(
             try SubscriptionNormalization.yearly(
                 hundred, schedule: .monthly(every: 3, day: 31), missingDay: .skip, anchor: january)
@@ -30,36 +26,30 @@ struct SubscriptionNormalizationTests {
             try SubscriptionNormalization.monthly(
                 hundred, schedule: .monthly(every: 3, day: 31), missingDay: .skip, anchor: january)
                 == Money("25.00", currency: .eur))
-        // Every January has day 31, so one charge a year.
         #expect(
             try SubscriptionNormalization.yearly(
                 hundred, schedule: .monthly(every: 12, day: 31), missingDay: .skip, anchor: january)
                 == Money("100.00", currency: .eur))
-        // Every April lacks day 31, so the schedule never charges.
         #expect(
             try SubscriptionNormalization.yearly(
                 hundred, schedule: .monthly(every: 12, day: 31), missingDay: .skip,
                 anchor: FinancialDate(year: 2026, month: 4, day: 30))
                 == Money("0.00", currency: .eur))
-        // Every fourth year from 2028 is a leap year except 2100, 2200 and 2300: 97 charges in 400 years.
         #expect(
             try SubscriptionNormalization.yearly(
                 Money("400.00", currency: .eur), schedule: .yearly(every: 4, month: 2, day: 29), missingDay: .skip,
                 anchor: FinancialDate(year: 2028, month: 2, day: 29))
                 == Money("97.00", currency: .eur))
-        // Every fourth year from 2027 never has a leap day.
         #expect(
             try SubscriptionNormalization.yearly(
                 Money("400.00", currency: .eur), schedule: .yearly(every: 4, month: 2, day: 29), missingDay: .skip,
                 anchor: FinancialDate(year: 2027, month: 3, day: 1))
                 == Money("0.00", currency: .eur))
-        // The last-valid-day policy keeps every slot, with or without an anchor.
         #expect(
             try SubscriptionNormalization.yearly(hundred, schedule: .monthly(every: 3, day: 31), anchor: january)
                 == Money("400.00", currency: .eur))
     }
 
-    /// The cost engine passes the anchor of the recurrence terms: quarterly on day 31 from January skips April.
     @Test func costEngineNormalizesASkippingQuarterlyScheduleFromItsAnchor() throws {
         let scenario = try Scenario(schedule: .monthly(every: 3, day: 31), missingDay: .skip)
         let expected = ExactRational(try ExactDecimal("30"))
@@ -69,12 +59,10 @@ struct SubscriptionNormalizationTests {
     struct Row: Sendable, CustomTestStringConvertible {
         let name: String
         let schedule: RecurrenceSchedule
-        /// Monthly normalization of a charge of 120, worked by hand from the mean month of 146097/4800 days.
         let expected: String
         var testDescription: String { name }
     }
 
-    /// One mean month is 146097/4800 = 30.436875 days, so a week has 30.436875 / 7 = 4.348125 mean-month weeks.
     static let rows: [Row] = [
         Row(name: "monthly every 1", schedule: .monthly(every: 1, day: 1), expected: "120"),
         Row(name: "monthly every 3", schedule: .monthly(every: 3, day: 1), expected: "40"),

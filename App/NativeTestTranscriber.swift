@@ -2,10 +2,6 @@
     import Foundation
     import VeyrandiApplication
 
-    /// A voice source for an isolated UI test. The Simulator has no reliable microphone or speech model, so the test
-    /// gives the words and the state. `-native-test-voice <words>` sets the words; `-native-test-voice-denied`
-    /// turns the microphone off; `-native-test-voice-download` needs the model until the person downloads it;
-    /// `-native-test-voice-interrupt` stops the first recording after the provisional text.
     actor NativeTestTranscriber: NativeCaptureTranscriber {
         private let words: String
         private let denied: Bool

@@ -65,14 +65,12 @@ final class NotificationReadDeadlineFixture: Sendable {
         _ = await iterator.next()
     }
 
-    /// Delivers even after cancellation to model a timer callback already in flight.
     func expire() {
         let callback = state.withLock { $0.callback }
         callback?()
     }
 }
 
-/// A bounded synchronous SDK registrar fixture. The test always releases it in defer.
 final class NotificationReadBlockingFixture: Sendable {
     private struct State { var ended = false; var safetyExpired = false; var released = false }
     private let state = Mutex(State())

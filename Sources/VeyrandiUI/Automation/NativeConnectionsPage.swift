@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The ways records come in without typing, and the automation that the person owns. Read connections to banks
-    /// are not in the first release, so the page has no account row.
     struct NativeConnectionsPage: View {
         @Environment(\.nativePurchases) private var purchases
 

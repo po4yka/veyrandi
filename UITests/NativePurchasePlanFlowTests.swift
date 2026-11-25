@@ -1,7 +1,5 @@
 import XCTest
 
-/// Purchase decisions with their plans, on a store with its own account: the Add chooser entry, Buy now with a new
-/// record and its match card, and saved payments with Record payment from the plan page.
 @MainActor
 final class NativePurchasePlanFlowTests: XCTestCase {
     func testBuyNowFromAddOpensTheFilledFormAndTheRecordConfirmsThePlan() async {
@@ -9,7 +7,6 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         await createAccount(in: app)
 
         openShellSheet(from: "shell.toolbar.add", in: app)
-        // The half-height chooser shows capture methods, drafts, and recents first.
         let chooser = app.collectionViews["native.entry.chooser"]
         let check = app.buttons["native.entry.checkPurchase"]
         for _ in 0..<6 where !check.isHittable { chooser.swipeUp() }
@@ -35,7 +32,6 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         XCTAssertTrue(candidate.waitForExistence(timeout: shellTimeout), "The new record is a candidate.")
         lifeRetain("Decide with the new record", in: app)
         app.buttons["Done"].firstMatch.tap()
-        // The Add chooser stays under the check until its own close.
         let close = app.buttons["shell.sheet.close"]
         XCTAssertTrue(close.waitForExistence(timeout: shellTimeout))
         close.tap()
@@ -108,7 +104,6 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Bike · Payment 1 of 4"].exists)
     }
 
-    /// Scrolls the open form in short steps above the keyboard, so a lazy row is neither missed nor passed.
     private func nudge(to element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<12 {
             if element.exists, element.isHittable { return }

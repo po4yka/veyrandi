@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 extension DebtPayoffCalculationTests {
-    /// Principal 100 at 0.365 a year accrues 0.10 a day. The day 1 payment of 5.10 for interest overpays by 5.00.
     @Test func overpaidInterestIsOneCreditThatPayoffAndPositionShare() throws {
         let fixture = try DebtFixture(principal: "100")
         let paid = try fixture.payment(interest: "5.10", on: 1)
@@ -22,7 +21,6 @@ extension DebtPayoffCalculationTests {
         let result = try DebtPayoffEngine.evaluate(request, context: cutoff, currentBasis: cutoff.basis)
         let outcome = try #require(result.value)
         #expect(outcome.credits[fixture.reference]?.value == position.overpayment.value)
-        // Later interest is charged in full: 100 * 0.365 * 2 / 365 = 0.20. The credit does not offset it.
         #expect(outcome.remainingExact[fixture.reference]?.value == (try exact("100.2")))
     }
 }

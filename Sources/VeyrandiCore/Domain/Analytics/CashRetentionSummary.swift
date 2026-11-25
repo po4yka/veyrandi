@@ -7,7 +7,6 @@ extension CashRetentionState {
         for unit in participating {
             let reference = ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: unit.id)
             let queue = queues[reference] ?? .init()
-            // A balance without an opening anchor lacks the unknown opening balance, used or not.
             if anchors[reference] == nil && (!queue.remaining.isEmpty || queue.deficit.isPositive) {
                 gaps.insert("missing opening: " + unit.id.rawValue.uuidString)
             }
@@ -67,7 +66,6 @@ extension CashRetentionState {
             weightedAgeDays: known.isPositive ? moneyDays.divided(by: known) : nil,
             retained: ExactQuantity(value: retained, unit: unit))
     }
-    /// Consumption gaps use the predicate of the summaries, so a gap never describes an item they leave out.
     private mutating func addConsumptionGaps() {
         for item in consumed where eligible(item) {
             if anchors[item.lot.unit] == nil { gaps.insert("missing opening: " + item.lot.unit.id.rawValue.uuidString) }

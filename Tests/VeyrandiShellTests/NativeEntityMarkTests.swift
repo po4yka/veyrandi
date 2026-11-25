@@ -43,7 +43,6 @@
             #expect(NativeStickerStyle.shadowOpacity == 0.28)
         }
 
-        /// Writes the review gallery when a folder is named. It is evidence for a person, not a comparison.
         @MainActor @Test func renderTheGalleryForReview() throws {
             guard let folder = ProcessInfo.processInfo.environment["VEYRANDI_GALLERY"] else { return }
             for (name, scheme, language, size) in [

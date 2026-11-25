@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Refundable deposit: paid, returned, retained and outstanding, with Return deposit and Retain deposit.
     struct NativeDepositSheet: View {
         let depositID: EntityID<LedgerEvent>
         @Environment(NativeLedgerSession.self) private var ledger

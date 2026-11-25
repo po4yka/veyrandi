@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// The planned cost of the next 12 months of one subscription type, in the plot currency.
 public struct NativeSubscriptionTypeCost: Hashable, Sendable, Identifiable {
     public let kind: SubscriptionKind
     public let total: Money
@@ -8,18 +7,13 @@ public struct NativeSubscriptionTypeCost: Hashable, Sendable, Identifiable {
     public var id: SubscriptionKind { kind }
 }
 
-/// The next 12 months of planned charges against the payments that the records hold for the last 12 months.
 public struct NativeSubscriptionYearComparison: Hashable, Sendable {
     public let next: Money
-    /// Recorded expenses of the tracked payees in the 12 months before this month, in the plot currency.
     public let last: Money
-    /// Recorded payments in another currency, left out of `last` because no rate is assumed.
     public let lastOtherCurrency: Int
-    /// `next` minus `last`.
     public var change: Money? { try? next.subtracting(last) }
 }
 
-/// The planned charges of one type in one month, for the stacked By type columns.
 public struct NativeSubscriptionTypeMonth: Hashable, Sendable, Identifiable {
     public let month: FinancialDate
     public let kind: SubscriptionKind
@@ -27,16 +21,12 @@ public struct NativeSubscriptionTypeMonth: Hashable, Sendable, Identifiable {
     public var id: String { NativeSubscriptionPlan.monthKey(month) + "." + kind.rawValue }
 }
 
-/// The running totals of the comparison: month 1 to 12 of the next 12 months, planned, and of the last 12 months,
-/// recorded. Each list holds 12 values in the plot currency.
 public struct NativeSubscriptionCumulative: Hashable, Sendable {
     public let next: [Money]
     public let last: [Money]
 }
 
 public enum NativeSubscriptionTypeCosts {
-    /// One column part per month and type with a planned charge, in month order. The parts of a month add up to the
-    /// month total.
     public static func monthly(
         plan: NativeSubscriptionPlan, owners: [SubscriptionPlan]
     ) throws -> [NativeSubscriptionTypeMonth] {
@@ -54,8 +44,6 @@ public enum NativeSubscriptionTypeCosts {
         }
     }
 
-    /// The running totals by month: the next 12 months from the plan, the last 12 months from the records of the
-    /// tracked payees. A record in another currency is left out.
     public static func cumulative(
         plan: NativeSubscriptionPlan, owners: [SubscriptionPlan], ledger: LedgerBook, today: FinancialDate
     ) throws -> NativeSubscriptionCumulative? {
@@ -86,7 +74,6 @@ public enum NativeSubscriptionTypeCosts {
         return .init(next: next, last: last)
     }
 
-    /// One row per type with a planned charge in the window, largest first; the rows add up to the plan total.
     public static func make(
         plan: NativeSubscriptionPlan, owners: [SubscriptionPlan]
     ) throws -> [NativeSubscriptionTypeCost] {

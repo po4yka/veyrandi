@@ -12,7 +12,6 @@
         let tag: Tag?
         let counterparty: Counterparty?
         let template: EntryTemplate?
-        /// The values of a new template that starts from a draft or a record.
         let prefill: EntryTemplate?
         let inputLocaleIdentifier: String
         var isCategory: Bool { kind == .category }
@@ -54,7 +53,6 @@
         var parent: ScopedReference<VeyrandiCore.Category>?
         var applicability: CategoryApplicability
         var icon: CategoryIcon
-        /// `nil` until the editor reads the catalog; a new category then takes the next color of the space.
         var color: CategoryColor?
         var archived: Bool
         var roles: Set<CounterpartyRole>

@@ -1,7 +1,6 @@
 import SwiftUI
 import VeyrandiCore
 
-/// Synthetic summaries for previews only: income 3410.00, expense 1378.22, Housing 752.50 (1–24 Sep 2026).
 private enum PreviewSummary {
     static func make(hidden: Bool = false, incomplete: Bool = false) -> DifferenceSummary? {
         var calendar = Calendar(identifier: .gregorian)

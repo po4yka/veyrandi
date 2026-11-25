@@ -90,7 +90,6 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         XCTAssertEqual(app.textFields["native.investment.asset.symbol"].value as? String, "CORR")
         XCTAssertEqual(app.textFields["native.investment.asset.unitName"].value as? String, "units")
     }
-    /// Every price stays in history; the chosen one values the holding, also after a relaunch.
     func testPriceHistoryChoosesThePriceThatValuesTheHolding() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
@@ -115,7 +114,6 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
     }
 
-    /// A manual price older than the freshness limit of its asset is marked stale and still values the holding.
     func testAManualPriceOlderThanTheFreshnessLimitIsMarkedStale() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)

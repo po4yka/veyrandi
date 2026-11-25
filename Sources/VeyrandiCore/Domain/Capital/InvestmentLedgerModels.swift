@@ -1,14 +1,10 @@
-/// Asset identity, retained quote history and corporate facts remain shared by its holding owners.
 public struct InvestmentAsset: Hashable, Sendable {
     public let asset: Asset
     public let quotes: [PriceObservation]
     public let selectedQuote: ScopedReference<PriceObservation>?
     public let maximumAgeBySource: [String: Double]
     public let actions: [CorporateAction]
-    /// The stated share of the portfolio. It moves no cash and states no value.
     public let allocationTarget: ExactDecimal?
-    /// A manual price older than this many days still values the holding and is marked stale, as a noncash
-    /// valuation is.
     public let manualFreshnessDays: Int
     public init(
         asset: Asset, quotes: [PriceObservation] = [], selectedQuote: ScopedReference<PriceObservation>? = nil,
@@ -44,7 +40,6 @@ public struct InvestmentAsset: Hashable, Sendable {
 }
 
 extension InvestmentAsset {
-    /// The same owner with the changed parts. Every other retained fact stays.
     func replacing(asset: Asset? = nil, actions: [CorporateAction]) throws -> InvestmentAsset {
         try .init(
             asset: asset ?? self.asset, quotes: quotes, selectedQuote: selectedQuote,
@@ -52,21 +47,18 @@ extension InvestmentAsset {
             manualFreshnessDays: manualFreshnessDays)
     }
 
-    /// The same owner with another allocation target.
     public func replacing(allocationTarget: ExactDecimal?) throws -> InvestmentAsset {
         try .init(
             asset: asset, quotes: quotes, selectedQuote: selectedQuote, maximumAgeBySource: maximumAgeBySource,
             actions: actions, allocationTarget: allocationTarget, manualFreshnessDays: manualFreshnessDays)
     }
 
-    /// True when a manual price is older than the freshness limit on the day. A provider price has its own limit.
     public func isStale(_ quote: PriceObservation, asOf day: FinancialDate) -> Bool {
         guard case .manual = quote.basis.origin else { return false }
         return quote.basis.financialDate.days(to: day) > manualFreshnessDays
     }
 }
 
-/// All holding history is typed; accepted cash is read from LedgerBook rather than copied here.
 public struct InvestmentHoldingRecords: Hashable, Sendable {
     public let movements: [AssetMovement]
     public let lots: [CostLot]
@@ -91,8 +83,6 @@ public struct InvestmentHoldingRecords: Hashable, Sendable {
         self.movementCosts = movementCosts; self.basisTreatments = basisTreatments
         self.adjustmentCosts = adjustmentCosts
     }
-    /// The lot of the opening facts: the first effective lot that no trade acquired. Without an effective one it
-    /// is the first such lot, which is the opening lot that a correction to zero removed.
     public var openingLot: CostLot? {
         let candidates = lots.filter { acquisitionTrades[$0.id] == nil }
         return candidates.first { $0.metadata.state.hasFinancialEffect } ?? candidates.first
@@ -111,17 +101,10 @@ public struct InvestmentHoldingPlan: Hashable, Sendable {
         try CapitalArithmetic.scoped(records.disposals, space: position.metadata.spaceID)
         self.position = position; self.costCurrency = costCurrency; self.records = records
     }
-    /// The corporate actions that this holding follows: those of its asset up to its conversion, then those of
-    /// each target asset from after the conversion that led to it up to its own next conversion (A to B, then B
-    /// to C, or back to A). An action of one date belongs to the asset held at the start of that date. A target
-    /// that `assets` does not hold ends the chain.
     public func chainActions(asset: InvestmentAsset, assets: [InvestmentAsset]) -> [CorporateAction] {
         chain(asset: asset, assets: assets, earlierTargetActions: false)
     }
 
-    /// With `earlierTargetActions`, a target asset also brings its actions from before the conversion. A holding
-    /// ignores them for quantity, because it applies an action only while it holds that asset, but a valuation
-    /// needs them: a quote of the target from before its split cannot price the holding.
     private func chain(
         asset: InvestmentAsset, assets: [InvestmentAsset], earlierTargetActions: Bool
     ) -> [CorporateAction] {
@@ -130,7 +113,6 @@ public struct InvestmentHoldingPlan: Hashable, Sendable {
         var current = asset
         var after = position.basis.asOf
         var isSource = true
-        // Each step needs a conversion after the last one, so the loop ends with the actions.
         while true {
             let conversion = current.actions.filter {
                 guard case .conversion = $0.kind else { return false }
@@ -151,7 +133,6 @@ public struct InvestmentHoldingPlan: Hashable, Sendable {
             isSource = false
         }
     }
-    /// `assets` holds the assets that a conversion of `asset` can lead to; without it only `asset` is followed.
     public func holdingInput(
         asset: InvestmentAsset, assets: [InvestmentAsset] = [], events: [LedgerEvent], units: [AccountUnit]
     ) -> AssetPositionInput {
@@ -175,8 +156,6 @@ public struct InvestmentHoldingPlan: Hashable, Sendable {
 }
 
 extension AssetHolding {
-    /// The asset record whose quotes price this holding: after a conversion it is the target asset. A target that
-    /// `assets` does not hold leaves `source`, whose quotes cannot price the new asset.
     public func pricedAsset(source: InvestmentAsset, assets: [InvestmentAsset]) -> InvestmentAsset {
         assets.first { $0.asset.id == asset.id } ?? source
     }

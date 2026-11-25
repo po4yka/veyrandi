@@ -6,7 +6,6 @@
 
     @testable import VeyrandiIntegrations
 
-    /// The decisions of the sharing authority on results that CloudKit can give. Nothing here makes a request.
     struct CloudKitSharingDecisionTests {
         private typealias Authority = CloudKitSharingAuthority
 

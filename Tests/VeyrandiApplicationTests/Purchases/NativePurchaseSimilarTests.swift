@@ -4,8 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// Similar purchases in other currencies and with the same payee (calculation rules, section 1). Today is 22 Oct 2026,
-/// so the 90-day window starts on 25 Jul.
 @Suite("Native similar purchases: other currencies, the same payee, and one count for each record")
 struct NativePurchaseSimilarTests {
     let fixture: NativePurchaseFixture
@@ -34,7 +32,6 @@ struct NativePurchaseSimilarTests {
                 currency: .usd),
         ])
         let rate = try fixture.rate(.usd, .eur, "0.92", on: fixture.day(10, 22))
-        // 30.00 + 20.01 × 0.92 − 10.00 × 0.92 = 30.00 + 18.4092 − 9.20 = 39.2092, shown as 39.21.
         let line = try similar(book, price: fixture.money("20.00"), category: fixture.shopping.id, rates: [rate])
         #expect(line == .value(.init(count: 2, total: .value(try fixture.money("39.21")))))
     }
@@ -77,7 +74,6 @@ struct NativePurchaseSimilarTests {
             .init(amount: "10.00", day: fixture.day(10, 9), category: fixture.shopping, purpose: .refund),
         ])
         let rate = try fixture.rate(.eur, .usd, "1.10", on: fixture.day(10, 22))
-        // 40.00 × 1.10 − 10.00 × 1.10 = 44.00 − 11.00 = 33.00 USD.
         let line = try similar(
             book, price: Money("50.00", currency: .usd), category: fixture.shopping.id, rates: [rate])
         #expect(line == .value(.init(count: 1, total: .value(try Money("33.00", currency: .usd)))))
@@ -90,7 +86,6 @@ struct NativePurchaseSimilarTests {
                 .init(amount: "12.00", day: fixture.day(10, 1), category: fixture.shopping),
                 .init(amount: "18.00", day: fixture.day(10, 3), category: fixture.eatingOut, payee: fixture.store),
                 .init(amount: "7.00", day: fixture.day(10, 4), category: fixture.shopping, payee: fixture.store),
-                // Another payee in another category, and an income of the payee, do not match.
                 .init(amount: "5.00", day: fixture.day(10, 6), category: fixture.eatingOut, payee: fixture.cafe),
                 .init(
                     amount: "500.00", day: fixture.day(10, 7), category: fixture.salary, payee: fixture.store,
@@ -101,7 +96,6 @@ struct NativePurchaseSimilarTests {
             ], extra: [try fixture.twoParts("4.00", "6.00", day: fixture.day(10, 10), category: fixture.shopping)])
         let store = NativePurchaseEnvelopes.payees(named: "STORE", in: book)
         #expect(store == [fixture.store.id])
-        // 12.00 + 18.00 + 7.00 + (4.00 + 6.00) − 3.00 = 44.00 in four records.
         let line = try similar(book, price: fixture.money("20.00"), category: fixture.shopping.id, payees: store)
         #expect(line == .value(.init(count: 4, total: .value(try fixture.money("44.00")))))
     }
@@ -114,10 +108,8 @@ struct NativePurchaseSimilarTests {
             .init(amount: "8.00", day: fixture.day(10, 3), category: fixture.clothes, purpose: .refund),
             .init(amount: "99.00", day: fixture.day(10, 4), category: fixture.eatingOut),
         ])
-        // Shopping: 30.00 + 40.00 − 8.00 = 62.00 in two records.
         let parent = try similar(book, price: fixture.money("20.00"), category: fixture.shopping.id)
         #expect(parent == .value(.init(count: 2, total: .value(try fixture.money("62.00")))))
-        // Clothes: the parent's 30.00 does not count for its child.
         let child = try similar(book, price: fixture.money("20.00"), category: fixture.clothes.id)
         #expect(child == .value(.init(count: 1, total: .value(try fixture.money("32.00")))))
     }
@@ -130,7 +122,6 @@ struct NativePurchaseSimilarTests {
             .init(amount: "7.00", day: fixture.day(10, 4), payee: fixture.store),
             .init(amount: "3.00", day: fixture.day(10, 8), payee: fixture.store, purpose: .refund),
         ])
-        // 18.00 + 7.00 − 3.00 = 22.00 in two records; an uncategorized record of the payee also counts.
         let line = try similar(book, price: fixture.money("20.00"), payees: [fixture.store.id])
         #expect(line == .value(.init(count: 2, total: .value(try fixture.money("22.00")))))
         #expect(NativePurchaseEnvelopes.payees(named: "Bakery", in: book).isEmpty)

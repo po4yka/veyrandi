@@ -36,7 +36,6 @@ struct VeyrandiApp: App {
                     NativeAutomaticBackupComposition.schedule()
                 }
             }
-            // A link waits in the inbox until a ledger is mounted, so a cold launch keeps it.
             .onOpenURL { url in
                 if NativeSharingInvitationLink.isInvitation(url) {
                     NativeSharingLinkInbox.shared.receive(url)

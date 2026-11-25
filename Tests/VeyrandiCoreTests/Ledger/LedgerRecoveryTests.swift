@@ -267,7 +267,6 @@ extension LedgerRecoveryTests {
     }
 }
 
-/// A restore before the removal is a clock error, and only the end of the recovery window is expiry (F61).
 extension LedgerRecoveryTests {
     @Test("A restore before the removal is a clock error; the window ends exactly at purgeAfter")
     func restoreClockBoundaries() throws {

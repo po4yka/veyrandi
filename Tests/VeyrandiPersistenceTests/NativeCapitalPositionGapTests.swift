@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A holding with no amount states why, so Capital offers the action that closes the gap.
 struct NativeCapitalPositionGapTests {
     private func position(
         _ fixture: NativeLedgerFixture, _ book: LedgerBook, valuedAfter seconds: TimeInterval
@@ -48,7 +47,6 @@ struct NativeCapitalPositionGapTests {
         #expect(row.gap == .rate)
     }
 
-    /// The valuation instant of an open screen: a price observed after it does not count until the instant moves.
     @Test func aPriceObservedAfterTheValuationInstantDoesNotCount() throws {
         let fixture = try NativeLedgerFixture()
         let book = try priced(fixture, Money("20", currency: .eur), after: 60)

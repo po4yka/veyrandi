@@ -105,9 +105,7 @@ public actor FXRateService {
             failure = nil
         } catch is CancellationError { throw CancellationError() } catch {
             try Task.checkCancellation()
-            // An adapter must throw `FXError`. Any other error is a broken reply, not a retryable transport fault.
             let safe = error as? FXError ?? .invalidResponse
-            // A failing cache must not replace the provider error the caller needs to see.
             let loaded = policy.allowsOfflineCache ? try? await cache.load(query) : nil
             try Task.checkCancellation()
             guard let cached = loaded, cached.source == query.source else { throw safe }
@@ -115,15 +113,11 @@ public actor FXRateService {
             failure = safe
         }
         if failure == nil {
-            // The cache holds public data. A failed save must not discard rates that were just fetched.
             try? await cache.save(table, for: query)
         }
         return try result(table: table, query: query, asOf: asOf, policy: policy, failure: failure)
     }
 
-    /// The bank day of a dated source can start before the caller's day, so its latest table can hold only rows
-    /// after `asOf`. The read then adds the table in force on `asOf`: a caller in any time zone gets a rate, and
-    /// the cutoff still keeps every later row out. When the extra read fails, the latest table stays the result.
     private func inForce(
         _ latest: FXTable, provider: any FXRateProvider, query: FXQuery, asOf: FinancialDate
     ) async throws -> FXTable {
@@ -141,13 +135,11 @@ public actor FXRateService {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            // The latest table is good evidence. A failed extra read must not discard it.
             try Task.checkCancellation()
             return latest
         }
         try Task.checkCancellation()
         guard dated.source == query.source else { return latest }
-        // The rows keep their order, so the same two tables give the same merged table.
         return try FXTable(
             source: latest.source,
             observations: latest.observations + dated.observations.filter { !latest.observations.contains($0) },
@@ -155,7 +147,6 @@ public actor FXRateService {
             unmapped: latest.unmapped + dated.unmapped.filter { !latest.unmapped.contains($0) })
     }
 
-    /// Rejects a period that starts after `asOf` and clamps a range end to it, so no request asks for the future.
     private static func bounded(_ query: FXQuery, asOf: FinancialDate) throws -> FXQuery {
         switch query.period {
         case .latest:
@@ -172,9 +163,6 @@ public actor FXRateService {
         }
     }
 
-    /// Joins the fetch already running for this cache key, or starts one. Each waiter holds its own
-    /// continuation, so a cancelled caller returns at once while the others keep waiting. The provider task
-    /// is cancelled only when every waiter has left.
     private func sharedFetch(_ provider: any FXRateProvider, _ query: FXQuery) async throws -> FXTable {
         let key = query.cacheKey
         nextWaiterID += 1
@@ -192,7 +180,6 @@ public actor FXRateService {
         _ key: FXCacheKey, waiterID: Int, continuation: CheckedContinuation<FXTable, any Error>,
         provider: any FXRateProvider, query: FXQuery
     ) {
-        // The cancel handler can run before this registration, so check here as well.
         guard !Task.isCancelled else {
             continuation.resume(throwing: CancellationError())
             return
@@ -229,17 +216,13 @@ public actor FXRateService {
     }
 
     private func finishFlight(_ key: FXCacheKey, id: Int, outcome: Result<FXTable, any Error>) {
-        // A flight that every waiter left was removed already, and its late result is dropped.
         guard let flight = inFlight[key], flight.id == id else { return }
         inFlight.removeValue(forKey: key)
         for continuation in flight.waiters.values { continuation.resume(with: outcome) }
     }
 
-    /// The number of readers now waiting on the fetch for this query. Tests use it to know a reader has joined.
     func waiterCount(for query: FXQuery) -> Int { inFlight[query.cacheKey]?.waiters.count ?? 0 }
 
-    /// A source that stamps the UTC day can be one day ahead of a caller west of UTC. The cutoff follows the
-    /// retrieval day but never exceeds `asOf` plus one day, so an old cached table cannot widen it.
     private static func latestCutoff(table: FXTable, query: FXQuery, asOf: FinancialDate) -> FinancialDate {
         guard FXCapabilities.describe(query.source).stampsUTCDay(variant: query.variant) else { return asOf }
         var calendar = Calendar(identifier: .gregorian)

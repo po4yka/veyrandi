@@ -5,7 +5,6 @@ import ImageIO
 import UIKit
 import XCTest
 
-/// Simulator-only synthetic observation client. No request can select a filesystem path.
 @MainActor
 final class NativeObservationRequestSupport {
     let store = UUID()
@@ -295,7 +294,6 @@ final class NativeObservationRequestSupport {
         let response = try readResponse(responseURL)
         retain(response, name: "Actual synthetic observation response", in: test)
         let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: response) as? [String: Any])
-        // Canonical sorted JSON prevents duplicate keys from becoming accepted response evidence.
         let canonical = try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
         _ = try XCTUnwrap(canonical == response ? true : nil, "The response must use canonical sorted JSON.")
         var keys: Set<String> = ["store", "session", "request", "sequence", "operation", "application", "result"]
@@ -468,7 +466,6 @@ private extension NativeObservationRequestSupport {
     func publishRequest(
         _ bytes: Data, at request: URL, beforePublication: (@MainActor () async throws -> Void)?
     ) async throws {
-        // Foundation atomic-write temporaries use the reserved request prefix.
         let temporary = directory.appending(
             path: ".\(request.deletingPathExtension().lastPathComponent)-\(UUID().uuidString).tmp")
         let descriptor = temporary.path.withCString {

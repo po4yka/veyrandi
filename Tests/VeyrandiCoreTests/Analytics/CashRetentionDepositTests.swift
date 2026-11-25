@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct CashRetentionDepositTests {
-    // F50: the cash of a deposit leaves with its exposure. A later retention moves no cash and consumes no lot.
     @Test func retainedDepositAfterAnExposureConsumesNoCashAgain() throws {
         let fixture = try FinancialEngineFixture()
         func event(_ purpose: ComponentPurpose, _ amount: String, movement: String, days: Int) throws -> LedgerEvent {
@@ -32,7 +31,6 @@ struct CashRetentionDepositTests {
             read: CashRetentionRead(context: context, ledger: book), current: fixture.basis, request: request)
         let value = try #require(result.value)
         #expect(result.gaps.isEmpty)
-        // Only the exposure consumed cash, once, 500 of the dated receipt.
         #expect(value.consumed.map(\.purpose) == [.depositExposure])
         #expect(try value.consumed.first?.lot.amount.value == ExactRational(ExactDecimal("500")))
         #expect(value.deficits.isEmpty)

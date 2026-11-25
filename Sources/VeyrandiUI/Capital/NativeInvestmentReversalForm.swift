@@ -17,7 +17,6 @@
         }
     }
 
-    /// The reviewed reversal of one trade or one corporate action.
     enum NativeReversalPending {
         case trade(NativeInvestmentReversalPrepared)
         case action(NativeActionReversalPrepared)
@@ -41,8 +40,6 @@
         }
     }
 
-    /// One reviewed reversal of an accepted trade or corporate action. A retry reuses the operation ID of the
-    /// retained review.
     struct NativeInvestmentReversalForm: View {
         enum Refusal { case unavailable, blocked }
         @Environment(\.nativeOverviewReferenceDate) var referenceDate

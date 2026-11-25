@@ -113,7 +113,6 @@ struct NativeEntryRecentBoundaryTests {
         #expect(recent.map(\.event.id.rawValue) == [first, second])
     }
 
-    /// One expense or income component with one movement on `unit`, recorded `second` seconds after the fixture.
     private func simple(
         _ fixture: NativeEntryFixture, purpose: ComponentPurpose, unit: AccountUnit, amount: String, second: Double,
         id: UUID = UUID()

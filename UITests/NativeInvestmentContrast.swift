@@ -4,7 +4,6 @@ import XCTest
 
 @MainActor
 extension NativeInvestmentTests {
-    /// Measures only exact right-hand fact glyphs; the row's left label cannot conceal a failure.
     func assertInvestmentDetailContrast(in app: XCUIApplication, marketValue: String) async throws {
         let quantity = app.shellElement("native.investment.currentQuantity")
         let window = app.windows.firstMatch.frame

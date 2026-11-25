@@ -28,8 +28,6 @@ public struct FinancialCalculationContext: Hashable, Sendable {
             try PlanningValidation.unique(input.values.map(\.fieldName))
             for field in input.values { try field.datum?.requireScope(basis.spaceID) }
         }
-        // The context is canonical: equal captures compare equal whatever order the caller used.
-        // The order key is built once per input, not twice per comparison.
         self.inputs = inputs.map { (key: $0.reference.calculationOrder, input: $0) }.sorted { $0.key < $1.key }.map {
             CalculationInputRevision(
                 reference: $0.input.reference, revision: $0.input.revision,
@@ -74,7 +72,6 @@ public struct FinancialCalculationContext: Hashable, Sendable {
         guard basis == current else { throw DomainValidationError.conflict }
     }
 
-    /// Selects among the pair's rates only. The initializer proved the observation IDs unique.
     func selectedRate(pair: CurrencyPair, asOf: FinancialDate) throws -> SelectedExchangeRate? {
         try ExchangeSelection.select(
             pair: pair, asOf: asOf, validatedRates: rateIndex.candidates(for: pair), policy: exchangePolicy)

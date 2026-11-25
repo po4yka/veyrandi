@@ -3,7 +3,6 @@ import Testing
 import VeyrandiUI
 
 private let hiddenMenu: [DifferenceCardIntent] = [.openDetail, .showAmounts]
-/// Every amount, the sign, and the chip name of the reference fixture.
 private let revealing = ["€", "3,410", "1,378", "2,031", "752", "+", "\u{2212}", "Housing"]
 
 private func hidden(_ phase: DifferenceSummary.Phase) throws -> DifferenceCardContent {

@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Currency level of an expense, an income or a refund, and for another currency its Rate level and the exact
-    /// account amount. Preview and acceptance use the same conversion.
     struct NativeEntryConversionRows: View {
         let entry: NativeEntrySession
         let rates: [ExchangeRateBasis]
@@ -141,7 +139,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @FocusState private var focused: Bool
-        /// Hidden mode shows a rate only while the person types it.
         @State private var typed = false
 
         private var inputLocale: Locale {
@@ -215,7 +212,6 @@
     }
 
     extension ExactDecimal {
-        /// A rate as the rate field reads it: the field accepts only the decimal separator of the input locale.
         fileprivate func inputText(_ locale: Locale) -> String {
             canonicalString.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
         }

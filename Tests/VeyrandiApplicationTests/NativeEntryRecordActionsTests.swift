@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Refund form type, Save as template, Duplicate and the Undo commands.
 struct NativeEntryRecordActionsTests {
     private func saved(
         _ fixture: NativeEntryFixture, _ kind: NativeEntryKind = .expense, amount: String = "20"

@@ -2,9 +2,6 @@ import SnapshotTesting
 import UIKit
 import XCTest
 
-/// Compares an image with the reviewed baseline of the active snapshot profile, in `Baselines/<profile>` next to the
-/// calling test file. A normal run compares and never records. `VEYRANDI_RECORD_SNAPSHOTS=1` records candidates for
-/// review (`tools/record-snapshots.sh`).
 @MainActor
 func verifyReviewedSnapshot<Value>(
     of value: Value, as snapshotting: Snapshotting<Value, UIImage>, file: StaticString, testName: String,

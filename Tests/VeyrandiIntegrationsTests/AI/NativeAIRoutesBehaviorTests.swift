@@ -5,7 +5,6 @@ import VeyrandiCore
 @testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
 
-/// AI choices and catalogs in memory. A read can fail like a store that is not available.
 private actor RoutePreferences: NativeAIPreferencesStore {
     private let value: NativeAIPreferences
     private(set) var catalogs: [NativeAIProvider: NativeAIModelCatalog]
@@ -25,13 +24,11 @@ private actor RoutePreferences: NativeAIPreferencesStore {
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {}
 }
 
-/// One request that reached the cloud boundary.
 private struct SentRequest: Hashable {
     let request: NativeAIStructuredRequest
     let provider: NativeAIProvider
 }
 
-/// Answers each generation with one scripted answer or failure, and records every request that it receives.
 private actor RecordingService: NativeAIService {
     private let answer: Result<NativeAIStructuredResponse, NativeAIFailure>
     private let count: Result<Int?, NativeAIFailure>
@@ -72,7 +69,6 @@ private actor RecordingService: NativeAIService {
     }
 }
 
-/// The on-device model: it is not ready, and it cannot answer.
 private struct OnDeviceModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
         .unavailable(.resourcesNotReady)
@@ -177,7 +173,6 @@ struct NativeAIRouterReadinessTests {
     }
 }
 
-/// A chosen model that its provider no longer lists, or that no current list confirms, stops before a review.
 struct NativeAIRouterModelCheckTests {
     private let chosen = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
     private let eightDaysLater = fetchedAt.addingTimeInterval(8 * 24 * 60 * 60)
@@ -199,7 +194,6 @@ struct NativeAIRouterModelCheckTests {
             return
         }
         #expect(info.modelID == "claude-haiku-5-5" && info.contextSize == 200_000)
-        // The new list is saved, so the next check needs no read.
         _ = await route.readiness(language: .english)
         #expect(await service.catalogReads == 1)
     }
@@ -277,7 +271,6 @@ struct NativeAIRouterPricingTests {
         let routing = router(preferences(route: .off), catalogs: [anthropicCatalog])
         let table = try #require(await routing.pricing(model: "claude-haiku-5-5", provider: .anthropic))
         #expect(table.source == .priceTable && table.listedAt == NativeAIPriceList.listedAt)
-        // 0.1 US dollars per million input tokens.
         #expect(table.promptUSDPerToken == Decimal(string: "0.0000001", locale: Locale(identifier: "en_US_POSIX")))
         #expect(table.longContext?.threshold == 100_000)
         #expect(await routing.pricing(model: "meta-llama/llama-5", provider: .openRouter) == nil)
@@ -352,7 +345,6 @@ struct NativeAIRouterCaptureRouteTests {
         #expect(counted.map(\.provider) == [.anthropic] && generated.map(\.provider) == [.anthropic])
         let countRequest = try #require(counted.first?.request)
         let sendRequest = try #require(generated.first?.request)
-        // The count covers the same model, instructions, and schema; the JSON key order of the input can differ.
         #expect(countRequest.model == "claude-haiku-5-5" && sendRequest.model == "claude-haiku-5-5")
         #expect(countRequest.instructions == sendRequest.instructions && countRequest.schema == sendRequest.schema)
         #expect(
@@ -500,7 +492,6 @@ struct NativeAIRouterConversationTests {
         let input = try conversationInput()
         _ = try await router(ready, service: service).converse(input)
         let sent = try #require(await service.generated.first).request
-        // The limit check holds the estimate of the sent request, so the review must show the same size.
         #expect(sent.estimateBytes == input.estimateBytes)
         let prompt = try input.prompt().count
         #expect(sent.estimateBytes > prompt + NativeConversationInput.instructions.utf8.count)

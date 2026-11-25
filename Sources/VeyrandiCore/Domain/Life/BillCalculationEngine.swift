@@ -11,8 +11,6 @@ extension LifeCalculationEngine {
         return try state.result()
     }
 
-    /// Validates several bills together. Effective shares that link one receivable Debt must not exceed its principal.
-    /// Received settlements must not over-claim one repayment component.
     public static func validateBillPortfolio(
         _ reads: [BillCalculationRead], currentReadBasis: CalculationReadBasis
     ) throws {
@@ -35,7 +33,6 @@ extension LifeCalculationEngine {
     }
 }
 
-/// Running total of effective share amounts per receivable Debt.
 struct BillReceivableCoverage {
     private var totals: [ScopedReference<Debt>: Money] = [:]
 
@@ -116,7 +113,6 @@ enum BillCalculationValidation {
 
 }
 
-/// The exact native claims on one repayment actual and the limit they share.
 struct BillActualClaim {
     let native: ExactRational
     let limit: Money

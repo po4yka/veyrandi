@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// A trip plans its budget by category and reads the spending of its linked records in each category.
 @Suite("Trip plan by category")
 struct NativeTripCategoryPlanTests {
     let fixture: NativePurchaseFixture

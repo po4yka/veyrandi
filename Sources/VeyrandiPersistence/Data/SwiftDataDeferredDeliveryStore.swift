@@ -21,7 +21,6 @@ public import VeyrandiCore
     }
 }
 
-/// Registry-owned device-only preparations. Returning one never grants file presentation authority.
 public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, NativeDeferredDeliveryRetiring {
     let root: URL
     let owner: LocalIdentity

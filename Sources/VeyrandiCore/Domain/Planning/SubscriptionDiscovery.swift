@@ -51,8 +51,6 @@ public enum SubscriptionDiscovery {
         }
         return try FinancialCalculationResult(context: context, formula: "subscription-discovery-v1", value: candidates)
     }
-    /// Groups the accepted charges by merchant and currency, splits them into amount clusters and keeps the clusters
-    /// with a cadence. One pattern can come from several clusters of a merchant; its charges keep them all.
     static func groupedPatterns(
         ledger: LedgerBook, owned: Set<EntityID<EventComponent>>, cutoff: FinancialDate
     ) throws -> [SubscriptionPattern: [SubscriptionAcceptedCharge]] {
@@ -80,7 +78,6 @@ public enum SubscriptionDiscovery {
         }
         return patterns
     }
-    /// The candidate of a pattern: the charge range holds the lowest, the median and the highest amount.
     static func candidate(
         _ pattern: SubscriptionPattern, _ charges: [SubscriptionAcceptedCharge]
     ) throws -> SubscriptionDiscoveryCandidate {
@@ -100,9 +97,6 @@ public enum SubscriptionDiscovery {
                 high: Money(maximum, currency: currency)),
             uncertain: true)
     }
-    /// Splits the charges of one merchant and currency into runs of similar amounts: a charge starts a new cluster
-    /// when it is more than four times the smallest amount of the current cluster. A variable price stays together
-    /// and a one-off purchase of a very different size does not.
     static func amountClusters(_ charges: [SubscriptionAcceptedCharge]) throws -> [[SubscriptionAcceptedCharge]] {
         let tolerance = try ExactDecimal("4")
         var clusters: [[SubscriptionAcceptedCharge]] = []
@@ -117,8 +111,6 @@ public enum SubscriptionDiscovery {
         }
         return clusters
     }
-    /// Reads the cadence of strictly increasing dates. A monthly series sits on its largest observed day, or on
-    /// the last day of a month that is shorter.
     static func cadence(_ dates: [FinancialDate]) -> SubscriptionCadence? {
         let differences = zip(dates, dates.dropFirst()).map { $0.days(to: $1) }
         guard let first = dates.first, let second = dates.dropFirst().first, let nominal = dates.map(\.day).max(),
@@ -141,7 +133,6 @@ public enum SubscriptionDiscovery {
     }
 }
 extension SubscriptionCadence {
-    /// A total order for candidates of one merchant and currency: days, then months, then years.
     fileprivate var sortKey: (kind: Int, count: Int) {
         switch self {
         case .days(let count): (0, count)

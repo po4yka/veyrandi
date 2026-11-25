@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A delivered run outside the thread: a history detail, a hidden result, or a run that history did not keep.
     struct NativeAnalysisDeliverySection: View {
         let delivery: NativeAnalysisDelivery
         var retry: (() -> Void)?
@@ -38,15 +37,12 @@
     }
 
     extension NativeAnalysisRecord {
-        /// A stopped or declined cloud run may already have reached the provider.
         var mayStillCharge: Bool {
             prepared.model.provider != nil && (state == .cancelled || state == .refused)
         }
 
-        /// A cloud run that ended without a reported charge after the request may have reached the provider.
         var chargeUnknown: Bool {
             guard prepared.model.provider != nil, usage?.chargeUSD == nil else { return false }
-            // A reply that arrived was work that the provider can charge for, whatever stopped it after that.
             if withheldUsage != nil { return true }
             if mayStillCharge { return true }
             return failure?.mayHaveCharge == true

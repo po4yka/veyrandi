@@ -115,7 +115,6 @@ struct LedgerRetainedBasisTests {
                 refund: fixture.componentReference, purchase: purchase, amount: Money(amount, currency: .usd),
                 coverageBasis: .init(purchaseMoney: Money("1234.56", currency: .eur), conversionBasis: basis))
         }
-        // 1234.56 x 0.50000405002592016588906168999481596683 = 617.2850...096448, which rounds up to 617.29.
         let longRate = "0.50000405002592016588906168999481596683"
         _ = try allocation(rate: longRate, covered: "617.29")
         #expect(throws: DomainValidationError.invalidValue("refund converted coverage")) {
@@ -195,20 +194,16 @@ struct LedgerRetainedBasisTests {
                     coverageBasis: purchase == nil ? nil : .init(purchaseMoney: money)),
                 received: money)
         }
-        // Two 60 EUR refunds cover a 100 EUR purchase twice over: 120 - 100.
         let two = [try link("60", purchase: purchase), try link("60", purchase: purchase)]
         #expect(try RefundLink.excess(of: two, purchase: purchase, cost: cost) == Money("20", currency: .eur))
-        // A trashed link and a link to another purchase do not count.
         let noisy = [
             try link("60", purchase: purchase),
             try link("60", purchase: purchase, state: .trashed(removedAt: Date(timeIntervalSince1970: 1))),
             try link("60", purchase: other),
         ]
         #expect(try RefundLink.excess(of: noisy, purchase: purchase, cost: cost) == Money("0", currency: .eur))
-        // An unlinked refund counts for no purchase.
         let unlinked = [try link("500", purchase: nil)]
         #expect(try RefundLink.excess(of: unlinked, purchase: purchase, cost: cost) == Money("0", currency: .eur))
-        // One link equal to the cost leaves no excess.
         let exact = [try link("100", purchase: purchase)]
         #expect(try RefundLink.excess(of: exact, purchase: purchase, cost: cost) == Money("0", currency: .eur))
         #expect(throws: DomainValidationError.currencyMismatch) {

@@ -4,10 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The renewal calendar (DESIGN.md section 5, owner decision of 2026-10-11): 12 month tiles with the month, its
-    /// whole amount, and a dot for each charge. A larger dot marks a charge of at least 60 percent of the largest
-    /// planned charge; a bold amount marks a month more than 15 percent above the average month. A tile is a button
-    /// that selects its month in the plan. The grid has four columns, and three at accessibility text sizes.
     struct NativeRenewalCalendar: View {
         let calendar: NativeSubscriptionCalendar
         let selected: String?
@@ -31,7 +27,6 @@
         }
     }
 
-    /// One month tile. The amount is the whole amount of the tile; the label speaks the exact planned amount.
     private struct NativeRenewalCalendarTile: View {
         let tile: NativeSubscriptionCalendarTile
         let isSelected: Bool
@@ -40,7 +35,6 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
 
-        /// The two dot sizes in points: the regular dot is the chart mark size.
         private static let largeDot: CGFloat = 9
         private static let selectedOutline: CGFloat = 2
 
@@ -75,7 +69,6 @@
             .accessibilityIdentifier("native.chart.renewalCalendar.tile.\(tile.id)")
         }
 
-        /// A dot for each charge; the dots wrap and stay centered under the amount.
         private var dots: some View {
             NativeDotRows(spacing: 3) {
                 ForEach(tile.dots) { dot in
@@ -90,7 +83,6 @@
         }
     }
 
-    /// Rows of dots that wrap at the width of the tile and center each row.
     private struct NativeDotRows: Layout {
         var spacing: CGFloat
 

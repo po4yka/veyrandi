@@ -3,8 +3,6 @@ import Testing
 import VeyrandiCore
 @testable import VeyrandiUI
 
-/// The text of the runs with `role`; each no-break space becomes a plain space, so a result does not depend on the
-/// space that the system format of a locale uses.
 private func text(_ parts: AttributedString, _ role: LumenFigureRole) -> String {
     plain(
         parts.runs.filter { $0[LumenFigureRoleAttribute.self] == role }.map { String(parts[$0.range].characters) }
@@ -34,8 +32,6 @@ private func hiddenParts(_ locale: Locale) throws -> AttributedString {
 
 @Suite("Lumen figure parts")
 struct LumenFigurePartsTests {
-    /// The whole part, the minor units with their separator, the symbol, and the full text for each currency and
-    /// language. The minor units come from the currency, and the locale sets the symbol position.
     @Test(
         "Each currency splits into the whole part, the minor units, and the symbol",
         arguments: [

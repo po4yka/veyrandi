@@ -1,9 +1,6 @@
 import Foundation
 import XCTest
 
-/// Receipt or photo with the system photo picker and on-device text recognition. The Simulator has no document
-/// camera, so the library route stands in for it. The test run adds a synthetic receipt to the photo library; the
-/// picker lists it first, before the sample photos, which have no text.
 extension NativeEntryTests {
     private func openReceipt() async -> XCUIApplication {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
@@ -15,7 +12,6 @@ extension NativeEntryTests {
         return app
     }
 
-    /// The picker runs out of process, so a photo is tapped at its frame.
     private func choosePhoto(
         _ pick: (XCUIElementQuery) -> XCUIElement, in app: XCUIApplication, adjustCrop: Bool = false
     ) {
@@ -81,8 +77,6 @@ extension NativeEntryTests {
         app.shellRootControl(.transactions).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
             .firstMatch
-        // The receipt has a fixed date, and Transactions shows one month. The period row ends at the month of the
-        // earliest record, which is the receipt.
         XCTAssertTrue(app.buttons["native.transactions.month"].waitForExistence(timeout: shellTimeout))
         for index in 0..<24 where !row.exists {
             guard movePeriod("native.transactions.month", .earlier(fromIndex: index), in: app) else { break }

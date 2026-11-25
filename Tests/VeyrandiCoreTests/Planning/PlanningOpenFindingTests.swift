@@ -5,7 +5,6 @@ import Testing
 
 @Suite("Repeating payment current terms")
 struct RepeatingPaymentCurrentTermsTests {
-    /// Terms of 100 from 2026-10-01 and of 120 from 2027-01-01.
     private func plan(lastDay: FinancialDate?) throws -> RepeatingPaymentPlan {
         let finance = try FinancialEngineFixture()
         let space = finance.metadata.spaceID
@@ -28,7 +27,6 @@ struct RepeatingPaymentCurrentTermsTests {
                 amount: Money(amount, currency: .usd), isEstimate: false, account: finance.reference, category: nil,
                 note: nil)
         }
-        // The later terms come first, so the result does not depend on the stored order.
         return try RepeatingPaymentPlan(
             payment: payment, rule: rule, terms: [paymentTerms(second, "120"), paymentTerms(first, "100")])
     }
@@ -53,9 +51,7 @@ struct BudgetEnvelopeOpenFindingTests {
         }
         #expect(try BudgetPlan.retainedMoves(nil, periods: plan.periods, rules: rules).isEmpty)
         #expect(try BudgetPlan.retainedMoves(plan, periods: plan.periods, rules: rules) == plan.limitMoves)
-        // The destination envelope is gone.
         #expect(try BudgetPlan.retainedMoves(plan, periods: plan.periods, rules: [rules[0], rules[2]]).isEmpty)
-        // The period of the move is gone.
         #expect(try BudgetPlan.retainedMoves(plan, periods: Array(plan.periods.dropFirst()), rules: rules).isEmpty)
     }
 
@@ -75,7 +71,6 @@ struct BudgetEnvelopeOpenFindingTests {
         try PlanningCatalog.validateEnvelopeLineage(siblings, categories: lookup)
     }
 
-    /// N8: a rule without financial effect is no envelope.
     @Test func aTrashedRuleIsNoEnvelope() throws {
         let fixture = try BudgetEnvelopeFixture()
         let removed = try RecordMetadata.fixture(
@@ -85,7 +80,6 @@ struct BudgetEnvelopeOpenFindingTests {
             selection: .init(categories: [.init(spaceID: fixture.space, id: fixture.transport.id)]),
             limit: fixture.money("50"))
         let rules = try fixture.envelopes()
-        // The trashed rule shares a category and adds 50; neither counts, so the total stays 400.
         let plan = try fixture.plan(rules: rules + [trashed]) { base in
             [try fixture.move(in: try #require(base.periods.first), from: trashed, to: rules[0], "20")]
         }
@@ -107,7 +101,6 @@ struct ReceivedCashAssignmentDayTests {
     }
 
     @Test func theReviewDayIsTheDayInTheReviewZone() throws {
-        // 2026-10-04 11:30 UTC is 2026-10-05 00:30 in Auckland.
         let instant = Date(timeIntervalSince1970: 1_791_113_400)
         try review(zone: "Pacific/Auckland").requireCurrentDay(at: instant)
         #expect(throws: DomainValidationError.invalidState("funding assignment review date changed")) {

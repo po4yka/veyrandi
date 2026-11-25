@@ -4,9 +4,6 @@
     public import VeyrandiApplication
     public import VeyrandiCore
 
-    /// One zone-wide `CKShare` per shared book. The share has no public permission: iCloud admits only people that the
-    /// owner named, with read-only or read-write permission, and enforces this for every client. The directory record
-    /// holds only sealed keys and terms. iCloud sees who is on the share, as it must, and no financial content.
     public struct CloudKitSharingAuthority: NativeSharingAuthority {
         private static let directoryType = "ShareDirectory"
         private static let directoryName = "share-directory"
@@ -81,7 +78,6 @@
                 person.permission = Self.permission(role)
                 current.addParticipant(person)
                 let saved = try await save(current)
-                // The saved share is the one that names this person for later requests.
                 guard let url = saved.url,
                     let added = saved.participants.first(where: { Self.isSamePerson($0, person) })
                 else { throw NativeSharingError.transport }
@@ -193,7 +189,6 @@
             }
         }
 
-        /// A participant leaves by deleting the share from their own shared database. The owner's zone stays.
         public func leave(spaceID: SpaceID, zoneOwner: String) async throws {
             try await mapped {
                 do {
@@ -230,8 +225,6 @@
             }
         }
 
-        /// A removed person and the owner are not on the list. A pending invitation has no name until it is accepted,
-        /// unless iCloud found one.
         private static func person(_ participant: CKShare.Participant) -> NativeShareParticipant? {
             guard
                 let listed = listed(

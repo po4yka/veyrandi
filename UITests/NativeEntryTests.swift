@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// Real local ledger and draft stores. Each journey owns a fresh store identity across app relaunches.
 @MainActor
 final class NativeEntryTests: XCTestCase {
     func testNewBookWeekTilesSayThereAreNoRecords() async {
@@ -67,7 +66,6 @@ final class NativeEntryTests: XCTestCase {
         app.shellElement("shell.toolbar.add").tap()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
-        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
         showCoreControl(draft, in: app)
         draft.tap()
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
@@ -110,7 +108,6 @@ final class NativeEntryTests: XCTestCase {
         let importFile = app.buttons["native.entry.import"]
         showCoreControl(importFile, in: app)
         XCTAssertTrue(importFile.exists)
-        // Import is the last row, and the lazy chooser drops the Manual row while it is scrolled out of view.
         let manual = app.buttons["native.entry.manual"]
         showCoreControl(manual, in: app, searchUpward: true)
         manual.tap()
@@ -130,7 +127,6 @@ final class NativeEntryTests: XCTestCase {
         chooseAccount(app)
         amount.tap(); amount.typeText("12.50")
         await finishAmountInput(in: app)
-        // The hint is the last row of the lazy form, below the rows that the keyboard leaves in view.
         let duplicate = app.shellElement("native.entry.duplicate")
         showCoreControl(duplicate, in: app)
         XCTAssertTrue(duplicate.waitForExistence(timeout: shellTimeout))
@@ -155,7 +151,6 @@ final class NativeEntryTests: XCTestCase {
         app.shellElement("shell.toolbar.add").tap()
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
-        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
         showCoreControl(recent, in: app)
         recent.tap()
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
@@ -504,7 +499,6 @@ extension NativeEntryTests {
         app.terminate(); app.launchArguments = args; app.launch()
         openShellSheet(from: "shell.toolbar.add", in: app)
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
-        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
         showCoreControl(drafts.firstMatch, in: app)
         XCTAssertEqual(drafts.count, 1)
         drafts.firstMatch.tap()

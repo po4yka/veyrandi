@@ -50,7 +50,6 @@ enum NativeOverviewUpcomingProjection {
         return result.sorted { $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date }
     }
 
-    /// The same open payments as the Planning agenda; a payment with a record appears as that record.
     private static func planned(
         read: FinancialEngineRead, horizon: FinancialDateRange, today: FinancialDate
     ) throws -> [NativeOverviewUpcoming] {

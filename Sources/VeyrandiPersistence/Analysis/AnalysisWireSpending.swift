@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The spending facts of an Ask AI result. The compared periods come again from the reviewed request.
 struct AnalysisWireSpending: Codable {
     struct Category: Codable {
         let id: String

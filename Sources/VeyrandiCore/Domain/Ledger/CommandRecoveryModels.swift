@@ -99,7 +99,6 @@ public struct CommandIdentity: Hashable, Sendable {
         self.expectedRevisions = expectedRevisions
     }
 
-    /// Expected revisions have unique targets, so they are a mapping and their order carries no meaning.
     public static func == (lhs: CommandIdentity, rhs: CommandIdentity) -> Bool {
         lhs.operationID == rhs.operationID && lhs.payloadDigest == rhs.payloadDigest
             && Set(lhs.expectedRevisions) == Set(rhs.expectedRevisions)

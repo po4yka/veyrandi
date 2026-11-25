@@ -1,11 +1,8 @@
 import Testing
 import VeyrandiCore
 
-/// Foreign-currency payments: the actual is EUR, the debt is USD and the accepted rate is 0.333 USD per EUR.
 extension DebtBalancedSettlementTests {
     @Test func equalForeignPortionsShareTheRoundedTotalByLargestRemainder() throws {
-        // 3 x EUR 1.00 converts to USD 0.999, rounded once to 1.00. Each portion is exactly 0.333.
-        // Floors are 0.33 each, one cent is left over, and the tie goes to principal.
         let accepted = try foreignPayment(sources: ("1.00", "1.00", "1.00"), targets: ("0.34", "0.33", "0.33"))
         #expect(try evaluate(accepted).paid.value == (try exact("1")))
         for targets in [("0.33", "0.34", "0.33"), ("0.33", "0.33", "0.34"), ("0.35", "0.33", "0.32")] {
@@ -15,7 +12,6 @@ extension DebtBalancedSettlementTests {
     }
 
     @Test func foreignPortionsThatAlreadyRoundToTheTotalStayAccepted() throws {
-        // EUR 1.00 -> 0.333 and EUR 2.00 -> 0.666, total 0.999 -> 1.00. Half-even per portion gives 0.33 and 0.67.
         let accepted = try foreignPayment(sources: ("1.00", "2.00", "0"), targets: ("0.33", "0.67", "0"))
         #expect(try evaluate(accepted).paid.value == (try exact("1")))
         let wrong = try foreignPayment(sources: ("1.00", "2.00", "0"), targets: ("0.34", "0.66", "0"))
@@ -23,7 +19,6 @@ extension DebtBalancedSettlementTests {
     }
 
     @Test func singleForeignPortionKeepsPlainRounding() throws {
-        // EUR 10.00 * 0.333 = 3.33 exactly.
         let accepted = try foreignPayment(sources: ("10.00", "0", "0"), targets: ("3.33", "0", "0"))
         #expect(try evaluate(accepted).paid.value == (try exact("3.33")))
     }

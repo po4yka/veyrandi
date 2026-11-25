@@ -50,7 +50,6 @@ enum CostDisposalState {
         let lots = try inventory.lots.map { lot in
             let sold = soldByLot[lot.lot] ?? .zero
             guard sold.isPositive else {
-                // A lot that the disposal does not touch keeps its quantity. Only the average policy revalues it.
                 guard policy == .average else { return lot }
                 return try CostInventoryLot(
                     lot: lot.lot, acquired: lot.acquired, quantity: lot.quantity,
@@ -79,8 +78,6 @@ enum CostDisposalState {
             realizedGain: known ? proceeds.subtracting(disposed) : nil)
     }
 
-    /// The cost of a lot before the disposal. The average policy values every lot at the average cost. When an
-    /// unknown cost leaves the average undefined, a lot that the disposal does not touch keeps its own cost.
     private static func cost(
         of lot: CostInventoryLot, policy: CostBasisPolicy, average: ExactQuantity?, sold: ExactDecimal
     ) throws -> ExactQuantity? {

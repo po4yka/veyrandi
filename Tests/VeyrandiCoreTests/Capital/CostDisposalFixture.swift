@@ -1,6 +1,5 @@
 import VeyrandiCore
 
-/// Lots and sell trades for the disposal tests. Lots are built through the inventory so costs stay exact.
 struct CostDisposalFixture {
     let metadata: RecordMetadata
     let reference: ScopedReference<AssetPosition>

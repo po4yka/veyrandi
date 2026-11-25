@@ -8,7 +8,6 @@ struct OrbGeometryTests {
         let frames = ThinkingOrbState.allCases.map { OrbGeometry.frame(state: $0, size: size, time: 0.6) }
         for (index, frame) in frames.enumerated() {
             #expect(frame == OrbGeometry.frame(state: ThinkingOrbState.allCases[index], size: size, time: 0.6))
-            // Dot counts differ between patterns, so compare the occupied area instead of the arrays.
             for other in frames.prefix(index) {
                 let first = occupiedCells(frame)
                 let second = occupiedCells(other)
@@ -63,7 +62,6 @@ struct OrbGeometryTests {
         #expect(inline.dots.count < regular.dots.count)
     }
 
-    /// Cells of a 16 by 16 grid over the drawing area that contain at least one dot.
     private func occupiedCells(_ frame: OrbFrame) -> Set<Int> {
         Set(
             frame.dots.map { dot in

@@ -71,7 +71,6 @@
             }
         }
 
-        /// A reviewed assignment from the linked savings account, if the goal has one.
         private func open(_ source: NativeGoalSource, amount: Money? = nil, month: FinancialDateRange? = nil) {
             guard let day = NativeFinancialDay.current(referenceDate) else { return }
             var input = NativeGoalAssignmentInput(

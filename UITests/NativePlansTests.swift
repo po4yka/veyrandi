@@ -1,7 +1,5 @@
 import XCTest
 
-/// Plans on the example store: a purchase plan and an expense plan, the views, search, a status filter with its
-/// empty state, and the wishlist states of the purchase plan up to Bought with a confirmed record.
 @MainActor
 final class NativePlansTests: XCTestCase {
     func testPlansViewsSearchFilterAndWishlistBought() {
@@ -79,7 +77,6 @@ final class NativePlansTests: XCTestCase {
         lifeRetain("Bought purchase plan", in: app)
     }
 
-    /// Costs, a deposit, funding, options and a status change, with exact values before and after a relaunch.
     func testPlanStructureKeepsExactValuesAcrossARelaunch() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
@@ -126,8 +123,6 @@ final class NativePlansTests: XCTestCase {
         lifeWaitLabel(history, contains: "Waiting for keys", "The reason survives a relaunch.")
     }
 
-    /// Cancel releases the held money, Reopen assigns none, Complete waits for the required cost, and Archive makes
-    /// the plan read-only and hides it from current plans. Each state survives a relaunch.
     func testPlanCancelReopenCompleteAndArchiveKeepTheirStateAcrossARelaunch() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
@@ -158,7 +153,6 @@ final class NativePlansTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.plan.status.blocked").exists)
         let parts = app.switches["native.plan.fulfilled.Parts"]
         lifeReveal(parts, in: app)
-        // The section rebuilds after each save, so the tap goes to the row's switch edge, not a resolved control.
         XCTAssertTrue(parts.waitForExistence(timeout: shellTimeout))
         parts.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         lifeReveal(complete, in: app)
@@ -202,8 +196,6 @@ final class NativePlansTests: XCTestCase {
         XCTAssertTrue(reopen.exists, "A restored completed plan can reopen again.")
     }
 
-    /// The capsule opens the entry form on the first unpaid stage. The saved record pays that stage, and a relaunch
-    /// keeps the exact figures. The next capsule opens the next stage.
     func testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
@@ -239,7 +231,6 @@ final class NativePlansTests: XCTestCase {
         lifeWaitLabel(app.shellElement("native.entry.plan"), contains: "Balance", "The next stage is open.")
     }
 
-    /// A scenario keeps its inputs and its balance path across a relaunch. Apply chooses its option for the plan.
     func testScenarioKeepsItsInputsAcrossARelaunchAndAppliesItsOption() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
@@ -248,11 +239,9 @@ final class NativePlansTests: XCTestCase {
         addStage("Booking", amount: "120.50", in: app)
         addOption("Repair", cost: "100", in: app)
 
-        // The steps follow the form from top to bottom: a test sheet scrolls only up.
         planTap(app.buttons["native.plan.scenario.add"], in: app)
         lifeType("Early move", into: app.textFields["native.plan.scenario.name"], in: app)
         let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Option")).firstMatch
-        // The plan page behind the sheet has a row with the same name; a menu item has no identifier.
         lifeChoose(picker, option: NSPredicate(format: "label == %@ AND identifier == ''", "Repair"), in: app)
         nudge(to: app.textFields["native.plan.scenario.receipt.name"], in: app)
         lifeType("Bonus", into: app.textFields["native.plan.scenario.receipt.name"], in: app)
@@ -282,7 +271,6 @@ final class NativePlansTests: XCTestCase {
         assertScenarioFigures(in: app)
         nudge(to: app.buttons["native.plan.scenario.apply"], in: app)
         lifeTap(app.buttons["native.plan.scenario.apply"], in: app, inSheet: true)
-        // A swipe closes the confirmation, and the tree can hold a second, hidden copy of its button.
         let confirms = app.buttons.matching(identifier: "native.plan.scenario.apply.confirm")
         XCTAssertTrue(confirms.firstMatch.waitForExistence(timeout: shellTimeout), "Apply asks before it revises.")
         let confirm = confirms.allElementsBoundByIndex.first { $0.isHittable }
@@ -296,7 +284,6 @@ final class NativePlansTests: XCTestCase {
         lifeWaitLabel(option, contains: "Selected", "Apply chooses the option of the scenario.")
     }
 
-    /// Scrolls the sheet in short drags. A full swipe moves the expected money rows out of the list.
     private func nudge(to element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<12 {
             if element.exists, element.isHittable { return }
@@ -305,7 +292,6 @@ final class NativePlansTests: XCTestCase {
         }
     }
 
-    /// The example book, the undated stage and the receipt of 500 give this path on the example day.
     private func assertScenarioFigures(in app: XCUIApplication) {
         scenarioFigure("start", "€12,677.50", in: app)
         scenarioFigure("minimum", "€12,677.50", in: app)
@@ -318,7 +304,6 @@ final class NativePlansTests: XCTestCase {
         lifeWaitLabel(element, contains: value, "The scenario \(id) must read \(value).")
     }
 
-    /// A refused save keeps the form values, records nothing and pays nothing.
     func testRecordPaymentKeepsItsValuesAfterAFailedSave() {
         let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(base + ["-native-test-review-save-failure"])
@@ -347,7 +332,6 @@ final class NativePlansTests: XCTestCase {
         figure("still", "€120.50", in: app)
     }
 
-    /// Hidden amounts open the form with an empty amount, and the form still names the stage.
     func testRecordPaymentOpensWithAnEmptyAmountWhileAmountsAreHidden() {
         let app = launchLifeExample()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -374,13 +358,11 @@ final class NativePlansTests: XCTestCase {
         saveEditor(in: app)
     }
 
-    /// Scrolls to a row of the plan page, then taps it. The List builds a row only near the visible area.
     private func planTap(_ button: XCUIElement, in app: XCUIApplication) {
         lifeReveal(button, in: app)
         lifeTap(button, in: app)
     }
 
-    /// Waits for the history row of the plan page that contains the text.
     private func history(_ text: String, in app: XCUIApplication) {
         let row = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "native.plan.history", text)
@@ -418,7 +400,6 @@ final class NativePlansTests: XCTestCase {
         lifeTap(app.buttons["native.plan.option.cost.add"], in: app, inSheet: true)
         lifeType("Cost", into: app.textFields["native.plan.cost.name"], in: app)
         lifeType(cost, into: app.textFields["native.plan.cost.price"], in: app)
-        // The option editor stays open under the cost editor and has its own Save. The top sheet is last.
         let saves = app.buttons.matching(identifier: "native.plan.editor.save")
         lifeTap(saves.element(boundBy: saves.count - 1), in: app, inSheet: true)
         XCTAssertTrue(
@@ -438,7 +419,6 @@ final class NativePlansTests: XCTestCase {
     private func createPlan(_ name: String, estimate: String, button: String, in app: XCUIApplication) {
         lifeTap(app.buttons[button], in: app)
         lifeType(name, into: app.textFields["native.plans.form.name"], in: app)
-        // A new purchase reads its price each from the purchase section; other plans read one estimate.
         let field = button == "native.plans.new.purchase" ? "native.plans.form.price" : "native.plans.form.estimate"
         if !estimate.isEmpty { lifeType(estimate, into: app.textFields[field], in: app) }
         lifeTap(app.buttons["native.plans.form.save"], in: app, inSheet: true)

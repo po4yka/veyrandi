@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// Reconstructs display facts from the exact retained intent. It grants no execution authority.
 public enum NativeInvestmentRetainedPreparation {
     public static func opening(
         _ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead
@@ -41,7 +40,6 @@ public enum NativeInvestmentRetainedPreparation {
             review: review, asset: asset, cashUnit: unit, account: account, projection: projection,
             command: retained.command, expectedBasis: retained.basis)
     }
-    /// A quote edit or new owner uses its own review; it is not a metadata correction.
     public static func metadata(
         _ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead
     ) throws -> NativeInvestmentMetadataPrepared? {

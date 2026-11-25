@@ -28,7 +28,6 @@
             _terms = State(initialValue: NativeDebtTermDraft(input: input, locale: locale))
             _principalText = State(
                 initialValue: input.original?.debt.definition.principal.amount.decimalValue.formatted(
-                    // No group separator: the strict parser reads only groups of three.
                     .number.locale(locale).grouping(.never)
                         .precision(.fractionLength(input.currency?.minorUnits ?? 2))) ?? "")
         }
@@ -211,7 +210,6 @@
     }
 
     extension NativeDebtForm {
-        /// An effective settlement keeps the amounts and the linked side it was reviewed against.
         private var settled: Bool {
             input.original?.settlements.contains { $0.settlement.metadata.state.hasFinancialEffect } ?? false
         }
@@ -280,7 +278,6 @@
                 dismiss()
             } else {
                 let old = input
-                // The stored debt can change while the form is open; a review of the earlier one always conflicts.
                 let current = old.original.map { plan in
                     ledger.book?.capital.debts.first { $0.debt.id == plan.debt.id } ?? plan
                 }

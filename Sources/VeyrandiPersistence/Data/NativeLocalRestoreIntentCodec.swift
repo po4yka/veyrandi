@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiApplication
 
-/// Only the intent context is encoded here. Financial facts remain in the original encrypted backup.
 public struct NativeLocalRestoreIntentCodec: NativeLocalRestoreIntentEncoding {
     public init() {}
     public func encode(_ review: NativeReviewedLocalRestore) throws -> Data {

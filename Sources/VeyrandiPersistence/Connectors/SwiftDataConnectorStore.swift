@@ -64,8 +64,6 @@ public actor SwiftDataConnectorStore: NativeConnectorStore {
                 return prior
             }
             let current = try ledger.readLocked(spaceID: spaceID)
-            // A grant continues only inside the access revision of its last receipt. After an access change, such
-            // as a sync rebuild, the connection stays as evidence and the person starts a new connection.
             if let prior = state.receipts.last(where: { $0.connection.id == mutation.connection.id }) {
                 guard prior.original.basis.accessRevision == mutation.basis.accessRevision else {
                     throw DomainValidationError.conflict
@@ -150,7 +148,6 @@ public struct NativeConnectorStoreOptions: Sendable {
     public let storageAllowsSave: Bool
     public let observer: (@Sendable (LedgerCommitStage) throws -> Void)?
     public let clock: @Sendable () -> Date
-    /// Smaller only in a test of the retention rule.
     var receiptLimit = ConnectorState.receiptLimit
     public init(
         storageAllowsSave: Bool = true, observer: (@Sendable (LedgerCommitStage) throws -> Void)? = nil,

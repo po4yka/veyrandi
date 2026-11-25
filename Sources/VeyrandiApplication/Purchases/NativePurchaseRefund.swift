@@ -2,15 +2,10 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// Records a refund of an expense as its own record (F-263, F-207): a refund part that returns money to the account
-/// of the expense, with the payee and the category shares of the expense. The expense stays as it was.
 public enum NativePurchaseRefund {
-    /// A quantized rate keeps this many digits; the credited amount must come back from it exactly.
     private static let derivedScale = 12
-    /// The largest scale that an exact decimal keeps.
     private static let maximumScale = 30
 
-    /// An expense record can take a refund. A refund, transfer or deposit record cannot.
     public static func canRefund(_ event: LedgerEvent) -> Bool {
         guard event.metadata.state.isActive, event.content.annotations.settles == nil,
             event.content.annotations.transferTopology == .local,
@@ -19,8 +14,6 @@ public enum NativePurchaseRefund {
         return event.movements.contains { $0.component.id == expense.id }
     }
 
-    /// Owner decision 2026-11-08: a refund of a foreign purchase needs the amount that the bank credited, in the
-    /// account currency. Nil when the purchase is in the account currency.
     public static func creditCurrency(of expense: LedgerEvent, in book: LedgerBook) -> Currency? {
         guard let original = expense.components.first(where: { $0.purpose == .expense }),
             let movement = expense.content.movements.first(where: { $0.component.id == original.id }),
@@ -29,8 +22,6 @@ public enum NativePurchaseRefund {
         return movement.amount.currency
     }
 
-    /// The credited amount minus what the purchase rate gives for `amount`: the gain (positive) or loss (negative)
-    /// that stays on the purchase. Nil for a purchase in the account currency.
     public static func rateDifference(
         of expense: LedgerEvent, amount: Money, credited: Money, in book: LedgerBook
     ) throws -> Money? {
@@ -43,10 +34,6 @@ public enum NativePurchaseRefund {
         return try credited.subtracting(MoneyCalculations.converted(amount, using: rate).money)
     }
 
-    /// Owner decision 2026-11-08: a refund takes the category shares of the purchase. `refunded` is the part of the
-    /// purchase that earlier refunds returned. The shares of the refunded total, minus the shares of the earlier
-    /// total, keep the sum of all refunds in the purchase shares, so small refunds do not drift to one part. Core
-    /// allocation rounds each total to whole minor units. A share of zero is left out.
     public static func shares(
         of expense: LedgerEvent, amount: Money, refunded: Money? = nil
     ) throws -> [NativeRecordSplitPart] {
@@ -60,7 +47,6 @@ public enum NativePurchaseRefund {
         if let refunded, !refunded.isZero {
             let before = try MoneyAllocator.allocate(refunded, shares: weights)
             let difference = try zip(after, before).map { try $0.amount.subtracting($1.amount) }
-            // A largest remainder total can move one unit away from a part; that refund then splits on its own.
             values =
                 difference.contains(where: \.isNegative)
                 ? try MoneyAllocator.allocate(amount, shares: weights).map(\.amount) : difference
@@ -70,7 +56,6 @@ public enum NativePurchaseRefund {
         }
     }
 
-    /// A purchase with refunds stays an expense on its account, at or above the refunded amount.
     static func requireEdit(
         of purchase: LedgerEvent, isExpense: Bool, amount: Money, unit: ScopedReference<AccountUnit>?,
         in book: LedgerBook
@@ -84,7 +69,6 @@ public enum NativePurchaseRefund {
         else { throw DomainValidationError.invalidValue("refund amount or date") }
     }
 
-    /// The part of the purchase that is not refunded yet, after its linked refunds and the records in `earlier`.
     public static func remaining(
         of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>] = [], in book: LedgerBook
     ) throws -> Money? {
@@ -99,9 +83,6 @@ public enum NativePurchaseRefund {
         return Money(left, currency: original.currency)
     }
 
-    /// `earlier` lists the refund records already added for this purchase; their sum and `amount` stay within it.
-    /// A foreign purchase needs `credited`, the amount that the bank credited in the account currency. `parts`
-    /// replaces the category shares of the purchase; nil keeps them.
     public static func prepare(  // swiftlint:disable:this function_parameter_count
         of expense: LedgerEvent, amount: Money, credited: Money? = nil, parts: [NativeRecordSplitPart]? = nil,
         on day: FinancialDate, read: FinancialEngineRead, stamp: (deviceID: UUID, instant: Date),
@@ -149,8 +130,6 @@ public enum NativePurchaseRefund {
         return command
     }
 
-    /// The money that reaches the account. A foreign refund moves the credited amount, at the rate that the two
-    /// amounts give; the rate must give back the credited amount exactly.
     private static func returnedMoney(
         _ amount: Money, credited: Money?, unit: AccountUnit, on day: FinancialDate
     ) throws -> (money: Money, rate: ExchangeRateBasis?) {
@@ -162,7 +141,6 @@ public enum NativePurchaseRefund {
         try credited.require(currency: unit.currency)
         try credited.requirePositive()
         try credited.requireEntryPrecision()
-        // Twelve digits suit ordinary amounts; a large amount needs more digits before the credited amount returns.
         let exact = try ExactRational(credited.amount).divided(by: ExactRational(amount.amount))
         for scale in derivedScale...maximumScale {
             let value = try exact.quantized(using: DecimalQuantization(scale: scale)).value
@@ -175,8 +153,6 @@ public enum NativePurchaseRefund {
         throw DomainValidationError.invalidValue("credited amount")
     }
 
-    /// Category shares of the refund. They total the refund, use active expense categories and move no money. One
-    /// uncategorized share stays without a classification, as a refund of an uncategorized purchase.
     private static func classifications(  // swiftlint:disable:this function_parameter_count
         _ parts: [NativeRecordSplitPart], amount: Money, component: ScopedReference<EventComponent>,
         metadata: RecordMetadata, purchase: LedgerEvent, book: LedgerBook
@@ -186,7 +162,6 @@ public enum NativePurchaseRefund {
         else { throw DomainValidationError.invalidValue("refund parts") }
         for category in parts.compactMap(\.category) {
             try category.require(spaceID: book.spaceID)
-            // A category of the purchase stays usable after it is archived; another category must be active.
             let ofPurchase = purchase.content.classifications.contains { $0.category?.id == category.id }
             guard
                 book.catalog.categories.contains(where: {

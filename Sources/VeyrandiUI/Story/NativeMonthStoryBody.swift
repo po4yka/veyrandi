@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The paragraphs of a story with records. Each amount has a source row.
     struct NativeStoryBody: View {
         let story: NativeMonthStory
         @Environment(\.locale) private var locale
@@ -28,7 +27,6 @@
             sources
         }
 
-        /// A month in progress: the days left and the share of the month that the records cover.
         private var coverage: some View {
             VStack(alignment: .leading, spacing: 12) {
                 Text.shell("\(story.daysLeft) days left, so the month is incomplete.")
@@ -37,7 +35,6 @@
             }
         }
 
-        /// The rows that open the records and the report behind the paragraphs.
         private var sources: some View {
             VStack(spacing: 0) {
                 LabeledContent {
@@ -49,8 +46,6 @@
                 .accessibilityIdentifier("native.story.daysCovered")
                 if let week = story.busiestWeek {
                     Divider()
-                    // The records of the story week. An Analytics period route reads the Analytics scope, whose
-                    // weeks are calendar weeks of another period.
                     NavigationLink {
                         NativeOverviewSourceRecords(eventIDs: week.records, title: "Operations")
                     } label: {
@@ -64,9 +59,6 @@
                     .accessibilityIdentifier("native.story.busiestWeek")
                 }
                 Divider()
-                // Cash flow reads the Analytics scope, so the scope moves to the story month before the page opens.
-                // The change is in the action of the control: a gesture does not run for a VoiceOver or keyboard
-                // activation.
                 Button {
                     analytics?.range = .month
                     analytics?.anchor = story.period.start
@@ -137,7 +129,6 @@
         }
     }
 
-    /// A source row: the record count and the total that back one amount of a paragraph.
     struct NativeStorySourceRow: View {
         let title: Text
         let count: Int
@@ -156,7 +147,6 @@
         }
     }
 
-    /// The source rows of the week amounts.
     private struct NativeStoryWeekSources: View {
         let weeks: [NativeMonthStory.Week]
         var body: some View {

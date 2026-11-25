@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// Parsed values come from the locale-aware boundary. Core validates original currencies and conversion evidence.
 public struct NativeEntryAmounts: Hashable, Sendable {
     public let amount: Money
     public let received: Money?
@@ -39,8 +38,6 @@ public enum NativeEntryPreparation {
             try NativePurchaseRefund.requireEdit(
                 of: original, isExpense: draft.kind == .expense, amount: amounts.amount, unit: draft.source, in: book)
         }
-        // A repeat draft copies the record as it was when the person chose it and changes nothing in it. A later
-        // edit or Trash of that record does not block the copy; Core checks each copied reference in this book.
         if let repeated = draft.repeatedEvent { try NativeEntryReviewSupport.requireSimple(repeated) }
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,
@@ -63,13 +60,10 @@ public enum NativeEntryPreparation {
             identity: .init(operationID: draft.operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: (placement.created.map { [.place($0)] } ?? []) + [.event(event)], authorDeviceID: deviceID,
             detailedHistory: true)
-        // Exercise all Core rules before persisting review. The repository repeats them at acceptance.
         _ = try book.applying(command, at: instant)
         return .init(command: command, basis: read.basis, units: book.units)
     }
 
-    /// A transfer has no Location row, so an expense that becomes a transfer loses its place. An earlier transfer keeps
-    /// what it has.
     private static func placement(
         _ draft: NativeEntryDraft, book: LedgerBook, at instant: Date
     ) throws -> (target: ScopedReference<Place>?, created: Place?) {
@@ -150,7 +144,6 @@ public enum NativeEntryPreparation {
             annotations: annotations)
     }
 
-    /// The account moves the exact amount that the accepted rate gives, with the same rounding as the preview.
     private static func accountAmount(
         _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, source: AccountUnit
     ) throws -> Money {

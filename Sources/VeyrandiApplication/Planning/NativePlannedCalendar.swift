@@ -1,9 +1,7 @@
 import Foundation
 public import VeyrandiCore
 
-/// One thing that is planned on a day: a payment of a repeating rule or a charge of a subscription.
 public struct NativePlannedItem: Hashable, Sendable, Identifiable {
-    /// Where a row opens: the occurrence sheet, or the page of the subscription.
     public enum Source: Hashable, Sendable {
         case payment(plan: EntityID<RepeatingPayment>, slot: FinancialDate)
         case subscription(EntityID<Subscription>)
@@ -12,10 +10,8 @@ public struct NativePlannedItem: Hashable, Sendable, Identifiable {
     public let source: Source
     public let name: String
     public let date: FinancialDate
-    /// What is still to pay. `nil` when the schedule has no price for this date: a gap, never a zero.
     public let amount: Money?
     public let isEstimate: Bool
-    /// The state of a payment. A subscription charge has none: a schedule does not confirm payment.
     public let status: NativeOccurrenceStatus?
     public let category: String?
     public let identity: NativeEntityIdentity
@@ -40,7 +36,6 @@ public struct NativePlannedItem: Hashable, Sendable, Identifiable {
         }
     }
 
-    /// A subscription charge before today. An open payment before today is overdue, not handled.
     public func isHandled(asOf today: FinancialDate) -> Bool { status == nil && date < today }
 
     public var id: String {
@@ -51,12 +46,10 @@ public struct NativePlannedItem: Hashable, Sendable, Identifiable {
     }
 }
 
-/// The items of one day with the exact sum of each currency. Currencies are never added together.
 public struct NativePlannedDay: Hashable, Sendable, Identifiable {
     public let date: FinancialDate
     public let items: [NativePlannedItem]
     public let totals: [Money]
-    /// An item of the day has no price, so the totals are only a known subtotal.
     public let hasGap: Bool
 
     public var id: FinancialDate { date }
@@ -77,15 +70,12 @@ public struct NativePlannedDay: Hashable, Sendable, Identifiable {
     }
 }
 
-/// A month grid of planned items. `days` holds every day of the month in date order.
 public struct NativePlannedMonth: Hashable, Sendable {
     public let month: NativeStoryMonth
-    /// Empty cells before the first day. `firstWeekday` moves only this; no date changes.
     public let leadingBlanks: Int
     public let days: [NativePlannedDay]
 }
 
-/// Seven days from the first day of a week. `firstWeekday` counts as `Calendar` does (1 for Sunday).
 public struct NativeCalendarWeek: Hashable, Sendable {
     public let days: [FinancialDate]
     private let firstWeekday: Int
@@ -102,19 +92,14 @@ public struct NativeCalendarWeek: Hashable, Sendable {
     }
 }
 
-/// The 14 days of the Upcoming block of Planning.
 public struct NativePlannedAgenda: Hashable, Sendable {
     public let window: FinancialDateRange
-    /// Only the days that hold an item, in date order.
     public let groups: [NativePlannedDay]
 }
 
-/// The one read of what is planned: open payments of persisted rules and charges of active subscriptions. The calendar
-/// Planned view and the Planning agenda read from here. Nothing here writes or converts.
 public enum NativePlannedCalendar {
     public static let agendaDays = 14
 
-    /// The items of the window by date, then name. A payment that needs no record is no longer planned.
     public static func items(
         in book: LedgerBook, window: FinancialDateRange, asOf: FinancialDate
     ) throws -> [NativePlannedItem] {
@@ -134,7 +119,6 @@ public enum NativePlannedCalendar {
         }
     }
 
-    /// A date with no price stays a row with no amount, so an incomplete schedule does not disappear.
     static func subscriptionItems(
         plans: [SubscriptionPlan], window: FinancialDateRange, book: LedgerBook? = nil
     ) throws -> [NativePlannedItem] {
@@ -156,7 +140,6 @@ public enum NativePlannedCalendar {
         }
     }
 
-    /// Only the days that hold an item, in date order.
     public static func groups(_ items: [NativePlannedItem]) throws -> [NativePlannedDay] {
         try Dictionary(grouping: items, by: \.date).sorted { $0.key < $1.key }.map {
             try NativePlannedDay(date: $0.key, items: $0.value)
@@ -176,8 +159,6 @@ public enum NativePlannedCalendar {
             month: month, leadingBlanks: (NativeStoryMonth.weekday(of: start) - firstWeekday + 7) % 7, days: days)
     }
 
-    /// Each of the 14 days from `today` with its items, for the Overview Upcoming runway. A day without an item stays,
-    /// so the runway keeps its columns.
     public static func runway(_ items: [NativePlannedItem], from today: FinancialDate) throws -> [NativePlannedDay] {
         try (0..<agendaDays).map { offset in
             let date = try today.adding(days: offset)
@@ -196,28 +177,21 @@ public enum NativePlannedCalendar {
     }
 }
 
-/// One subscription in the month cost card.
 public struct NativeSubscriptionMonthCostRow: Hashable, Sendable, Identifiable {
     public let subscriptionID: EntityID<Subscription>
     public let name: String
-    /// The first charge of the month.
     public let date: FinancialDate
     public let amount: Money
     public let chargeCount: Int
-    /// The whole percent that adds up to 100 with the other ranked rows. `nil` in another currency.
     public let percent: Int?
 
     public var id: EntityID<Subscription> { subscriptionID }
 }
 
-/// The subscriptions of one month for the cost card: the total, the ranked rows, and what stays out of the total.
 public struct NativeSubscriptionMonthCost: Hashable, Sendable {
     public let month: NativeStoryMonth
-    /// `nil` when nothing is planned in the plot currency.
     public let total: Money?
-    /// Largest first; a tie goes to the earlier charge, then the name.
     public let rows: [NativeSubscriptionMonthCostRow]
-    /// Not converted, and not in the total.
     public let otherCurrency: [NativeSubscriptionMonthCostRow]
     public let gaps: [NativeSubscriptionPlanGap]
 
@@ -249,7 +223,6 @@ public struct NativeSubscriptionMonthCost: Hashable, Sendable {
             gaps: plotted.flatMap(\.gaps).sorted { $0.date < $1.date })
     }
 
-    /// A row in one currency. A subscription whose terms mix currencies in the month has no one amount and no row.
     private static func row(_ expansion: NativeSubscriptionExpansion) throws -> NativeSubscriptionMonthCostRow? {
         guard expansion.currencies.count == 1, let currency = expansion.currencies.first,
             let first = expansion.charges.first

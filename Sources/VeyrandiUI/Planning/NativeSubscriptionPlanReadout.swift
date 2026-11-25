@@ -4,13 +4,10 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The two views of the 12-month plan.
     enum NativeSubscriptionPlanMode: String, CaseIterable, Hashable {
         case month, subscription
     }
 
-    /// The text of the plan in one place: the readout above the plot, the labels of the spokes, and the caption.
-    /// Every amount is the formatter text of the exact value; a planned value keeps the word planned.
     struct NativeSubscriptionPlanText {
         let locale: Locale
 
@@ -34,7 +31,6 @@
             NativeFinancialDay.display(start)?.formatted(.dateTime.month(.wide).year().locale(locale)) ?? ""
         }
 
-        /// Three letters fit a spoke label at the largest text size.
         func monthMark(_ start: FinancialDate) -> String {
             let abbreviated = NativeFinancialDay.display(start)?.formatted(.dateTime.month(.abbreviated).locale(locale))
             return String((abbreviated ?? "").replacingOccurrences(of: ".", with: "").prefix(3))
@@ -48,13 +44,10 @@
             NativeFinancialDay.display(date)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
         }
 
-        /// The sentence that names the end of the plan. A Russian date ends with an abbreviation, so the final period
-        /// is not doubled.
         func planEnds(_ date: FinancialDate) -> String {
             Localizer.endingOnce(localizer("The plan ends on \(fullDay(date))."))
         }
 
-        /// The 12 months of the plan. The system interval format keeps the month names in the case of the language.
         func range(_ plan: NativeSubscriptionPlan) -> String {
             let style = Date.IntervalFormatStyle(locale: locale).month(.wide).year()
             let opening = NativeFinancialDay.display(plan.window.start)
@@ -62,12 +55,10 @@
             return opening.flatMap { first in closing.map { style.format(first..<$0) } } ?? ""
         }
 
-        /// The range, the word planned, and the charge count (DESIGN.md section 5: a planned value keeps the word).
         func caption(_ plan: NativeSubscriptionPlan) -> String {
             [range(plan), localizer("planned"), charges(plan.chargeCount)].joined(separator: " · ")
         }
 
-        /// The largest month at rest. The spoken form names the amount in words for the text summary.
         func peak(_ peak: NativeSubscriptionMonthPeak, spoken: Bool = false) -> String {
             switch peak {
             case .sameEachMonth: return localizer("Same each month")
@@ -80,8 +71,6 @@
             }
         }
 
-        /// The text summary of the plot for the audio graph: the 12-month total with its label, the caption, and the
-        /// largest month or the largest subscription of the mode that the plot shows.
         func summary(_ plan: NativeSubscriptionPlan, mode: NativeSubscriptionPlanMode) -> String {
             guard let total = plan.total else { return "" }
             var parts = [localizer("Next 12 months") + ": " + spokenAmount(total), caption(plan)]
@@ -100,7 +89,6 @@
             localizer("Largest charge: \(charge.name), \(amount(charge.amount))")
         }
 
-        /// The whole percent of the 12-month total; the spoken value equals the shown value.
         func share(_ row: NativeSubscriptionPlanRow) -> String? {
             row.percent.map {
                 OverviewPresentation.percentage(ExactDecimal(integer: Int64($0)), locale: locale, compact: true)
@@ -121,9 +109,6 @@
         }
     }
 
-    /// The readout above the radial plan in the Health idiom of Over time (DESIGN.md section 5): a small label, the
-    /// large value, a dates line, and a line of parts. At rest it shows the average month and the largest month, or
-    /// the largest subscription; a selection shows its planned amount, charge count, and largest charge.
     struct NativeSubscriptionPlanReadout: View {
         let plan: NativeSubscriptionPlan
         let mode: NativeSubscriptionPlanMode
@@ -174,8 +159,6 @@
             }
         }
 
-        /// The label of a selected subscription says Planned amount already; the label at rest does not, so its caption
-        /// keeps the word planned (DESIGN.md section 5).
         private func subscriptionReadout(
             _ row: NativeSubscriptionPlanRow, label: LocalizedStringKey, planned: Bool
         ) -> some View {

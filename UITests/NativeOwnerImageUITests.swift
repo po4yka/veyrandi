@@ -1,6 +1,5 @@
 import XCTest
 
-/// A holding and a goal take one optional photo. It stays after a relaunch and can be removed.
 @MainActor
 final class NativeOwnerImageUITests: XCTestCase {
     func testHoldingAndGoalImagesSurviveRelaunchAndCanBeRemoved() {
@@ -51,7 +50,6 @@ final class NativeOwnerImageUITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: shellTimeout), "The photo picker opens.")
         XCTAssertFalse(photo.waitForNonExistence(timeout: 2), "The photo picker stays open.")
         lifeRetain("Photo picker", in: app)
-        // The picker runs out of process, so the photo is tapped at its frame.
         photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let image = app.images["native.owner.image"]
         lifeReveal(image, in: app)

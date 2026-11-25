@@ -1,6 +1,5 @@
 public import Foundation
 
-/// Immutable local owner intent. Forecast clock and original facts are independent of later display settings.
 public struct ReviewedSubscriptionOwner: Hashable, Sendable {
     public let plan: SubscriptionPlan
     public let original: SubscriptionPlan?

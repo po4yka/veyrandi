@@ -3,9 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The month row of Transactions below the large title. The list header gives the row the margin of the title.
-    /// Its bounds are the data bounds of DESIGN.md section 5: the earliest record or opening, and the later of today
-    /// and the latest record.
     struct NativeTransactionsPeriodRow: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell

@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The progress section of a plan page: status changes, delivered costs, waived stages and the history. The
-    /// List of the page hosts the sheet and the alert, so this section only sets the binding.
     struct NativePlanLifecycleSection: View {
         let plan: NativePlan
         @Binding var sheet: NativePlanSheet?

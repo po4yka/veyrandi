@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-/// Answers each request from a closure and records every request in order.
 actor FXScriptedTransport: SecureHTTPTransport {
     private let respond: @Sendable (SecureHTTPRequest) -> SecureHTTPResponse
     private var requests: [SecureHTTPRequest] = []
@@ -16,16 +15,13 @@ actor FXScriptedTransport: SecureHTTPTransport {
 }
 
 extension SecureHTTPRequest {
-    /// Reads a decoded query item, or nil when the request has none with this name.
     func parameter(_ name: String) -> String? {
         URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == name }?.value
     }
 }
 
 enum FXTestClock {
-    /// 2026-10-03T00:00:00Z
     static let october3 = Date(timeIntervalSince1970: 1_790_985_600)
-    /// 2026-10-04T00:00:00Z
     static let october4 = Date(timeIntervalSince1970: 1_791_072_000)
 }
 

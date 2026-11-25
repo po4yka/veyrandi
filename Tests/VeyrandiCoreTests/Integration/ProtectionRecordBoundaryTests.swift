@@ -6,7 +6,6 @@ import VeyrandiCore
 struct ProtectionRecordBoundaryTests {
     private static let created = Date(timeIntervalSince1970: 100)
 
-    /// A device key grant whose terms hold `grantAccess`; the device record holds `deviceAccess`.
     private struct Grant {
         let space = SpaceID()
         let metadata: RecordMetadata

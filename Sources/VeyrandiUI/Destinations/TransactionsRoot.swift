@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Searches the current accepted space. Navigation retains the query and every applied filter.
     struct TransactionsRoot: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) var shell
@@ -12,8 +11,6 @@
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
         @Environment(\.verticalSizeClass) private var verticalSizeClass
-        /// True beside the detail pane. The list column of a split view has a compact width class, so the panes
-        /// say it.
         var besideRecordPane = false
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -25,7 +22,6 @@
         @State var rowEditing = false
         @State var rowAdd: AddSheet.InitialSource?
         @State private var drafts: NativeEntrySession?
-        /// The last search result and its inputs; body evaluations reuse it until an input changes.
         @State private var memo: (key: ResultsKey, results: NativeTransactionResults?)?
 
         private struct ResultsKey: Equatable, Sendable {
@@ -61,7 +57,6 @@
         private var query: NativeTransactionQuery { shell.transactions.query }
         private var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate) }
         private var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
-        /// True when the month, not a filter or Search, sets the dates of the list.
         private var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
         private var isSearchPresented: Bool { shell.transactions.isSearchPresented }
         private var selecting: Bool { shell.transactions.selecting }
@@ -81,7 +76,6 @@
                                 .font(.footnote).foregroundStyle(Color.primary)
                                 .accessibilityIdentifier("native.transactions.hiddenSearch")
                         }
-                        // Search hides the root toolbar and its More menu, so Filters stays here while it is on.
                         if isSearchPresented { NativeTransactionsFiltersButton { filtersPresented = true } }
                         if query != NativeTransactionQuery(), let book = ledger.book {
                             NativeTransactionFilterTokens(
@@ -100,7 +94,6 @@
             }
             .accessibilityIdentifier("native.transactions.results")
             .rootChrome(for: .transactions, search: $shell.transactions.isSearchPresented)
-            // After rootChrome, so the toolbar's More menu reads the Transactions items.
             .environment(\.transactionsMenu, menu)
             .searchable(
                 text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
@@ -131,7 +124,6 @@
                 }
             }
             .nativeAddSheet(isPresented: $rowEditing, initial: rowAdd)
-            // The month and Search also change the listed records, so a selection never names a record off the list.
             .onChange(of: resultsKey?.query) { _, _ in shell.transactions.selected.removeAll() }
             .task(id: resultsKey) {
                 guard let key = resultsKey, let book = ledger.book else {
@@ -170,7 +162,6 @@
             }
         }
 
-        /// The Transactions items of More. Export takes the shown records, so it leaves while amounts are hidden.
         private var menu: NativeTransactionsMenu {
             let records = shownResults?.days.flatMap(\.records) ?? []
             return NativeTransactionsMenu(
@@ -181,8 +172,6 @@
                 export: hidden || records.isEmpty ? nil : ledger.book.map { (records, $0) })
         }
 
-        /// The row of the record that the detail pane shows, and the arrow keys that move it. Select mode has its own
-        /// choice of rows.
         private var openRecord: Binding<EntityID<LedgerEvent>?> {
             Binding(
                 get: { selecting ? nil : shell.shownRecordID.map { .init($0) } },
@@ -213,11 +202,9 @@
                         if query == NativeTransactionQuery() { draftsBlock }
                         if results.days.isEmpty { noResults }
                     }
-                    // The tiles are surfaces of their own, so their row sits on the open page.
                     if !results.days.isEmpty {
                         NativeTransactionSummary(count: results.count, totals: results.totals).lumenOpenRows()
                     }
-                    // The record rows state their place, so the list stays lazy.
                     ForEach(results.days) { day in
                         Section {
                             ForEach(Array(day.records.enumerated()), id: \.element.id) { index, event in
@@ -233,7 +220,6 @@
             }
         }
 
-        /// The rows that are not records, on the veil of their sections.
         fileprivate func veil(@ViewBuilder _ rows: () -> some View) -> some View {
             Group(content: rows).lumenListRows(separate: besideRecordPane)
         }
@@ -258,7 +244,6 @@
                 clear: { shell.transactions.clearRecentSearches(space: ledger.spaceID) })
         }
 
-        /// One day with no other filter offers a record on that day.
         @ViewBuilder fileprivate var noResults: some View {
             if monthScoped, query.appliedFilters(amountsHidden: hidden).isEmpty, query.text.isEmpty {
                 let name = monthDate.formatted(.dateTime.year().month(.abbreviated))
@@ -318,8 +303,6 @@
                     open: besideRecordPane && shell.shownRecordID == event.id.rawValue)
             )
             .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
-            // The open record keeps the system selection highlight, which a custom row background removes.
-            // A Viewer has no row action that changes the book.
             .lumenSwipeRow(
                 selecting || !(besideRecordPane && shell.shownRecordID == event.id.rawValue) ? place : nil,
                 separate: besideRecordPane
@@ -353,7 +336,6 @@
             .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.transactions.select")
             if selecting {
-                // One list row, so that Select mode moves the records no further down.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
                         selectionEdit; selectionTrash

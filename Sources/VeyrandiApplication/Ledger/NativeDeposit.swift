@@ -3,7 +3,6 @@ public import VeyrandiCore
 
 public enum NativeDepositSettlementKind: Hashable, Sendable { case returned, retained }
 
-/// Amounts of one refundable deposit in its original currency.
 public struct NativeDepositState: Hashable, Sendable {
     public let paid: Money
     public let returned: Money
@@ -11,11 +10,7 @@ public struct NativeDepositState: Hashable, Sendable {
     public let outstanding: Money
 }
 
-/// A refundable deposit leaves cash once and creates exposure. A return brings cash back without income. A retention
-/// moves no cash and becomes cost. Both use the original account, currency and accepted conversion basis, which a
-/// missing current rate cannot revalue. `DepositReturnCash` decides the cash of a foreign return.
 public enum NativeDeposit {
-    /// The deposit of a deposit record or of one of its settlements.
     public static func source(of event: LedgerEvent, in book: LedgerBook) -> LedgerEvent? {
         if event.components.contains(where: { $0.purpose == .depositExposure }) { return event }
         guard event.components.contains(where: { [.depositReturn, .retainedDeposit].contains($0.purpose) }),
@@ -109,7 +104,6 @@ public enum NativeDeposit {
             id: replacing?.id ?? .init(), metadata: metadata,
             dates: .init(financialDate: day, recordedAt: stamp.instant),
             content: .init(
-                // A new amount is a correction: the settlement keeps its tags, its exclusion and its own note.
                 components: [component], movements: [movement], tagLinks: replacing?.content.tagLinks ?? [],
                 annotations: .init(
                     note: replacing.map(\.content.note) ?? deposit.content.note,
@@ -132,7 +126,6 @@ public enum NativeDeposit {
 }
 
 extension LedgerBook {
-    /// Active records that return or close `source`: the refunds of a purchase, the settlements of a deposit.
     public func linkedRecords(of source: EntityID<LedgerEvent>) -> [LedgerEvent] {
         events.filter { $0.metadata.state.isActive && $0.content.annotations.settles?.id == source }
     }

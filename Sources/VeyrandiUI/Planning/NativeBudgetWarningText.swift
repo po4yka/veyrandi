@@ -2,8 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The words of the Check group of the budget editor. Each warning is one catalog sentence with its amounts as
-/// arguments, because Russian puts the words around them in another order. Hidden mode replaces every amount.
 enum NativeBudgetWarningText {
     static let hiddenAmount = "••••"
 
@@ -12,8 +10,6 @@ enum NativeBudgetWarningText {
         case warning(NativeBudgetWarning)
     }
 
-    /// The rows of the Check group. Each warning, and its absence, tells a comparison of amounts, so hidden mode
-    /// shows one row instead (DESIGN.md section 12).
     static func rows(_ warnings: [NativeBudgetWarning], hidden: Bool) -> [Row] {
         if hidden { return [.amountsHidden] }
         return warnings.isEmpty ? [.noWarnings] : warnings.map(Row.warning)
@@ -36,7 +32,6 @@ enum NativeBudgetWarningText {
         }
     }
 
-    /// A warning uses the triangle; the information row about spending without an envelope uses the circle.
     static func symbol(_ warning: NativeBudgetWarning) -> String {
         warning.isInformation ? "info.circle" : "exclamationmark.triangle"
     }

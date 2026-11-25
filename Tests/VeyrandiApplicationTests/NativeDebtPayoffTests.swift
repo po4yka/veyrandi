@@ -65,7 +65,6 @@ struct NativeDebtPayoffTests {
             try NativeDebtPaymentTimeline.evaluate(scenario.plan(id), read: scenario.read, cutoff: scenario.fixture.day)
         )
         #expect(timeline.clears)
-        // Each payment posts interest in whole cents: 10.00, then 6.30 on 610, then 2.16 on 216.30.
         let expected = try ["400", "400", "218.46"].map { try scenario.eur($0) }
         let amounts = timeline.steps.map(\.amount)
         #expect(amounts == expected)
@@ -180,7 +179,6 @@ struct NativeDebtPayoffTests {
     @Test func theRemainingAmountRoundsOnceFromTheExactSum() throws {
         var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
         let pause = try wholeHorizonPause()
-        // 50 + 50 * 0.036 * 31 / 360 = 50.155 for each debt, so the exact sum is 100.31.
         let id = try scenario.debt("First", principal: "50", rate: "0.036", minimum: "1", pause: pause)
         _ = try scenario.debt("Second", principal: "50", rate: "0.036", minimum: "1", pause: pause)
         let prepared = try NativeDebtPayoffPreparation.prepare(
@@ -216,7 +214,6 @@ struct NativeDebtPayoffTests {
                 debt: paused, budget: scenario.eur("400"), start: day(2026, 10, 24), horizonMonths: 3,
                 strategy: .avalanche),
             read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device, at: scenario.clock)
-        // 1000 * 0.12 * 91 / 360 stays owed: no row pays it.
         #expect(idle.payoff.rows.isEmpty)
         #expect(idle.payoff.interest == (try scenario.eur("30.33")))
         #expect(idle.payoff.remaining == (try scenario.eur("1030.33")))
@@ -226,7 +223,6 @@ struct NativeDebtPayoffTests {
         let paid = try NativeDebtPayoffPreparation.prepare(
             .init(debt: id, budget: other.eur("400"), start: day(2026, 10, 24), horizonMonths: 6, strategy: .avalanche),
             read: other.read, cutoff: other.fixture.day, deviceID: other.fixture.device, at: other.clock)
-        // 10.00 + 6.30 + 2.16 posted at the three payments.
         #expect(paid.payoff.interest == (try other.eur("18.46")))
     }
 

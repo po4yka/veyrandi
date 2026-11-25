@@ -4,15 +4,12 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// A budget with a foreign record, one rounding in the allowance, and a failed read of the currency settings. The
-/// Shopping budget is 50.00 EUR unless a test states another limit; today is 20 Sep, with 11 days left.
 @Suite("Native purchase check: a foreign record in the budget, the exact allowance, and a failed currency read")
 struct NativePurchaseBudgetRateTests {
     let fixture: NativePurchaseFixture
     let budget: NativeBudgetPaceFixture
     let shopping: NativeBudgetPaceFixture.Named
     let today: FinancialDate
-    /// 0.92 EUR for each USD on 20 Sep.
     let rate: ExchangeRateBasis
 
     init() throws {
@@ -23,7 +20,6 @@ struct NativePurchaseBudgetRateTests {
         rate = try fixture.rate(.usd, .eur, "0.92", on: today)
     }
 
-    /// A classified Shopping expense in `unit` on 10 Sep.
     func record(_ amount: String, unit: AccountUnit) throws -> LedgerEvent {
         try budget.record(amount, unit: unit, category: shopping, 9, 10)
     }

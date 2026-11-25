@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// Cover moves limit into one overspent envelope for one period. The IDs stay the same on retry.
 public struct NativeBudgetCoverInput: Hashable, Sendable {
     public let spaceID: SpaceID
     public let budgetID: EntityID<Budget>
@@ -26,7 +25,6 @@ public struct NativeBudgetCoverInput: Hashable, Sendable {
     }
 }
 
-/// The reviewed Cover command and its preview. `source` and `destination` are the figures before the move.
 public struct NativeBudgetCoverPrepared: Hashable, Sendable {
     public let prepared: NativeBudgetPrepared
     public let amount: Money
@@ -38,7 +36,6 @@ public struct NativeBudgetCoverPrepared: Hashable, Sendable {
 }
 
 public enum NativeBudgetCoverPreparation {
-    /// The envelopes with an available amount above zero, in envelope order, without the destination.
     public static func donors(  // swiftlint:disable:this function_parameter_count
         _ plan: BudgetPlan, period: BudgetPeriod, destination: EntityID<BudgetRule>, read: FinancialEngineRead,
         cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
@@ -50,7 +47,6 @@ public enum NativeBudgetCoverPreparation {
         }
     }
 
-    /// The overspend of the destination, or nil when it is not over.
     public static func suggestedAmount(_ destination: NativeBudgetEnvelopeFigures) -> Money? {
         guard let remaining = destination.remaining, remaining.isNegative, let overspend = try? remaining.negated()
         else { return nil }

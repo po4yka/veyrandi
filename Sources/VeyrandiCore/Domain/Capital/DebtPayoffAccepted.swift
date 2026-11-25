@@ -4,7 +4,6 @@ extension DebtPayoffState {
     func hasFutureSettlement(after date: FinancialDate) -> Bool {
         lastEffectDate.map { $0 > date } ?? false
     }
-    /// Applies the accepted settlements of the date and returns their payment cash in the reporting currency.
     @discardableResult
     mutating func applyAcceptedSettlements(on date: FinancialDate) throws -> ExactRational {
         var cash = ExactRational.zero
@@ -63,15 +62,10 @@ extension DebtPayoffState {
     }
 }
 
-/// The dates a payoff run visits, grouped once so each date costs a lookup instead of a scan of every settlement.
 struct DebtPayoffSchedule {
-    /// Accepted settlements per loan in `(cutoff, last request date]`, in application order for each date.
     let acceptedByDate: [[FinancialDate: [DatedDebtSettlement]]]
-    /// Request dates plus accepted settlement and fee dates, ascending.
     let timelineDates: [FinancialDate]
-    /// The last date with an accepted settlement or a positive fee, or nil when there is none.
     let lastEffectDate: FinancialDate?
-    /// Per loan: recorded fees dated after the cutoff plus the scenario `feesByDate`, summed by date.
     let feeCharges: [[FinancialDate: ExactRational]]
 
     init(request: DebtPayoffRequest, cutoff: FinancialDate) throws {

@@ -3,7 +3,6 @@ import Testing
 @testable import VeyrandiApplication
 import VeyrandiCore
 
-/// A widget category row shows the stored glyph of its category (DESIGN.md section 2).
 struct SystemSurfaceCategoryGlyphTests {
     private func category(icon: CategoryIcon?, id: Bool = true) throws -> NativeOverviewCategory {
         NativeOverviewCategory(

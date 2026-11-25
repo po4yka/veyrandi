@@ -1,10 +1,5 @@
 import XCTest
 
-/// Installed-app coverage for the iPad workspace of DESIGN.md section 11: the record panes, the readable column, and
-/// the block columns. The ipad lane runs these on an iPad. The normal UI gate runs them on a phone, where the same
-/// scenario asserts the one-column layout of a compact width. The keyboard commands have host tests only: a
-/// synthesized key event marks the Simulator as having a hardware keyboard, which hides the software keyboard from
-/// every later test on that Simulator.
 @MainActor
 final class ShellIPadWorkspaceTests: XCTestCase {
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
@@ -132,7 +127,6 @@ final class ShellIPadWorkspaceTests: XCTestCase {
             XCTAssertLessThanOrEqual(cashFlow.frame.width, 720, "A pushed page is a column of 720 pt.")
         }
 
-        // A phone shows the list first; its record page is the same pushed page as above.
         if isPad {
             selectShellRoot(.transactions, in: app)
             let category = app.buttons["native.transaction.category"]
@@ -148,7 +142,6 @@ final class ShellIPadWorkspaceTests: XCTestCase {
         let upcoming = app.shellElement("native.overview.block.upcomingPayments")
         for _ in 0..<6 where !upcoming.exists { app.swipeUp() }
         XCTAssertTrue(upcoming.waitForExistence(timeout: shellTimeout))
-        // A card under the lower edge has its entrance scale of 0.94, so the row comes into view before the measure.
         revealNativeOverview(upcoming, in: app)
         keep("Overview block columns")
         if isPad {

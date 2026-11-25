@@ -1,18 +1,9 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The spent-of-planned track of a trip card (overview-visual-foundation.md, Trips). The fill is the spent
-    /// part of the plan: ink that gets brighter to its head, as the lit threads of the hero current do. A spend over
-    /// the plan fills the track in the overspend color. During the trip, a tick marks today in the trip dates:
-    /// a fill that ends before the tick shows spending behind the calendar. The values are geometry only; the
-    /// figures carry the amounts. The fill grows once when the track appears and settles to a new value;
-    /// Reduce Motion fades the fill in and changes it without growth.
     struct LumenTripTrack: View {
-        /// The spent part of the plan, in 0...1.
         let fraction: Double
-        /// The passed part of the trip dates, in 0...1; `nil` before and after the trip.
         var today: Double?
-        /// The spend is more than the plan.
         var over = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.colorSchemeContrast) private var contrast
@@ -31,8 +22,6 @@
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.primary.opacity(contrast == .increased ? 0.3 : 0.12))
                             .frame(height: height)
-                        // A spent part shorter than the round cap keeps the cap, so a small spend still shows.
-                        // Reduce Motion gives a new value a new fill identity, so the change is a cross-fade.
                         Capsule()
                             .fill(
                                 LinearGradient(
@@ -44,7 +33,6 @@
                             .id(reduceMotion ? shown : 0)
                             .transition(.opacity)
                         if let tick {
-                            // The gap around the tick is cut out of the track and the fill.
                             Capsule().frame(width: 7, height: height + 2 * tickOverhang)
                                 .offset(x: tick)
                                 .blendMode(.destinationOut)

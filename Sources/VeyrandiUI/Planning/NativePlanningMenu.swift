@@ -1,10 +1,8 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The Planning items of the More menu. Planning sets them, so each item opens its form on Planning.
     struct NativePlanningMenu {
         let hasBudget: Bool
-        /// False until the accepted financial read loads.
         let canCreate: Bool
         let budget: () -> Void
         let cashBudget: () -> Void
@@ -19,7 +17,6 @@
         @Entry var planningMenu: NativePlanningMenu?
     }
 
-    /// The Planning items of the More menu: the budgets, the repeating money, the goals, and the Plan ahead forms.
     struct NativePlanningMenuItems: View {
         let menu: NativePlanningMenu
 
@@ -43,7 +40,6 @@
         }
     }
 
-    /// The Plan ahead tiles of the Add chooser on Planning: Subscription, New purchase, New expense or event.
     struct NativePlanAheadEntries: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

@@ -3,8 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import WidgetKit
 
-/// The main budget: what remains, the days left, the cumulative spending of the period, and its even pace (owner
-/// decision 2026-11-09: planned payments count on their due day, the rest spreads by day).
 struct BudgetWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
@@ -20,22 +18,18 @@ struct BudgetWidget: Widget {
     }
 }
 
-/// Facts and labels of the main budget for one entry.
 struct BudgetFacts {
     let page: SurfacePage
     let budget: SystemSurfaceBudget
 
     var text: SystemSurfaceText { page.text }
-    /// The name that the person gave the budget. The header and the spoken label use it.
     var name: String { budget.name }
     var days: Int { SystemSurfaceDisplay.daysLeft(in: budget.period, on: page.day) }
     var month: String { text.monthShort(budget.period.start) }
     var monthName: String { text.monthName(budget.period.start) }
     var daysLeft: String { text("\(days) days left") }
     var spokenDays: String { text("\(days) days") }
-    /// Hidden mode removes the over status, so a hidden budget is never over.
     var isOver: Bool { !page.isHidden && budget.isOver == true }
-    /// What is over, as a positive amount.
     var overAmount: SystemSurfaceAmount? {
         budget.remaining.flatMap { remaining in
             (try? remaining.money.negated()).map { SystemSurfaceAmount($0, isEstimated: remaining.isEstimated) }
@@ -53,26 +47,21 @@ struct BudgetFacts {
         return text("Over \(over)")
     }
 
-    /// The even-pace tick: none while hidden or over (DESIGN.md section 5).
     var paceShare: Double? { page.isHidden || isOver ? nil : budget.paceShare }
 
-    /// "Ahead of even pace by …", shortened on smaller widgets (DESIGN.md section 16). On pace shows nothing.
     var aheadStatus: String? {
         guard !page.isHidden, !isOver, let ahead = budget.aheadBy else { return nil }
         if page.family == .systemSmall || page.isAccessory { return text("Ahead of pace") }
-        // The medium summary column is narrow, so its status uses whole units, as compact surfaces do.
         if page.family == .systemMedium { return text("Ahead of pace by \(text.money(ahead, precision: .whole))") }
         guard let amount = page.amount(ahead) else { return nil }
         return text("Ahead of even pace by \(amount)")
     }
 
-    /// The spoken ahead clause, with the full amount.
     var aheadSpoken: String? {
         guard !page.isHidden, !isOver, let ahead = budget.aheadBy else { return nil }
         return text("ahead of even pace by \(text.spoken(ahead))")
     }
 
-    /// The label of a home screen widget.
     var label: String {
         if page.isHidden { return page.hiddenLabel(.budget, name: name, period: monthName) }
         let unavailable = text("not available")
@@ -85,7 +74,6 @@ struct BudgetFacts {
         return aheadSpoken.map { text.clauses([base, $0]) } ?? base
     }
 
-    /// The label, with the envelopes that are over on a large widget.
     var largeLabel: String {
         let over = page.isHidden ? 0 : budget.envelopes.filter { $0.isOver == true }.count
         return over > 0 ? text.clauses([label, text("\(over) envelopes over")]) : label
@@ -148,13 +136,11 @@ struct BudgetSystemView: View {
             SurfaceHeader(
                 block: .budget, text: text, title: facts.name,
                 trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
-            // The large layout lists its parts from the top; the smaller ones keep the figure near the bottom.
             if page.family != .systemLarge { Spacer(minLength: 0) }
             SurfaceHero(page: page, amount: facts.budget.remaining)
             SurfaceCaption(
                 text: text, facts: captionFacts, updated: page.updated,
                 isCompact: page.family == .systemSmall)
-            // Without a chart (hidden mode, or no spending yet) the medium and large layouts keep the bar track.
             if page.family == .systemSmall || !showsChart, !page.dropsDetail {
                 SurfaceBar(fraction: facts.fraction, isOver: facts.isOver, paceShare: facts.paceShare)
                     .padding(.top, 4)
@@ -175,7 +161,6 @@ struct BudgetSystemView: View {
         page.family == .systemLarge ? facts.budget.envelopes : []
     }
 
-    /// The rows that fit below the pace chart. A hidden budget has no chart, so more rows fit.
     private var envelopes: [SystemSurfaceBudget.Envelope] { Array(allEnvelopes.prefix(showsChart ? 4 : 6)) }
 
     private var captionFacts: [String] {
@@ -203,11 +188,9 @@ struct BudgetSystemView: View {
         }
     }
 
-    /// Hidden mode draws no pace chart: an empty chart area would read as a value.
     private var showsChart: Bool { !page.isHidden && !facts.budget.cumulative.isEmpty }
 }
 
-/// One envelope of a large budget widget: the amount left, or the negative symbol with Over and the amount.
 struct BudgetEnvelopeRow: View {
     let page: SurfacePage
     let envelope: SystemSurfaceBudget.Envelope
@@ -244,8 +227,6 @@ struct BudgetEnvelopeRow: View {
     }
 }
 
-/// The cumulative spending of the period: a line with a light fill and an end dot, over the dashed Even pace line
-/// of the whole period. The domain reaches the overspend.
 struct BudgetPaceChart: View {
     let budget: SystemSurfaceBudget
     @Environment(\.surfacePalette) private var palette

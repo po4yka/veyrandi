@@ -2,7 +2,6 @@ import Foundation
 import FoundationModels
 public import VeyrandiApplication
 
-/// An independent on-device session. No tools, provider credentials or cloud route are available here.
 public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
     public init() {}
     public func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
@@ -24,8 +23,6 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         try await converse(input, partial: nil)
     }
 
-    /// Streams the reply. A sentence is complete when the model has started the next one; the last waits for the
-    /// whole reply.
     public func converse(
         _ input: NativeConversationInput,
         partial: @escaping @Sendable ([NativeConversationReply.Sentence]) async -> Void
@@ -92,7 +89,6 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
                 try await model.tokenCount(for: instructions) + model.tokenCount(for: prompt)
                 + model.tokenCount(for: schema)
         } else {
-            // Conservative byte upper bound, not reported as measured token usage.
             inputSize = fallbackBytes + (try JSONEncoder().encode(schema).count)
         }
         guard inputSize + 1024 + 256 <= model.contextSize else { throw NativeAnalysisFailure.capacityExceeded }

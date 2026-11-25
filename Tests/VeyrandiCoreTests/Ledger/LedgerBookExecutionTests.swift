@@ -177,7 +177,6 @@ extension LedgerBookExecutionTests {
 }
 
 extension LedgerBookExecutionTests {
-    /// Smoke test for the validator cost of F62. No time budget is set, so it cannot be red on slow code.
     @Test("A book with 1,500 events and 1,500 journal records accepts one more command")
     func largeBookAcceptsCommand() throws {
         let fixture = try LedgerExecutionFixture()
@@ -231,7 +230,6 @@ extension LedgerBookExecutionTests {
         func cash(_ book: LedgerBook) throws -> BalanceBasis {
             try book.balance(for: movement.accountUnit, asOf: fixture.day).basis
         }
-        // The opening holds 100 EUR, so the 40 EUR exposure leaves 60.
         let created = try fixture.book.applying(
             LedgerCommand(
                 identity: CommandIdentity(payloadDigest: "exposure"), operations: [.event(event)],

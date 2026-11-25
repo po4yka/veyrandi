@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// Typed user choices. Currency remains unassigned until explicitly chosen for a new budget.
 public struct NativeBudgetInput: Hashable, Sendable {
     public let spaceID: SpaceID
     public let budgetID: EntityID<Budget>
@@ -14,7 +13,6 @@ public struct NativeBudgetInput: Hashable, Sendable {
     public var horizonEnd: FinancialDate
     public var cycle: BudgetCycle
     public var rollover: RolloverMode
-    /// The category envelopes in rank order. An empty list keeps one limit for all spending.
     public var envelopes: [NativeBudgetEnvelopeInput]
 
     public init(spaceID: SpaceID, anchor: FinancialDate, horizonEnd: FinancialDate) {
@@ -23,10 +21,8 @@ public struct NativeBudgetInput: Hashable, Sendable {
         cycle = .months(1); rollover = .none; envelopes = []
     }
 
-    /// One cycle of custom financial days: the anchor through the horizon end, inclusive, as one period.
     public var singleCycle: BudgetCycle { .days(max(1, anchor.days(to: horizonEnd) + 1)) }
 
-    /// The budget has exactly one period: a day cycle that covers the anchor through the horizon end.
     public var isSingleCycle: Bool { cycle == singleCycle }
 
     public init(editing original: BudgetPlan) throws {
@@ -41,7 +37,6 @@ public struct NativeBudgetInput: Hashable, Sendable {
             rule.selection.categories.first.map { .init(ruleID: rule.id, categoryID: $0.id) }
         }
     }
-    /// Reconstructs the exact current draft format without minting new owner or operation identities.
     public init(
         restoringBudgetID: EntityID<Budget>, operationID: UUID, spaceID: SpaceID, original: BudgetPlan?,
         name: String, currency: Currency?, anchor: FinancialDate, horizonEnd: FinancialDate,
@@ -71,7 +66,6 @@ public struct NativeBudgetPrepared: Hashable, Sendable {
 }
 
 public struct NativeBudgetAmounts: Hashable, Sendable {
-    /// The budget limit. A budget with envelopes ignores it and uses the sum of `envelopes`.
     public let limit: Money
     public let cap: Money?
     public let envelopes: [EntityID<BudgetRule>: Money]
@@ -129,9 +123,6 @@ public enum NativeBudgetPreparation {
         return .init(command: command, expectedBasis: read.basis, plan: accepted)
     }
 
-    /// The lowest limit of each envelope that keeps its capacity at zero or more in every retained period: the
-    /// largest outgoing minus incoming confirmed moves of one period. An envelope without that need has no entry.
-    /// Save keeps a move when its period dates and both envelopes stay, so this reads the same rule.
     public static func envelopeMinimums(_ input: NativeBudgetInput) throws -> [EntityID<BudgetRule>: Money] {
         guard let original = input.original, let currency = input.currency, !original.limitMoves.isEmpty else {
             return [:]
@@ -155,7 +146,6 @@ public enum NativeBudgetPreparation {
         }
     }
 
-    /// The exact sum of the envelope limits, or nil for a budget without envelopes.
     private static func envelopeTotal(
         _ input: NativeBudgetInput, amounts: NativeBudgetAmounts, currency: Currency
     ) throws -> Money? {
@@ -175,7 +165,6 @@ public enum NativeBudgetPreparation {
         return total
     }
 
-    /// The envelope rules in input order. Nil keeps the previous rules of a budget that never had envelopes.
     private static func rules(
         _ input: NativeBudgetInput, amounts: NativeBudgetAmounts, at instant: Date
     ) throws -> [BudgetRule]? {
@@ -192,8 +181,6 @@ public enum NativeBudgetPreparation {
         }
     }
 
-    /// The expense categories that the envelopes typed by name. A name of an active expense category is refused,
-    /// so the envelope chooses that category instead.
     private static func typedCategories(
         _ input: NativeBudgetInput, read: FinancialEngineRead, at instant: Date
     ) throws -> [VeyrandiCore.Category] {

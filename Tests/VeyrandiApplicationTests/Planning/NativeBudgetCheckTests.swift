@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeBudgetCheckTests {
-    /// The draft of the scenario budget: Groceries 250.00, Eating out 120.00, Transport 30.00.
     private func draft(_ fixture: NativeBudgetEnvelopeFixture) throws -> (NativeBudgetInput, NativeBudgetAmounts) {
         var input = NativeBudgetInput(
             spaceID: fixture.space, anchor: try fixture.day(9, 1), horizonEnd: try fixture.day(10, 31))
@@ -40,7 +39,6 @@ struct NativeBudgetCheckTests {
         let (input, amounts) = try draft(fixture)
         let warnings = NativeBudgetCheck.warnings(
             input: input, amounts: amounts, read: read, rates: [], today: fixture.today)
-        // Cash is 0.00 + 350.00 - 424.00, clamped at zero.
         #expect(
             Array(warnings.map(\.kind).prefix(2)) == [
                 .overIncome(limits: try fixture.eur("400"), income: try fixture.eur("350")),

@@ -2,8 +2,6 @@ import ImageIO
 import UIKit
 import XCTest
 
-/// Measures installed native content with the full system contrast audit, exact glyphs and semantic audits.
-/// This does not stand in for VoiceOver, other appearances, or every Planning owner.
 @MainActor
 final class NativePlanningContrastTests: XCTestCase {
     private var originalBudgetRowID: String?
@@ -159,7 +157,6 @@ final class NativePlanningContrastTests: XCTestCase {
         let hierarchy = XCTAttachment(string: app.debugDescription)
         hierarchy.name = "Dark Budget complete hierarchy before full contrast audit"
         hierarchy.lifetime = .keepAlways; add(hierarchy)
-        // The same strict financial-text boundary requires native VO, complete geometry and own glyph proof.
         let adjudication = NativeBudgetContrastAdjudication(
             app: app, anchor: edgeHeader,
             expectedValues: ["spending": "€0.00", "carry": "€0.00", "remaining": "€150.00"], test: self)
@@ -182,7 +179,6 @@ final class NativePlanningContrastTests: XCTestCase {
             return visibleEdit.admit(issue)
         }
         try await adjudication.revalidate()
-        // Complete every original financial finding before corner probes or any Edit mutation.
         try await visibleEdit.revalidate()
     }
 
@@ -288,8 +284,6 @@ final class NativePlanningContrastTests: XCTestCase {
     }
 }
 
-/// The system contrast auditor includes covered List nodes. This boundary requires the actual accepted text
-/// in each unobscured native crop, and proves complete traversal rather than accepting a visible subset.
 @MainActor
 extension NativePlanningContrastTests {
     private func acceptedBudgetDates(in app: XCUIApplication) throws -> (anchor: Date, horizon: Date) {
@@ -442,8 +436,6 @@ extension NativePlanningContrastTests {
     private func measureBudgetCells(
         _ cells: [XCUIElement], expected: [[String]], viewport: CGRect, measured: inout Set<Int>
     ) throws -> [String] {
-        // The pace chart rows speak amounts in words, so they are outside this exact label-equals-glyph inventory;
-        // the contrast audits and NativeChartTests cover them.
         let all = try cells.map { cell in
             let leaves = try budgetLeaves(in: cell)
             return BudgetCellContext(leaves: leaves, labels: leaves.map(\.label), frame: cell.frame)
@@ -453,7 +445,6 @@ extension NativePlanningContrastTests {
             ? []
             : try XCUIApplication().collectionViews["native.budget.detail"].snapshot().allDescendants
         let paceFrames = descendants.filter { $0.identifier.hasPrefix("native.chart.budgetPace") }.map(\.frame)
-        // The Remove budget row is a button with no text leaf; the traversal measures it at the List end.
         let removeFrames = descendants.filter { $0.identifier == "native.budget.remove" }.map(\.frame)
         let captured = all.filter { context in
             context.labels != ["Cumulative spending"]
@@ -519,7 +510,6 @@ extension NativePlanningContrastTests {
         let back = navigation.buttons["BackButton"].firstMatch
         XCTAssertEqual(back.label, "Planning")
         XCTAssertTrue(back.exists && back.isHittable && navigation.frame.contains(back.frame))
-        // Fresh complete native coverage identifies membership; all colors come from this pose's whole Back.
         let reading = try await observation.nativeGlyph(in: app, test: self, step: step)
         XCTAssertGreaterThanOrEqual(reading.ratio, 4.5, "Actual native Back chevron glyphs must meet DESIGN.md.")
         let buttons = chrome.controls
@@ -632,8 +622,6 @@ private extension NativePlanningContrastTests {
             self.captureScreen(app, name: "Whole Budget screen for unhandled contrast issue")
             return false
         }
-        // When the pace chart keeps the facts apart from the first period, the opening pose holds no facts to
-        // restore; return to the facts at the top instead.
         guard
             try !factsOpen
                 || frameBudgetAudit(
@@ -828,11 +816,8 @@ private struct BudgetAuditGeometry: Equatable {
             edges.flatMap { [$0 - frame.minY, $0 - frame.maxY] }
         }
         let limits = Set((crossings + [-bound, 0, bound]).filter { $0.isFinite && abs($0) <= bound }).sorted()
-        // Between consecutive edge crossings the same complete-frame predicate holds.
-        // Choose an interior point, then verify the actual native result on the next iteration.
         let candidates = zip(limits, limits.dropFirst()).map { (offset: ($0 + $1) / 2, width: $1 - $0) }
             .filter { $0.offset != 0 && isComplete(after: $0.offset) }
-        // Move toward later content when possible; prefer room over a narrow edge interval.
         let negative = candidates.filter { $0.offset < 0 }
         let preferred = negative.isEmpty ? candidates.filter { $0.offset > 0 } : negative
         return preferred.max { left, right in

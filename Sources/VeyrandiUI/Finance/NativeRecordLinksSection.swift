@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The links of a record: the parts of a split, the refunds of a purchase with its net, the purchase of a refund,
-    /// and the deposit of a deposit record.
     struct NativeRecordLinksSection: View {
         let event: LedgerEvent
         let openDeposit: (EntityID<LedgerEvent>) -> Void
@@ -64,7 +62,6 @@
             .accessibilityIdentifier("native.transaction.split")
         }
 
-        /// The account that a transfer part reached, as "Name · EUR".
         private func destination(of part: EventComponent, in book: LedgerBook) -> String {
             guard let movement = event.movements.first(where: { $0.component.id == part.id && $0.amount.isPositive }),
                 let unit = book.units.first(where: { $0.id == movement.accountUnit.id })

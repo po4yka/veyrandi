@@ -11,7 +11,6 @@ final class StoredCurrencyPreferences {
     init(contents: Data) { id = "currency"; self.contents = contents }
 }
 
-/// Local person preferences and immutable rate history. Provider acquisition remains a separate boundary.
 public actor SwiftDataCurrencyStore: NativeCurrencyStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate

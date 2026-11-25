@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Exact values: a EUR 12.34 expense at 2.75 GEL per EUR moves GEL 33.94 (33.935 half-even).
 struct NativeEntryForeignCurrencyTests {
     private struct Setup {
         let fixture: NativeEntryFixture
@@ -180,7 +179,6 @@ struct NativeEntryForeignCurrencyTests {
         }
     }
 
-    /// 10,000,000 IDR at 17,000 IDR per USD is USD 588.24. A rate of 0.000059 would move USD 590.00.
     @Test func aSmallInverseRateMovesTheExactAmount() throws {
         let setup = try Setup()
         let idr = try Currency(code: "IDR")
@@ -247,7 +245,6 @@ struct NativeEntryForeignCurrencyTests {
         #expect(try value.selectingSource(setup.gelReference, in: setup.book).feeText.isEmpty)
     }
 
-    /// The bank credits 33.00 GEL for a refund that the purchase rate values at 33.94 GEL.
     @Test func aRefundOfAForeignPurchaseMovesTheCreditedAmount() throws {
         let setup = try Setup()
         let prepared = try setup.prepare(setup.draft(), rate: setup.basis())

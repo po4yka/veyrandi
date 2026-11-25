@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Places report: the expense of the Analytics scope on a map, with a list that holds the same content.
     struct NativePlacesPage: View {
         let analytics: NativeAnalyticsSession
         @Environment(\.locale) private var locale
@@ -35,7 +34,6 @@
                 .toolbar { toolbar }
                 .sheet(isPresented: $filtering) { NativePlacesFilterSheet(analytics: analytics, session: session) }
                 .task(id: Key(input: analytics.input, filter: session.filter)) {
-                    // The account and category filters reset when the page opens, not on the way back from its records.
                     if !opened {
                         opened = true
                         session.reset()
@@ -64,7 +62,6 @@
         }
 
         @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-            // The filter choices name accounts and categories with expense.
             if !hidden {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -99,8 +96,6 @@
         }
     }
 
-    /// The map. Pins carry the place identity, so a re-sort after an edit keeps the selection. The card is an inset,
-    /// so MapKit keeps pins and the attribution above it.
     struct NativePlacesMap: View {
         let report: NativePlacesReport
         let access: NativeLocationAccess
@@ -149,7 +144,6 @@
             .init(latitude: place.location.latitude, longitude: place.location.longitude)
         }
 
-        /// The visible card fits at most a third of the map. Taller content scrolls.
         private var height: CGFloat {
             mapHeight > 0 ? min(cardHeight, mapHeight / 3) : cardHeight
         }
@@ -170,14 +164,11 @@
                 .frame(maxWidth: sizeClass == .regular ? 360 : .infinity)
                 .lumenFloating(cornerRadius: 20)
             }
-            // The undo banner of the stack sits at the same edge; the card stays above it.
             .padding(.horizontal, 12).padding(.bottom, 8 + bannerHeight)
         }
 
     }
 
-    /// The category glyph on the color of its largest category, with the amount under it. Hidden amounts remove the
-    /// amount, also from the spoken label. A selected pin scales and gets a ring in the label color.
     struct NativePlacePin: View {
         let place: NativePlaceRow
         let selected: Bool
@@ -197,8 +188,6 @@
                         .font(.caption2.weight(.semibold)).monospacedDigit().lineLimit(1)
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .foregroundStyle(selected ? Color(uiColor: .systemBackground) : .primary)
-                        // The selected label is a solid fill above the glass. A map annotation is not a view in one
-                        // container, so each label has its own glass.
                         .background(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(.clear), in: .capsule)
                         .lumenFloating(in: .capsule)
                 }
@@ -218,8 +207,6 @@
     }
 
     enum NativePlacesText {
-        /// Names the place, its address, its category, its total and its record count, so two places with one name are
-        /// told apart. Hidden amounts leave out the total.
         static func spoken(_ place: NativePlaceRow, hidden: Bool, locale: Locale) -> String {
             let localizer = Localizer(locale: locale)
             let total: String? =

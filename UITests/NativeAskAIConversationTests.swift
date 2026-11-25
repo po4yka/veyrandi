@@ -2,7 +2,6 @@ import Foundation
 import XCTest
 
 extension XCTestCase {
-    /// Types a question in the composer and sends it. The device route runs at once; a cloud route opens the review.
     @MainActor func askNativeQuestion(_ text: String, in app: XCUIApplication) {
         let composer =
             app.textFields["native.analysis.composer"].exists
@@ -15,7 +14,6 @@ extension XCTestCase {
         send.tap()
     }
 
-    /// Opens Analysis runs from the link in the Ask AI lead, which shows after the first run.
     @MainActor func openAnalysisRuns(_ app: XCUIApplication) {
         let link = app.buttons["native.analysis.runs"]
         for _ in 0..<6 where !link.exists || !link.isHittable { app.swipeDown() }
@@ -25,7 +23,6 @@ extension XCTestCase {
     }
 }
 
-/// The free conversation over the controlled model: no provider and no real credential.
 extension NativeEntryTests {
     private func openAskAI(_ app: XCUIApplication) {
         app.shellRootControl(.analytics).tap()
@@ -109,7 +106,6 @@ extension NativeEntryTests {
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
         done.tap()
 
-        // The second turn keeps the thread and its own distinct, precise history time.
         askNativeQuestion("And last month?", in: app)
         let count = NSPredicate(format: "count == 2")
         await fulfillment(of: [expectation(for: count, evaluatedWith: sentences(app))], timeout: shellTimeout)
@@ -147,7 +143,6 @@ extension NativeEntryTests {
 
     func testAReviewedChangeAppliesOnlyAfterApply() async {
         let app = await launchWithRecord()
-        // The example records have no category, so a change needs one to propose.
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("catalog", in: app)
         await createCoreCatalogItem("Food", button: "native.catalog.category.new", in: app)
@@ -169,7 +164,6 @@ extension NativeEntryTests {
         XCTAssertEqual(result.label, "Saved")
         app.buttons["native.analysis.preview.done"].tap()
 
-        // The saved change moved the source, so the next question cannot join the old thread.
         askNativeQuestion("And now?", in: app)
         XCTAssertTrue(app.shellElement("native.analysis.threadRestarted").waitForExistence(timeout: shellTimeout))
     }

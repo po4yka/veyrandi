@@ -2,10 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// Synthetic asset positions in EUR with a total of 12979.00: Savings 67 percent, Everyday 17 percent,
-    /// Global equity index fund 9 percent, and Other 7 percent (the whole percents add up to 100 by the largest
-    /// remainder). The amounts are 8695.93, 2206.43, 1168.11, and 908.53. One row has no share, which draws a
-    /// dashed empty track. The liabilities rows (Family loan 1500.00 and Credit card 420.00) have no track.
     private enum PositionRowPreviewFixture {
         struct Row: Identifiable {
             let name: String

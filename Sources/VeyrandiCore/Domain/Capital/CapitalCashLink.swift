@@ -1,7 +1,4 @@
-/// Checks that a cash event a holding or cost history points at is the cash of the movement or trade it names.
 enum CapitalCashLink {
-    /// Each effective acquisition or disposal that states a cash event needs that event in the input, dated like the
-    /// movement, with principal cash moving out for an acquisition and in for a disposal. A transfer has no cash.
     static func validate(_ input: AssetPositionInput) throws {
         for movement in input.movements where movement.metadata.state.hasFinancialEffect {
             guard let reference = movement.definition.cashEvent else { continue }
@@ -28,7 +25,6 @@ enum CapitalCashLink {
         }
     }
 
-    /// When a position states an account, every checked cash movement belongs to it through a supplied account unit.
     static func requireAccount(
         _ movements: [AccountMovement], account: ScopedReference<Account>?, units: [AccountUnit]
     ) throws {
@@ -43,15 +39,12 @@ enum CapitalCashLink {
 }
 
 public enum CapitalReconciliation {
-    /// A holding and a cost history of one position at one date must report the same quantity.
     public static func requireMatching(holding: AssetHolding, history: CostBasisHistory) throws {
         guard holding.position == history.inventory.position, holding.asOf == history.asOf else {
             throw DomainValidationError.conflict
         }
         try requireMatching(quantity: holding.quantity, inventory: history.inventory)
     }
-    /// A known holding basis must equal the cost of the lots that the history still holds. An unknown basis or a
-    /// lot of unknown cost is a gap of its own, so it is not compared.
     static func requireMatching(basis: ExactQuantity?, inventory: CostBasisInventory) throws {
         guard let basis else { return }
         var total = ExactRational.zero

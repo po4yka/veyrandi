@@ -40,7 +40,6 @@ extension SplitBillTests {
 }
 
 extension SplitBillTests {
-    // F845
     @Test func sharesBelowTheTotalAreRejected() throws {
         let (bill, shares) = try fixture(amounts: ["60", "39"])
         #expect(throws: DomainValidationError.invalidValue("bill shares total")) { try bill.reconciledShares(shares) }

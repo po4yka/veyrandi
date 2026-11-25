@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The registry retains only receipt identity. Original financial provenance belongs to each destination book.
 public struct NativeLocalRestoreReceipt: Hashable, Sendable {
     public let operationID: UUID
     public let canonicalDigest: Data

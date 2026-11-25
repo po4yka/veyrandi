@@ -1,6 +1,5 @@
 import CoreGraphics
 
-/// The block and tile columns of a dashboard (DESIGN.md section 11). The count follows the width, not the device.
 enum NativeBlockFlow {
     static func columns(width: CGFloat, minimum: CGFloat, spacing: CGFloat, limit: Int = .max) -> Int {
         guard width.isFinite, minimum > 0 else { return 1 }
@@ -8,13 +7,11 @@ enum NativeBlockFlow {
         return max(1, min(limit, Int(min(fitting, 1000))))
     }
 
-    /// A block's flow inputs. A spanning block takes the whole row. A block with no height takes no place.
     struct Block {
         let spans: Bool
         let height: (CGFloat) -> CGFloat
     }
 
-    /// Places the blocks row by row in their order. A nil frame is a block with no content.
     static func frames(
         width: CGFloat, minimumColumn: CGFloat, spacing: CGFloat, blocks: [Block]
     ) -> (frames: [CGRect?], height: CGFloat) {

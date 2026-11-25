@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// The Week, Month, and Year control of Analytics.
 public enum NativeAnalyticsRange: String, CaseIterable, Hashable, Sendable {
     case week, month, year
 }
@@ -9,7 +8,6 @@ public enum NativeAnalyticsStatus: Hashable, Sendable {
     case inProgress, ended, upcoming
 }
 
-/// One named period of Analytics. `firstWeekday` is 1 for Monday through 7 for Sunday, as in `NativeOverviewQuery`.
 public struct NativeAnalyticsScope: Hashable, Sendable {
     public let range: NativeAnalyticsRange
     public let period: FinancialDateRange
@@ -52,12 +50,10 @@ public struct NativeAnalyticsScope: Hashable, Sendable {
         return today > period.end ? .ended : .inProgress
     }
 
-    /// The days that have happened. A period that has not started keeps its whole range for future-dated records.
     public func covered(today: FinancialDate) throws -> FinancialDateRange {
         status(today: today) == .inProgress ? try .init(start: period.start, end: today) : period
     }
 
-    /// The days that the Over time and Flow component draws. A year draws its current or last month to date.
     public func chartPeriod(today: FinancialDate) throws -> FinancialDateRange {
         guard range == .year else { return period }
         let last = status(today: today) == .inProgress ? today : period.end
@@ -80,8 +76,6 @@ public struct NativeAnalyticsScope: Hashable, Sendable {
     }
 }
 
-/// The data bounds of every Analytics period stepper. Previous stops at the period of the earliest record, and Next
-/// stops at the current period or the period of the latest future-dated record.
 public struct NativeAnalyticsBounds: Hashable, Sendable {
     public let earliest: FinancialDate?
     public let latest: FinancialDate
@@ -93,7 +87,6 @@ public struct NativeAnalyticsBounds: Hashable, Sendable {
 
     public init(read: FinancialEngineRead, today: FinancialDate) throws {
         let book = read.ledger
-        // A record in Trash is in no report, so it opens no period.
         let days =
             book.events.filter { $0.metadata.state.hasFinancialEffect }.map(\.dates.financialDate)
             + book.openings.filter { $0.metadata.state.hasFinancialEffect }.map(\.date)
@@ -108,7 +101,6 @@ public struct NativeAnalyticsBounds: Hashable, Sendable {
         latest > scope.period.end
     }
 
-    /// Every period inside the bounds, newest first, for the period menu.
     public func scopes(range: NativeAnalyticsRange, firstWeekday: Int) throws -> [NativeAnalyticsScope] {
         var scope = try NativeAnalyticsScope(range: range, containing: latest, firstWeekday: firstWeekday)
         var scopes = [scope]

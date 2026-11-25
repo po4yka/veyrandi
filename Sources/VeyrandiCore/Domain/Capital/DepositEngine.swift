@@ -16,7 +16,6 @@ public struct DepositCalculationInput: Hashable, Sendable {
     public let maturity: FinancialDate
     public let terms: [DepositTerms]
     public let cashFlows: [DepositCashFlow]
-    /// The ledger events that hold the received interest components that the agreement links.
     public let events: [LedgerEvent]
     public init(
         agreement: DepositAgreement, opened: FinancialDate, maturity: FinancialDate,

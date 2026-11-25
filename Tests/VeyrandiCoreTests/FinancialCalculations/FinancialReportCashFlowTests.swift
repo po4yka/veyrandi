@@ -43,7 +43,6 @@ import VeyrandiCore
         #expect(cash.read.query == selected.value?.query)
     }
 
-    // F50: a retained deposit is an expense of the account that held it, and it moves no cash.
     @Test func retainedDepositIsAnExpenseWithoutCashFlow() throws {
         let base = try FinancialEngineFixture()
         let space = base.metadata.spaceID
@@ -77,13 +76,11 @@ import VeyrandiCore
         #expect(retained.accounts == [base.referenceAccount])
         #expect(retained.value?.value == (try ExactRational(ExactDecimal("200"))))
         #expect(try retained.cashFlow?.value == ExactRational(ExactDecimal("0")))
-        // Cash left once, with the exposure, and 300 came back: the retention adds no cash flow.
         #expect(report.totals.cashOutflow.value == (try ExactRational(ExactDecimal("500"))))
         #expect(report.totals.cashInflow.value == (try ExactRational(ExactDecimal("300"))))
         #expect(report.totals.netCashFlow.value == (try ExactRational(ExactDecimal("-200"))))
         #expect(report.totals.netSpending.value == (try ExactRational(ExactDecimal("200"))))
     }
-    /// A retention on a unit of another currency moves no money, so the report needs no rate for it.
     @Test func retainedDepositOnAForeignUnitNeedsNoRate() throws {
         let base = try FinancialEngineFixture()
         let space = base.metadata.spaceID
@@ -111,7 +108,6 @@ import VeyrandiCore
         #expect(report.totals.netSpending.value == (try ExactRational(ExactDecimal("200"))))
     }
 
-    /// An empty movement list has no direction; it must not read as income and expense together.
     @Test func interestWithoutMovementsHasNoFlowKind() throws {
         let base = try FinancialEngineFixture()
         let part = try EventComponent(metadata: base.metadata, purpose: .interest, amount: Money("5", currency: .usd))

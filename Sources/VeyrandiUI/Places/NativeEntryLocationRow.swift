@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Location row of the entry form. The draft keeps the choice, so a new place is added only when the entry
-    /// saves. A transfer has no location.
     struct NativeEntryLocationRow: View {
         let entry: NativeEntrySession
         @State private var open = false

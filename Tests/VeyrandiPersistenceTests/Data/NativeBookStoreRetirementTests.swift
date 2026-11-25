@@ -61,7 +61,6 @@ extension NativeBookStoreRetirementTests {
         let review = try await registry.prepareDeletion(source: source.basis, replacementSpaceID: nil)
         #expect(try await registry.delete(review, at: Date()).cleanup == .deferred)
 
-        // A copy of the folder at another path has new gates, as the same files have after a restart.
         let restarted = folder.deletingLastPathComponent().appending(path: "restart-\(UUID().uuidString)")
         try FileManager.default.copyItem(at: folder, to: restarted)
         defer { try? FileManager.default.removeItem(at: restarted) }

@@ -55,7 +55,6 @@ struct PlanActualState {
         }
     }
     private var zero: ExactQuantity { PlanningEngineArithmetic.zero(context.reportingCurrency) }
-    /// A refund beyond the payments of its cost is data the totals cannot explain, so it is reported, not clamped.
     mutating func requireRefundsWithinPayments() throws {
         let costs = refundedByCost.keys.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }
         for cost in costs {

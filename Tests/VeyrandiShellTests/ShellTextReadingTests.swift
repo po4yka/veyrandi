@@ -112,7 +112,6 @@ struct ShellTextReadingTests {
             ShellTextReading.recognitionCrop(
                 region: CGRect(x: 0.125, y: 0.125, width: 0.25, height: 0.5),
                 rasterSize: CGSize(width: 128, height: 256), orientation: orientation) == expected)
-        // Half the 0.5 line height: 64 pixels of the 256-pixel display height, 32 of the 128 when rotated.
         let margin: CGFloat = [.left, .right, .leftMirrored, .rightMirrored].contains(orientation) ? 32 : 64
         #expect(
             ShellTextReading.observedTextCrop(

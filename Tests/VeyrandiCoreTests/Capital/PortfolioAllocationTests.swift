@@ -3,8 +3,6 @@ import Testing
 
 @testable import VeyrandiCore
 
-/// Whole-number allocation cases worked by hand: values 60 and 40 with targets 0.5 and 0.5 give weights 0.6 and
-/// 0.4, differences 0.1 and -0.1, and rebalance values -10 and 10.
 struct PortfolioAllocationTests {
     let metadata: RecordMetadata
     let context: FinancialCalculationContext
@@ -16,7 +14,6 @@ struct PortfolioAllocationTests {
 
     func asset() -> ScopedReference<Asset> { ScopedReference(spaceID: metadata.spaceID, id: EntityID()) }
 
-    /// One unit of the asset valued at `price` USD.
     func valuation(_ asset: ScopedReference<Asset>, price: String) throws -> AssetValuation {
         let position = try AssetPosition(
             metadata: metadata, asset: asset,

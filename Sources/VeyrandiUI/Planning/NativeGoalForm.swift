@@ -43,7 +43,6 @@
             if case .goal(_, let text, let enabled, let day, let extras) = draft?.content {
                 _amountText = State(initialValue: text); _showDeadline = State(initialValue: enabled)
                 _deadlineDate = State(initialValue: NativeFinancialDay.display(day) ?? Date())
-                // The input holds the reserve and the contribution only while both texts are valid.
                 _reserveText = State(initialValue: extras.reserveText)
                 _monthlyText = State(initialValue: extras.monthlyText)
                 _showMonthly = State(initialValue: extras.monthlyEnabled)
@@ -240,7 +239,6 @@
             else { return nil }
             return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
         }
-        /// The minimum reserve and the monthly contribution, or nil when a typed amount is not valid.
         private var extras: (reserve: Money?, monthly: Money?)? {
             guard let currency = input.currency else { return nil }
             func parse(_ text: String, required: Bool) -> Money?? {
@@ -255,7 +253,6 @@
             guard let monthly = parse(monthlyText, required: true), monthly?.isPositive == true else { return nil }
             return (reserve, monthly)
         }
-        /// The input with the typed reserve and monthly contribution.
         private var completeInput: NativeGoalInput {
             var value = input
             value.minimumReserve = extras?.reserve
@@ -263,7 +260,6 @@
             return value
         }
         static func text(_ money: Money?, locale: Locale) -> String {
-            // The shared input text has no grouping, so the parser reads it in each locale.
             money.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
         }
         private func day(_ date: Date) -> FinancialDate? {
@@ -322,7 +318,6 @@
         var id: UUID { input.operationID }
     }
     private extension NativeGoalForm {
-        /// Active liquid account units in the goal currency.
         var savingsUnits: [AccountUnit] {
             guard let book = ledger.book, let currency = input.currency else { return [] }
             return book.units.filter { unit in

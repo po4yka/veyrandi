@@ -137,8 +137,6 @@ struct AnalysisRecordsTests {
         let evaluation = try CalculationEvaluator.execute(
             program: snapshot.program, basis: snapshot.basis,
             currentReadBasis: snapshot.basis.readBasis, calculatedAt: snapshot.definition.calculatedAt)
-        // The public factory refuses a revised or trashed snapshot, so the manifest check is
-        // exercised on a snapshot that the module-internal initializer builds, as a stored one would be.
         for (changed, expected) in [
             (revised, DomainValidationError.conflict),
             (trashed, DomainValidationError.invalidState("trashed context snapshot")),
@@ -199,7 +197,6 @@ struct AnalysisRecordsTests {
         let run = try AnalysisRun(
             metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
             request: .init(scope: scope, recipients: [], funding: .application))
-        // 2026-09-30T12:00:00Z: calculated before the manifest cutoff, but for the financial cutoff 2026-10-31.
         let earlier = Date(timeIntervalSince1970: 1_790_769_600)
         let snapshot = try contextSnapshot(metadata: metadata, period: nil, calculatedAt: earlier)
         let input = try SnapshotReference(
@@ -210,7 +207,6 @@ struct AnalysisRecordsTests {
         #expect(throws: DomainValidationError.invalidState("context financial cutoff")) {
             try future.validate(run: run, resolvedInputs: resolved)
         }
-        // One day of slack covers every UTC offset, so the run needs no time zone: 2026-10-30T12:00Z allows 10-31.
         let slack = try ContextManifest(
             run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: earlier.addingTimeInterval(30 * 86_400),
             inputs: [input])
@@ -386,7 +382,6 @@ struct AnalysisRecordsTests {
         _ = try ResolvedContextInput(snapshot: snapshot(inputDay: september), disclosure: unbounded)
     }
 
-    /// 2026-11-01T00:00:00Z, one day after the financial cutoff 2026-10-31 that the fixture snapshots use.
     private static let calculatedAt = Date(timeIntervalSince1970: 1_793_491_200)
     private static let cutoff = calculatedAt.addingTimeInterval(1_000)
 

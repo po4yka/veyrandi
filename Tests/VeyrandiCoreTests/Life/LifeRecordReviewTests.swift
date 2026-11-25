@@ -3,7 +3,6 @@ import Testing
 import VeyrandiCore
 
 @Suite struct LifeRecordReviewTests {
-    // F480
     @Test(arguments: [("0", true), ("1", true), ("10", false), ("1.01", false), ("-0.1", false)])
     func manualTaxRateIsAFraction(_ rate: String, _ valid: Bool) throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
@@ -32,7 +31,6 @@ import VeyrandiCore
         }
     }
 
-    // F492
     @Test func selectionOrderDoesNotDependOnInputOrderAcrossSpaces() throws {
         let shared = EntityID<AccountUnit>()
         let first = EntityPointer(ScopedReference(spaceID: SpaceID(), id: shared))
@@ -60,7 +58,6 @@ import VeyrandiCore
         }
     }
 
-    // F479
     @Test(arguments: ["", "other"])
     func unavailableValueNeedsTheSameCoverageReason(_ coverageReason: String) {
         #expect(throws: DomainValidationError.self) {
@@ -94,7 +91,6 @@ import VeyrandiCore
         }
     }
 
-    // F491
     private func apportioned(
         _ context: ScopedReference<Context>, _ amount: String, target: ContextTarget, metadata: RecordMetadata
     ) throws -> ContextLink {
@@ -137,7 +133,6 @@ import VeyrandiCore
         }
     }
 
-    // G-life-6: these links are scope-checked on creation; command validation owns their existence.
     @Test func linksToAnotherSpaceAreRejectedOnCreation() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let foreign = SpaceID()

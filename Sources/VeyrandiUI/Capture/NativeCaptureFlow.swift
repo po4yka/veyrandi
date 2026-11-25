@@ -3,11 +3,9 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One AI-assisted entry method inside the Add sheet: input, review, and the Saved state.
     struct NativeCaptureFlow: View {
         let session: NativeCaptureSession
         let today: FinancialDate
-        /// Opens a draft in the form. The callback runs only after the form has the draft.
         let openForm: (NativeEntryDraft, @escaping @MainActor () -> Void) -> Void
         let back: () -> Void
         let close: () -> Void
@@ -149,7 +147,6 @@
         }
     }
 
-    /// The data path, stated before analysis: the device route sends nothing; a cloud route names its recipient.
     struct NativeCapturePathCaption: View {
         let session: NativeCaptureSession
 
@@ -174,7 +171,6 @@
         }
     }
 
-    /// A route choice appears only when the composition provides a cloud route.
     struct NativeCaptureRoutePicker: View {
         @Bindable var session: NativeCaptureSession
 
@@ -191,7 +187,6 @@
         }
     }
 
-    /// The failure line under the input, with the cause and what to do next.
     struct NativeCaptureFailureText: View {
         let failure: NativeCaptureSession.Failure?
 
@@ -248,7 +243,6 @@
     }
 
     extension View {
-        /// In hidden mode an unfocused text field shows its digits as dots, as the amount field of the form does.
         func nativeCaptureMasked(_ masked: Bool, text: String) -> some View {
             opacity(masked && !text.isEmpty ? 0 : 1)
                 .overlay(alignment: .topLeading) {
@@ -261,7 +255,6 @@
         }
     }
 
-    /// Returns to a review that waits while one of its cards is open in the form.
     struct NativeCaptureParkedButton: View {
         let session: NativeCaptureSession
         let resume: () -> Void
@@ -278,7 +271,6 @@
         }
     }
 
-    /// A saved record whose image or trip link was not kept. The record itself is saved.
     struct NativeCaptureSaveNotes: View {
         let session: NativeCaptureSession
 
@@ -294,7 +286,6 @@
         }
     }
 
-    /// The one docked action of an input step.
     struct NativeCaptureDock<Label: View>: View {
         let enabled: Bool
         let identifier: String
@@ -314,7 +305,6 @@
         }
     }
 
-    /// The status of reading or analysis, with Cancel.
     struct NativeCaptureProgress: View {
         let session: NativeCaptureSession
 
@@ -356,9 +346,6 @@
         }
     }
 
-    /// The status of a document run (receipt, photo, bank file): the readable status and Cancel without the
-    /// Thinking Orb. A bank file has no preview, so the scan sweep crosses this row; a receipt shows the sweep
-    /// over its image.
     struct NativeDocumentRunStatus: View {
         let label: LocalizedStringResource
         let sweeps: Bool

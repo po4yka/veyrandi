@@ -41,7 +41,6 @@
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(!saved)
-            // A review that was not saved does not stay in Unfinished changes after the form closes.
             .onDisappear { Task { await submission?.close() } }
             .onChange(of: saved) { _, value in
                 if value { undoNotice?.postEdit(prior: input.original, ledger: ledger) }

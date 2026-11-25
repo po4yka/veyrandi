@@ -2,7 +2,6 @@ import CoreGraphics
 import UIKit
 import XCTest
 
-/// Checks static toolbar rendering in each system appearance, including the native bordered-prominent style.
 @MainActor
 final class ShellAddInkTests: XCTestCase {
     func testAddInkInLightAppearance() async throws {
@@ -98,8 +97,6 @@ final class ShellAddInkTests: XCTestCase {
         } catch { XCTFail("Could not read actual input-method ink: \(error)") }
     }
 
-    /// The central half excludes the rounded boundary, glare, and shadow. It intersects the compact plus/text
-    /// content and the regular-width plus. Colors come from the selected ShellTintInk asset, not a reference image.
     private func inkCounts(in image: CGImage) throws -> (white: Int, dark: Int, total: Int) {
         let width = image.width
         let height = image.height
@@ -120,10 +117,7 @@ final class ShellAddInkTests: XCTestCase {
             for column in (width / 4)..<(width - width / 4) {
                 let index = (row * width + column) * 4
                 XCTAssertEqual(bytes[index + 3], 255, "The native content pixels must be opaque.")
-                // Native white ink measured 249/255/255 (6.82:1 on the Slate light tint); eight levels cover that
-                // vibrancy and rounding. The same bound also rejects native white ink in dark appearance.
                 if matches(bytes, at: index, rgb: [255, 255, 255], tolerance: 8) { white += 1 }
-                // The dark on-tint ink #0A1723 of the default palette in docs/design/color-tokens.json.
                 if matches(bytes, at: index, rgb: [10, 23, 35], tolerance: 2) { dark += 1 }
                 total += 1
             }

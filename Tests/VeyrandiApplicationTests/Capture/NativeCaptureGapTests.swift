@@ -11,7 +11,6 @@ private func input(
         categoryNames: [])
 }
 
-/// Wordings that the capture reader met without a result, and the cut of a long message.
 struct NativeCaptureGapTests {
     @Test("A receipt total reads after ИТОГ and after a colon with no space")
     func totalWords() throws {
@@ -42,7 +41,6 @@ struct NativeCaptureGapTests {
         let item = try #require(NativeCaptureParser.parse(try input("Taxi USD100")).items.first)
         #expect(item.amount == (try ExactDecimal("100")))
         #expect(item.currencyCode == "USD")
-        // Three other capital letters before a number are a reference, not an amount.
         #expect(NativeCaptureParser.parse(try input("Order ABC123")).items.isEmpty)
     }
 
@@ -78,16 +76,13 @@ struct NativeCaptureGapTests {
         #expect(cheese.currencyCode == nil)
         #expect(cheese.issues.isEmpty)
         #expect(try item("3 pound steak $12").amount == (try ExactDecimal("12")))
-        // The only number of a passage is its amount.
         let alone = try item("2 pounds cheese")
         #expect(alone.amount == (try ExactDecimal("2")))
         #expect(alone.currencyCode == "GBP")
-        // A function word after the unit is not a product, and two such numbers are still two amounts.
         let paid = try item("paid 20 pounds for 2 pounds cheese")
         #expect(paid.amount == (try ExactDecimal("20")))
         #expect(paid.currencyCode == "GBP")
         #expect(try item("20 pounds dinner 5 pounds tip").issues == [.severalAmounts])
-        // A bare count is not a price, so the pounds stay an amount.
         #expect(try item("25 pounds taxi for 2 people").issues == [.severalAmounts])
     }
 

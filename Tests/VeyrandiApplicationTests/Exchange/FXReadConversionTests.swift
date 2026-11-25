@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Age rule of `FXRead.conversion` and `FXRead.bankConversion`, with the default limit of four days.
 struct FXReadConversionTests {
     static func today() throws -> FinancialDate { try FinancialDate(year: 2026, month: 10, day: 10) }
 
@@ -115,8 +114,6 @@ struct FXReadConversionTests {
         #expect(earlier.multiplier == ExactRational(try ExactDecimal("2.5")))
     }
 
-    /// `stale` and `staleCurrencies` judge each currency by its newest row. A conversion needs both legs on
-    /// one date, so a pair can be unusable while no currency is stale.
     @Test func pairUsabilityFollowsTheSameDateRuleNotThePerCurrencyStaleness() async throws {
         let currencies: Set<String> = ["USD", "EUR", "GEL"]
         let split = try await Self.read(

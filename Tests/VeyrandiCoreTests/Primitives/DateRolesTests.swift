@@ -5,7 +5,7 @@ import VeyrandiCore
 struct DateRolesTests {
     @Test("The local day of an instant uses only canonical zones")
     func localDayOfAnInstant() throws {
-        let instant = Date(timeIntervalSince1970: 1_793_656_800)  // 2026-11-02 22:00 UTC
+        let instant = Date(timeIntervalSince1970: 1_793_656_800)
         #expect(try DomainTimeZone.day(of: instant, in: "UTC") == FinancialDate(year: 2026, month: 11, day: 2))
         #expect(try DomainTimeZone.day(of: instant, in: "Asia/Tbilisi") == FinancialDate(year: 2026, month: 11, day: 3))
         for zone in ["EST", "IST", "Mars/Olympus"] { #expect(try DomainTimeZone.day(of: instant, in: zone) == nil) }
@@ -49,12 +49,10 @@ struct DateRolesTests {
     @Test("Captured event accepts an instant that matches the local date and time in its zone")
     func instantMatchesLocalTime() throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
-        // Asia/Tokyo is UTC+9 without daylight saving: 14:30Z is 23:30 on the same local day.
         let time = try LocalTime(hour: 23, minute: 30, nanosecond: 500)
         let event = try CapturedLocalEvent(
             date: day, time: time, timeZoneIdentifier: "Asia/Tokyo", instant: instant("2026-10-03T14:30:00Z"))
         #expect(event.instant == (try instant("2026-10-03T14:30:00Z")))
-        // The sub-second part is not compared.
         _ = try CapturedLocalEvent(
             date: day, time: time, timeZoneIdentifier: "Asia/Tokyo", instant: instant("2026-10-03T14:30:00.9Z"))
     }
@@ -63,7 +61,6 @@ struct DateRolesTests {
     func instantContradictsLocalTime() throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
         let time = try LocalTime(hour: 23, minute: 30)
-        // 15:30Z is 00:30 on 2026-10-04 in Tokyo.
         for iso in ["2026-10-03T15:30:00Z", "2026-10-03T14:31:00Z", "2026-10-03T14:30:01Z", "2026-10-02T14:30:00Z"] {
             #expect(throws: DomainValidationError.invalidValue("captured event time")) {
                 try CapturedLocalEvent(
@@ -81,7 +78,6 @@ struct DateRolesTests {
             try CapturedLocalEvent(
                 date: day, timeZoneIdentifier: "Asia/Tokyo", instant: self.instant("2026-10-03T15:30:00Z"))
         }
-        // No instant: the local entry is kept as typed.
         _ = try CapturedLocalEvent(date: day, time: LocalTime(hour: 23, minute: 30), timeZoneIdentifier: "Asia/Tokyo")
     }
 }

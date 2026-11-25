@@ -4,18 +4,14 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Split purchase: classify exact parts of one expense. The remainder follows each keystroke. While amounts are
-    /// hidden, an amount field shows only what the person types into it now, and part notes stay closed.
     struct NativeRecordSplitEditor: View {
         private struct Part: Identifiable {
             let id = UUID()
             var amount = ""
             var category: EntityID<VeyrandiCore.Category>?
-            /// Owner decision 2026-11-08: the other account that this part moves money to. It is not spending.
             var transfer: EntityID<AccountUnit>?
             var note = ""
         }
-        /// What a part is: spending in a category, or a transfer to another account of the person.
         private enum Use: Hashable {
             case category(EntityID<VeyrandiCore.Category>?)
             case transfer(EntityID<AccountUnit>)
@@ -56,7 +52,6 @@
                 stackContent
             }
             .interactiveDismissDisabled()
-            // A refused save leaves no kept review after the form closes.
             .onDisappear { Task { await commit.release(ledger: ledger) } }
             .onChange(of: focused) { _, _ in typed.removeAll() }
             .onChange(of: hidden) { _, _ in
@@ -64,15 +59,12 @@
             }
         }
 
-        /// The amount, or the masked amount while amounts are hidden.
         private func shown(_ money: Money) -> String {
             hidden
                 ? String(HeroFigure.parts(for: .hidden(money.currency), locale: locale).characters)
                 : Localizer(locale: locale).money(money)
         }
 
-        /// While amounts are hidden, a field shows only what the person types into it while it has focus.
-        /// A binding of a removed part can still be read once, so each closure checks that its part is there.
         private func amountBinding(_ index: Int) -> Binding<String> {
             let id = parts[index].id
             return Binding(
@@ -90,7 +82,6 @@
 
         @ViewBuilder private var stackContent: some View {
             Form {
-                // Retry reads the form again, so an edit after a failed save is not replaced by the older input.
                 NativeRecordCommitFailure(commit: commit) { confirm() }
                 Section {
                     NativeTransactionRow(event: event)
@@ -168,7 +159,6 @@
             .accessibilityIdentifier("native.record.split.remainder")
         }
 
-        /// Adds what is left of the record to this part.
         private func useRemainder(_ index: Int) {
             let others = amounts.enumerated().filter { $0.offset != index }.compactMap(\.element)
             guard let left = try? NativeRecordSplit.remainder(of: event, amounts: others), left.isPositive else {
@@ -234,9 +224,6 @@
             }
         }
 
-        /// At accessibility text sizes, a menu picker cuts a long category name. There the row shows the label and
-        /// the name on their own wrapped lines, and the same choices open from a menu. The choices end with the other
-        /// accounts in the same currency, for a part that moves money there.
         @ViewBuilder private func categoryRow(_ index: Int) -> some View {
             let picker = Picker(selection: use(index)) {
                 Text.shell("Uncategorized").tag(Use.category(nil))
@@ -273,7 +260,6 @@
             }
         }
 
-        /// Other active accounts in the currency of the record. The account of the record is left out.
         private var destinations: [AccountUnit] {
             guard let movement = event.movements.first, let currency else { return [] }
             return (ledger.book?.units ?? []).filter {
@@ -312,7 +298,6 @@
             }
         }
 
-        /// While amounts are hidden, the part note stays closed.
         @ViewBuilder private func noteRow(_ index: Int) -> some View {
             if hidden {
                 LabeledContent {
@@ -334,7 +319,6 @@
         }
     }
 
-    /// Undo split previews the classification change and restores the source once.
     struct NativeRecordUndoSplitSheet: View {
         let event: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
@@ -374,7 +358,6 @@
                 }
             }
             .interactiveDismissDisabled(commit.saving || commit.failure == .unknownOutcome)
-            // A refused save leaves no kept review after the form closes.
             .onDisappear { Task { await commit.release(ledger: ledger) } }
         }
 

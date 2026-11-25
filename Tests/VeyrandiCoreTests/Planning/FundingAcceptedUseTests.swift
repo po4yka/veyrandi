@@ -64,7 +64,6 @@ struct FundingAcceptedUseTests {
             metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id),
             money: Money("60", currency: .eur), kind: .consumed(reference))
         records.uses.append(duplicateShare)
-        // Stored uses above the record amount do not count, and the run names the record (owner decision 1).
         #expect(try fundingRun(basis: basis, records: records).inactiveConsumption == [reference])
     }
 

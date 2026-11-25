@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// N12: a holding after a conversion follows the later actions and the price of its new asset.
 struct InvestmentConversionChainTests {
     @Test func aConvertedHoldingFollowsItsNewAsset() throws {
         let scenario = try HoldingScenario(quantity: "3", cost: "30")
@@ -13,7 +12,6 @@ struct InvestmentConversionChainTests {
                 metadata: scenario.metadata, asset: target, date: CapitalCalculationFixture.date(day),
                 kind: .split(ratio: HoldingExpect.decimal("5")))
         }
-        // A split of the target before the conversion is not history of this holding.
         let earlier = try targetSplit(day: 1)
         let later = try targetSplit(day: 3)
         let source = try InvestmentAsset(asset: scenario.assetRecord, actions: [conversion])
@@ -27,7 +25,6 @@ struct InvestmentConversionChainTests {
         #expect(plan.chainActions(asset: source, assets: [source]).map(\.id) == [conversion.id])
 
         let input = plan.holdingInput(asset: source, assets: assets, events: [], units: [])
-        // The holding input also keeps the earlier split of the target: a valuation must not use an older quote.
         #expect(Set(input.actions.map(\.id)) == [conversion.id, earlier.id, later.id])
         let holding = try #require(try scenario.evaluate(input).value)
         #expect(holding.asset == target)

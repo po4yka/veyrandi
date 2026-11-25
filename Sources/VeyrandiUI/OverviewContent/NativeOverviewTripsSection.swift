@@ -12,11 +12,9 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var creating = false
-        /// The ink on the tint fill; a disabled button keeps the system disabled style.
         private var enabledInk: AnyShapeStyle {
             content?.value == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(ShellTint.ink(for: palette))
         }
-        /// A label on two or more lines needs a rounded rectangle; a capsule clips its corners.
         private var buttonShape: ButtonBorderShape {
             textSize.isAccessibilitySize ? .roundedRectangle(radius: Lumen.innerRadius) : .capsule
         }
@@ -54,10 +52,6 @@
         }
     }
 
-    /// The context card of a trip: one object on the Lumen trip ground, in the system ink. The cover above gives
-    /// the name, the dates, and the countdown or the trip day; a perforation separates the cost part below, which
-    /// gives the spent amount, its share of the plan, and the spent-of-planned track with today in the trip
-    /// dates.
     struct NativeOverviewTripCard: View {
         let trip: NativeOverviewTrip
         @Environment(\.amountsHidden) private var hidden
@@ -120,10 +114,6 @@
             .padding(16)
         }
 
-        /// The spent figure in the Lumen figure style with its share of the plan at the trailing edge, then the
-        /// plan. At an accessibility text size the large figure would take most of the screen, so one sentence
-        /// gives both amounts. VoiceOver reads the spoken amounts in one sentence; the share repeats them, so it
-        /// is not read.
         private func spentReadout(
             _ spent: QuantizedMoney, estimated: Bool, share: Decimal?, over: Bool
         ) -> some View {
@@ -145,7 +135,6 @@
                         if let share, share >= 0 {
                             Text(verbatim: percent(share, approximate: approximate))
                                 .font(Lumen.figureFont(17, weight: .medium, relativeTo: .body))
-                                // The track decides the overspend, so the percent and the track agree.
                                 .foregroundStyle(over ? Lumen.overspend : Lumen.secondaryInk)
                                 .lineLimit(1).fixedSize()
                         }
@@ -158,19 +147,15 @@
             .accessibilityLabel(Text.shell("\(spokenSpent) spent of \(spokenPlanned) planned"))
         }
 
-        /// The passed part of the trip dates during the trip; the date fraction is geometry only.
         private var today: Double? {
             guard
                 case .inProgress(let day, let count) = NativeOverviewContextCover.phase(
                     trip.definition.dates, today: NativeFinancialDay.from(referenceDate ?? Date())),
                 count > 0
             else { return nil }
-            // The tick stands in the middle of today.
             return (Double(day) - 0.5) / Double(count)
         }
 
-        /// The spent amount over the plan, quantized once to `scale` decimals: six for the track, two for the
-        /// whole percent. It is `nil` when the trip has no positive plan.
         private func share(_ spent: Money, scale: Int) -> Decimal? {
             guard trip.definition.budget.isPositive,
                 let share = try? ExactRational(spent.amount).divided(by: ExactRational(trip.definition.budget.amount)),
@@ -179,13 +164,10 @@
             return value.value.decimalValue
         }
 
-        /// The share as the fill of the track, in 0...1.
         private static func fraction(_ share: Decimal) -> Double {
             min(1, max(0, NSDecimalNumber(decimal: share).doubleValue))
         }
 
-        /// The share, already at two decimals, as a whole percent (DESIGN.md section 4); Russian keeps the narrow
-        /// no-break space.
         private func percent(_ share: Decimal, approximate: Bool) -> String {
             let value = share.formatted(.percent.locale(locale).precision(.fractionLength(0)))
                 .replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
@@ -193,7 +175,6 @@
         }
     }
 
-    /// The perforation of a ticket between the cover and the cost part of the trip card. It is decorative.
     private struct NativeTripPerforation: View {
         let color: Color
 

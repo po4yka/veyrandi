@@ -1,23 +1,17 @@
-/// Lookup tables built once per evaluation, so each period reads only its own events.
 struct BudgetSpendingIndex {
-    /// An event that can carry spending, with the components that count as consumption.
     struct Entry {
         let order: Int
         let event: LedgerEvent
-        /// The day on the selected date basis, or nil when the event has none.
         let day: FinancialDate?
         let consumed: [EventComponent]
     }
 
     let accounts: [EntityID<AccountUnit>: ScopedReference<Account>]
     let links: BudgetLinkIndex
-    /// True when an effective inclusion rule is restricted by category.
     let restrictsByCategory: Bool
     private let categoryRecords: [EntityID<Category>: Category]
     private let includeDescendants: Bool
-    /// Entries with a day on the selected basis up to the cutoff, ordered by day and then by ledger position.
     private let dated: [(day: FinancialDate, entry: Entry)]
-    /// Entries with consumption and no day on the selected basis.
     private let undated: [Entry]
 
     init(_ input: BudgetCalculationInput, cutoff: FinancialDate) throws {
@@ -48,7 +42,6 @@ struct BudgetSpendingIndex {
         self.undated = undated
     }
 
-    /// Returns the entries of `range` and every undated entry, in ledger order.
     func entries(in range: FinancialDateRange) -> [Entry] {
         var low = 0
         var high = dated.count
@@ -64,7 +57,6 @@ struct BudgetSpendingIndex {
         return found.sorted { $0.order < $1.order }
     }
 
-    /// Returns the category and, when descendants count, its ancestors, which are the categories a rule can name.
     func categories(_ category: ScopedReference<Category>?) -> Set<ScopedReference<Category>> {
         guard let category else { return [] }
         guard includeDescendants else { return [category] }
@@ -73,8 +65,6 @@ struct BudgetSpendingIndex {
 }
 
 extension BudgetEngine {
-    /// The category and its ancestors in `records`: the categories whose selection includes the category when
-    /// descendants count (F-035). A parent cycle stops at the first category seen again.
     public static func lineage(
         of category: ScopedReference<Category>, records: [EntityID<Category>: Category]
     ) -> Set<ScopedReference<Category>> {
@@ -87,7 +77,6 @@ extension BudgetEngine {
     }
 }
 
-/// Tag and context links of one evaluation, indexed by target.
 struct BudgetLinkIndex {
     private let tagsByTarget: [ClassificationTarget: Set<ScopedReference<Tag>>]
     private let contextsByEvent:

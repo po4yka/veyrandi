@@ -3,13 +3,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The review step: row counts, the new accounts, every row with its state, and the one import button.
     struct NativeBankImportReview: View {
         @Bindable var session: NativeBankImportSession
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
-        /// The review lists this many rows; the counts and the import cover every row.
         static let shownRows = 300
 
         var body: some View {
@@ -63,7 +61,6 @@
             .accessibilityIdentifier("native.import.summary")
         }
 
-        /// One tick box for each Repeat proposal. Only a ticked one creates a repeating payment.
         private func repeatSection(_ preview: NativeImportPreview) -> some View {
             Section {
                 ForEach(preview.repeats) { plan in

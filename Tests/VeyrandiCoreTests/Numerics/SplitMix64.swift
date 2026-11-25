@@ -1,4 +1,3 @@
-/// Deterministic generator for seeded tests. The sequence depends only on the seed.
 struct SplitMix64: RandomNumberGenerator {
     private var state: UInt64
 

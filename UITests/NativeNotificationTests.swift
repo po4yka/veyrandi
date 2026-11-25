@@ -2,7 +2,6 @@ import CoreGraphics
 import Foundation
 import XCTest
 
-/// Real local notification controls, with synthetic isolated app data.
 @MainActor
 final class NativeNotificationTests: XCTestCase {
     func testDailyLoggingAuthorizationAndPendingReadback() async {

@@ -66,7 +66,6 @@ enum NativeLockComposition {
             }
         }
 
-        /// Test authentication is restricted to the explicitly isolated test-store namespace.
         private static var testStoreID: UUID? {
             let args = ProcessInfo.processInfo.arguments
             guard let index = args.firstIndex(of: "-native-test-store"), args.indices.contains(index + 1) else {
@@ -80,7 +79,6 @@ enum NativeLockComposition {
 #if DEBUG
     @MainActor
     private final class NativeTestAuthenticator: DeviceAuthenticator {
-        /// The replies in request order. The last reply repeats.
         private var results: [DeviceAuthenticationResult]
         private var generation: UInt = 0
 

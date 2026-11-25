@@ -1,6 +1,5 @@
 import XCTest
 
-/// Widget links that the host app opens from the system.
 @MainActor
 final class NativeSurfaceLinkTests: XCTestCase {
     func testUpcomingLinkOpensThePlanningAgenda() async throws {
@@ -22,7 +21,6 @@ final class NativeSurfaceLinkTests: XCTestCase {
 }
 
 extension NativeBackupTests {
-    /// A restored backup is a second real space; a widget link for the first space switches back to it.
     func testSurfaceLinkOpensAnotherRestoredSpace() async throws {
         let identity = UUID().uuidString
         let app = launchShell(ShellLaunch.english + ["-native-test-store", identity])
@@ -45,7 +43,6 @@ extension NativeBackupTests {
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(avatar.label.contains(secondName), "The restored space must be open: \(avatar.label)")
 
-        // With two spaces, the avatar menu lists both spaces and Settings. Choosing a space opens it.
         for (target, expectsSecond) in [("Personal", false), (secondName, true)] {
             avatar.tap()
             XCTAssertNotNil(menuEntry("Settings", in: app), "The avatar menu must show Settings.")
@@ -59,14 +56,11 @@ extension NativeBackupTests {
             XCTAssertEqual(changed, .completed, "Choosing \(target) must open it: \(avatar.label)")
         }
 
-        // The first space has the test store identity as its space identifier.
         app.open(try SurfaceLink.url("accounts", space: identity))
-        // A pushed page has no avatar. The avatar of the root below it names the open space.
         let space = app.buttons["shell.toolbar.avatar"]
         let accounts = app.shellElement("native.accounts")
         let shown = accounts.waitForExistence(timeout: shellTimeout)
         if shown {
-            // The avatar of the root stays in the tree while the page moves in. Go back only from the complete page.
             XCTAssertTrue(space.waitForNonExistence(timeout: shellTimeout), "A pushed page must have no avatar.")
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
@@ -84,7 +78,6 @@ extension NativeBackupTests {
     }
 }
 
-/// The URL of a system surface link, in the form the widgets write.
 enum SurfaceLink {
     static func url(_ path: String, space: String) throws -> URL {
         try XCTUnwrap(URL(string: "veyrandi://open/\(path)?space=\(space)"))
@@ -93,7 +86,6 @@ enum SurfaceLink {
 
 @MainActor
 extension XCTestCase {
-    /// The test store identity, which is also the space identifier of that store.
     func testStoreIdentity(of app: XCUIApplication) -> String? {
         let arguments = app.launchArguments
         guard let index = arguments.firstIndex(of: "-native-test-store"), arguments.indices.contains(index + 1)

@@ -3,11 +3,8 @@
     public import SwiftUI
     import VeyrandiApplication
 
-    /// The changes of one app version, as a list. After an update the list also holds the changes of each version
-    /// that the update skipped.
     struct NativeWhatsNewList: View {
         let version: String
-        /// The last version whose notes the person saw, or nil for the notes of `version` only.
         var lastSeen: String?
 
         var body: some View {
@@ -34,7 +31,6 @@
         }
     }
 
-    /// The What's new sheet with a version title and a Done button.
     struct NativeWhatsNewSheet: View {
         let version: String
         var lastSeen: String?
@@ -55,8 +51,6 @@
     }
 
     extension View {
-        /// Shows What's new once after an update with visible changes. It never shows at first launch, over the
-        /// Add sheet or another sheet, or over the app lock. A deferred sheet shows when the obstacle clears.
         public func nativeWhatsNew(shell: ShellState, lock: AppLockSession, namespace: UUID?) -> some View {
             modifier(NativeWhatsNewModifier(shell: shell, lock: lock, namespace: namespace))
         }

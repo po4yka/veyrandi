@@ -4,9 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The summary sentences outside Overview (DESIGN.md section 4): the Planning lead, the net worth block of
-    /// Capital, a trip or event page, and the work insight detail. Each states one fact that its hero does not show.
-    /// Data spans use the label color. Hidden mode names the subject and shows no amount, sign, or direction word.
     struct NativeSentenceText: View {
         let text: Text
         let identifier: String
@@ -18,12 +15,10 @@
         }
     }
 
-    /// One data span: the label color, and ≈ before an estimated amount.
     private func span(_ value: String, estimated: Bool = false) -> Text {
         Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).foregroundStyle(.primary)
     }
 
-    /// A date does not break between its day and its month (DESIGN.md section 4).
     private func day(_ date: FinancialDate) -> String {
         (NativeFinancialDay.display(date)?.formatted(.dateTime.day().month()) ?? "")
             .replacingOccurrences(of: " ", with: "\u{00A0}")
@@ -31,7 +26,6 @@
 
     @MainActor private var bundle: Bundle { VeyrandiTypography.localizationBundle }
 
-    /// "You spent €372.00 of your €400.00 limit through 24 Sep, with 6 days left."
     struct NativePlanningLeadSentence: View {
         let lead: NativePlanningLead
         @Environment(\.amountsHidden) private var hidden
@@ -58,7 +52,6 @@
         }
     }
 
-    /// The change of the net worth since the last month end, with its cash flow and valuation parts.
     struct NativeNetWorthSentence: View {
         let capital: NativeOverviewCapital
         let period: FinancialDateRange
@@ -69,7 +62,6 @@
             if let text { NativeSentenceText(text: text, identifier: "native.capital.sentence") }
         }
 
-        /// `nil` when the period of the read does not reach today, because its change would not end at the hero.
         private var text: Text? {
             if hidden { return Text("Net worth: amounts as of \(span(day(capital.asOf))) are hidden.", bundle: bundle) }
             guard capital.netWorth != nil else {
@@ -105,7 +97,6 @@
         }
     }
 
-    /// The recorded spending of a trip or event against its planned budget, in the currency of the plan.
     struct NativeTripSentence: View {
         let trip: NativeOverviewTrip
         let projection: NativeOverviewTripProjection?
@@ -136,11 +127,9 @@
         }
     }
 
-    /// The share of the net pay that the purchase of a work insight takes.
     struct NativeWorkSentence: View {
         let name: String
         let cost: Money
-        /// The formatted share, with ≈ when it is rounded or converted.
         let share: String?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale

@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The questions that an empty conversation offers, computed from the scope. A tap sends the question without
-    /// its figure.
     struct AskAISuggestionsSection: View {
         let units: Set<EntityID<AccountUnit>>
         let period: NativeSpendingRequest.Period?
@@ -46,7 +44,6 @@
             }
         }
 
-        /// The sentence of a suggestion with its category and figure in the emphasis of the summary sentence.
         private func text(_ suggestion: NativeAskAISuggestion, say: Localizer) -> AttributedString {
             var text = AttributedString(NativeAskAISuggestionText.question(suggestion, hidden: hidden, say: say))
             for part in NativeAskAISuggestionText.emphasis(suggestion, hidden: hidden, say: say) {

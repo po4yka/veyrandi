@@ -17,7 +17,6 @@ struct DebtCalculationState {
         var nextCharge = 0
         let boundaries = try dates(to: cutoff)
         for (index, date) in boundaries.enumerated() {
-            // A fee earns no interest, so it joins the balance at the first boundary on or after its date.
             while nextCharge < charges.count, charges[nextCharge].date <= date {
                 fees = try fees.adding(ExactRational(charges[nextCharge].amount.amount))
                 nextCharge += 1
@@ -49,7 +48,6 @@ struct DebtCalculationState {
             writtenOff: quantity(totals[2]))
     }
 
-    /// A portion paid above what was owed is credit. The owed amount never goes negative.
     private func clampToCredit(_ owed: inout ExactRational, overpayment: inout ExactRational) throws {
         guard owed.isNegative else { return }
         overpayment = try overpayment.subtracting(owed)

@@ -1,6 +1,5 @@
 import Foundation
 
-/// Exact review facts calculated from one accepted ledger generation and the proposed actual.
 public struct DebtRepaymentProjection: Hashable, Sendable {
     public let before: DebtPosition
     public let after: DebtPosition

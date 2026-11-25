@@ -93,7 +93,6 @@ struct OverviewChartGeometryTests {
 
     @Test(arguments: [0.99, 0.996, Double(1).nextDown])
     func incompleteGoalRingKeepsTwoStrokeWidthsOfCenterlineGap(fraction: Double) {
-        // EUR996 / EUR1000 is 99.6%; its compact label is floored to 99%.
         let diameter = 88.0, lineWidth = 10.0
         let trim = OverviewChartGeometry.progressRingTrim(
             fraction: fraction, diameter: diameter, lineWidth: lineWidth)

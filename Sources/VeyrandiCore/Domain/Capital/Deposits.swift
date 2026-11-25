@@ -67,8 +67,6 @@ public struct DepositAgreement: DomainEntity, Hashable, Sendable {
 }
 
 extension DepositAgreement {
-    /// Checks that each received-interest link names an active interest component of the supplied events,
-    /// and that the event of that component is dated inside `range`, the dates of the deposit.
     public func validateReceivedInterest(_ events: [LedgerEvent], within range: FinancialDateRange) throws {
         let holders = Dictionary(
             events.flatMap { event in event.components.map { ($0.id, event) } }, uniquingKeysWith: { first, _ in first }

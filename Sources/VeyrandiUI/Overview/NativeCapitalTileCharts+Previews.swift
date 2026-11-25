@@ -2,14 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// Synthetic tile data in EUR; today is 24 September 2026. The six months are April to September.
-    ///
-    /// - Gains: the monthly changes 530.00, 510.00, 430.00, 340.00, 223.22, and 2075.78, all above zero.
-    /// - Loss month: the changes 530.00, -1334.22, 430.00, 0.00, 223.22, and 2075.78. May hangs below the zero
-    ///   line, the other columns rise from it, and July is a valid zero that draws its track only.
-    /// - Missing month: the change of June is unavailable, because the June net worth is incomplete, so its track is
-    ///   dashed.
-    /// - Liabilities: 2520.00 on 30 April down to 1920.00 on 24 September, with a missing June in the second line.
     private enum CapitalTilePreviewFixture {
         static let dates: [FinancialDate] = [(4, 30), (5, 31), (6, 30), (7, 31), (8, 31), (9, 24)]
             .compactMap { try? FinancialDate(year: 2026, month: $0.0, day: $0.1) }
@@ -32,7 +24,6 @@
             months(["530.00", "510.00", nil, "340.00", "223.22", "2075.78"])
         }
 
-        /// The liabilities as the Liabilities tile maps them; the last point is today, the current period.
         static func line(_ amounts: [String?]) -> [NativeTrendPoint] {
             zip(dates, amounts).enumerated().map { index, pair in
                 let value = money(pair.1).map { OverviewPresentation.geometry($0) }
@@ -51,7 +42,6 @@
         }
     }
 
-    /// A tile-sized frame: 100 pt high on the secondary background, as the Overview tile draws it.
     private struct TileFrame<Content: View>: View {
         let title: String
         @ViewBuilder let content: Content

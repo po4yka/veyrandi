@@ -67,7 +67,6 @@ struct VeyrandiCLITests {
         let output = try await VeyrandiCLI.run(["capture", "coffee", "4.50"], input: { Data() })
         let items = try object(output.text, "items")
         let first = try #require(items.first)
-        // Amounts print in the canonical exact form, so 4.50 is 4.5.
         #expect(first["amount"] as? String == "4.5")
         #expect(first["name"] as? String == "coffee")
         #expect(first["kind"] as? String == "expense")

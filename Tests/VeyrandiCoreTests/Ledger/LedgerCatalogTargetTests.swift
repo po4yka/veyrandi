@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// The book refuses a rule or a template that names a record the catalog does not hold.
 struct LedgerCatalogTargetTests {
     private let fixture: LedgerFixture
     private let book: LedgerBook

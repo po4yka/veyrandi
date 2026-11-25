@@ -51,7 +51,6 @@ import VeyrandiCore
         }
     }
 
-    // F841: the report applies a cap; the full-total rule belongs to ContextLink.validateFullyApportioned.
     @Test(arguments: [("30", "20", false), ("60", "40", true)])
     func partialSharesPassTheReportCapButNotTheFullTotalRule(
         _ first: String, _ second: String, _ fullyApportioned: Bool
@@ -126,10 +125,6 @@ import VeyrandiCore
         #expect(captured.contains(EntityPointer(ScopedReference(spaceID: base.metadata.spaceID, id: split.id))))
     }
 
-    // MARK: Events with components in several currencies
-
-    /// A 100 USD expense and a 10 EUR fee in one event, linked to one context. The reporting currency is
-    /// USD and the fee has no rate, so its value stays unknown.
     private struct MixedCurrencyEvent {
         let scenario: FinancialReportFlowCompletenessTests.Scenario
         let event: LedgerEvent

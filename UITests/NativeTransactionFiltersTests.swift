@@ -20,7 +20,6 @@ final class NativeTransactionFiltersTests: XCTestCase {
         XCTAssertTrue(header.label.contains("Today"), header.label)
         XCTAssertTrue(header.label.contains("32.50"), header.label)
 
-        // The minimum keeps one record, and its removable token brings the other record back.
         openFilters(in: app)
         let minimum = app.textFields["native.transactions.filter.minimum"]
         reveal(minimum, in: app)
@@ -37,7 +36,6 @@ final class NativeTransactionFiltersTests: XCTestCase {
         let restored = "\(summary.label) \(summary.value as? String ?? "")"
         XCTAssertTrue(restored.contains("2 records"), restored)
 
-        // Hidden mode shows the count, no amount, no direction and no Amount filter.
         await setPrivacy(true, in: app)
         let hidden = "\(summary.label) \(summary.value as? String ?? "")"
         XCTAssertTrue(hidden.contains("2 records"), hidden)
@@ -85,7 +83,6 @@ final class NativeTransactionFiltersTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
         await addExpense("12.50", note: "Lunch note", in: app)
-        // A draft shows above the records and resumes in the form.
         app.shellElement("shell.toolbar.add").tap()
         app.shellElement("native.entry.manual").tap()
         chooseAccount(in: app)
@@ -106,7 +103,6 @@ final class NativeTransactionFiltersTests: XCTestCase {
         app.buttons["Save draft and close"].tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
 
-        // A calendar day becomes one removable Day token.
         chooseRootMoreItem("shell.more.calendar", in: app)
         let today = Calendar(identifier: .gregorian).component(.day, from: Date())
         let cell = app.buttons["native.calendar.day.\(today)"]
@@ -122,7 +118,6 @@ final class NativeTransactionFiltersTests: XCTestCase {
         app.buttons["native.transactions.token.day.remove"].tap()
         XCTAssertTrue(day.waitForNonExistence(timeout: shellTimeout))
 
-        // The Planned state lists an open payment, which opens its own page.
         shellTabButton(.planning, in: app).tap()
         let new = revealRootMoreItem("native.repeating.new", in: app)
         new.tap()
@@ -198,7 +193,6 @@ final class NativeTransactionFiltersTests: XCTestCase {
     }
 
     private func openFilters(in app: XCUIApplication) {
-        // Filters stays inline in the list while Search is active; otherwise it lives in More.
         let filters = app.buttons["native.transactions.filters"].firstMatch
         if filters.exists {
             reveal(filters, in: app, downward: true)
@@ -232,7 +226,6 @@ final class NativeTransactionFiltersTests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
     }
 
-    /// Closing search clears its text and leaves the recent searches.
     private func closeSearch(in app: XCUIApplication) {
         let close = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", "close")).firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: shellTimeout)); close.tap()

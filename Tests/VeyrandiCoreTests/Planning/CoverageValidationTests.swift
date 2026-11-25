@@ -28,7 +28,6 @@ struct CoverageValidationTests {
         for lowerExceedsLimit in [true, false] {
             let expected: DomainValidationError =
                 lowerExceedsLimit ? .outOfRange("actual coverage") : .currencyMismatch
-            // The lowest identifier decides the error: it is the first of alternating violations.
             let items = try components.enumerated().map { offset, reference in
                 (offset % 2 == 0) == lowerExceedsLimit
                     ? try coverage(reference, "20") : try coverage(reference, "20", currency: .usd)
@@ -48,7 +47,6 @@ struct CoverageValidationTests {
         let references = try (1...6).map(component)
         let day = try FinancialDate(year: 2024, month: 1, day: 1)
         for lowerExceedsLimit in [true, false] {
-            // Components that are left out of the lookup fail with a missing cap; the others exceed their limit.
             let expected: DomainValidationError =
                 lowerExceedsLimit ? .outOfRange("funding actual consumption") : .missingReference("funding actual cap")
             for _ in 0..<50 {
@@ -76,7 +74,6 @@ struct CoverageValidationTests {
         let elapsed = try clock.measure {
             try CoverageValidation.validateActualCoverage(items, available: available)
         }
-        // Quadratic behavior needs about 15 seconds for this size; linear needs milliseconds.
         #expect(elapsed < .seconds(2))
         let over = try items + [coverage(components[4999], "0.01")]
         #expect(throws: DomainValidationError.outOfRange("actual coverage")) {

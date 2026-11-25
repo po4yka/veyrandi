@@ -4,8 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A holding and a goal may have one optional image. The file stays in the encrypted attachment store, the owner
-/// names it, and backups carry it with its owner.
 struct NativeOwnerImageTests {
     private let body = Data("synthetic holding photo".utf8)
 
@@ -37,7 +35,6 @@ struct NativeOwnerImageTests {
             body, contentType: NativeAttachmentContent.jpeg, to: .holding(position), at: fixture.instant)
         #expect(try await store.attachments(for: .holding(position)).map(\.id) == [added.id])
 
-        // A split before the image, so the image change must keep the later holding records.
         let split = try InvestmentActionFixture.prepare(
             fixture, read: read, kind: .split(numerator: .init("2"), denominator: .init("1")))
         let split2 = try read.ledger.applying(split.command, at: fixture.instant).book
@@ -46,7 +43,6 @@ struct NativeOwnerImageTests {
         #expect(actioned.capital.holdings[0].records == split2.capital.holdings[0].records)
         #expect(try actioned.balances(asOf: fixture.day) == split2.balances(asOf: fixture.day))
         #expect(actioned.attachableOwners.contains(.holding(position)))
-        // A later trade keeps the image.
         let review = try InvestmentTradeFixture.review(
             fixture, read: fixture.read(actioned), side: .buy, quantity: "1", gross: "10", fee: "1")
         let traded = try actioned.applying(

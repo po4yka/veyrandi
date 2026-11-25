@@ -4,10 +4,8 @@ import Testing
 
 private typealias DiscoveryCandidates = [SubscriptionDiscoveryCandidate]
 
-/// Candidate order, the read basis check, and the cadence and range guards of subscription discovery.
 @Suite("Subscription discovery order and read basis")
 struct SubscriptionDiscoveryOrderTests {
-    /// Charges of several merchants in USD and EUR on one ledger.
     private struct Charges {
         let finance: FinancialEngineFixture
         let euroUnit: AccountUnit
@@ -21,7 +19,6 @@ struct SubscriptionDiscoveryOrderTests {
                 account: .init(spaceID: finance.metadata.spaceID, id: finance.account.id), currency: .eur)
         }
 
-        /// Adds a merchant whose identifier ends with `digit`, so the expected order is known.
         mutating func merchant(_ digit: Int) throws -> ScopedReference<Counterparty> {
             let id = try #require(UUID(uuidString: "00000000-0000-0000-0000-00000000000\(digit)"))
             let merchant = try Counterparty(id: EntityID(id), metadata: finance.metadata, name: "Service \(digit)")
@@ -73,7 +70,6 @@ struct SubscriptionDiscoveryOrderTests {
             try charges.charge(earlier, "12", (2026, month, 10))
             try charges.charge(earlier, "8", (2026, month, 12), currency: .eur)
         }
-        // One merchant and currency with three amount clusters: weekly, monthly and yearly.
         for day in [1, 8, 15, 22] { try charges.charge(earlier, "1", (2026, 7, day)) }
         for year in 2024...2026 { try charges.charge(earlier, "500", (year, 3, 1)) }
         let candidates = try charges.evaluate()

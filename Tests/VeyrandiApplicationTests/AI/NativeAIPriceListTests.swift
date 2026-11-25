@@ -15,7 +15,6 @@ struct NativeAIPriceListTests {
         let snapshot = NativeAIPriceList.pricing(provider: .openAI, model: "gpt-5-2025-08-07")
         #expect(snapshot?.promptUSDPerToken == decimal("0.00000125"))
         #expect(NativeAIPriceList.pricing(provider: .anthropic, model: "claude-haiku-4-5-20251001") != nil)
-        // A prefix is not a snapshot: gpt-5-mini has its own price, and an unknown model has none.
         let mini = NativeAIPriceList.pricing(provider: .openAI, model: "gpt-5-mini")
         #expect(mini?.promptUSDPerToken == decimal("0.00000025"))
         #expect(NativeAIPriceList.pricing(provider: .openAI, model: "gpt-9") == nil)
@@ -44,7 +43,6 @@ struct NativeAIPriceListTests {
 
     @Test func reportedTokensGiveAnExactCalculatedCharge() throws {
         let terra = try #require(NativeAIPriceList.pricing(provider: .openAI, model: "gpt-6.1-terra"))
-        // 321 × 0.000001 + 40 × 0.000005 = 0.000521.
         let usage = NativeAIUsage(inputTokens: 321, outputTokens: 40).priced(terra)
         #expect(usage.calculatedCostUSD == decimal("0.000521"))
         #expect(usage.chargeUSD == decimal("0.000521"))
@@ -61,7 +59,6 @@ struct NativeAIPriceListTests {
 
     @Test func countedInputGivesATighterBoundThanBytes() throws {
         let terra = try #require(NativeAIPriceList.pricing(provider: .openAI, model: "gpt-6.1-terra"))
-        // 321 × 0.000001 + 8,192 × 0.000005 = 0.041281, rounded up to 0.0413.
         let bound = NativeAICostEstimate.maximum(inputTokens: 321, maxOutputTokens: 8_192, pricing: terra)
         #expect(bound == decimal("0.0413"))
     }

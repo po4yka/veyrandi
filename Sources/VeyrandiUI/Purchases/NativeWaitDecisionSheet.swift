@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Decide a wait: Buy (confirm a matching record, add a new one, or bought without one), Skip, Remove, or Extend.
-    /// Ready to decide stays until the person acts; nothing is decided automatically.
     struct NativeWaitDecisionSheet: View {
         let session: NativePurchaseSession
         let wait: NativePurchaseWait
@@ -70,7 +68,6 @@
                 category: current.category)
         }
 
-        /// A decision that left no record and moved no money can be taken back.
         @ViewBuilder private var reopen: some View {
             var open = current
             if current.outcome != nil, (try? open.reopen()) != nil {
@@ -92,7 +89,6 @@
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
-        /// The stored wait, which can change while the sheet is open.
         private var current: NativePurchaseWait { session.book.waits.first { $0.id == wait.id } ?? wait }
 
         private var taken: Set<EntityID<LedgerEvent>> {

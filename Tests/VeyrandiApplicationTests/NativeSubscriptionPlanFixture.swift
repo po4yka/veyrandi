@@ -3,8 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// Synthetic subscription plans for the 12-month plan projection. Today is 24 September 2026, so the window is
-/// 1 October 2026 to 30 September 2027. Every expected value in the tests is calculated by hand from the prices.
 struct NativeSubscriptionPlanFixture {
     struct Price {
         let first: FinancialDate
@@ -13,7 +11,6 @@ struct NativeSubscriptionPlanFixture {
         var currency: Currency = .eur
     }
 
-    /// The lifecycle states of the three records that decide whether a plan counts.
     struct States {
         var subscription = LifecycleState.active
         var rule = LifecycleState.active
@@ -39,7 +36,6 @@ struct NativeSubscriptionPlanFixture {
         try Money(amount, currency: currency)
     }
 
-    /// One plan whose recurrence and price terms run from `anchor` or today to `end`.
     func steady(
         _ name: String, _ schedule: RecurrenceSchedule, _ amount: String, through end: FinancialDate,
         anchor: FinancialDate? = nil, currency: Currency = .eur, state: LifecycleState = .active

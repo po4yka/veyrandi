@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// The balance of one account before and after the ready rows. A new account has no earlier balance.
 public struct NativeImportBalanceLine: Hashable, Sendable, Identifiable {
     public let id: String
     public let name: String
@@ -14,8 +13,6 @@ extension NativeImportPreview {
         rows.filter { if case .possibleDuplicate = $0.state { true } else { false } }.count
     }
 
-    /// One line for each account that ready rows change. It follows the ledger balance rule: a row dated before the
-    /// opening or after the cutoff does not move the balance. An account without a known balance has no line.
     public func balanceLines(book: LedgerBook, asOf cutoff: FinancialDate) -> [NativeImportBalanceLine] {
         var units: [AccountUnit] = []
         for row in readyRows {

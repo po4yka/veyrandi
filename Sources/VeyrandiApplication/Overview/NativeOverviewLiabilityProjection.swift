@@ -24,7 +24,6 @@ enum NativeOverviewLiabilityProjection {
         guard dates.count == owners.count, let basisDate = dates.max(), basisDate <= query.today,
             let currentValue = current.liabilities
         else { return nil }
-        // A pre-opening balance is unknown; use the first complete balance basis for the aggregate.
         let opening = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: basisDate)
         guard opening.rows.allSatisfy(\.signKnown) else { return nil }
         var openingValue = ExactQuantity(value: .zero, unit: .money(query.reportingCurrency))

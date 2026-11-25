@@ -11,12 +11,10 @@ final class StoredNotificationPreferences {
     init(contents: Data) { id = "daily-logging"; self.contents = contents }
 }
 
-/// Current person-owned preference; no ledger or event reminder is created.
 public actor SwiftDataNotificationStore: NativeNotificationStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
     private let deviceTimeZone: @Sendable () -> TimeZone
-    /// A reminder that was never saved takes the time zone of the device, so 20:00 is 20:00 where the person is.
     public init(
         storeURL: URL, storageAllowsSave: Bool = true, deviceTimeZone: @escaping @Sendable () -> TimeZone = { .current }
     ) throws {

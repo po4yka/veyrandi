@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A Lumen card when `active`; the plain content otherwise.
     struct LumenCardIf: ViewModifier {
         let active: Bool
         func body(content: Content) -> some View {
@@ -41,8 +40,6 @@
         }
 
         var body: some View {
-            // The lead hero sits on the open page over the aurora, and the chart is a card under it. Elsewhere the
-            // whole block is one card.
             VStack(alignment: .leading, spacing: lead ? Lumen.cardGap : 20) {
                 if showSummary, let summary {
                     NativeOverviewHero(
@@ -53,8 +50,6 @@
                 VStack(alignment: .leading, spacing: 16) {
                     modeControl
                         .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
-                    // A mode switch crossfades the two charts; the outgoing chart blurs out as the new one settles.
-                    // Reduce Motion keeps a plain fade.
                     VStack(alignment: .leading, spacing: 16) { chartContent }
                         .id(mode)
                         .transition(reduceMotion ? .opacity : AnyTransition(.blurReplace))
@@ -107,8 +102,6 @@
                 NativeOverviewDailyChart(
                     snapshot: snapshot, selection: $selected, preview: $preview, parts: $parts, motion: motion
                 )
-                // The parts change with the selection, so they sit under the plot and its scrubber. The readout,
-                // the plot, and the scrubber keep their places during a scrub.
                 readoutParts
                 if let selected {
                     selectionActions(selected)
@@ -133,8 +126,6 @@
             preview ?? selected
         }
 
-        /// The record count and the two actions of a selected day share one line when they fit; then the two actions
-        /// share a line; at large text sizes each takes its own line.
         private func selectionActions(_ day: FinancialDate) -> some View {
             let count = Text.shell("\(snapshot.days.first { $0.date == day }?.eventIDs.count ?? 0) records")
                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
@@ -169,8 +160,6 @@
 
         private var readout: some View {
             VStack(alignment: .leading, spacing: 4) {
-                // Three lines, always: the label, the figure, the scope. They keep one place and one size at rest
-                // and with a selection, so a scrub changes only the words and the digits.
                 if let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) {
                     if let date = NativeFinancialDay.display(day.date) {
                         Text(date, format: .dateTime.weekday(.wide).day().month())
@@ -199,8 +188,6 @@
             }
         }
 
-        /// A card figure where the chart is its own card or has no hero; a row figure under a hero in the same card,
-        /// so that card keeps one hero.
         private var figureSize: LumenMoneyText.Size {
             lead || !showSummary ? .card : .row
         }
@@ -209,7 +196,6 @@
             Color(ShellTint.assetName(for: palette), bundle: .module)
         }
 
-        /// A long amount at a large text size scrolls, as the readout parts do; it never truncates.
         private func figure(_ text: LumenMoneyText) -> some View {
             ViewThatFits(in: .horizontal) {
                 text.fixedSize(horizontal: true, vertical: true)
@@ -257,8 +243,6 @@
                         }
                     }
                 } else if !showSummary || !NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden) {
-                    // The hero says the month income and spending when it can; otherwise the readout says them.
-                    // The parts share one line when it fits, as the line of parts of the Health header.
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline, spacing: 14) { monthParts }
                         VStack(alignment: .leading, spacing: 4) { monthParts }
@@ -347,7 +331,6 @@
                 .accessibilityLabel(Text.shell("Cash flow view"))
                 .accessibilityIdentifier("native.overview.mode")
             } else {
-                // A compact control with the measure of the chart beside it, as the chart head.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
                         modePicker
@@ -400,7 +383,6 @@
         }
 
         func saveMode(_ mode: NativeOverviewCashFlowMode) {
-            // Only the chart that the switch shows replays its entrance.
             motion.request([mode == .overTime ? .overTime : .flow])
             selected = nil
             Task {

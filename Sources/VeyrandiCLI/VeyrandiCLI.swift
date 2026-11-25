@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A host-side pipe over the Application seams: the same ledger store and parser as the app, JSON in and out.
 @main
 struct VeyrandiCLI {
     static let usage = """
@@ -43,7 +42,6 @@ struct VeyrandiCLI {
             rest.removeSubrange(index...index + 1)
         }
         let book = URL(filePath: folder, directoryHint: .isDirectory)
-        // `read` and `commit` take no other argument. A misspelled option must not send a command to another book.
         if let verb = rest.first, verb == "read" || verb == "commit", rest.count > 1 {
             throw Failure(description: usage)
         }
@@ -87,7 +85,6 @@ struct VeyrandiCLI {
     }
 }
 
-/// One book folder holds its ledger store and the identity that reopens it.
 struct Book: Codable {
     let space: UUID
     let owner: UUID
@@ -110,7 +107,6 @@ struct Book: Codable {
     }
 }
 
-/// The parser result in plain JSON. Amounts stay exact strings.
 struct Capture: Encodable {
     struct Item: Encodable {
         let kind: String

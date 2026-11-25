@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Options side by side over the one horizon of the plan, in one currency. A missing price leaves its total nil.
 public struct NativePlanComparison: Hashable, Sendable {
     public struct Row: Hashable, Sendable, Identifiable {
         public let id: EntityID<PlanVariant>
@@ -11,7 +10,6 @@ public struct NativePlanComparison: Hashable, Sendable {
 
     public let horizonMonths: Int
     public let rows: [Row]
-    /// The first option minus the second; nil when either total is unknown or only one option exists.
     public let difference: Money?
     public let complete: Bool
 
@@ -55,7 +53,6 @@ public struct NativePlanComparison: Hashable, Sendable {
             complete: rows.allSatisfy { $0.total != nil })
     }
 
-    /// Selects an option after the user reviewed it. It revises estimates only; it buys nothing.
     public static func choose(
         _ option: EntityID<PlanVariant>, in plan: NativePlan, at instant: Date
     ) throws -> NativePlan {

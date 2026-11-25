@@ -4,8 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The share of the planned average month in the recorded spending and income of the month of today. Today is 24
-/// September 2026. The average month is EUR 36.89, which is a plan of 442.68 over 12 months.
 struct NativeSubscriptionMonthShareTests {
     private let september: FinancialDate
 
@@ -23,7 +21,6 @@ struct NativeSubscriptionMonthShareTests {
                 averageMonth: quantity("36.89"), spending: quantity("1378.22"), income: quantity("3410.00"),
                 month: september))
         #expect(share.rows.map(\.base) == [.spending, .income])
-        // 36.89 / 1378.22 = 0.02677, which is 2.68 percent and shows as 3; 36.89 / 3410.00 = 0.01082 shows as 1.
         #expect(share.rows.map(\.percent.canonicalString) == ["3", "1"])
         let spending = try ExactRational(numerator: ExactDecimal("36.89"), denominator: ExactDecimal("1378.22"))
         #expect(try share.rows[0].ratio.compared(to: spending) == .orderedSame)
@@ -56,7 +53,6 @@ struct NativeSubscriptionMonthShareTests {
     }
 
     @Test func halfAPercentRoundsToTheEvenWholePercent() throws {
-        // 2.50 / 100.00 is 2.5 percent, which rounds to 2; 3.50 / 100.00 is 3.5 percent, which rounds to 4.
         let low = try #require(
             try NativeSubscriptionMonthShare.make(
                 averageMonth: quantity("2.50"), spending: quantity("100.00"), income: nil, month: september))
@@ -76,8 +72,6 @@ struct NativeSubscriptionMonthShareTests {
     }
 }
 
-/// The report of the month of today: a book with EUR income and expenses in September 2026. Today is 24 September, so
-/// an expense on 28 September and an expense in August are outside the report.
 struct NativeSubscriptionMonthShareReportTests {
     private let space = SpaceID()
     private let instant = Date(timeIntervalSince1970: 1_790_208_000)
@@ -143,7 +137,6 @@ struct NativeSubscriptionMonthShareReportTests {
         let share = try #require(
             try NativeSubscriptionMonthShare.calculate(
                 read: read(events), today: day(9, 24), currency: .eur, rates: [], averageMonth: average()))
-        // Spending is 1000.00 + 378.22 = 1378.22 and income is 3410.00; the expense on the 28th is after today.
         #expect(share.month == (try day(9, 1)))
         #expect(share.rows.map(\.base) == [.spending, .income])
         #expect(share.rows[0].total == MoneyCalculations.quantity(try Money("1378.22", currency: .eur)))

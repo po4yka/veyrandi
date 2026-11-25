@@ -1,7 +1,5 @@
 import Foundation
 
-/// Reads named streams of an OLE compound file (the container of XLS workbooks and of password-protected XLSX
-/// workbooks). Streams under the mini-stream cutoff come from the mini stream.
 struct NativeCompoundFile {
     private struct DirectoryEntry {
         let name: String
@@ -62,7 +60,6 @@ struct NativeCompoundFile {
         return Array(data.prefix(entry.size))
     }
 
-    /// The file allocation table from the header DIFAT entries and the DIFAT sector chain.
     private static func allocationTable(_ bytes: [UInt8], sectorSize: Int) throws -> [UInt32] {
         var sectors = (0..<109).map { NativeZipArchive.u32(bytes, 76 + $0 * 4) }.filter { $0 < 0xFFFF_FFFA }
         var next = NativeZipArchive.u32(bytes, 68)

@@ -4,14 +4,12 @@ public enum CorporateBasisTreatment: Hashable, Sendable {
 
 public struct AssetPositionInput: Hashable, Sendable {
     public let position: AssetPosition
-    /// The asset of the position. Its quantity precision bounds every quantity of the holding.
     public let asset: Asset
     public let movements: [AssetMovement]
     public let actions: [CorporateAction]
     public let movementCosts: [EntityID<AssetMovement>: ExactQuantity]
     public let basisTreatments: [EntityID<CorporateAction>: CorporateBasisTreatment]
     public let adjustmentCosts: [EntityID<CorporateAction>: Money]
-    /// The cash events that movements name and the account units of their cash movements.
     public let events: [LedgerEvent]
     public let accountUnits: [AccountUnit]
     public init(
@@ -33,7 +31,6 @@ public struct AssetPositionInput: Hashable, Sendable {
     }
 }
 
-/// A distribution paid on one date: quantity held at the start of the day times ownership times the per-unit amount.
 public struct HoldingDistribution: Hashable, Sendable {
     public let date: FinancialDate
     public let value: ExactQuantity
@@ -53,7 +50,6 @@ public struct AssetHolding: Hashable, Sendable {
     public let asset: ScopedReference<Asset>
     public let quantity: ExactDecimal
     public let ownership: ExactDecimal
-    /// The basis at `asOf`, after movements and corporate actions. The anchor basis is `input.position.basis.cost`.
     public let currentBasis: ExactQuantity?
     public let distributions: [HoldingDistribution]
 }
@@ -102,7 +98,6 @@ public enum AssetPositionRun {
         try input.asset.definition.requireQuantity(input.position.basis.quantity)
     }
 
-    /// Supplied movement and adjustment costs are non-negative money in the one cost currency of the position.
     private static func requireSuppliedCosts(_ input: AssetPositionInput) throws {
         var currencies = Set(input.position.basis.cost.map { [$0.currency] } ?? [])
         for cost in input.movementCosts.values {

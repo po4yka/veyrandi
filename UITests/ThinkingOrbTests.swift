@@ -30,7 +30,6 @@ final class ThinkingOrbTests: XCTestCase {
         XCTAssertTrue(searching.waitForExistence(timeout: 3))
         searching.tap()
         XCTAssertTrue(app.buttons["orb.pattern"].waitForExistence(timeout: 3))
-        // The status orb is decorative and hidden from accessibility; compare the drawn row.
         XCTAssertGreaterThan(ScreenshotDifference.changedPixels(working, example.screenshot().image), 20)
         playback.tap()
         XCTAssertEqual(playback.label, "Pause")
@@ -75,7 +74,6 @@ final class ThinkingOrbTests: XCTestCase {
         app.launch()
         let cancel = app.buttons["orb.cancel"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))
-        // A large native control reaches 44 points without extra padding inside the bezel.
         XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
         XCTAssertLessThanOrEqual(cancel.frame.height, 52)
     }

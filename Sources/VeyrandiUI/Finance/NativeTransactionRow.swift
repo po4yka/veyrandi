@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A record that is saved on this device and waits for the shared book to confirm it.
     struct NativeSyncMarker: View {
         var body: some View {
             Label {
@@ -21,9 +20,7 @@
     struct NativeTransactionRow: View {
         let event: LedgerEvent
         var markForm = NativeEntityMark.Form.tile
-        /// False in a list with a day header above each group of rows.
         var showsDate = true
-        /// False on the page of the account that the row belongs to.
         var showsAccount = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -90,7 +87,6 @@
             Text.shell(LocalizedStringKey(hidden ? "Record" : component.purpose.nativeTitle))
         }
 
-        /// The category and the account, then the date when no day header above the row states it.
         private func detail(_ names: NativeTransactionRowNames) -> String? {
             var parts = showsAccount ? names.details : names.details.filter { $0 != names.account }
             if showsDate, let date = NativeFinancialDay.display(event.dates.financialDate) {
@@ -112,9 +108,6 @@
             }
         }
 
-        /// DESIGN.md section 6: an expense shows a minus sign; income, a refund, and a deposit return show a plus
-        /// sign; another record takes the sign of its one account movement. A component with more movements, such
-        /// as a transfer, has no direction in a list.
         private func signed(_ component: EventComponent) -> (value: Money, signed: Bool) {
             let outflow = (try? component.amount.negated()) ?? component.amount
             switch component.purpose {
@@ -122,14 +115,12 @@
             case .income, .refund, .depositReturn: return (component.amount, true)
             default:
                 let own = event.movements.filter { $0.component.id == component.id }
-                // A retained deposit has one movement of zero: no money moves, so it has no direction.
                 guard own.count == 1, !own[0].amount.isZero else { return (component.amount, false) }
                 return (own[0].amount.isNegative ? outflow : component.amount, true)
             }
         }
     }
 
-    /// The names that a record row shows: its note, payee, category, and account, resolved in its book.
     struct NativeTransactionRowNames {
         private(set) var title: String?
         private(set) var account: String?
@@ -204,7 +195,6 @@
                         configuration.content.fixedSize(horizontal: true, vertical: true)
                     }
                     .scrollIndicators(.visible)
-                    // A scroll view is its own accessibility container, so the row's combine would drop the amount.
                     .accessibilityRepresentation { configuration.content }
                 }
             }

@@ -36,7 +36,6 @@ struct PlanDepositAllocation: Hashable {
     var order: String { cost.id.rawValue.uuidString + actual.id.rawValue.uuidString }
 }
 extension Dictionary where Key == ScopedReference<EventComponent> {
-    /// Entries in ascending actual identifier order, so the first defect found does not depend on hashing.
     func inIdentifierOrder() -> [(key: Key, value: Value)] {
         sorted { $0.key.id.rawValue.uuidString < $1.key.id.rawValue.uuidString }
     }
@@ -87,9 +86,7 @@ struct PlanDepositState {
         refundedTotal = exposure
         retainedTotal = exposure
     }
-    /// The purposes whose actuals are deposit movements and so belong to deposit costs.
     static let purposes: Set<ComponentPurpose> = [.depositExposure, .depositReturn, .retainedDeposit]
-    /// Whether the deposit projection values this link, instead of the generic link totals.
     func settles(_ link: PlanActualLink, purpose: ComponentPurpose) -> Bool {
         [.depositReturn, .retainedDeposit].contains(purpose) && exposureCosts.contains(link.cost)
     }
@@ -145,7 +142,6 @@ struct PlanDepositState {
             }
             total = try total.adding(converted)
         }
-        // One half-even quantization to the minor unit, so the total is comparable with a declared Money amount.
         let rounded = try total.value.quantized(using: DecimalQuantization(scale: currency.minorUnits)).value
         return MoneyCalculations.quantity(Money(rounded, currency: currency))
     }

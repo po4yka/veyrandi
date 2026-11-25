@@ -3,12 +3,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic plan of `NativeSubscriptionCostPreviewFixture`: EUR 368.55 in 12 months. Every switch is on at first.
-    /// Turning Video streaming (EUR 188.88) off leaves EUR 179.67 and saves EUR 15.74 a month; turning Music streaming
-    /// (EUR 119.88) off leaves EUR 248.67 and saves EUR 9.99 a month.
     private struct WhatIfPreviewHost: View {
         let plan: NativeSubscriptionPlan?
-        /// The subscriptions whose switch is off.
         @State var excluded: Set<EntityID<Subscription>>
 
         init(plan: NativeSubscriptionPlan?, off names: [String] = []) {

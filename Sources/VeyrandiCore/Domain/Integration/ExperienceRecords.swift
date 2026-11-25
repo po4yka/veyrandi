@@ -5,12 +5,9 @@ public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct CalendarPreferences: Hashable, Sendable {
-    /// ISO weekday of the first day of the week: Monday is 1 and Sunday is 7. This is the numbering that
-    /// recurrence rules use. Use `foundationFirstWeekday` for `Calendar.firstWeekday`.
     public let firstWeekday: Int
     public let timeZoneID: String
 
-    /// The same weekday in the Foundation numbering: Sunday is 1 and Saturday is 7.
     public var foundationFirstWeekday: Int { firstWeekday % 7 + 1 }
 
     public init(firstWeekday: Int = 1, timeZoneID: String = TimeZone.current.identifier) throws {
@@ -96,7 +93,6 @@ public struct PersonSettings: Hashable, DomainEntity {
     }
 }
 
-/// Independently configurable dashboard blocks, including the six compact tiles.
 public enum DashboardBlockKind: Hashable, Sendable, CaseIterable, Codable {
     case cashFlow, accounts, upcomingPayments, categories, context, insights, capital, plans
     case budget, subscriptions, goals, debt
@@ -113,8 +109,6 @@ public struct DashboardBlock: Hashable, Sendable {
     }
 }
 
-/// The blocks in the person's order. A kind appears at most once, so the kind identifies the block. An empty or
-/// fully hidden layout is valid; the design gives that state its own screen.
 public struct DashboardLayout: Hashable, DomainEntity {
     public static let stableTag = "DashboardLayout"
     public let id: EntityID<Self>
@@ -138,7 +132,6 @@ public enum EntitlementState: Hashable, Sendable {
     case observed, current, expired, revoked, unknown
 }
 
-/// Evidence metadata only. Constructing it does not validate a StoreKit transaction.
 public struct EntitlementEvidence: Hashable, DomainEntity {
     public static let stableTag = "EntitlementEvidence"
     public let id: EntityID<Self>

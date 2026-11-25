@@ -88,8 +88,6 @@ final class NativeReportTests: XCTestCase {
         XCTAssertFalse(difference.label.contains("12.50"))
     }
 
-    /// A reporting currency without a rate makes Difference Incomplete, never a claimed zero; a manual
-    /// rate then gives the exact converted total.
     func testDifferenceIsIncompleteWithoutARateAndExactAfterAManualRate() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
@@ -181,7 +179,6 @@ final class NativeReportTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         if UIDevice.current.userInterfaceIdiom == .pad {
-            // The iPad edit menu has no Select All item; the keyboard command selects the same text.
             amount.typeKey("a", modifierFlags: .command)
         } else {
             amount.press(forDuration: 1)

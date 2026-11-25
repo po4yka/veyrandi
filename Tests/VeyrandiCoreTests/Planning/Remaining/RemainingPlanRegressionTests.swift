@@ -73,7 +73,6 @@ struct RemainingPlanRegressionTests {
                 share: Money("60", currency: .usd))
         }
         let estimate = try fixture.estimate([first])
-        // Links above the record amount pay nothing and each one is a gap (owner decision 1).
         let result = try PlanActualEngine.evaluate(
             .init(estimate: estimate, ledger: ledger, records: records),
             context: fixture.context, current: fixture.finance.basis)

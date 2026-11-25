@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Read-failure injection is available only inside a validated isolated native test store.
 enum NativeEntryDraftReadComposition {
     static func store(
         _ original: any NativeEntryDraftStore, configuration: NativeStoreConfiguration

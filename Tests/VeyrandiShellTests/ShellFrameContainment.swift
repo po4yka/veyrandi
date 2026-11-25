@@ -1,10 +1,8 @@
 import CoreGraphics
 
-/// Test-only comparison of native frame coordinates. Gesture coordinates stay unchanged.
 enum ShellFrameContainment {
     private static let maximumDifference: CGFloat = 0.000001
 
-    /// Compare all four raw components of the same observed native frame.
     static func equivalentFrame(_ frame: CGRect, _ other: CGRect) -> Bool {
         guard valid(frame), valid(other) else { return false }
         return abs(frame.origin.x - other.origin.x) <= maximumDifference
@@ -13,12 +11,10 @@ enum ShellFrameContainment {
             && abs(frame.size.height - other.size.height) <= maximumDifference
     }
 
-    /// Compare the raw size of the same observed native frame, so 125.99999999999994 matches 126.
     static func equivalentSize(_ size: CGSize, _ other: CGSize) -> Bool {
         equivalentFrame(CGRect(origin: .zero, size: size), CGRect(origin: .zero, size: other))
     }
 
-    /// A native length meets a minimum within the same roundoff allowance, so 43.99999999999994 meets 44.
     static func meetsMinimum(_ length: CGFloat, _ minimum: CGFloat) -> Bool {
         length.isFinite && minimum.isFinite && length >= minimum - maximumDifference
     }
@@ -28,7 +24,6 @@ enum ShellFrameContainment {
         return viewport.contains(frame)
     }
 
-    /// Coalesces native coordinate roundoff at shared edges for containment and scroll direction.
     static func comparisonFrame(_ frame: CGRect, in viewport: CGRect) -> CGRect? {
         guard valid(frame), valid(viewport) else { return nil }
         let left = sharedLowerEdge(frame.minX, viewport.minX)

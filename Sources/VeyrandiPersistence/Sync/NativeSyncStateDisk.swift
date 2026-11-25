@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Sync progress of each book in one file next to the local books. Held commands are plaintext, like the ledger
-/// store, and use the same file protection.
 public actor NativeSyncStateDisk: NativeSyncStateStore {
     private let directory: URL
 

@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// Reminders for payments, renewals, and the month. They are separate from daily logging and off by default.
-    /// Turning one on asks for notification permission only when the person has not answered the system request yet.
     struct NativeUpcomingReminderSettings: View {
         @Bindable var session: NativeSystemSurfaceSession
         @Environment(\.nativeNotificationSession) private var notifications

@@ -1,8 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// Gives each presenting control a separate accessibility focus binding. Only the control whose identifier
-    /// presented the sheet, on the page that is still on top, claims the focus request.
     private struct SheetFocusReturnModifier: ViewModifier {
         let destination: RootDestination
         let origin: String
@@ -36,7 +34,6 @@
     }
 
     extension View {
-        /// Restores focus to this control after the sheet that it presented with `origin` has closed.
         func returnSheetFocus(destination: RootDestination, origin: String) -> some View {
             modifier(SheetFocusReturnModifier(destination: destination, origin: origin))
         }

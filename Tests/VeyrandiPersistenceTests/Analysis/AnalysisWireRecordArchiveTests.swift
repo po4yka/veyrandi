@@ -59,7 +59,6 @@ struct AnalysisWireRecordArchiveTests {
         let credential = try CredentialReference(
             serviceID: NativeAIProvider.openAI.serviceID, owner: owner, authentication: .userAPIKey)
         let info = NativeAnalysisModelInfo(
-            // The OpenAI model list states no context size, so the review record keeps it as unknown.
             modelID: model, contextSize: nil, runtime: "Synthetic cloud runtime", provider: .openAI,
             keyHandle: credential.handle, keyOrigin: .pasted)
         let url = fixture.directory.appending(path: "analysis.sqlite")
@@ -67,7 +66,6 @@ struct AnalysisWireRecordArchiveTests {
         let prepared = try await NativeAnalysisService(
             repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
         ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
-        // 2,000 input tokens at 1 USD and 1,000 output tokens at 5 USD per million tokens.
         let usage = NativeAIUsage(inputTokens: 2000, outputTokens: 1000)
             .priced(NativeAIPriceList.pricing(provider: .openAI, model: model))
         #expect(usage.chargeUSD == Decimal(string: "0.007"))
@@ -104,7 +102,6 @@ struct AnalysisWireRecordArchiveTests {
         let prepared = try await NativeAnalysisService(
             repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
         ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
-        // The model list gives other prices than the table of this app: 3 USD and 4 USD per million tokens.
         let listed = try #require(
             NativeAIPricing(
                 prompt: "0.000003", completion: "0.000004", listedAt: Date(timeIntervalSince1970: 1_790_000_000)))
@@ -167,7 +164,6 @@ struct AnalysisWireRecordArchiveTests {
         #expect(rows == [failed])
         #expect(rows.first?.selection == nil)
         #expect(rows.first?.usage?.chargeUSD == Decimal(string: "0.0042"))
-        // A run that still generates has no reply, so it cannot hold a usage.
         #expect(throws: NativeAnalysisFailure.invalidOutput) {
             try NativeAnalysisRecord(prepared: prepared, state: .generating, withheldUsage: usage).validate()
         }
@@ -329,7 +325,6 @@ struct AnalysisWireRecordArchiveTests {
         }
     }
 
-    /// A run paid by the person's own account that names every recipient of the model and a stored key.
     private func cloudRequest(
         _ fixture: NativeAnalysisDiskFixture, owner: EntityID<LocalIdentity>, model: String,
         credential: CredentialReference

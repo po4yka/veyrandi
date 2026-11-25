@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// Undo of a created, saved, or removed budget through the real ledger session, with a controlled store.
 @MainActor
 struct NativeBudgetUndoNoticeBehaviorTests {
     @Test("Undo of a created budget archives it and clears the notice")
@@ -223,7 +222,6 @@ private struct UndoNoticeFixture {
         ledger.book?.planning.budgets.first { $0.budget.id == id }
     }
 
-    /// A prepared new budget of 200 EUR against `book`, or against the current read.
     func creation(_ name: String, at time: Date, on book: LedgerBook? = nil) throws -> NativeBudgetPrepared {
         let current = try #require(ledger.financialRead)
         let read =
@@ -242,7 +240,6 @@ private struct UndoNoticeFixture {
             input, amounts: .init(limit: Money("200", currency: .eur)), read: read, deviceID: UUID(), at: time)
     }
 
-    /// Creates and saves a budget through the ledger session, and returns its identity.
     func create(_ name: String) async throws -> EntityID<Budget> {
         let prepared = try creation(name, at: instant)
         #expect(await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant))
@@ -257,7 +254,6 @@ private struct UndoNoticeFixture {
     }
 }
 
-/// A ledger store that can let another writer commit first, reject one save, or lose one acknowledgement.
 private actor UndoNoticeRepository: LedgerRepository {
     private var book: LedgerBook
     private let owner = EntityID<LocalIdentity>(), storeID = UUID()
@@ -273,7 +269,6 @@ private actor UndoNoticeRepository: LedgerRepository {
     func rejectNextCommit() { rejectNext = true }
     func loseNextAcknowledgement() { loseAcknowledgement = true }
     func restoreReads() { unreadable = false }
-    /// The next commit finds a changed access revision, as after a change of sharing on another device.
     func changeAccessOnNextCommit() { changeAccess = true }
     func read(spaceID: SpaceID) throws -> FinancialEngineRead {
         guard !unreadable else { throw DomainValidationError.invalidState("controlled unreadable store") }

@@ -1,6 +1,5 @@
 import Foundation
 
-/// One scripted exchange: the stub calls the script on a background queue for every request to its host.
 final class FXStubLoader: @unchecked Sendable {
     private let owner: URLProtocol
     private let lock = NSLock()
@@ -38,7 +37,6 @@ final class FXStubLoader: @unchecked Sendable {
     }
 }
 
-/// Serves scripted responses by host, so tests that run in parallel never share a script.
 class FXStubProtocol: URLProtocol, @unchecked Sendable {
     typealias Script = @Sendable (FXStubLoader) -> Void
     private static let lock = NSLock()
@@ -47,7 +45,6 @@ class FXStubProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) private static var loaders: [String: [FXStubLoader]] = [:]
     private var loader: FXStubLoader?
 
-    /// Registers a script under a fresh host name and returns the name.
     static func register(_ script: @escaping Script) -> String {
         let host = "stub-\(UUID().uuidString.lowercased()).test"
         lock.withLock { scripts[host] = script }
@@ -82,7 +79,6 @@ class FXStubProtocol: URLProtocol, @unchecked Sendable {
     override func stopLoading() { loader?.stop() }
 }
 
-/// A flag that a callback on another thread raises and a test polls.
 final class FXFlag: @unchecked Sendable {
     private let lock = NSLock()
     private var raised = false

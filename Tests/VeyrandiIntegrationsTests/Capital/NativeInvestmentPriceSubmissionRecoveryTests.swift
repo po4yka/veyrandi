@@ -67,7 +67,6 @@ extension NativeInvestmentPriceSubmissionTests {
     }
 }
 
-/// Controlled failed ACK/read boundary only; underlying rows and all financial execution are real adapters.
 private actor PriceReviewAcknowledgementBoundary: NativeLedgerCommandReviewStore {
     let actual: SwiftDataLedgerCommandReviewStore
     let failsLookup: Bool

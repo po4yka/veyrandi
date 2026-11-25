@@ -4,7 +4,6 @@ import UIKit
 import UserNotifications
 import VeyrandiApplication
 
-/// Keeps the one link that a system surface opened until a ledger is mounted. A newer link replaces it.
 @MainActor
 @Observable
 final class SystemSurfaceLinkInbox {
@@ -12,7 +11,6 @@ final class SystemSurfaceLinkInbox {
 
     private(set) var pending: SystemSurfaceLink?
 
-    /// Accepts only a well-formed Veyrandi link. Any other URL is ignored.
     func receive(_ url: URL) {
         guard let link = SystemSurfaceLink(url: url) else { return }
         pending = link
@@ -24,8 +22,6 @@ final class SystemSurfaceLinkInbox {
     }
 }
 
-/// Opens the link of a tapped reminder, and shows upcoming-due and purchase reminders and budget warnings while the
-/// app is in front. A budget warning usually comes right after a save, so the app is open then.
 final class SystemSurfaceNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
@@ -44,7 +40,6 @@ final class SystemSurfaceNotificationDelegate: NSObject, UNUserNotificationCente
     }
 }
 
-/// Installs the notification delegate before launch finishes, so a tap that launches the app reaches it.
 @MainActor
 final class VeyrandiAppDelegate: NSObject, UIApplicationDelegate {
     private let notifications = SystemSurfaceNotificationDelegate()
@@ -60,7 +55,6 @@ final class VeyrandiAppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
-    /// iCloud sends a silent push when another device saved a change.
     func application(
         _ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]
     ) async -> UIBackgroundFetchResult {

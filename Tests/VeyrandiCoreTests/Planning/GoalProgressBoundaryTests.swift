@@ -18,7 +18,6 @@ struct GoalProgressBoundaryTests {
     }
 
     @Test func allocationsInTwoCurrenciesConvertWithContextRates() throws {
-        // 100 USD plus 90 EUR at 1.2 USD per EUR is 208 USD of a 500 USD target.
         let rate = try exchange(.eur, .usd, "1.2")
         let result = try progress(
             target: "500", allocations: [.init("100", .usd), .init("90", .eur)], fundingRates: [rate],
@@ -40,7 +39,6 @@ struct GoalProgressBoundaryTests {
     }
 
     @Test func incompleteFundingBackingIsAGapAndKeepsTheValue() throws {
-        // The funding run has no EUR/USD rate, so the EUR allocation cannot be backed.
         let result = try progress(
             target: "500", allocations: [.init("100", .usd), .init("50", .eur)],
             contextRates: [exchange(.eur, .usd, "1.2")])
@@ -60,7 +58,6 @@ struct GoalProgressBoundaryTests {
 
 extension GoalProgressBoundaryTests {
     @Test func fundingShortageIsAGapAndKeepsTheAssignedValue() throws {
-        // 300 USD is assigned but only 100 USD of cash backs it, so 200 USD of the assignment is unbacked.
         let short = try progress(target: "500", allocations: [.init("300", .usd)], cash: "100")
         #expect(short.gaps == ["funding shortage"])
         #expect(try short.value?.funded == usd("300"))
@@ -72,7 +69,6 @@ extension GoalProgressBoundaryTests {
 
 extension GoalProgressBoundaryTests {
     @Test func sameCurrencyGoalNeedsNoReportingRate() throws {
-        // The funding run reports in EUR and has the USD/EUR rate. The caller passes no rate at all.
         let result = try progress(
             target: "500", allocations: [.init("300", .usd)], fundingReporting: .eur,
             fundingRates: [exchange(.usd, .eur, "0.9")])
@@ -94,7 +90,6 @@ extension GoalProgressBoundaryTests {
     }
 
     @Test func inverseOnlyContextRateConvertsAnAllocation() throws {
-        // 100 EUR at the inverse of 0.8 EUR per USD is 125 USD.
         let result = try progress(
             target: "500", allocations: [.init("100", .eur)], fundingReporting: .eur,
             contextRates: [exchange(.usd, .eur, "0.8")])
@@ -104,7 +99,6 @@ extension GoalProgressBoundaryTests {
     }
 
     @Test func directContextRateWinsOverANonReciprocalSameDayInverse() throws {
-        // 100 EUR converts into USD at the direct 1.2, not at the inverse of the unrelated 0.8 (125 USD).
         let result = try progress(
             target: "500", allocations: [.init("100", .eur)], fundingReporting: .eur,
             contextRates: [exchange(.usd, .eur, "0.8"), exchange(.eur, .usd, "1.2")])
@@ -121,7 +115,6 @@ extension GoalProgressBoundaryTests {
     }
 
     @Test func coverageUsesLiveContextRatesNotTheRetainedEstimate() throws {
-        // The assignment retained 135 USD at 1.5, and the live rate is 1.2: coverage is 108 USD.
         var held = Allocation("90", .eur)
         held.targetEstimate = try Money("135", currency: .usd)
         held.retainedRate = try exchange(.eur, .usd, "1.5")
@@ -160,8 +153,6 @@ extension GoalProgressBoundaryTests {
         #expect(result.value?.needed == nil)
     }
 }
-
-// MARK: - Fixture
 
 private struct AllocationSpec {
     var amount: String

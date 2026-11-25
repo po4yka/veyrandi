@@ -8,7 +8,6 @@ struct NativePurchaseWaitDaysTests {
 
     init() throws { fixture = try NativePurchaseFixture() }
 
-    /// Clocks in Berlin go back on 25 October 2026, so these seven days have 169 hours.
     @Test func aWaitAcrossAClockChangeCountsCalendarDays() throws {
         let start = try fixture.berlin(10, 22, 19, 30)
         let wait = try NativePurchaseWait(
@@ -21,7 +20,6 @@ struct NativePurchaseWaitDaysTests {
         #expect(wait.daysLeft(at: wait.endsAt) == 0)
     }
 
-    /// Clocks in Berlin go from 02:00 to 03:00 on 28 March 2027, so 02:30 does not exist on the end date.
     @Test func aWaitThatEndsInAClockGapEndsAtTheFirstValidMinuteAfterIt() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
@@ -31,14 +29,12 @@ struct NativePurchaseWaitDaysTests {
         }
         let end = try NativeWaitTiers.end(of: local(21, 2, 30), days: 7, timeZoneIdentifier: "Europe/Berlin")
         #expect(end == (try local(28, 3, 0)))
-        // A local time that exists is not moved.
         let later = try NativeWaitTiers.end(of: local(21, 3, 30), days: 7, timeZoneIdentifier: "Europe/Berlin")
         #expect(later == (try local(28, 3, 30)))
         let before = try NativeWaitTiers.end(of: local(21, 1, 30), days: 7, timeZoneIdentifier: "Europe/Berlin")
         #expect(before == (try local(28, 1, 30)))
     }
 
-    /// Clocks in Santiago go from 24:00 to 01:00 at the start of 6 September 2026, so 00:30 does not exist.
     @Test func aClockGapAtMidnightAlsoEndsAtTheFirstValidMinute() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "America/Santiago"))

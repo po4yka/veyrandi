@@ -11,7 +11,6 @@ final class StoredInterfacePreferences {
     init(contents: Data) { id = "interface"; self.contents = contents }
 }
 
-/// Person-owned current-format interface choices, separate from ledger data and authority.
 public actor SwiftDataInterfaceStore: NativeInterfaceStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate

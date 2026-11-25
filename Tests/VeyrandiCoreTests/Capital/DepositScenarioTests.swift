@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Deposit scenarios through `DepositEngine.evaluate`, with hand-computed expectations.
 struct DepositScenarioTests {
     struct Scenario {
         let metadata: RecordMetadata
@@ -18,7 +17,6 @@ struct DepositScenarioTests {
         }
     }
 
-    /// A deposit of `principal` USD opened on 2026-01-01 with the given terms as `(start, end, policy)`.
     static func scenario(
         principal: String = "1000", terms: [(start: FinancialDate, end: FinancialDate, policy: DepositPolicy)],
         maturity: FinancialDate, cashFlows: [DepositCashFlow] = []
@@ -38,7 +36,6 @@ struct DepositScenarioTests {
         return Scenario(metadata: metadata, agreement: agreement, input: input)
     }
 
-    /// One term over `[opened, maturity]`, with the maturity on the given day of January 2026.
     static func scenario(
         principal: String = "1000", policy: DepositPolicy, maturityDay: Int = 10, cashFlows: [DepositCashFlow] = []
     ) throws -> Scenario {
@@ -61,14 +58,12 @@ struct DepositScenarioTests {
                 scenario.evaluate(cutoff: CapitalCalculationFixture.date(cutoff), closeEarly: true).value)
             #expect(value.earlyClose == false)
             #expect(value.earlyFee.value == .zero)
-            // 1000 at 0.365 earns 1 a day for the 9 days from day 1 to day 10, and nothing is deducted.
             #expect(value.terminal.value == (try exact("1009")))
         }
         let early = try #require(
             scenario.evaluate(cutoff: CapitalCalculationFixture.date(4), closeEarly: true).value)
         #expect(early.earlyClose == true)
         #expect(early.earlyFee.value == (try exact("5")))
-        // 3 days of interest less the fee of 5.
         #expect(early.terminal.value == (try exact("998")))
     }
 
@@ -77,7 +72,6 @@ struct DepositScenarioTests {
             annualRate: ExactDecimal("0.365"), earlyWithdrawal: .replacementAnnualRate(ExactDecimal("0.0365")))
         let value = try #require(
             Self.scenario(policy: policy).evaluate(cutoff: day(3), closeEarly: true).value)
-        // 2 days at the replacement rate 0.0365: 1000 * 0.0001 * 2 = 0.2.
         #expect(value.earlyClose)
         #expect(value.earlyFee.value == .zero)
         #expect(value.terminal.value == (try exact("1000.2")))
@@ -107,7 +101,6 @@ struct DepositScenarioTests {
         let flow = try DepositCashFlow(date: day(3), money: Money("-400", currency: .usd))
         let value = try #require(
             Self.scenario(policy: policy, cashFlows: [flow]).evaluate(cutoff: day(5)).value)
-        // 2 days on 1000 earn 2.0, then 2 days on 600 earn 1.2.
         #expect(value.principal.value == (try exact("600")))
         #expect(value.grossInterest.value == (try exact("3.2")))
         #expect(value.terminal.value == (try exact("603.2")))
@@ -119,7 +112,6 @@ struct DepositScenarioTests {
         let scenario = try Self.scenario(
             terms: [(day(1), day(3), first), (day(4), day(10), second)], maturity: day(10))
         let value = try #require(scenario.evaluate(cutoff: day(6)).value)
-        // 3 days at 1.0 a day, then 2 days at 2.0 a day.
         #expect(value.grossInterest.value == (try exact("7")))
         #expect(value.terminal.value == (try exact("1007")))
     }
@@ -133,12 +125,10 @@ struct DepositScenarioTests {
     }
 
     @Test func weeklyCapitalizationCompoundsOnTheChosenWeekday() throws {
-        // 2026-01-01 is a Thursday (weekday 4), so interest joins the balance on Jan 8 and Jan 15.
         let policy = try DepositPolicy(
             annualRate: ExactDecimal("0.365"), interest: .compound(capitalization: .weekly(every: 1, weekdays: [4])))
         let scenario = try Self.scenario(principal: "10000", policy: policy, maturityDay: 15)
         let value = try #require(scenario.evaluate(cutoff: day(15)).value)
-        // Week 1: 10000 * 0.001 * 7 = 70. Week 2: 10070 * 0.001 * 7 = 70.49.
         #expect(value.grossInterest.value == (try exact("140.49")))
         #expect(value.terminal.value == (try exact("10140.49")))
     }
@@ -150,7 +140,6 @@ struct DepositScenarioTests {
         let scenario = try Self.scenario(
             principal: "10000", terms: [(day(1), maturity, policy)], maturity: maturity)
         let value = try #require(scenario.evaluate(cutoff: maturity).value)
-        // 365 days a year at 0.1 on actual/365: 1000, then 1100 on the capitalized 11000.
         #expect(value.grossInterest.value == (try exact("2100")))
         #expect(value.terminal.value == (try exact("12100")))
     }
@@ -162,8 +151,6 @@ struct DepositScenarioTests {
         let scenario = try Self.scenario(
             principal: "1000000", terms: [(day(1), maturity, policy)], maturity: maturity)
         let value = try #require(scenario.evaluate(cutoff: day(2, month: 3)).value)
-        // 1000 a day. Jan: 30 days = 30000 joins on Jan 31. Feb: 28 * 1030 = 28840 joins on Feb 28 (the clamp).
-        // Mar 1 and Mar 2 then earn 2 * 1058.84 = 2117.68.
         #expect(value.grossInterest.value == (try exact("60957.68")))
         #expect(value.terminal.value == (try exact("1060957.68")))
     }
@@ -182,7 +169,6 @@ struct DepositScenarioTests {
         let flow = try DepositCashFlow(date: day(3), money: Money("1", currency: .usd))
         let scenario = try Self.scenario(policy: policy, cashFlows: Array(repeating: flow, count: 4096))
         let value = try #require(scenario.evaluate(cutoff: day(5)).value)
-        // 2 days on 1000 earn 2.0, then 2 days on 1000 + 4096 = 5096 earn 10.192.
         #expect(value.principal.value == (try exact("5096")))
         #expect(value.grossInterest.value == (try exact("12.192")))
         #expect(value.terminal.value == (try exact("5108.192")))
@@ -195,7 +181,6 @@ struct DepositScenarioTests {
         #expect(throws: DomainValidationError.invalidState("early withdrawal prohibited")) {
             try scenario.evaluate(cutoff: day(8))
         }
-        // A deposit flow, a withdrawal after the cutoff and a withdrawal on the maturity date stay valid.
         let deposit = try DepositCashFlow(date: day(5), money: Money("100", currency: .usd))
         let atMaturity = try DepositCashFlow(date: day(10), money: Money("-100", currency: .usd))
         let valid = try Self.scenario(policy: policy, cashFlows: [deposit, atMaturity])
@@ -234,7 +219,6 @@ struct DepositScenarioTests {
         }
     }
 
-    /// 1000 USD at 0.0525 on actual/365 with 13 percent tax, capitalized every day from 2026-01-01.
     private func dailyScenario(days: Int) throws -> DepositScenario {
         let policy = try DepositPolicy(
             annualRate: ExactDecimal("0.0525"), interest: .compound(capitalization: .daily(every: 1)),
@@ -249,10 +233,8 @@ struct DepositScenarioTests {
     }
 
     @Test func dailyCapitalizationCreditsWholeMinorUnitsAndCarriesTheRemainder() throws {
-        // Day 1: net interest 1000 * 0.0525 / 365 * 0.87 = 0.12513698... joins as 0.13, the rest is carried.
         let one = try dailyScenario(days: 1)
         #expect(one.terminal.value == (try fraction("14601827", "14600")))
-        // Day 2 accrues on 1000.13 and credits the carry with it.
         let two = try dailyScenario(days: 2)
         #expect(two.terminal.value == (try fraction("1460365423751", "1460000000")))
         #expect(two.grossInterest.value == (try fraction("4200273", "14600000")))
@@ -272,7 +254,6 @@ struct DepositScenarioTests {
         #expect(value.grossInterest.value == (try fraction("401274069", "3650000")))
     }
 
-    /// A simple term and a monthly day-15 compound term that meet on 2026-03-15, in either order.
     private func termOrderScenario(compoundFirst: Bool) throws -> Scenario {
         let simple = try DepositPolicy(annualRate: ExactDecimal("0.365"))
         let compound = try DepositPolicy(
@@ -286,16 +267,12 @@ struct DepositScenarioTests {
 
     @Test func capitalizationDateAfterASimpleTermDoesNotCapitalize() throws {
         let value = try #require(termOrderScenario(compoundFirst: false).evaluate(cutoff: day(16, month: 4)).value)
-        // 73 days of simple interest wait uncapitalized through Mar 15, then Apr 15 credits 73 + 31 = 104.
-        // The last day earns 1104 * 0.001 = 1.104.
         #expect(value.grossInterest.value == (try exact("105.104")))
         #expect(value.terminal.value == (try exact("1105.104")))
     }
 
     @Test func capitalizationDateAfterACompoundTermCapitalizesUnderThatTerm() throws {
         let value = try #require(termOrderScenario(compoundFirst: true).evaluate(cutoff: day(16, month: 4)).value)
-        // Jan 15 credits 14, Feb 15 credits 31.434 as 31.43, Mar 15 credits 29.27604 as 29.28 (the term still
-        // in force on Mar 14), and the simple term then earns 1074.71 * 0.001 for 32 days.
         #expect(value.grossInterest.value == (try exact("109.09676")))
         #expect(value.terminal.value == (try exact("1109.09676")))
     }
@@ -307,7 +284,6 @@ struct DepositScenarioTests {
         #expect(throws: DomainValidationError.outOfRange("early-close fee")) {
             try scenario.evaluate(cutoff: day(4), closeEarly: true)
         }
-        // Three days earn 0.3 on 100, so a fee of 100.3 takes the whole value and 100.31 is too much.
         let equal = try DepositPolicy(
             annualRate: ExactDecimal("0.365"), earlyWithdrawal: .fee(Money("100.3", currency: .usd)))
         let value = try #require(
@@ -359,13 +335,10 @@ struct DepositScenarioTests {
             terms: [(day(1), day(14, month: 2), simple), (day(15, month: 2), day(30, month: 4), compound)],
             maturity: day(30, month: 4))
         let value = try #require(scenario.evaluate(cutoff: day(16, month: 3)).value)
-        // Every second month from the opening date 2026-01-01 gives Mar 15, not Feb 15 and not Apr 15.
-        // 45 + 28 days earn 73 at 1 a day and join on Mar 15; the last day earns 1073 * 0.001 = 1.073.
         #expect(value.grossInterest.value == (try exact("74.073")))
         #expect(value.terminal.value == (try exact("1074.073")))
     }
 
-    /// A USD event with one component of the given purpose. A trashed event trashes all its records.
     private func event(
         metadata: RecordMetadata, purpose: ComponentPurpose, trashed: Bool = false
     ) throws -> (event: LedgerEvent, reference: ScopedReference<EventComponent>) {

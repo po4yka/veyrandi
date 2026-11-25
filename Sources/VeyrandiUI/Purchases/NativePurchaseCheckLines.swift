@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The typed "Pay in parts" terms. An empty fee or interest field is not entered; 0 is a valid value.
     struct NativePartsFields: Equatable {
         var count = 4
         var every = NativePartsInterval.month
@@ -60,7 +59,6 @@
         }
     }
 
-    /// The effects of a checked purchase. A line without a basis says why and how to fix it, never 0.
     struct NativePurchaseCheckLines: View {
         let check: NativePurchaseCheck
         var similarRecords: [EntityID<LedgerEvent>] = []
@@ -202,7 +200,6 @@
                 case .value(let total) where !hidden:
                     Text.shell("Purchases: \(value.count), \(text.money(total))")
                 case .missingRate(let rate) where !hidden:
-                    // The count stays; only the total is missing, and the caption names its rate.
                     VStack(alignment: .trailing) {
                         Text.shell("Purchases: \(value.count)")
                         NativeCheckGapText.total(rate, text)
@@ -221,7 +218,6 @@
         func gap(_ reason: NativeCheckGap) -> Text { NativeCheckGapText.text(reason, text) }
     }
 
-    /// The one fix for the lines that name a missing rate. VoiceOver also reads the pair that the editor starts with.
     struct NativeAddRateButton: View {
         let rate: NativeMissingRate
         let action: (NativeMissingRate) -> Void
@@ -240,7 +236,6 @@
         }
     }
 
-    /// Pay now against pay in parts, the extra cost, and each payment.
     struct NativePartsPreview: View {
         let price: Money
         let line: NativeCheckLine<NativePayInPartsPreview>
@@ -281,7 +276,6 @@
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
     }
 
-    /// "Not available" with the fix, for a check line that has no basis.
     @MainActor enum NativeCheckGapText {
         static func text(_ reason: NativeCheckGap, _ text: NativePurchaseText) -> Text {
             switch reason {
@@ -310,33 +304,27 @@
             caption(rate, text) { Text.shell("Not available: No \($0) to \($1) rate for \($2)") }
         }
 
-        /// The reason in a footer with no row label: a missing rate names the wait as the thing that is not available.
         static func wait(_ reason: NativeCheckGap, _ text: NativePurchaseText) -> Text {
             guard case .missingRate(let rate) = reason else { return self.text(reason, text) }
             return caption(rate, text) { Text.shell("Wait not available: No \($0) to \($1) rate for \($2)") }
         }
 
-        /// The budget preview of a Wallet draft, a caption with no row label.
         static func budget(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
             caption(rate, text) { Text.shell("Budget not available: No \($0) to \($1) rate for \($2)") }
         }
 
-        /// The similar purchases total that lacks a rate; the count of the line stays.
         static func total(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
             caption(rate, text) { Text.shell("Total not available: No \($0) to \($1) rate for \($2)") }
         }
 
-        /// The spent amount of a cap that lacks a rate.
         static func spent(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
             caption(rate, text) { Text.shell("Spent not available: No \($0) to \($1) rate for \($2)") }
         }
 
-        /// The forecast of a cap whose planned payment lacks a rate; the spent amount of the line stays.
         static func forecast(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
             caption(rate, text) { Text.shell("Forecast not available: No \($0) to \($1) rate for \($2)") }
         }
 
-        /// A caption from the sources, the target, and the day. VoiceOver reads the day in full.
         private static func caption(
             _ rate: NativeMissingRate, _ text: NativePurchaseText, _ phrase: (String, String, String) -> Text
         ) -> Text {

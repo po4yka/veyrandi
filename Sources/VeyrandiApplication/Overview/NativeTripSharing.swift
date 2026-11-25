@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// One payment of a settlement between two members, by member index.
 public struct NativeTripTransfer: Hashable, Sendable {
     public let from: Int
     public let recipient: Int
@@ -18,7 +17,6 @@ public struct NativeTripTransfer: Hashable, Sendable {
     }
 }
 
-/// A Settle up that the members confirmed. It records who paid whom; it writes no ledger transaction.
 public struct NativeTripSettlement: Hashable, Sendable {
     public let day: FinancialDate
     public let transfers: [NativeTripTransfer]
@@ -29,10 +27,8 @@ public struct NativeTripSettlement: Hashable, Sendable {
     }
 }
 
-/// Members of a shared trip, who paid each linked record, and the settlements. Member 0 is the person.
 public struct NativeTripSharing: Hashable, Sendable {
     public let members: [String]
-    /// The payer of a linked record by its event id; a record without an entry was paid by member 0.
     public let payers: [UUID: Int]
     public let settlements: [NativeTripSettlement]
 
@@ -57,8 +53,6 @@ public struct NativeTripSharing: Hashable, Sendable {
         return value
     }
 
-    /// Removes people who paid nothing and settled nothing. Later people move up, and every payer and settlement
-    /// index moves with them. Fewer than two people leave a trip without sharing.
     public func removingMembers(at offsets: IndexSet) throws -> Self {
         let used = Set(payers.values).union(settlements.flatMap { $0.transfers.flatMap { [$0.from, $0.recipient] } })
         guard !offsets.isEmpty, offsets.allSatisfy({ $0 > 0 && $0 < members.count && !used.contains($0) }) else {
@@ -77,14 +71,11 @@ public struct NativeTripSharing: Hashable, Sendable {
         return try .init(members: next, payers: payers.mapValues(shift), settlements: moved)
     }
 
-    /// True when the trip has two or more members, so it has a balance.
     public var isShared: Bool { members.count >= 2 }
 }
 
-/// The planned part of a trip budget for one category.
 public struct NativeTripCategoryBudget: Hashable, Sendable {
     public let category: EntityID<VeyrandiCore.Category>
-    /// Zero or more, at entry precision, in the trip budget currency.
     public let planned: Money
 
     public init(category: EntityID<VeyrandiCore.Category>, planned: Money) throws {
@@ -95,12 +86,9 @@ public struct NativeTripCategoryBudget: Hashable, Sendable {
     }
 }
 
-/// The optional parts of a trip: a travel currency, the sharing, and the budget plan by category.
 public struct NativeTripExtras: Hashable, Sendable {
-    /// A temporary currency of the trip. It does not change the reporting currency or other records (F-008).
     public let travelCurrency: Currency?
     public let sharing: NativeTripSharing
-    /// At most one row for each category, in the entered order.
     public let categoryPlan: [NativeTripCategoryBudget]
 
     public init(

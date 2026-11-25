@@ -150,7 +150,6 @@ struct CapitalGrowthTests {
         let fixture = try AnalyticsFixture()
         let result = try compare(
             fixture, scenario(fixture, beginning: "10"), scenario(fixture, initial: fixture.money("90")))
-        // Left: 100 + 10 = 110, then 120. Right: 90, then 90.
         let expected = try ["20", "30"].map { try fixture.rational($0) }
         #expect(result.value?.nominalDifferences.map(\.value) == expected)
         #expect(result.gaps.isEmpty)
@@ -177,7 +176,6 @@ struct CapitalGrowthTests {
                 context: fixture.context, current: fixture.context.basis,
                 initial: initial, start: fixture.day, periods: periods)
         }
-        // The first scenario is depleted in its second period, so its path ends on day 1, like the second one.
         let depleted = try simulate([period(fixture, day: 1), period(fixture, day: 2, beginning: "-101")])
         let truncated = try simulate([period(fixture, day: 1)])
         #expect(depleted.value?.depletion?.periodIndex == 1)

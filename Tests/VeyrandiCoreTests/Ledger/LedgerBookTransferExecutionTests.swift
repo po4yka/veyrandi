@@ -72,7 +72,6 @@ struct LedgerBookTransferExecutionTests {
     }
 }
 
-/// Bilateral side events: no paired command exists, so edit, trash and restore fail closed (F75).
 extension LedgerBookTransferExecutionTests {
     private static let pairedCommandRequired = DomainValidationError.invalidState(
         "bilateral side requires a paired command")

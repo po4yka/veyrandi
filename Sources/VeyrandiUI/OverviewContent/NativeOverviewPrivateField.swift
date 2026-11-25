@@ -1,7 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// Hidden input exposes only the replacement typed into the currently focused field.
     struct NativeOverviewPrivateField: View {
         let title: LocalizedStringKey
         @Binding var text: String

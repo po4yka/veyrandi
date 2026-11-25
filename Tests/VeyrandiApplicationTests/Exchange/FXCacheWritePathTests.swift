@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A memory cache that counts the save calls the service makes.
 actor RecordingCache: FXRateCache {
     private let inner: FXMemoryCache
     private(set) var saveCount = 0
@@ -17,7 +16,6 @@ actor RecordingCache: FXRateCache {
     }
 }
 
-/// Every path through which a refresh can write the cache, driven through the public service.
 struct FXCacheWritePathTests {
     @Test func failedRefreshWritesNothingAndLeavesTheCachedTable() async throws {
         let cache = try RecordingCache()

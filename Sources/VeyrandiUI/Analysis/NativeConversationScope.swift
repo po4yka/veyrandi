@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The accounts and the period that the next question reads.
     struct NativeConversationScopeSheet: View {
         @Binding var units: Set<EntityID<AccountUnit>>
         @Binding var period: NativeSpendingPeriodChoice
@@ -68,7 +67,6 @@
             }
         }
 
-        /// Owner decision 2026-11-09: Ask AI reads only the open space.
         private var spaceSection: some View {
             Section {
                 Toggle(isOn: .constant(true)) { Text(verbatim: shell.space.name) }
@@ -81,7 +79,6 @@
             }
         }
 
-        /// Records are always read; each other domain joins only when the person turns it on.
         private var dataSection: some View {
             Section {
                 Toggle(isOn: .constant(true)) { Text.shell("Records") }
@@ -106,7 +103,6 @@
             }
         }
 
-        /// The rates that the request reviews, so a count matches what the request sends.
         private var rates: [ExchangeRateBasis] { currencySession?.value?.activeRates ?? [] }
 
         private func domainBinding(_ domain: NativeConversationDomain) -> Binding<Bool> {
@@ -140,7 +136,6 @@
         }
     }
 
-    /// A cloud route sends nothing until Send. The sheet states the real payload of this request.
     struct NativeConversationRequestReview: View {
         let prepared: NativeAnalysisPrepared
         let pricing: NativeAIPricing?
@@ -220,7 +215,6 @@
                 } label: {
                     Text.shell("Category names")
                 }
-                // The review is where the person agrees to the send, so it lists the exact names, also in hidden mode.
                 names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")
                 names("Tag names", prepared.conversation.tags.map(\.name), id: "tags")
                 names(
@@ -240,7 +234,6 @@
             }
         }
 
-        /// Each name that the request sends, so the person sees the exact names before Send.
         @ViewBuilder private func names(_ title: LocalizedStringKey, _ names: [String], id: String) -> some View {
             if !names.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {

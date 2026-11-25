@@ -1,7 +1,5 @@
 import XCTest
 
-/// Installed-app coverage for the adaptive shell. The ipad lane runs these on an iPad; the normal UI and full
-/// gates also run them on a phone. Every scenario uses the native navigation controls of its actual device.
 @MainActor
 final class ShellIPadTests: XCTestCase {
     func testEveryNativeDestinationAndItsChromeSurviveRotation() async {
@@ -164,7 +162,6 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(hiddenPeriod, "The period row hides during Search.")
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
             let originalQuery = field.value as? String
-            // An empty month names itself after Close, for example "No records in Nov 2026".
             let emptyTitle = addLabel == "Add" ? "No records in " : "Нет записей за "
             let result = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", emptyTitle)).firstMatch
             XCTAssertTrue(field.exists, "Native Search must retain its original field before Close.")
@@ -190,8 +187,6 @@ final class ShellIPadTests: XCTestCase {
         }
     }
 
-    /// Attach actual app pixels, including the native bars and buttons. These are evidence candidates for review;
-    /// they are separate from the hosted image comparisons that omit the system chrome.
     private func attach(name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name

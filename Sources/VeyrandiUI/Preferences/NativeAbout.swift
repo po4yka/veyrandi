@@ -1,6 +1,5 @@
 import Foundation
 
-/// The third-party work that ships in the app. Each text is the unchanged file in the resource bundle.
 enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
     case geist, lucide, thinkingOrbs
 
@@ -70,7 +69,6 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The privacy policy ships in the app, so it opens without a network.
     private struct NativePrivacyPolicy: View {
         private static let sections: [(LocalizedStringKey, [LocalizedStringKey])] = [
             (

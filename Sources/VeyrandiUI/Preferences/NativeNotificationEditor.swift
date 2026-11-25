@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Local time input, separate from accepted notification settings. A field that the person has not changed follows
-/// the accepted settings, so a zone that the app moved to the device zone is not written back by the next save.
 public struct NativeNotificationEditor {
     public var time = Date(timeIntervalSinceReferenceDate: 0)
     public var zone = "UTC"

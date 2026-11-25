@@ -1,7 +1,5 @@
 import XCTest
 
-/// Cash assignment on the example book, which has a fixed day. A reviewed assignment must save on that day, not on
-/// the day of the device clock.
 @MainActor
 final class NativeExampleAssignmentTests: XCTestCase {
     func testGoalAssignmentSavesOnTheFixedDay() async {

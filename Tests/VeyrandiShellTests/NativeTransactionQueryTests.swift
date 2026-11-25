@@ -165,11 +165,9 @@ struct NativeTransactionQueryTests {
         #expect(
             try query.results(in: book, locale: locale, amountsHidden: false, today: fixture.today).map(\.id)
                 == [fixture.expense.id])
-        // A bound never converts: no record has a USD amount.
         query.minimumAmount = try Money("1", currency: .usd)
         query.maximumAmount = nil
         #expect(try query.results(in: book, locale: locale, amountsHidden: false, today: fixture.today).isEmpty)
-        // Hidden mode cannot disclose an amount through the result set or its count.
         #expect(try query.results(in: book, locale: locale, amountsHidden: true, today: fixture.today).count == 3)
         query.minimumAmount = try Money("100", currency: .eur)
         query.maximumAmount = try Money("10", currency: .eur)
@@ -402,7 +400,6 @@ struct NativeTransactionQueryTests {
         query.currency = .eur
         query.tag = .init(spaceID: fixture.space, id: fixture.tag.id)
         #expect(try query.plans(in: book, locale: locale, amountsHidden: false, today: fixture.today).isEmpty)
-        // An amount lookup stays silent in hidden mode, so a planned amount is not disclosed.
         query.tag = nil
         query.text = "900"
         #expect(try !query.plans(in: book, locale: locale, amountsHidden: false, today: fixture.today).isEmpty)

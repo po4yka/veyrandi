@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A dated fee or a dated rate change. Both are noncash and leave account balances unchanged.
     struct NativeDebtAdjustmentForm: View {
         enum Kind { case fee, rate }
         @Environment(NativeLedgerSession.self) private var ledger
@@ -19,7 +18,6 @@
         @State private var date: Date
         @FocusState private var focused: String?
 
-        /// The date starts on the day of the book, which is the reference day in the example book.
         init(kind: Kind, debtID: EntityID<Debt>, today: FinancialDate) {
             self.kind = kind
             self.debtID = debtID

@@ -1,6 +1,5 @@
 import XCTest
 
-/// The demo Liabilities tile states the change since the start and the next debt payment.
 extension NativeOverviewTests {
     func testLiabilitiesTileStatesTheChangeAndTheNextPayment() {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])

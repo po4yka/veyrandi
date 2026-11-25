@@ -3,15 +3,12 @@ import Security
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Where AI keys live. Tests and isolated UI tests use a store in memory.
 public protocol NativeAIKeyStore: Sendable {
     func key(for provider: NativeAIProvider) async throws -> String?
     func save(_ key: String, for provider: NativeAIProvider) async throws
     func remove(for provider: NativeAIProvider) async throws
 }
 
-/// AI keys in the Keychain of this device: available only while it is unlocked, never synchronized, and never
-/// part of a backup that moves to another device. It uses the same item rules as the rate provider keys.
 public actor NativeAIKeychain: NativeAIKeyStore {
     private let service: String
     private let keychainQuery: [CFString: Any]
@@ -22,7 +19,6 @@ public actor NativeAIKeychain: NativeAIKeyStore {
     }
 
     #if os(macOS)
-        /// An unsigned macOS test host has no data protection Keychain, so tests pass a temporary file Keychain.
         init(service: String, fileKeychain: sending SecKeychain) {
             self.service = service
             keychainQuery = [kSecUseKeychain: fileKeychain, kSecMatchSearchList: [fileKeychain]]
@@ -59,7 +55,6 @@ public actor NativeAIKeychain: NativeAIKeyStore {
         try mapped { _ = try FXKeychainCredentials.found(SecItemDelete(identity(provider) as CFDictionary)) }
     }
 
-    /// A key is 8 to 512 printable ASCII characters without spaces.
     public static func isWellFormed(_ key: String) -> Bool {
         (8...512).contains(key.utf8.count) && key.utf8.allSatisfy { (33...126).contains($0) }
     }

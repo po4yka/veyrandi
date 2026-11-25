@@ -2,8 +2,6 @@ import Foundation
 import Testing
 @testable import VeyrandiApplication
 
-/// A BIFF8 workbook written record by record. Each sheet gets its BOUNDSHEET position from the layout, so a test
-/// states only the records that it checks.
 private struct BIFFWorkbook {
     struct Sheet {
         var name: String
@@ -15,11 +13,8 @@ private struct BIFFWorkbook {
 
     typealias Bytes = NativeWorkbookSamples
     var version = 0x0600
-    /// Records between the globals BOF and the sheet list.
     var globals: [[UInt8]] = []
-    /// Raw BOUNDSHEET records after the built ones.
     var extraSheets: [[UInt8]] = []
-    /// Records after the sheet list, such as the shared string table.
     var trailer: [[UInt8]] = []
     var sheets: [Sheet] = []
 
@@ -48,7 +43,6 @@ private struct BIFFWorkbook {
     func data() -> Data { Bytes.compoundFile(name: "Workbook", stream: stream()) }
 }
 
-/// Cell and globals records. A compressed string has one byte for each character; a wide string has UTF-16 units.
 private enum BIFF {
     typealias Bytes = NativeWorkbookSamples
 
@@ -71,7 +65,6 @@ private enum BIFF {
     static func rk(_ row: Int, _ column: Int, _ value: Int, style: Int = 0) -> [UInt8] {
         Bytes.record(0x027E, cell(row, column, style) + Bytes.le32(value))
     }
-    /// An RK integer: the value shifted left by two with the integer flag, and the divide-by-100 flag on request.
     static func rkInteger(_ value: Int, hundredths: Bool = false) -> Int {
         Int(UInt32(bitPattern: Int32(value << 2 | 0x02 | (hundredths ? 0x01 : 0))))
     }
@@ -81,11 +74,9 @@ private enum BIFF {
     static func style(format: Int) -> [UInt8] {
         Bytes.record(0x00E0, Bytes.le16(0) + Bytes.le16(format) + [UInt8](repeating: 0, count: 16))
     }
-    /// A FORMULA record: the cell, the eight result bytes, the flags, the chain field, and an empty expression.
     static func formula(_ row: Int, _ column: Int, result: [UInt8]) -> [UInt8] {
         Bytes.record(0x0006, cell(row, column, 0) + result + Bytes.le16(0) + Bytes.le32(0) + Bytes.le16(0))
     }
-    /// A non-number result: the kind byte (0 text, 1 logical, 2 error), one value byte, then 0xFFFF at the end.
     static func special(kind: UInt8, value: UInt8 = 0) -> [UInt8] { [kind, 0, value, 0, 0, 0, 0xFF, 0xFF] }
     static func formulaText(_ value: String) -> [UInt8] {
         Bytes.record(0x0207, Bytes.le16(value.utf16.count) + text(value))
@@ -108,7 +99,6 @@ struct NativeXLSRecordTests {
 
     @Test("Sheet list entries that name one position give that sheet once")
     func repeatedSheetPositionIsReadOnce() throws {
-        // The globals take 20 bytes, each list entry 12 bytes and its name, and the end record 4 bytes.
         let first = 20 + 3 * 13 + 4
         let workbook = BIFFWorkbook(sheets: [
             Self.smallSheet("A"), Self.smallSheet("B", position: first), Self.smallSheet("C", position: first),
@@ -126,7 +116,6 @@ struct NativeXLSRecordTests {
 
     @Test("A sheet whose rows and widest row give more cells than the limit gives no sheet")
     func sparseWideSheetGivesNoSheet() throws {
-        // Two cells make the sheet 256 columns wide, so 20,000 rows of one number are 5,120,256 padded cells.
         var wide: [Int: [Int: NativeWorkbookCell]] = [0: [0: .text("Date"), 255: .text("Amount")]]
         for row in 1...20_000 { wide[row] = [0: .number(1)] }
         let small: [Int: [Int: NativeWorkbookCell]] = [
@@ -135,7 +124,6 @@ struct NativeXLSRecordTests {
         var budget = NativeWorkbookGrid.maximumCells
         #expect(NativeWorkbookGrid.sheet(name: "Wide", cells: wide, base1904: false, budget: &budget) == nil)
         #expect(budget == NativeWorkbookGrid.maximumCells)
-        // A later sheet inside the limit is still read, and it takes its cells from the limit of the workbook.
         #expect(NativeWorkbookGrid.sheet(name: "Small", cells: small, base1904: false, budget: &budget) != nil)
         #expect(budget == NativeWorkbookGrid.maximumCells - 4)
         var spent = 3
@@ -151,8 +139,6 @@ struct NativeXLSRecordTests {
 
     @Test("A custom date format, the 1904 date base, RK and MULRK values, and wide labels")
     func numbersAndDates() throws {
-        // 44836 days after 1904-01-01 is 2026-10-03: the 1900 serial 46298 minus the 1462 days between the bases.
-        // One MULRK record: row 2 from column 0, three style and RK pairs, then the last column.
         let mulrk =
             Bytes.le16(2) + Bytes.le16(0) + Bytes.le16(1) + Bytes.le32(BIFF.rkInteger(44_837))
             + Bytes.le16(2) + Bytes.le32(0x4029_8000) + Bytes.le16(9) + Bytes.le32(BIFF.rkInteger(44_838))
@@ -181,7 +167,6 @@ struct NativeXLSRecordTests {
         #expect(table.sheets.count == 1)
         #expect(sheet.name == "Konto")
         #expect(sheet.headers == ["Date", "Amount", "Fee", "Примечание"])
-        // A float RK keeps the high bits of 12.75; its divide flag gives 0.1275. Style 9 has no XF, so no date.
         #expect(sheet.rows == [["2026-10-03", "-25.5", "0.1275", "Café"], ["2026-10-04", "12.75", "44838", ""]])
         #expect(table.formulaCount == 0)
     }
@@ -190,9 +175,7 @@ struct NativeXLSRecordTests {
     func continuedSharedStrings() throws {
         let strings =
             Bytes.le32(4) + Bytes.le32(4) + Bytes.le16(4) + BIFF.text("Date")
-        // "Amount" has one rich text run of four bytes; the run crosses into the next record.
         let first = Bytes.le16(6) + [0x08] + Bytes.le16(1) + Array("Amount".utf8) + [0x01, 0x00]
-        // "Payee" breaks after "Pa"; the rest starts again with an option byte and is wide.
         let second: [UInt8] = [0x02, 0x00] + Bytes.le16(5) + BIFF.text("Pa")
         let third: [UInt8] =
             [0x01] + "yee".utf16.flatMap { Bytes.le16(Int($0)) }
@@ -243,15 +226,12 @@ struct NativeXLSRecordTests {
                 name: "Formulas",
                 cells: [
                     BIFF.label(0, 0, "Amount"), BIFF.label(0, 1, "Payee"),
-                    // A rich label record carries its string at the same place as a plain label.
                     BIFF.label(0, 2, "Paid", type: 0x00D6),
-                    // The text result is the first cell of its row.
                     BIFF.formula(1, 1, result: BIFF.special(kind: 0)), BIFF.formulaText("Bakery"),
                     BIFF.formula(1, 0, result: Bytes.le64(12.75)),
                     BIFF.formula(1, 2, result: BIFF.special(kind: 1, value: 1)),
                     BIFF.number(2, 0, -3),
                     BIFF.formula(2, 1, result: BIFF.special(kind: 2, value: 0x07)),
-                    // A STRING record without a text formula before it belongs to no cell.
                     BIFF.formulaText("Orphan"),
                     BIFF.formula(2, 2, result: BIFF.special(kind: 1, value: 0)),
                 ])
@@ -271,9 +251,7 @@ struct NativeXLSRecordTests {
                 cells: [
                     BIFF.label(0, 0, "Date"), BIFF.label(0, 1, "Amount"), BIFF.label(0, 2, "Payee"),
                     BIFF.label(0, 3, "Memo"), BIFF.number(1, 0, 1), BIFF.number(1, 1, 2),
-                    // The run count is missing after the 0x08 option byte.
                     Bytes.record(0x0204, BIFF.cell(1, 2, 0) + Bytes.le16(5) + [0x08]),
-                    // The phonetic size has two of its four bytes after the 0x04 option byte.
                     Bytes.record(0x0204, BIFF.cell(1, 3, 0) + Bytes.le16(5) + [0x04, 0x01, 0x00]),
                 ])
         ])
@@ -323,7 +301,6 @@ struct NativeXLSRecordTests {
         var biff5 = BIFFWorkbook(sheets: [.init(name: "Data", cells: [BIFF.label(0, 0, "A"), BIFF.label(0, 1, "B")])])
         biff5.version = 0x0500
         #expect(throws: NativeBankFileError.unreadable) { try Self.table(biff5) }
-        // BIFF5 files name the stream "Book"; only a BIFF8 "Workbook" stream is read.
         #expect(throws: NativeBankFileError.unreadable) {
             try NativeXLSReader.read(Bytes.compoundFile(name: "Book", stream: BIFFWorkbook().stream()))
         }

@@ -4,14 +4,9 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The last destructive group of a budget page (DESIGN.md section 6). It asks first, archives the budget through
-    /// one reviewed command, and posts the Undo notice. A retry sends the same command, so it cannot apply twice.
-    /// While the save outcome is unknown, the page cannot close; the person retries or checks the save status.
     struct NativeBudgetRemoveSection: View {
         let budgetID: EntityID<Budget>
-        /// The budget that an editor reviewed. A newer stored budget refuses the removal with "Review changed".
         var original: BudgetPlan?
-        /// Set while the save outcome is unknown, so that an editor can block its own close actions.
         var locked: Binding<Bool> = .constant(false)
         var removed: () -> Void = {}
         @Environment(NativeLedgerSession.self) private var ledger
@@ -30,14 +25,12 @@
                 Button(role: .destructive) {
                     asking = true
                 } label: {
-                    // The destructive role alone draws system red, 3.5:1 on a light row; the token meets the 4.5 floor.
                     Text.shell("Remove budget")
                         .foregroundStyle(
                             Color(unavailable ? "ShellSecondaryLabel" : "OverviewNegative", bundle: .module))
                 }
                 .disabled(unavailable)
                 .accessibilityIdentifier("native.budget.remove").nativeWriteControl()
-                // The dialog sits on the button: on a list section it does not present reliably.
                 .confirmationDialog(
                     Text.shell("Remove this budget?"), isPresented: $asking, titleVisibility: .visible
                 ) {
@@ -62,8 +55,6 @@
                 locked.wrappedValue = value == .unknown
                 if let value { announce(value) }
             }
-            // A page that leaves takes this section with it. A removal that failed or has an unknown outcome is
-            // still kept as a reviewed command, which Unfinished changes can save later: settle it first.
             .onDisappear { settleOnLeave() }
         }
 
@@ -151,12 +142,10 @@
                 }
             }
             await model.submit(at: Date())
-            // A changed source makes the command stale: drop it, so that a retry reads the budget again.
             if !model.saved, model.failure == .conflict, await model.reviewAgain() { submission = nil }
             finish(model)
         }
 
-        /// Settles an unknown outcome without a resend: a stored removal posts its Undo, a discarded one is a failure.
         private func checkStatus() async {
             guard !working, let model = submission else { return }
             working = true
@@ -178,7 +167,6 @@
             removed()
         }
 
-        /// The task keeps the session and the notice after the page closes, so a stored removal still posts its Undo.
         private func settleOnLeave() {
             guard let model = submission, model.pending != nil, !model.saved else { return }
             let notice = notice
@@ -190,8 +178,6 @@
     }
 
     extension View {
-        /// A removal, on the page or in its editor, leaves no budget to show: the page returns to Planning, which
-        /// holds the Undo notice.
         func leavesWhenRemoved(_ isActive: Bool?) -> some View { modifier(NativeBudgetRemovedExit(isActive: isActive)) }
     }
 

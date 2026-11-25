@@ -8,12 +8,10 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The inputs that an extractor received, and the outcome of each call in order. The last outcome repeats.
 private actor ExtractionScript {
     enum Outcome: Sendable {
         case result(NativeCaptureResult)
         case failure(any Error)
-        /// Waits for `release()`, then returns the result.
         case held(NativeCaptureResult)
     }
 
@@ -50,7 +48,6 @@ private actor ExtractionScript {
 
     func release() { gate?.resume(); gate = nil; isHolding = false }
 
-    /// Whether the held call saw its task cancelled, once it returns.
     func waitUntilReturned() async -> Bool {
         while heldCallWasCancelled == nil { await Task.yield() }
         return heldCallWasCancelled ?? false
@@ -62,7 +59,6 @@ private struct ScriptedExtractor: NativeCaptureExtractor {
     func extract(_ input: NativeCaptureInput) async throws -> NativeCaptureResult { try await script.next(input) }
 }
 
-/// Reads every image as one receipt and every file as a two-page statement with one lunch.
 private struct StatementRecognizer: NativeCaptureTextRecognizer {
     func recognize(imageData: Data, crop: NativeCaptureCrop) -> NativeCaptureDocumentText {
         .init(text: "Cafe Lumen\nTotal 16.50", pageCount: 1)
@@ -82,7 +78,6 @@ private struct QuietTranscriber: NativeCaptureTranscriber {
     func finish() {}
 }
 
-/// Refuses every attachment and records the content type of each attempt.
 private actor RefusingAttachmentStore: NativeAttachmentStore {
     private(set) var attempts: [String] = []
     func attachments(for owner: NativeAttachmentOwner) -> [NativeAttachment] { [] }
@@ -98,7 +93,6 @@ private actor RefusingAttachmentStore: NativeAttachmentStore {
     func remove(_ attachment: EntityID<VeyrandiCore.Attachment>) {}
 }
 
-/// Holds a token count until `release()` and records whether its task was cancelled meanwhile.
 private actor CountGate {
     private var gate: CheckedContinuation<Void, Never>?
     private var entered: CheckedContinuation<Void, Never>?
@@ -140,7 +134,6 @@ private func items(_ values: [(String, String?, String?)]) -> NativeCaptureResul
         })
 }
 
-/// Input, routes, the data review, cancellation, and the review edits of one capture, on a real ledger session.
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct NativeCaptureSessionFlowTests {
@@ -172,8 +165,6 @@ struct NativeCaptureSessionFlowTests {
         var count: (@Sendable (NativeCaptureInput) async throws -> Int?)?
     }
 
-    /// A book with a EUR and a USD account and the expense category Eating out; USD is the default account. The
-    /// ledger loads in `loadDefaults()`.
     private func harness(
         source: NativeCaptureSource = .text, onDevice: [ExtractionScript.Outcome] = [.result(.init(items: []))],
         cloud: Cloud? = nil, cloudOutcomes: [ExtractionScript.Outcome] = [.result(.init(items: []))],
@@ -223,7 +214,6 @@ struct NativeCaptureSessionFlowTests {
             cloud: cloudScript)
     }
 
-    /// Waits for the session task without a clock: each yield lets the task and its actors run.
     private func settle(_ condition: () -> Bool) async {
         while !condition() { await Task.yield() }
     }
@@ -233,8 +223,6 @@ struct NativeCaptureSessionFlowTests {
         session.analyze(today: today, locale: locale)
         await settle { session.phase == .review || session.failure != nil || session.envelope != nil }
     }
-
-    // MARK: Defaults and routes
 
     @Test func defaultAccountComesFromTheStoreAndTheBookLoadsOnFirstUse() async throws {
         let harness = try harness()
@@ -260,13 +248,10 @@ struct NativeCaptureSessionFlowTests {
         await harness.session.loadDefaults()
         #expect(harness.session.route == .cloud)
         #expect(harness.session.cloud?.recipient.name == "Synthetic cloud")
-        // The route resolves once per capture; the person's choice stays.
         harness.session.route = .onDevice
         await harness.session.loadDefaults()
         #expect(harness.session.route == .onDevice)
     }
-
-    // MARK: Data review
 
     @Test func reviewedCloudSendWaitsForTheDataReviewAndSendsNoFileName() async throws {
         let usage = try #require(NativeAIUsage.reported(inputTokens: 120, outputTokens: 30))
@@ -308,7 +293,6 @@ struct NativeCaptureSessionFlowTests {
         await harness.session.loadDefaults()
         await review(harness.session)
         harness.session.send()
-        // The sheet reports its close after Send cleared the review, as SwiftUI does.
         harness.session.keepOnDevice(run: false)
         await settle { harness.session.failure != nil }
         #expect(harness.session.failure == .capture(.cloudOffline))
@@ -329,7 +313,6 @@ struct NativeCaptureSessionFlowTests {
         #expect(harness.session.route == .onDevice)
         #expect(harness.session.phase == .input)
         #expect(harness.session.cards.isEmpty)
-        // Send after the review closed has nothing to send.
         harness.session.send()
         #expect(harness.session.phase == .input)
 
@@ -397,8 +380,6 @@ struct NativeCaptureSessionFlowTests {
         #expect(await gate.waitUntilReturned(), "The count task is cancelled with the data review")
         #expect(harness.session.tokenCount == nil)
     }
-
-    // MARK: Failures and cancellation
 
     @Test func emptyInputFailsWithoutAnalysis() async throws {
         let harness = try harness()
@@ -525,8 +506,6 @@ struct NativeCaptureSessionFlowTests {
     }
 }
 
-// MARK: Review edits and save
-
 extension NativeCaptureSessionFlowTests {
     @Test func reviewEditsChangeOnlyTheChosenCard() async throws {
         let harness = try harness(
@@ -559,7 +538,6 @@ extension NativeCaptureSessionFlowTests {
         #expect(session.cards.first?.category == nil)
         #expect(session.cards.first?.categoryName == nil)
 
-        // The same euro account keeps the check; the dollar account cannot save a euro amount and unchecks it.
         session.selectUnit(euro.unitID)
         #expect(session.selected == [coffee.id])
         session.selectUnit(dollar.unitID)
@@ -619,7 +597,6 @@ extension NativeCaptureSessionFlowTests {
         #expect(harness.session.failure == .save)
         let coffee = try #require(harness.session.cards.first)
         let reviewed = try #require(harness.session.reviewed[coffee.id])
-        // A reviewed card keeps its command: its category and account no longer change.
         harness.session.setCategory(eatingOut, for: coffee)
         #expect(harness.session.cards.first?.categoryName == nil)
         harness.session.selectUnit(euro.unitID)
@@ -632,7 +609,6 @@ extension NativeCaptureSessionFlowTests {
     }
 
     @Test func imageThatCannotBeKeptIsReportedAndTheRecordIsSaved() async throws {
-        // Data that is not an image never reaches the store; a converted photo reaches it and is refused.
         for (image, attempts) in [(Data("not an image".utf8), [String]()), (try png(), ["image/jpeg"])] {
             let store = RefusingAttachmentStore()
             let harness = try harness(

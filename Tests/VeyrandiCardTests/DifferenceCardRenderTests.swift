@@ -21,7 +21,6 @@
                     !actual.contains(DifferenceRenderSupport.normalized(forbidden)),
                     "Rendered disclosure \(forbidden): \(result.text)")
             }
-            // Positive OCR assertions above prove actual content, rather than a blank success image.
             for line in result.lines {
                 #expect(
                     line.boundingBox.minX > 0 && line.boundingBox.maxX < 1,

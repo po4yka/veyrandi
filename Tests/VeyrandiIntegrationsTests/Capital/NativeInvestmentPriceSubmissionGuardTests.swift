@@ -87,7 +87,6 @@ extension NativeInvestmentPriceSubmissionTests {
     }
 }
 
-/// Controlled authority-read change only; no financial or receipt success comes from this test seam.
 private struct PriceChangedAuthority: LedgerRepository {
     let actual: SwiftDataLedgerRepository
     let kind: String

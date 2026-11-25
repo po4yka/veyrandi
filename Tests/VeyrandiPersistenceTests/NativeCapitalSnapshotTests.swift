@@ -4,8 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// Veyrandi saves a Capital snapshot at the end of each month, and the person can save one at any time. A saved
-/// snapshot keeps its figures; later records make it stale instead of changing it.
 struct NativeCapitalSnapshotTests {
     private func book(_ fixture: NativeLedgerFixture) throws -> LedgerBook {
         try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
@@ -43,7 +41,6 @@ struct NativeCapitalSnapshotTests {
         let restored = try LedgerRestore.rebuild(saved, destination: SpaceID()).book
         #expect(restored.capital.snapshots.first?.netWorth == snapshot.netWorth)
 
-        // A retry of the same command changes nothing; another command cannot save or change the snapshot.
         #expect(try saved.applying(prepared.command, at: fixture.instant.addingTimeInterval(120)).book == saved)
         #expect(throws: DomainValidationError.self) {
             try saved.applying(
@@ -63,7 +60,6 @@ struct NativeCapitalSnapshotTests {
                 query: query(fixture, today: today),
                 read: fixture.read(start), deviceID: fixture.device, at: fixture.instant.addingTimeInterval(60)))
         let once = try start.applying(first.command, at: fixture.instant.addingTimeInterval(60)).book
-        // The first run saves the last completed month end only.
         #expect(once.capital.snapshots.map(\.origin) == [.monthEnd])
         let lastMonthEnd = try FinancialDate(year: today.year, month: today.month, day: 1).adding(days: -1)
         #expect(once.capital.snapshots.first?.date == lastMonthEnd)
@@ -73,7 +69,6 @@ struct NativeCapitalSnapshotTests {
                 read: fixture.read(once), deviceID: fixture.device, at: fixture.instant.addingTimeInterval(120))
                 == nil)
 
-        // Two months later, both missing month ends are saved, and no earlier one again.
         let later = try today.adding(days: 62)
         let next = try #require(
             try NativeCapitalSnapshotPreparation.monthEnds(

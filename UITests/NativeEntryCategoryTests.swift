@@ -53,7 +53,6 @@ final class NativeEntryCategoryTests: XCTestCase {
         app.shellElement("shell.toolbar.add").tap()
         let retainedDraft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
-        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
         showCoreControl(retainedDraft, in: app); retainedDraft.tap()
         XCTAssertTrue(picker.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue((picker.label + " " + (picker.value as? String ?? "")).contains("Groceries"))

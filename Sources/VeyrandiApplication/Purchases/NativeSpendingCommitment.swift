@@ -3,17 +3,12 @@ public import VeyrandiCore
 
 public enum NativeCapPeriod: String, Hashable, Sendable, CaseIterable { case weekly, monthly }
 
-/// What a commitment asks for (F-265). It changes checks, wait tiers, and alerts; it never blocks an entry.
 public enum NativeCommitmentRule: Hashable, Sendable {
-    /// A purchase at or above the amount needs a wait of at least these days.
     case waitAtOrAbove(Money, days: Int)
-    /// Spending in a category has a cap for each week or month.
     case cap(category: EntityID<VeyrandiCore.Category>, period: NativeCapPeriod, limit: Money)
 
-    /// The days a wait rule can ask for: the limit of a wait extension, from one day.
     public static let waitDaysRange = 1...365
 
-    /// True when any part of `other` asks for less than this rule: a higher amount, a shorter wait, or a higher cap.
     public func isLooser(_ other: Self) -> Bool {
         switch (self, other) {
         case (.waitAtOrAbove(let old, let oldDays), .waitAtOrAbove(let new, let newDays)):
@@ -21,7 +16,6 @@ public enum NativeCommitmentRule: Hashable, Sendable {
         case (.cap(let oldCategory, let oldPeriod, let old), .cap(let newCategory, let newPeriod, let new)):
             guard oldCategory == newCategory, old.currency == new.currency else { return true }
             guard oldPeriod != newPeriod else { return new.amount > old.amount }
-            // A week can touch two months, and a month can touch six Monday weeks.
             let periods: Int64 = newPeriod == .monthly ? 2 : 6
             guard let maximum = try? new.amount.multiplied(by: ExactDecimal(integer: periods)) else { return true }
             return maximum > old.amount
@@ -30,7 +24,6 @@ public enum NativeCommitmentRule: Hashable, Sendable {
     }
 }
 
-/// A change that waits for its effective time. `rule` nil deletes the commitment; `paused` pauses it.
 public struct NativeCommitmentChange: Hashable, Sendable {
     public let rule: NativeCommitmentRule?
     public let paused: Bool
@@ -44,7 +37,6 @@ public struct NativeCommitmentChange: Hashable, Sendable {
 }
 
 public struct NativeSpendingCommitment: Hashable, Sendable, Identifiable {
-    /// A less strict change waits this long. It is a fixed default; a person cannot choose another delay.
     public static let looseningDelay: TimeInterval = 48 * 60 * 60
 
     public let id: UUID
@@ -61,8 +53,6 @@ public struct NativeSpendingCommitment: Hashable, Sendable, Identifiable {
         self.pending = pending
     }
 
-    /// Applies a stricter change at once and holds a less strict one (a raise, a shorter wait, a wider period, a pause,
-    /// or a delete) for 48 hours. A new change replaces a pending one.
     public mutating func change(to rule: NativeCommitmentRule?, paused: Bool, at now: Date) {
         settle(at: now)
         let looser: Bool =
@@ -78,7 +68,6 @@ public struct NativeSpendingCommitment: Hashable, Sendable, Identifiable {
 
     public mutating func cancelPending() { pending = nil }
 
-    /// Applies a pending change whose time has come. A pending delete leaves the commitment for the caller.
     public mutating func settle(at now: Date) {
         guard let pending, pending.effectiveAt <= now, let rule = pending.rule else { return }
         self.rule = rule
@@ -86,13 +75,11 @@ public struct NativeSpendingCommitment: Hashable, Sendable, Identifiable {
         self.pending = nil
     }
 
-    /// True when a pending delete has taken effect.
     public func isDeleted(at now: Date) -> Bool {
         guard let pending else { return false }
         return pending.rule == nil && pending.effectiveAt <= now
     }
 
-    /// The rule in force at an instant, or nil while paused or after a delete.
     public func effectiveRule(at now: Date) -> NativeCommitmentRule? {
         var copy = self
         copy.settle(at: now)
@@ -100,47 +87,35 @@ public struct NativeSpendingCommitment: Hashable, Sendable, Identifiable {
     }
 }
 
-/// Spending against a cap in the current week or month (F-035 actual and forecast logic).
 public struct NativeCapStatus: Hashable, Sendable {
     public let period: FinancialDateRange
-    /// Net spending in the limit currency up to today, floored at zero so that `left` never exceeds the limit, or the
-    /// reason that it is unknown.
     public let spent: NativeNetTotal
     public let limit: Money
-    /// The net spending up to today plus the open planned payments of the category that are due in the period, floored
-    /// at zero and rounded once, or the reason that it is unknown. Nil when the period has no such payment.
     public let forecast: NativeNetTotal?
-    /// Positive when the spent amount is within the cap and the forecast is above it: "Forecast over by". Nil when
-    /// the cap is over already, when no payment is planned, or when the forecast is unavailable.
     public var forecastOver: Money? {
         guard over == nil, case .value(let total)? = forecast, let difference = try? total.subtracting(limit),
             difference.amount > .zero
         else { return nil }
         return difference
     }
-    /// Positive when the spent amount is above the cap; nil when the spent amount is unavailable.
     public var over: Money? {
         guard case .value(let spent) = spent, let difference = try? spent.subtracting(limit),
             difference.amount > .zero
         else { return nil }
         return difference
     }
-    /// Nil when the spent amount is over the cap or unavailable.
     public var left: Money? {
         guard case .value(let spent) = spent, over == nil else { return nil }
         return try? limit.subtracting(spent)
     }
 }
 
-/// The wait that a price asks for.
 public struct NativeRequiredWait: Hashable, Sendable {
     public let days: Int
-    /// The threshold of the rule that raised the wait above the tier; nil when the tier sets the wait.
     public let threshold: Money?
 }
 
 public enum NativeCommitments {
-    /// The days of the wait for a price. See `wait(for:commitments:rates:at:)`.
     public static func waitDays(
         for price: Money, commitments: [NativeSpendingCommitment], tiers: NativeWaitTiers = .standard,
         rates: NativeRatesToday, at now: Date
@@ -151,11 +126,6 @@ public enum NativeCommitments {
         }
     }
 
-    /// The wait for a price: the larger of the tier of its exact value in the reporting currency and the days of each
-    /// active wait rule that it meets, compared in the currency of that rule. A person's own rule is never skipped:
-    /// when a rule asks for more days than the tier and the rules that are met, and it lacks a rate, the line is
-    /// unavailable and names that rate, the tier first and then the rules by currency code. Other rules need no rate.
-    /// After a failed read of the currency settings the line is unavailable.
     public static func wait(
         for price: Money, commitments: [NativeSpendingCommitment], tiers: NativeWaitTiers = .standard,
         rates: NativeRatesToday, at now: Date
@@ -187,12 +157,6 @@ public enum NativeCommitments {
         return .value(wait)
     }
 
-    /// The status of a cap with F-035 budget logic: the spending of the category and its subcategories from the start
-    /// of the period that contains `today` up to today. Expenses, fees, retained deposits, and paid interest add,
-    /// refunds subtract, each on its own date and converted to the limit currency with the rate of today. An actual
-    /// after today does not count yet. Only the final sum floors at zero, so `left` never exceeds the limit. Weeks
-    /// start on Monday. The forecast adds each open payment of a repeating or planned payment rule whose category is
-    /// the category or a subcategory and whose due date is in the period: the part that no record pays yet.
     public static func status(  // swiftlint:disable:this function_parameter_count
         _ category: EntityID<VeyrandiCore.Category>, period: NativeCapPeriod, limit: Money, read: FinancialEngineRead,
         rates: [ExchangeRateBasis]?, today: FinancialDate
@@ -251,11 +215,8 @@ public enum NativeCommitments {
     }
 }
 
-/// Calendar helpers for financial days.
 public enum NativePurchaseDays {
-    /// Monday is 0 and Sunday is 6.
     public static func weekdayIndex(_ day: FinancialDate) -> Int {
-        // 1 January 2001 was a Monday.
         let reference = (try? FinancialDate(year: 2001, month: 1, day: 1)) ?? day
         let offset = reference.days(to: day) % 7
         return offset < 0 ? offset + 7 : offset
@@ -268,7 +229,6 @@ extension NativePurchaseBook {
         commitments[index].cancelPending()
     }
 
-    /// Applies a change to a commitment and drops commitments whose delete has taken effect.
     public mutating func change(_ id: UUID, to rule: NativeCommitmentRule?, paused: Bool, at now: Date) {
         if let index = commitments.firstIndex(where: { $0.id == id }) {
             commitments[index].change(to: rule, paused: paused, at: now)

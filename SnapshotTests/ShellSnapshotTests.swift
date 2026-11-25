@@ -9,12 +9,8 @@ import VeyrandiCore
 import Vision
 import XCTest
 
-/// Reviewed renders of the shell (openspec/specs/app-shell). Every case hosts toolbar-free root content or the privacy
-/// cover, because a hosted render draws no tab bar, sidebar, toolbar items, or glass. The images prove the content,
-/// the text wrapping, the tint, and the cover surface. They do not prove native window privacy or system chrome.
 final class ShellSnapshotTests: XCTestCase {
     private static let personal = ShellSpace.personal(locale: .init(identifier: "en_US"))
-    /// The two text sizes of the cases, each with the matching SwiftUI and UIKit value.
     enum TextSize {
         case large
         case largest
@@ -25,7 +21,6 @@ final class ShellSnapshotTests: XCTestCase {
         }
     }
 
-    /// The device, appearance, text size, and locale of one visual render.
     struct Render {
         var configuration: ViewImageConfig = .iPhone13Pro
         var scale: CGFloat = 3
@@ -37,7 +32,6 @@ final class ShellSnapshotTests: XCTestCase {
         var dynamicTypeSize: DynamicTypeSize { textSize.dynamicTypeSize }
         var contentSizeCategory: UIContentSizeCategory { textSize.contentSizeCategory }
 
-        /// The largest accessibility text size.
         static var largestText: Render { Render(textSize: .largest) }
     }
 
@@ -86,7 +80,6 @@ final class ShellSnapshotTests: XCTestCase {
     }
 
     func testRecognizedTextReadsOneVisualLineLeftToRight() {
-        // "two" has no descender and sits slightly higher than "one" and "three", but all three share one line.
         let lines = [
             RecognizedLine(text: "three", boundingBox: CGRect(x: 0.55, y: 0.69, width: 0.2, height: 0.06)),
             RecognizedLine(text: "two", boundingBox: CGRect(x: 0.40, y: 0.71, width: 0.1, height: 0.04)),
@@ -139,7 +132,6 @@ final class ShellSnapshotTests: XCTestCase {
         ShellState(space: Self.personal)
     }
 
-    /// Hosts the content with the environment that `AppShell` gives: the state, the Hide amounts flag, and the tint.
     @MainActor
     private func hostingController(
         _ content: some View, state: ShellState, render: Render
@@ -186,9 +178,6 @@ struct RecognizedLine {
 }
 
 enum RecognizedText {
-    /// Vision gives no order guarantee. Its boxes have a bottom-left origin. A line whose vertical centre falls
-    /// inside the range of the current row belongs to that row, so descenders and mixed heights do not split a
-    /// visual line. Rows read from top to bottom and the lines of a row from left to right.
     static func reading(_ lines: [RecognizedLine]) -> String {
         var rows: [(range: ClosedRange<CGFloat>, lines: [RecognizedLine])] = []
         for line in lines.sorted(by: { $0.boundingBox.maxY > $1.boundingBox.maxY }) {

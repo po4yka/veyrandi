@@ -17,11 +17,8 @@ struct DebtPayoffState {
     let timelineDates: [FinancialDate]
     let lastEffectDate: FinancialDate?
     let feeCharges: [[FinancialDate: ExactRational]]
-    /// Per loan: where the open accrual segment began and the interest already added for it.
     var segmentStarts: [FinancialDate]
     var segmentInterest: [ExactRational]
-    /// Per loan: principal plus interest after the proposed payments of the previous request date (the cutoff at
-    /// first), and what accepted settlements have taken off since then.
     var amortizationSnapshot: [ExactRational]
     var acceptedReduction: [ExactRational]
 
@@ -41,14 +38,12 @@ struct DebtPayoffState {
                 throw DomainValidationError.invalidValue("payoff receivable")
             }
             let result = try DebtEngine.evaluate(loan.input, context: context, currentBasis: context.basis)
-            // The engine rejects inactive and not-yet-open loans, so a position always exists here.
             guard let position = result.value else { throw DomainValidationError.invalidValue("payoff debt") }
             positions.append(position)
         }
         balances = positions.map { $0.principal.value }
         interests = positions.map { CapitalArithmetic.positive($0.interest.value) }
         fees = positions.map { CapitalArithmetic.positive($0.fees.value) }
-        // The position clamps principal, interest and fees at zero, so its overpayment is the whole credit.
         credits = positions.map { $0.overpayment.value }
         requestDates = Set(request.dates)
         let schedule = try DebtPayoffSchedule(request: request, cutoff: context.cutoff)
@@ -85,7 +80,6 @@ struct DebtPayoffState {
             try budget.require(currency: context.reportingCurrency)
             try PlanningValidation.nonnegative(budget)
             let needed = try minima.reduce(ExactRational.zero) { try $0.adding($1) }
-            // The budget covers the accepted payments of the date too; they leave nothing below zero.
             var available = CapitalArithmetic.positive(try ExactRational(budget.amount).subtracting(acceptedCash))
             guard try available.compared(to: needed) != .orderedAscending else {
                 gaps.append("infeasible minimum payments"); stoppedEarly = true; break
@@ -101,14 +95,11 @@ struct DebtPayoffState {
             previous = date
 
         }
-        // An early stop already has its own gap; the horizon is exhausted only when every date was processed.
         if !stoppedEarly, try totalBalances().contains(where: { !$0.isZero }) {
             gaps.append("payoff horizon exhausted")
         }
     }
 
-    /// Fees are outside the comparison, and an accepted reduction is added back, so only interest that the
-    /// proposed payments left unpaid can raise principal plus interest above the previous request date.
     private mutating func recordAmortization(on date: FinancialDate) throws {
         for index in balances.indices {
             let value = try balances[index].adding(interests[index])
@@ -156,10 +147,8 @@ struct DebtPayoffState {
     private func activeMinima(_ date: FinancialDate) throws -> [ExactRational] {
         try request.loans.indices.map { index in
             if request.loans[index].pauses.contains(where: { $0.contains(date) }) { return .zero }
-            // A payment posts interest in whole minor units, so the minimum is capped by the posted total.
             let posted = try CapitalArithmetic.money(interests[index], currency: currency(index))
             let owed = try balances[index].adding(ExactRational(posted.amount)).adding(fees[index])
-            // Interest that posts as zero on a loan with nothing else owed is still paid, so that it is posted.
             let cap = owed.isZero ? try total(index) : owed
             return try CapitalArithmetic.minimum(ExactRational(request.loans[index].minimum.amount), cap)
                 .multiplied(by: reportingMultipliers[index])

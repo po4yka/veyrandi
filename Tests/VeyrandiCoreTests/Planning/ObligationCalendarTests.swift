@@ -145,7 +145,6 @@ struct ObligationCalendarTests {
         let second = try PaidCoverage(
             metadata: metadata, obligation: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             actualComponent: actual, amounts: amounts)
-        // Coverage of 60 + 60 on a record of 100 pays nothing; the coverage of this obligation is named.
         let over = try ObligationCalendar.status(
             obligation: obligation, coverage: [first, second],
             actuals: CalendarActuals(

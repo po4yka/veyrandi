@@ -21,7 +21,6 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         XCTAssertTrue(revealLazyRow(row, in: app))
         row.tap()
         let edit = app.buttons[owner.prefix + ".edit"]
-        // A debt keeps Edit in its More menu.
         let opener = owner == .debt ? app.buttons["native.debt.more"] : edit
         XCTAssertTrue(revealLazyRow(opener, in: app))
         opener.tap()
@@ -78,7 +77,6 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         }
         switch owner {
         case .budget:
-            // The limit is below the currency rows, so it can be outside the window of the sheet.
             let limit = app.textFields["native.budget.limit"]
             lifeReveal(limit, in: app, inSheet: true)
             limit.tap()

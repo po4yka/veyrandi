@@ -34,7 +34,6 @@ struct SubscriptionActualAssociationTests {
                     } ?? []))
         }
 
-        /// The evaluated subscription keeps the identifier of the fixture, which owns the price terms.
         func subscription(
             _ name: String, counterparty: EntityID<Counterparty>?, evaluated: Bool = true
         ) throws -> Subscription {

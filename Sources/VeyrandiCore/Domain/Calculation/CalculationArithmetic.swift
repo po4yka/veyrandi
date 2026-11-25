@@ -24,7 +24,6 @@ enum CalculationArithmetic {
         return CalculationStepOutcome(value: try binary(operation, values: values), omissions: [], quantization: nil)
     }
 
-    /// Rejects a present operand of the wrong kind before any missing operand can short-circuit the step.
     private static func requireOperandKinds(
         _ operation: CalculationOperation, values: [CalculationDatum]
     ) throws {

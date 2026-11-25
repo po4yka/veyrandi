@@ -337,7 +337,6 @@
         }
     }
 
-    /// Shares native completion layout while each form retains its own Save view and command.
     struct NativeInvestmentInputActions<Save: View, CompactSave: View>: View {
         @Environment(\.dynamicTypeSize) private var textSize
         let showsFooterDone: Bool
@@ -380,7 +379,6 @@
         }
     }
 
-    /// AnyLayout keeps the same native field responder when the row changes direction.
     struct NativeInvestmentFieldLayout<Content: View>: View {
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         let content: Content

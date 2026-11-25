@@ -3,19 +3,12 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// A row of the Assets or Liabilities detail: the name and the amount. An asset row also shows the 4 pt
-    /// share-of-assets track under its name and the whole percent as text (DESIGN.md section 5, track and strip
-    /// language). The track is decorative and the percent text carries the share; the percent and the amount
-    /// hide with hidden amounts, and the track stays empty. A missing share draws a dashed empty track. At an
-    /// accessibility text size the name and the amount stack.
     struct NativePositionRow: View {
         let name: String
         let amount: Money?
         let isEstimated: Bool
         var showsShare = false
-        /// The whole percent of the asset total, from the largest remainder; `nil` when the shares are unavailable.
         var percent: ExactDecimal?
-        /// A secondary line under the name, such as the next debt payment.
         var caption: String?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden

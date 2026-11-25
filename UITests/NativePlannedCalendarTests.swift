@@ -2,14 +2,12 @@ import XCTest
 
 @MainActor
 final class NativePlannedCalendarTests: XCTestCase {
-    /// The agenda and the Planned view read a saved rule and a saved subscription, and each row opens its source.
     func testAgendaAndPlannedViewOpenTheirSourcesAndHideAmounts() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
         shellTabButton(.planning, in: app).tap()
         createRule(in: app)
 
-        // The first payment of the rule is due today, so the agenda lists it. Its row opens the occurrence.
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planned.row.payment/"))
         let row = rows.firstMatch
         for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeDown() }
@@ -20,7 +18,6 @@ final class NativePlannedCalendarTests: XCTestCase {
         app.buttons["native.occurrence.close"].tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
 
-        // Expand opens the month in Planned. The same payment is on the list.
         let expand = app.buttons["native.planning.agenda.expand"]
         XCTAssertTrue(expand.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.planning.agenda.range").exists)
@@ -29,14 +26,12 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Planned payments are not paid yet"].waitForExistence(timeout: shellTimeout))
         attach(app, "Planned view")
 
-        // Add subscription from Planned saves one that the month lists.
         let add = app.buttons["native.calendar.subscription.add"]
         for _ in 0..<8 where !add.exists || !add.isHittable { app.swipeUp() }
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         add.tap()
         await addSubscription(in: app)
 
-        // The cost card ranks it. Its row leaves the sheet and opens the page of the subscription.
         let costRows = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.calendar.cost.row."))
         let costRow = costRows.firstMatch
@@ -47,7 +42,6 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.subscription.detail").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
 
-        // Hidden mode keeps the row and removes the name and the amount.
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")
         app.shellElement("shell.sheet.close").tap()
@@ -59,7 +53,6 @@ final class NativePlannedCalendarTests: XCTestCase {
         attach(app, "Hidden agenda")
     }
 
-    /// A tile with nothing planned says so and does not change the list.
     func testSelectingAnEmptyDayShowsItsMessage() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
@@ -74,7 +67,6 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.planning.agenda.empty").exists)
     }
 
-    /// The stored week start reorders the strip and keeps today in it.
     func testStoredWeekStartMovesTheWeekStrip() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
@@ -99,7 +91,6 @@ final class NativePlannedCalendarTests: XCTestCase {
         }
     }
 
-    /// At the largest text size each row of the agenda and of the month keeps its source route.
     func testLargestTextKeepsTheAgendaAndTheMonthUsable() {
         let store = ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(ShellLaunch.english + ShellLaunch.largestText + store)
@@ -112,9 +103,7 @@ final class NativePlannedCalendarTests: XCTestCase {
         attach(app, "Largest text agenda")
         let expand = app.buttons["native.planning.agenda.expand"]
         lifeReveal(expand, in: app)
-        // The rows can leave Expand under the floating toolbar, where a tap reaches the toolbar and not the button.
         for _ in 0..<4 where expand.frame.minY < 160 { app.swipeDown() }
-        // One line of text: this button was 348 points tall when its word broke between the letters.
         XCTAssertLessThan(expand.frame.height, 120)
         expand.tap()
         XCTAssertTrue(app.shellElement("native.calendar.page").waitForExistence(timeout: shellTimeout))

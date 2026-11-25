@@ -4,10 +4,7 @@ public import VeyrandiCore
 public struct NativeRecordSplitPart: Hashable, Sendable {
     public let amount: Money
     public let category: ScopedReference<VeyrandiCore.Category>?
-    /// The trimmed note of the part, or nil when it is empty.
     public let note: String?
-    /// Owner decision 2026-11-08: the other account of the person that this part moves money to. Such a part is
-    /// not spending and has no category.
     public let transfer: ScopedReference<AccountUnit>?
     public init(
         amount: Money, category: ScopedReference<VeyrandiCore.Category>?, note: String? = nil,
@@ -21,10 +18,6 @@ public struct NativeRecordSplitPart: Hashable, Sendable {
     }
 }
 
-/// An expense split classifies parts of one component and stays one record, so Trash, reports and the account keep
-/// one total. The first part keeps the original classification identity and its evidence links. A transfer part
-/// becomes a transfer principal from the purchase account to the other account; the expense keeps its identity and
-/// the rest of the amount.
 public enum NativeRecordSplit {
     public static let maximumParts = 6
 
@@ -39,13 +32,11 @@ public enum NativeRecordSplit {
         event.content.classifications.count > 1 || !transferParts(of: event).isEmpty
     }
 
-    /// The transfer parts of a split purchase.
     public static func transferParts(of event: LedgerEvent) -> [EventComponent] {
         guard event.components.contains(where: { $0.purpose == .expense }) else { return [] }
         return event.components.filter { $0.purpose == .transferPrincipal }
     }
 
-    /// What is left of the record after `amounts`. It is negative when the parts are too large.
     public static func remainder(of event: LedgerEvent, amounts: [Money]) throws -> Money? {
         guard let total = event.components.first?.amount else { return nil }
         return try amounts.reduce(total) { try $0.subtracting($1) }
@@ -122,8 +113,6 @@ public enum NativeRecordSplit {
             operationID: operationID, at: instant)
     }
 
-    /// The classification before the split, from the record's retained history. A record that was first saved as a
-    /// split has none, so its whole amount takes the category of the first part.
     private static func original(of event: LedgerEvent, in book: LedgerBook) throws -> [ClassificationSplit] {
         let target = LedgerEntityReference.event(.init(spaceID: book.spaceID, id: event.id))
         let history = book.revisions.filter { $0.target == target }.sorted { $0.revision > $1.revision }

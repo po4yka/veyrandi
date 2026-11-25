@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// An edit before the first charge starts on that charge: Core needs the anchor on or before the start of the terms.
 struct NativeSubscriptionEditStartTests {
     @Test func anUnchangedEditOfEachExampleSubscriptionPassesReviewBeforeItsFirstCharge() async throws {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

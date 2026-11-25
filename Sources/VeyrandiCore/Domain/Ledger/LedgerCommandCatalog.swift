@@ -32,7 +32,6 @@ extension LedgerCommandWorkingRead {
 }
 
 extension LedgerCommandWorkingRead {
-    /// The order of every account, archived ones included, as the account lists show it.
     mutating func reorderAccounts(_ ids: [EntityID<Account>], at instant: Date) throws {
         guard !ids.isEmpty, ids.count == accounts.count, Set(ids) == Set(accounts.map(\.id)) else {
             throw DomainValidationError.invalidValue("account order")

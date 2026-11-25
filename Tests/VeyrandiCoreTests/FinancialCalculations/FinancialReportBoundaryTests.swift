@@ -121,7 +121,6 @@ extension FinancialReportBoundaryTests {
     }
 }
 
-/// Selection and date rules of the report, each pinned by a worked example.
 extension FinancialReportBoundaryTests {
     private func report(
         _ events: [LedgerEvent], base: FinancialEngineFixture, period: ClosedRange<Int> = 0...0,
@@ -144,7 +143,6 @@ extension FinancialReportBoundaryTests {
             currentReadBasis: base.basis)
     }
 
-    /// An event with four different dates: financial day 0, local event day 1, bank booking day 2, bank value day 3.
     @Test(
         "Each date basis puts the event on its own day",
         arguments: [
@@ -165,7 +163,6 @@ extension FinancialReportBoundaryTests {
         }
     }
 
-    /// Income 1000, expense 400, fee 5 and refund 50: selecting one purpose keeps only its rows.
     @Test(
         "A purpose selection keeps only that purpose",
         arguments: [(ComponentPurpose.expense, "400"), (.income, "1000"), (.fee, "5"), (.refund, "50")])
@@ -190,8 +187,6 @@ extension FinancialReportBoundaryTests {
         let tags: [VeyrandiCore.Tag]
         let links: [TagLink]
 
-        /// A 100 component with splits of 40 and 60. The first tag marks the event, the second the component,
-        /// the third the 40 split, and the fourth nothing.
         init() throws {
             base = try FinancialEngineFixture()
             let space = base.metadata.spaceID

@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Short first-run setup. There is no default currency and no optimistic account creation.
     struct NativeSetupView: View {
         enum Purpose { case firstAccount, additionalAccount }
         let purpose: Purpose
@@ -26,7 +25,6 @@
         @State private var pending: LedgerCommand?
         @State private var saveInstant: Date?
         @State private var pendingBasis: CalculationReadBasis?
-        /// The last command that was sent and not accepted. A changed or refused attempt cannot use its identity.
         @State private var lastAttempt: (command: LedgerCommand, basis: CalculationReadBasis)?
 
         init(purpose: Purpose, onAccepted: @escaping () -> Void) {
@@ -75,8 +73,6 @@
                     Text.shell("Common currencies")
                 }
                 if purpose == .firstAccount {
-                    // A reinstall restores its backup without a throwaway first account. The row follows the common
-                    // currencies, so they stay on the first screen at the largest text size.
                     Section {
                         NativeDataRestoreLink()
                     }
@@ -167,7 +163,6 @@
                     .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
                 }
             }
-            // A setup that closes with a refused attempt leaves no kept review of that attempt.
             .onDisappear {
                 guard let last = lastAttempt, ledger.failure != .unknownOutcome else { return }
                 Task { await ledger.releaseUnsaved(last.command, expectedBasis: last.basis) }
@@ -214,7 +209,6 @@
     }
 
     extension NativeSetupView {
-        /// The docked button of a step. While it is off, the line above it says why (DESIGN.md section 12).
         private func primary(
             _ key: LocalizedStringKey, identifier: String, enabled: Bool, reason: LocalizedStringKey? = nil,
             action: @escaping () -> Void,
@@ -235,7 +229,6 @@
             .padding().background(.background)
         }
 
-        /// "Balance on 24 Sep 2026, EUR": the label names the day that the balance belongs to.
         private var balanceLabel: Text {
             Text.shell(
                 "Balance on \(date, format: .dateTime.day().month(.abbreviated).year()), \(currency?.code ?? "")")
@@ -264,9 +257,6 @@
             accountStep = true
         }
 
-        /// The earlier attempt can have a kept review with this operation identity. A new command under
-        /// the same identity would always conflict, so that review is removed and the identity replaced.
-        /// Returns false when the save must stop.
         private func removeKeptReview(of last: (command: LedgerCommand, basis: CalculationReadBasis)) async -> Bool {
             let operationID = last.command.identity.operationID
             guard ledger.pendingReviews.contains(where: { $0.operationID == operationID }) else { return true }
@@ -310,13 +300,11 @@
             if await ledger.commit(pending, expectedBasis: pendingBasis, at: saveInstant) {
                 onAccepted()
             } else if ledger.failure != .unknownOutcome {
-                // Nothing was saved. The next attempt reads the current data; the old basis would conflict again.
                 self.pending = nil
             }
         }
     }
 
-    /// A bank file can create the accounts it names, so the first account can come from it.
     private struct NativeSetupImportSection: View {
         @State private var importing = false
 

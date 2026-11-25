@@ -91,7 +91,6 @@ private actor SessionDefaults: NativeEntryDefaultsStore {
     }
 }
 
-/// Injected failure seam for UI state tests; real SwiftData acceptance has its own test suite.
 private actor SessionRepository: LedgerRepository {
     enum Mode: Hashable, Sendable { case beforeSave, afterSave, afterSaveLookupFailure }
     private var book: LedgerBook
@@ -266,7 +265,6 @@ extension NativeLedgerSessionTests {
         #expect(other.failure == .conflict)
         #expect(await repository.attemptCount() == 1)
         #expect(try await reviews.read(spaceID: fixture.space).count == 1)
-        // The review of the earlier store can never run here. It is listed apart, and the person can discard it.
         let kept = try #require(other.foreignReviews.first)
         #expect(other.foreignReviews.count == 1)
         let outcome = await other.abandonReviewedCommand(

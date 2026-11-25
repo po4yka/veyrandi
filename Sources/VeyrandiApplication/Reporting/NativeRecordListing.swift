@@ -1,11 +1,9 @@
 import Foundation
 public import VeyrandiCore
 
-/// Readable lists of records for a statement PDF and a CSV of chosen records. Not a restore archive.
 public enum NativeRecordListing {
     public struct Line: Hashable, Sendable {
         public let event: LedgerEvent
-        /// The movement of the unit in this record.
         public let amount: Money
         public let balance: Money
     }
@@ -18,7 +16,6 @@ public enum NativeRecordListing {
         public let closing: Money
     }
 
-    /// The opening balance, then each active record of the unit from the opening day to `through`, oldest first.
     public static func statement(
         _ unit: ScopedReference<AccountUnit>, book: LedgerBook, through: FinancialDate
     ) throws -> Statement {
@@ -44,9 +41,6 @@ public enum NativeRecordListing {
         return .init(unit: record, openingDate: opening.date, opening: opening.amount, lines: lines, closing: balance)
     }
 
-    /// One row for each account of each record: date, account, amount, currency, payee, category, note. The share
-    /// sheet writes this text as a CSV file, so it starts with the UTF-8 byte order mark that Excel needs to read
-    /// Cyrillic and accented names.
     public static func csv(_ events: [LedgerEvent], book: LedgerBook) throws -> String {
         let header = NativeCSVCell.row(
             ["Date", "Account", "Amount", "Currency", "Payee", "Category", "Note"].map { .scalar($0) })

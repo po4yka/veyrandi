@@ -48,7 +48,6 @@ struct FinancialDateTests {
                 #expect(year == 9999)
             }
         }
-        // 1-1-1 is day zero and 400 Gregorian years are 146,097 days.
         #expect(
             try FinancialDate(year: 1, month: 1, day: 1).adding(days: 146_097)
                 == FinancialDate(year: 401, month: 1, day: 1))

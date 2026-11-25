@@ -3,11 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The budget bars of `NativeBudgetPreviewFixture`: EUR 243.10 of EUR 250.00 (EUR 6.90 left, the fill covers
-    /// 97 percent), EUR 168.40 of EUR 120.00 (EUR 48.40 over, the fill reaches the limit and the overflow follows
-    /// after a gap), nothing spent of EUR 250.00, EUR 180.00 of EUR 250.00 in the category Groceries (EUR 70.00
-    /// left, in the identity color of the category), a budget without a limit, and a budget in the trash (both
-    /// draw a dashed empty track).
     private struct BudgetBarPreviewHost: View {
         let rows: [(name: String, shares: NativeBudgetBarShares?)]
 

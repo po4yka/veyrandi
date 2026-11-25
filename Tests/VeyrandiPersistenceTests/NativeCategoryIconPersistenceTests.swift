@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A category keeps the icon and the color that the person chose through a relaunch, a rename and a change of order.
 struct NativeCategoryIconPersistenceTests {
     @Test func theIconAndColorSurviveRelaunchRenameAndReorder() async throws {
         let fixture = try NativeLedgerFixture()

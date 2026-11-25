@@ -11,7 +11,6 @@ struct DebtPayoffBranchTests {
         return try DebtPayoffEngine.evaluate(request, context: context, currentBasis: context.basis)
     }
 
-    /// 1000 at 0.365 a year owes 10 of interest after 10 days, and the loan opens with a fee of 10.
     private func interestAndFeeInput(_ fixture: DebtFixture) throws -> DebtCalculationInput {
         try fixture.input(
             terms: [fixture.terms("0.365", from: 0, to: 10)],

@@ -84,7 +84,6 @@ struct CashRetentionMixedTransfersTests {
             content: LedgerEventContent(components: [component], movements: [movement]))
     }
 
-    /// A cash unit with 100 received on day 1 and a same-currency transfer to a second unit.
     private func weightedBook(
         transferDay: Int = 3, trashed: Bool = false
     ) throws -> (book: CashRetentionBook, legs: [UUID]) {
@@ -137,8 +136,6 @@ struct CashRetentionMixedTransfersTests {
         }
     }
 
-    /// Two sources of 100 each (received on days 1 and 2) or one, spread over two destinations on day 3,
-    /// then a spend of 60 from the first destination on day 5.
     private func splitBook(sources: Int) throws -> (book: CashRetentionBook, legs: [UUID]) {
         var book = try CashRetentionBook()
         let origins = try (0..<sources).map { _ in try book.addUnit() }
@@ -185,9 +182,6 @@ struct CashRetentionMixedTransfersTests {
         #expect(result.gaps.isEmpty)
     }
 
-    /// Two sources received on days 1 and 2, split by reviewed weights over two destinations on day 3, then a
-    /// spend of 60 from the first destination on day 5. `order` assigns four sorted identifiers to the legs
-    /// in the order source 1, source 2, destination 1, destination 2.
     @Test(arguments: [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0], [0, 3, 1, 2]])
     func weightedLegsShareSourceLotsInProportionWhateverTheirIdentifiers(order: [Int]) throws {
         let identifiers = (1...4).map { UUID(uuidString: "00000000-0000-0000-0000-00000000000\($0)") ?? UUID() }
@@ -217,7 +211,6 @@ struct CashRetentionMixedTransfersTests {
             try CashRetentionRequest(window: $0, transferWeights: weights)
         }
         let summary = try #require(result.value?.summaries.first)
-        // Each destination gets its share of every source lot, oldest first, so 60 spent is the older lot.
         #expect(try summary.weightedAgeDays == .decimal("4"))
         #expect(try summary.unknownConsumed.value == .decimal("0"))
         #expect(try summary.retained.value == .decimal("140"))

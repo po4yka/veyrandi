@@ -4,7 +4,6 @@ import VeyrandiApplication
 
 @testable import VeyrandiIntegrations
 
-/// Fails every send with one transport error, and counts the sends.
 private actor FailingTransport: SecureHTTPTransport {
     private let error: any Error
     private(set) var sends = 0
@@ -15,7 +14,6 @@ private actor FailingTransport: SecureHTTPTransport {
     }
 }
 
-/// A key store that cannot be read, like a locked Keychain.
 private struct LockedKeys: NativeAIKeyStore {
     let error: any Error
     func key(for provider: NativeAIProvider) throws -> String? { throw error }
@@ -75,7 +73,6 @@ struct NativeAIClientTransportTests {
     }
 
     @Test func cancellationDuringTheRetryWaitStopsTheRetry() async {
-        // The shipping sleep ends at once for a cancelled task, so this test does not wait.
         let queue = ResponseQueue([SecureHTTPResponse(status: 529, data: Data(), headers: ["retry-after": "2"])])
         let transport = FXScriptedTransport { _ in
             withUnsafeCurrentTask { $0?.cancel() }
@@ -109,7 +106,6 @@ struct NativeAIClientTransportTests {
     }
 }
 
-/// The waits that a client asked for, in order.
 private actor WaitLog {
     private(set) var values: [Duration] = []
     func add(_ value: Duration) { values.append(value) }
@@ -199,7 +195,6 @@ struct NativeAIClientCatalogPagingTests {
     }
 }
 
-/// Numbers the catalog pages from 1.
 private final class PageCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var page = 0

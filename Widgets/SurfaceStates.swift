@@ -1,7 +1,6 @@
 import SwiftUI
 import WidgetKit
 
-/// A ready widget with nothing to show for its block, such as no budget or nothing planned.
 struct SurfaceEmpty: View {
     let page: SurfacePage
     let block: SurfaceBlock

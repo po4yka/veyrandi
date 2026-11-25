@@ -63,7 +63,6 @@ struct ExactRationalTests {
         #expect(value == same)
     }
 
-    /// Reference fraction on `Int` with an independent Euclid reduction.
     private struct Fraction: Equatable {
         let numerator: Int
         let denominator: Int

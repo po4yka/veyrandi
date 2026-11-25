@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// A reviewed record command retains one operation identity and all selected source revisions.
 public enum NativeRecordActions {
     public static func restore(
         _ selected: ScopedReference<TrashGroup>, book: LedgerBook, deviceID: UUID,
@@ -43,7 +42,6 @@ public enum NativeRecordActions {
         return command
     }
 
-    /// A refund never stays without its purchase. The ledger keeps a settlement inside its deposit.
     private static func requireLinks(of restored: [LedgerEvent], in book: LedgerBook) throws {
         for event in restored {
             guard let source = event.content.annotations.settles else { continue }
@@ -56,12 +54,10 @@ public enum NativeRecordActions {
         }
     }
 
-    /// The simple form can represent the record, so it can be edited and duplicated.
     public static func canEdit(_ event: LedgerEvent) -> Bool {
         (try? NativeEntryReviewSupport.requireSimple(event)) != nil
     }
 
-    /// The categories of the records. A parent category comes back with its child.
     private static func categoriesWithParents(
         of events: [LedgerEvent], book: LedgerBook
     ) -> Set<EntityID<VeyrandiCore.Category>> {
@@ -75,8 +71,6 @@ public enum NativeRecordActions {
         return found
     }
 
-    /// A restored record must stay visible, so restore also brings back the archived accounts and categories that
-    /// it names, as Undo import leaves them.
     private static func revival(
         of events: [LedgerEvent], book: LedgerBook, at instant: Date
     ) throws -> (operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision]) {
@@ -142,7 +136,6 @@ public enum NativeRecordActions {
                 throw DomainValidationError.missingReference("selected record")
             }
             chosen[event.id] = event
-            // Active refunds and settlements go with their source. One already in Trash stays in its own group.
             for linked in book.linkedRecords(of: event.id) { chosen[linked.id] = linked }
         }
         let events = chosen.values.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
@@ -168,7 +161,6 @@ public enum NativeRecordActions {
         return command
     }
 
-    /// Undo of an in-place edit: the prior content returns only while the record is still the edited version.
     public static func revert(
         _ change: (edited: LedgerEvent, prior: LedgerEvent), book: LedgerBook, deviceID: UUID,
         operationID: UUID, at instant: Date
@@ -197,7 +189,6 @@ public enum NativeRecordActions {
 }
 
 public enum NativeRecordUndo {
-    /// The Trash group that holds exactly these records, so an Undo restores what this action moved and no more.
     public static func trashGroup(
         of records: Set<EntityID<LedgerEvent>>, in book: LedgerBook
     ) -> ScopedReference<TrashGroup>? {

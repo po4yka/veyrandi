@@ -8,8 +8,6 @@ struct NativeImportResolvedAccount {
 }
 
 extension NativeImportEvaluation {
-    /// A row goes to the open account its Account value names, to a planned account, or to the target account.
-    /// A row never converts: its currency must be a currency unit of the account. There is no unexplained rate.
     func account(_ draft: NativeImportRowDraft, plans: [NativeImportAccountPlan]) -> NativeImportResolvedAccount {
         guard let key = draft.accountKey else { return target(draft) }
         if let matches = openAccounts[key], let first = matches.first {

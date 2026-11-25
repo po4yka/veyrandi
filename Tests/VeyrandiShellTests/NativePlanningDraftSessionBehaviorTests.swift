@@ -4,8 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// Storage failures, recovery, discard, and acceptance of a raw Planning draft. No path dispatches a command
-/// except the explicit ledger commit that a test makes.
 @MainActor
 struct NativePlanningDraftSessionBehaviorTests {
     @Test("A failed draft list read reports storage only while no draft is open")
@@ -184,7 +182,6 @@ struct NativePlanningDraftSessionBehaviorTests {
     )
     func discardPaths() async throws {
         let fixture = try await DraftBehaviorFixture.make()
-        // A session without a draft has nothing to discard, so the form that owns it can close.
         #expect(await fixture.session.discard())
         #expect(await fixture.session.start(content: fixture.content, locale: englishLocale))
         #expect(await fixture.session.discard())
@@ -206,12 +203,10 @@ struct NativePlanningDraftSessionBehaviorTests {
         let reopened = NativePlanningDraftSession(ledger: orphan.ledger)
         await reopened.resume(raw)
         #expect(reopened.failure == .unresolved)
-        // The receipt check cannot run, so the outcome stays unknown and the draft stays.
         await orphan.repository.setFailRead(true)
         #expect(!(await reopened.discard()))
         #expect(reopened.failure == .unresolved)
         #expect(try await orphan.store.read(spaceID: orphan.ledger.spaceID).count == 1)
-        // The check proves that no receipt exists: the lost review is cancelled and the draft goes.
         await orphan.repository.setFailRead(false)
         #expect(await reopened.discard())
         #expect(reopened.draft == nil && reopened.failure == nil)
@@ -327,7 +322,6 @@ private struct DraftBehaviorFixture {
     let input: NativeBudgetInput
     let instant = Date(timeIntervalSince1970: 1_000)
     var content: NativePlanningDraftContent { .budget(input, limitText: "20", capText: "") }
-    /// The basis of the current ledger read.
     func source() throws -> CalculationReadBasis { try #require(ledger.financialRead).basis }
 
     static func make(load: Bool = true) async throws -> Self {
@@ -354,7 +348,6 @@ private struct DraftBehaviorFixture {
             deviceID: ledger.deviceID, at: time ?? instant)
     }
 
-    /// Starts the draft and stages its budget command; the review and its pointer are retained.
     func stage(limit: String) async throws -> NativeBudgetPrepared {
         #expect(await session.start(content: content, locale: englishLocale))
         let prepared = try prepare(limit: limit)
@@ -362,7 +355,6 @@ private struct DraftBehaviorFixture {
         return prepared
     }
 
-    /// The explicit commit of the staged command, as the reviewed Save does it.
     func dispatch(_ prepared: NativeBudgetPrepared) async -> Bool {
         await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
     }
@@ -371,7 +363,6 @@ private struct DraftBehaviorFixture {
         try await reviews.lookup(operationID: prepared.command.identity.operationID, spaceID: ledger.spaceID)
     }
 
-    /// Saves an unrelated budget, so the book moves past the read that a draft started from.
     func commitOtherBudget() async throws {
         let day = try FinancialDate(year: 2026, month: 9, day: 24)
         var other = NativeBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: day)
@@ -383,7 +374,6 @@ private struct DraftBehaviorFixture {
     }
 }
 
-/// Raw draft storage with injected read, save, and discard failures, and one held save.
 private actor DraftBehaviorStore: NativePlanningDraftStore {
     private var values: [UUID: NativePlanningDraft] = [:]
     private var failRead = false
@@ -433,7 +423,6 @@ private actor DraftBehaviorStore: NativePlanningDraftStore {
     }
 }
 
-/// A ledger store that counts commits and can fail reads or change the access revision.
 private actor DraftBehaviorRepository: LedgerRepository {
     private var book: LedgerBook
     private let storeID = UUID(), owner = EntityID<LocalIdentity>()

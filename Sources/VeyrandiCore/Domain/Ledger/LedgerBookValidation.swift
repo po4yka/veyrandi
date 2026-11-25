@@ -21,8 +21,6 @@ extension LedgerBook {
         try validateDepositSettlements()
     }
 
-    /// The sum of magnitudes bounds every partial signed sum of one unit, so a representable bound
-    /// proves that each balance and activity total can be computed.
     private func validateRepresentableTotals() throws {
         var unitBounds: [EntityID<AccountUnit>: Money] = [:]
         var componentTotals: [Currency: Money] = [:]
@@ -103,7 +101,6 @@ extension LedgerBook {
         }
     }
 
-    /// One basis ID denotes one basis. Several events may share an identical captured basis.
     private func requireConsistentExchangeBases() throws {
         var bases: [EntityID<ExchangeRateBasis>: ExchangeRateBasis] = [:]
         let allBases = events.flatMap { $0.content.conversionRates }
@@ -114,7 +111,6 @@ extension LedgerBook {
         }
     }
 
-    /// One correlation and direction names at most one effective side event.
     private func requireUniqueBilateralSides() throws {
         var sides = Set<BilateralSideKey>()
         for event in events where event.metadata.state.hasFinancialEffect {

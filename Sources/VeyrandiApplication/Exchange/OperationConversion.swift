@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// Conversion for an operation. Rates are destination units per source unit.
 public enum OperationConversion {
     public static func manual(
         _ money: Money, to destination: Currency, rate: String, date: FinancialDate

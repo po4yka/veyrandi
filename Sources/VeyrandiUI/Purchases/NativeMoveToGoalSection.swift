@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Move to goal for a skipped purchase (F-262): the existing goal funding review with the last price filled in.
-    /// The not-spent estimate and the moved funding stay two separate totals.
     struct NativeMoveToGoalSection: View {
         let session: NativePurchaseSession
         let wait: NativePurchaseWait
@@ -14,7 +12,6 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var goal: EntityID<SavingsGoal>?
         @State private var route: NativeMoveToGoalRoute?
-        /// The opened review; the sheet clears `route` before its dismissal action runs.
         @State private var opened: NativeMoveToGoalRoute?
 
         var body: some View {
@@ -43,8 +40,6 @@
                     }
                     .disabled(goal == nil)
                     .accessibilityIdentifier("native.purchases.wait.moveToGoal").nativeWriteControl()
-                    // On the row, not the Section: on a Section a modifier applies to its header, rows, and footer,
-                    // and the sheet closes itself.
                     .sheet(item: $route, onDismiss: record) { route in
                         NativeGoalAssignmentForm(
                             input: route.input, locale: locale, draft: nil,
@@ -58,7 +53,6 @@
             }
         }
 
-        /// Active goals whose target is in the currency of the price.
         private var goals: [(goal: SavingsGoal, source: NativeGoalSource, name: String)] {
             guard let book = ledger.book else { return [] }
             return book.planning.goals.compactMap { goal in
@@ -83,8 +77,6 @@
             route = value
         }
 
-        /// Records the allocation that the review saved: the one of the input, or the newest one of the goal made
-        /// after the sheet opened (a reviewed-again input gets a new identity).
         private func record() {
             guard let route = opened, let book = ledger.book else { return }
             let target = route.input.goal.goal.target
@@ -104,7 +96,6 @@
                     guard let index = book.waits.firstIndex(where: { $0.id == wait.id }) else { return }
                     book.waits[index].movedToGoal = moved
                 }
-                // A failed mark keeps the review, so the next tap marks the same funding and opens no second one.
                 if marked { opened = nil }
             }
         }

@@ -43,7 +43,6 @@
                 }
             }
             .interactiveDismissDisabled(submission?.saved != true)
-            // A review that was not saved does not stay in Unfinished changes after the form closes.
             .onDisappear { Task { await submission?.close() } }
             .task { await prepare() }
         }
@@ -57,7 +56,6 @@
                 let instant = Date()
                 let command = try NativeCatalogPreparation.prepare(
                     .categoryOrder(ids), read: read, deviceID: ledger.deviceID, at: instant, operationID: UUID())
-                // A refused review has no pending command; without this the sheet would wait with no end.
                 if await !model.prepare(command, source: read, at: instant), model.pending == nil { invalid = true }
             } catch { invalid = true }
         }

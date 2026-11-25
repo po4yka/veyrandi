@@ -1,8 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// A money field of the budget editor. In hidden mode it shows no saved text; it shows only what the person
-    /// typed while the field has focus.
     struct NativeBudgetMoneyField: View {
         let label: Text
         @Binding var text: String

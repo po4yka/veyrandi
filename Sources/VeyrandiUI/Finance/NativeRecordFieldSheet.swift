@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Category and Tags in place on the record page. The chosen value is saved at once.
     struct NativeRecordFieldSheet: View {
         enum Field: String, Identifiable {
             case category, tags
@@ -27,7 +26,6 @@
             NavigationStack {
                 List {
                     NativeRecordCommitFailure(commit: commit) {
-                        // Tags can change after a failed save; Retry then sends the tags that the list shows now.
                         if field == .tags {
                             save(.tags(tags))
                         } else {
@@ -67,7 +65,6 @@
                 }
             }
             .interactiveDismissDisabled(commit.locked)
-            // A refused save leaves no kept review after the form closes.
             .onDisappear { Task { await commit.release(ledger: ledger) } }
         }
 
@@ -108,7 +105,6 @@
             .accessibilityIdentifier("native.record.category.\(identifier)")
         }
 
-        /// The active tags, and an archived tag of this record so that it can be removed.
         private var availableTags: [VeyrandiCore.Tag] {
             (ledger.book?.catalog.tags ?? []).filter { tag in
                 tag.metadata.state.isActive

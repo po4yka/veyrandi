@@ -8,7 +8,6 @@ public struct QuantizedDecimal: Hashable, Sendable {
 
 extension ExactRational {
     public func quantized(using policy: DecimalQuantization) throws -> QuantizedDecimal {
-        // Long division past the radix point: `numerator * 10^scale` is never built as an accepted magnitude.
         let denominator = representation.denominator
         var division = try representation.numerator.magnitude.quotientAndRemainder(dividingBy: denominator)
         var integer = division.quotient

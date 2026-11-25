@@ -21,7 +21,6 @@ public actor NativeAnalysisService {
 
     public func reviewsBeforeSending() async -> Bool { await model.reviewsBeforeSending() }
 
-    /// The dated prices of the reviewed cloud model, or nil on the device route or without known prices.
     public func pricing(for model: NativeAnalysisModelInfo) async -> NativeAIPricing? {
         guard let provider = model.provider else { return nil }
         return await self.model.pricing(model: model.modelID, provider: provider)
@@ -54,7 +53,6 @@ public actor NativeAnalysisService {
             request: request, source: read.basis, facts: facts, capturedAt: capturedAt,
             manifestID: draft.manifestID, model: info, spending: spending, conversation: context)
         _ = try unpriced.validatedContext()
-        // The estimate uses the prices that the send uses: the model list of the provider, then the price table.
         var estimate: Decimal?
         if let provider = info.provider, let bytes = unpriced.conversationInput.estimateBytes,
             let pricing = await model.pricing(model: info.modelID, provider: provider)
@@ -68,7 +66,6 @@ public actor NativeAnalysisService {
             estimateUSD: estimate)
     }
 
-    /// The earlier turns join only under the same source, scope and route, so a thread never mixes contexts.
     private func conversationContext(
         for draft: NativeAnalysisPrepared, read: FinancialEngineRead
     ) async throws -> NativeConversationContext {
@@ -78,7 +75,6 @@ public actor NativeAnalysisService {
         )
         .filter { $0.prepared.request.run.conversation.id == request.run.conversation.id }
         .sorted { $0.prepared.capturedAt < $1.prepared.capturedAt }
-        // A small on-device context cannot hold the full list; the person sees the count in the review.
         let small = draft.model.contextSize.map { $0 < NativeConversationContext.smallModel } ?? false
         let records = NativeConversationSource.records(
             draft.spending, read: read, limit: small ? 10 : NativeConversationContext.recordLimit)
@@ -102,7 +98,6 @@ public actor NativeAnalysisService {
                 other.conversation.with(thread: []) == context
             else { throw NativeAnalysisFailure.threadChanged }
         }
-        // Every turn on the page shares one context, also a failed turn; only a checked answer goes to the model.
         let answered = earlier.filter { $0.state == .validated }
         let recent = answered.suffix(NativeConversationContext.threadLimit)
         let thread = recent.compactMap { prior -> NativeConversationTurn? in
@@ -116,8 +111,6 @@ public actor NativeAnalysisService {
 }
 
 enum NativeConversationSource {
-    /// The newest single-category records of the current period. A record with a split or a transfer has no one
-    /// category to propose.
     static func records(
         _ spending: NativeSpendingFacts, read: FinancialEngineRead, limit: Int
     ) -> [NativeConversationRecord] {
@@ -147,7 +140,6 @@ enum NativeConversationSource {
             }
     }
 
-    /// The active tags that the most records use, so a long catalog sends its likely tags, not an arbitrary part.
     static func tags(read: FinancialEngineRead, limit: Int) -> [NativeConversationTag] {
         var uses: [EntityID<Tag>: Int] = [:]
         for event in read.ledger.events where event.metadata.state.isActive {
@@ -163,7 +155,6 @@ enum NativeConversationSource {
             }
     }
 
-    /// The selected accounts, which the review already names.
     static func accounts(_ facts: [NativeAnalysisFact]) -> [NativeConversationAccount] {
         let ordered = facts.sorted { $0.unit.id.rawValue.uuidString < $1.unit.id.rawValue.uuidString }
         return ordered.enumerated().map { index, fact in

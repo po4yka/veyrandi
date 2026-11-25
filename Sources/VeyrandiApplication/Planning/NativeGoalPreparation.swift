@@ -13,7 +13,6 @@ public struct NativeGoalSource: Hashable, Sendable {
     }
 }
 
-/// A goal is an intent; it does not allocate cash until a separate assignment is reviewed.
 public struct NativeGoalInput: Hashable, Sendable {
     public let spaceID: SpaceID
     public let goalID: EntityID<SavingsGoal>
@@ -23,11 +22,8 @@ public struct NativeGoalInput: Hashable, Sendable {
     public var name: String
     public var currency: Currency?
     public var deadline: FinancialDate?
-    /// The savings account unit that holds the goal money, in the goal currency.
     public var account: EntityID<AccountUnit>?
-    /// The amount that a release must keep in the goal unless the person confirms it.
     public var minimumReserve: Money?
-    /// A contribution that the goal suggests once each month. A goal has a deadline or a monthly contribution.
     public var monthlyContribution: Money?
 
     public init(spaceID: SpaceID) {
@@ -78,7 +74,6 @@ public struct NativeGoalInput: Hashable, Sendable {
         self.account = account; self.minimumReserve = minimumReserve; self.monthlyContribution = monthlyContribution
     }
 
-    /// The contribution policy: a deadline, a monthly contribution, or manual contributions.
     func policy() throws -> ContributionPolicy {
         switch (deadline, monthlyContribution) {
         case (let date?, nil): return .amountByDate(date)

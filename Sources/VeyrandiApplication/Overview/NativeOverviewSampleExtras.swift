@@ -1,11 +1,9 @@
 import VeyrandiCore
 
-/// The first foreign-currency account of the example book, its manual rate, the budget, the repeating payments and the
-/// month-end Capital history. Each part is committed as its own phase through the normal accepted commands.
 extension NativeOverviewSampleLedger {
     static let lariPhase = 5
     static let budgetPhase = 6
-    static let paymentPhase = 7  // 7, 8 and 9
+    static let paymentPhase = 7
     static let historyPhase = 10
 
     var lariUnit: AccountUnit {
@@ -16,8 +14,6 @@ extension NativeOverviewSampleLedger {
         }
     }
 
-    /// The Lari account stays out of liquid funding, which has no foreign-currency rate. It holds ₾2,350.00
-    /// after one purchase of ₾150.71 on 22 Sep.
     func lariOperations() throws -> [LedgerCommandOperation] {
         let account = try Account(
             id: .init(id(401)), metadata: metadata, name: "Lari account", type: .bank,
@@ -41,8 +37,6 @@ extension NativeOverviewSampleLedger {
         return [.account(account), .unit(unit), .opening(opening), .event(event)]
     }
 
-    /// The manual rate that converts the Lari account to the reporting currency. It dates from the opening day, so
-    /// every later day uses it.
     func lariRate() throws -> NativeManualRateFact {
         try .init(
             basis: .manual(
@@ -50,7 +44,6 @@ extension NativeOverviewSampleLedger {
                 observedAt: dataset.referenceInstant, id: .init(id(408))))
     }
 
-    /// The monthly expense limit with the three envelopes of the example book.
     func budgetInput() throws -> (NativeBudgetInput, NativeBudgetAmounts) {
         let envelopes: [(Int, Int, String)] = [(411, 11, "250"), (412, 12, "120"), (413, 13, "30")]
         let input = try NativeBudgetInput(
@@ -63,7 +56,6 @@ extension NativeOverviewSampleLedger {
         return (input, try .init(limit: Money("400", currency: .eur), envelopes: limits))
     }
 
-    /// Weekly groceries, rent and the gym, paid from the Everyday account.
     func repeatingPayment(_ index: Int) throws -> NativeRepeatingPaymentInput {
         let names = ["Weekly groceries", "Rent", "Gym"]
         let amounts = ["45", "702", "35"]
@@ -81,8 +73,6 @@ extension NativeOverviewSampleLedger {
         return input
     }
 
-    /// Month-end net worth from March to August. The figures are synthetic example values. From April, the assets also
-    /// hold the Lari account at the manual rate: ₾2,500.71 × 0.35 = €875.25.
     func historySnapshots() throws -> [CapitalSnapshot] {
         let rows: [(month: Int, assets: String, liabilities: String)] = [
             (3, "9470", "2520"), (4, "10725.25", "2370"), (5, "11085.25", "2220"),
@@ -100,8 +90,6 @@ extension NativeOverviewSampleLedger {
 }
 
 extension NativeOverviewSampleDataset {
-    /// Commits the Lari, budget, payment and history phases. Each phase that the book already holds is skipped, so the
-    /// seed can run again safely.
     func seedExtras(
         _ read: FinancialEngineRead, data: NativeOverviewSampleLedger, repository: any LedgerRepository
     ) async throws -> FinancialEngineRead {

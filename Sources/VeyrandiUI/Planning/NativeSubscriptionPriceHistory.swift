@@ -6,9 +6,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The section of the subscription detail with the price history. It is absent with one priced term, with
-    /// terms in different currencies, with an unknown price, and with amounts hidden (DESIGN.md section 5). The
-    /// terms of the detail are the list equivalent of the chart.
     struct NativeSubscriptionPriceHistorySection: View {
         let plan: SubscriptionPlan
         let today: FinancialDate
@@ -25,19 +22,12 @@
         }
     }
 
-    /// The price of one subscription over time as a step line in the chart ink (DESIGN.md section 5, owner
-    /// decision of 2026-10-11, price history). Each step is labeled with its amount and
-    /// its start day: on one line when the next step is far away, and with the day under the amount when it is
-    /// close. A Today rule separates recorded prices from planned prices, the line after today is dashed, and a
-    /// legend under the chart says which is which.
     struct NativeSubscriptionPriceHistory: View {
         let steps: NativeSubscriptionPriceSteps
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        /// About 100 pt at the default text size; it grows with the text so the Today label and the step labels fit.
         @ScaledMetric(relativeTo: .caption2) private var height: CGFloat = 100
-        /// The room above the highest step for a label of two lines.
         @ScaledMetric(relativeTo: .caption2) private var labelRoom: CGFloat = 32
 
         private var colors: OverviewColors { .init(palette: palette) }
@@ -50,7 +40,6 @@
                         .frame(height: height)
                         .accessibilityIdentifier("native.chart.priceHistory.plot")
                     if !shape.planned.isEmpty {
-                        // DESIGN.md section 5: a chart with a planned part says which line is planned.
                         Text.shell("Solid: recorded. Dashed: planned.")
                             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityIdentifier("native.chart.priceHistory.legend")
@@ -96,7 +85,6 @@
             .accessibilityChartDescriptor(NativeSubscriptionPriceDescriptor(steps: steps, locale: locale))
         }
 
-        /// A recorded run is solid and a planned run is dashed; a run that spans today shares its point at today.
         @ChartContentBuilder private func line(
             _ points: [NativeSubscriptionPriceShape.Point], series: String, planned: Bool
         ) -> some ChartContent {
@@ -114,9 +102,6 @@
             }
         }
 
-        /// The amount and the start day of every step; a planned step keeps the word Planned. The day follows the
-        /// amount on one line when the next step is far away, and sits under the amount when it is close, so no day
-        /// is dropped.
         @ViewBuilder private func annotation(_ mark: NativeSubscriptionPriceShape.Mark) -> some View {
             let amount = localizer.money(mark.step.amount)
             let shown = mark.step.isPlanned ? localizer("Planned \(amount)") : amount
@@ -142,10 +127,6 @@
         }
     }
 
-    /// The geometry of the step line: the recorded and the planned runs, the marks, and the domains. `Double`
-    /// values are plot geometry only; the texts come from the exact amounts. The runs come from the projection:
-    /// each ends with its last price term and an uncovered day breaks them, so a price that does not apply is not
-    /// drawn.
     struct NativeSubscriptionPriceShape {
         struct Point {
             let date: Date
@@ -156,14 +137,10 @@
             let step: NativeSubscriptionPriceStep
             let date: Date
             let value: Double
-            /// The amount and the start day fit on one line: the next step is far enough away. Otherwise the day
-            /// goes on a second line under the amount.
             let fitsOneLine: Bool
             var id: FinancialDate { step.start }
         }
 
-        /// A one-line label with an amount and a day needs about this share of the plot width. The share is a
-        /// heuristic of the layout, not a measurement.
         static let dayLabelShare = 0.35
 
         let recorded: [[Point]]
@@ -211,7 +188,6 @@
         }
     }
 
-    /// The audio graph of the step line: the x axis counts days from the first step.
     private struct NativeSubscriptionPriceDescriptor: AXChartDescriptorRepresentable {
         let steps: NativeSubscriptionPriceSteps
         let locale: Locale
@@ -224,7 +200,6 @@
             let xAxis = AXNumericDataAxisDescriptor(
                 title: localizer("Date"), range: 0...(offsets.max() ?? 0), gridlinePositions: []
             ) { offset in
-                // A position between two steps reads the step that applies there.
                 let day = try? first?.adding(days: Int(offset.rounded(.down)))
                 return day.flatMap { steps.step(onOrBefore: $0) }.flatMap { NativeFinancialDay.display($0.start) }?
                     .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
@@ -250,7 +225,6 @@
                 additionalAxes: [], series: [series])
         }
 
-        /// One sentence for each step: its amount and its first day; a planned step keeps the word Planned.
         private func summary(_ localizer: Localizer) -> String {
             steps.steps.map { step in
                 let amount = OverviewPresentation.spoken(step.amount, estimated: false, locale: locale)

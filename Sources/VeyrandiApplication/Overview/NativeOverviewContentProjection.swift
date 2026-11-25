@@ -5,7 +5,6 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
     public let spent: QuantizedMoney?
     public let sourceEventIDs: Set<UUID>
     public let unavailableEventIDs: Set<UUID>
-    /// Linked records that the report leaves out: dated after today or excluded from reports.
     public let uncountedEventIDs: Set<UUID>
     public let isEstimated: Bool
 

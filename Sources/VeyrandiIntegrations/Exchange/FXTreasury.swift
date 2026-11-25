@@ -10,7 +10,6 @@ extension FXNormalization {
         for item in try root.required("data").array {
             let identifier = try item.required("country_currency_desc").text
             let date = try FXDateText.parse(item.required("record_date").text)
-            // A row that is only kept as evidence must not fail the read, so the rate is checked after the mapping.
             let usable = (try? FXNumeric.decimal(item.required("exchange_rate").text)).flatMap {
                 $0.isPositive ? $0 : nil
             }
@@ -33,9 +32,6 @@ extension FXNormalization {
         return try table(rows, unmapped: unmapped)
     }
 
-    /// The default labels and the first day each one means that currency. The caller's mappings win on every date.
-    /// Fiscal Data reused "Turkey-Lira" for the old lira until 2007 and the new lira from 2015, so only the later
-    /// period maps to TRY.
     private static func treasuryMapping(overrides: [String: String]) throws -> (String, FinancialDate) -> String? {
         let newLira = try FinancialDate(year: 2015, month: 1, day: 1)
         let defaults: [String: (code: String, since: FinancialDate?)] = [

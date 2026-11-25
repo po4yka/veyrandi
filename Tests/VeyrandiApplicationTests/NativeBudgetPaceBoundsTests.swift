@@ -2,11 +2,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The period stepper of the budget detail stops at the data bounds (DESIGN.md section 5): Previous at the period
-/// that holds the earliest record, Next at the current period or the latest period with a future-dated record.
-/// Fixture: `NativeBudgetPaceFixture`, whose budget has the periods September (1 to 30) and October (1 to 31) 2026.
 struct NativeBudgetPaceBoundsTests {
-    /// A day as month and day of 2026.
     struct Day: Sendable {
         let month: Int
         let day: Int
@@ -17,7 +13,6 @@ struct NativeBudgetPaceBoundsTests {
         let earliest: Day?
         let latest: Day?
         let today: Day
-        /// The months of the first and the last period that the stepper reaches.
         let first: Int
         let last: Int
         var testDescription: String { name }
@@ -93,8 +88,6 @@ struct NativeBudgetPaceBoundsTests {
     }
 }
 
-/// The section reads the budget and the period from the financial read of its basis, because the book can be
-/// ahead of the read right after an edit and the engine refuses a plan that the read does not hold.
 struct NativeBudgetPaceResolveTests {
     @Test func theReadsOwnPlanAndPeriodAreUsedWhenTheBookIsAhead() throws {
         let fixture = try NativeBudgetPaceFixture()

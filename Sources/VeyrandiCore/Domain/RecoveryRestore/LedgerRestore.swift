@@ -1,4 +1,3 @@
-/// A validated new-space value and the exact identity correspondence used during its review.
 public struct LedgerRestoredBook: Hashable, Sendable {
     public let book: LedgerBook
     public let identityBindings: [EntityPointer: EntityPointer]
@@ -12,7 +11,6 @@ public struct LedgerRestoredBook: Hashable, Sendable {
 }
 
 public enum LedgerRestore {
-    /// Reconstructs a separate book. Original command provenance never grants destination execution authority.
     public static func rebuild(_ source: LedgerBook, destination: SpaceID) throws -> LedgerRestoredBook {
         guard source.spaceID != destination,
             !source.execution.importedReceipts.contains(where: { $0.source.result.metadata.spaceID == destination })

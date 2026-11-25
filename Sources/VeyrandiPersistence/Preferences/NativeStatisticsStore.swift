@@ -11,8 +11,6 @@ final class StoredStatisticsPreferences {
     init(contents: Data) { id = "statistics"; self.contents = contents }
 }
 
-/// Personal facts of the device: the sources that are on, their last tables, the private income profile, and the
-/// saved facts. It is local only and never syncs.
 public actor SwiftDataStatisticsStore: NativeStatisticsStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
@@ -70,7 +68,6 @@ public actor SwiftDataStatisticsStore: NativeStatisticsStore {
     }
 }
 
-/// The stored form. Exact values are decimal strings; an unknown word is an invalid archive.
 struct NativeStatisticsWire: Codable, Equatable {
     struct Table: Codable, Equatable {
         let year: Int

@@ -172,7 +172,6 @@ extension NativeReviewExecutorRecoveryTests {
         let fixture = try await ReviewedExecutorFixture()
         defer { try? FileManager.default.removeItem(at: fixture.folder) }
         let review = fixture.review, space = fixture.base.space
-        // A form that still holds its command asks with `abandon`, which keeps the refusal.
         await #expect(throws: DomainValidationError.conflict) {
             try await fixture.executor.abandon(
                 operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
@@ -182,7 +181,6 @@ extension NativeReviewExecutorRecoveryTests {
         let outcome = try await fixture.executor.cancelLostReview(
             operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
             expectedBasis: review.basis, at: fixture.base.instant)
-        // Another store cannot prove that its command has no receipt, so its lost review keeps the refusal.
         let foreign = try CalculationReadBasis(
             spaceID: space, principal: review.basis.principal, storeID: UUID(),
             storeGeneration: review.basis.storeGeneration, accessRevision: review.basis.accessRevision)
@@ -226,7 +224,6 @@ extension NativeReviewExecutorRecoveryTests {
         let cancelled = try await fixture.executor.cancelLostReview(
             operationID: review.operationID, payloadDigest: digest, expectedBasis: review.basis, at: base.instant)
         #expect(cancelled.disposition == .discarded)
-        // Sync keeps a rejected command and tries it again in later rebuilds, so the same command can arrive.
         let other = try SwiftDataLedgerRepository(
             storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: base.owner)
         _ = try await other.commit(

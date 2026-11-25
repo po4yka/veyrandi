@@ -5,26 +5,16 @@
     import VeyrandiCore
     @testable import VeyrandiUI
 
-    /// The contrast gate of the three surface layers (DESIGN.md section 9, Surfaces, glass, and light): text and
-    /// graphic marks on the open page, on a card, and on the veil, under the strongest aurora that can be behind
-    /// them. A mix of two stops is darker than each of them, so each case goes around the full circle of mixes,
-    /// as the `lumenAurora` shader makes them. A pair below its floor gets a new color in the token source; the
-    /// floor does not change.
     @MainActor struct LumenAuroraContrastTests {
-        /// A surface that text or a mark can be on.
         enum Surface: String, CaseIterable, Sendable {
-            /// The page with the aurora on it.
             case page
-            /// The opaque card: the veil with Reduce Transparency.
             case card
-            /// The veil above the aurora.
             case veil
         }
 
         nonisolated static let moods: [LumenMood] = [.surplus, .deficit, .neutral]
         nonisolated static let styles: [UIUserInterfaceStyle] = [.light, .dark]
 
-        /// Text keeps 4.5:1 on each surface over each aurora mix.
         @Test(arguments: moods, styles)
         func textKeepsItsContrast(mood: LumenMood, style: UIUserInterfaceStyle) {
             let traits = Self.traits(style, increased: false)
@@ -34,8 +24,6 @@
             }
         }
 
-        /// A graphic mark keeps 3:1 on each surface over each aurora mix. A category color also keeps 3:1 on its
-        /// tile and on the track; these two come from the opaque card color.
         @Test(arguments: moods, styles)
         func graphicMarksKeepTheirContrast(mood: LumenMood, style: UIUserInterfaceStyle) {
             let traits = Self.traits(style, increased: false)
@@ -64,8 +52,6 @@
             }
         }
 
-        /// With Increase Contrast, text keeps 7:1 on each surface. The aurora has `LumenBackdrop.increasedContrast`
-        /// of its strength; lower that value, down to 0, when a pair is below the floor.
         @Test(arguments: moods, styles)
         func increaseContrastKeepsTheTextFloor(mood: LumenMood, style: UIUserInterfaceStyle) {
             let traits = Self.traits(style, increased: true)
@@ -76,7 +62,6 @@
             }
         }
 
-        /// The full aurora is below 7:1 for one text pair, so the strength for Increase Contrast is a real bound.
         @Test func increaseContrastNeedsTheWeakerAurora() {
             let traits = Self.traits(.light, increased: true)
             let pairs = Self.moods.flatMap { Self.lowest(of: Self.texts, mood: $0, traits: traits, strength: 1) }
@@ -84,9 +69,6 @@
             #expect(lowest < 7)
         }
 
-        /// The system `.secondary` style is the system secondary label. In light appearance it is below the text
-        /// floor on each surface, also on the opaque card, so text on these surfaces uses `Lumen.secondaryInk`.
-        /// The known issue keeps each pair in the test record until no screen puts `.secondary` text there.
         @Test(arguments: moods, styles)
         func systemSecondaryTextKeepsItsContrast(mood: LumenMood, style: UIUserInterfaceStyle) {
             let traits = Self.traits(style, increased: false)
@@ -100,7 +82,6 @@
             }
         }
 
-        /// The veil color set is opaque with Increase Contrast, in light and dark appearance.
         @Test(arguments: styles)
         func increaseContrastMakesTheVeilOpaque(style: UIUserInterfaceStyle) {
             #expect(Self.color(Lumen.veil, Self.traits(style, increased: true))[3] == 1)
@@ -111,9 +92,6 @@
             #expect(Lumen.surface(reduceTransparency: false) == Lumen.veil)
         }
 
-        // MARK: Colors
-
-        /// The text colors that a screen puts on a surface: the secondary ink, the status colors, and each tint.
         private static var texts: [(String, Color)] {
             [
                 ("secondary ink", Lumen.secondaryInk), ("income", Lumen.income), ("warning", Lumen.warning),
@@ -126,7 +104,6 @@
                 + [("uncategorized color", OverviewColors.category(nil as CategoryColor?))]
         }
 
-        /// The graphic marks: the chart ink and the neutral chart color of each palette, and each category color.
         private static var marks: [(String, Color)] {
             NativePalette.allCases.flatMap { palette -> [(String, Color)] in
                 let colors = OverviewColors(palette: palette)
@@ -141,7 +118,6 @@
             }
         }
 
-        /// The encoded sRGB values and the opacity of a color for `traits`.
         private static func color(_ color: Color, _ traits: UITraitCollection) -> [Double] {
             var red: CGFloat = 0
             var green: CGFloat = 0
@@ -151,9 +127,6 @@
             return [red, green, blue, alpha].map(Double.init)
         }
 
-        // MARK: Calculation
-
-        /// The lowest contrast of each color on each surface, as "name on the surface" pairs.
         private static func lowest(
             of colors: [(String, Color)], mood: LumenMood, traits: UITraitCollection, strength: Double
         ) -> [(String, Double)] {
@@ -166,7 +139,6 @@
             }
         }
 
-        /// The opaque encoded colors that `surface` can have over the aurora of `mood` at `strength`.
         private static func grounds(
             _ surface: Surface, mood: LumenMood, traits: UITraitCollection, strength: Double
         ) -> [[Double]] {
@@ -180,7 +152,6 @@
             }
         }
 
-        /// The encoded colors of the page under the strongest aurora, for each mix of the stops of a mood.
         private static func page(_ mood: LumenMood, traits: UITraitCollection, strength: Double) -> [[Double]] {
             let dark = traits.userInterfaceStyle == .dark
             let page = color(Lumen.page, traits)
@@ -194,7 +165,6 @@
                     let wave = 0.5 + 0.5 * cos(hue - Double(index) * 2 * .pi / 3)
                     return wave * wave / 1.125
                 }
-                // The shader can get encoded or linear colors; the layers above it always mix encoded values.
                 for isLinear in [false, true] {
                     let alpha = (0..<3).reduce(0.0) { $0 + weights[$1] * limits[$1] * part }
                     grounds.append(
@@ -211,7 +181,6 @@
             return grounds
         }
 
-        /// A color at its opacity above an opaque ground, in encoded values.
         private static func blend(_ color: [Double], over ground: [Double]) -> [Double] {
             (0..<3).map { color[$0] * color[3] + ground[$0] * (1 - color[3]) }
         }
@@ -230,7 +199,6 @@
             value <= 0.0031308 ? value * 12.92 : 1.055 * pow(value, 1 / 2.4) - 0.055
         }
 
-        /// The relative luminance of an encoded sRGB color (WCAG 2.2).
         private static func luminance(_ color: [Double]) -> Double {
             0.2126 * linear(color[0]) + 0.7152 * linear(color[1]) + 0.0722 * linear(color[2])
         }

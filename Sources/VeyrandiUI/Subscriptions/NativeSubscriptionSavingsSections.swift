@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Could save, overlaps, paying accounts, and planned reminders. Each currency stays apart; no rate is assumed.
     struct NativeSubscriptionSavingsSections: View {
         let model: NativeSubscriptionReviewModel
         let accounts: [Account]
@@ -107,7 +106,6 @@
             .accessibilityElement(children: .combine)
         }
 
-        /// Pause and Cancel open the same reviewed lifecycle form as the subscription page.
         @ViewBuilder private func actions(_ id: EntityID<Subscription>) -> some View {
             if let plan = ledger.book?.planning.subscriptions.first(where: { $0.subscription.id == id }),
                 plan.subscription.metadata.state.isActive, let day = NativeFinancialDay.current(referenceDate)

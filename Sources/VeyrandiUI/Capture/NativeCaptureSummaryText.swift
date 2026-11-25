@@ -2,8 +2,6 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 
-/// The summary sentence of the draft review: data spans in the label color, connective words in the secondary
-/// color, and one category chip in the tint fill.
 struct NativeCaptureSummaryText {
     let summary: NativeCaptureSummary
     let locale: Locale
@@ -53,7 +51,6 @@ struct NativeCaptureSummaryText {
         return result
     }
 
-    /// Up to three items the count is spelled out, so the figures of the sentence are the amounts.
     private func countPhrase(_ text: Localizer) -> String {
         let spelled: [String]
         switch summary.noun {
@@ -76,7 +73,6 @@ struct NativeCaptureSummaryText {
         return span
     }
 
-    /// Joins styled spans with the locale's list connectives ("a, b, and c" or "a, b и c").
     static func joined(_ parts: [AttributedString], locale: Locale) -> AttributedString {
         guard parts.count > 1 else { return parts.first ?? AttributedString() }
         let tokens = parts.indices.map { "\u{E000}\($0)\u{E001}" }

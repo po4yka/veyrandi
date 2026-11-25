@@ -1,7 +1,6 @@
 import CoreGraphics
 import XCTest
 
-/// Setup uses one AX tree for each placement or readiness evaluation.
 @MainActor
 final class ShellSetupReadiness {
     private let identifier: String
@@ -108,7 +107,6 @@ final class ShellSetupReadiness {
         return node.children.flatMap { keyboardRoots(in: $0) }
     }
 
-    /// An empty native keyboard root cannot cover pixels, but must remain inside the closed window bounds.
     static func keyboardIsClear(
         _ keyboard: CGRect, action: CGRect, window: CGRect, requiresVisibleKeyboard: Bool = false
     ) -> Bool {

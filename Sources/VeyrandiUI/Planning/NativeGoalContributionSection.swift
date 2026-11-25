@@ -4,11 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The monthly suggestion and the contributions of a goal. Each contribution can be withdrawn in part or reversed
-    /// with a reason.
     struct NativeGoalContributionSection: View {
         let source: NativeGoalSource
-        /// Opens a reviewed assignment with this amount and month.
         let assign: (_ amount: Money, _ month: FinancialDateRange) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -148,7 +145,6 @@
         var id: UUID { input.operationID }
     }
 
-    /// Reviews a withdrawal of an amount or a reversal with a reason. The cash stays in its account.
     struct NativeGoalReleaseForm: View {
         let route: NativeGoalReleaseRoute
         @Environment(NativeLedgerSession.self) private var ledger
@@ -160,7 +156,6 @@
         @State private var confirmed = false
         @State private var failure: LocalizedStringKey?
         @State private var busy = false
-        /// The command of a save with an unknown outcome. A retry sends this command again, not a new one.
         @State private var unresolved: NativeGoalReleasePrepared?
 
         var body: some View {
@@ -245,9 +240,6 @@
             await commit(prepared, at: instant)
         }
 
-        /// Each Save prepares a new command under the operation of the sheet, so a refused command must leave no
-        /// kept review: `commitOnce` takes it back. Only an unknown outcome keeps its command, and the next Save
-        /// sends that command again.
         private func commit(_ prepared: NativeGoalReleasePrepared, at instant: Date) async {
             if await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) {
                 dismiss()

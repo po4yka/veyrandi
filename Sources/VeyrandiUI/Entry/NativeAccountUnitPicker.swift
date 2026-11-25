@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// Keeps the selected account readable when the native menu value would use an ellipsis.
     struct NativeAccountUnitPicker: View {
         let title: LocalizedStringKey
         let placeholder: LocalizedStringKey

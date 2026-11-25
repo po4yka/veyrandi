@@ -1,8 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// Shortcuts and Wallet (F-267, F-268): how to start a check from Shortcuts or Siri, and the steps of an "App is
-    /// opened" automation that the person builds and turns on in Shortcuts. Veyrandi turns nothing on by itself.
     struct NativeShortcutsRecipePage: View {
         var body: some View {
             List {

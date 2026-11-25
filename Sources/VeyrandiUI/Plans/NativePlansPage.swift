@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Plans of the current book (F-200): the All, Purchases, and Expenses views, search, filters, the summary of
-    /// active and on-hold plans, and the wishlist of purchase plans. Search and filters never change a plan or money.
     struct NativePlansPage: View {
         let root: RootDestination
         @Environment(\.nativeLifeSession) private var life
@@ -45,7 +43,6 @@
             .navigationTitle(Text.shell("Plans"))
             .accessibilityIdentifier("native.plans")
             .searchable(text: $search, prompt: Text.shell("Search plans"))
-            // Filters stay in the toolbar while a search is active, so search and filters combine.
             .searchPresentationToolbarBehavior(.avoidHidingContent)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -96,7 +93,6 @@
             }
             .onChange(of: ledger.spaceID) { _, _ in
                 clear()
-                // The Undo of a plan of the other book does not belong to this one.
                 undo = nil
             }
         }
@@ -186,7 +182,6 @@
             return found.filter { $0.wishlist == .wanted || $0.wishlist == .postponed }
         }
 
-        /// The open waits by plan.
         private var waits: [UUID: NativePurchaseWait] {
             let open = purchases.map { NativePurchasePlans.waiting($0.book) } ?? []
             return Dictionary(open.map { ($0.plan, $0) }, uniquingKeysWith: { _, last in last })
@@ -220,7 +215,6 @@
     }
 
     extension NativePlansPage {
-        /// The count and the estimated total. Hidden mode keeps the count in a sentence and shows no total.
         private func portfolio(_ plans: [NativePlan]) -> NativePlanPortfolio? {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let reporting = currencySession?.value?.reportingCurrency ?? plans.lazy.compactMap(\.currency).first
@@ -256,7 +250,6 @@
                 }
             }
             .accessibilityElement(children: .combine)
-            // The name comes first; the combined count and total stay in the label.
             .accessibilityLabel { label in
                 Text.shell("Plans summary")
                 label
@@ -294,7 +287,6 @@
             .accessibilityIdentifier("native.plans.row.\(plan.id.uuidString)")
         }
 
-        /// The templates sheet closes first; the form opens after it with the new plan of the template.
         private func openChosen() {
             guard let plan = chosen else { return }
             chosen = nil
@@ -343,7 +335,6 @@
     }
 
     extension NativePlansPage {
-        /// The form reports its save here, so the page shows Undo.
         fileprivate func withUndo(_ route: NativePlanFormRoute) -> NativePlanFormRoute {
             var route = route
             route.saved = { undo = $0 }

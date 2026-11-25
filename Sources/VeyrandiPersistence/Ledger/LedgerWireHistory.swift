@@ -65,7 +65,6 @@ enum LedgerWireRevisionSnapshot: Codable {
     case category(String, LedgerWireReference?, String, String, String)
     case counterparty(String, [String])
     case classification(LedgerWireMoney, LedgerWireReference?)
-    // The closed Codable representation must map every typed Core case exhaustively.
     // swiftlint:disable:next cyclomatic_complexity
     init(_ value: LedgerRevisionSnapshot) {
         switch value {
@@ -94,7 +93,6 @@ enum LedgerWireRevisionSnapshot: Codable {
             self = .classification(.init(money), category.map(LedgerWireReference.init))
         }
     }
-    // The closed Codable representation must map every typed Core case exhaustively.
     // swiftlint:disable:next cyclomatic_complexity
     func value(units: [UUID: AccountUnit], space: SpaceID) throws -> LedgerRevisionSnapshot {
         switch self {
@@ -111,7 +109,6 @@ enum LedgerWireRevisionSnapshot: Codable {
         case .event(let content, let dates):
             return try .event(content.value(units: units), dates.value())
         case .opening(let money, let day):
-            // The rule of an account opening. The snapshot does not name its account, so the currency is not checked.
             let amount = try money.value()
             try amount.requireEntryPrecision()
             return try .opening(amount, day.value())

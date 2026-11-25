@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Adds or edits a payment stage or a deposit. A stage with payments cannot be removed.
     struct NativePlanStageForm: View {
         let plan: NativePlan
         let stage: NativePlanStage?

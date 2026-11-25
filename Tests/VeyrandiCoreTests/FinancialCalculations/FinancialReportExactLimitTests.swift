@@ -2,11 +2,7 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Report totals stay exact rationals. Rows with distinct split and account-share denominators therefore
-/// make the sum grow until the 4096-digit rational limit stops the calculation. The failure is typed and no
-/// partial report is returned. Quantizing totals is a product decision that is still open.
 @Suite struct FinancialReportExactLimitTests {
-    /// Primes above 1,000,000 give every row a different reduced denominator.
     static func primes(count: Int) -> [Int] {
         var found: [Int] = []
         var candidate = 1_000_003
@@ -19,7 +15,6 @@ import VeyrandiCore
 
     static func cents(_ value: Int) -> String { "\(value / 100).\(String(format: "%02d", value % 100))" }
 
-    /// Each event pays a prime amount of cents from two accounts and splits it into 1.00 and the rest.
     static func report(
         components count: Int
     ) throws -> Result<FinancialCalculationResult<FinancialReport>, any Error> {
@@ -65,7 +60,6 @@ import VeyrandiCore
         return Result { try FinancialReportEngine.calculate(read, currentReadBasis: base.basis) }
     }
 
-    /// 683 rows is the smallest count for this data set; the exact sum of 682 rows still fits.
     @Test func manyRowsWithDistinctDenominatorsFailClosedWithoutAPartialReport() throws {
         let outcome = try Self.report(components: 683)
         guard case .failure(let error) = outcome else {

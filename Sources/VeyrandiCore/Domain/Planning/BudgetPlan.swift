@@ -1,4 +1,3 @@
-/// A saved anchored schedule. The horizon is the explicit window used to select complete cycles.
 public struct BudgetSchedule: Hashable, Sendable {
     public let anchor: FinancialDate
     public let cycle: BudgetCycle
@@ -19,7 +18,6 @@ public struct BudgetSchedule: Hashable, Sendable {
     }
 }
 
-/// The Budget is the revision owner of its schedule, periods and inclusion rules.
 public struct BudgetPlan: Hashable, Sendable {
     public let budget: Budget
     public let schedule: BudgetSchedule
@@ -71,8 +69,6 @@ public struct BudgetPlan: Hashable, Sendable {
         try requireNonnegativeEnvelopeCapacity()
     }
 
-    /// Reuses exact unchanged date ranges. A closed period cannot be silently removed or repriced.
-    /// `rules` replaces the previous rules; nil keeps them.
     public static func make(
         budget: Budget, schedule: BudgetSchedule, retaining previous: BudgetPlan? = nil,
         fundingTarget: ScopedReference<FundingTarget>? = nil, rules: [BudgetRule]? = nil
@@ -105,7 +101,6 @@ public struct BudgetPlan: Hashable, Sendable {
     }
 }
 
-/// Typed planning records share the ledger's accepted generation and atomic save.
 public struct PlanningCatalog: Hashable, Sendable {
     public let budgets: [BudgetPlan]
     public let targets: [FundingTarget]

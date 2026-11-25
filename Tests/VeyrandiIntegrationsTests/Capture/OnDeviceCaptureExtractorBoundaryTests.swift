@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-/// The paths of the on-device route that end before a model is asked. They give the same result on every host.
 struct OnDeviceCaptureExtractorBoundaryTests {
     private func input(_ text: String) throws -> NativeCaptureInput {
         try NativeCaptureInput(

@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// Two explicitly created EUR accounts: 500 and 100. A 100 transfer with a 2 fee yields 398 and 200.
 struct NativeEntryFixture {
     let space = SpaceID()
     let instant = Date(timeIntervalSince1970: 1_790_208_000)

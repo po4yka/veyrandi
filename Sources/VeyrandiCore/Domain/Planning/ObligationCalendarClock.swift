@@ -1,12 +1,6 @@
 import Foundation
 
-/// Resolves local wall-clock times of one terms entry. It validates the zone once.
-///
-/// The local day comes from the proleptic Gregorian day index, so the result does not depend on the 1582
-/// calendar cutover of Foundation's `Calendar`. The zone offset comes from `TimeZone.secondsFromGMT(for:)`,
-/// which also reports offsets with seconds, such as the local mean time of historical zones.
 struct ClockResolver {
-    /// Days from 0001-01-01 to 1970-01-01 in the proleptic Gregorian calendar.
     private static let unixEpochDayIndex = 719_162
     private static let secondsPerDay = 86_400
 
@@ -27,7 +21,6 @@ struct ClockResolver {
         }
     }
 
-    /// A repeated local time selects the earlier instant. A missing local time moves to the first valid instant.
     func resolve(day: FinancialDate) throws -> (Date?, CalendarClockAdjustment) {
         guard let hour, let minute, let zone else { return (nil, .none) }
         let days = GregorianDay.index(day) - Self.unixEpochDayIndex

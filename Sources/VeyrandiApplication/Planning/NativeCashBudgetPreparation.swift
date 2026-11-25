@@ -7,7 +7,6 @@ public enum NativeCashBudgetCategory: Hashable, Sendable {
     case named(String)
 }
 
-/// Explicit intent creates an envelope owner; assigning received money is a separate review.
 public struct NativeCashBudgetInput: Hashable, Sendable {
     public let spaceID: SpaceID
     public let budgetID: EntityID<Budget>

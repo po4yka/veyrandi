@@ -11,7 +11,6 @@
         let input: NativeInvestmentActionInput
     }
 
-    /// One reviewed stock split, quantity correction or distribution. A retry reuses the identity of its review.
     struct NativeInvestmentActionForm: View {
         enum Refusal { case endlessRatio, noChange, laterHistory, nothingHeld, precision, unavailable }
         @Environment(NativeLedgerSession.self) private var ledger
@@ -71,7 +70,6 @@
                     }
                 }
             }
-            // On iPad a page-sized sheet keeps every row readable at large text sizes.
             .presentationSizing(.page)
             .interactiveDismissDisabled(!saved)
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
@@ -210,7 +208,6 @@
     }
 
     extension NativeInvestmentActionForm {
-        /// The typed intent, or nil while a required field is empty or invalid.
         private var kind: NativeInvestmentActionKind? {
             let reasonGiven = !input.reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             switch route.kind {
@@ -285,7 +282,6 @@
             }
             failed = false; unknown = false
             if close { dismiss(); return }
-            // The discarded review had an operation ID, so another attempt takes a fresh identity on the current read.
             guard
                 let source = ledger.book?.capital.holdings.first(where: { $0.position.id == input.source.position.id })
             else { refusal = .unavailable; return }

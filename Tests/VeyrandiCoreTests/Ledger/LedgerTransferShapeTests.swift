@@ -34,7 +34,6 @@ struct LedgerTransferShapeTests {
             }
             _ = try principalEvent(fixture, purpose: purpose, legs: [(first, "-100", .eur), (second, "100", .eur)])
         }
-        // A net-only purpose keeps its rule: one unit's offsetting movements still reconcile on the total.
         let asset = try principalEvent(
             fixture, purpose: .assetPrincipal, legs: [(first, "-150", .eur), (first, "50", .eur)], amount: "100")
         #expect(asset.movements.count == 2)
@@ -49,13 +48,11 @@ struct LedgerTransferShapeTests {
         let moreDollars = try unit(fixture, currency: .usd)
         let rubles = try unit(fixture, currency: .rub)
         let shape = DomainValidationError.invalidValue("cross-currency transfer sides")
-        // Money created: the EUR side nets to zero and the USD side adds 110.
         #expect(throws: shape) {
             try principalEvent(
                 fixture, purpose: .transferPrincipal,
                 legs: [(first, "-100", .eur), (second, "100", .eur), (dollars, "110", .usd)], rate: "1.10")
         }
-        // The USD currency mixes an incoming and an outgoing unit.
         #expect(throws: shape) {
             try principalEvent(
                 fixture, purpose: .transferPrincipal,
@@ -80,7 +77,6 @@ struct LedgerTransferShapeTests {
         let fixture = try LedgerFixture()
         let first = fixture.unit
         let dollars = try unit(fixture, currency: .usd)
-        // Both the EUR side (90 of 100) and the USD side (100 of 110) are wrong.
         #expect(throws: DomainValidationError.invalidValue("component movement amount")) {
             try principalEvent(
                 fixture, purpose: .transferPrincipal, legs: [(first, "-90", .eur), (dollars, "100", .usd)], rate: "1.10"
@@ -96,7 +92,6 @@ struct LedgerTransferShapeTests {
         return (account, unit)
     }
 
-    /// A 100 EUR debt principal paid as 110 USD at an accepted 1.10 rate.
     private func debtEvent(_ fixture: LedgerFixture, debit: AccountUnit, credit: AccountUnit) throws -> LedgerEvent {
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let component = try EventComponent(
@@ -123,7 +118,6 @@ struct LedgerTransferShapeTests {
             currency: currency)
     }
 
-    /// A 100 EUR principal component booked as the given movements, with an optional accepted EUR to USD rate.
     private func principalEvent(
         _ fixture: LedgerFixture, purpose: ComponentPurpose, legs: [(AccountUnit, String, Currency)],
         amount: String = "100", rate: String? = nil, extraRate: (String, Currency)? = nil

@@ -5,7 +5,6 @@ import XCTest
 @MainActor
 extension NativeOverviewTests {
     func verifyTripLinkedRecordAmountPixels(in app: XCUIApplication) {
-        // A record row shows a signed amount (`270bd2bb`).
         let pickerID = "native.overview.trip.links", title = "Link existing records", expected = "+€2,200.00"
         let windows = app.windows.containing(.collectionView, identifier: pickerID)
             .containing(.navigationBar, identifier: title)
@@ -602,7 +601,6 @@ extension NativeOverviewTests {
     func overviewSelectionEditorIsBound(
         field: String, editor: String, originalFrame: CGRect, originalValue: String?, in app: XCUIApplication
     ) -> Bool {
-        // Each property read is one app query, so the check reads every frame and value once.
         let forms = app.collectionViews.matching(identifier: editor)
         let windows = app.windows.containing(.collectionView, identifier: editor)
             .containing(.button, identifier: field + ".done")
@@ -723,7 +721,6 @@ extension NativeOverviewTests {
                     + "after: \(after?.description ?? "ownership unavailable")")
             guard let after else { break }
             let shift = after.cellFrame.minY - current.cellFrame.minY
-            // A pan to a fractional offset leaves roundoff in the frames.
             let same = ShellFrameContainment.equivalentFrame
             guard after.matches(baseline), shift.isFinite, (upward ? -shift : shift) > 0,
                 same(after.cellFrame, current.cellFrame.offsetBy(dx: 0, dy: shift)),
@@ -756,8 +753,6 @@ extension NativeOverviewTests {
         let cells = picker.cells.containing(.switch, identifier: identifier)
         guard targets.count == 1, cells.count == 1 else { return nil }
         let target = targets.firstMatch, cell = cells.firstMatch, bar = bars.firstMatch.frame
-        // A native List Toggle row is the control: the identified Switch spans the cell and the native switch is
-        // its one unlabeled child, found by frame as setShellSwitch does.
         let thumbs = picker.switches.allElementsBoundByIndex.filter {
             $0.identifier.isEmpty && $0.frame != cell.frame && cell.frame.contains($0.frame)
         }
@@ -772,7 +767,6 @@ extension NativeOverviewTests {
             target.isEnabled, target.label == label, target.value as? String == value,
             target.frame == global.firstMatch.frame, target.frame.width >= 44, target.frame.height >= 44,
             cell.frame.contains(target.frame), cell.frame.contains(control), window.frame.contains(bar),
-            // After a pan to a fractional offset the picker height reads as 812.0000000000001.
             ShellFrameContainment.contains(picker.frame, in: window.frame)
         else { return nil }
         let intersection = picker.frame.intersection(window.frame), top = max(intersection.minY, bar.maxY)

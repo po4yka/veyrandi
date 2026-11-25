@@ -3,7 +3,6 @@
     import VeyrandiApplication
 
     struct NativeDiagnosticsLink: View {
-        /// The store reads a file, which does not tell this row about a change that the page made.
         @State private var enabled = false
 
         var body: some View {
@@ -23,7 +22,6 @@
         }
     }
 
-    /// The switch and the kept reports. Nothing leaves the device unless the person shares a report.
     private struct NativeDiagnosticsPage: View {
         let store: NativeDiagnosticsStore
         @State private var enabled = false

@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// File import with the system document picker. The test run puts synthetic files in On My iPhone first.
 extension NativeEntryTests {
     private func openFile(_ name: String) async -> XCUIApplication {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
@@ -39,7 +38,6 @@ extension NativeEntryTests {
         XCTAssertTrue(app.staticTexts["Saved 1 planned payment"].waitForExistence(timeout: shellTimeout))
     }
 
-    /// `repeat-bank.csv`: Landlord, -800, monthly; Cafe, -5, sometimes.
     func testABankFileRepeatColumnCreatesTheTickedRepeatingPayment() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)
@@ -78,8 +76,6 @@ extension NativeEntryTests {
 
 @MainActor
 extension XCTestCase {
-    /// Opens a file in On My iPhone from the system document picker, which runs out of process.
-    /// The picker opens where it was last, so each step runs only when the file is not listed yet.
     func pickDocument(_ name: String, in app: XCUIApplication) {
         let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name))
             .firstMatch

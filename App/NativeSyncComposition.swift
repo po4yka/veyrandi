@@ -6,10 +6,8 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// iCloud sync of a person's own book. The example book and isolated test stores never sync.
 @MainActor
 enum NativeSyncComposition {
-    /// `open` mounts the registry after a join added a book for another book in iCloud.
     static func session(
         _ ledgers: (session: NativeLedgerSession?, services: NativeLocalServices),
         _ registry: SwiftDataLocalDataRegistry,
@@ -35,7 +33,6 @@ enum NativeSyncComposition {
     static func engine(
         spaceID: SpaceID, repository: SwiftDataLedgerRepository?, configuration: NativeStoreConfiguration
     ) -> NativeSyncEngine {
-        // An unreadable access record uses the private database, where a shared book has no zone: nothing leaves.
         let zoneOwner = try? NativeSpaceAccessDisk(root: configuration.rootURL).read(spaceID: spaceID)?.zoneOwner
         let sharing = sharing(configuration)
         let participant = NativeSyncParticipantCache(spaceID: spaceID, sharing: sharing)
@@ -58,7 +55,6 @@ enum NativeSyncComposition {
                 access: NativeSpaceAccessDisk(root: configuration.rootURL)))
     }
 
-    /// Members and access of the open book. The example book and isolated test stores are never shared.
     static func sharingSession(
         _ registry: SwiftDataLocalDataRegistry,
         _ configurations: (base: NativeStoreConfiguration, selected: NativeStoreConfiguration),
@@ -85,7 +81,6 @@ enum NativeSyncComposition {
         }
         #if DEBUG
             if selected.isolatedNamespace != nil {
-                // The real sync check reads the role that the synthetic iCloud reports and records the change.
                 Task {
                     _ = try? await service.prepareSync(spaceID: selected.activeSpaceID, at: Date())
                     await session.reloadAccess()
@@ -95,7 +90,6 @@ enum NativeSyncComposition {
         return session
     }
 
-    /// The shared book becomes a new local book with its own space and store, so private books do not change.
     private static func joinSharedBook(
         _ link: NativeSharingInvitationLink, service: NativeSharingService, registry: SwiftDataLocalDataRegistry,
         open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
@@ -115,13 +109,11 @@ enum NativeSyncComposition {
             }
             return nil
         } catch {
-            // iCloud accepted this person, but the book cannot open here.
             try? await service.leave(spaceID: link.spaceID, at: Date())
             return .transport
         }
     }
 
-    /// The example book never syncs. An isolated test store reaches only the synthetic cloud of a UI test.
     static func copyDeletion(
         _ configuration: NativeStoreConfiguration, isExample: Bool
     ) -> NativeSyncCopyDeletionService? {
@@ -145,8 +137,6 @@ enum NativeSyncComposition {
                 access: NativeSpaceAccessDisk(root: configuration.rootURL)))
     }
 
-    /// Checks that the kit opens the book key in iCloud and saves the key before it creates the local book, so a
-    /// wrong kit or a failure leaves no empty book behind. The new book is empty, so it needs no rebuild check.
     static func joinOtherBook(
         _ kit: NativeSyncRecoveryKit, registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration
     ) async -> Result<NativeLocalRegistryRead, NativeSyncError> {
@@ -154,7 +144,6 @@ enum NativeSyncComposition {
             guard try await !registry.read().books.contains(where: { $0.spaceID == kit.spaceID }) else {
                 return .failure(.bookOnThisDevice)
             }
-            // The new book is not open yet; joining needs only iCloud, the keys, and the sync state.
             let engine = engine(spaceID: kit.spaceID, repository: nil, configuration: configuration)
             try await engine.join(kit, newBook: true)
             do {
@@ -172,8 +161,6 @@ enum NativeSyncComposition {
 
 #if DEBUG
     extension NativeSyncComposition {
-        /// UI tests only: an isolated store relaunches as a Viewer of a shared book, without iCloud. With
-        /// `-native-test-shared-now editor`, `viewer` or `removed`, the synthetic iCloud reports that access instead.
         fileprivate static func syntheticViewer(_ configuration: NativeStoreConfiguration) -> NativeSharingService? {
             let arguments = ProcessInfo.processInfo.arguments
             guard arguments.contains("-native-test-shared-viewer") else { return nil }
@@ -198,7 +185,6 @@ enum NativeSyncComposition {
     }
 
     private struct NativeSharingSyntheticAuthority: NativeSharingAuthority {
-        /// The role that iCloud reports for this person. Nil means that the owner removed the person.
         let role: NativeSpaceRole?
         func participants(spaceID: SpaceID) -> [NativeShareParticipant] { [] }
         func addParticipant(
@@ -214,7 +200,6 @@ enum NativeSyncComposition {
         func leave(spaceID: SpaceID, zoneOwner: String) {}
     }
 
-    /// UI tests only: the first delete request lands but loses its response, so the unknown path runs without iCloud.
     private actor NativeSyncSyntheticCloud: NativeSyncTransport {
         static let shared = NativeSyncSyntheticCloud()
         private var holdsCopy = true
@@ -234,7 +219,6 @@ enum NativeSyncComposition {
     }
 #endif
 
-/// The ledger session and data export services of a mounted book.
 @MainActor
 enum NativeLedgerComposition {
     static func session(
@@ -259,7 +243,6 @@ enum NativeLedgerComposition {
     }
 }
 
-/// The share participant of this person, read from iCloud at most once an hour. A private book has none.
 actor NativeSyncParticipantCache {
     private let spaceID: SpaceID
     private let sharing: NativeSharingService

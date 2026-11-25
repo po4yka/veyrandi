@@ -16,7 +16,6 @@ public struct NativeCashBudgetProposalLine: Hashable, Sendable, Identifiable {
     }
 }
 
-/// A local proposal for selected envelopes. Preview changes nothing; one confirmation writes all amounts.
 public struct NativeCashBudgetProposalInput: Hashable, Sendable {
     public let spaceID: SpaceID
     public let currency: Currency
@@ -83,7 +82,6 @@ public struct NativeCashBudgetProposalPrepared: Hashable, Sendable {
 }
 
 public enum NativeCashBudgetProposalPreparation {
-    /// Rows follow the funding order: higher priority, then explicit order, then stable identity.
     public static func preview(
         _ input: NativeCashBudgetProposalInput, read: FinancialEngineRead
     ) throws -> [NativeCashBudgetProposalRow] {

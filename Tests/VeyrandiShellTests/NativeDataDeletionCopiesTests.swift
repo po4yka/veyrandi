@@ -5,7 +5,6 @@ import VeyrandiCore
 
 import VeyrandiUI
 
-/// Synthetic iCloud and sync stores of one fresh test device. Nothing here touches CloudKit or real data.
 private actor CopiesCloud: NativeSyncTransport {
     private(set) var deleteRequests = 0
     private var failures: [NativeSyncCopyFailure] = []
@@ -21,7 +20,6 @@ private actor CopiesCloud: NativeSyncTransport {
         deleteRequests += 1
         if !failures.isEmpty {
             let failure = failures.removeFirst()
-            // A lost response lands in iCloud; a refused request does not.
             if failure == .unknown { holdsCopy = false }
             throw failure
         }

@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One owned item: its proof of purchase, the hours basis, and stated warranty dates.
     struct NativeOwnedItemPage: View {
         let root: RootDestination
         let itemID: EntityID<OwnedItem>
@@ -178,7 +177,6 @@
         }
     }
 
-    /// The state of stated warranty dates on today.
     struct NativeWarrantyStatusText: View {
         let summary: WarrantyDateSummary?
 
@@ -213,7 +211,6 @@
         }
     }
 
-    /// Creates or edits an owned item.
     struct NativeOwnedItemForm: View {
         let session: NativeLifeSession
         let existing: NativeOwnedItem?
@@ -286,7 +283,6 @@
         }
     }
 
-    /// Adds or corrects warranty terms. A reminder needs an end date and notification permission.
     struct NativeWarrantyForm: View {
         let session: NativeLifeSession
         let item: NativeOwnedItem
@@ -371,7 +367,6 @@
         }
     }
 
-    /// Links the confirmed purchase of an owned item.
     struct NativeOwnedPurchasePicker: View {
         let session: NativeLifeSession
         let item: NativeOwnedItem

@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// A purchase decision and its plan: each outcome changes the plan once, and a retry changes nothing more.
 struct NativePurchasePlanTests {
     let fixture: NativeEntryFixture
     let book: LedgerBook
@@ -50,8 +49,6 @@ struct NativePurchasePlanTests {
         _ = try NativePurchasePlans.sync(wait, in: &life, read: fixture.read(ledger ?? book), context: context)
         return try #require(life.plans.first { $0.id == wait.plan })
     }
-
-    // MARK: Decisions
 
     @Test func aWaitCreatesOnePurchasePlanWithTheLastPrice() throws {
         var life = NativeLifeBook.empty
@@ -176,8 +173,6 @@ struct NativePurchasePlanTests {
         #expect(plan.status == .active)
     }
 
-    // MARK: Waiting list
-
     @Test func openWaitsNameTheirPlansAndWholeDaysLeft() throws {
         let start = try wait()
         let decidedWait = try decided(.skipped, from: wait())
@@ -188,8 +183,6 @@ struct NativePurchasePlanTests {
         #expect(start.daysLeft(at: fixture.instant.addingTimeInterval(6.5 * 86_400)) == 1)
         #expect(start.daysLeft(at: start.endsAt) == 0)
     }
-
-    // MARK: Match cards
 
     @Test func aRecordWithTheNameOfAWaitMatchesUntilTheOwnerSaysNotThis() throws {
         var open = try wait()
@@ -212,7 +205,6 @@ struct NativePurchasePlanTests {
         #expect(NativeWaitDecisions.confirmed(event.id, in: book)?.id == first.id)
     }
 
-    /// The page offers Confirm for each match, and a wait with a record refuses a second one.
     @Test func aWaitThatAlreadyNamesARecordMatchesNoOtherRecord() throws {
         let (ledger, record) = try expense("240", note: "Desk")
         let bought = try decided(.bought(event: EntityID()), from: wait())
@@ -230,8 +222,6 @@ struct NativePurchasePlanTests {
         let removed = NativePurchaseBook(waits: [try decided(.removed, from: wait())])
         #expect(try NativeWaitDecisions.matches(for: record.id, book: removed, ledger: near).isEmpty)
     }
-
-    // MARK: Pay in parts
 
     private func terms(
         every: NativePartsInterval = .month, first: FinancialDate, fee: String = "24", interest: String = "0"

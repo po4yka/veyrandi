@@ -42,7 +42,6 @@ struct NativeConnectorDataCaptureBoundaryTests {
 
 enum ConnectorCaptureFault: Error { case failedRead }
 
-/// A controlled read boundary mutates the real operation store without financial effects.
 actor ConnectorCaptureBoundary: NativeConnectorProvenanceReading {
     enum Mode: Sendable { case changed, failed, foreignBasis }
     let store: SwiftDataConnectorStore

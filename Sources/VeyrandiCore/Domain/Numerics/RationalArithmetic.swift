@@ -1,6 +1,5 @@
 extension ExactRational {
     public func adding(_ other: Self) throws -> Self {
-        // Every zero is 0/1, so the general path finds a common divisor of 1 and returns the other operand unchanged.
         if other.isZero { return self }
         if isZero { return other }
         let left = representation

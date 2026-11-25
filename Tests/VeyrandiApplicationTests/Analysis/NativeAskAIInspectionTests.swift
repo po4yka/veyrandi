@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Runs one turn of the spending fixture on the device route and returns the saved record.
 private func savedRecord(
     _ fixture: SpendingFixture, spending: NativeSpendingRequest = .init(), question: String = "Why did I spend more?",
     thread: EntityID<AIConversation>? = nil
@@ -17,7 +16,6 @@ private func savedRecord(
     return record
 }
 
-/// The same prepared turn on a cloud route with the given key.
 private func cloud(_ prepared: NativeAnalysisPrepared, key: UUID) -> NativeAnalysisPrepared {
     .init(
         request: prepared.request, source: prepared.source, facts: prepared.facts, capturedAt: prepared.capturedAt,

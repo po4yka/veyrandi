@@ -1,8 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// What the user sees for one payment of a repeating rule. The order of checks in `NativeOccurrenceAgenda` decides
-/// which status wins: a record always wins over a skip, a new date or an overdue day.
 public enum NativeOccurrenceStatus: Hashable, Sendable {
     case planned
     case remaining(Money)
@@ -13,7 +11,6 @@ public enum NativeOccurrenceStatus: Hashable, Sendable {
     case overdue
 }
 
-/// One record that pays an occurrence. An approved record has no link to remove.
 public struct NativeOccurrencePayment: Hashable, Sendable {
     public let event: EntityID<LedgerEvent>
     public let amount: Money
@@ -32,16 +29,13 @@ public struct NativeOccurrence: Hashable, Sendable, Identifiable {
     public let category: ScopedReference<VeyrandiCore.Category>?
     public let status: NativeOccurrenceStatus
     public let payments: [NativeOccurrencePayment]
-    /// The intended day of a monthly rule when the month is too short and the due date moved to its last day.
     public let clampedFromDay: Int?
     public let isDue: Bool
     public var slot: FinancialDate { key.slot }
     public var id: String { "\(plan.rawValue.uuidString)-\(slot.year)-\(slot.month)-\(slot.day)" }
 
-    /// The amount that no record covers, including records dated after the cutoff.
     public let unlinked: Money
 
-    /// The amount unpaid as of the cutoff.
     public var remaining: Money {
         switch status {
         case .remaining(let amount): amount
@@ -50,7 +44,6 @@ public struct NativeOccurrence: Hashable, Sendable, Identifiable {
         }
     }
 
-    /// True while the payment still needs a record. A skipped payment needs none.
     public var isOpen: Bool {
         switch status {
         case .planned, .remaining, .postponed, .overdue: true
@@ -75,14 +68,12 @@ public struct NativeRepeatingPaymentRow: Hashable, Sendable, Identifiable {
     public let current: RepeatingPaymentTerms
     public var id: EntityID<RepeatingPayment> { plan.payment.id }
     public var name: String { plan.rule.name }
-    /// A planned payment: its current terms hold one date.
     public var isOnce: Bool { current.recurrence.terms.effective.start == current.recurrence.terms.effective.end }
 }
 
 public struct NativeOccurrenceLinkCandidate: Hashable, Sendable, Identifiable {
     public let event: LedgerEvent
     public let component: EventComponent
-    /// The part of the record that no occurrence uses.
     public let free: Money
     public var id: EntityID<LedgerEvent> { event.id }
 }
@@ -93,11 +84,7 @@ public struct NativeRecordOccurrenceLink: Hashable, Sendable, Identifiable {
     public var id: String { occurrence.id }
 }
 
-/// The one read of payments that a rule plans. The Planning block and the calendar Planned view read from here.
 public enum NativeOccurrenceAgenda {
-    /// The payments whose due date lies in the window, in due-date order, with paid and skipped payments included.
-    /// A filter on `isOpen` gives what is still to pay. A payment that was postponed into the window is in the
-    /// result; one postponed out of the window is not.
     public static func occurrences(
         in book: LedgerBook, window: FinancialDateRange, asOf: FinancialDate
     ) throws -> [NativeOccurrence] {
@@ -110,7 +97,6 @@ public enum NativeOccurrenceAgenda {
         }
     }
 
-    /// Includes bills due outside the window when a future linked record moves cash inside it.
     static func forecastOccurrences(
         in book: LedgerBook, window: FinancialDateRange, asOf: FinancialDate
     ) throws -> [NativeOccurrence] {
@@ -135,7 +121,6 @@ public enum NativeOccurrenceAgenda {
         }
     }
 
-    /// One row for each rule: its state and the first payment that still needs a record.
     public static func rules(in book: LedgerBook, asOf: FinancialDate) throws -> [NativeRepeatingPaymentRow] {
         let index = try RecordIndex(book)
         return try activePlans(in: book).map { plan in
@@ -149,7 +134,6 @@ public enum NativeOccurrenceAgenda {
         }.sorted { $0.name < $1.name }
     }
 
-    /// Records with the free amount that this payment can use: the same currency, within 45 days of the due date.
     public static func linkCandidates(
         for occurrence: NativeOccurrence, in book: LedgerBook
     ) throws -> [NativeOccurrenceLinkCandidate] {
@@ -173,7 +157,6 @@ public enum NativeOccurrenceAgenda {
         }
     }
 
-    /// The payments that one record pays, for the Plans section of the record page.
     public static func payments(
         of event: EntityID<LedgerEvent>, in book: LedgerBook
     ) throws -> [NativeRecordOccurrenceLink] {
@@ -195,7 +178,6 @@ public enum NativeOccurrenceAgenda {
         return result.sorted { $0.occurrence.slot < $1.occurrence.slot }
     }
 
-    /// One payment by its key, for a sheet that must stay current after each command.
     public static func occurrence(
         plan id: EntityID<RepeatingPayment>, slot: FinancialDate, in book: LedgerBook, asOf: FinancialDate
     ) throws -> NativeOccurrence? {
@@ -209,7 +191,6 @@ public enum NativeOccurrenceAgenda {
     private static let lookAheadDays = 800
 
     private static func activePlans(in book: LedgerBook) throws -> [RepeatingPaymentPlan] {
-        // An archived payment, such as one that Undo import removed, is not shown.
         book.planning.repeatingPayments.filter { $0.payment.metadata.state.isActive }
     }
 
@@ -227,7 +208,6 @@ public enum NativeOccurrenceAgenda {
         return .active
     }
 
-    /// One pause can span several terms, so pieces that touch become one range.
     private static func pauses(of plan: RepeatingPaymentPlan) -> [FinancialDateRange] {
         let sorted = plan.terms.flatMap(\.recurrence.terms.pauses)
             .filter { pause in plan.payment.lastDay.map { pause.start <= $0 } ?? true }
@@ -245,8 +225,6 @@ public enum NativeOccurrenceAgenda {
         return result
     }
 
-    /// The due-date window selects the result. Expansion selects by the nominal slot, so it also starts at the
-    /// earliest slot that has been moved into the window.
     private static func rows(
         of plan: RepeatingPaymentPlan, window: FinancialDateRange, asOf: FinancialDate, index: RecordIndex,
         book: LedgerBook
@@ -281,7 +259,6 @@ public enum NativeOccurrenceAgenda {
             $0.metadata.state.hasFinancialEffect && $0.key.slot == slot.key.slot
         }
         let payments = try self.payments(of: occurrence, in: plan, index: index)
-        // A slot that the rule stopped generating stays only as a record of what was paid.
         let scheduled = recurrence.effective.contains(slot.key.slot)
         let paused = recurrence.pauses.contains { $0.contains(slot.key.slot) }
         guard !payments.isEmpty || (scheduled && !paused) else { return nil }
@@ -290,7 +267,6 @@ public enum NativeOccurrenceAgenda {
             guard case .obligation(let reference) = value.outcome else { return nil }
             return plan.obligations.first { $0.id == reference.id }
         }
-        // With nothing paid, the payment follows the rule and its changes. The next record updates the obligation.
         let amount =
             payments.isEmpty
             ? override?.amount ?? terms.amount
@@ -359,7 +335,6 @@ extension NativeOccurrenceAgenda {
         return day
     }
 
-    /// Records with financial effect, so a trashed record pays nothing.
     private struct RecordIndex {
         let liveEvents: [EntityID<LedgerEvent>: LedgerEvent]
         let owners: [EntityID<EventComponent>: LedgerEvent]

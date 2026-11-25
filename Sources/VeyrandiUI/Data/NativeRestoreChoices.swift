@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The restore sources that need no file picker, and Replace: the backups of this device, the file of file
-    /// sync, and the choice to replace the open space. Each fills the same fields as a chosen file.
     struct NativeRestoreChoices: View {
         let session: NativeDataRestoreSession
         @Binding var file: URL?
@@ -75,7 +73,6 @@
             file = backup.url; code = value.displayText; pendingID = nil; fileFailed = false
         }
 
-        /// The restore reads the file later, so it reads a local copy, not the folder of the provider.
         private func chooseFileSync(_ fileSync: NativeFileSyncSession) async {
             guard let folder = fileSync.folder, let url = fileSync.fileURL, let value = await fileSync.code(),
                 fileSync.folder == folder, let copy = await Self.copyFileSync(url, in: folder)
@@ -93,8 +90,6 @@
             return copy
         }
 
-        /// The open space, when it can take a new name: Personal keeps its built-in name, and a member does not
-        /// own a shared space.
         private var replaceable: NativeLocalBook? {
             guard let value = localBooks?.value, sharing?.access?.isMember != true,
                 let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }),

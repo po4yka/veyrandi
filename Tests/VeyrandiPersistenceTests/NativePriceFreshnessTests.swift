@@ -4,8 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A manual price older than the freshness limit of its asset still values the holding and is marked stale,
-/// with the same rule and default limit as a noncash valuation.
 struct NativePriceFreshnessTests {
     private func priced(_ fixture: NativeLedgerFixture) throws -> LedgerBook {
         let read = try InvestmentTradeFixture.read(fixture)
@@ -41,7 +39,6 @@ struct NativePriceFreshnessTests {
         #expect(!kept.isStale(price, asOf: try fixture.day.adding(days: 366)))
         #expect(kept.quotes == asset.quotes && kept.selectedQuote == asset.selectedQuote)
 
-        // A later price keeps the limit, and the archive and a restore keep it too.
         var input = try NativeInvestmentPriceInput(source: kept, cutoff: fixture.day)
         input.date = fixture.day; input.currency = .eur
         let next = try NativeInvestmentPricePreparation.prepare(

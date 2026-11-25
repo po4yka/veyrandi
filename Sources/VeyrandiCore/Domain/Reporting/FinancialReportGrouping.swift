@@ -22,9 +22,7 @@ public struct FinancialReportGroup: Hashable, Sendable {
     public let cashInflow: ExactQuantity
     public let cashOutflow: ExactQuantity
     public let netCashFlow: ExactQuantity
-    /// Rows whose value is unknown; the income, expense and refund totals skip them.
     public let unknownValueRows: Int
-    /// Rows with an unknown cash side; the cash totals skip the unknown side.
     public let unknownCashRows: Int
 }
 
@@ -72,8 +70,6 @@ extension FinancialReport {
 }
 
 extension FinancialReportGroupKey {
-    /// Calendar order for days, code order for currencies, declaration order for purposes, and id order for
-    /// references with the absent key first. A report groups by one kind, so keys of different kinds never meet.
     fileprivate func precedes(_ other: Self) -> Bool {
         switch (self, other) {
         case (.day(let first), .day(let second)): first < second

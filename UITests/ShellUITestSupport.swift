@@ -2,21 +2,16 @@ import ImageIO
 import UIKit
 import XCTest
 
-/// Launch arguments of the shell UI tests.
 enum ShellLaunch {
-    /// English with the POSIX locale, as the earlier launch tests used.
     static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US_POSIX"]
 
-    /// Russian for the language and the region.
     static let russian = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
 
-    /// The largest accessibility text size.
     static let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 }
 
 @MainActor
 extension XCTestCase {
-    /// The native Label combines its leading keyboard image with the complete title in one AX crop.
     func manualTitleViewport(_ title: XCUIElement, in app: XCUIApplication) throws -> CGRect {
         let buttons = app.buttons.matching(identifier: "native.entry.manual").allElementsBoundByAccessibilityElement
         let button = try XCTUnwrap(buttons.count == 1 ? buttons.first : nil, "The Manual button must be unique.")
@@ -72,7 +67,6 @@ extension XCTestCase {
             "The native sidebar must close before the single Overview content action.")
     }
 
-    /// Measure native activation at the corners of a 44-point target, outside the observed 38-point AX frame.
     func probeRussianEntryCommandTargets(amount: XCUIElement, in app: XCUIApplication) -> Bool {
         let expectedRaw = amount.value as? String
         let keyboardWasPresent = app.keyboards.firstMatch.exists
@@ -130,7 +124,6 @@ extension XCTestCase {
         return true
     }
 
-    /// Keep the localized entry commands reachable in every keyboard phase, regardless of bar axis.
     func assertRussianEntryCommands(_ phase: String, amount: XCUIElement, in app: XCUIApplication) {
         let previousFailurePolicy = continueAfterFailure
         continueAfterFailure = true
@@ -182,7 +175,6 @@ extension XCTestCase {
         return ready
     }
 
-    /// Keyboard reflow must update the native action's activation frame before the one standard tap.
     func waitForNativeAction(
         _ action: XCUIElement, in app: XCUIApplication, requiresVisibleKeyboard: Bool = false
     ) async -> Bool {
@@ -208,7 +200,6 @@ extension XCTestCase {
     }
 }
 
-/// The five roots in the order of the tab bar. The raw value is the position of the tab.
 enum ShellRoot: Int, CaseIterable {
     case overview
     case transactions
@@ -216,14 +207,12 @@ enum ShellRoot: Int, CaseIterable {
     case capital
     case analytics
 
-    /// Complete labels for the native tab and sidebar controls in the supported languages.
     var titles: [String] {
         let english = ["Overview", "Transactions", "Planning", "Capital", "Analytics"]
         let russian = ["Обзор", "Операции", "Планирование", "Капитал", "Аналитика"]
         return [english[rawValue], russian[rawValue]]
     }
 
-    /// The identifier of the context item of the root.
     var contextIdentifier: String {
         switch self {
         case .transactions: "shell.toolbar.search"
@@ -232,7 +221,6 @@ enum ShellRoot: Int, CaseIterable {
         }
     }
 
-    /// The current content identity shared by UI and e2e fixtures.
     var acceptedContentIdentifier: String {
         switch self {
         case .overview, .capital: "native.accounts"
@@ -242,20 +230,15 @@ enum ShellRoot: Int, CaseIterable {
         }
     }
 
-    /// The scroll owner exists independently of lazily mounted accepted content.
     var containerIdentifier: String {
         self == .analytics ? "native.analytics.results" : acceptedContentIdentifier
     }
 
-    /// The identifier of the empty state of the root.
     var emptyIdentifier: String { "shell.empty.\(self)" }
 }
 
-/// The bounded wait of the shell UI tests, in seconds.
 let shellTimeout: TimeInterval = 10
 
-/// XCTest guarantees that synchronous teardown blocks run on the main thread. Keep cleanup synchronous:
-/// failure interruption can hold the main actor while XCTest waits for an asynchronous teardown to finish.
 nonisolated func restoreShellPortrait() {
     precondition(Thread.isMainThread, "XCTest orientation cleanup must run on its documented main thread.")
     MainActor.assumeIsolated {
@@ -291,35 +274,25 @@ private func attachShellOrientation(_ screenshot: XCUIScreenshot, named name: St
 
 @MainActor
 extension XCUIApplication {
-    /// The first element with the identifier, whatever its type. An identifier sits on buttons, menus,
-    /// `ContentUnavailableView`, and the privacy cover, so a query for one element type would miss some.
     func shellElement(_ identifier: String) -> XCUIElement {
         descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
-    /// The first static text with the identifier. On iOS 26.5 the first element with the identifier of a
-    /// `ContentUnavailableView` is its image, so a test reads the text of an empty state from here.
     func shellText(_ identifier: String) -> XCUIElement {
         staticTexts.matching(identifier: identifier).firstMatch
     }
 
-    /// The lowest edge of the visible navigation bars, or the window top when there is no bar. A full-screen
-    /// host keeps the covered root bar in the accessibility tree, so only hittable bars bound a viewport.
-    /// `nil` means that bars exist but none is visible; the caller fails with ``navigationBarFacts``.
     func visibleNavigationBarBottom() -> CGFloat? {
         let bars = navigationBars.allElementsBoundByIndex
         guard !bars.isEmpty else { return windows.firstMatch.frame.minY }
         return bars.filter(\.isHittable).map(\.frame.maxY).max()
     }
 
-    /// Every navigation bar with its frame and hit state, for failure messages and evidence attachments.
     var navigationBarFacts: String {
         navigationBars.allElementsBoundByIndex
             .map { "'\($0.identifier)' \($0.frame) hittable: \($0.isHittable)" }.joined(separator: "; ")
     }
 
-    /// The native root control. iPad identifiers take precedence over copy,
-    /// and a back button cannot substitute for a destination.
     func shellRootControl(_ root: ShellRoot) -> XCUIElement {
         if tabBars.firstMatch.exists {
             return tabBars.buttons.element(boundBy: root.rawValue)
@@ -333,12 +306,10 @@ extension XCUIApplication {
         let title = NSPredicate(format: "label IN %@ AND identifier != %@", root.titles as NSArray, "BackButton")
         let cell = cells.matching(title).firstMatch
         if cell.exists && cell.isHittable { return cell }
-        // Active Search makes the sidebar cell not hittable, but the cell still reports its selection.
         if let control = identified.first(where: \.exists) { return control }
         return buttons.matching(title).firstMatch
     }
 
-    /// Native iOS 27.1 sidebar buttons can expose their system title without an identifier.
     func shellSidebarToggle() -> XCUIElement {
         buttons.matching(
             NSPredicate(
@@ -349,14 +320,10 @@ extension XCUIApplication {
 }
 
 extension XCUIElementSnapshot {
-    /// Every descendant of the snapshot, depth first. One snapshot resolves the tree once, so a test that reads many
-    /// elements does not query the app for each of them.
     var allDescendants: [any XCUIElementSnapshot] {
         children.flatMap { [$0] + $0.allDescendants }
     }
 
-    /// The chain of snapshots from this one down to the first descendant that matches, depth first. The chain is
-    /// empty when nothing matches.
     func chain(toFirst matches: (any XCUIElementSnapshot) -> Bool) -> [any XCUIElementSnapshot] {
         let node: any XCUIElementSnapshot = self
         if matches(node) { return [node] }
@@ -370,10 +337,8 @@ extension XCUIElementSnapshot {
 
 @MainActor
 extension XCTestCase {
-    /// Waits for actual screen metadata, rather than crediting the device orientation getter.
     func waitForShellScreenOrientation(_ orientation: UIImage.Orientation) async -> Bool {
         let predicate = NSPredicate { _, _ in
-            // Async fulfillment evaluates this predicate on the main actor, as the SDK documents.
             MainActor.assumeIsolated { XCUIScreen.main.screenshot().image.imageOrientation == orientation }
         }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
@@ -390,10 +355,6 @@ extension XCTestCase {
         return result == .completed
     }
 
-    /// Launches the app with the arguments and terminates it when the test ends. A missing element then costs one
-    /// bounded wait, because the test stops at its first failure.
-    /// Under load the launch zoom from the Home Screen icon is slow. Until it ends, the window and every control
-    /// report scaled frames (one third of the screen), so a geometry check would measure the animation.
     func waitForFullScreenWindow(of app: XCUIApplication) {
         let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").windows.firstMatch
         let window = app.windows.firstMatch
@@ -402,7 +363,6 @@ extension XCTestCase {
                 window.exists && screen.exists && !window.frame.isEmpty && window.frame == screen.frame
             }
         }
-        // The zoom took longer than shellTimeout at a load average of 135, so this wait has its own limit.
         let result = XCTWaiter.wait(
             for: [XCTNSPredicateExpectation(predicate: full, object: nil)], timeout: 60)
         XCTAssertEqual(
@@ -431,7 +391,6 @@ extension XCTestCase {
         return app
     }
 
-    /// Establishes the accepted shell through native setup in a fresh store retained by this app's launch arguments.
     func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
         guard await chooseSetupCurrency("EUR", in: app) else { return app }
@@ -450,7 +409,6 @@ extension XCTestCase {
         return app
     }
 
-    /// Reveals an Overview row after lazy content loads, without assuming that the root is the accounts section.
     func revealNativeOverview(
         _ element: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
@@ -472,11 +430,9 @@ extension XCTestCase {
             let below = max(0, target.maxY - viewport.maxY)
             guard above > 0 || below > 0 else { break }
             let moveUp = below > 0
-            // Small overflow still needs enough movement to activate the native scroll gesture.
             let distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
             let window = app.windows.firstMatch
             let origin = window.coordinate(withNormalizedOffset: .zero)
-            // The root has 20-point horizontal padding; its gutter avoids chart selection gestures.
             let dragX = min(viewport.minX + 8, viewport.midX) - window.frame.minX
             let start = origin.withOffset(
                 CGVector(dx: dragX, dy: viewport.midY - window.frame.minY))
@@ -501,23 +457,16 @@ extension XCTestCase {
             "The Overview item must fit above the tab bar.\n" + diagnostics, file: file, line: line)
     }
 
-    /// The native control of the root. Phone tests find a tab by position and label, because the system exposes the
-    /// `shell.tab.*` identifier to XCUITest late or not at all: never at launch on the iOS 26.5 runtime, and on many
-    /// launches not on the iOS 27.0 runtime either (design decision 20). The iPad sidebar exposes a cell; its top
-    /// tab bar exposes a navigation-bar button. Both accept the identifier or the complete localized label.
     func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        // After a launch the tab bar or the sidebar can appear after the first query.
         let shown = NSPredicate { _, _ in MainActor.assumeIsolated { app.shellRootControl(root).exists } }
         _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: shown, object: nil)], timeout: shellTimeout)
         return app.shellRootControl(root)
     }
 
-    /// The context item of the root.
     func shellContextItem(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
         app.shellElement(root.contextIdentifier)
     }
 
-    /// Selects the tab of the root and asserts that it is selected.
     func selectShellRoot(_ root: ShellRoot, in app: XCUIApplication) {
         var tab = shellTabButton(root, in: app)
         if !tab.exists || !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
@@ -551,8 +500,6 @@ extension XCTestCase {
         }
     }
 
-    /// A native top-tab page can expose the frame of a clipped tab as hittable. The visible paging button
-    /// covers that frame, so selection must use the sidebar instead of tapping the clipped tab centre.
     private func shellTabOverlapsPaging(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
         guard !app.tabBars.firstMatch.exists, control.exists, control.elementType != .cell else { return false }
         let pagingLabels = ["Next Page", "Previous Page", "Следующая страница", "Предыдущая страница"]
@@ -564,13 +511,11 @@ extension XCTestCase {
         return false
     }
 
-    /// Taps the control with the identifier and waits for the Close control of the sheet that it opens.
     func openShellSheet(from identifier: String, in app: XCUIApplication) {
         let control = identifier == "shell.toolbar.avatar" ? revealRootTop(in: app) : app.shellElement(identifier)
         XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must exist.")
         control.tap()
         let close = app.shellElement("shell.sheet.close")
-        // With more than one space, the avatar is the space menu, and its Settings command opens the sheet.
         let command = app.buttons["shell.space.settings"]
         if identifier == "shell.toolbar.avatar", !close.waitForExistence(timeout: 2), command.exists {
             command.tap()
@@ -587,14 +532,12 @@ extension XCTestCase {
         XCTAssertTrue(appeared, "\(identifier) must open a sheet.")
     }
 
-    /// Closes the open sheet with its Close control and waits until the control is gone.
     func closeShellSheet(in app: XCUIApplication) {
         let close = app.shellElement("shell.sheet.close")
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout), "The sheet must close.")
     }
 
-    /// Opens the More menu of the selected root and returns its Hide amounts item.
     func openShellMoreMenu(root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
         let more = app.shellElement("shell.toolbar.more")
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on \(root).")
@@ -604,7 +547,6 @@ extension XCTestCase {
         return item
     }
 
-    /// Cancels the actual native popup with one measured outside tap, without choosing a command.
     func dismissShellMenu(_ item: XCUIElement, root: ShellRoot, in app: XCUIApplication) {
         guard let popup = nativeMenuPopup(containing: item, root: root, in: app) else { return }
         let window = app.windows.firstMatch
@@ -659,7 +601,6 @@ extension XCTestCase {
         XCTAssertTrue(app.shellElement(root.containerIdentifier).exists)
     }
 
-    /// The native collection owns the item; its closest container defines the visible menu viewport.
     private func nativeMenuPopup(
         containing item: XCUIElement, root: ShellRoot, in app: XCUIApplication
     ) -> (element: XCUIElement, viewport: CGRect)? {
@@ -731,24 +672,18 @@ extension XCTestCase {
         return (candidates[0], viewport)
     }
 
-    /// Chooses the item of the open menu and waits until the menu closes.
     func chooseShellMenuItem(_ item: XCUIElement, root: ShellRoot) {
         item.tap()
         XCTAssertTrue(
             item.waitForNonExistence(timeout: shellTimeout), "Choosing the item must close the menu on \(root).")
     }
 
-    /// Waits until the property of the element (for example `label`, or `value` of a switch: "0" or "1") equals the
-    /// text. The label of a control follows a state change after the tap that caused it, so a test reads it through
-    /// this bounded wait.
     func waitForShell(_ element: XCUIElement, property: String, equals text: String) -> Bool {
         let predicate = NSPredicate(format: "%K == %@", property, text)
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
         return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
     }
 
-    /// Waits until the window of the app is wider than high (`landscape`) or higher than wide, so a test knows that a
-    /// rotation took effect.
     func waitForShellWindow(in app: XCUIApplication, landscape: Bool) -> Bool {
         let window = app.windows.firstMatch
         let predicate = NSPredicate { _, _ in (window.frame.width > window.frame.height) == landscape }
@@ -756,9 +691,6 @@ extension XCTestCase {
         return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
     }
 
-    /// Sets a Veyrandi `Form` switch to the value ("0" or "1") and waits for the value. The identified `Toggle` is the
-    /// whole row, and a fixed fraction of a wide iPad row lands on its label, so the tap goes to the unlabeled switch
-    /// control inside the row. Only Veyrandi rows qualify; the system Settings app uses `ShellSystemAppearance`.
     func setShellSwitch(_ toggle: XCUIElement, to value: String) {
         let row = toggle.frame
         let switches = XCUIApplication().switches.allElementsBoundByIndex
@@ -774,8 +706,6 @@ extension XCTestCase {
             "The switch must read \(value) after the tap: control \(control.frame), row \(row).")
     }
 
-    /// Dismisses the "Speed up your typing" card that the first keyboard of a new Simulator shows (button Continue).
-    /// The wait is short, because the card shows once and a later keyboard has none.
     func dismissKeyboardTip(in app: XCUIApplication) {
         let next = app.buttons["Continue"]
         if next.waitForExistence(timeout: 2) {
@@ -783,8 +713,6 @@ extension XCTestCase {
         }
     }
 
-    /// Asserts native navigation order and selection. A sidebar runs top to bottom;
-    /// phone and top tabs run left to right.
     func assertShellTabs(_ titles: [String], selected: ShellRoot, in app: XCUIApplication) {
         if UIDevice.current.userInterfaceIdiom == .pad {
             for root in ShellRoot.allCases {
@@ -817,7 +745,6 @@ extension XCTestCase {
 
 @MainActor
 extension XCTestCase {
-    /// Chooses the setup currency clear of the docked Continue bar, continues, and waits for the account name.
     func chooseSetupCurrency(_ code: String, in app: XCUIApplication) async -> Bool {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         let currency = app.buttons[code].firstMatch
@@ -832,7 +759,6 @@ extension XCTestCase {
         return account.exists
     }
 
-    /// Types the opening balance after the field is clear of the docked Create account bar and the keyboard.
     func typeSetupOpening(_ text: String, in app: XCUIApplication) async -> Bool {
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))

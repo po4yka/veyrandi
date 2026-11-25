@@ -119,7 +119,6 @@
                 Text.shell("Price and access history").foregroundStyle(Color.primary)
             }
         }
-        /// The words of the state that the Application layer owns, so this page and the list name one state.
         @ViewBuilder private var localState: some View {
             let day = calculation?.context.cutoff
             let state = day.map { NativeSubscriptionStatus.state(plan, on: $0) }

@@ -4,14 +4,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The amount and date of a linked refund or a deposit settlement. A rule failure keeps both fields. While amounts
-    /// are hidden, the amount field shows only what the person types into it now; the stored amount stays.
     struct NativeRecordAmountForm: View {
         let title: LocalizedStringKey
         let help: LocalizedStringKey?
         let refusal: LocalizedStringKey
         let currency: Currency
-        /// A form that opens as its own sheet has a Cancel. A pushed form has the Back button.
         let ownsSheet: Bool
         let prepare: (Money, FinancialDate, FinancialEngineRead, Date, UUID) throws -> LedgerCommand
         @Environment(NativeLedgerSession.self) private var ledger
@@ -41,7 +38,6 @@
 
         var body: some View {
             Form {
-                // Retry reads the form again, so an edit after a failed save is not replaced by the older input.
                 NativeRecordCommitFailure(commit: commit) { save() }
                 Section {
                     TextField(text: shownAmount) { Text.shell("Amount") }
@@ -67,7 +63,6 @@
             .toolbarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(commit.locked)
             .interactiveDismissDisabled(commit.locked)
-            // A refused save leaves no kept review after the form closes.
             .onDisappear { Task { await commit.release(ledger: ledger) } }
             .toolbar {
                 if ownsSheet {

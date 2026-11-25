@@ -4,7 +4,6 @@ import XCTest
 
 @MainActor
 extension NativeInvestmentTests {
-    /// Uses the captured original date and exact identified glyph ranges, never the current clock or row label ink.
     func assertInvestmentPriceReviewContrast(in app: XCUIApplication, originalDate: String?) async throws {
         let label = try XCTUnwrap(originalDate, "The accepted original quote date must be captured before correction.")
         let prefix = "Price date, "

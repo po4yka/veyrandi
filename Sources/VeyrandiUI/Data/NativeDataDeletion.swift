@@ -219,7 +219,6 @@
         }
     }
 
-    /// The result of each copy that a deleted space had outside its local store, with its original check or retry.
     struct NativeDataDeletionCopies: View {
         let session: NativeDataDeletionSession
         private var deletions: [NativeSyncCopyDeletion] {
@@ -298,8 +297,6 @@
         }
     }
 
-    /// Unsettled copies stay reachable after the deleted space, also when no space remains. The list loads them:
-    /// a `.task` here would never run while the rows are still empty.
     struct NativeDataDeletionPendingCopies: View {
         @Environment(\.nativeDeletionSession) private var session
         var body: some View {

@@ -3,7 +3,6 @@
     import VeyrandiApplication
     public import VeyrandiCore
 
-    /// Keeps the system purchase reminders in step with the accepted book and the purchase decisions.
     struct NativePurchaseReminderSync: ViewModifier {
         let ledger: NativeLedgerSession?
         let purchases: NativePurchaseSession?
@@ -14,7 +13,6 @@
             let generation: Revision?
             let revision: Revision?
             let today: FinancialDate?
-            /// The review minimum compares at the rates of the currency settings.
             let currency: Revision?
             let active: Bool
         }

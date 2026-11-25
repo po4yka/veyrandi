@@ -3,12 +3,9 @@
     public import VeyrandiApplication
 
     extension EnvironmentValues {
-        /// The reader of the delivered notifications. The app sets the system reader.
         @Entry public var nativeNotificationInbox: (any NativeNotificationInboxReading)?
     }
 
-    /// The in-app inbox of delivered notifications (DESIGN.md section 12): a glyph on a neutral circle names the kind,
-    /// then the title, the time, and the body. A row opens its entity.
     struct NativeNotificationInboxPage: View {
         @Environment(\.nativeNotificationInbox) private var reader
         @Environment(\.openURL) private var openURL
@@ -24,7 +21,6 @@
                     ForEach(entries) { entry in
                         Button {
                             guard let link = entry.link else { return }
-                            // Settings closes first, so the entity opens in its tab.
                             shell.sheet = nil
                             openURL(link.url)
                         } label: {
@@ -71,7 +67,6 @@
                         Text(entry.date, format: .relative(presentation: .named)).font(.footnote)
                             .foregroundStyle(.secondary)
                     }
-                    // A delivered body can hold an amount, so hidden mode shows the kind and the title only.
                     if hidden {
                         Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(.secondary)
                     } else {

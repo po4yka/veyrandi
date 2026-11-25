@@ -1,8 +1,5 @@
 import XCTest
 
-/// Drives the installed app through a background, a resume, a process stop, and a relaunch. It uses the helpers of
-/// the UI tests (`UITests/ShellUITestSupport.swift`, compiled into this bundle too), so both bundles find a tab and
-/// wait for an element in the same way.
 @MainActor
 final class AppLifecycleTests: XCTestCase {
     private static let titles = ["Overview", "Transactions", "Planning", "Capital", "Analytics"]
@@ -65,7 +62,6 @@ final class AppLifecycleTests: XCTestCase {
         XCTAssertEqual(relaunched.label, "Hide amounts", "Amounts must be shown after a relaunch.")
     }
 
-    /// Asserts the shell after a launch: the five tabs with Overview selected, the avatar, and Add.
     private func assertShell(in app: XCUIApplication, checkpoint: String) {
         XCTAssertTrue(
             app.wait(for: .runningForeground, timeout: shellTimeout),

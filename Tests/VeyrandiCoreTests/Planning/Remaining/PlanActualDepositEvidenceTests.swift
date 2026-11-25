@@ -3,7 +3,6 @@ import Testing
 import VeyrandiCore
 
 struct PlanActualDepositEvidenceTests {
-    // F454: only a current settlement of a selected cost may add a conversion gap, and only once.
     @Test func futureForeignSettlementWithoutEvidenceKeepsVarianceAvailable() throws {
         let scenario = try ForeignDepositFixture(returnDayOffset: 1, eurPerUSD: nil)
         let result = try scenario.evaluate(declaredReturned: "50")
@@ -21,7 +20,6 @@ struct PlanActualDepositEvidenceTests {
         #expect(result.value?.unpaidCash == nil)
     }
 
-    // F422: 100 EUR at 3 EUR per USD is 33.333... USD, which quantizes once to 33.33 USD (half even).
     @Test func nonTerminatingInverseConversionMatchesTheQuantizedDeclaredAmount() throws {
         let scenario = try ForeignDepositFixture(eurPerUSD: "3")
         let result = try scenario.evaluate(declaredReturned: "33.33")
@@ -35,7 +33,6 @@ struct PlanActualDepositEvidenceTests {
         }
     }
 
-    // F421: a settlement without financial effect needs only its space, so its return event need not exist.
     @Test func trashedSettlementWithTrashedExposureAndUnknownReturnDoesNotThrow() throws {
         let fixture = try RemainingDepositFixture()
         let finance = fixture.plan.finance
@@ -72,7 +69,6 @@ struct PlanActualDepositEvidenceTests {
         #expect(result.value?.refunded.value == .zero)
     }
 
-    // F459: the first defect reported is the one of the smaller actual identifier, whatever the hash order.
     @Test(arguments: 0..<24)
     func firstDefectBelongsToTheSmallerActualIdentifier(index: Int) throws {
         let low = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, UInt8(index + 1)))
@@ -83,7 +79,6 @@ struct PlanActualDepositEvidenceTests {
         #expect(throws: expected) { try scenario.evaluate() }
     }
 
-    // F456: bounded input.
     @Test(arguments: [10_000, 10_001])
     func inputSizeIsBounded(linkCount: Int) throws {
         let fixture = try RemainingPlanFixture()
@@ -114,8 +109,6 @@ struct PlanActualDepositEvidenceTests {
     }
 }
 
-/// Two deposit exposures with returns of chosen identifiers: one settlement exceeds its return, the other
-/// states its share in a currency that differs from the return.
 private struct TwoDefectScenario {
     let fixture: RemainingDepositFixture
     let cost: CostComponent

@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// Foreign amounts, the Refund type, Duplicate, Save as template, and Undo, reached from the running app.
 @MainActor
 extension NativeEntryTests {
     func testForeignExpenseKeepsExactValuesAcrossRelaunch() async {
@@ -31,7 +30,6 @@ extension NativeEntryTests {
         app.terminate(); app.launch()
         openShellSheet(from: "shell.toolbar.add", in: app)
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
-        // The half-height chooser creates the row only when it scrolls into view.
         for _ in 0..<3 where !drafts.firstMatch.exists { app.swipeUp() }
         XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
         drafts.firstMatch.tap()
@@ -42,7 +40,6 @@ extension NativeEntryTests {
         app.buttons["native.entry.done"].tap()
     }
 
-    /// A failed save keeps the form and its values, and writes no payment.
     func testPlannedPaymentTypeKeepsItsValuesAfterAFailedSave() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args + ["-native-test-review-save-failure"])
@@ -62,7 +59,6 @@ extension NativeEntryTests {
         XCTAssertEqual(rows.count, 0, "A failed save leaves no payment")
     }
 
-    /// The type keeps the typed amount and writes one payment that survives a relaunch.
     func testPlannedPaymentTypeHasOneDateAndSurvivesRelaunch() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
@@ -82,7 +78,6 @@ extension NativeEntryTests {
         XCTAssertEqual(rows.count, 1)
         app.buttons["native.repeating.done"].tap()
 
-        // The record draft closed with the plan, and nothing was recorded.
         openShellSheet(from: "shell.toolbar.add", in: app)
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.staticTexts["Drafts"].exists)
@@ -98,7 +93,6 @@ extension NativeEntryTests {
         XCTAssertEqual(app.textFields["native.repeating.amount"].value as? String, amount)
     }
 
-    /// Opens the row: one date, the exact amount, and no controls of a rule that repeats.
     private func checkPlannedRow(_ row: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
@@ -216,7 +210,6 @@ extension NativeEntryTests {
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.form").exists, "The draft stays open.")
-        // The form is lazy, and the scroll to Save as template moved the amount row out of view.
         showCoreControl(amount, in: app, searchUpward: true)
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.value as? String, "15", "The draft stays open.")

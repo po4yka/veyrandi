@@ -8,7 +8,6 @@ extension FXProviderClient {
         return try await treasurySnapshot(query: query, span: span, remaining: &remaining)
     }
 
-    /// Reads every page of one windowed query. The caller applies the period filter.
     private func treasuryWindow(query: FXQuery, span: FXRequestSpan, remaining: inout Int) async throws -> FXTable {
         let first = try await limitedResponse(request(query, span: span), remaining: &remaining)
         return try await treasuryPages(query: query, first: first, remaining: &remaining) { page, remaining in
@@ -17,7 +16,6 @@ extension FXProviderClient {
     }
 
     private func treasurySnapshot(query: FXQuery, span: FXRequestSpan, remaining: inout Int) async throws -> FXTable {
-        // Discovery only needs the newest record date, so it asks for one row.
         let discovery = try await limitedResponse(request(query, span: span, pageSize: 1), remaining: &remaining)
         var parser = try FXJSONParser(data: discovery.data, source: source)
         let root = try parser.parse()
@@ -36,8 +34,6 @@ extension FXProviderClient {
         return table
     }
 
-    /// Reads the pages after the first and merges them. The rows of all pages must add up to `meta.total-count`, so a
-    /// page that skipped or repeated a row fails the read instead of publishing a partial table.
     private func treasuryPages(
         query: FXQuery, first: SecureHTTPResponse, remaining: inout Int,
         fetchPage: (Int, inout Int) async throws -> SecureHTTPResponse

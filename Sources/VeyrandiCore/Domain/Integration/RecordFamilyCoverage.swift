@@ -1,5 +1,3 @@
-/// Closed current-model mapping. Unknown target types have no archive coverage. Every `DomainEntity` type is in
-/// exactly one family list or in the non-restorable list; `RecordFamilyCoverageTests` enforces this.
 extension RecordFamily {
     internal func contains(_ reference: EntityPointer) -> Bool {
         switch self {
@@ -18,9 +16,6 @@ extension RecordFamily {
 }
 
 extension EntityPointer {
-    /// Records that belong to one device, to a credential or to sync state, and observations that come from a public
-    /// dataset. The restoring device rebuilds them (new authorization, new key grant, source reconnection, fresh
-    /// checkpoints, a new dataset read), so no archive family covers them.
     internal var isNonRestorableTarget: Bool {
         [
             isTarget(DeviceAuthorization.self),

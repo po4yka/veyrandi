@@ -1,9 +1,6 @@
 public import Foundation
 
-/// The level input of the listening orb. It rises to 1 when a word arrives and falls back to rest when no word
-/// arrives. Audio never reaches it; only the time of the last word does.
 public struct OrbVoiceLevel: Equatable, Sendable {
-    /// The seconds from a word to rest.
     public static let decay: TimeInterval = 0.6
     private var heardAt: Date?
 

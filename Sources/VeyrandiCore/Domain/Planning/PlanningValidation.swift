@@ -7,7 +7,6 @@ enum PlanningValidation {
         }
     }
 
-    /// A total order by space and component identifier text, for errors that must not depend on hashing.
     static func identifierOrder(
         _ lhs: ScopedReference<EventComponent>, _ rhs: ScopedReference<EventComponent>
     ) -> Bool {
@@ -33,7 +32,6 @@ enum PlanningValidation {
 
     static func conversion(source: Money, target: Money, rate: ExchangeRateBasis?) throws {
         if source.currency == target.currency {
-            // An exchange rate cannot exist for one currency, so any rate here is a caller error.
             guard source == target, rate == nil else {
                 throw DomainValidationError.invalidValue("same-currency coverage")
             }

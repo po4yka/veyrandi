@@ -1,4 +1,3 @@
-/// Failures at a pure domain boundary. Values and private payloads are not included.
 public enum DomainValidationError: Error, Hashable, Sendable {
     case invalidValue(String)
     case outOfRange(String)

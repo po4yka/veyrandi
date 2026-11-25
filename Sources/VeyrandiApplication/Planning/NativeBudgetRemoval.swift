@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// The budget before and after one accepted write, so that Undo can restore the earlier budget.
 public struct NativeBudgetUndo: Hashable, Sendable {
     public enum Kind: Hashable, Sendable { case created, saved, removed }
     public let kind: Kind
@@ -23,7 +22,6 @@ public struct NativeBudgetUndo: Hashable, Sendable {
         self.before = before; self.after = after; self.beforeTarget = beforeTarget; self.afterTarget = afterTarget
     }
 
-    /// The receipt of a write that `read` already holds. `after` and its target come from `read`.
     public static func receipt(
         kind: Kind, before: BudgetPlan?, beforeTarget: FundingTarget? = nil, budgetID: EntityID<Budget>,
         read: FinancialEngineRead
@@ -37,7 +35,6 @@ public struct NativeBudgetUndo: Hashable, Sendable {
         return try .init(kind: kind, before: before, after: after, beforeTarget: beforeTarget, afterTarget: target)
     }
 
-    /// The receipt of an editor save: `.created` without an original, else `.saved`.
     public static func afterSave(
         original: BudgetPlan?, originalTarget: FundingTarget? = nil, budgetID: EntityID<Budget>,
         read: FinancialEngineRead
@@ -53,11 +50,9 @@ public struct NativeBudgetRemovalPrepared: Hashable, Sendable {
     public let undo: NativeBudgetUndo
 }
 
-/// Remove archives a budget. Undo restores the earlier budget only while the budget is still as the write left it.
 public enum NativeBudgetRemoval {
     public enum Refusal: Error, Hashable { case reservedCash, changed, missing }
 
-    /// With `original`, the budget that an editor reviewed, a newer change of the stored budget refuses the removal.
     public static func prepareRemove(  // swiftlint:disable:this function_parameter_count
         budgetID: EntityID<Budget>, original: BudgetPlan? = nil, read: FinancialEngineRead, deviceID: UUID,
         operationID: UUID, at instant: Date
@@ -97,7 +92,6 @@ public enum NativeBudgetRemoval {
         return try command(operations, plan: current, target: target, write: write)
     }
 
-    /// Every write of a budget or target advances its revision, so an equal revision and state means no newer change.
     private static func unchanged(_ current: RecordMetadata?, _ recorded: RecordMetadata?) -> Bool {
         current?.revision == recorded?.revision && current?.state == recorded?.state
     }
@@ -117,7 +111,6 @@ public enum NativeBudgetRemoval {
         return try read.ledger.applying(command, at: instant).book.planning.targets.first { $0.id == reference.id }
     }
 
-    /// The source read and the identity of one prepared write.
     private struct Write {
         let label: String
         let read: FinancialEngineRead
@@ -126,7 +119,6 @@ public enum NativeBudgetRemoval {
         let instant: Date
     }
 
-    /// Archives the budget and its cash target. Refused while an allocation of the target still holds cash.
     private static func archive(
         _ plan: BudgetPlan, target: FundingTarget?, write: Write
     ) throws -> NativeBudgetPrepared {
@@ -162,7 +154,6 @@ public enum NativeBudgetRemoval {
         }
     }
 
-    /// One `.budget` command, with the target first, against the current revisions, after a trial apply.
     private static func command(
         _ operations: [LedgerCommandOperation], plan: BudgetPlan, target: FundingTarget?, write: Write
     ) throws -> NativeBudgetPrepared {

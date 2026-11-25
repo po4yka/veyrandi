@@ -10,7 +10,6 @@ struct NativeRecordListingTests {
     init() throws {
         fixture = try NativeEntryFixture()
         let setup = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
-        // Transfer 100 with a fee of 2 from Source to Destination, on the opening day.
         book = try setup.applying(fixture.command("transfer", [.event(fixture.transfer())]), at: fixture.instant).book
     }
 
@@ -27,7 +26,6 @@ struct NativeRecordListingTests {
 
     @Test func theCSVHasOneQuotedRowPerRecordAndAccount() throws {
         let csv = try NativeRecordListing.csv(book.events, book: book)
-        // The share sheet writes this text as a CSV file, so it starts with the mark that Excel needs.
         #expect(Data(csv.utf8).starts(with: NativeCSVCell.byteOrderMark))
         let rows = csv.dropFirst().split(separator: "\n").map(String.init)
         #expect(rows.first == #""Date","Account","Amount","Currency","Payee","Category","Note""#)

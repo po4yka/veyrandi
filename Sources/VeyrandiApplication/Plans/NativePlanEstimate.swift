@@ -4,7 +4,6 @@ public import VeyrandiCore
 public enum NativePlanConfidence: String, Hashable, Sendable, CaseIterable { case low, medium, high }
 public enum NativePlanPriority: String, Hashable, Sendable, CaseIterable { case low, normal, high }
 
-/// Where an estimate comes from and how far the user trusts it. A range orders low, estimate, high.
 public struct NativePlanQuote: Hashable, Sendable {
     public var source: String?
     public var observed: FinancialDate?
@@ -25,11 +24,9 @@ public struct NativePlanQuote: Hashable, Sendable {
         self.confidence = confidence
     }
 
-    /// The quote is expired from the day after its last valid day.
     public func expired(on day: FinancialDate) -> Bool { validUntil.map { $0 < day } ?? false }
 }
 
-/// One saved change of the plan estimate, with the reason the user gave. Recorded payments never change.
 public struct NativePlanEstimateRevision: Hashable, Sendable {
     public let previous: Money?
     public let revised: Money?
@@ -43,7 +40,6 @@ public struct NativePlanEstimateRevision: Hashable, Sendable {
         self.changedAt = changedAt
     }
 
-    /// The signed change against the previous estimate; nil when one side is unknown.
     public var change: Money? {
         guard let previous, let revised, previous.currency == revised.currency else { return nil }
         return try? revised.subtracting(previous)
@@ -51,8 +47,6 @@ public struct NativePlanEstimateRevision: Hashable, Sendable {
 }
 
 public enum NativePlanEstimates {
-    /// Replaces the stated estimate and the quote. A changed estimate appends one revision; the first revision of a
-    /// plan keeps the earlier estimate as its base. The ledger, the links and the payments are not touched.
     public static func revise(
         _ plan: NativePlan, estimate: Money?, quote: NativePlanQuote, reason: String?, at instant: Date
     ) throws -> NativePlan {
@@ -70,8 +64,6 @@ public enum NativePlanEstimates {
     }
 }
 
-/// The fields of the purchase form: a whole quantity, the price each, and delivery or fees that the price may
-/// include. A nil price is not known yet; it is never zero.
 public struct NativePlanPurchase: Hashable, Sendable {
     public var quantity: Int
     public var price: Money?
@@ -85,7 +77,6 @@ public struct NativePlanPurchase: Hashable, Sendable {
         self.feesIncluded = feesIncluded
     }
 
-    /// The fields of a plan that the form can edit: one item and at most one delivery or fee line.
     public init?(reading plan: NativePlan) {
         let items = plan.costs.filter { $0.kind == .item }
         let fees = plan.costs.filter { $0.kind == .delivery }
@@ -97,8 +88,6 @@ public struct NativePlanPurchase: Hashable, Sendable {
             feesIncluded: fees.first?.includedInPrice ?? false)
     }
 
-    /// The live total: quantity times the price each, plus fees that are not included. Nil while the price is not
-    /// known.
     public func total() throws -> Money? {
         guard let price, (1...99).contains(quantity) else { return nil }
         let items = try price.multiplied(by: ExactDecimal(integer: Int64(quantity)))
@@ -106,8 +95,6 @@ public struct NativePlanPurchase: Hashable, Sendable {
         return try items.adding(fees)
     }
 
-    /// The costs that the form writes: the item line and, when given, the delivery or fees line. Lines of
-    /// `existing` keep their identity, name and Required choice; a new item takes `name` and a new fee `feeName`.
     public func costs(
         name: String, feeName: String = "Delivery or fees", keeping existing: [NativePlanCost] = []
     ) throws -> [NativePlanCost] {
@@ -127,7 +114,6 @@ public struct NativePlanPurchase: Hashable, Sendable {
     }
 }
 
-/// A reusable start for a plan of one space: no dates, links, funding, payments or history.
 public struct NativePlanTemplate: Hashable, Sendable, Identifiable {
     public let id: UUID
     public var name: String
@@ -157,8 +143,6 @@ public struct NativePlanTemplate: Hashable, Sendable, Identifiable {
 public enum NativePlanTemplates {
     public enum Failure: Error, Hashable, Sendable { case nameTaken }
 
-    /// A copy with new identities and the same structure. Links, funding, payments, revisions and scenarios are not
-    /// copied. A copy of a draft stays a draft; any other copy is active.
     public static func duplicate(_ plan: NativePlan, name: String, at instant: Date) throws -> NativePlan {
         var stages: [EntityID<PaymentStage>: EntityID<PaymentStage>] = [:]
         for stage in plan.stages { stages[stage.id] = .init() }
@@ -187,7 +171,6 @@ public enum NativePlanTemplates {
         return copy
     }
 
-    /// Stores a plan as a template of its space. A name that another template has is refused, ignoring case.
     public static func save(_ plan: NativePlan, name: String, in book: inout NativeLifeBook) throws {
         guard let name = DomainText.label(name, maximumLength: 80) else {
             throw DomainValidationError.invalidValue("template name")
@@ -202,7 +185,6 @@ public enum NativePlanTemplates {
         try book.validate()
     }
 
-    /// A new active plan from a template, with new identities.
     public static func plan(from template: NativePlanTemplate, at instant: Date) throws -> NativePlan {
         let plan = NativePlan(
             name: template.name, kind: template.kind, status: .active, estimate: template.estimate,

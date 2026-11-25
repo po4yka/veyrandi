@@ -1,4 +1,3 @@
-/// Non-overlapping marks that share a quantized style use one Canvas path.
 struct OrbBatch: Equatable, Sendable {
     enum Kind: Equatable, Sendable { case dots, lines }
 
@@ -27,8 +26,6 @@ extension OrbMark {
 }
 
 extension OrbFrame {
-    /// A depth-order dependency is retained for every pair of overlapping bounds.
-    /// Ready marks cannot overlap each other, so one fill cannot change their compositing.
     func batches(size: ThinkingOrbSize, scale: Double? = nil) -> [OrbBatch] {
         let ordered = marks
         let styles = ordered.map(OrbBatch.init)
@@ -94,7 +91,6 @@ private struct OrbMarkBounds {
             end = line.end
             radius = size == .inline ? 0.25 : 0.375
         }
-        // Half a point covers one antialiased pixel on both 2x and 3x displays.
         let padding = radius + 0.5
         left = min(start.horizontal, end.horizontal) * scale - padding
         right = max(start.horizontal, end.horizontal) * scale + padding

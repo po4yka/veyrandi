@@ -6,7 +6,6 @@ import Vision
 import XCTest
 
 enum NativeExactValuePixels {
-    /// Reads the entire measured title crop, then returns only its actual observed glyph pixels.
     @MainActor static func completeLightText(
         _ expected: String, in image: CGImage, orientation: CGImagePropertyOrientation
     ) throws -> CGImage {
@@ -60,7 +59,6 @@ enum NativeExactValuePixels {
         return try XCTUnwrap(image.cropping(to: crop), "The complete observed native title needs actual pixels.")
     }
 
-    /// Dates remain exact; only the single interval delimiter has two possible OCR spellings.
     @MainActor static func dateInterval(_ expected: String, in image: CGImage) throws {
         retainInterval(XCTAttachment(image: UIImage(cgImage: image)), name: "Original complete date interval pixels")
         let request = VNRecognizeTextRequest()
@@ -160,7 +158,6 @@ enum NativeExactValuePixels {
         return try glyphs(in: recognized.image, box: box)
     }
 
-    /// The exact native label identifies a complete caption; this observation excludes row decorations.
     static func textLeaf(in image: CGImage) throws -> CGImage {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
@@ -172,7 +169,6 @@ enum NativeExactValuePixels {
         return try glyphs(in: image, box: observation.boundingBox)
     }
 
-    /// Actual coverage supplies membership; all measured colors remain from the whole original native screenshot.
     static func glyphContrast(in image: CGImage, coverage: CGImage) throws -> ShellPixelContrast.GlyphReading {
         _ = try XCTUnwrap(
             image.width == coverage.width && image.height == coverage.height ? true : nil,
@@ -217,7 +213,6 @@ enum NativeExactValuePixels {
 }
 
 extension NativeExactValuePixels {
-    /// Detects all text without expected words and returns final boxes on the matching original-pixel crop.
     @MainActor static func observedText(
         in image: CGImage, orientation: CGImagePropertyOrientation, source: UIImage, request: VNRecognizeTextRequest
     ) throws -> (image: CGImage, observations: [VNRecognizedTextObservation]) {

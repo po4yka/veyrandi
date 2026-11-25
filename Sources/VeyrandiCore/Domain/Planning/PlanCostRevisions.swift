@@ -1,7 +1,5 @@
 import Foundation
 
-/// The estimate that prices a component in one evaluation: the range of its effective revision and whether the
-/// quote had expired when the cutoff day began.
 struct PlanCostQuote {
     let range: EstimateRange
     let expired: Bool
@@ -11,14 +9,10 @@ extension PlanCostEngine {
     private static let unixEpochDayIndex = 719_162
     private static let secondsPerDay = 86_400
 
-    /// The start of a financial day in UTC. `FinancialDate` has no zone, and UTC keeps the result independent of
-    /// the device zone.
     static func utcDayStart(_ day: FinancialDate) -> Date {
         Date(timeIntervalSince1970: TimeInterval((GregorianDay.index(day) - unixEpochDayIndex) * secondsPerDay))
     }
 
-    /// Checks space, identity and component of every revision. A revision with effect cannot name a component that
-    /// is priced by a unit price, because a unit price and an estimate range exclude each other.
     static func validateRevisions(_ input: PlanCostInput, spaceID: SpaceID) throws {
         try PlanningValidation.unique(input.revisions.map(\.id))
         let components = Dictionary(uniqueKeysWithValues: input.components.map { ($0.id, $0) })
@@ -33,8 +27,6 @@ extension PlanCostEngine {
         }
     }
 
-    /// The effective revision of a component is the one with financial effect, observed before the end of the
-    /// cutoff day, with the latest observation. Ties go to the higher record revision, then the lower ID.
     static func quotes(_ input: PlanCostInput, cutoff: FinancialDate) -> [EntityID<CostComponent>: PlanCostQuote] {
         let start = utcDayStart(cutoff)
         let end = start.addingTimeInterval(TimeInterval(secondsPerDay))

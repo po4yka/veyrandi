@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A move names both periods and both sides. A protected source asks once more before it saves.
     struct NativeCashBudgetMoveForm: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
@@ -245,7 +244,6 @@
             Section {
                 beforeAfter("From envelope", value.sourceBefore, value.sourceAfter)
                 beforeAfter("To envelope", value.destinationBefore, value.destinationAfter)
-                // Hidden mode masks status comparisons, so these rows do not appear there.
                 if !hidden {
                     if let shortfall = value.newShortfall { money("New target shortfall", shortfall) }
                     if value.breachesMinimumReserve { Text.shell("This move goes below the minimum reserve.") }
@@ -319,8 +317,6 @@
         }
 
         private func reviewAgain() async {
-            // A new review takes the current records and the current financial day: Core refuses a move whose
-            // review day is not today, and a changed source record makes the stored one a conflict.
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let fresh = try? input.startingFreshReview(
                     read: read, cutoff: today, timeZoneIdentifier: TimeZone.current.identifier)

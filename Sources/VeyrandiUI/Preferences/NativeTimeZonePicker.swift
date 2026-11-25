@@ -1,6 +1,5 @@
 import Foundation
 
-/// Time zone names for the daily logging schedule.
 enum NativeTimeZoneName {
     static let identifiers = Array(Set(TimeZone.knownTimeZoneIdentifiers + ["UTC"])).sorted()
 
@@ -8,7 +7,6 @@ enum NativeTimeZoneName {
         TimeZone(identifier: identifier)?.localizedName(for: .generic, locale: locale) ?? identifier
     }
 
-    /// A zone matches when its localized name or its identifier contains the query.
     static func matches(_ identifier: String, name: String, query: String) -> Bool {
         let query = query.trimmingCharacters(in: .whitespaces)
         return query.isEmpty || name.localizedStandardContains(query)
@@ -19,7 +17,6 @@ enum NativeTimeZoneName {
 #if os(iOS)
     import SwiftUI
 
-    /// A time zone row that opens a searchable list of localized zone names.
     struct NativeTimeZoneLink: View {
         @Binding var zone: String
         @Environment(\.locale) private var locale
@@ -37,7 +34,6 @@ enum NativeTimeZoneName {
         }
     }
 
-    /// The localized name, with the identifier below it: several identifiers share one generic name.
     struct NativeTimeZoneText: View {
         let identifier: String
         let locale: Locale

@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Planning draft write-failure injection is available only inside a validated isolated native test store.
 enum NativePlanningDraftWriteComposition {
     static func store(
         _ original: any NativePlanningDraftStore, configuration: NativeStoreConfiguration
@@ -37,7 +36,6 @@ enum NativePlanningDraftWriteComposition {
             case .denied:
                 throw NativePlanningDraftWriteTestFailure.denied
             case .stale:
-                // A second editor accepts the stored draft first, so this write compares a stale revision.
                 if let stored = try await original.read(spaceID: draft.spaceID).first(where: { $0.id == draft.id }) {
                     _ = try await original.save(stored, expectedRevision: stored.revision)
                 }

@@ -123,7 +123,6 @@
     }
 
     extension NativeOverviewWorkInsightEditor {
-        /// The viewer's own jobs and the plans of this space fill the inputs; each value stays editable.
         private var ownInputs: some View {
             Section {
                 if !pricedPlans.isEmpty {
@@ -176,7 +175,6 @@
             cost = NativeOverviewInputText.number(estimate.amount, locale: locale)
         }
 
-        /// The net pay and paid hours of the chosen job's shifts from the From date through the To date.
         private func usePay() {
             noShifts = false
             guard let chosen = jobs.first(where: { $0.id == job }), let read = ledger.financialRead,

@@ -44,7 +44,6 @@ struct NumericContractTests {
         #expect(fraction(quotient) == expected)
     }
 
-    /// 10^4095, the smallest value with the maximum accepted 4,096 digits.
     private static func limit() throws -> ExactRational {
         var huge = try ExactRational(ExactDecimal("1" + String(repeating: "0", count: 127)))
         for _ in 0..<5 { huge = try huge.multiplied(by: huge) }
@@ -56,7 +55,6 @@ struct NumericContractTests {
         let limit = try Self.limit()
         let ten = try rational("10")
         #expect(limit.canonicalNumerator.count == 4096)
-        // 10^4095 + 10^4095 = 2 * 10^4095 still has 4,096 digits; adding 9 * 10^4095 gives 4,097.
         #expect(try limit.adding(limit).canonicalNumerator == "2" + String(repeating: "0", count: 4095))
         #expect(throws: DomainValidationError.outOfRange("rational representation")) {
             try limit.adding(limit.multiplied(by: rational("9")))
@@ -71,12 +69,10 @@ struct NumericContractTests {
         #expect(throws: DomainValidationError.outOfRange("rational representation")) {
             try reciprocal.divided(by: ten)
         }
-        // 10^-4095 at scale 127 is zero when rounding to nearest, and 10^-127 when rounding away from zero.
         let nearest = try reciprocal.quantized(using: DecimalQuantization(scale: 127))
         #expect(nearest.value == .zero && nearest.wasRounded)
         let away = try reciprocal.quantized(using: DecimalQuantization(scale: 127, rounding: .awayFromZero))
         #expect(away.value.canonicalString == "0." + String(repeating: "0", count: 126) + "1")
-        // 10^4095 needs more than 38 significant digits of range, so the decimal boundary fails explicitly.
         #expect(throws: DomainValidationError.outOfRange("decimal")) {
             try limit.quantized(using: DecimalQuantization(scale: 0))
         }
@@ -93,7 +89,6 @@ struct NumericContractTests {
             ("5", .halfEven, "0.62"), ("-5", .halfEven, "-0.62"),
         ])
     func signedEighths(numerator: String, mode: DecimalRounding, expected: String) throws {
-        // 3/8 = 0.375 and 5/8 = 0.625 are exact ties at scale 2.
         let result = try rational(numerator, "8").quantized(using: DecimalQuantization(scale: 2, rounding: mode))
         #expect(result.value == (try ExactDecimal(expected)))
         #expect(result.wasRounded)
@@ -118,10 +113,6 @@ struct NumericContractTests {
         #expect(result.value == (try ExactDecimal(expected)))
     }
 
-    // Vectors from Python 3 `fractions.Fraction`, rounded at scale 5 with integer arithmetic only.
-    // Generator: `random.Random(29)`, 24 pairs a = n1/d1 and b = n2/d2 with parts of up to 18 digits.
-    // Columns: a + b, a - b, a * b, a / b, then a / b at scale 5 for halfEven, floor, ceiling, towardZero and
-    // awayFromZero.
     struct Vector: Sendable {
         let firstNumerator: String
         let firstDenominator: String

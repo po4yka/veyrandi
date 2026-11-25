@@ -3,14 +3,12 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Main-actor state of members and access for the open book.
 @MainActor @Observable
 public final class NativeSharingSession {
     public private(set) var overview: NativeSharingOverview = .privateBook
     public private(set) var access: NativeSpaceAccessRecord?
     public private(set) var busy = false
     public private(set) var failure: NativeSharingError?
-    /// The link of the latest invitation. It stays only in memory and only while its page is open.
     public private(set) var createdLink: NativeSharingInvitationLink?
     public private(set) var joining: (link: NativeSharingInvitationLink, preview: NativeSharePreview)?
 
@@ -19,7 +17,6 @@ public final class NativeSharingSession {
     private let service: NativeSharingService
     private let joinBook: @MainActor (NativeSharingInvitationLink) async -> NativeSharingError?
 
-    /// `joinBook` joins the book in the link, opens it as a new local book, and returns nil on success.
     public init(
         spaceID: SpaceID, bookName: String, service: NativeSharingService,
         joinBook: @escaping @MainActor (NativeSharingInvitationLink) async -> NativeSharingError?
@@ -30,12 +27,10 @@ public final class NativeSharingSession {
         self.joinBook = joinBook
     }
 
-    /// Reads only this device, so it is safe after every sync and at each launch.
     public func reloadAccess() async {
         access = try? await service.access(spaceID: spaceID)
     }
 
-    /// Reads the members from iCloud when the Members page opens.
     public func load() async {
         await run { overview = try await service.overview(spaceID: spaceID, at: Date()) }
         await reloadAccess()
@@ -66,7 +61,6 @@ public final class NativeSharingSession {
         }
     }
 
-    /// Returns true when the person is removed. False also when another action was in progress.
     @discardableResult
     public func remove(_ member: NativeShareParticipant) async -> Bool {
         await run {
@@ -75,8 +69,6 @@ public final class NativeSharingSession {
         }
     }
 
-    /// The action before this read is done. A read that fails keeps the earlier list and is not a failure of the
-    /// action, so the page never says that nothing changed after a change.
     private func refreshOverview() async {
         if let current = try? await service.overview(spaceID: spaceID, at: Date()) { overview = current }
     }
@@ -91,7 +83,6 @@ public final class NativeSharingSession {
         await reloadAccess()
     }
 
-    /// Reads an untrusted link and asks iCloud what it grants. Nothing joins until `confirmJoin`.
     public func prepareJoin(text: String) async {
         await run {
             let link = try NativeSharingInvitationLink(text: text)
@@ -104,7 +95,6 @@ public final class NativeSharingSession {
         failure = nil
     }
 
-    /// Returns true when the book in the link is open as a new local book.
     public func confirmJoin() async -> Bool {
         guard let link = joining?.link, !busy else { return false }
         busy = true
@@ -125,7 +115,6 @@ public final class NativeSharingSession {
             failure = nil
             return true
         } catch is CancellationError {
-            // The page closed; nothing changed on this device.
             return false
         } catch {
             failure = error as? NativeSharingError ?? .transport

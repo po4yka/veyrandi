@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The models of one provider that support structured output, with the time of the list.
     struct NativeAIModelPicker: View {
         let session: NativeAISettingsSession
         let provider: NativeAIProvider

@@ -9,7 +9,6 @@ import VeyrandiPersistence
 
 @testable import VeyrandiUI
 
-/// Reads every image as the same receipt, so the parser finds one total.
 private struct ReceiptRecognizer: NativeCaptureTextRecognizer {
     func recognize(imageData: Data, crop: NativeCaptureCrop) -> NativeCaptureDocumentText {
         .init(text: "Cafe Lumen\nTotal 16.50", pageCount: 1)
@@ -26,7 +25,6 @@ private struct SilentTranscriber: NativeCaptureTranscriber {
     func finish() {}
 }
 
-/// Save selected on a real ledger session: kept images, pending trip links, and a failed save.
 @MainActor
 struct NativeCaptureSessionSaveTests {
     private let today: FinancialDate
@@ -75,7 +73,6 @@ struct NativeCaptureSessionSaveTests {
         return .init(session: session, repository: repository, drafts: drafts, attachments: attachments, folder: folder)
     }
 
-    /// Reads the receipt image, or analyzes two typed expenses, and waits for the cards.
     private func review(_ session: NativeCaptureSession, cards: Int) async throws {
         if session.source == .receipt {
             session.readImage(try png(), crop: .full, today: today, locale: locale)
@@ -94,7 +91,6 @@ struct NativeCaptureSessionSaveTests {
         try await review(harness.session, cards: 1)
         #expect(harness.session.canKeepImage)
         harness.session.keepsImage = true
-        // A receipt without a date starts unchecked; the person checks it.
         harness.session.selected = Set(harness.session.cards.map(\.id))
         await harness.session.save(today: today, locale: locale)
         #expect(harness.session.savedCount == 1)

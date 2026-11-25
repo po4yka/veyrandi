@@ -4,8 +4,6 @@
     import VeyrandiCore
 
     extension View {
-        /// Fills `warnings` with the Check group of the draft, calculated from the accepted read. The warnings never
-        /// change whether Save is available. A newer draft cancels the calculation of an older one.
         func budgetCheck(
             _ warnings: Binding<[NativeBudgetWarning]?>, input: NativeBudgetInput, amounts: NativeBudgetAmounts?
         ) -> some View {
@@ -57,8 +55,6 @@
         }
     }
 
-    /// The rows of the Check group. A warning about an envelope that is already over is a button that moves focus
-    /// to the limit of that envelope. Hidden mode shows one row instead of the results.
     struct NativeBudgetCheckGroup: View {
         let warnings: [NativeBudgetWarning]
         var open: (EntityID<BudgetRule>) -> Void = { _ in }

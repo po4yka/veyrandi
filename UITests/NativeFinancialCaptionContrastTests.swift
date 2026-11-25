@@ -18,8 +18,6 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
             .firstMatch
         show(row, in: app)
         XCTAssertTrue(row.label.contains("EUR") && row.label.contains("€500.00"))
-        // The row starts with the monogram tile (36 pt and a 12 pt gap); it is not the caption, so the crop
-        // starts after it and isolates the caption glyphs on the card.
         let rowPixels = try image(row)
         let monogram = Int((48 * Double(rowPixels.width) / row.frame.width).rounded(.up))
         try assertContrast(
@@ -39,7 +37,6 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         keepScreen(app, name: "Overview regular captions light")
     }
 
-    /// Diagnostic first: no Capital semantic-role change is credited until this actual leaf gate runs.
     func testCapitalDebtRegularValuesMeetLightContrastFloor() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
@@ -73,7 +70,6 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let pixels = try image(value)
         let glyphs = try NativeExactValuePixels.exactValue(expected, in: pixels)
         try assertContrast(glyphs, name: identifier + " exact readonly value")
-        // A zero figure is a default and prints no row: the other amount rows of this debt do not exist.
         for zero in ["native.debt.interest", "native.debt.fees", "native.debt.credit"] {
             XCTAssertFalse(app.shellElement(zero).exists, zero)
         }
@@ -102,7 +98,6 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         XCTAssertTrue(
             app.navigationBars.firstMatch.exists && navigation != nil && tabs.exists,
             "A visible navigation bar must bound the caption: \(app.navigationBarFacts)")
-        // Measure clear of the native glass transition, not only inside the window.
         let top = max(window.minY + 100, (navigation ?? window.maxY) + 44)
         let bottom = min(window.maxY - 100, tabs.frame.minY - 44)
         let visible = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
@@ -135,8 +130,6 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
 }
 
 private enum RegularCaptionPixels {
-    /// Selects an observed glyph band from native screenshot pixels, never a synthesized baseline.
-    /// `leading` skips that many pixels at the leading edge, such as a row mark that is not text.
     static func line(_ image: CGImage, index: Int, widthFraction: Double = 1, leading: Int = 0) throws -> CGImage {
         let width = Int(Double(image.width) * widthFraction) - leading
         let cropped = try XCTUnwrap(
@@ -169,8 +162,6 @@ private enum RegularCaptionPixels {
             let rgb = Int(bytes[index]) << 16 | Int(bytes[index + 1]) << 8 | Int(bytes[index + 2])
             colors[rgb, default: 0] += 1
         }
-        // A ground with a soft gradient (the hero aurora) has no single color, so near colors count together
-        // and the ground is the most frequent color of the most frequent group.
         var groups: [Int: Int] = [:]
         for (rgb, count) in colors { groups[rgb & 0xF8F8F8, default: 0] += count }
         let ground = try XCTUnwrap(groups.max { $0.value < $1.value }?.key)

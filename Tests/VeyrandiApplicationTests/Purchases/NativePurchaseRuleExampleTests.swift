@@ -4,8 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// Worked examples of `docs/purchase-decisions/calculation-rules.md` that no other suite pins. Each expected value is
-/// the value of the document.
 @Suite("Native purchase rules: the worked examples of the calculation rules")
 struct NativePurchaseRuleExampleTests {
     let fixture: NativePurchaseFixture
@@ -87,7 +85,6 @@ struct NativePurchaseRuleExampleTests {
         #expect(wait.endsAt == (try fixture.berlin(10, 29, 19, 30)))
         try wait.extend(days: 7)
         #expect(wait.endsAt == (try fixture.berlin(11, 5, 19, 30)))
-        // A later price edit to 600.00 keeps that end.
         wait.price = try fixture.money("600.00")
         #expect(wait.endsAt == (try fixture.berlin(11, 5, 19, 30)))
     }
@@ -105,7 +102,6 @@ struct NativePurchaseRuleExampleTests {
         var wait = try wait("240.00")
         let found = try NativeWaitDecisions.candidates(for: wait, ledger: book, taken: [])
         #expect(Set(found.map(\.event)) == [events[0], events[1]])
-        // "Not this" for one record: the pair is not offered again, and the other candidate stays.
         wait.rejected = [events[0]]
         #expect(try NativeWaitDecisions.candidates(for: wait, ledger: book, taken: []).map(\.event) == [events[1]])
     }
@@ -120,7 +116,6 @@ struct NativePurchaseRuleExampleTests {
         var dollars = try wait("20.00", name: "Cable", currency: .usd)
         try dollars.decide(.skipped, desire: nil, at: decided)
         #expect(try NativeWaitDecisions.notSpent([first, second]) == [try fixture.money("275.00")])
-        // Each currency has its own total.
         #expect(
             try NativeWaitDecisions.notSpent([first, second, dollars])
                 == [try fixture.money("275.00"), try Money("20.00", currency: .usd)])
@@ -139,7 +134,6 @@ struct NativePurchaseRuleExampleTests {
         marked.refunded = true
         #expect(NativePurchaseReviews.isRefunded(marked, ledger: book))
         #expect(marked.answer == .worthIt)
-        // A refund that the record page saved names the purchase; the review needs no mark of its own.
         let plain = try fixture.event(
             .init(amount: "120.00", day: fixture.day(10, 20), category: fixture.shopping, purpose: .refund))
         let refund = try LedgerEvent(
@@ -156,7 +150,6 @@ struct NativePurchaseRuleExampleTests {
             try NativePurchaseReviews.returnReminders(ledger: refunded, book: withWindow, today: fixture.day(10, 21))
                 .isEmpty)
 
-        // A return-by date of 24 Oct reminds on 22 Oct at 09:00.
         var purchases = NativePurchaseBook()
         purchases.update(review)
         let reminder = try #require(
@@ -184,7 +177,6 @@ struct NativePurchaseRuleExampleTests {
         func answered(_ key: NativePatternKey) -> Int { groups.first { $0.key == key }?.answered ?? 0 }
         #expect(answered(.timeBand(3)) == 2)
         #expect(answered(.noTime) == 1)
-        // 1 Oct to 3 Oct is 2 days: band 0–2. 1 Oct to 9 Oct is 8 days: "8 or more". 20 Sep has no income before.
         #expect(answered(.afterIncome(0)) == 1)
         #expect(answered(.afterIncome(2)) == 1)
         #expect(answered(.noIncome) == 1)

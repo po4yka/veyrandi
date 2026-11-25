@@ -1,4 +1,3 @@
-/// Civil days use the proleptic Gregorian leap-year rule, without a timezone or calendar cutover.
 enum GregorianDay {
     static func isLeap(_ year: Int) -> Bool { year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) }
 

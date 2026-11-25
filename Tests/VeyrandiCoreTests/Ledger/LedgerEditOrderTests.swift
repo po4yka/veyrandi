@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// List order and book equality depend on creation order, not on edit history (F64).
 @Suite("Ledger edit order")
 struct LedgerEditOrderTests {
     let ledger: LedgerFixture

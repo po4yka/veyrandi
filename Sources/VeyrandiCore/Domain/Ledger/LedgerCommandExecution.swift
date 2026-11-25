@@ -78,7 +78,6 @@ extension LedgerBook {
         try command.operations.flatMap { try targets(of: $0) }
     }
 
-    // Each multi-target operation names its own targets in this one closed switch.
     // swiftlint:disable:next cyclomatic_complexity
     private func targets(of operation: LedgerCommandOperation) throws -> [LedgerEntityReference] {
         switch operation {
@@ -131,8 +130,6 @@ extension LedgerBook {
         }
     }
 
-    /// Events that a trash or restore operation changes. They change only the lifecycle state, so they get no
-    /// detailed change.
     private func lifecycleTargets(of command: LedgerCommand) -> Set<LedgerEntityReference> {
         var targets = Set<LedgerEntityReference>()
         for operation in command.operations {
@@ -169,7 +166,6 @@ extension LedgerBook {
         }
     }
 
-    /// Metadata of every entity by reference, built once per read. The first record wins on a duplicate ID.
     func metadataIndex() -> [LedgerEntityReference: RecordMetadata] {
         var index: [LedgerEntityReference: RecordMetadata] = [:]
         func add(_ reference: LedgerEntityReference, _ metadata: RecordMetadata) {
@@ -218,7 +214,6 @@ extension LedgerEntityReference {
 }
 
 extension LedgerBook {
-    /// A trash group takes the ID of the command result, so a command can hold only one removal.
     private func requireSingleRemoval(_ command: LedgerCommand) throws {
         let removals = command.operations.filter { if case .trashEvents = $0 { true } else { false } }
         guard removals.count <= 1 else { throw DomainValidationError.invalidValue("multiple event removals") }

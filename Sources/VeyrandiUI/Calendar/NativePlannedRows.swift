@@ -4,14 +4,12 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The occurrence that a planned row opens in a sheet.
     struct NativeOccurrenceRoute: Identifiable, Hashable {
         let plan: EntityID<RepeatingPayment>
         let slot: FinancialDate
         var id: Self { self }
     }
 
-    /// Where a planned row goes: a payment opens its occurrence, a charge the page of its subscription.
     enum NativePlannedDestination: Hashable {
         case occurrence(NativeOccurrenceRoute)
         case page(ShellRoute)
@@ -26,7 +24,6 @@
         }
     }
 
-    /// The occurrence sheet with its own stack and Close, for a row outside the rule sheet.
     struct NativeOccurrenceRouteSheet: View {
         let route: NativeOccurrenceRoute
         @Environment(\.dismiss) private var dismiss
@@ -48,8 +45,6 @@
         }
     }
 
-    /// One Section for each day that holds an item, with the sum of the day in its header. The Section carries the
-    /// date as its scroll id, and its header takes accessibility focus when a day tile selects it.
     struct NativePlannedDaySections: View {
         let groups: [NativePlannedDay]
         let today: FinancialDate
@@ -107,9 +102,6 @@
         }
     }
 
-    /// The weekday initials over seven columns, in the order of the week start.
-    /// A name with its amount at the end of the line. At an accessibility text size the amount goes under the name,
-    /// so that the digits of the amount stay on one line.
     struct NativePlannedAmountRow<Name: View, Amount: View>: View {
         @ViewBuilder let name: Name
         @ViewBuilder let amount: Amount
@@ -151,9 +143,6 @@
         }
     }
 
-    /// One day of the Planned grid and the week strip. A day with an item takes the tile color of its first item and
-    /// holds one disc and a `+N` count; the number sits small in the corner. In hidden mode the fill and the disc are
-    /// neutral, so the schedule stays and the category does not show.
     struct NativeCalendarDayTile: View {
         let day: NativePlannedDay
         let today: FinancialDate
@@ -163,7 +152,6 @@
         @Environment(\.amountsHidden) private var hidden
 
         private var isToday: Bool { day.date == today }
-        /// A past day with nothing planned cannot be selected; a past day that holds an item stays active.
         private var isDisabled: Bool { day.date < today && day.items.isEmpty }
 
         var body: some View {
@@ -193,7 +181,6 @@
                 }
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .contentShape(.rect)
-                // The seven columns keep their width at any text size; the label carries the day, count, and sum.
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
             .buttonStyle(.plain)

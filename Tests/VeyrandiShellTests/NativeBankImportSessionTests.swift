@@ -5,8 +5,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// Fails review retention until the test allows it again. The reviews live in the shared test store, so the test
-/// executor finds them.
 private actor SwitchableReviewStore: NativeLedgerCommandReviewStore {
     let base: NativeTestReviewStore
     private var fails = false
@@ -27,10 +25,8 @@ private actor SwitchableReviewStore: NativeLedgerCommandReviewStore {
     }
 }
 
-/// Two synthetic statement rows: an expense and an income.
 private let sampleStatement = "Date,Amount,Payee\n2026-10-01,-12.50,Bakery\n2026-10-02,300,Employer\n"
 
-/// The import session on a real ledger session: file reading, the map choices, and the one reviewed commit.
 @MainActor
 @Suite("Native bank import session")
 struct NativeBankImportSessionTests {
@@ -54,7 +50,6 @@ struct NativeBankImportSessionTests {
         }
     }
 
-    /// One account for each name, opened on 2026-09-24, and a loaded ledger session.
     private func harness(
         _ accounts: [(String, String)] = [("Everyday", "EUR")], load: Bool = true
     ) async throws -> Harness {
@@ -98,7 +93,6 @@ struct NativeBankImportSessionTests {
         #expect(session.settings.target == harness.units["Everyday"])
         #expect(session.settings.currency == .eur)
         #expect(session.preview?.readyRows.map(\.id) == ["row 1", "row 2"])
-        // A changed map choice evaluates the rows again.
         session.settings.excluded = ["row 1"]
         #expect(session.isEvaluating, "The rows are evaluated off the main actor")
         await session.settle()
@@ -141,12 +135,10 @@ struct NativeBankImportSessionTests {
         #expect(session.readFailure == .unsupportedFormat)
         await session.open(harness.folder.appending(path: "missing.csv"))
         #expect(session.readFailure == .unreadable)
-        // A folder has no file size and no bytes to read.
         let folder = harness.folder.appending(path: "Statements.csv")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         await session.open(folder)
         #expect(session.readFailure == .unreadable)
-        // A file one byte over the reader limit is refused from its size, before its bytes are read.
         let large = try harness.file("", named: "large.csv")
         let handle = try FileHandle(forWritingTo: large)
         try handle.truncate(atOffset: UInt64(NativeBankFileReader.maximumBytes + 1))
@@ -174,7 +166,6 @@ struct NativeBankImportSessionTests {
         session.settings.currency = gel
         await session.settle()
         #expect(session.preview?.readyRows.isEmpty == true)
-        // The file has one sheet, so a later index selects the first one.
         session.selectSheet(3)
         await session.settle()
         #expect(session.settings.sheet == 0)
@@ -362,7 +353,6 @@ struct NativeBankImportSessionTests {
         #expect(session.step == .map)
         #expect(session.submission?.isRetained == true)
         #expect(session.submission?.failure == .save)
-        // The retained review is dropped, so the map can change before a new commit.
         #expect(await session.reviewAgain())
         #expect(session.submission == nil)
         #expect(harness.ledger.pendingReviews.isEmpty)

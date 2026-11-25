@@ -32,7 +32,6 @@ struct NativePurchaseDecisionTests {
         let tiers = try NativeWaitTiers(rows: [
             .init(from: ExactDecimal("50"), days: 2), .init(from: ExactDecimal("1000"), days: 14),
         ])
-        // The rows are kept in price order, smallest first.
         #expect(tiers.rows.map(\.days) == [2, 14])
         #expect(try tiers.days(for: ExactRational(ExactDecimal("49.99"))) == 0)
         #expect(try tiers.days(for: ExactRational(ExactDecimal("240.00"))) == 2)
@@ -282,8 +281,6 @@ struct NativePurchaseDecisionTests {
         #expect(added.components.first?.amount == (try fixture.money("42.80")))
         #expect(added.dates.financialDate == (try fixture.day(10, 14)))
         #expect(added.content.annotations.note == "Cafe Lumen")
-        // The mark of the payment was lost after the expense was saved: the payment is still pending. The ledger
-        // names the expense of the payment, and a second confirmation adds none.
         #expect(NativeWalletConfirmation.recorded(capture, in: book) == nil)
         #expect(NativeWalletConfirmation.recorded(capture, in: after) == added.id)
         #expect(throws: DomainValidationError.conflict) {

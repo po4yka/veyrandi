@@ -101,21 +101,18 @@ struct CostHierarchyTests {
         func reference(_ id: EntityID<CostComponent>) -> ScopedReference<CostComponent> {
             ScopedReference(spaceID: metadata.spaceID, id: id)
         }
-        // A chain: each component is the child of the previous one.
         let chain = try (0..<count).map {
             try component(
                 id: ids[$0], metadata: metadata, variant: variant, name: "Chain",
                 parent: $0 == 0 ? nil : reference(ids[$0 - 1]))
         }
         try CostComponent.validateHierarchy(chain)
-        // A star: every component is a child of the first one.
         let star = try (0..<count).map {
             try component(
                 id: ids[$0], metadata: metadata, variant: variant, name: "Star",
                 parent: $0 == 0 ? nil : reference(ids[0]))
         }
         try CostComponent.validateHierarchy(star)
-        // A cycle at the end of a long chain: the last two components are parents of each other.
         let cyclic = try (0..<count).map { index -> CostComponent in
             let parent: ScopedReference<CostComponent>?
             switch index {

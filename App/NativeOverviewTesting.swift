@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Faults are available only in an explicitly requested, isolated UI-test store.
     enum NativeOverviewTestComposition {
         static func store(
             _ original: any NativeOverviewStore, namespace: UUID?, read: FinancialEngineRead
@@ -21,7 +20,6 @@
         case delayedRead = "delayed-read", tripConflicts = "trip-conflicts"
     }
 
-    /// The wrapper changes timing and interleaves real CAS writes; it never fabricates accepted state.
     private actor NativeOverviewRecoveryStore: NativeOverviewStore {
         private let original: any NativeOverviewStore
         private let mode: NativeOverviewRecoveryMode
@@ -38,7 +36,6 @@
             if mode == .delayedRead {
                 reads += 1
                 if reads == 1 { throw DomainValidationError.invalidState("controlled Overview read") }
-                // A bounded window lets the native sheet open before the accepted arrangement arrives.
                 if reads == 2 { try await Task.sleep(for: .seconds(20)) }
             }
             return try await original.read(scope: scope)
@@ -60,7 +57,6 @@
                     _ = try await original.save(concurrent, expectedRevision: current.revision)
                 }
             }
-            // The actual backend rejects the caller's stale revision after either interleaving.
             return try await original.save(value, expectedRevision: expectedRevision)
         }
 

@@ -57,7 +57,6 @@ public struct InvestmentOpeningProjection: Hashable, Sendable {
             lots = []
         }
         let tradeLots = retained.lots.filter { retained.acquisitionTrades[$0.id] != nil }
-        // A lot that a reversed correction added stays in history without a financial effect.
         let removedLots = retained.lots.filter {
             retained.acquisitionTrades[$0.id] == nil && $0.id != retained.openingLot?.id
                 && !$0.metadata.state.hasFinancialEffect

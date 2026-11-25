@@ -21,7 +21,6 @@ struct MoneyAllocationTests {
 
     @Test("Extreme weights allocate exactly instead of failing with precision loss")
     func extremeWeights() throws {
-        // Weights 1 : 10^-21 : 10^18. Floors of 1000 units are 0, 0 and 999; the last unit has the largest remainder.
         let weights = ["1", "0.000000000000000000001", "1000000000000000000"]
         let shares = try weights.enumerated().map {
             try WeightedShare(recipientID: recipient($0.offset + 1), weight: ExactDecimal($0.element))
@@ -36,7 +35,6 @@ struct MoneyAllocationTests {
         var generator = SplitMix64(seed: 13)
         let recipients = try (0..<20).map { try recipient($0) }.shuffled(using: &generator)
         let shares = try recipients.map { try WeightedShare(recipientID: $0, weight: .one) }
-        // 7 minor units over 20 equal weights: every floor is 0, and the 7 lowest IDs receive 0.01.
         let allocation = try MoneyAllocator.allocate(Money("0.07", currency: .eur), shares: shares)
         let rewarded = Set(allocation.filter { !$0.amount.isZero }.map(\.recipientID))
         #expect(rewarded == Set(try (0..<7).map { try recipient($0) }))
@@ -54,7 +52,6 @@ struct MoneyAllocationTests {
 
     @Test("A negative total allocates the absolute amount and keeps the sign")
     func negativeTotal() throws {
-        // 1000 units over three equal weights: floors 333 each, one unit left for the lowest ID.
         #expect(try allocate("-10", .eur, ids: [3, 1, 2], weights: ["1", "1", "1"]) == ["-3.33", "-3.34", "-3.33"])
     }
 
@@ -74,13 +71,9 @@ struct MoneyAllocationTests {
 
     @Test("Weighted shares use the largest remainder, then the lowest recipient ID")
     func weightedShares() throws {
-        // 10 units at 1:2:3 are 1.67, 3.33 and 5: floors 1, 3, 5 and the spare unit goes to remainder 0.67.
         #expect(try allocate("0.10", .eur, ids: [1, 2, 3], weights: ["1", "2", "3"]) == ["0.02", "0.03", "0.05"])
-        // 5 units at 1:1:2 are 1.25, 1.25 and 2.5: the spare unit goes to remainder 0.5.
         #expect(try allocate("0.05", .eur, ids: [1, 2, 3], weights: ["1", "1", "2"]) == ["0.01", "0.01", "0.03"])
-        // 2 units at 1:1:2 are 0.5, 0.5 and 1: a tie between recipients 2 and 1, so recipient 1 wins.
         #expect(try allocate("0.02", .eur, ids: [2, 1, 3], weights: ["1", "1", "2"]) == ["0", "0.01", "0.01"])
-        // Fractional weights scale the same way: 0.5 : 1.5 over 4 units is 1 : 3.
         #expect(try allocate("0.04", .eur, ids: [1, 2], weights: ["0.5", "1.5"]) == ["0.01", "0.03"])
     }
 
@@ -90,7 +83,6 @@ struct MoneyAllocationTests {
         #expect(
             try allocate(nines + ".99", .eur, ids: [1, 2, 3], weights: ["1", "1", "1"])
                 == Array(repeating: String(repeating: "3", count: 35) + ".33", count: 3))
-        // Units end in 98: each floor ends in ...332 with remainder 2/3, so recipients 1 and 2 get the spare units.
         let third = String(repeating: "3", count: 33)
         #expect(
             try allocate(nines + ".98", .eur, ids: [3, 2, 1], weights: ["1", "1", "1"])

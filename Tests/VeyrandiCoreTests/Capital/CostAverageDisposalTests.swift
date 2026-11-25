@@ -27,10 +27,8 @@ struct CostAverageDisposalTests {
         ])
         let result = try CostBasisEngine.dispose(
             fixture.sell(quantity: "5", gross: "120"), inventory: inventory, policy: .average)
-        // Average cost is 400 / 20 = 20 per unit, so 5 units remove 100.
         #expect(result.disposedBasis == (try CostDisposalFixture.money("100")))
         #expect(result.realizedGain == (try CostDisposalFixture.money("20")))
-        // Each lot is first valued at 20 per unit (200), and the first one gives up half of its value.
         #expect(
             result.inventory.lots.map(\.cost) == [
                 try CostDisposalFixture.money("100"), try CostDisposalFixture.money("200"),

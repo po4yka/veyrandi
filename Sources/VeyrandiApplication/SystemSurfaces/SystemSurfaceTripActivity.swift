@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The generic payload for a trip in progress.
 public enum SystemSurfaceTripActivity {
     public static func content(
         _ content: SystemSurfaceContent?, day: FinancialDate, now: Date, palette: NativePalette = .slate

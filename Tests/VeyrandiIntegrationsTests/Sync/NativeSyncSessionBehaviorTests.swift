@@ -14,7 +14,6 @@ struct NativeSyncSessionBehaviorTests {
 
     init() throws { records = try NativeSyncRecords() }
 
-    /// A device whose book holds the synthetic account unless `empty` is true, as a device that joins has.
     private func device(
         empty: Bool = false, state: (any NativeSyncStateStore)? = nil
     ) async throws -> NativeSyncSessionDevice {
@@ -24,7 +23,6 @@ struct NativeSyncSessionBehaviorTests {
         return device
     }
 
-    /// Another device that holds the book with one expense in iCloud.
     private func firstDevice() async throws -> (NativeSyncTestDevice, NativeSyncRecoveryKit, LedgerEvent) {
         let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
         try await first.commit(records.setup, at: records.start)
@@ -90,7 +88,6 @@ struct NativeSyncSessionBehaviorTests {
         #expect(await phone.session.join(text: other.text) == false)
         #expect(phone.session.failure == .bookOnThisDevice)
         phone.opener.result = nil
-        // Pasted text with white space and line ends names the same kit.
         #expect(await phone.session.join(text: "  " + other.text + "\n"))
         #expect(phone.session.failure == nil)
         #expect(phone.opener.kits == [other, other])
@@ -247,8 +244,6 @@ struct NativeSyncSessionBehaviorTests {
     }
 }
 
-/// One device with a sync session on the shared test cloud. It uses the ledger and folder of a test device; the
-/// engine of that test device is not used.
 @MainActor
 struct NativeSyncSessionDevice {
     let device: NativeSyncTestDevice
@@ -285,7 +280,6 @@ struct NativeSyncSessionDevice {
     func remove() { device.remove() }
 }
 
-/// Stands in for the app, which opens a new local book for a kit of another book.
 @MainActor
 final class NativeSyncBookOpener {
     private(set) var kits: [NativeSyncRecoveryKit] = []
@@ -297,7 +291,6 @@ final class NativeSyncBookOpener {
     }
 }
 
-/// The shared test cloud with an injected account check failure and a gate before the account check.
 actor NativeSyncSessionCloud: NativeSyncTransport {
     func deleteCloudCopy(spaceID: SpaceID) {}
     func accountIdentity() -> String? { "synthetic" }
@@ -327,7 +320,6 @@ actor NativeSyncSessionCloud: NativeSyncTransport {
     }
 }
 
-/// Holds callers until the test opens it, so a test can act while a sync waits. No caller waits while it is open.
 actor NativeSyncSessionGate {
     private var closed = false
     private var arrived = false
@@ -347,7 +339,6 @@ actor NativeSyncSessionGate {
         await withCheckedContinuation { held.append($0) }
     }
 
-    /// Returns when the first caller waits at the closed gate.
     func arrival() async {
         guard !arrived else { return }
         await withCheckedContinuation { watcher = $0 }
@@ -360,7 +351,6 @@ actor NativeSyncSessionGate {
     }
 }
 
-/// A sync state file that cannot be read or written.
 struct NativeSyncFailingState: NativeSyncStateStore {
     let error: any Error
 

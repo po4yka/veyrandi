@@ -5,13 +5,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
         enum InitialSource {
             case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent)
             case planPayment(NativePlanEntrySeed)
             case purchase(NativePurchaseEntrySeed)
-            /// From an account page: an Expense from the account, or with `cover`, a Transfer into it.
             case account(ScopedReference<AccountUnit>, cover: Money?)
         }
         var initial: InitialSource?
@@ -38,7 +36,6 @@
         @Environment(\.nativeAttachmentStore) private var attachmentStore
         @State private var entry: NativeEntrySession?
         @State private var capture: NativeCaptureSession?
-        /// A review that waits while one of its cards is open in the form.
         @State private var parkedCapture: NativeCaptureSession?
         @State private var form = false
         @State private var askClose = false
@@ -51,7 +48,6 @@
             NavigationStack {
                 if let entry {
                     chooser(entry)
-                        // A capture can leave a saved draft that waits for its trip link, so Drafts reloads.
                         .onChange(of: capture == nil) { _, closed in if closed { Task { await entry.loadDrafts() } } }
                         .navigationDestination(isPresented: $form) {
                             Group {
@@ -200,8 +196,6 @@
             }
         }
 
-        /// Opens the draft of a Record action, unless another form is open. That form keeps its input. The action names
-        /// its own account, so a trip context does not replace it.
         private func openReviewDraft() async -> Bool {
             guard initial == nil, capture == nil, let id = shell.reviewDraftID, let entry, !entry.busy,
                 entry.draft == nil || entry.saved
@@ -211,7 +205,6 @@
             return form
         }
 
-        /// Text card, Voice, Receipt or photo, and File import. Each ends in the draft review; nothing saves before it.
         @ViewBuilder private func captureMethods(_ entry: NativeEntrySession) -> some View {
             if let captureServices {
                 NativeCaptureMethodList(
@@ -237,8 +230,6 @@
                 linkTrip: { draft, read in await overview?.linkAcceptedEntry(draft, read: read) ?? false })
         }
 
-        /// A card that needs a decision continues in the ordinary form as an unsaved draft. The other cards wait in
-        /// the parked review; the card leaves the review only after the form has its draft.
         private func openCaptured(
             _ draft: NativeEntryDraft, entry: NativeEntrySession, adopted: @escaping @MainActor () -> Void
         ) {
@@ -304,7 +295,6 @@
         private func finishClose() async {
             if returningToChooser { form = false; await entry?.loadDrafts() } else { close() }
         }
-        /// The day of a new record: the day that a caller asked for, or today.
         private var today: FinancialDate? {
             shell.addDate ?? NativeFinancialDay.current(referenceDate)
         }

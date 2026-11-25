@@ -29,8 +29,6 @@ struct AssetHoldingState {
         asOf = cutoff
         let dates = Set(input.movements.map { $0.definition.date } + input.actions.map(\.date)).sorted()
         for date in dates where date > input.position.basis.asOf && date <= cutoff {
-            // Dates carry no time of day. Actions see the start-of-day quantity, increases apply before
-            // decreases so a same-day buy and sell never oversells, and the record ID only breaks ties.
             let startQuantity = quantity
             let actions = input.actions.filter {
                 $0.date == date && $0.metadata.state.hasFinancialEffect && $0.asset == asset
@@ -49,7 +47,6 @@ struct AssetHoldingState {
         try requirePrecision(quantity)
     }
 
-    /// The target asset of a conversion has no definition in the input, so its quantities are not checked.
     private func requirePrecision(_ quantity: ExactDecimal) throws {
         guard asset == input.position.asset else { return }
         try input.asset.definition.requireQuantity(quantity)
@@ -75,14 +72,12 @@ struct AssetHoldingState {
                 throw DomainValidationError.outOfRange("movement basis cap")
             }
         } else if !increase, input.position.basis.costPolicy == .average, let previous = basis {
-            // Only the average policy has a basis per unit; lot policies need lot data that a holding lacks.
             basis = try previous.scaled(by: ExactRational(quantity).divided(by: ExactRational(oldQuantity)))
         } else {
             basis = nil
             gaps.append("movement cost not supplied")
         }
     }
-    /// Nothing remains, so no basis remains. A supplied cost must equal the basis it removes.
     private mutating func clearBasis(supplied cost: ExactQuantity?) throws {
         if let previous = basis {
             if let cost, cost != previous { throw DomainValidationError.invalidValue("movement basis") }
@@ -115,7 +110,6 @@ struct AssetHoldingState {
         }
     }
 
-    /// One treatment switch serves conversions and quantity adjustment decreases.
     private mutating func applyTreatment(_ action: CorporateAction, missingGap: String) throws {
         switch input.basisTreatments[action.id] {
         case .preserve: break

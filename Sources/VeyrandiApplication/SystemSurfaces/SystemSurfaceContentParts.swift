@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// The sections of the snapshot content, from one Overview calculation of the current month.
 struct SystemSurfaceContentParts {
     let read: FinancialEngineRead
     let query: NativeOverviewQuery
@@ -33,7 +32,6 @@ struct SystemSurfaceContentParts {
             weeks: try weeks(firstWeekday: firstWeekday), categories: categories)
     }
 
-    /// Weeks of the month that start on `firstWeekday` and are clipped to the month.
     private func weeks(firstWeekday: Int) throws -> [SystemSurfaceCashFlow.Week] {
         var result: [SystemSurfaceCashFlow.Week] = []
         var start = query.period.start
@@ -55,7 +53,6 @@ struct SystemSurfaceContentParts {
         return result
     }
 
-    /// The active expense-limit budgets in plan order.
     func budgets() throws -> [SystemSurfaceBudget] {
         try read.ledger.planning.budgets.filter {
             $0.budget.metadata.state.isActive && $0.budget.definition.mode == .expenseLimit
@@ -104,7 +101,6 @@ struct SystemSurfaceContentParts {
                 unitID: unit.id.rawValue,
                 name: book.accounts.first { $0.id == unit.account.id }?.name ?? unit.currency.code,
                 currency: unit.currency.code, original: original, converted: converted,
-                // A reporting-currency row without a value has an unknown balance, not a missing rate.
                 isMissingRate: converted == nil && unit.currency != reporting)
         }
         guard !rows.isEmpty else { return nil }
@@ -125,8 +121,6 @@ struct SystemSurfaceContentParts {
             var amount = item.amount
             var units: Set<EntityID<AccountUnit>> = []
             if let id = item.eventID {
-                // Upcoming lists payments: a future record counts only with a spending part, as the reports classify
-                // it, so income, refunds, and transfers between own accounts are not listed. Its amount is that part.
                 guard let event = book.events.first(where: { $0.id == id }) else { return nil }
                 let spending = event.components.filter {
                     (try? ReportFlow.kind(component: $0, movements: event.movements))?.expense == true
@@ -166,7 +160,6 @@ struct SystemSurfaceContentParts {
             changeSince: try query.period.start.adding(days: -1), trend: history.rows.compactMap(\.plotted))
     }
 
-    /// The open trips in progress today, then the open trips ahead, each by start date.
     func trips(_ trips: [NativeOverviewTrip]) throws -> [SystemSurfaceTrip] {
         let open = trips.filter { !$0.isClosed }.sorted {
             ($0.definition.dates.start, $0.id.uuidString) < ($1.definition.dates.start, $1.id.uuidString)
@@ -187,8 +180,6 @@ struct SystemSurfaceContentParts {
             })
     }
 
-    /// The monthly cost is the average month of the 12-month subscription plan. It is nil when the plan has a gap
-    /// or a subscription in another currency, because the average is then not complete.
     func subscriptions() throws -> SystemSurfaceSubscriptions {
         let plans = read.ledger.planning.subscriptions
         let count = plans.filter { $0.subscription.metadata.state.isActive }.count
@@ -204,7 +195,6 @@ struct SystemSurfaceContentParts {
         NativeOverviewQualification.usesConversion(rows, currency: reporting)
     }
 
-    /// The quantity at the minor units of its currency. Rounding makes the amount an estimate.
     static func amount(_ quantity: ExactQuantity, estimated: Bool) throws -> SystemSurfaceAmount {
         guard case .money(let currency) = quantity.unit else { throw DomainValidationError.currencyMismatch }
         let shown = try MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits))

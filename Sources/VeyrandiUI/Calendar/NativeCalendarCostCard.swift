@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One row of solid segments in rank order. The parts are not categories, so they use ink strengths by rank; the
-    /// rows below name the parts (DESIGN.md section 5). It says nothing that the rows do not say.
     struct NativeRankShareStrip: View {
         let percents: [Int]
         @Environment(\.nativePalette) private var palette
@@ -28,8 +26,6 @@
         }
     }
 
-    /// The subscriptions of the shown month: the total, the ranked rows, and the plan for the next 12 months. A row
-    /// opens the page of its subscription. Hidden mode orders by date, so the order does not describe the amounts.
     struct NativeCalendarCostCard: View {
         let cost: NativeSubscriptionMonthCost
         let plan: NativeSubscriptionPlan
@@ -101,8 +97,6 @@
         }
     }
 
-    /// The next 12 months as the radial plan of the Subscription costs page. It keeps its own selection, and hidden
-    /// mode shows no plot: the shape of the plot describes the amounts.
     private struct NativeCalendarForecast: View {
         let plan: NativeSubscriptionPlan
         @State private var month: String?
@@ -139,7 +133,6 @@
     }
 
     extension NativeSubscriptionPlan {
-        /// The 12 spokes of By month.
         func radialMonthItems(text: NativeSubscriptionPlanText) -> [NativeRadialPlanItem] {
             months.map { month in
                 .init(

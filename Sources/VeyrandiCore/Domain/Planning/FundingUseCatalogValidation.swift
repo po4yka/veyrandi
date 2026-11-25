@@ -1,5 +1,4 @@
 extension PlanningCatalog {
-    /// Retained accounting can develop a shortage; structural links remain mandatory.
     func validateUses(spaceID: SpaceID, events: [LedgerEvent]) throws {
         try PlanningValidation.unique(uses.map(\.id))
         let allocationIDs = Set(allocations.map(\.id))

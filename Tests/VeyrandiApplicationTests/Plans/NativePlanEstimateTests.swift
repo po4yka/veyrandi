@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The estimate sheet, the purchase form costs, Duplicate and plan templates.
 struct NativePlanEstimateTests {
     private let start = Date(timeIntervalSince1970: 1_790_000_000)
     private func eur(_ text: String) throws -> Money { try Money(text, currency: .eur) }
@@ -56,7 +55,6 @@ struct NativePlanEstimateTests {
         }
     }
 
-    /// The design example: quantity 2 at 100.00 with a separate delivery of 20.00 is 220.00; included it is 200.00.
     @Test func thePurchaseTotalCountsFeesOnlyWhenTheyAreNotIncluded() throws {
         var purchase = NativePlanPurchase(quantity: 2, price: try eur("100.00"), fees: try eur("20.00"))
         #expect(try purchase.total() == (try eur("220.00")))

@@ -1,12 +1,10 @@
 enum DebtCalculationValidation {
-    /// Scope and identity checks. They run for every debt, including an inactive one.
     static func validateScope(_ input: DebtCalculationInput, space: SpaceID) throws {
         try CapitalArithmetic.scoped(input.terms, space: space)
         try CapitalArithmetic.scoped(input.settlements.map(\.settlement), space: space)
         try CapitalArithmetic.scoped(input.events, space: space)
     }
 
-    /// Record checks. They run only for a debt with financial effect.
     static func validateRecords(_ input: DebtCalculationInput) throws {
         try PlanningValidation.unique(input.events.flatMap { $0.components.map(\.id) })
         try validateTerms(input)
@@ -43,7 +41,6 @@ enum DebtCalculationValidation {
             guard settlement.debt.id == input.debt.id else {
                 throw DomainValidationError.invalidValue("dated debt settlement")
             }
-            // A trashed settlement has no financial effect, so its date and currency are not checked.
             guard settlement.metadata.state.hasFinancialEffect else { continue }
             guard dated.date >= input.opened else { throw DomainValidationError.invalidValue("dated debt settlement") }
             try settlement.amounts.principal.require(currency: input.debt.definition.principal.currency)
@@ -124,7 +121,6 @@ enum DebtCalculationValidation {
         return portion
     }
 
-    /// The limit for a debt: a balanced principal needs the debt's linked liability account.
     static func actualLimit(component: EventComponent, movements: [AccountMovement], debt: Debt) throws -> Money {
         let direction = debt.definition.direction
         guard
@@ -136,9 +132,6 @@ enum DebtCalculationValidation {
             linkedAccount: debt.definition.liabilityAccount)
     }
 
-    /// The amount of a repayment actual that one debt may claim. A balanced debtPrincipal component (net zero)
-    /// is limited to its linked side: the movements at `linkedAccount`, or without one the movements that
-    /// have the sign of the debt's repayment.
     static func actualLimit(
         component: EventComponent, movements: [AccountMovement], direction: DebtDirection,
         linkedAccount: ScopedReference<AccountUnit>?

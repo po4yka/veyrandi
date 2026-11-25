@@ -21,8 +21,6 @@
         }
     }
 
-    /// The opaque cover that hides the app while the scene is not active and amounts are hidden. It shows the app name
-    /// only: no space, destination, amount, or chrome.
     struct PrivacyCover: View {
         var body: some View {
             Text(verbatim: AppIdentity.name)
@@ -33,8 +31,6 @@
         }
     }
 
-    /// Owns the one opaque window of the anchored scene. UIKit scene notifications show it before an inactive
-    /// snapshot, above native sheets and their dimming views. It never replaces the scene's key window.
     @MainActor
     private final class PrivacyWindowCoordinator {
         private struct HiddenWindow {
@@ -91,8 +87,6 @@
             default: phase = .inactive
             }
 
-            // The representable can attach during SwiftUI rendering. Protect the native window now,
-            // then reconcile observable lock state outside that update; scene notifications remain synchronous.
             let initialPhase = phase
             initialLockRequired =
                 phase != .active && lockSession?.preference.isEnabled == true
@@ -147,7 +141,6 @@
                         guard let self else { return }
                         self.phase = phase
                         self.updateLock(phase: phase)
-                        // Read the model now: the SwiftUI update for a last-moment toggle may still be pending.
                         self.reconcile(amountsHidden: self.state.amountsHidden)
                     }
                 })
@@ -156,7 +149,6 @@
         private func animateRemoval(of coverWindow: UIWindow, duration: TimeInterval) {
             generation &+= 1
             let expectedGeneration = generation
-            // UIKit animator: Motion has no UIKit curve yet, so the cover keeps the UIKit ease-out.
             // swiftlint:disable:next native_motion_literal
             let removal = UIViewPropertyAnimator(duration: duration, curve: .easeOut) {
                 coverWindow.alpha = 0
@@ -304,7 +296,6 @@
         }
     }
 
-    /// Discovers only the window that contains AppShell, including a later move to another scene or size.
     private final class PrivacyWindowAnchorView: UIView {
         var windowChanged: ((UIWindow?) -> Void)?
         private var observesAppearance = false
@@ -328,7 +319,6 @@
 
     private struct PrivacyWindowAnchor: UIViewRepresentable {
         let state: ShellState
-        // This value invalidates the representable on model changes; native notifications read the model directly.
         let amountsHidden: Bool
         let lockSession: AppLockSession?
         let lockCovered: Bool
@@ -395,12 +385,10 @@
     }
 
     extension View {
-        /// Supplies the optional authentication gate to the shell's single scene-local privacy window.
         public func applicationLock(_ session: AppLockSession) -> some View {
             environment(\.applicationLockSession, session)
         }
 
-        /// Covers the entire anchored scene, including native presentations, while the scene is not active.
         public func privacyCover(state: ShellState) -> some View {
             modifier(PrivacyCoverModifier(state: state))
         }

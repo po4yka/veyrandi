@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Records the reply of the model and serves a fixed book; no write happens during generation.
 private actor ProposalModel: NativeAnalysisModel {
     private(set) var prompts: [String] = []
     private let reply: @Sendable (NativeConversationInput) -> NativeConversationReply
@@ -28,7 +27,6 @@ private actor ProposalRepository: LedgerRepository {
     }
 }
 
-/// A book with a tag and a groceries expense on 24 Sep, the opening day of both euro accounts.
 private struct ProposalFixture {
     let spending: SpendingFixture
     let trip: VeyrandiCore.Tag
@@ -132,7 +130,6 @@ struct NativeConversationProposalTests {
         #expect(source.unit.id == fixture.entry.sourceUnit.id)
         #expect(target.unit.id == fixture.entry.destinationUnit.id)
 
-        // The balance effect comes from the ledger: the source gets the expense back, the destination pays it.
         let effects = try NativeConversationApply.balanceEffects(of: change, record: record, book: fixture.book)
         #expect(effects.count == 2)
         #expect(effects.first { $0.unit == source.unit }?.change == (try Money("5.00", currency: .eur)))
@@ -146,7 +143,6 @@ struct NativeConversationProposalTests {
 
     @Test func aMoveOfARecordBeforeTheOpeningsHasNoExactBalanceChange() async throws {
         let fixture = try ProposalFixture()
-        // The 10 Sep groceries record is older than both openings on 24 Sep, so no balance counts it.
         let (record, _) = try await fixture.ask { input in
             let target = input.context.records.first { $0.date.day == 10 }
             let account = input.context.accounts.first { $0.name == "Destination" }

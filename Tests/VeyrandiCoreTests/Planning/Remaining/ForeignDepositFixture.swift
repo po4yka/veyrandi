@@ -1,8 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// A 100 USD deposit paid on the fixture day and a foreign (EUR) return of the whole deposit.
-/// `eurPerUSD` is the accepted conversion evidence stored on the return event (nil means no evidence).
 struct ForeignDepositFixture {
     let base: RemainingDepositFixture
     let cost: CostComponent

@@ -5,8 +5,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// Resolution of Overview route subjects in a populated result: the example book seeded through the public
-/// sample dataset, calculated for its reference month.
 @Suite("Overview route resolution")
 struct OverviewRouteResolutionTests {
     @Test("A day with records resolves to exactly those records")
@@ -35,8 +33,6 @@ struct OverviewRouteResolutionTests {
         #expect(OverviewRouteResolution.category(unknown, in: snapshot) == nil)
     }
 
-    /// The example month has seven categories, so the strip and its rows show the largest four and one Other row
-    /// for Travel 48.03, Health 18.13, and Subscriptions 51.84 (118.00).
     @Test("The Other row of the strip resolves to the records of the smaller categories")
     func otherRowRecords() async throws {
         let snapshot = try await SeededOverview.snapshot()
@@ -60,14 +56,6 @@ struct OverviewRouteResolutionTests {
         #expect(income.isDisjoint(with: expense))
     }
 
-    /// The example book on 24 September 2026. The fund has no quote before 31 August, so the snapshots from 31
-    /// March to 31 July are incomplete. On 31 August the assets are 8,700.00 + 1,123.22 (the two openings of 1
-    /// April) + 1,080.00 (one fund unit at the quote of that day) = 10,903.22, the liability is the 1,920.00 loan,
-    /// and the net worth is 8,983.22. By 24 September the Everyday account has booked 3,410.00 of income (2,200.00
-    /// and 1,210.00) and 1,378.22 of expenses (Housing 752.50, Groceries 243.10, Eating out 168.40, Transport
-    /// 96.22, Travel 48.03, Health 18.13, Subscriptions 51.84), so the cash is 9,823.22 + 2,031.78 = 11,855.00. The
-    /// fund unit is quoted at 1,124.00, so the assets are 12,979.00, the net worth is 11,059.00, and the change
-    /// since 31 August is 11,059.00 - 8,983.22 = 2,075.78.
     @Test("A Net worth snapshot resolves to the figures of its day, and today is current")
     func capitalSnapshotOfTodayAndOfAMonthEnd() async throws {
         let snapshot = try await SeededOverview.snapshot()
@@ -120,9 +108,7 @@ struct OverviewRouteResolutionTests {
     }
 }
 
-/// The example book, seeded through the public sample dataset into an in-memory repository.
 enum SeededOverview {
-    /// The seeded read of the example book and the dataset that made it.
     static func seeded() async throws -> (read: FinancialEngineRead, dataset: NativeOverviewSampleDataset) {
         let space = SpaceID()
         let owner = EntityID<LocalIdentity>()
@@ -146,7 +132,6 @@ enum SeededOverview {
     }
 }
 
-/// Applies every commit to the in-memory book and advances the store generation.
 private actor SeedRepository: LedgerRepository {
     private var value: FinancialEngineRead
 

@@ -3,8 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The balance history of an account unit is the balance on each day from its opening date to today. Every
-/// expected value below is calculated by hand from the amounts of the test, not taken from the example book.
 struct NativeBalanceHistoryTests {
     @Test func oneMonthOfBalancesHasADailyPointAndTheOpeningLowestAndLatestRows() throws {
         let fixture = try BalanceHistoryFixture()
@@ -215,7 +213,6 @@ struct NativeBalanceHistoryTests {
         let history = try NativeBalanceHistory.make(book: book, unit: fixture.reference, today: today)
         #expect(history.points.count == 3)
         #expect(try history.points.map(\.balance) == ["1970.00", "1970.00", "1970.00"].map(fixture.eur))
-        // The opening balance belongs to the start of its day, before any movement of that day.
         #expect(history.opening?.day == (try fixture.day(9, 1)))
         #expect(history.opening?.balance == (try fixture.eur("2000.00")))
         #expect(history.lowest?.day == (try fixture.day(9, 1)))
@@ -244,7 +241,6 @@ struct NativeBalanceHistoryTests {
         let fixture = try BalanceHistoryFixture()
         let book = try fixture.book(opening: "500.00", on: (9, 24), events: [], year: 1926)
         let history = try NativeBalanceHistory.make(book: book, unit: fixture.reference, today: try fixture.day(9, 24))
-        // 100 years of 365 days and the 25 leap days of 1928 through 2024, and the day of the opening itself.
         #expect(history.points.count == 36_526)
         #expect(history.points.first?.day == (try FinancialDate(year: 1926, month: 9, day: 24)))
         #expect(history.points.filter(\.isCurrent).count == 24)
@@ -307,8 +303,6 @@ struct NativeBalanceHistoryTests {
     }
 }
 
-/// One EUR unit with an opening and optional EUR records, in the space of a synthetic book. The unit is
-/// `unit`; `otherUnit` is a second unit of another account with an opening of EUR 700.00 on 1 September.
 private struct BalanceHistoryFixture {
     let space = SpaceID()
     let instant = Date(timeIntervalSince1970: 1_790_208_000)
@@ -357,7 +351,6 @@ private struct BalanceHistoryFixture {
             units: withOtherUnit ? [unit, otherUnit] : [unit], openings: openings, events: events)
     }
 
-    /// An opening of the primary unit with EUR `amount` on `date` of 2026, effective or trashed.
     func opening(_ amount: String, on date: (Int, Int), trashed: Bool = false) throws -> AccountOpening {
         let openingMetadata =
             trashed
@@ -368,24 +361,19 @@ private struct BalanceHistoryFixture {
             metadata: openingMetadata, unit: unit, amount: eur(amount), date: day(date.0, date.1))
     }
 
-    /// A book of the primary unit with exactly these openings.
     func book(openings: [AccountOpening], events: [LedgerEvent]) throws -> LedgerBook {
         try LedgerBook(
             spaceID: space, accounts: [account], units: [unit], openings: openings, events: events)
     }
 
-    /// An outgoing expense of EUR `amount` on `month` and `day` of 2026.
     func expense(_ amount: String, _ month: Int, _ day: Int, other: Bool = false) throws -> LedgerEvent {
         try event(amount, month, day, purpose: .expense, sign: -1, other: other)
     }
 
-    /// An incoming income of EUR `amount` on `month` and `day` of 2026.
     func income(_ amount: String, _ month: Int, _ day: Int) throws -> LedgerEvent {
         try event(amount, month, day, purpose: .income, sign: 1, other: false)
     }
 
-    /// The book after the command that moves `event` to the trash, as the app does; the event stays in the
-    /// book with its state trashed.
     func trashing(_ event: LedgerEvent, in book: LedgerBook) throws -> LedgerBook {
         let command = try LedgerCommand(
             identity: CommandIdentity(

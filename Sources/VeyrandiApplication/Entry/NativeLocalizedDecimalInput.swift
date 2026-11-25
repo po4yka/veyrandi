@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// Exact localized numeric entry with a declared scale, independent of a currency.
 public enum NativeLocalizedDecimalInput {
     public static func parse(
         _ text: String, maximumFractionDigits: Int, localeIdentifier: String
@@ -15,7 +14,6 @@ public enum NativeLocalizedDecimalInput {
     }
 
     private static func canonicalText(_ text: String, maximumFractionDigits: Int, locale: Locale) throws -> String {
-        // A right-to-left locale writes direction marks around the sign; they carry no value.
         var value = String(
             text.unicodeScalars.filter { !["\u{200E}", "\u{200F}", "\u{061C}"].contains($0) }
         ).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -32,7 +30,6 @@ public enum NativeLocalizedDecimalInput {
         return (negative ? "-" : "") + integer + "." + fraction
     }
 
-    /// The groups follow the locale: three digits in most locales, and three then two in the Indian system.
     private static func integerText(_ text: String, locale: Locale) throws -> String {
         let grouping = locale.groupingSeparator ?? ","
         var value = text
@@ -57,8 +54,6 @@ public enum NativeLocalizedDecimalInput {
         return groups.joined()
     }
 
-    /// ASCII digits, and the digits that the locale writes (for example Arabic-Indic), as ASCII digits. Nil when the
-    /// text is empty or has another character: digits of a script that the locale does not use are not accepted.
     private static func digits(_ value: String, locale: Locale) -> String? {
         guard !value.isEmpty else { return nil }
         let zero = localeZero(locale)
@@ -77,7 +72,6 @@ public enum NativeLocalizedDecimalInput {
         return result
     }
 
-    /// The code point of the digit zero of the locale. Each Unicode decimal digit set is contiguous from its zero.
     private static func localeZero(_ locale: Locale) -> UInt32? {
         let formatter = NumberFormatter()
         formatter.locale = locale

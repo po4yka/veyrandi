@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Names one option and lists its costs. The plan page compares options and selects one after a review.
     struct NativePlanOptionForm: View {
         let plan: NativePlan
         let option: NativePlanOption?
@@ -108,7 +107,6 @@
             let id = option?.id
             return await life.updatePlan(plan.id) { plan in
                 if let id {
-                    // An option that another window removed stays removed; an edit never adds it again as new.
                     if let index = plan.options.firstIndex(where: { $0.id == id }) {
                         plan.options[index].name = trimmed
                     }

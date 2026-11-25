@@ -3,10 +3,8 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The common privacy gate of the read-only intents. They read the snapshot that the host app wrote and never write.
 enum SystemSurfaceIntentAnswer {
     enum Gate {
-        /// The answer is a fixed dialog: the app is locked, or no content is available.
         case closed(IntentDialog)
         case open(SystemSurfaceContent, SystemSurfaceSnapshot)
     }
@@ -26,9 +24,6 @@ enum SystemSurfaceIntentAnswer {
         }
     }
 
-    /// The snapshot as an answer about `kind` may use it now. The app writes the snapshot only while it runs, so a
-    /// snapshot of an earlier month or budget period is no answer about "this month" or the budget that is left:
-    /// the answer is then "Open Veyrandi to see this.". The due answer leaves out past days itself.
     static func current(
         _ snapshot: SystemSurfaceSnapshot?, for kind: SystemSurfaceSnippetView.Kind, now: Date = Date()
     ) -> SystemSurfaceSnapshot? {
@@ -53,7 +48,6 @@ enum SystemSurfaceIntentAnswer {
         IntentDialog(LocalizedStringResource("The total is incomplete. Open Veyrandi to see it.", table: "AppIntents"))
     }
 
-    /// An exact amount in the snapshot locale.
     static func money(_ amount: SystemSurfaceAmount, in snapshot: SystemSurfaceSnapshot) -> String {
         SystemSurfaceText(localeIdentifier: snapshot.localeIdentifier).money(amount, precision: .exact)
     }

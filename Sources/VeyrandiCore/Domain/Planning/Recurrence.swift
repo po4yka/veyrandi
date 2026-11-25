@@ -5,8 +5,6 @@ public enum RecurrenceSchedule: Hashable, Sendable {
     case yearly(every: Int, month: Int, day: Int)
     case interval(days: Int)
 
-    /// The largest `every` per unit is the span of the representable years 1 to 9999. A larger value can never
-    /// produce a second slot, and it keeps the seek arithmetic of the calendar far from integer overflow.
     public func validate() throws {
         switch self {
         case .daily(let every), .interval(let every):
@@ -112,7 +110,6 @@ public struct RecurrenceRule: DomainEntity, Hashable, Sendable {
 
 public struct OccurrenceKey: Hashable, Sendable {
     public let rule: ScopedReference<RecurrenceRule>
-    /// The terms record that generated the slot. It is provenance; the economic identity is the rule and slot.
     public let terms: ScopedReference<RecurrenceTerms>
     public let slot: FinancialDate
 
@@ -167,7 +164,6 @@ public struct Occurrence: DomainEntity, Hashable, Sendable {
         try PlanningValidation.unique(occurrences.map(\.key))
     }
 
-    /// The economic identity of an effective occurrence is its rule and slot. The terms reference is provenance only.
     public static func validateUniqueSlots(_ occurrences: [Self]) throws {
         struct Slot: Hashable {
             let rule: ScopedReference<RecurrenceRule>

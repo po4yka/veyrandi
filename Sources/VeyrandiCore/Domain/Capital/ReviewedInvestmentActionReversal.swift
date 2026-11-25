@@ -1,7 +1,5 @@
 public import Foundation
 
-/// A local correction that removes one accepted split, quantity correction or received distribution of a holding.
-/// The action stays in history without a financial effect. It grants no broker authority.
 public struct ReviewedInvestmentActionReversal: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let source: InvestmentHoldingPlan
@@ -10,7 +8,6 @@ public struct ReviewedInvestmentActionReversal: Hashable, Sendable {
     public let cutoff: FinancialDate
     public let timeZoneIdentifier: String
 
-    /// The reason is trimmed and keeps 1 to 200 characters.
     public init(
         basis: CalculationReadBasis, source: InvestmentHoldingPlan, action: EntityID<CorporateAction>, reason: String,
         cutoff: FinancialDate, timeZoneIdentifier: String
@@ -38,21 +35,17 @@ public struct ReviewedInvestmentActionReversal: Hashable, Sendable {
 }
 
 extension DomainValidationError {
-    /// The action is missing, does not apply to the holding, or is already reversed.
     public static let investmentActionUnavailable = invalidState("investment action unavailable")
 }
 
-/// The holding, asset and cash read with the action, its lot, its costs and its cash removed.
 public struct InvestmentActionReversalProjection: Hashable, Sendable {
     public let action: CorporateAction
-    /// The cash of a received distribution as the accepted read holds it.
     public let event: LedgerEvent?
     public let before: InvestmentEvaluation
     public let after: InvestmentEvaluation
     public let beforeBalances: [LedgerUnitBalance]
     public let balances: [LedgerUnitBalance]
 
-    /// Applies the reversal to a copy of the accepted book, so the preview reads exactly what the command keeps.
     public static func evaluate(
         _ review: ReviewedInvestmentActionReversal, read: FinancialEngineRead, at instant: Date
     ) throws -> Self {
@@ -97,7 +90,6 @@ struct InvestmentActionReversalRemoval {
     let event: LedgerEvent?
     let removedEvent: LedgerEvent?
 
-    /// The position, the asset and the cash of a distribution change together.
     func expectedRevisions(space: SpaceID) -> [ExpectedLedgerRevision] {
         [
             .init(
@@ -111,8 +103,6 @@ struct InvestmentActionReversalRemoval {
 }
 
 enum InvestmentActionReversalHistory {
-    /// Checks that the review is current, the action is effective for the holding and nothing later depends on it,
-    /// then builds the removed records. The returned holding and asset keep their accepted metadata.
     static func removal(
         _ review: ReviewedInvestmentActionReversal, book: LedgerBook, at instant: Date
     ) throws -> InvestmentActionReversalRemoval {
@@ -165,11 +155,9 @@ enum InvestmentActionReversalHistory {
         return .init(action: action, asset: nextAsset, holding: holding, event: event, removedEvent: removedEvent)
     }
 
-    /// A trade, movement or other action of an affected position on or after the action date depends on it.
     private static func requireNoLaterHistory(
         _ action: CorporateAction, asset: InvestmentAsset, book: LedgerBook
     ) throws {
-        // An action reaches a position only after its opening day.
         let affected = book.capital.holdings.filter { plan in
             plan.position.asset.id == asset.asset.id && plan.position.metadata.state.hasFinancialEffect
                 && plan.position.basis.asOf < action.date
@@ -195,7 +183,6 @@ enum InvestmentActionReversalHistory {
 }
 
 extension CorporateActionKind {
-    /// The kinds that a reviewed command records, so a reviewed reversal can remove them.
     public var isReversible: Bool {
         switch self {
         case .split, .quantityAdjustment, .positionDistribution: true
@@ -205,14 +192,12 @@ extension CorporateActionKind {
 }
 
 extension LedgerBook {
-    /// The cash event of the reviewed action when it is a received distribution.
     func distributionCash(of review: ReviewedInvestmentActionReversal) -> EntityID<LedgerEvent>? {
         let action = capital.assets.lazy.flatMap(\.actions).first { $0.id == review.action }
         guard case .positionDistribution(_, _, let cash) = action?.kind else { return nil }
         return cash.id
     }
 
-    /// The cash event that a trade or corporate action reversal moves to Trash.
     func reversedCash(_ operation: LedgerCommandOperation) -> EntityID<LedgerEvent>? {
         switch operation {
         case .reviewedInvestmentReversal(let review):
@@ -222,7 +207,6 @@ extension LedgerBook {
         }
     }
 
-    /// The position, the asset and the cash of a distribution that an action reversal changes.
     func actionReversalTargets(_ review: ReviewedInvestmentActionReversal) -> [LedgerEntityReference] {
         let position = LedgerEntityReference.assetPosition(.init(spaceID: spaceID, id: review.source.position.id))
         let asset = LedgerEntityReference.asset(.init(spaceID: spaceID, id: review.source.position.asset.id))
@@ -230,7 +214,6 @@ extension LedgerBook {
         return [position, asset] + (cash ?? [])
     }
 
-    /// An action reversal creates the trash group of its command, and its command keeps the reviewed reason.
     func requireInvestmentActionReversalAlone(_ command: LedgerCommand) throws {
         for case .reviewedInvestmentActionReversal(let review) in command.operations {
             guard command.operations.count == 1, command.detailedHistory, command.reason == review.reason else {

@@ -10,13 +10,10 @@ public struct NativeDebtPaymentStep: Hashable, Sendable {
     }
 }
 
-/// Planned payments at the minimum payment. They never change the remaining amount.
 public struct NativeDebtPaymentTimeline: Hashable, Sendable {
     public let steps: [NativeDebtPaymentStep]
-    /// False when the minimum payments do not clear the debt inside the 600 month horizon.
     public let clears: Bool
 
-    /// Nil when the debt has no planned payments. The dates repeat monthly on the opening day after the cutoff.
     public static func evaluate(
         _ plan: DebtPlan, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> Self? {
@@ -40,7 +37,6 @@ public struct NativeDebtPaymentTimeline: Hashable, Sendable {
         return .init(steps: steps, clears: outcome.completed && outcome.paymentShortfall.isEmpty)
     }
 
-    /// The earliest planned payment of these debts. Debts due on that day in the same currency add up.
     public static func next(
         of plans: [DebtPlan], read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> NativeDebtPaymentStep? {
@@ -55,7 +51,6 @@ public struct NativeDebtPaymentTimeline: Hashable, Sendable {
 public enum NativeDebtPayoffDates {
     public static let maximumMonths = 600
 
-    /// Monthly dates on the anchor day, clamped to the end of a shorter month.
     public static func monthly(onDayOf anchor: FinancialDate, after cutoff: FinancialDate, count: Int) throws
         -> [FinancialDate]
     {
@@ -71,7 +66,6 @@ public enum NativeDebtPayoffDates {
         return result
     }
 
-    /// One rounding of the exact payment.
     static func total(_ payment: DebtPayoffPayment) throws -> Money {
         try rounded(payment.exactPrincipal.adding(payment.exactInterest).adding(payment.exactFees))
     }
@@ -123,14 +117,11 @@ public enum NativeDebtPayoffRefusal: Error, Hashable, Sendable {
 
 public struct NativeDebtPayoffPrepared: Hashable, Sendable {
     public let payoff: RetainedDebtPayoff
-    /// Open debts of other currencies. The plan does not include them, and the review says so.
     public let otherCurrencyDebts: Int
     public let command: LedgerCommand
     public let expectedBasis: CalculationReadBasis
 }
 
-/// Simulates one scenario over the open owed debts of the budget currency. Saving keeps the schedule beside the debt
-/// and changes no balance and creates no payment.
 public enum NativeDebtPayoffPreparation {
     public static func prepare(
         _ input: NativeDebtPayoffInput, read: FinancialEngineRead, cutoff: FinancialDate, deviceID: UUID,
@@ -187,8 +178,6 @@ public enum NativeDebtPayoffPreparation {
             payoff: payoff, otherCurrencyDebts: scope.otherCurrency, command: command, expectedBasis: read.basis)
     }
 
-    /// The inputs a retained schedule used, with no revisions: saving the plan keeps it current. A debt that opens
-    /// after the save enters the digest on its opening date, so the plan then reads as changed.
     public static func sourceDigest(
         read: FinancialEngineRead, currency: Currency, cutoff: FinancialDate
     ) throws -> String {
@@ -268,7 +257,6 @@ public enum NativeDebtPayoffPreparation {
         }
     }
 
-    /// One row per debt and date. The engine reports a minimum and an extra payment separately.
     private static func rows(_ outcome: DebtPayoffOutcome, currency: Currency) throws -> [RetainedDebtPayoffRow] {
         var merged: [DebtPayoffPayment] = []
         for payment in outcome.payments.sorted(by: { $0.date < $1.date }) {
@@ -295,7 +283,6 @@ public enum NativeDebtPayoffPreparation {
             outcome.remainingExact.values.reduce(zero) { try $0.adding($1) })
     }
 
-    /// Everything paid or still owed at the end, less the opening amount and the dated fees of the plan period.
     private static func addedInterest(
         _ outcome: DebtPayoffOutcome, scope: (plans: [DebtPlan], otherCurrency: Int, outstanding: ExactRational),
         dates: [FinancialDate], cutoff: FinancialDate, currency: Currency

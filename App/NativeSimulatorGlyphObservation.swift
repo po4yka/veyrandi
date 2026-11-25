@@ -9,7 +9,6 @@
         case request, context, mapping, unstable, encoding, unsupportedClip
     }
 
-    /// A public snapshot candidate with its actual completeness result, not accepted contrast evidence.
     @MainActor
     enum NativeSimulatorGlyphObservation {
         static func observe(windowFrame: Any?, backFrame: Any?) throws -> [String: Any] {
@@ -118,7 +117,6 @@
             try requireAxisAligned(image, in: window)
             let matches = matchingAncestors(image: image, window: window, back: back)
             guard matches > 0 else { throw NativeGlyphObservationFailure.context }
-            // The complete view, not a selected glyph crop, is mapped into the whole original AX control canvas.
             let destination = actualImage.offsetBy(dx: -back.minX, dy: -back.minY)
             return Mapping(
                 rect: destination, scale: scale, width: Int(pixels[2]), height: Int(pixels[3]), ancestors: matches)
@@ -174,14 +172,10 @@
             if radius == 0 {
                 local = localBounds
             } else if curve == "circular" {
-                // This inscribed rectangle is conservative for circular corners, including a full-radius capsule.
                 local = localBounds.insetBy(dx: radius / 2, dy: radius / 2)
             } else {
                 guard localBounds.width == localBounds.height, radius == localBounds.width / 2, maskedCorners == 15
                 else { throw NativeGlyphObservationFailure.unsupportedClip }
-                // Apple Tech Talk 10857 calls continuous corners a squircle. The central half lies in its
-                // edge-midpoint convex hull: a geometric profile inference, not an exact GPU shape formula.
-                // https://developer.apple.com/videos/play/tech-talks/10857/?time=971
                 local = localBounds.insetBy(dx: localBounds.width / 4, dy: localBounds.height / 4)
             }
             let scaleX = screenFrame.width / localBounds.width, scaleY = screenFrame.height / localBounds.height
@@ -273,7 +267,6 @@
     @MainActor
     private enum NativeGlyphBacking {
         static func metadata(_ layer: CALayer) throws -> [String: Any] {
-            // Only the observed plain image-view profile supplies glyph coverage. Extra painting is unsupported.
             guard layer.sublayers?.isEmpty != false, layer.backgroundColor?.alpha ?? 0 == 0,
                 layer.borderWidth == 0, layer.shadowOpacity == 0, layer.filters?.isEmpty != false,
                 layer.backgroundFilters?.isEmpty != false, layer.compositingFilter == nil,
@@ -314,7 +307,6 @@
             guard let value else { return ["kind": "none"] }
             let reference = value as CFTypeRef
             guard CFGetTypeID(reference) == CGImage.typeID else { return ["kind": "other"] }
-            // CALayer exposes Any; its public CF type ID proves this read-only CGImage bridge.
             let image = unsafeDowncast(reference, to: CGImage.self)
             return [
                 "kind": "CGImage", "pixelWidth": image.width, "pixelHeight": image.height,

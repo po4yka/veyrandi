@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct HistoryEarlyActionTests {
-    /// An empty position anchored on 2026-01-01 with a buy of 4 units for 40 on January 5.
     private struct EmptyStart {
         let scenario: HistoryScenario
         let lot: CostLot

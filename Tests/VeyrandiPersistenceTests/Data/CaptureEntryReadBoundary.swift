@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// Controlled scheduling only; reads and changes use the fixture's real disk stores.
 actor CaptureEntryReadBoundary: NativeEntryDraftStore {
     enum Mode: Sendable { case changedInput, failedRead, changedLedger }
     let fixture: NativeCaptureFixture

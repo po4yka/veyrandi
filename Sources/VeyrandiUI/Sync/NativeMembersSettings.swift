@@ -42,7 +42,6 @@
         }
     }
 
-    /// Members and invitations of the open book.
     struct NativeMembersSettings: View {
         let session: NativeSharingSession
         @Environment(\.nativeSyncSession) private var sync
@@ -257,7 +256,6 @@
         }
     }
 
-    /// The preview names the space, role, rights and expiry before a link exists.
     private struct NativeInviteSheet: View {
         let session: NativeSharingSession
         @Environment(\.dismiss) private var dismiss
@@ -330,7 +328,6 @@
             Section {
                 ShareLink(item: link.text) { Text.shell("Share the link") }
                 Button {
-                    // The link holds the secret of this invitation, so it stays on this device and leaves soon.
                     UIPasteboard.general.setItems(
                         [[UTType.utf8PlainText.identifier: link.text]],
                         options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
@@ -344,7 +341,6 @@
         }
     }
 
-    /// Shows what iCloud grants before the person joins. Nothing changes until Join.
     struct NativeJoinSheet: View {
         let session: NativeSharingSession
         let initial: String

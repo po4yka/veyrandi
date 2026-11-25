@@ -43,7 +43,6 @@ public struct AnalysisRun: Hashable, DomainEntity {
         self.runState = runState
     }
 
-    /// The single authorization gate for a run. The caller supplies the principal it authenticated.
     public func validate(
         _ records: RunAuthorizationRecords, principal: EntityID<LocalIdentity>, at instant: Date
     ) throws {
@@ -88,7 +87,6 @@ public struct AnalysisRun: Hashable, DomainEntity {
     }
 }
 
-/// The records a caller loads to authorize one run.
 public struct RunAuthorizationRecords: Hashable, Sendable {
     public let consent: ConsentScope
     public let conversation: AIConversation
@@ -106,7 +104,6 @@ public struct RunAuthorizationRecords: Hashable, Sendable {
 public struct SnapshotReference: Hashable, Sendable {
     public let snapshot: ScopedReference<CalculationSnapshot>
     public let revision: Revision
-    /// Every domain that the resolved snapshot disclosed to the provider.
     public let domains: Set<FinancialDomain>
 
     public init(
@@ -175,8 +172,6 @@ public struct ContextManifest: Hashable, DomainEntity {
         }
     }
 
-    /// The latest financial day that `cutoff` can denote in any time zone: the UTC calendar day plus one day.
-    /// The run carries no time zone, so this rejects only a snapshot that no zone could place before the cutoff.
     private var latestFinancialCutoff: FinancialDate {
         get throws {
             let unixEpoch = try FinancialDate(year: 1970, month: 1, day: 1)
@@ -221,7 +216,6 @@ public enum ProposalTarget: Hashable, Sendable {
         }
     }
 
-    /// The domains in which the target lives. A run needs at least one of them in its scope.
     var domains: Set<FinancialDomain> {
         switch self {
         case .event, .category: [.activity]
@@ -245,7 +239,6 @@ public enum ProposalTarget: Hashable, Sendable {
 }
 
 public enum ProposedChange: Hashable, Sendable {
-    /// Every reference of the change lives in this space, and a tag change names at least one tag.
     func require(spaceID: SpaceID) throws {
         switch self {
         case .classification(let category): try category?.require(spaceID: spaceID)
@@ -259,13 +252,10 @@ public enum ProposedChange: Hashable, Sendable {
 
     case amount(Money), note(String), date(FinancialDate)
     case classification(ScopedReference<Category>?), funding(Money)
-    /// These tags join the record's tags.
     case tags(Set<ScopedReference<Tag>>)
-    /// The record moves to this account unit.
     case account(ScopedReference<AccountUnit>)
 }
 
-/// A versioned draft only. There is no execution or confirmation method.
 public struct AnalysisProposal: Hashable, DomainEntity {
     public static let stableTag = "AnalysisProposal"
     public let id: EntityID<Self>
@@ -295,7 +285,6 @@ public struct AnalysisProposal: Hashable, DomainEntity {
         self.terms = terms
     }
 
-    /// A proposal is a draft only for an active, validated run whose scope covers the target.
     public func validate(run analysis: AnalysisRun) throws {
         guard run.id == analysis.id, run.spaceID == analysis.metadata.spaceID,
             run.spaceID == metadata.spaceID
@@ -312,7 +301,6 @@ public struct ProposalTerms: Hashable, Sendable {
     public let expectedRevision: Revision
     public let change: ProposedChange
     public let evidence: [ScopedReference<SourceEvidence>]
-    /// The ledger records that support the change, when no external evidence does.
     public let sourceRecords: [ScopedReference<LedgerEvent>]
 
     public init(
@@ -369,7 +357,6 @@ public struct UsageRecord: Hashable, DomainEntity {
         self.amounts = amounts
     }
 
-    /// Usage is billed to the payer that the run authorized.
     public func validate(run analysis: AnalysisRun) throws {
         guard run.id == analysis.id, run.spaceID == analysis.metadata.spaceID else {
             throw DomainValidationError.missingReference("analysis run")

@@ -1,9 +1,6 @@
 import Foundation
 
 extension LedgerCommandWorkingRead {
-    /// A record with funding uses or plan links can be removed. The uses and links stay stored; while the record
-    /// has no financial effect they do not count and each read shows them as a gap (planning-models: Funding
-    /// consumption of a removed or lowered record, Plan links to a removed or lowered record).
     mutating func removeEvents(
         _ ids: Set<EntityID<LedgerEvent>>, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
@@ -59,7 +56,6 @@ extension LedgerCommandWorkingRead {
 }
 
 extension DomainValidationError {
-    /// No paired command exists yet, so edit, trash and restore of a bilateral side fail closed.
     static let bilateralSideRequiresPairedCommand = invalidState("bilateral side requires a paired command")
 }
 

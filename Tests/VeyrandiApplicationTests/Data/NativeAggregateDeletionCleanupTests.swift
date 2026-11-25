@@ -69,7 +69,6 @@ extension NativeAggregateDeletionCleanupTests {
         #expect(try await fixture.aggregate.pendingDeletionCleanup().isEmpty)
     }
 
-    /// A key cleanup without a receipt has no retry. It does not hide the cleanups that have one.
     @Test func pendingKeyCleanupWithoutItsOriginalReceiptLeavesTheOtherCleanups() async throws {
         let fixture = try await AggregateCleanupFixture.make()
         await fixture.keys.setPending([UUID()])
@@ -151,7 +150,6 @@ extension NativeAggregateDeletionCleanupTests {
 
 private enum AggregateCleanupFailure: Error { case unused }
 
-/// One empty synthetic registry with controlled file and key cleanup. Disk and keychain behavior has adapter tests.
 private struct AggregateCleanupFixture {
     let registry: AggregateCleanupRegistry
     let files: AggregateCleanupFiles
@@ -177,7 +175,6 @@ private struct AggregateCleanupFixture {
             acceptedAt: Date(timeIntervalSince1970: 1_790_208_000))
     }
 
-    /// Records an original deletion receipt in the registry, as an accepted deletion does.
     func accept() async throws -> NativeLocalBookDeletionAcceptance {
         let receipt = try Self.receipt(UUID())
         await registry.record(receipt)
@@ -226,7 +223,6 @@ private actor AggregateCleanupRegistry: NativeLocalDataRegistry {
     func creationReceipt(operationID: UUID) -> NativeLocalBookCreationLookup? { nil }
 }
 
-/// Owned book files: the pending list and the retry result are set by each test.
 private actor AggregateCleanupFiles: NativeLocalDeletionRecoveryStore {
     private let registry: AggregateCleanupRegistry
     private var pending: [NativeLocalBookDeletionReceipt] = []
@@ -250,7 +246,6 @@ private actor AggregateCleanupFiles: NativeLocalDeletionRecoveryStore {
     }
 }
 
-/// Device-only delivery keys. A concurrent registry write can be injected while keys are retired.
 private actor AggregateCleanupKeys: NativeDeferredDeliveryRetiring {
     private let registry: AggregateCleanupRegistry
     private var pending: [UUID] = []

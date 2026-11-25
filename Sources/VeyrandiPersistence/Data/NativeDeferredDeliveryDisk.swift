@@ -89,7 +89,6 @@ enum NativeDeferredDeliveryDisk {
             guard FileManager.default.fileExists(atPath: url.path) else { throw LedgerPersistenceError.invalidArchive }
             try LedgerStoreGate.forStore(url).requireActive(spaceID: book.spaceID)
             let source = try NativeLocalDataDisk.read(url: url, spaceID: book.spaceID, owner: owner)
-            // A sync rebuild raises the access generation; an earlier capture stays a record of this store.
             guard original.isSameStoreNotNewer(than: source.basis) else { throw DomainValidationError.conflict }
         }
     }

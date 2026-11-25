@@ -4,10 +4,8 @@ import VeyrandiCore
 import VeyrandiIntegrations
 import VeyrandiUI
 
-/// The statistics offices reader. An isolated test store never reaches an office: it reads fixed tables instead.
 @MainActor
 enum NativeStatisticsComposition {
-    /// The loaded session. A source that is on is read at most once a day; nothing is sent while none is on.
     static func session(_ store: any NativeStatisticsStore) async -> NativeStatisticsSession {
         let session = NativeStatisticsSession(store: store, reader: reader())
         await session.load()
@@ -26,7 +24,6 @@ enum NativeStatisticsComposition {
 }
 
 #if DEBUG
-    /// Fixed published tables; no request leaves the device.
     private struct NativeStatisticsTestReader: NativeStatisticalSourceReader {
         func latest(_ source: NativeStatisticalSource, geography: String) throws -> NativeStatisticalTable {
             let values: NativeStatisticalTable.Values =

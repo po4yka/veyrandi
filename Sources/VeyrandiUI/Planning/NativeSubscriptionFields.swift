@@ -16,11 +16,9 @@
         var currency: Currency?
         var amount = ""
         var unknownCharge = false
-        /// Price varies: the charge lies between the lowest and the highest amount.
         var priceVaries = false
         var lowest = ""
         var highest = ""
-        /// Fixed term: the terms end on `end`, before the end of the horizon.
         var fixedTerm = false
         var applyFrom = NativeSubscriptionApplyFrom.nextCharge
         var anchor: FinancialDate
@@ -45,10 +43,8 @@
         var website = ""
         var reminder = SubscriptionReminder.standard
         var usage: SubscriptionUsageAnswer?
-        /// Starts an ended subscription again from `start` instead of changing its current terms.
         var reactivating = false
         let today: FinancialDate
-        /// The priced terms that filled the form; an unchanged price keeps their charge.
         private let prior: SubscriptionTerms?
 
         init(original: SubscriptionPlan?, spaceID: SpaceID, day: FinancialDate, locale: Locale) {
@@ -62,8 +58,6 @@
             currency = original?.reportingCurrency
             anchor = day; start = day; end = (try? day.adding(days: 364)) ?? day
             horizonEnd = original?.horizon.end ?? end; accessStart = day; accessEnd = end
-            // The form holds the terms in effect on the day that Apply from starts with, the next charge. A later
-            // announced price stays a later price: `datedChange` keeps it, so it must not load here as the current one.
             let editStart = original.map { NativeSubscriptionEditing.editStart($0, today: day) } ?? day
             let applied =
                 original.flatMap {
@@ -104,24 +98,20 @@
             }
         }
 
-        /// The first day of the new terms: the Apply from choice for an edit, the typed start for a new one.
         private var effectiveStart: FinancialDate {
             guard let original, !reactivating else { return start }
             return (try? NativeSubscriptionEditing.applyStart(original, from: applyFrom, chosen: start, today: today))
                 ?? start
         }
 
-        /// An edit keeps a cancel only while the terms still end on its day.
         private var keptCancellation: SubscriptionCancellation? {
             guard !reactivating, let cancel = original?.subscription.profile.cancellation, effectiveEnd == cancel.day
             else { return nil }
             return cancel
         }
 
-        /// The terms run to the end of the horizon unless a fixed term ends them earlier.
         private var effectiveEnd: FinancialDate {
             if fixedTerm { return end }
-            // A reactivation without a fixed term runs to the end of the horizon, which grows to `end` if needed.
             if reactivating { return max(original?.horizon.end ?? end, end) }
             return original?.horizon.end ?? horizonEnd
         }
@@ -176,7 +166,6 @@
                 terms: [terms], access: access, reportingCurrency: currency,
                 horizon: .init(start: start, end: horizonEnd))
         }
-        /// A service template fills the name, the type, and the repeat; the amount stays for the person (F-063).
         mutating func apply(_ service: NativeSubscriptionService) {
             name = service.name
             kind = service.kind
@@ -187,7 +176,6 @@
             }
         }
 
-        /// Reactivation starts today with a fresh year of terms.
         mutating func startReactivation() {
             reactivating = true; fixedTerm = false
             start = today; anchor = today; scheduleDay = today.day; scheduleMonth = today.month

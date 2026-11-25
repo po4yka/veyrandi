@@ -1,5 +1,3 @@
-/// Signed integer coefficient and decimal scale of an `ExactDecimal`: value = coefficient / 10^scale.
-/// Arithmetic here is exact. `ExactDecimal.init(_:)` is the only place that decides whether a result fits.
 struct DecimalCoefficient: Sendable {
     let coefficient: SignedMagnitude
     let scale: Int
@@ -29,7 +27,6 @@ struct DecimalCoefficient: Sendable {
 
     func negated() -> Self { Self(coefficient: coefficient.negated(), scale: scale) }
 
-    /// The value as a decimal, or the error that `ExactDecimal.init(_:)` reports for a result that does not fit.
     func decimal() throws -> ExactDecimal {
         var digits = coefficient.magnitude.decimalString
         if scale < 0 {

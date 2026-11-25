@@ -11,8 +11,6 @@ final class StoredAIPreferences {
     init(id: String, contents: Data) { self.id = id; self.contents = contents }
 }
 
-/// AI choices and model catalogs of this device. Keys are not here: they stay in the Keychain. This store is not
-/// part of a data archive, so a restored device asks for keys again.
 public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     private static let preferencesID = "ai-preferences"
     private let container: ModelContainer
@@ -43,7 +41,6 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
                 throw DomainValidationError.conflict
             }
             let accepted = value.withRevision(try expectedRevision.advanced())
-            // A value that the store cannot read back is refused; it would make every later read and save fail.
             let wire = AIWirePreferences(accepted)
             _ = try wire.value()
             let bytes = try JSONEncoder().encode(wire)
@@ -89,7 +86,6 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         }
     }
 
-    /// Adds the usage to its month in one critical section, so concurrent requests do not lose a count.
     public func recordUsage(
         _ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth
     ) async throws {
@@ -113,7 +109,6 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         }
     }
 
-    /// Reads every provider of the month and adds the hold in the same critical section.
     public func hold(
         _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
     ) async throws -> Bool {
@@ -142,7 +137,6 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         }
     }
 
-    /// Changes the stored total of one provider and month in `context`. The caller holds the critical section.
     private func change(
         _ provider: NativeAIProvider, _ month: NativeAIUsageMonth, in context: ModelContext,
         _ edit: (inout NativeAIUsageTotal) -> Void
@@ -154,7 +148,6 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
             ?? NativeAIUsageTotal()
         edit(&total)
         let wire = AIWireUsageTotal(total)
-        // A total that the store cannot read back would block every later hold of the month.
         _ = try wire.value()
         let bytes = try JSONEncoder().encode(wire)
         if let row { row.contents = bytes } else { context.insert(StoredAIPreferences(id: id, contents: bytes)) }
@@ -178,7 +171,6 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     }
 }
 
-/// The current stored format. Earlier formats are not read.
 struct AIWirePreferences: Codable {
     struct Credential: Codable {
         let provider: NativeAIProvider
@@ -202,7 +194,6 @@ struct AIWirePreferences: Codable {
     let reviewsBeforeSending: Bool
     let credentials: [Credential]
     let reviews: [Review]
-    /// Exact decimal text, never a binary number.
     let monthlyLimitUSD: String?
     let revision: UInt64
 
@@ -274,7 +265,6 @@ struct AIWirePreferences: Codable {
     }
 }
 
-/// The stored total of one month. The charge is exact decimal text, never a binary number.
 struct AIWireUsageTotal: Codable {
     let requests: Int
     let inputTokens: Int
@@ -295,7 +285,6 @@ struct AIWireUsageTotal: Codable {
             withLocale: Locale(identifier: "en_US_POSIX"))
     }
 
-    /// Exact decimal text that this format writes: digits with an optional fraction, never negative.
     private static func amount(_ text: String) -> Decimal? {
         let parts = text.split(separator: ".", omittingEmptySubsequences: false)
         guard (1...2).contains(parts.count), parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isASCII) }),

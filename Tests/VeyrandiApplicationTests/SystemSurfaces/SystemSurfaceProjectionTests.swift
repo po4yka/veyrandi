@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The trip Live Activity and upcoming-due reminders project the snapshot content for privacy.
 struct SystemSurfaceProjectionTests {
     private let space = UUID()
     private let event = UUID()
@@ -82,7 +81,6 @@ struct SystemSurfaceProjectionTests {
         let plan = SystemSurfaceDueReminder.Plan(leadDays: 3, hour: 18)
         let due = SystemSurfaceDueReminder.reminders(
             try content(), day: today, amountsHidden: false, appLocked: false, showAmounts: false, plan: plan)
-        // The payment that is due on 24 September has its lead day in the past, so it fires today, two days ahead.
         #expect(due.map(\.fireDay) == [try day(9, 22), try day(9, 22), try day(9, 25)])
         #expect(due.map(\.leadDays) == [3, 2, 3])
         #expect(due.allSatisfy { $0.fireHour == 18 })
@@ -153,7 +151,6 @@ struct SystemSurfaceProjectionTests {
 }
 
 extension SystemSurfaceProjectionTests {
-    /// Rent is due on 25 September and the renewal on 28 September.
     @Test func aLeadDayThatIsPastMovesToTheNextDayBeforeTheDueDate() throws {
         let plan = SystemSurfaceDueReminder.Plan(leadDays: 3)
         let late = SystemSurfaceDueReminder.reminders(
@@ -164,7 +161,6 @@ extension SystemSurfaceProjectionTests {
             try content(), day: try day(9, 27), amountsHidden: false, appLocked: false, showAmounts: false, plan: plan)
         #expect(renewal.map(\.fireDay) == [try day(9, 27)])
         #expect(renewal.map(\.leadDays) == [1])
-        // On the due date no time before it is left.
         #expect(
             SystemSurfaceDueReminder.reminders(
                 try content(), day: try day(9, 28), amountsHidden: false, appLocked: false, showAmounts: false,

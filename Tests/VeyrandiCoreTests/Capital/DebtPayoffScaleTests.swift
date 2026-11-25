@@ -2,8 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct DebtPayoffScaleTests {
-    /// 4096 request dates every 8th day, and 12000 accepted future waivers of 0.01 on odd days (no request date).
-    /// The size is chosen so that a payoff timeline that scans every settlement for every date exceeds the time limit.
     @Test(.timeLimit(.minutes(1))) func manyAcceptedSettlementsKeepPayoffLinear() throws {
         let fixture = try DebtFixture(principal: "1000")
         let waivers = try (0..<12000).map { index in
@@ -23,7 +21,6 @@ struct DebtPayoffScaleTests {
         #expect(result.gaps == ["payoff horizon exhausted"])
     }
 
-    /// 200000 at 0.065 a year, ACT/365, paid 1264.14 on the first day of each month from 2026-02-01.
     @Test(.timeLimit(.minutes(1)), arguments: [120, 360])
     func monthlyPaymentsStayFastAndPostWholeMinorUnitsOfInterest(months: Int) throws {
         let fixture = try DebtFixture(principal: "200000")
@@ -42,7 +39,6 @@ struct DebtPayoffScaleTests {
         for posting in outcome.payments {
             #expect(posting.exactInterest.value == ExactRational(posting.interest.amount))
         }
-        // Worked by hand with half-even rounding of each month: 31 days of interest on 200000, then 28 days.
         #expect(outcome.payments[0].interest == (try Money("1104.11", currency: .usd)))
         #expect(outcome.payments[0].principal == (try Money("160.03", currency: .usd)))
         #expect(outcome.payments[1].interest == (try Money("996.46", currency: .usd)))

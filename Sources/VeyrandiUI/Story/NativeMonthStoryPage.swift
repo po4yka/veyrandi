@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The month review as a story: a cover, short paragraphs, each with a proof visual and its source rows.
-    /// The page has no timed slides, no gradient, and no share action.
     struct NativeMonthStoryPage: View {
         let year: Int
         let month: Int
@@ -80,7 +78,6 @@
         }
     }
 
-    /// One plain sentence in the summary style.
     struct NativeStoryLine: View {
         let key: LocalizedStringKey
         @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
@@ -92,7 +89,6 @@
         }
     }
 
-    /// The neutral cover: fill 2, 26 pt corner, a 64 pt calendar glyph, the month, and a caption.
     private struct NativeStoryCover: View {
         let month: NativeStoryMonth
         let today: FinancialDate

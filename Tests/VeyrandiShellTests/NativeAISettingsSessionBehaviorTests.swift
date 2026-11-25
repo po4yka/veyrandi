@@ -7,8 +7,6 @@ import VeyrandiCore
 
 private struct StoreDown: Error {}
 
-/// AI preferences in memory with a revision check. Each part can fail like a store that is not available, and
-/// another writer can change the stored value.
 private actor SessionStore: NativeAIPreferencesStore {
     enum Fault: Hashable, Sendable { case read, save, catalog, saveCatalog, usage }
 
@@ -19,7 +17,6 @@ private actor SessionStore: NativeAIPreferencesStore {
 
     func fail(_ faults: Set<Fault>) { self.faults = faults }
 
-    /// A change by another writer, such as a second scene.
     func write(_ change: @Sendable (inout NativeAIPreferences) -> Void) throws {
         var next = value
         change(&next)
@@ -54,8 +51,6 @@ private actor SessionStore: NativeAIPreferencesStore {
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {}
 }
 
-/// A provider service that accepts one key, lists fixed models, and can hold a key check until the test
-/// releases it.
 private actor SessionService: NativeAIService {
     private let models: [NativeAIProvider: [String]]
     private var catalogFailure: NativeAIFailure?
@@ -72,7 +67,6 @@ private actor SessionService: NativeAIService {
     func failCatalog(_ failure: NativeAIFailure?) { catalogFailure = failure }
     func holdNextConnect() { holdsConnect = true }
 
-    /// Returns when a key check waits for `release`.
     func waitUntilHeld() async {
         guard held == nil else { return }
         await withCheckedContinuation { waiter = $0 }
@@ -118,7 +112,6 @@ private actor SessionService: NativeAIService {
     }
 }
 
-/// 2026-11-15T12:00:00Z, in November in every time zone.
 private let november15 = Date(timeIntervalSince1970: 1_794_744_000)
 
 @MainActor
@@ -180,7 +173,6 @@ struct NativeAISettingsSessionBehaviorTests {
         let first = session.preferences.credentials[.openAI]
         await store.fail([.save])
         #expect(await session.connect(key: "sk-good-1234", provider: .openAI) == false)
-        // The stored status still names the earlier key, so no key may answer under it.
         #expect(session.preferences.credentials[.openAI] == first)
         #expect(await service.removed == [.openAI])
         #expect(session.accounts[.openAI] == nil)
@@ -264,7 +256,6 @@ struct NativeAISettingsSessionBehaviorTests {
         november.add(.init(inputTokens: 321, outputTokens: 40, reportedCostUSD: "0.000521"))
         var october = NativeAIUsageTotal()
         october.add(.init(inputTokens: 9_000, outputTokens: 900))
-        // Keys come from the same device calendar as the session, so the test holds on any host calendar.
         let currentKey = NativeAIUsageMonth(november15).key
         let previousKey = NativeAIUsageMonth(november15.addingTimeInterval(-30 * 86_400)).key
         #expect(currentKey != previousKey)

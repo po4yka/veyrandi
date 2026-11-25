@@ -6,10 +6,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The photos and documents of one record. Adding or removing one never changes the record itself.
     struct NativeTransactionAttachments: View {
         let event: EntityID<LedgerEvent>
-        /// Asks before a removal. The page hosts the question, because a dialog on a row does not appear after a swipe.
         let confirmRemoval: (NativeAttachmentRemoval) -> Void
         @Environment(\.nativeAttachmentStore) private var store
         @Environment(\.nativeAttachmentsUnavailable) private var unavailable
@@ -19,8 +17,6 @@
         @State private var importing = false
         @State private var failure: NativeAttachmentFailure?
         @State private var busy = false
-        /// The running add or remove. It finishes even when its row scrolls away or the page closes, because the
-        /// person chose to add or remove the file; the handle keeps a second run from starting.
         @State private var work: Task<Void, Never>?
         @State private var runs = 0
 
@@ -57,7 +53,6 @@
 
         @ViewBuilder private func list(_ store: any NativeAttachmentStore) -> some View {
             if hidden, !items.isEmpty {
-                // A receipt shows amounts, so hidden mode hides the attachments too.
                 Text.shell("Attachments are hidden while amounts are hidden.").foregroundStyle(.secondary)
             } else {
                 ForEach(items) { item in
@@ -69,7 +64,6 @@
         }
 
         @ViewBuilder private var addButtons: some View {
-            // The picker label closure is not main-actor isolated, so it reads a captured bundle.
             let bundle = VeyrandiTypography.localizationBundle
             PhotosPicker(selection: $photo, matching: .images) {
                 Label {
@@ -95,7 +89,6 @@
 
         private func reload(_ store: any NativeAttachmentStore) async {
             do { items = try await store.attachments(for: .event(event)) } catch {
-                // The rows of an earlier record must not stay under this one.
                 items = []
                 failure = .storeUnavailable
             }
@@ -125,7 +118,6 @@
         }
 
         private func run(_ store: any NativeAttachmentStore, _ work: @escaping () async throws -> Void) {
-            // A confirmed removal during a slow add is not dropped: it runs after the work in progress.
             let prior = self.work
             runs += 1
             let run = runs
@@ -155,7 +147,6 @@
         }
     }
 
-    /// A removal that waits for the answer to the question of the page.
     struct NativeAttachmentRemoval {
         let remove: () -> Void
     }
@@ -177,8 +168,6 @@
         }
     }
 
-    /// The row of one attachment with its viewer. The viewer belongs to the row: on a Section a modifier applies to its
-    /// header, rows, and footer, and the sheet closes itself. Hidden amounts remove the row and close the viewer.
     private struct NativeAttachmentEntry: View {
         let store: any NativeAttachmentStore
         let item: NativeAttachment
@@ -204,7 +193,6 @@
         }
     }
 
-    /// One attachment: a small preview of a photo, or the document symbol.
     struct NativeAttachmentRow: View {
         let store: any NativeAttachmentStore
         let item: NativeAttachment
@@ -239,7 +227,6 @@
         }
     }
 
-    /// A full view of one attachment, read on this iPhone.
     struct NativeAttachmentViewer: View {
         let store: any NativeAttachmentStore
         let item: NativeAttachment
@@ -257,7 +244,6 @@
                     } else if let data, let document = PDFDocument(data: data) {
                         NativePDFView(document: document)
                     } else if damaged || data != nil {
-                        // Stored content that is neither a photo nor a PDF cannot load later either.
                         Text.shell("This attachment could not be read.")
                     } else {
                         ProgressView()

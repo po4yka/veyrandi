@@ -1,6 +1,5 @@
 import VeyrandiCore
 
-/// A daily synthetic habit that starts on the shared fixture day and runs for `days` days.
 struct HabitReviewFixture {
     let base: FinancialEngineFixture
     let terms: RecurrenceTerms
@@ -42,7 +41,6 @@ struct HabitReviewFixture {
             outcome: outcome)
     }
 
-    /// `cutoff` and `periodDays` are day offsets from the first slot; the period starts on the first slot.
     func read(
         cutoff: Int? = nil, periodDays: Int? = nil, occurrences: [HabitOccurrence], events: [LedgerEvent] = [],
         rule habit: HabitRule? = nil

@@ -1,6 +1,4 @@
-/// Cross-checks between trash groups, journal results and revision records of a reconstructed read.
 extension LedgerBook {
-    /// Each trashed event belongs to exactly one trash group.
     func validateTrashCoverage() throws {
         var groupCounts: [LedgerEntityReference: Int] = [:]
         for entry in trash {
@@ -14,8 +12,6 @@ extension LedgerBook {
         }
     }
 
-    /// A journal result is committed and names every explicit target of its command. A restore names its
-    /// events through the trash entry, which the restore removes, so only the other operations count.
     func validateCommitted(_ record: LedgerCommandRecord) throws {
         guard case .committed(let committed) = record.result.outcome else {
             throw DomainValidationError.invalidState("command outcome")
@@ -25,8 +21,6 @@ extension LedgerBook {
         }
     }
 
-    /// A revision record names an existing entity at or below its revision and one committed target of its
-    /// command, and each committed target has exactly one record.
     func validateRevisionRecords() throws {
         var committed: [EntityID<CommandResult>: [LedgerEntityReference]] = [:]
         for record in journal {

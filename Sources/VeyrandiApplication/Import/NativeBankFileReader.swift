@@ -1,11 +1,8 @@
 public import Foundation
 
-/// Chooses a reader from the file name extension. The work is synchronous; call it off the main actor.
 public enum NativeBankFileReader {
-    /// Larger files are not bank statements; the limit keeps the reader inside memory bounds.
     public static let maximumBytes = 32 * 1_024 * 1_024
 
-    /// `encoding` is the person's choice for a text file that states no character set; nil takes the most likely.
     public static func read(
         _ data: Data, fileName: String, encoding: NativeTextEncoding? = nil
     ) throws -> NativeBankFileTable {

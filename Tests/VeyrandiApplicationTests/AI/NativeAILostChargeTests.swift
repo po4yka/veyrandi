@@ -9,7 +9,6 @@ private func decimal(_ text: String) -> Decimal {
 
 private let november15 = Date(timeIntervalSince1970: 1_794_744_000)
 
-/// Keeps the recorded unknown charges of the month.
 private actor LostChargeStore: NativeAIPreferencesStore {
     private(set) var unknown: [NativeAIProvider: (requests: Int, approximate: Decimal)] = [:]
     func read() -> NativeAIPreferences { .init() }
@@ -26,7 +25,6 @@ private actor LostChargeStore: NativeAIPreferencesStore {
     }
 }
 
-/// Fails the send with the scripted failure; the key's usage reads come from a list.
 private actor LostChargeService: NativeAIService {
     private let failure: NativeAIFailure
     private var usages: [String?]

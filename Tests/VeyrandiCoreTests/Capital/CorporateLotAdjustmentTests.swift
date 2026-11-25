@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// One position with a single lot of 3 units that cost 100 USD on 2026-01-01.
 struct LotAdjustmentScenario {
     let metadata: RecordMetadata
     let position: AssetPosition
@@ -38,7 +37,6 @@ struct LotAdjustmentScenario {
         MoneyCalculations.quantity(try Money(amount, currency: .usd))
     }
 
-    /// The original lot with a new quantity and cost.
     func replacementLot(quantity: String, cost: String?) throws -> CostInventoryLot {
         try CostInventoryLot(
             lot: inventory.lots[0].lot, acquired: inventory.lots[0].acquired,

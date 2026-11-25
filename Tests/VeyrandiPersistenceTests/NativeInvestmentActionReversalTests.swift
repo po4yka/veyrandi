@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A reviewed reversal removes one corporate action with its lot, cost and cash, and keeps the action in history.
 struct NativeInvestmentActionReversalTests {
     @Test func aSplitReversalRestoresTheQuantityAndKeepsTheActionInHistory() throws {
         let fixture = try NativeLedgerFixture()
@@ -22,7 +21,6 @@ struct NativeInvestmentActionReversalTests {
             reversed.capital.holdings[0], read: fixture.read(reversed), cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("10")))
         #expect(value.holding.value?.currentBasis?.value == (try ExactRational(ExactDecimal("100"))))
-        // The action stays in history without a financial effect.
         let action = try #require(reversed.capital.assets[0].actions.first)
         #expect(!action.metadata.state.hasFinancialEffect)
         let position = LedgerEntityReference.assetPosition(
@@ -31,7 +29,6 @@ struct NativeInvestmentActionReversalTests {
         #expect(try LedgerArchive.decode(LedgerArchive.encode(reversed), spaceID: fixture.space) == reversed)
         let restored = try LedgerRestore.rebuild(reversed, destination: SpaceID()).book
         #expect(restored.capital.assets[0].actions.map(\.metadata.state.hasFinancialEffect) == [false])
-        // A second reversal of the same action is refused.
         #expect(throws: DomainValidationError.investmentActionUnavailable) {
             try reverse(split.review.action.id, in: reversed, fixture: fixture)
         }
@@ -80,7 +77,6 @@ struct NativeInvestmentActionReversalTests {
         #expect(value.cost.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("10")])
         #expect(try LedgerRestore.rebuild(reversed, destination: SpaceID()).book.capital.holdings.count == 1)
 
-        // A later sale that takes 11 units uses the added lot, so the correction is part of later history.
         let later = try fixture.day.adding(days: 1)
         let sold = try ActionReversalFixture.trade(
             fixture, read: fixture.read(book), side: .sell, quantity: "11", gross: "121", fee: "0", on: later)
@@ -156,7 +152,6 @@ struct NativeInvestmentActionReversalTests {
             try NativeActionReversalPreparation.retained(retained, read: fixture.read(reversed))
         }
         let restored = try LedgerRestore.rebuild(reversed, destination: SpaceID()).book
-        // Restore gives records new identities, so it compares the removed cash and its trash group by count.
         let removed: (LedgerBook) -> Int = { book in book.events.filter { !$0.metadata.state.hasFinancialEffect }.count
         }
         #expect(removed(reversed) == 1)
@@ -179,7 +174,6 @@ struct NativeInvestmentActionReversalTests {
 }
 
 enum ActionReversalFixture {
-    /// Applies one trade on a later day through the public trade preparation and returns the accepted book.
     static func trade(
         _ fixture: NativeLedgerFixture, read: FinancialEngineRead, side: TradeSide, quantity: String, gross: String,
         fee: String, on date: FinancialDate

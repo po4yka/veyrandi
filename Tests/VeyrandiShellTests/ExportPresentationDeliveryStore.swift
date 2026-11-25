@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Controlled persistence acknowledgement seam for native UI only; real cipher/disk/key tests are separate.
 actor ExportPresentationDeliveryStore: NativeDeferredDataDeliveryStore {
     private var values: [UUID: NativeDeferredDataDelivery] = [:]
     var failBeforeSave = false

@@ -2,7 +2,6 @@ public enum CashReceiptOrigin: Hashable, Sendable {
     case received(movement: ScopedReference<AccountMovement>, date: FinancialDate)
     case unknownOpening(ScopedReference<AccountOpening>)
     case unknownMovement(ScopedReference<AccountMovement>)
-    /// Spending that no earlier cash covered. A later receipt clears the deficit but not this record.
     case unmatchedSpending(ScopedReference<AccountMovement>)
     public var date: FinancialDate? {
         if case .received(_, let date) = self { return date }

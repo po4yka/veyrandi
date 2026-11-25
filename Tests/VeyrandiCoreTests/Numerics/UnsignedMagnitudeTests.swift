@@ -10,7 +10,6 @@ struct UnsignedMagnitudeTests {
         UnsignedMagnitude(finiteDecimalDigits: digits)
     }
 
-    /// Checks `q * b + r == a` and `r < b`, which determine the quotient and remainder uniquely.
     private func expectDivisionIdentity(_ dividend: UnsignedMagnitude, _ divisor: UnsignedMagnitude) throws {
         let result = try dividend.quotientAndRemainder(dividingBy: divisor)
         #expect(result.remainder < divisor)
@@ -38,7 +37,6 @@ struct UnsignedMagnitudeTests {
             ("999999999", "1000000000", "0", "999999999"),
             ("1000000000", "1000000001", "0", "1000000000"),
             ("1000000000000000000000000000", "999999999999999999", "1000000000", "1000000000"),
-            // Vectors found with Python integers where the quotient estimate is one too large (add-back step).
             ("658995368000000000499999999", "1000000000000000001", "658995367", "999999999841004632"),
             (
                 "999999999499999999500000001500000000499999999", "999999999000000001999999999",
@@ -74,7 +72,6 @@ struct UnsignedMagnitudeTests {
         }
     }
 
-    // Fibonacci numbers are built by addition only, so they are independent of the division code.
     private func fibonacci(_ index: Int) throws -> UnsignedMagnitude {
         var previous = UnsignedMagnitude.zero
         var current = UnsignedMagnitude.one

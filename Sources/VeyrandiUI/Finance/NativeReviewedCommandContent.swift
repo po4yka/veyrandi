@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Presents the exact retained payload only while its trusted source is still current.
     struct NativeReviewedCommandContent: View {
         let review: NativeReviewedLedgerCommand
         @Environment(NativeLedgerSession.self) private var ledger
@@ -61,7 +60,6 @@
             }
         }
 
-        // The public command is a closed enum; display every retained kind exhaustively.
         // swiftlint:disable:next cyclomatic_complexity
         @ViewBuilder private func content(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
@@ -103,7 +101,6 @@
             }
         }
 
-        // The funding kinds of the closed command enum; the other kinds show in `content`.
         @ViewBuilder private func fundingContent(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
             case .receivedCashAssignment(let value):
@@ -344,7 +341,6 @@
             guard let read = ledger.financialRead else { return nil }
             return try? NativeInvestmentReversalPreparation.retained(review, read: read)
         }
-        /// A corporate action and its reversal share one display entry point.
         @ViewBuilder private func investmentAction(_ operation: LedgerCommandOperation) -> some View {
             if case .reviewedInvestmentActionReversal = operation { actionReversal() } else { recordedAction() }
         }

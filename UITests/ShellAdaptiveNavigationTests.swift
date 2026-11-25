@@ -1,7 +1,6 @@
 import UIKit
 import XCTest
 
-/// Phone 17 compact and Phone 18 Pro Max wide navigation. Rotation is not Duo fold evidence.
 @MainActor
 final class ShellAdaptiveNavigationTests: XCTestCase {
     func testLargestNativeCustomizationCommandsRemainReachable() async {
@@ -170,8 +169,6 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
             XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
             XCTAssertTrue(page.waitForExistence(timeout: shellTimeout), "The Analytics task must survive resizing.")
             if #available(iOS 27.0, *), UIDevice.current.userInterfaceIdiom == .phone {
-                // This installed-app regression has an explicit wide-phone destination. Do not infer
-                // the app window traits from the separate XCTest runner scene.
                 let model = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
                 if landscape && model == "iPhone19,3" {
                     let toggle = app.shellSidebarToggle()

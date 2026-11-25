@@ -122,7 +122,6 @@ struct NativeRecordSplitTests {
         #expect(after.movements.map(\.amount) == event.movements.map(\.amount))
         #expect(!NativeRecordSplit.isSplit(after))
         #expect(try undone.book.applying(command, at: fixture.later).replayed)
-        // The stale record, which still shows the split, cannot write again.
         #expect(throws: DomainValidationError.self) {
             try NativeRecordSplit.undo(
                 current, book: undone.book, deviceID: fixture.device, operationID: UUID(), at: fixture.later)
@@ -150,8 +149,6 @@ struct NativeRecordSplitTests {
         #expect(!NativeRecordActions.canEdit(try fixture.current(event, in: splitBook)))
     }
 
-    /// Owner decision 2026-11-08: a split part can be a transfer to another account of the person. That part moves
-    /// money to the account and is not spending; undo returns the record as it was.
     @Test func aTransferPartMovesMoneyToTheAccountAndUndoRestoresTheRecord() throws {
         let fixture = try NativeRecordFixture()
         let event = try fixture.event(.expense, "60", category: fixture.food)
@@ -222,7 +219,6 @@ struct NativeRecordSplitTests {
         }
     }
 
-    /// A transfer part cannot leave the purchase below the refunds that are linked to it.
     @Test func aTransferPartKeepsTheSpendingAtOrAboveLinkedRefunds() throws {
         let fixture = try NativeRecordFixture()
         let event = try fixture.event(.expense, "100")

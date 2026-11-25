@@ -27,7 +27,6 @@ extension BudgetEngine {
             guard rule.budget.id == input.budget.id else { throw DomainValidationError.missingReference("budget rule") }
         }
     }
-    /// Cash assignment takes its capacity only from funding; an expense limit takes none.
     static func validateMode(_ input: BudgetCalculationInput) throws {
         switch input.budget.definition.mode {
         case .cashAssignment:
@@ -57,7 +56,6 @@ extension BudgetEngine {
         try validateLinks(input, context: context)
         for source in input.retained.cashFunding.values { try source.funding.requireCurrent(context.basis) }
     }
-    /// Requires every tag and context link to stay in the Space and to point at an existing ledger record.
     static func validateLinks(_ input: BudgetCalculationInput, context: FinancialCalculationContext) throws {
         let space = context.basis.spaceID
         let events = input.ledger.events
@@ -97,8 +95,6 @@ extension BudgetEngine {
         }
         return total
     }
-    /// True when a part of an event counts as budget spending (F-035): an expense, a fee, a retained deposit, a
-    /// refund, which reduces spending, or interest that is paid. Interest that is both paid and received throws.
     public static func consumption(_ part: EventComponent, event: LedgerEvent) throws -> Bool {
         if [.expense, .fee, .retainedDeposit, .refund].contains(part.purpose) { return true }
         guard part.purpose == .interest else { return false }
@@ -134,14 +130,12 @@ extension BudgetEngine {
                 && (select.contexts.isEmpty
                     || !select.contexts.isDisjoint(with: slice.contexts.union(slice.sharedContexts)))
         }
-        // A budget has no share rule, so a match through an apportioned link cannot be counted.
         if matching.contains(where: {
             !$0.selection.contexts.isEmpty && $0.selection.contexts.isDisjoint(with: slice.contexts)
         }) {
             gaps.append("budget context share")
             return false
         }
-        // The lowest rank wins, as in classification rules.
         guard let best = matching.map(\.rank).min() else {
             return !active.contains(where: { !$0.selection.excluded })
         }
@@ -152,15 +146,11 @@ extension BudgetEngine {
     }
 }
 
-/// The inputs that every entry of one evaluation reads. The period total and the per-day spending both sum
-/// through `accumulate`, so the days add up to the period total and a gap is the same gap.
 struct BudgetSpender {
     let input: BudgetCalculationInput
     let index: BudgetSpendingIndex
     let context: FinancialCalculationContext
 
-    /// Adds the selected, converted consumption of one entry to `total`. An entry without a day on the selected
-    /// basis adds a gap instead.
     func accumulate(_ entry: BudgetSpendingIndex.Entry, total: inout ExactQuantity, gaps: inout [String]) throws {
         let event = entry.event
         guard entry.day != nil else {
@@ -207,6 +197,5 @@ struct BudgetSliceSelection {
     let accounts: Set<ScopedReference<Account>>
     let tags: Set<ScopedReference<Tag>>
     let contexts: Set<ScopedReference<Context>>
-    /// Contexts that reach the slice only through an apportioned link.
     let sharedContexts: Set<ScopedReference<Context>>
 }

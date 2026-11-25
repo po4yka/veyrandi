@@ -2,7 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Closed current-format native snapshot coding. Decoding grants no access and writes no store.
 public enum NativeDataArchiveCodec {
     public static func encode(_ archive: NativeDataArchive) throws -> Data {
         let encoder = JSONEncoder()

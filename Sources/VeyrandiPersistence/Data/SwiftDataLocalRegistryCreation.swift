@@ -10,7 +10,6 @@ extension SwiftDataLocalDataRegistry {
             spaceID: SpaceID(), storeID: UUID(), name: name, location: .restored(directoryID: UUID()))
         return try .init(registry: registry, book: book)
     }
-    /// A new empty book with the identity of a book in iCloud, so that this device can join its sync.
     public func prepareSyncedCreation(spaceID: SpaceID, name: String) async throws -> NativeReviewedLocalBookCreation {
         let registry = try await read()
         let book = try NativeLocalBook(

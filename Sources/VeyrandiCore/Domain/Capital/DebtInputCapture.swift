@@ -1,6 +1,5 @@
 import Foundation
 
-/// Captures every debt input that changes a result, so two evaluations with different values never share inputs.
 enum DebtInputCapture {
     static func inputs(_ input: DebtCalculationInput) throws -> [CalculationInputRevision] {
         try [debtRecord(input)] + input.terms.map(termRecord) + input.settlements.map(settlementRecord)
@@ -68,7 +67,6 @@ enum DebtInputCapture {
         }
     }
 
-    /// Movements decide the actual caps, so they are captured as extra fields of their component record.
     private static func movementRecords(_ event: LedgerEvent) throws -> [CalculationInputRevision] {
         try event.components.compactMap { component in
             let movements = event.movements.filter { $0.component.id == component.id }

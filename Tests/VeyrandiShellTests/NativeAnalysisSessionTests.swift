@@ -155,7 +155,6 @@ struct NativeAnalysisSessionFixture {
             selectedUnits: [unitIDs[selectedIndex]], cutoff: cutoff, conversation: .init(question: "How much?"))
     }
 
-    /// The same reviewed context as a new run, as a retry builds it.
     func anotherRun() throws -> NativeAccountAnalysisRequest {
         let parts = request.authorization, space = read.basis.spaceID
         let metadata = try RecordMetadata(spaceID: space, createdAt: Date())

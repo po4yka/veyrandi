@@ -8,7 +8,6 @@ struct NativeRecordPlaceArchiveTests {
             .applying(fixture.command("place", [.place(place)]), at: fixture.instant).book
     }
 
-    /// The name, the map position and the address stay in the stored format, also with no position.
     @Test(arguments: [true, false]) func aPlaceSurvivesTheStoredFormat(positioned: Bool) throws {
         let fixture = try NativeLedgerFixture()
         let place = try Place(

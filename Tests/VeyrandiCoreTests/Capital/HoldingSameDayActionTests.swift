@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct HoldingSameDayActionTests {
-    /// The distribution is of the asset held at the start of the date, so the record IDs do not decide if it counts.
     @Test(arguments: [true, false])
     func distributionOnTheConversionDateCountsInEitherIDOrder(distributionFirst: Bool) throws {
         let scenario = try HoldingScenario(quantity: "3", cost: "100")

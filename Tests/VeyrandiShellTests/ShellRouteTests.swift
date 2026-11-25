@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// Every route that a page inside a destination stack can have, with the destination that owns it.
 @MainActor
 enum ShellRouteFixtures {
     static let space = UUID()

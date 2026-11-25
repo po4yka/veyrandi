@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Injected persistence failure for session rules. Real SwiftData review durability is tested separately.
 actor NativeTestReviewStore: NativeLedgerCommandReviewStore {
     private var records: [UUID: NativeReviewedLedgerCommand] = [:]
     private var failsRetention = false

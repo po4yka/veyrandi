@@ -15,7 +15,6 @@ struct NativeAutomationRequestUnreadableTests {
             categoryID: UUID(), note: "Action")
     }
 
-    /// The file cannot be read on a locked device. A new request must not replace the requests that wait in it.
     @Test func aFileThatCannotBeReadKeepsItsWaitingRequests() throws {
         let store = NativeAutomationRequestStore(url: url), waiting = try request()
         try store.add(waiting)

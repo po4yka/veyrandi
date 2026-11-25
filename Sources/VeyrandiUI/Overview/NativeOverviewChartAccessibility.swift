@@ -5,7 +5,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One chart owner exposes the complete series without using narrow visual bins as touch targets.
     struct NativeOverviewChartAccessibility: AXChartDescriptorRepresentable {
         let title: String
         let summary: String
@@ -102,8 +101,6 @@
                 title: expenseTitle + " / " + incomeTitle + " · " + unit,
                 range: lower...(upper > lower ? upper : 1), gridlinePositions: []
             ) { value in
-                // Audio uses Double coordinates. Never invent money text from an interpolated coordinate,
-                // or choose one favorable label when distinct exact amounts share the same coordinate.
                 let matches = readings.filter { $0.value == value }.map(\.spoken)
                 return matches.isEmpty ? unit : Array(Set(matches)).sorted().joined(separator: "; ")
             }

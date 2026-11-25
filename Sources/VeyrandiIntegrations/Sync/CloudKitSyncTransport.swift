@@ -4,16 +4,12 @@
     public import VeyrandiApplication
     public import VeyrandiCore
 
-    /// The private CloudKit database of the person, or the shared database for a book that another person shared.
-    /// Each book has its own zone with one key record and one record per command. Records hold the authenticated
-    /// header fields and ciphertext; CloudKit sees record counts, sizes, and timing, but no financial content.
     public struct CloudKitSyncTransport: NativeSyncTransport {
         public static let containerIdentifier = "iCloud.dev.po4yka.veyrandi"
         static let envelopeType = "SyncEnvelope"
         private static let keyType = "SyncKey"
         private static let keyName = "book-key"
         private let identifier: String
-        /// The account that owns the zone of a shared book. Nil for the person's own books.
         private let zoneOwner: String?
 
         public init(containerIdentifier: String = Self.containerIdentifier, zoneOwner: String? = nil) {
@@ -21,7 +17,6 @@
             self.zoneOwner = zoneOwner
         }
 
-        /// Made on use, so a book with sync off never touches CloudKit.
         private var container: CKContainer { CKContainer(identifier: identifier) }
 
         var database: CKDatabase {
@@ -63,7 +58,6 @@
             record["sealed"] = value.sealed
             do {
                 _ = try await database.modifyRecordZones(saving: [CKRecordZone(zoneID: zone(spaceID))], deleting: [])
-                // A new record with this policy fails when another device already created the key.
                 let result = try await database.modifyRecords(
                     saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: true)
                 try Self.keyCreation(result.saveResults[record.recordID])
@@ -92,7 +86,6 @@
         public func fetch(
             spaceID: SpaceID, after token: Data?
         ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
-            // An expired or unreadable token starts again from the beginning; the merge skips known commands.
             try await Self.restarting(after: token.flatMap { try? Self.decodeToken($0) }) {
                 try await changes(spaceID: spaceID, after: $0)
             }
@@ -126,7 +119,6 @@
             } catch { throw Self.copyFailure(for: error) }
         }
 
-        /// The person waits on the result screen, so a request ends instead of waiting for the network to return.
         private static var boundedRequest: CKOperation.Configuration {
             let configuration = CKOperation.Configuration()
             configuration.qualityOfService = .userInitiated
@@ -177,8 +169,6 @@
     }
 
     extension CloudKitSyncTransport {
-        /// The error of the zone itself when CloudKit reports a partial failure. Items that failed for different
-        /// reasons name no single cause, so the partial failure itself is the result.
         static func zoneError(_ error: any Error) -> CKError? {
             guard let error = error as? CKError else { return nil }
             guard error.code == .partialFailure, let items = error.partialErrorsByItemID?.values,
@@ -188,7 +178,6 @@
             return inner
         }
 
-        /// The zone is gone: this code deleted it, or the person deleted the data in Settings.
         static func isAbsent(_ error: any Error) -> Bool {
             switch zoneError(error)?.code {
             case .zoneNotFound, .userDeletedZone, .unknownItem: true
@@ -196,8 +185,6 @@
             }
         }
 
-        /// The outcome of a request that did not confirm the deletion. An error that does not prove that the request
-        /// stayed on this device reads as unknown.
         static func copyFailure(for error: any Error) -> NativeSyncCopyFailure {
             if let failure = error as? NativeSyncCopyFailure { return failure }
             switch zoneError(error)?.code {

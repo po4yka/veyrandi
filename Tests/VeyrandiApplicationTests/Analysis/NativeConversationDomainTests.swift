@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Names the budget limit of the input, so the answer shows the amount that the app calculated.
 private actor BudgetModel: NativeAnalysisModel {
     private(set) var inputs: [NativeConversationInput] = []
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
@@ -16,8 +15,6 @@ private actor BudgetModel: NativeAnalysisModel {
     }
 }
 
-/// The Data scope domains: Records are always on; Budgets, Subscriptions and Planned payments join only when the
-/// person turns them on, and each sent amount is a value that the app calculated.
 struct NativeConversationDomainTests {
     private func budgetRead(_ fixture: SpendingFixture) throws -> FinancialEngineRead {
         let read = try fixture.read
@@ -52,7 +49,6 @@ struct NativeConversationDomainTests {
         let scope = try NativeAccountAnalysisRequest.scope(spaceID: fixture.entry.space, domains: [.budgets])
         let model = BudgetModel()
         let analysis = service(try budgetRead(fixture), model: model)
-        // The budget holds a USD record, so without a reviewed rate it is incomplete and stays out.
         let unrated = try await analysis.prepare(fixture.request(scope: scope))
         #expect(unrated.conversation.budgets.isEmpty)
         #expect(try unrated.validatedContext().omittedDomains == [.budgets])
@@ -66,7 +62,6 @@ struct NativeConversationDomainTests {
         let budget = try #require(prepared.conversation.budgets.first)
         #expect(budget.name == "Food")
         #expect(budget.limit == (try Money("150.00", currency: .eur)))
-        // 80.00 EUR and 10.00 USD at 0.5 this month.
         #expect(budget.spent == (try Money("85.00", currency: .eur)))
         let limit = try #require(prepared.conversationValues.first { $0.kind == .budgetLimit })
         #expect(limit.name == "Food" && limit.money == budget.limit)

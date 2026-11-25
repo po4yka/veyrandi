@@ -86,8 +86,6 @@ extension DebtPayoffCalculationTests {
         let reference = ScopedReference(spaceID: metadata.spaceID, id: debt.id)
         let start = try CapitalCalculationFixture.date()
         let date = try CapitalCalculationFixture.date(5)
-        // At 36.5% a year, 1.00 USD earns exactly 0.004 USD of interest in four days.
-        // The waiver clears the principal and leaves that calculated sub-minor interest, which was never entered.
         let term = try DebtTerms(
             metadata: metadata, debt: reference,
             effective: FinancialDateRange(start: start, end: date), annualRate: ExactDecimal("0.365"))

@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// Synthetic example inputs share the same accepted command and calculation boundaries as personal data.
 struct NativeOverviewSampleLedger {
     let dataset: NativeOverviewSampleDataset
     let metadata: RecordMetadata

@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Categories report: the filter bar, the share strip and rows of Overview, and the same expense by account.
-    /// An account row applies that account as a filter.
     struct NativeAnalyticsCategoriesPage: View {
         @Bindable var session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -14,7 +12,6 @@
 
         var body: some View {
             List {
-                // Filters and the accounts name where the money went, and without amounts they change nothing here.
                 if !hidden { Section { filterBar } }
                 if let report = session.categoriesReport {
                     Section {
@@ -109,7 +106,6 @@
         }
     }
 
-    /// Filters hold the custom range, the account, and the category. Each change applies at once.
     struct NativeAnalyticsFilterSheet: View {
         @Bindable var session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -184,7 +180,6 @@
             }
             .onAppear(perform: adoptDates)
             .onChange(of: start) {
-                // Through never precedes From, so a later From keeps the custom range on.
                 if end < start { end = start }
                 if session.filter.period != nil { session.filter.period = range }
             }

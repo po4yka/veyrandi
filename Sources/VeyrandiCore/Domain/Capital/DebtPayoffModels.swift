@@ -71,6 +71,5 @@ public struct DebtPayoffOutcome: Hashable, Sendable {
     public let credits: [ScopedReference<Debt>: ExactQuantity]
     public let completed: Bool
     public let negativeAmortization: Set<ScopedReference<Debt>>
-    /// The debts that grew on a payment date outside their pause. A pause keeps accruing by decision.
     public let paymentShortfall: Set<ScopedReference<Debt>>
 }

@@ -1,6 +1,5 @@
 public import Foundation
 
-/// A local accounting review. It carries no lender or provider execution authority.
 public struct ReviewedDebtSettlement: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let source: DebtPlan

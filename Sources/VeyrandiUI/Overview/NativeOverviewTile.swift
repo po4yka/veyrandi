@@ -24,15 +24,9 @@
             return result
         }
 
-        /// The bento order: header, scope, figure, the change in words, then the chart at the foot of the card. Every
-        /// sentence is above the chart, so the charts of one row share a base when the row makes the tiles equal in
-        /// height. Only a legend that names the parts of its chart sits under it.
         var body: some View {
             ZStack(alignment: .topLeading) {
-                // A touch anywhere on the card opens the detail and presses the card. Assistive technology keeps the
-                // one title button (DESIGN.md section 4), so this link is hidden from it.
                 NavigationLink(value: route) {
-                    // The touch shape reaches over the card padding too.
                     Color.clear.contentShape(.rect).padding(-16)
                 }
                 .buttonStyle(LumenTilePressStyle(pressed: $pressed)).accessibilityHidden(true)
@@ -62,7 +56,6 @@
                         signed: kind == .netWorth, estimated: estimated
                     )
                     .frostOnShow(hidden: hidden)
-                    // A new month rolls the digits of the figure.
                     .animation(reduceMotion ? nil : Motion.settle(), value: amount)
                 }
                 if kind == .goals, let goalTarget {
@@ -126,11 +119,9 @@
             }
         }
 
-        /// What changed, in words and signed amounts, between the figure and the chart.
         @ViewBuilder private var summary: some View {
             switch kind {
             case .week:
-                // Less spending than last week is the good direction.
                 delta(
                     "vs. same days last week", money: OverviewPresentation.money(snapshot.week.change),
                     estimated: snapshot.week.isEstimated, upIsGood: false)
@@ -142,7 +133,6 @@
                         estimated: snapshot.capital.isEstimated)
                 }
             case .liabilities:
-                // The change in words sits under the amount owed, above its line.
                 if let change = snapshot.capital.liabilityChange {
                     liabilityChange(change)
                 }
@@ -163,7 +153,6 @@
             }
         }
 
-        /// The names of the parts of the chart, under it.
         @ViewBuilder private var legend: some View {
             switch kind {
             case .week, .topSpending, .netWorth, .liabilities, .goals: EmptyView()
@@ -188,7 +177,6 @@
             }
         }
 
-        /// What is left of the goal, beside its ring.
         @ViewBuilder private var goalCaption: some View {
             if goalReached {
                 Label {
@@ -224,7 +212,6 @@
     }
 
     extension NativeOverviewTile {
-        /// A period tile with no records says so in place of a zero figure.
         private var emptySentence: LocalizedStringKey? {
             switch kind {
             case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
@@ -237,8 +224,6 @@
             .init(palette: palette)
         }
 
-        /// The color of the subject of the tile: the wash of its slab and its badge. It adds no meaning that the
-        /// title and the figure do not give.
         private var hue: Color {
             switch kind {
             case .topSpending: snapshot.week.categories.first.map(OverviewColors.category) ?? Lumen.tint(palette)
@@ -248,10 +233,8 @@
             }
         }
 
-        /// The tile chart, and for the goal what is left beside the ring.
         @ViewBuilder var chartRow: some View {
             if goalBeside {
-                // The small ring with what is left beside it, or under it.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
                         NativeOverviewTileChart(kind: kind, snapshot: snapshot).frame(width: 72)
@@ -290,7 +273,6 @@
             }
         }
 
-        /// The goal ring and its caption share a row, except at accessibility sizes, where the ring is wider.
         private var goalBeside: Bool {
             kind == .goals && !dynamicTypeSize.isAccessibilitySize
         }
@@ -307,8 +289,6 @@
     }
 
     private extension NativeOverviewTile {
-        /// A signed change: the arrow and the amount in the color of its meaning, then what it measures. An
-        /// unavailable change keeps the plain word.
         @ViewBuilder func delta(
             _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, upIsGood: Bool = true
         ) -> some View {
@@ -326,7 +306,6 @@
             }
         }
 
-        /// "Down EUR 600.00 since 31 Mar · -24%". A change from zero has no percent.
         @ViewBuilder func liabilityChange(_ change: NativeOverviewLiabilityChange) -> some View {
             if let date = NativeFinancialDay.display(change.basisDate) {
                 let text = Localizer(locale: locale)
@@ -343,7 +322,6 @@
                     " · " + OverviewPresentation.percentage($0, locale: locale, compact: true)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    // Less debt is the good direction.
                     LumenTileChangeGlyph(
                         change: .init(
                             negative: change.amount.isNegative, zero: change.amount.isZero, upIsGood: false))
@@ -364,7 +342,6 @@
                 ? Localizer(locale: locale)("Amounts are hidden")
                 : Localizer(locale: locale)(
                     "of \(OverviewPresentation.spoken(money, estimated: false, locale: locale))")
-            // The sentence wraps at a large text size, so the target never truncates.
             return sentence.fixedSize(horizontal: false, vertical: true)
                 .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityLabel(Text(verbatim: spoken))
@@ -393,7 +370,6 @@
             }
         }
 
-        /// The chevron moves 2 pt forward under a press: the card answers with the direction of the push.
         private var chevron: some View {
             Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
                 .foregroundStyle(OverviewColors.secondaryLabel)

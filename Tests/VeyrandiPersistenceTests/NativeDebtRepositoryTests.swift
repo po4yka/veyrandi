@@ -87,7 +87,6 @@ struct NativeInterestDebtRepositoryTests {
         let restored = try LedgerRestore.rebuild(retained.ledger, destination: SpaceID())
         #expect(try #require(restored.book.capital.debts.first).repayment == input.repayment)
 
-        // Dated fee, rate change, waiver, repayment, reversal and plan stay exact after another relaunch.
         var current = retained
         func commit(_ command: LedgerCommand) async throws {
             current = try await reopened.commit(command, expectedBasis: current.basis, at: fixture.instant).read

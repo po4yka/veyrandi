@@ -56,7 +56,6 @@ struct RemainingDepositTests {
         let result = try PlanActualEngine.evaluate(
             .init(estimate: estimate, ledger: ledger, records: records), context: context, current: finance.basis)
         #expect(result.value?.refundableExposure.value == ExactRational(try ExactDecimal("200")))
-        // F423: 200 EUR at the accepted 0.5 is 100 USD whatever the market rate or cutoff; net cash is 300 - 100.
         #expect(result.value?.refunded.value == ExactRational(try ExactDecimal("100")))
         #expect(result.value?.netCashPaid.value == ExactRational(try ExactDecimal("200")))
         #expect(result.gaps.isEmpty)

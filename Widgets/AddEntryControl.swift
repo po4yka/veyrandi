@@ -3,8 +3,6 @@ import SwiftUI
 import VeyrandiApplication
 import WidgetKit
 
-/// The Add entry control for Control Center, the Lock Screen, and the Action button. It opens entry in the host
-/// app, which fills in the current space. It is the only interactive surface, and it writes nothing.
 struct AddEntryControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "dev.po4yka.veyrandi.add") {

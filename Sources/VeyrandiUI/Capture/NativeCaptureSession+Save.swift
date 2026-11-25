@@ -3,9 +3,6 @@ import VeyrandiApplication
 public import VeyrandiCore
 
 extension NativeCaptureSession {
-    /// Saves each checked card in order. A failure stops at that card; saved cards leave the review. A card that
-    /// reached the acceptance boundary keeps its draft in Drafts, and a retry commits the same command again.
-    /// Unchecked cards stay in the review for a decision.
     public func save(today: FinancialDate, locale: Locale) async {  // swiftlint:disable:this cyclomatic_complexity
         guard !busy, phase == .review else { return }
         guard let unit else { failure = .noAccount; return }
@@ -26,13 +23,11 @@ extension NativeCaptureSession {
                 case .saved: break
                 case .kept: failure = .save; return
                 case .released:
-                    // The draft stays in Drafts. Its next save needs a command on the current book.
                     await reviewAgain(draft, card: card, unit: unit, today: today, locale: locale)
                     failure = .save; return
                 }
             }
             await keepImage(for: draft)
-            // A record that waits for its trip link stays in Drafts, where opening it retries the link.
             if await finishTripLink(draft) {
                 try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
             }
@@ -41,7 +36,6 @@ extension NativeCaptureSession {
         if cards.isEmpty { phase = .saved }
     }
 
-    /// Saves the planned payment of a card. A retry commits the same prepared command, so it saves one plan.
     private func savePlan(_ card: NativeCaptureCard, unit: AccountUnit) async -> Bool {
         let prepared: NativeOccurrencePrepared
         if let retained = plans[card.id] {
@@ -61,7 +55,6 @@ extension NativeCaptureSession {
             switch await release(prepared.command, basis: prepared.expectedBasis) {
             case .saved: break
             case .kept: failure = .planSave; return false
-            // The next save prepares the plan again, from the current book and the values that the card shows.
             case .released: plans[card.id] = nil; failure = .planSave; return false
             }
         }
@@ -70,7 +63,6 @@ extension NativeCaptureSession {
         return true
     }
 
-    /// The retained reviewed draft of a card, or a new one stored before the acceptance boundary, as the form does.
     private func reviewedDraft(
         _ card: NativeCaptureCard, unit: AccountUnit, today: FinancialDate, locale: Locale
     ) async -> NativeEntryDraft? {
@@ -91,8 +83,6 @@ extension NativeCaptureSession {
 
     private enum Refusal { case saved, released, kept }
 
-    /// After a refused save nothing is saved, and the refused command can never run on a changed book: its kept
-    /// review is removed. Only an unknown outcome keeps the command, for the exact retry.
     private func release(_ command: LedgerCommand, basis: CalculationReadBasis) async -> Refusal {
         guard ledger.failure != .unknownOutcome else { return .kept }
         let operationID = command.identity.operationID
@@ -106,7 +96,6 @@ extension NativeCaptureSession {
         }
     }
 
-    /// Prepares the same draft again on the current book, as Review again does in the form.
     private func reviewAgain(
         _ draft: NativeEntryDraft, card: NativeCaptureCard, unit: AccountUnit, today: FinancialDate, locale: Locale
     ) async {
@@ -119,7 +108,6 @@ extension NativeCaptureSession {
             try await ledger.draftStore.save(fresh)
             reviewed[card.id] = fresh
         } catch {
-            // The earlier draft stays in Drafts, where the form can review it again.
         }
     }
 

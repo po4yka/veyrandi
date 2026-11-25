@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One removable token for each applied filter, then Clear. The label reopens the choices of that filter.
     struct NativeTransactionFilterTokens: View {
         @Binding var query: NativeTransactionQuery
         let book: LedgerBook
@@ -32,7 +31,6 @@
             .accessibilityIdentifier("native.transactions.tokens")
         }
 
-        /// The date filter steps to the whole month before or after.
         @ViewBuilder private var monthStepper: some View {
             if let start = query.start, let end = query.end,
                 let range = try? FinancialDateRange(start: start, end: end)
@@ -91,11 +89,9 @@
         }
     }
 
-    /// The words of an applied filter. A deleted reference shows Unavailable; the filter can still be removed.
     struct NativeTransactionTokenText {
         let book: LedgerBook
         let locale: Locale
-        /// The day that the list calls Today: the reference day of the example data when one is set.
         var today: FinancialDate? = NativeFinancialDay.current()
         private var localizer: Localizer { Localizer(locale: locale) }
 

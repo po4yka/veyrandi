@@ -1,7 +1,5 @@
 import Foundation
 
-/// The JSON object of a provider body. `JSONSerialization` reads each number through `Double`, and a charge must not
-/// use `Double`, so `usage.cost` is replaced with the number text as the provider wrote it.
 enum NativeAIJSON {
     static func object(_ data: Data) -> [String: Any]? {
         guard var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
@@ -14,8 +12,6 @@ enum NativeAIJSON {
         return object
     }
 
-    /// The text of the number at `path` from the root object, or nil when the value there is not a number. The data
-    /// is valid JSON already, so the scan only finds the token.
     static func numberText(in data: Data, path: [String]) -> String? {
         var scan = Scan(bytes: Array(data))
         return scan.number(at: path[...])
@@ -50,7 +46,6 @@ enum NativeAIJSON {
             return nil
         }
 
-        /// The raw bytes between the quotes. The keys of the path have no escape, so no decoding is needed.
         private mutating func string() -> ArraySlice<UInt8>? {
             guard consume(34) else { return nil }
             let start = index

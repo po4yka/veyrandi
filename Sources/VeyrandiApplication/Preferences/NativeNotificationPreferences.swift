@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// Person-owned daily logging settings. They grant no financial or source authority.
 public struct NativeNotificationPreferences: Hashable, Sendable {
     public let dailyLoggingEnabled: Bool
     public let language: AppLanguage
@@ -20,8 +19,6 @@ public struct NativeNotificationPreferences: Hashable, Sendable {
         self.revision = revision
     }
 
-    /// The reminder before the person saves one. The store passes the time zone of the device; `UTC` is for
-    /// synthetic values only.
     public static func fresh(timeZoneID: String = "UTC") throws -> Self {
         try .init(dailyLoggingEnabled: false, time: .init(hour: 20, minute: 0), timeZoneID: timeZoneID)
     }

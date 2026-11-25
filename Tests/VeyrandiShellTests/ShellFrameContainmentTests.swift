@@ -245,7 +245,6 @@ struct ShellFrameContainmentTests {
         #expect(!ShellFrameContainment.equivalentFrame(original, cancelling))
     }
 
-    /// The captured inline Select All height in native288-final27.2.7m357kcg.
     @Test func capturedMinimumLengthAllowsOnlyRoundoff() {
         #expect(ShellFrameContainment.meetsMinimum(43.99999999999994, 44))
         #expect(ShellFrameContainment.meetsMinimum(44, 44))
@@ -257,7 +256,6 @@ struct ShellFrameContainmentTests {
 
     @Test("The same expanded Select All row keeps its size across one popup pan despite roundoff")
     func observedPopupPanActionSize() {
-        // Captured run3 Trip frames: 125.99999999999994 before the pan, 126.0 after it.
         let before = CGSize(width: 370, height: 125.99999999999994)
         let after = CGSize(width: 370, height: 126)
         #expect(before != after)

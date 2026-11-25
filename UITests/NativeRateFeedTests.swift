@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// A central-bank feed is off until the person accepts what the bank sees; the test store reads fixed rates.
 extension NativeEntryTests {
     func testARateFeedTurnsOnOnlyAfterItsDisclosureAndOffDropsItsRates() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])

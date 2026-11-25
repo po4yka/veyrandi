@@ -5,8 +5,6 @@ public struct FXAcceptedBasis: Hashable, Sendable {
 }
 
 extension FXConversion {
-    /// The provenance source text of an accepted basis: the source, then the kind and provider of every leg,
-    /// as `<source>:<kind>/<provider>` joined by `+` for each extra leg. It is empty without legs.
     public var provenanceSource: String {
         guard let first = legs.first else { return "" }
         let parts = legs.map { "\($0.evidence.kind.rawValue)/\($0.evidence.provider)" }

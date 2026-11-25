@@ -9,7 +9,6 @@ public enum NativeWeekStart: String, CaseIterable, Hashable, Sendable {
     case system, monday, sunday
 }
 
-/// Person-owned display choices. The region does not select a currency, source permission or timezone.
 public struct NativeInterfacePreferences: Hashable, Sendable {
     public let language: NativeInterfaceLanguage
     public let regionCode: String?
@@ -36,7 +35,6 @@ public struct NativeInterfacePreferences: Hashable, Sendable {
     public static let supportedRegionCodes = Locale.Region.isoRegions(ofCategory: .territory)
         .map(\.identifier).filter { $0.utf8.count == 2 }.sorted()
 
-    /// An interface choice changes formatting; billing calendars and display timezone keep their current ownership.
     public func displayLocale(overriding system: Locale) -> Locale {
         guard language != .system || regionCode != nil || weekStart != .system else { return system }
         var components = Locale.Components(identifier: system.identifier)

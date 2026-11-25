@@ -7,11 +7,8 @@ public enum NativeSubscriptionLifecycle: Hashable, Sendable {
     case end(FinancialDate)
     case archive
     case restore
-    /// Stops local tracking after this day: the subscription is cancelling until then and ended after it.
     case cancel(FinancialDate)
-    /// Clears a cancel that is still ahead: the terms run to the end of the horizon again.
     case keep
-    /// Deletes an archived subscription. Recorded payments stay.
     case delete
 }
 
@@ -33,12 +30,9 @@ public struct NativeSubscriptionDatedChange: Hashable, Sendable {
     }
 }
 
-/// The first day of a price edit: the next charge, today, or a chosen day.
 public enum NativeSubscriptionApplyFrom: String, Hashable, Sendable, CaseIterable { case nextCharge, today, date }
 
 public enum NativeSubscriptionEditing {
-    /// The first day of a dated edit: today, or the anchor of the current recurrence when the first charge is still
-    /// ahead. Core needs the anchor on or before the start of the terms, so an edit cannot start before it.
     public static func editStart(_ original: SubscriptionPlan, today: FinancialDate) -> FinancialDate {
         guard let anchor = original.recurrences.last(where: { $0.terms.metadata.state.isActive })?.anchor else {
             return today
@@ -60,8 +54,6 @@ public enum NativeSubscriptionEditing {
         let owner = original.subscription
         let metadata = try RecordMetadata(spaceID: owner.metadata.spaceID, createdAt: instant)
         let reference = ScopedReference<Subscription>(spaceID: owner.metadata.spaceID, id: owner.id)
-        // Terms that start on the day of the change are replaced. Terms that start later stay, as an announced
-        // price does: the change applies up to the day before the first of them.
         func through(_ start: FinancialDate) throws -> FinancialDate? {
             start < from ? try from.adding(days: -1) : (start > from ? end : nil)
         }
@@ -80,7 +72,6 @@ public enum NativeSubscriptionEditing {
         var recurrences = try original.recurrences.map { item in
             try trim(item, through: through(item.terms.effective.start), at: instant)
         }
-        // A pause is the person's decision, so an edit keeps the part of each pause that is inside the new terms.
         let pauses = try merged(effective.flatMap(\.pauses).compactMap { intersection($0, dates) })
         recurrences.append(
             .init(
@@ -170,7 +161,6 @@ public enum NativeSubscriptionEditing {
             spaceID: old.spaceID, revision: old.revision, createdAt: old.createdAt,
             updatedAt: instant, state: .trashed(removedAt: instant))
     }
-    /// Pauses that overlap or touch become one pause.
     private static func merged(_ pauses: [FinancialDateRange]) throws -> [FinancialDateRange] {
         var result: [FinancialDateRange] = []
         for pause in pauses.sorted(by: { $0.start < $1.start }) {

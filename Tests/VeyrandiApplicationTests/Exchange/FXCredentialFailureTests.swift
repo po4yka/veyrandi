@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A locked credential store must reach the caller as itself, never as a rejected key or a transport fault.
 struct FXCredentialFailureTests {
     @Test func lockedStoreWithoutACacheIsThrownUnchanged() async throws {
         let service = try FXRateService(

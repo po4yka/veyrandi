@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// Synthetic owed USD debt opened on 2026-01-01 with helpers for terms, payments and non-cash settlements.
 struct DebtFixture {
     let metadata: RecordMetadata
     let debt: Debt
@@ -11,7 +10,6 @@ struct DebtFixture {
         principal: String = "1000", direction: DebtDirection = .owed, state: LifecycleState = .active,
         space: SpaceID = SpaceID()
     ) throws {
-        // Records other than the debt stay active, so a trashed debt can own live settlements.
         metadata = try RecordMetadata(spaceID: space)
         debt = try Debt(
             metadata: RecordMetadata.fixture(spaceID: space, state: state),
@@ -52,7 +50,6 @@ struct DebtFixture {
         return try DebtEngine.evaluate(input, context: context, currentBasis: context.basis)
     }
 
-    /// A USD cash payment whose event carries one component per positive portion.
     func payment(
         principal: String = "0", interest: String = "0", fees: String = "0", on offset: Int
     ) throws -> (settlement: DatedDebtSettlement, event: LedgerEvent) {
@@ -88,7 +85,6 @@ struct DebtFixture {
         return (DatedDebtSettlement(settlement, date: try day(offset), actualParts: parts), event)
     }
 
-    /// A waiver or write-off.
     func noncash(
         _ kind: DebtSettlementKind = .waiver, principal: String = "0", interest: String = "0", fees: String = "0",
         on offset: Int, state: LifecycleState = .active

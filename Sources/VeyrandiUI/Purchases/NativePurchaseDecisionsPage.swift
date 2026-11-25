@@ -3,11 +3,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Purchase decisions: the waiting list, Worth it? reviews and return windows, Wallet payments to review,
-    /// commitments, challenges, and patterns. Nothing here moves money; only a confirmed Wallet payment adds a
-    /// record, through the normal entry path.
     struct NativePurchaseDecisionsPage: View {
-        /// The sheet that a reminder asks for. It opens once, when the decisions have loaded.
         var focus: PurchaseFocus?
         @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger
@@ -66,8 +62,6 @@
             }
         }
 
-        /// The sheet of the focus: the decide sheet of an open wait, or the review of a purchase that can be reviewed.
-        /// A wait or a purchase that no longer exists opens nothing.
         private func openFocus() {
             guard let focus, !focused, let purchases, purchases.loaded, let book = ledger.book,
                 let today = NativeFinancialDay.current(nil)
@@ -98,8 +92,6 @@
         }
     }
 
-    /// A sheet of the purchase decisions page. The List hosts all of them: on a Section a modifier applies to its
-    /// header, rows, and footer, and the sheet closes itself; a row of a List can leave the visible range.
     enum NativePurchaseSheet: Identifiable {
         case check
         case addWait

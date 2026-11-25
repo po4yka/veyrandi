@@ -34,7 +34,6 @@ struct RationalRepresentation: Hashable, Sendable {
         let unsigned = decimal.isNegative ? String(string.dropFirst()) : string
         let parts = unsigned.split(separator: ".")
         let places = parts.count == 2 ? parts[1].count : 0
-        // All validated finite Decimal values fit the larger rational representation.
         var coefficient = Self.finiteMagnitude(parts.joined())
         var divisor = Self.finiteMagnitude("1" + String(repeating: "0", count: places))
         for prime: UInt32 in [2, 5] {
@@ -70,8 +69,6 @@ struct RationalRepresentation: Hashable, Sendable {
     }
 
     private static func finiteMagnitude(_ digits: String) -> UnsignedMagnitude {
-        // This conversion has no lossy or oversized input: ExactDecimal owns its finite grammar and bounds.
-        // A separate unchecked finite conversion keeps the public decimal-to-rational initializer total.
         UnsignedMagnitude(finiteDecimalDigits: digits)
     }
 }

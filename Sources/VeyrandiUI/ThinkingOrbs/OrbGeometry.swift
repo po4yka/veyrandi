@@ -58,7 +58,6 @@ struct OrbFrame: Equatable, Sendable {
     var dots: [OrbDot]
     var lines: [OrbLine] = []
 
-    /// Merges the sorted dots and lines, so that a near line covers a far dot.
     var marks: [OrbMark] {
         var result: [OrbMark] = []
         result.reserveCapacity(dots.count + lines.count)
@@ -79,12 +78,9 @@ struct OrbFrame: Equatable, Sendable {
     }
 }
 
-/// The frame boundary is deterministic: normalized geometry, sorted back to front.
-/// No display, clock, random seed, or workflow state is read here.
 enum OrbGeometry {
     static let representativeTime = 0.6
 
-    /// `level` is the voice level of the listening state, from 0 (rest) to 1; other states ignore it.
     static func frame(state: ThinkingOrbState, size: ThinkingOrbSize, time: Double, level: Double = 0) -> OrbFrame {
         let time = time.isFinite ? max(0, time) : representativeTime
         let level = level.isFinite ? min(1, max(0, level)) : 0

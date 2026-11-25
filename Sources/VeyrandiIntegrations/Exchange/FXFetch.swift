@@ -3,7 +3,6 @@ public import VeyrandiApplication
 public import VeyrandiCore
 
 extension FXProviderClient {
-    /// Network reads and parsing leave the caller's actor, so a rate service actor stays free for other reads.
     @concurrent public func fetch(_ query: FXQuery) async throws -> FXTable {
         do {
             return try await validatedFetch(query)
@@ -49,10 +48,6 @@ extension FXProviderClient {
         return try decode(response.data, context: context)
     }
 
-    /// Splits a period into requests. Sources that serve a window in one request get one span; the others get one
-    /// request per day. A date or a range never reaches past the retrieval day in UTC, except for NBG and CBR, which
-    /// publish the next day's table early and get one more day. A provider can reject a date that has not started,
-    /// and the day of a caller ahead of UTC has not started there.
     private func requestSpans(_ query: FXQuery) throws -> [FXRequestSpan] {
         let today = try FXDateText.day(dependencies.now())
         let last = source == .nbg || source == .cbr ? try today.adding(days: 1) : today
@@ -67,14 +62,11 @@ extension FXProviderClient {
         }
     }
 
-    /// The fewest requests a span can cost: Treasury snapshots need a discovery request and a page request.
     private func minimumRequests(_ span: FXRequestSpan) -> Int {
         guard source == .treasury, span.isSnapshot else { return 1 }
         return 2
     }
 
-    /// NBG and CBR publish the next day's table early, so a latest read can hold only dates after the retrieval day.
-    /// The follow-up asks for the table that was in force on the retrieval day.
     private func nextDayFollowUp(_ query: FXQuery, tables: [FXTable]) throws -> FXRequestSpan? {
         guard case .latest = query.period, source == .nbg || source == .cbr,
             let earliest = tables.flatMap(\.observations).map(\.evidence.referenceDate).min(),
@@ -101,8 +93,6 @@ extension FXProviderClient {
         default: throw FXError.http(response.status)
         }
     }
-    /// Selects the dates that the period asks for from the observation and unmapped dates together, so both lists
-    /// describe the same days.
     private func selectedDates(_ dates: Set<FinancialDate>, period: FXPeriod) -> Set<FinancialDate> {
         switch period {
         case .latest:
@@ -116,18 +106,15 @@ extension FXProviderClient {
     }
 }
 
-/// What one provider request asks for.
 enum FXRequestSpan {
     case latest
     case day(FinancialDate)
     case span(FinancialDate, FinancialDate)
 
-    /// The single requested day, or nil for the latest and window requests.
     var day: FinancialDate? {
         if case .day(let date) = self { return date }
         return nil
     }
-    /// The date that selects a dated endpoint: the day itself or the end of a window.
     var anchor: FinancialDate? {
         switch self {
         case .latest: return nil

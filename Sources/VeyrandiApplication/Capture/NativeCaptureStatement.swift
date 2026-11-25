@@ -1,10 +1,6 @@
 import Foundation
 
 extension NativeCaptureParser {
-    /// A statement lists dated rows with one amount each. Two or more dated rows make one draft per row; a row
-    /// without a date asks for it, and the balance and total lines are not records. A dated row with two or more
-    /// amounts, such as an amount and a running balance, asks for its amount. A plus sign before the amount is
-    /// money in. A receipt is always one draft.
     static func statementRows(_ input: NativeCaptureInput) -> NativeCaptureResult? {
         let reading = Reading(input)
         let lines = input.text.split(whereSeparator: \.isNewline).map {

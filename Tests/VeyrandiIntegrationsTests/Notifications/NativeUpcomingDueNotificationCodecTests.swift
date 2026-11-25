@@ -108,7 +108,6 @@ struct NativeUpcomingDueNotificationCodecTests {
         #expect(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: after) == nil)
     }
 
-    /// The payment is due on 26 September and the lead is three days, so the first fire day is 23 September.
     @Test("A reminder whose hour is past fires on the next day before the due date, and only once")
     func lateFireTime() throws {
         let zone = try #require(TimeZone(identifier: "Asia/Tbilisi"))
@@ -118,29 +117,23 @@ struct NativeUpcomingDueNotificationCodecTests {
                 appLocked: false, showAmounts: false, plan: .init(leadDays: 3)
             ).first)
         #expect(due.fireDay == (try FinancialDate(year: 2026, month: 9, day: 24)))
-        // 10:00 in Tbilisi on 24 September: the hour of that day is past, so the reminder moves to 25 September.
         let now = try #require(ISO8601DateFormatter().date(from: "2026-09-24T06:00:00Z"))
         let fire = try #require(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: now))
         #expect([fire.components.month, fire.components.day, fire.components.hour] == [9, 25, 9])
         #expect(fire.leadDays == 1)
         let body = NativeUpcomingDueNotificationCodec.body(due.disclosure, locale: english, leadDays: fire.leadDays)
         #expect(body == "Due tomorrow.")
-        // On 25 September after 09:00 no time before the due date is left.
         let last = try #require(ISO8601DateFormatter().date(from: "2026-09-25T06:00:00Z"))
         #expect(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: last) == nil)
 
-        // A request that was added for the reminder and whose time has come is not added again.
         let none = NativeUpcomingDueNotificationCodec.schedule(
             [due], fired: [due.id: now.addingTimeInterval(-3_600)], timeZone: zone, now: now)
         #expect(none.isEmpty)
-        // A request whose time is still ahead is added again; a replace removed the pending one.
         let again = NativeUpcomingDueNotificationCodec.schedule(
             [due], fired: [due.id: fire.date], timeZone: zone, now: now)
         #expect(again.map(\.fire) == [fire])
     }
 
-    /// The payment is due on 26 September and the lead is one day at 09:00, so the only reminder hour is on
-    /// 25 September.
     @Test("A payment added after the last reminder hour gets its reminder a short time later")
     func reminderAfterTheLastHour() throws {
         let zone = try #require(TimeZone(identifier: "Asia/Tbilisi"))
@@ -149,7 +142,6 @@ struct NativeUpcomingDueNotificationCodecTests {
             SystemSurfaceDueReminder.reminders(
                 fixture(), day: day, amountsHidden: false, appLocked: false, showAmounts: false
             ).first)
-        // 21:00:30 in Tbilisi on the day before the due date.
         let now = try #require(ISO8601DateFormatter().date(from: "2026-09-25T17:00:30Z"))
         #expect(NativeUpcomingDueNotificationCodec.fire(due, timeZone: zone, now: now) == nil)
         let fire = try #require(
@@ -157,18 +149,14 @@ struct NativeUpcomingDueNotificationCodecTests {
         #expect(fire.date == ISO8601DateFormatter().date(from: "2026-09-25T17:16:00Z"))
         #expect([fire.components.day, fire.components.hour, fire.components.minute] == [25, 21, 16])
         #expect(fire.components.timeZone == zone && fire.leadDays == 1)
-        // A publication two minutes later keeps the time of the pending request.
         let again = NativeUpcomingDueNotificationCodec.schedule(
             [due], fired: [due.id: fire.date], timeZone: zone, now: now.addingTimeInterval(120))
         #expect(again.map(\.fire) == [fire])
-        // After that time the reminder is done.
         let done = NativeUpcomingDueNotificationCodec.schedule(
             [due], fired: [due.id: fire.date], timeZone: zone, now: fire.date.addingTimeInterval(1))
         #expect(done.isEmpty)
-        // At 23:50 the time is on the due date, so no reminder is added.
         let night = try #require(ISO8601DateFormatter().date(from: "2026-09-25T19:50:00Z"))
         #expect(NativeUpcomingDueNotificationCodec.schedule([due], fired: [:], timeZone: zone, now: night).isEmpty)
-        // The monthly review has its one hour only.
         let first = try FinancialDate(year: 2026, month: 10, day: 1)
         let review = try #require(
             SystemSurfaceDueReminder.reminders(
@@ -192,11 +180,9 @@ struct NativeUpcomingDueNotificationCodecTests {
         #expect(record.permittedAt == nil)
         record.setPermitted(at: allowed)
         #expect(record.permittedAt == allowed)
-        // "got" fired before the last publication that found notifications on; "missed" came after it.
         record.replace(["got": allowed.addingTimeInterval(-60), "missed": allowed.addingTimeInterval(3_600)])
         record.forgetUndelivered()
         #expect(record.times == ["got": allowed.addingTimeInterval(-60)])
-        // With no allowed publication no time is evidence.
         let fresh = NativeFiredDueReminders(namespace: UUID(), defaults: defaults)
         fresh.replace(["missed": allowed])
         fresh.forgetUndelivered()

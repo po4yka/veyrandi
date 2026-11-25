@@ -14,7 +14,6 @@ private struct NoRecognizer: NativeCaptureTextRecognizer {
     }
 }
 
-/// A microphone permission and a language that the test changes, as Settings changes them.
 private actor VoiceAccess {
     var denied = false
     var readiness = NativeCaptureVoiceReadiness.ready
@@ -37,7 +36,6 @@ private struct OffRouting: NativeCaptureCloudRouting {
     func analysisIsOff() async -> Bool { true }
 }
 
-/// The decisions of the draft review on a real ledger session.
 @MainActor
 struct NativeCaptureDecisionSessionTests {
     private let today: FinancialDate

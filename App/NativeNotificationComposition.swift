@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiIntegrations
 import VeyrandiUI
 
-/// Opens the notification session of a mount. An isolated test namespace gets its own center.
 enum NativeNotificationComposition {
     @MainActor
     static func session(_ store: any NativeNotificationStore, namespace: UUID?) -> NativeNotificationSession {

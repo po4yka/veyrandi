@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// The month stepper of the date filter: from any range to the whole month before or after the month of its start.
 public enum NativeMonthStep {
     public static func step(_ range: FinancialDateRange, by months: Int) throws -> FinancialDateRange {
         let index = range.start.year * 12 + (range.start.month - 1) + months

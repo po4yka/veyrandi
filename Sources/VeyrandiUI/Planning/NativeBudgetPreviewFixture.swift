@@ -3,24 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic data for the budget chart previews. One EUR account opens on 1 August 2026 with EUR 5000.00. The
-    /// budget "Food" repeats monthly from 1 September 2026 with two periods, 1 to 30 September and 1 to 31 October,
-    /// and a limit given by each preview. Today is 24 September 2026 unless a preview says otherwise. The fixture is
-    /// shared by the previews of the pace chart, the days list, the period stepper, and the bar, so it exists in
-    /// debug builds only.
-    ///
-    /// - Under the limit: limit EUR 400.00, spending EUR 48.30 on 2 September and EUR 18.50 on 3 September. The
-    ///   total is EUR 66.80, with EUR 333.20 left.
-    /// - Over the limit: limit EUR 400.00, spending EUR 300.00 on 2 September and EUR 207.72 on 10 September. The
-    ///   total is EUR 507.72, which is EUR 107.72 over, and the line crosses the limit on 10 September.
-    /// - Ahead of even pace: limit EUR 400.00, spending EUR 200.00 on 2 September and EUR 150.00 on 20 September.
-    ///   The total is EUR 350.00, EUR 30.00 above the even pace of EUR 320.00 on 24 September.
-    /// - Main budget card: `lead`, optionally with a monthly planned payment due on the 5th.
-    /// - Past period: the first scenario read on 5 October 2026 for the September period.
-    /// - Unavailable: a budget in the trash, which has no calculation.
-    /// - Bars: EUR 243.10 of EUR 250.00 (EUR 6.90 left), EUR 168.40 of EUR 120.00 (EUR 48.40 over), nothing spent
-    ///   of EUR 250.00, and EUR 180.00 of EUR 250.00 in the category Groceries (EUR 70.00 left).
-    /// - Stepper: four monthly periods, September to December 2026, with today on 10 November 2026.
     enum NativeBudgetPreviewFixture {
         static let space = SpaceID()
         static let instant = Date(timeIntervalSince1970: 1_790_208_000)
@@ -45,8 +27,6 @@
             try FinancialDate(year: 2026, month: month, day: day)
         }
 
-        /// The pace of the period that starts on the first of `periodMonth`, read on `today`. A budget in the trash
-        /// has no calculation, so its pace is unavailable.
         static func pace(
             limit: String?, expenses: [Expense], periodMonth: Int = 9, today: (month: Int, day: Int) = (9, 24),
             inactive: Bool = false
@@ -59,8 +39,6 @@
             return try? NativeBudgetPace.make(plan: built.plan, period: period, read: built.read, today: cutoff)
         }
 
-        /// The bar of the September period for one expense of `spent` on 5 September, read on 24 September. A
-        /// `category` budget selects the category Groceries and files the expense under it.
         static func bar(
             limit: String?, spent: String?, category: Bool = false, inactive: Bool = false
         ) -> NativeBudgetBarShares? {
@@ -76,10 +54,6 @@
                 catalog: built.read.ledger.catalog)
         }
 
-        /// The main budget card of the September period, read on 24 September: the lead, its plan, and its bar.
-        /// `planned` adds a monthly payment due on the 5th, in EUR or in another currency; EUR 400.00 with no
-        /// planned payment gives an even pace of EUR 320.00 on 24 September, and a planned EUR 100.00 gives
-        /// EUR 340.00. A payment in USD has no rate, so the pace is unknown.
         static func lead(
             limit: String = "400", expenses: [Expense], planned: (amount: String, currency: Currency)? = nil
         ) -> (lead: NativePlanningLead, plan: BudgetPlan, shares: NativeBudgetBarShares?)? {
@@ -96,7 +70,6 @@
             return (lead, built.plan, shares)
         }
 
-        /// A budget with four monthly periods, September to December 2026, for the period stepper.
         static func plan() -> BudgetPlan? {
             guard let metadata = try? RecordMetadata(spaceID: space, createdAt: instant),
                 let definition = try? BudgetDefinition(name: "Food", mode: .expenseLimit, currency: .eur),
@@ -155,7 +128,6 @@
             return (plan, read)
         }
 
-        /// The units of the book and its planned payments. A payment in another currency gets a unit of its own.
         private static func plannedPayments(
             _ planned: (amount: String, currency: Currency)?, account: Account, unit: AccountUnit,
             metadata: RecordMetadata
@@ -171,7 +143,6 @@
             return (units, [try payment(amount, unit: payer, metadata: metadata)])
         }
 
-        /// A monthly payment of `amount`, due on the 5th from 1 September 2026.
         private static func payment(
             _ amount: Money, unit: AccountUnit, metadata: RecordMetadata
         ) throws -> RepeatingPaymentPlan {

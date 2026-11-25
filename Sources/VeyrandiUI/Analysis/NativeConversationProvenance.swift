@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The provenance line of a checked answer: the records it was checked against and the route that answered.
 enum NativeAnalysisProvenanceText {
     static func line(records: Int, provider: NativeAIProvider?, say: Localizer) -> String {
         let route = provider?.name ?? say("On this device")
@@ -10,10 +9,7 @@ enum NativeAnalysisProvenanceText {
     }
 }
 
-/// The plain sentence of a suggested question. Hidden mode keeps the words and drops the figure.
 enum NativeAskAISuggestionText {
-    /// The question that is sent and kept in the run history. It has no figure, so hidden mode, Ask again and an
-    /// export never show an amount from it.
     static func sent(_ suggestion: NativeAskAISuggestion, say: Localizer) -> String {
         question(suggestion, hidden: true, say: say)
     }
@@ -49,7 +45,6 @@ enum NativeAskAISuggestionText {
         }
     }
 
-    /// The category and the figure of the sentence, which the row emphasizes.
     static func emphasis(_ suggestion: NativeAskAISuggestion, hidden: Bool, say: Localizer) -> [String] {
         let figure: (Money) -> [String] = { hidden ? [] : [say.money($0)] }
         return switch suggestion {
@@ -65,7 +60,6 @@ enum NativeAskAISuggestionText {
 #if os(iOS)
     import SwiftUI
 
-    /// "Checked against N records · route". Its checkmark draws once, when the answer first appears.
     struct NativeAnalysisProvenanceFooter: View {
         let record: NativeAnalysisRecord
         let records: Int
@@ -94,7 +88,6 @@ enum NativeAskAISuggestionText {
             .onAppear(perform: draw)
         }
 
-        /// A later render of the same answer and Reduce Motion show the checkmark at once.
         private func draw() {
             let first = session?.markProvenanceDrawn(runID) ?? false
             if first && !reduceMotion {
@@ -105,7 +98,6 @@ enum NativeAskAISuggestionText {
         }
     }
 
-    /// Details of an answer: the periods, the cutoff, the coverage, the assumptions, the warnings and the model.
     struct NativeConversationDetailsDisclosure: View {
         let details: NativeConversationDetails
         let identifier: String
@@ -170,7 +162,6 @@ enum NativeAskAISuggestionText {
         private func range(_ value: FinancialDateRange) -> String { day(value.start) + " – " + day(value.end) }
     }
 
-    /// The immutable facts of a run on its detail page.
     struct NativeAnalysisRunInspectionSection: View {
         let record: NativeAnalysisRecord
         let thread: [NativeAnalysisRecord]
@@ -206,7 +197,6 @@ enum NativeAskAISuggestionText {
             .accessibilityIdentifier("native.analysis.history.inspection")
         }
 
-        /// The data date of a run without an answer, the model, the recipient and the payer.
         @ViewBuilder private func delivery(_ detail: NativeAnalysisRunInspection, say: Localizer) -> some View {
             if record.answer == nil {
                 LabeledContent {

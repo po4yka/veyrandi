@@ -2,8 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The text and the fire time of an upcoming-due reminder. The disclosure is already projected for privacy, so the
-/// codec never adds a name or an amount that the projection removed.
 enum NativeUpcomingDueNotificationCodec {
     static let base = "dev.po4yka.veyrandi.upcoming-due."
 
@@ -58,7 +56,6 @@ enum NativeUpcomingDueNotificationCodec {
         }
     }
 
-    /// An exact amount in the locale order, with "≈" for a converted or estimated value.
     static func money(_ amount: SystemSurfaceAmount, locale: Locale) -> String {
         let currency = amount.money.currency
         let style = Decimal.FormatStyle.Currency(code: currency.code, locale: locale)
@@ -67,16 +64,12 @@ enum NativeUpcomingDueNotificationCodec {
         return amount.isEstimated ? "≈\u{00A0}" + text : text
     }
 
-    /// One request to add: the fire time and the whole days from it to the due date.
     struct Fire: Equatable {
         let components: DateComponents
         let date: Date
         let leadDays: Int
     }
 
-    /// The next reminder hour: the reminder hour in `timeZone` on the fire day, or on a later day before the due
-    /// date, whichever is the first after `now`. Nil when no such time is left; `lateFire` then gives the time. A
-    /// reminder with its fire day on the due date (the monthly review) has that one time only.
     static func fire(_ reminder: SystemSurfaceDueReminder, timeZone: TimeZone, now: Date) -> Fire? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -95,14 +88,8 @@ enum NativeUpcomingDueNotificationCodec {
         return nil
     }
 
-    /// The wait of a reminder that has no reminder hour left before its due date.
     static let lateDelay: TimeInterval = 15 * 60
 
-    /// The time of a reminder that has no reminder hour left before its due date, as for a payment that the person
-    /// adds on the evening before it: the first whole minute that is `lateDelay` after `now`. `pending` is the
-    /// time of the request that was added for the reminder before; it stays, so a new publication does not move the
-    /// reminder later. Nil when that time is not before the due date, and for a reminder with its fire day on the
-    /// due date (the monthly review).
     static func lateFire(
         _ reminder: SystemSurfaceDueReminder, pending: Date?, timeZone: TimeZone, now: Date
     ) -> Fire? {
@@ -126,9 +113,6 @@ enum NativeUpcomingDueNotificationCodec {
         return .init(components: components, date: date, leadDays: fireDay.days(to: due))
     }
 
-    /// The requests to add now. `fired` holds the time of the request that was added for a reminder before. A
-    /// reminder whose time has come is done: a later day does not announce the same payment again. A reminder
-    /// with no reminder hour left fires a short time after now.
     static func schedule(
         _ reminders: [SystemSurfaceDueReminder], fired: [String: Date], timeZone: TimeZone, now: Date
     ) -> [(reminder: SystemSurfaceDueReminder, fire: Fire)] {
@@ -146,12 +130,10 @@ enum NativeUpcomingDueNotificationCodec {
         prefix(namespace: namespace) + reminder.id
     }
 
-    /// The prefix of the owned requests. A test namespace keeps its requests apart from the real ones.
     static func prefix(namespace: UUID?) -> String {
         namespace.map { base + $0.uuidString + "." } ?? base
     }
 
-    /// True for a request of this owner. Real requests continue with the reminder identifier, which starts with "due.".
     static func owns(_ identifier: String, namespace: UUID?) -> Bool {
         let owner = prefix(namespace: namespace)
         guard identifier.hasPrefix(owner) else { return false }
@@ -165,7 +147,6 @@ enum NativeUpcomingDueNotificationCodec {
         }
     }
 
-    /// The choices of the lead time are 1 to 3 days, so "дня" is the only Russian plural form after 2 and 3.
     private static func when(_ leadDays: Int, language: AppLanguage) -> String {
         switch (leadDays, language) {
         case (1, .english): "tomorrow"

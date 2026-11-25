@@ -4,7 +4,6 @@ public import VeyrandiCore
 
 public enum NativeInvestmentActionKind: Hashable, Sendable {
     case split(numerator: ExactDecimal, denominator: ExactDecimal)
-    /// The quantity held after the correction. A cost states what the added units cost.
     case correction(quantity: ExactDecimal, addedCost: Money?)
     case distribution(amount: Money, unit: ScopedReference<AccountUnit>)
 }
@@ -40,7 +39,6 @@ public struct NativeInvestmentActionPrepared: Hashable, Sendable {
     public var basisAfter: ExactQuantity? { projection.after.holding.value?.currentBasis }
 }
 
-/// Prepares one reviewed corporate action. A successful dry run is not execution authority.
 public enum NativeInvestmentActionPreparation {
     public static func prepare(
         _ input: NativeInvestmentActionInput, kind: NativeInvestmentActionKind, read: FinancialEngineRead,
@@ -70,7 +68,6 @@ public enum NativeInvestmentActionPreparation {
             review: review, projection: projection, command: command, expectedBasis: read.basis, preparedAt: instant)
     }
 
-    /// Reconstructs display facts from the exact retained intent while its source is still current.
     public static func retained(
         _ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead
     ) throws -> NativeInvestmentActionPrepared {
@@ -126,7 +123,6 @@ extension NativeInvestmentActionPreparation {
         }
     }
 
-    /// The ratio as a finite decimal. An endless ratio has no exact quantity, so it needs a quantity correction.
     private static func ratio(_ numerator: ExactDecimal, _ denominator: ExactDecimal) throws -> ExactDecimal {
         guard numerator.isPositive, denominator.isPositive else {
             throw DomainValidationError.outOfRange("corporate action quantity")
@@ -145,7 +141,6 @@ extension NativeInvestmentActionPreparation {
         return value.quantity
     }
 
-    // The correction states a quantity at its date, so its lots replace the inventory at the start of that date.
     // swiftlint:disable:next function_parameter_count
     private static func correction(
         _ input: NativeInvestmentActionInput, quantity target: ExactDecimal, cost: Money?, metadata: RecordMetadata,

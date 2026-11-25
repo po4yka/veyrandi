@@ -13,8 +13,6 @@ struct PlanCostState {
         gaps.append(text)
         gapKinds[text] = kind
     }
-    /// `available` holds the selected costs whose chain of included-in-parent links reaches a selected cost.
-    /// A `quote` replaces the estimate range of the cost and adds a gap when it had expired.
     mutating func include(
         _ cost: CostComponent, available: Set<EntityID<CostComponent>>, quote: PlanCostQuote? = nil
     ) throws {
@@ -39,7 +37,6 @@ struct PlanCostState {
                 high: estimate.high.flatMap { try context.converted($0) })
         }
         if quote?.expired == true { gap("expired estimate \(cost.id.rawValue)", kind: cost.definition.kind) }
-        // The price of an included child changes the totals only when it moves a deposit; `result` reports that gap.
         if range.target == nil, !excluded.contains(cost.id) {
             gap("unknown plan cost \(cost.id.rawValue)", kind: cost.definition.kind)
         }
@@ -53,8 +50,6 @@ struct PlanCostState {
         guard cost.definition.kind == .tax, !basis.components.contains(cost.id) else {
             throw DomainValidationError.invalidValue("plan tax references")
         }
-        // A trashed, unselected or dropped base component is unavailable: the tax is unknown, never lower.
-        // An included child is already part of its parent price, so a base that lists both counts it once.
         let members = basis.components.filter { !isIncludedDescendant($0, ofAny: basis.components) }
         let values = members.map { components[$0] ?? ExactEstimateRange() }
         let rate = ExactRational(basis.rate)
@@ -101,7 +96,6 @@ struct PlanCostState {
         for (child, parent) in parents.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
             guard let range = components[child], let parentRange = components[parent] else { continue }
             try validateIncluded(range, in: parentRange)
-            // Only a child that moves value between a deposit and a non-deposit changes the totals.
             guard (kinds[child] == .deposit) != (kinds[parent] == .deposit) else { continue }
             if range.target == nil { gap("unknown plan cost \(child.rawValue)", kind: kinds[child] ?? .item) }
             if kinds[child] == .deposit {
@@ -125,7 +119,6 @@ struct PlanCostState {
     func add(_ left: ExactEstimateRange, _ right: ExactEstimateRange) throws -> ExactEstimateRange {
         try total([left, right])
     }
-    /// Interval subtraction: the lowest result pairs the low bound of `left` with the high bound of `right`.
     func subtract(_ left: ExactEstimateRange, _ right: ExactEstimateRange) throws -> ExactEstimateRange {
         let low = try difference(left.low, right.high)
         return try ExactEstimateRange(

@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A history store that implements only records and saves, so it takes the Trash defaults of the protocol.
 private actor TrashlessHistoryStore: NativeAnalysisHistoryStore {
     func records(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID) async throws
         -> [NativeAnalysisRecord]

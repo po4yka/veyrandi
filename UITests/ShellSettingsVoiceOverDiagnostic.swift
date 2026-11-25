@@ -45,7 +45,6 @@ extension ShellAccessibilityTests {
     private func prepareSettingsVoiceOver(in app: XCUIApplication) throws {
         let voiceOver = XCUIDevice.shared.voiceOverService
         let wasEnabled = voiceOver.isEnabled
-        // Match ShellSheetTests: this runs before launchShell's earlier app-termination teardown.
         addTeardownBlock { @MainActor in
             do {
                 if voiceOver.isEnabled != wasEnabled {

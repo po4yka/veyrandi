@@ -1,7 +1,6 @@
 import CryptoKit
 public import Foundation
 
-/// OpenRouter sign-in with PKCE (S256). The authorization URL holds a challenge and a callback, never a key.
 public struct NativeOpenRouterSignIn: Hashable, Sendable {
     public static let callbackScheme = "veyrandi"
     public static let callbackHost = "openrouter-auth"
@@ -30,17 +29,14 @@ public struct NativeOpenRouterSignIn: Hashable, Sendable {
             .init(name: "code_challenge_method", value: "S256"),
             .init(name: "state", value: state),
         ]
-        // The components are constant except the two random URL-safe values, so the URL always exists.
         return components.url ?? URL(fileURLWithPath: "/")
     }
 
-    /// The code of a callback for this sign-in, or nil for any other URL, host, or state.
     public func code(from callback: URL) -> String? {
         guard let components = URLComponents(url: callback, resolvingAgainstBaseURL: false),
             components.scheme == Self.callbackScheme, components.host == Self.callbackHost
         else { return nil }
         let items = components.queryItems ?? []
-        // The callback must return the state of this sign-in.
         guard items.first(where: { $0.name == "state" })?.value == state else { return nil }
         guard let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty, code.count <= 512 else {
             return nil

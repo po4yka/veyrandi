@@ -126,8 +126,6 @@ struct FinancialEngineReadContractTests {
         #expect(projected == .missing(name: "amount", reason: "Unknown cost"))
     }
 
-    // MARK: Planning validation cost and coverage direction (F228, F236)
-
     private struct PlanningFixture {
         let fixture: FinancialEngineFixture
         let read: FinancialEngineRead
@@ -241,7 +239,6 @@ struct FinancialEngineReadContractTests {
             reportingCurrency: .usd, currentReadBasis: read.basis)
     }
 
-    /// A balanced component between the fixture cash unit and a second account of the given type.
     private func balanced(
         _ fixture: FinancialEngineFixture, purpose: ComponentPurpose, counter: AccountType, cash: String
     ) throws -> (event: LedgerEvent, account: Account, unit: AccountUnit) {

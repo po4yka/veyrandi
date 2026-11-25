@@ -118,7 +118,6 @@ struct OverviewFigureSemanticsTests {
         #expect(snapshot.capital.assetTotal == (try Money("50", currency: .eur)))
         let change = try #require(snapshot.capital.liabilityChange)
         #expect(change.amount == (try Money("-100", currency: .eur)))
-        // -100 / 600 × 100 is -16⅔%, quantized once to a compact whole percent.
         #expect(change.compactPercent == (try ExactDecimal("-17")))
         #expect(change.basisDate == fixture.period.start)
     }

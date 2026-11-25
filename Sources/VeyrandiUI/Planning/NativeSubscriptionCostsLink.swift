@@ -2,10 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// The row that opens the Subscription costs page from the Planning Subscriptions section and from the Overview
-    /// Subscriptions block. Its caption names the horizon of the page, the next 12 months. The caller shows the row
-    /// only when at least one subscription exists. The route carries the root of the stack that holds the row, so the
-    /// page and the subscriptions it opens stay in that stack.
     struct NativeSubscriptionCostsLink: View {
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger

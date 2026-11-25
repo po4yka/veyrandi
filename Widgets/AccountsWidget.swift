@@ -2,7 +2,6 @@ import SwiftUI
 import VeyrandiApplication
 import WidgetKit
 
-/// The total of the active accounts in the reporting currency, with the largest accounts.
 struct AccountsWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
@@ -111,7 +110,6 @@ struct AccountsLines {
         }
     }
 
-    /// The currency code, or the original balance of an account in another currency.
     private func detail(_ row: SystemSurfaceAccounts.Row) -> String {
         guard row.currency != page.currency else { return row.currency }
         if page.isHidden { return text.mask(currencyCode: row.currency) }

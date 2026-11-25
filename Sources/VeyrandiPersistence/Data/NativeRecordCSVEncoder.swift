@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// One original opening or account movement per row. Component values repeat across their movement legs.
-/// This readable projection omits draft, preference and revision history and cannot restore a book.
 public struct NativeRecordCSVEncoder: NativeRecordCSVEncoding {
     public init() {}
     public func encode(_ archive: NativeDataArchive) throws -> Data {

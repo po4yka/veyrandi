@@ -23,7 +23,6 @@
         @State var busy = false
         @State var saved = false
         @State var failed = false
-        /// A later trade already uses these units, so no retry of this review can pass.
         @State var blocked = false
         @State var unknown = false
         @State var askDiscard = false
@@ -101,8 +100,6 @@
             }
         }
         private static let feedbackID = "native.investment.trade.feedback"
-        // A pinned failure covers about half the screen at accessibility sizes,
-        // so there it scrolls with the Form, above the facts it asks to review.
         private var inlineFeedback: Bool { failed && textSize.isAccessibilitySize }
         @ViewBuilder private var feedback: some View {
             if failed {

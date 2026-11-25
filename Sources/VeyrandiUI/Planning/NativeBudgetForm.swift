@@ -27,7 +27,6 @@
         @FocusState private var focused: String?
         @State private var typedFields: Set<String> = []
         @State private var recovery: NativePlanningDraftSession?
-        /// The Remove group holds a removal whose save outcome is unknown.
         @State private var removeLocked = false
         private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
@@ -35,7 +34,6 @@
         init(input: NativeBudgetInput, locale: Locale, draft: NativePlanningDraft?) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
             func text(_ money: Money?) -> String {
-                // The shared input text has no grouping, so the parser reads it in each locale.
                 money.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
             }
             _limitText = State(initialValue: text(input.original?.schedule.limit))
@@ -106,7 +104,6 @@
             }
             .onChange(of: focused) { _, _ in clearPrivateInputPermission() }
             .onChange(of: input.currency) { _, _ in focused = nil }
-            // A direct save, a Review changes that finds the save stored, and a draft status check all end here.
             .onChange(of: saved) { _, isSaved in
                 guard isSaved else { return }
                 notice?.postSave(original: input.original, budgetID: input.budgetID, read: ledger.financialRead)
@@ -153,7 +150,6 @@
     }
 
     extension NativeBudgetForm {
-        /// A repeating budget uses its unit and interval; one cycle covers the start through the end date.
         private func effectiveCycle(_ value: NativeBudgetInput) -> BudgetCycle {
             repeats ? cycleUnit.cycle(interval) : value.singleCycle
         }
@@ -182,7 +178,6 @@
             }
         }
 
-        /// The envelopes, the Check group, the failures, and, for a saved budget, the last destructive group.
         @ViewBuilder private var draftSections: some View {
             NativeBudgetEnvelopeSection(
                 envelopes: $input.envelopes, texts: $envelopeTexts, focused: $focused,
@@ -318,7 +313,6 @@
             NativeBudgetFormAmounts.save(input, texts: texts, locale: inputLocale, minimums: minimums)
         }
 
-        /// The lowest envelope limits that the confirmed limit moves of the retained periods need.
         private var minimums: [EntityID<BudgetRule>: Money] {
             (try? NativeBudgetPreparation.envelopeMinimums(checkInput)) ?? [:]
         }
@@ -329,7 +323,6 @@
                 categories: ledger.book?.catalog.categories ?? [], display: displayLocale, hidden: hidden)
         }
 
-        /// The first Save hint in envelope order, read on a grey Save.
         private var saveReason: String? { NativeBudgetFormAmounts.first(saveReasons, in: input) }
 
         private var rawContent: NativePlanningDraftContent? {
@@ -346,7 +339,6 @@
             NativeBudgetFormAmounts.check(input, texts: texts, locale: inputLocale)
         }
 
-        /// The read-only sum of the envelope limits, which replaces the one Limit field.
         private var envelopeTotal: some View {
             LabeledContent {
                 if hidden {

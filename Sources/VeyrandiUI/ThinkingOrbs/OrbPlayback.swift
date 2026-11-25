@@ -1,4 +1,3 @@
-/// Monotonic seconds are supplied by the view's clock. This model owns no timer.
 struct OrbPlayback {
     private var state: ThinkingOrbState?
     private var accumulated = 0.0
@@ -17,7 +16,6 @@ struct OrbPlayback {
         }
     }
 
-    /// A view can draw a new state before its change handler runs. That frame starts at phase zero.
     func elapsed(for state: ThinkingOrbState, at now: Double) -> Double {
         guard self.state == state else { return 0 }
         return accumulated + (startedAt.map { max(0, now - $0) } ?? 0)

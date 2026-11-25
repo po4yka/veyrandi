@@ -138,8 +138,6 @@ struct ShellRootPanGeometryTests {
         #expect(!ShellRootPanGeometry.contains(frame, in: viewport, scale: 3))
     }
 
-    /// Viewport, revealed control, and pan distance (negative moves upward) logged by native288-final27.2.tp5ohwpp:
-    /// catalog Hide amounts, template currency, Russian template account, and the appearance mode picker.
     @Test(
         arguments: [
             (CGRect(x: 0, y: 168, width: 402, height: 706), CGRect(x: 16, y: 151, width: 370, height: 52), 29),
@@ -165,13 +163,10 @@ struct ShellRootPanGeometryTests {
         #expect(!target.intersects(control))
         #expect(viewport.contains(target))
         #expect(viewport.contains(CGPoint(x: target.midX, y: target.midY + distance)))
-        // The one-point scan stops at the first free box, at most one point past the control edge.
         let gap = upward ? control.minY - target.maxY : target.minY - control.maxY
         #expect(gap >= 0 && gap < 1)
     }
 
-    /// The Russian payee rule editor logged by native288-final27.2.7m357kcg: every press at the edge landed on the
-    /// account menu button. The free box sits on the "Установить" header band between Add condition and Category.
     @Test func capturedPayeeEditorStartsOnTheFreeHeaderBand() throws {
         let viewport = CGRect(x: 0, y: 132, width: 402, height: 616.6666666666666)
         let blocked = [
@@ -211,8 +206,6 @@ struct ShellRootPanGeometryTests {
         }
     }
 
-    /// The largest Russian Settings logged by catalog-reveal-fix-2: every row spans the content width, so the only
-    /// free band is the section header near the top, too close for the full 303.2-point drag.
     @Test func capturedLargestSettingsShortensTheDragFromTheHeaderBand() throws {
         let viewport = CGRect(x: 0, y: 116, width: 402, height: 758)
         let blocked = [

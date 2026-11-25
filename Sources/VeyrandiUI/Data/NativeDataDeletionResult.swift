@@ -2,7 +2,6 @@
     public import SwiftUI
     import VeyrandiApplication
 
-    /// The host keeps this outside the retired book's Settings and financial mount until acknowledgement.
     public struct NativeDataDeletionResult: View {
         private let session: NativeDataDeletionSession
         public init(session: NativeDataDeletionSession) { self.session = session }

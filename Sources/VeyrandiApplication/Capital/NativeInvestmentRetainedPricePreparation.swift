@@ -2,7 +2,6 @@ import Foundation
 public import VeyrandiCore
 
 extension NativeInvestmentRetainedPreparation {
-    /// Restores display facts only from the original full trusted source; it creates no intent or authority.
     public static func price(
         _ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead
     ) throws -> NativeInvestmentPricePrepared? {

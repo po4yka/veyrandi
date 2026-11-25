@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// The icon and the color of a category in its editor. The color list shows each color of the category color set
-    /// (DESIGN.md section 9) with its swatch; `nil` lasts only until the editor reads the catalog.
     struct NativeCategoryIdentityPickers: View {
         @Binding var icon: CategoryIcon
         @Binding var color: CategoryColor?

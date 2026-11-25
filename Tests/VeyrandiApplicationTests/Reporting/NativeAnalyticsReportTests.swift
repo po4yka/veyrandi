@@ -18,7 +18,6 @@ struct NativeAnalyticsScopeTests {
     }
 
     @Test func weekFollowsTheWeekStartPreference() throws {
-        // 2026-09-22 is a Tuesday.
         let monday = try NativeAnalyticsScope(range: .week, containing: day(9, 22), firstWeekday: 1)
         #expect(monday.period == (try FinancialDateRange(start: day(9, 21), end: day(9, 27))))
         let sunday = try NativeAnalyticsScope(range: .week, containing: day(9, 22), firstWeekday: 7)
@@ -124,7 +123,6 @@ struct NativeAnalyticsReportTests {
         try ExactRational(ExactDecimal(text))
     }
 
-    /// 7-13 and 14-20 Sep 2026 are the last two complete Monday weeks on 22 Sep.
     private func twoWeeks() throws -> Ledger {
         var ledger = try Ledger()
         try ledger.expense("10", on: day(9, 8), category: ledger.food)
@@ -302,7 +300,6 @@ struct NativeAnalyticsReportTests {
         try ledger.expense("1", on: day(9, 5), category: ledger.food)
         let today = try day(9, 22)
         let bounds = try NativeAnalyticsBounds(read: ledger.fixture.read(ledger.book), today: today)
-        // The fixture opening balances are records too, and an opening date bounds the stepper.
         #expect(try #require(bounds.earliest) <= day(9, 5))
         #expect(bounds.latest >= today)
     }

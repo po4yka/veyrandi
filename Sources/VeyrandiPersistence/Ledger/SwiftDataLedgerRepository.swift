@@ -8,16 +8,12 @@ public import VeyrandiCore
 final class StoredLedgerSnapshot {
     @Attribute(.unique) var spaceID: UUID
     var contents: Data
-    /// The sync order of each journal command. Empty for a book that never had one, such as a restored book;
-    /// the journal position then gives the order.
     var orders: Data
     init(spaceID: UUID, contents: Data, orders: Data = Data()) {
         self.spaceID = spaceID; self.contents = contents; self.orders = orders
     }
 }
 
-/// Local-only storage of one validated ledger aggregate and its complete replay/recovery state.
-/// Every call uses a new non-autosaving context; model objects never leave this actor.
 public actor SwiftDataLedgerRepository: LedgerRepository {
     let spaceID: SpaceID
     private let localOwner: LocalIdentity
@@ -25,7 +21,6 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     let allowsWrites: Bool
     let storageAllowsSave: Bool
     private let commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)?
-    /// Nil for a store that is never shared. A merge from sync does not pass this check: iCloud already decided.
     private let access: (any NativeSpaceAccessStore)?
     private let container: ModelContainer
     let gate: LedgerStoreGate
@@ -66,7 +61,6 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         let context = makeContext()
         let current = try load(context)
         let identity = current.identity ?? makeIdentity()
-        // A read-only repository reports a store without an identity row; only a writer creates the row.
         if current.identity == nil, allowsWrites, storageAllowsSave {
             context.insert(identity)
             do { try Task.checkCancellation(); try context.save() } catch { context.rollback(); throw error }
@@ -106,11 +100,9 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         try requireTrustedFundingBasis(command, currentBasis: currentBasis)
         let application = try current.book.applying(command, at: instant)
         let encoded = try LedgerArchive.encode(application.book)
-        // Validate the exact representation before changing the command context.
         guard try LedgerArchive.decode(encoded, spaceID: spaceID) == application.book else {
             throw LedgerPersistenceError.invalidArchive
         }
-        // The new command takes the next order after the newest command that this device has.
         var orders = try Self.orders(current.record?.orders, journal: current.book.journal)
         let newest = orders.values.max() ?? 0
         guard newest < NativeSyncCommand.maximumOrder else { throw DomainValidationError.outOfRange("sync order") }
@@ -130,7 +122,6 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
             context.rollback()
             throw error
         }
-        // The operation is durable here. Failure after this boundary leaves its prior result discoverable.
         try commitObserver?(.afterSaveBeforeAcknowledgement)
         return try .init(application: application, read: engineRead(application.book, identity: identity))
     }

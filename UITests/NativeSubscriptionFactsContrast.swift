@@ -6,7 +6,6 @@ import XCTest
 
 @MainActor
 extension NativeSubscriptionTests {
-    /// Measures only the exact money glyphs, so the black row label cannot hide a gray value failure.
     func assertSubscriptionFactsContrast(in app: XCUIApplication) async throws {
         for (identifier, value) in [
             ("native.subscription.normalized", "€15.00"),

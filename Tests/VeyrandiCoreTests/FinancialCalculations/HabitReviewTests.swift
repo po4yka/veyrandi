@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 @Suite struct HabitReviewTests {
-    // F463
     @Test func removedOccurrenceOnAPausedDateHasNoEffect() throws {
         let fixture = try HabitReviewFixture(pauses: [
             .init(start: .init(year: 2026, month: 10, day: 2), end: .init(year: 2026, month: 10, day: 2))
@@ -40,7 +39,6 @@ import VeyrandiCore
         }
     }
 
-    // F723
     @Test func effectiveOccurrenceAfterThePeriodEndIsIgnored() throws {
         let fixture = try HabitReviewFixture(days: 10)
         let inside = try fixture.occurrence(1, .avoided(estimatedCost: nil))
@@ -60,7 +58,6 @@ import VeyrandiCore
         }
     }
 
-    // G-life-9
     @Test(arguments: [(ComponentPurpose.income, false), (.expense, true), (.fee, true)])
     func consumedLinkNeedsAnExpenseOrFeeComponent(_ purpose: ComponentPurpose, _ valid: Bool) throws {
         let fixture = try HabitReviewFixture()
@@ -75,7 +72,6 @@ import VeyrandiCore
         }
     }
 
-    // F461
     @Test func futureSlotsAreUpcomingAndKeepTheStreak() throws {
         let fixture = try HabitReviewFixture(days: 31, baseline: Money("5", currency: .usd))
         let avoided = try (0..<10).map { try fixture.occurrence($0, .avoided(estimatedCost: nil)) }
@@ -91,7 +87,6 @@ import VeyrandiCore
         #expect(result.coverage == .complete)
     }
 
-    // F485: characterization of the occurrence and event lookups on a large history.
     @Test func largeHistoryKeepsExactCounts() throws {
         let fixture = try HabitReviewFixture(days: 5000)
         let events = try (0..<5000).map { _ in try fixture.event(.expense, amount: "1") }
@@ -107,7 +102,6 @@ import VeyrandiCore
         #expect(result.gaps.isEmpty)
     }
 
-    // F462
     @Test func avoidedSlotWithoutAnyEstimateIsAnUnknownEstimate() throws {
         let fixture = try HabitReviewFixture(days: 1)
         let result = try fixture.calculate(
@@ -127,7 +121,6 @@ import VeyrandiCore
         #expect(result.value?.estimatedAvoidedCost.value == .zero)
     }
 
-    // F464: a rule version is a record revision; a stated estimate freezes the past value.
     @Test func statedEstimateSurvivesABaselineEditAndTheRuleRevisionIsCaptured() throws {
         let fixture = try HabitReviewFixture(days: 2, baseline: Money("5", currency: .usd))
         let stated = try fixture.occurrence(0, .avoided(estimatedCost: Money("3", currency: .usd)))

@@ -1,7 +1,6 @@
 import UIKit
 
 enum ScreenshotDifference {
-    /// Counts pixels that change by more than 16 levels; smaller changes are rasterization noise.
     static func changedPixels(_ first: UIImage, _ second: UIImage) -> Int {
         let firstBytes = rgba(first)
         let secondBytes = rgba(second)

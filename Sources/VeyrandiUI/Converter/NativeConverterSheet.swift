@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A quick estimate in another currency. It adds no record and changes no balance (F-008).
     struct NativeConverterSheet: View {
         @Environment(\.nativeCurrencySession) private var session
         @Environment(\.amountsHidden) private var hidden
@@ -80,7 +79,6 @@
 
         private enum Outcome {
             case empty, invalid, unavailable
-            /// The saved rates are not read yet, or their read failed: that is not "no rate for this pair".
             case ratesLoading, ratesUnreadable
             case value(NativeConversion)
         }
@@ -100,7 +98,6 @@
             guard let rates = session?.value?.activeRates else {
                 return session?.isLoading == true ? .ratesLoading : .ratesUnreadable
             }
-            // The same day as the other screens: rate age and future rates follow the reference day.
             guard let today = NativeFinancialDay.current(referenceDate),
                 let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, rates: rates, today: today)
             else { return .unavailable }
@@ -169,7 +166,6 @@
 
         @ViewBuilder private var age: some View {
             HStack(spacing: 4) {
-                // A source name is data; the person's own rates get a translated label.
                 if value.isManual {
                     Text.shell("Manual rate")
                 } else {

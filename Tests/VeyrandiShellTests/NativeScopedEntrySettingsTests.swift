@@ -23,8 +23,6 @@ struct NativeScopedEntrySettingsTests {
         #expect(await accountPage.selectAccount(firstUnit, in: first))
         #expect(try await store.read().mode == .fullForm)
         #expect(Set(try await store.read().defaultUnits) == [firstUnit, secondUnit])
-        // The mode page read the preferences before the account page saved. Its own change still saves, on the
-        // newest preferences, and keeps the account that the other page chose.
         #expect(await modePage.applyMode(.amountFirst))
         #expect(!modePage.failed)
         #expect(Set(try await store.read().defaultUnits) == [firstUnit, secondUnit])

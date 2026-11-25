@@ -12,7 +12,6 @@ public enum FXVariant: Hashable, Sendable {
     case tbcOfficial
 }
 
-/// Identity of one provider response. Providers never read the currency set, so it is not part of the key.
 public struct FXCacheKey: Hashable, Sendable {
     public let source: FXSource
     public let period: FXPeriod

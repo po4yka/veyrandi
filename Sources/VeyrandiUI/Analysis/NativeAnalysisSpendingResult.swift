@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The period that a conversation reads. A chosen start day runs through the cutoff.
     enum NativeSpendingPeriodChoice: String, CaseIterable, Hashable {
         case month, week, thirtyDays, since
 
@@ -28,7 +27,6 @@
     }
 
     struct NativeSpendingPeriodPicker: View {
-        /// The start days that give a period of at most `NativeSpendingRequest.longestPeriod` days.
         static func range(_ cutoff: Date) -> ClosedRange<Date> {
             guard let day = NativeAnalysisConsent.day(cutoff),
                 let first = try? NativeSpendingRequest.earliestStart(cutoff: day),
@@ -37,7 +35,6 @@
             return start...cutoff
         }
 
-        /// A start day inside the allowed range of the cutoff.
         static func clamped(_ start: Date, cutoff: Date) -> Date {
             let range = range(cutoff)
             return min(max(start, range.lowerBound), range.upperBound)

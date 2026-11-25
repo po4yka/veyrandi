@@ -1,8 +1,6 @@
 import Foundation
 import XCTest
 
-/// The Data scope of Ask AI: Records are always on, and another domain joins only when the person turns it on. The
-/// cloud review then names each item that the request sends.
 extension NativeEntryTests {
     func testTheDataScopeAddsSubscriptionsAndTheReviewNamesThem() async {
         let app = launchShell(

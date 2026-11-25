@@ -5,7 +5,6 @@ import VeyrandiUI
 
 struct FixtureError: Error {}
 
-/// Synthetic values for the summary card tests. Money stays in canonical decimal strings.
 enum Fixture {
     static let euro = Currency.eur
     static let english = Locale(identifier: "en_GB")
@@ -37,7 +36,6 @@ enum Fixture {
         return date
     }
 
-    /// 1–24 Sep 2026.
     static func september(_ timing: DifferencePeriod.Timing = .inProgress) throws -> DifferencePeriod {
         DifferencePeriod(start: try day(2026, 9, 1), end: try day(2026, 9, 24), calendar: calendar, timing: timing)
     }
@@ -46,7 +44,6 @@ enum Fixture {
         DifferenceTotals.Side(amount: try eur(amount), isEstimated: estimated)
     }
 
-    /// Income 3410.00, expense 1378.22, Difference +2031.78, and Housing 752.50 as the largest share.
     static func referenceTotals(
         income: DifferenceTotals.Side? = nil, expense: DifferenceTotals.Side? = nil
     ) throws -> DifferenceTotals {

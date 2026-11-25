@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The row swipe actions and the row menu.
     extension TransactionsRoot {
         func editAction(_ event: LedgerEvent) -> some View {
             Button {
