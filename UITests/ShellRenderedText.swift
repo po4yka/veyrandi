@@ -169,10 +169,9 @@ extension XCTestCase {
         raw.name = "Raw native OCR observations and semantic reading"
         raw.lifetime = .keepAlways
         add(raw)
-        // Vision can leave out the space after a comma on a tinted surface. The characters show a truncation.
-        let characters: (String) -> String = { $0.filter { !$0.isWhitespace } }
+        // Vision can leave out the space after a comma on the veil; see `ShellTextReading.commaSpacing`.
         XCTAssertEqual(
-            characters(text), characters(title.lowercased()),
+            ShellTextReading.commaSpacing(text), ShellTextReading.commaSpacing(title.lowercased()),
             "The actual title pixels must contain the complete phrase without truncation.")
     }
 

@@ -184,3 +184,12 @@ The owner answered the question of the contrast gate about the system secondary 
 
 - Text on the page, the veil, and the card uses the secondary ink (`Lumen.secondaryInk`), not the system `.secondary` style, which is below 4.5:1 there in light appearance.
 - Each screen slice of `extend-surface-layers` makes this replacement on the screens that it moves. No separate change replaces all uses at once.
+
+## 2026-11-25
+
+The owner answered the question of the contrast UI tests on a page with the veil (section 9; `docs/testing.md`).
+
+- On a page that uses the veil, a contrast UI test does not run the system contrast audit. It measures each visible text of the page from its pixels, with the same floor of 4.5:1.
+- The floor is not lowered. The measurement runs on the real veil, not with Reduce Transparency.
+- A text that the measurement cannot read fails the test.
+- The system audit stays for the audit types other than contrast, and for a page with no veil.

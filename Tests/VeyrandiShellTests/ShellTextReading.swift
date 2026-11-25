@@ -10,6 +10,12 @@ enum ShellTextReading {
     }
 
     /// Selects one complete original token without changing the observed text or its native string indices.
+    /// The text with no space after a comma. Vision can leave out that space on a translucent surface. Each
+    /// other character and each other space stays in a comparison, so a truncated or changed value is not equal.
+    static func commaSpacing(_ text: String) -> String {
+        text.replacingOccurrences(of: ", ", with: ",")
+    }
+
     static func exactAmountRange(_ expected: String, in actual: String) -> Range<String.Index>? {
         guard !expected.isEmpty, let range = actual.range(of: expected),
             actual.range(of: expected, range: range.upperBound..<actual.endIndex) == nil

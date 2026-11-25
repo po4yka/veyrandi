@@ -311,6 +311,18 @@ view). The Add sheet checks complete Manual action and current-space text bounds
 inside the unobscured content viewport (`ShellEmptyStateTests`), using native scrolling
 only when that scroll surface exists. Fitting native content without a ScrollView uses
 window/chrome viewport geometry and no drag gestures; the same complete-phrase OCR applies.
+**Contrast on the veil.** On a page that uses the veil, a contrast UI test does not run the
+system contrast audit: on a translucent surface the audit reports text whose contrast is
+sufficient. The test calls `NativeExactValuePixels.assertVeilTextContrast`, which measures
+each visible text of the content from its own pixels, one line at a time, with the floor of
+4.5:1 (`ShellPixelContrast.inkRatio`: the core of the glyphs against the median of the line).
+A text with no readable line fails, and a failure names the text and its ratio. The floor
+is not lowered, and the measurement runs on the real veil, not with Reduce Transparency.
+The system audit stays for the other audit types and for a page with no veil
+(owner decision of 2026-11-25, `docs/design/decision-log.md`). Vision can leave out the
+space after a comma on the veil, so an OCR comparison uses `ShellTextReading.commaSpacing`;
+each other character and space stays in the comparison.
+
 Vision checks semantic completeness of the actual titles and descriptions in English
 and Russian, in both device appearances and orientations. Exact canonical AX labels,
 full element-capture geometry, opaque appearance checks and native crops remain required.

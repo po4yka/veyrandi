@@ -567,3 +567,38 @@ extension ShellTextReadingTests {
         #expect(pixels.intersection(keyboard).height == 1)
     }
 }
+
+@Suite("Text on the veil")
+struct ShellVeilTextTests {
+    @Test("A comparison with no space after a comma still rejects a truncated or changed value")
+    func commaSpacingKeepsEachOtherCharacter() {
+        let expected = ShellTextReading.commaSpacing("Nov 25, 2026")
+        #expect(ShellTextReading.commaSpacing("Nov 25,2026") == expected)
+        #expect(ShellTextReading.commaSpacing("Nov 25, 202") != expected)
+        #expect(ShellTextReading.commaSpacing("Nov 26, 2026") != expected)
+        #expect(ShellTextReading.commaSpacing("Nov25, 2026") != expected)
+        #expect(ShellTextReading.commaSpacing("Nov 25, 2026…") != expected)
+    }
+
+    @Test("The ink reading of a line gives the contrast of the glyph core on its ground")
+    func inkRatioOfALine() {
+        func crop(ground: UInt8, ink: UInt8, inkPixels: Int) -> [UInt8] {
+            (0..<1000).flatMap { index -> [UInt8] in
+                let value = index < inkPixels ? ink : ground
+                return [value, value, value, 255]
+            }
+        }
+        let black = ShellPixelContrast.inkRatio(rgba: crop(ground: 255, ink: 0, inkPixels: 100))
+        #expect(black.map { abs($0 - 21) < 0.01 } == true)
+        // #777777 on white is 4.48:1, below the floor; #767676 is 4.54:1.
+        let below = ShellPixelContrast.inkRatio(rgba: crop(ground: 255, ink: 0x77, inkPixels: 100))
+        #expect(below.map { $0 < 4.5 } == true)
+        let above = ShellPixelContrast.inkRatio(rgba: crop(ground: 255, ink: 0x76, inkPixels: 100))
+        #expect(above.map { $0 >= 4.5 } == true)
+        // Light text on a dark ground reads the same pair.
+        let light = ShellPixelContrast.inkRatio(rgba: crop(ground: 0, ink: 255, inkPixels: 100))
+        #expect(light.map { abs($0 - 21) < 0.01 } == true)
+        #expect(
+            ShellPixelContrast.inkRatio(rgba: Array(crop(ground: 255, ink: 0, inkPixels: 10).prefix(400))) == nil)
+    }
+}

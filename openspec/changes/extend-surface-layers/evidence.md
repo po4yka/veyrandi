@@ -134,40 +134,54 @@ Checks:
 | Command | Exit code | Result |
 | --- | --- | --- |
 | `./tools/lint.sh` | 0 | No finding |
-| `./tools/test-ios.sh unit VeyrandiShellTests` | 0 | 954 of 954 tests passed |
+| `./tools/test-ios.sh unit VeyrandiShellTests` | 0 | 956 of 956 tests passed |
 | `./tools/test-ios.sh snapshot` | 0 | 34 of 34 tests passed |
-| `./tools/test-ios.sh ui` for `NativeTransactionsTests`, `NativeGoalFundingTests`, `NativeRecordPageTests`, `NativeFinancialCaptionContrastTests`, `NativeCapitalAccessibilityTests`, `NativeCardSystemTests` | 0 for these classes | Each test of these classes passed; the runs had failures in other classes, see below |
-| `./tools/test-ios.sh ui VeyrandiUITests/NativePlanningContrastTests` | 1 | `testLightBudgetRegularLimitAndMeaningfulCaptionContrast` fails; each other test of the class passed. See below |
+| `./tools/test-ios.sh ui` for `NativeTransactionsTests`, `NativeGoalFundingTests`, `NativeRecordPageTests`, `NativeFinancialCaptionContrastTests`, `NativeCapitalAccessibilityTests`, `NativeCardSystemTests` | See "Final revision" below | Each test of these classes passed in the first runs; the final run is below |
 | `python3 tools/color_tokens.py --check --gate` | 0 | No finding |
 | `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | The change is valid |
 
-**Open: `NativePlanningContrastTests` on the veil.** The slice is not merged into `main` until the owner
-decides. Two tests of this class pass on `main` at `9a72e257` and fail with the veil:
+### Contrast UI tests on the veil (owner decision of 2026-11-25)
+
+Two tests of `NativePlanningContrastTests` pass on `main` at `9a72e257` and failed with the veil:
 `testLightGoalRegularValuesAndMeaningfulCaptionContrast` and
-`testLightBudgetRegularLimitAndMeaningfulCaptionContrast`. Both run the system contrast audit
-(`performAccessibilityAudit(for: .contrast)`) with no admitted issue, and both read text with Vision from
-the pixels of a row. The measured contrast of the text passes; the checks that fail are these:
+`testLightBudgetRegularLimitAndMeaningfulCaptionContrast`. Cause: the system contrast audit
+(`performAccessibilityAudit(for: .contrast)`) reports text on the translucent veil whose contrast is
+sufficient (the goal caption, a period header at 17.4:1, the pace caption), and the flat-color reader
+`ShellPixelContrast.read` needs one flat ground. No text was below 4.5:1.
 
-| Check that fails on the veil | Measured | Change in the test support (second commit of the branch) |
+Decision (`docs/design/decision-log.md`, rule in `docs/testing.md`, "Contrast on the veil"): on a page with the
+veil, the test measures each visible text from its pixels with the floor of 4.5:1, on the real veil.
+
+| Change | Where | Reason |
 | --- | --- | --- |
-| System audit, goal caption "Saving a goal does not assign cash." | 5.0:1 | The audit admits an issue only when `NativeExactValuePixels.admitsMeasuredText` measures at least 4.5:1 for the one text of the element |
-| System audit, budget period header | 17.4:1 | The same |
-| System audit, dark budget, caption "Nov 25 – Dec 24, 2026 · EUR" (one run of two) | Not measured | The same, after the two existing admissions |
-| `completeLightText`: title canvas above 230 | Canvas 227 | The floor is 200; a dark canvas is below 50 |
-| `assertRenderedShellText`: OCR text equal to the label | Vision reads "Nov 25,2026" for "Nov 25, 2026" | The comparison ignores spaces |
-| `exactValue`: the value occurs one time in its row | The same reading | A reading that is equal with no spaces gives the box of the observation |
+| `assertVeilTextContrast` measures each static text and each button text of the page content, one OCR line at a time, with `ShellPixelContrast.inkRatio` (the one percent of the pixels farthest from the median ground of the line). A text with no readable line fails. A failure names the text and the ratio | `UITests/NativeExactValuePixels.swift`, `Tests/VeyrandiShellTests/ShellPixelContrast.swift` | Replaces the system contrast audit in the light goal test and the light budget test. The small caption "Nov 25 – Dec 24, 2026 · EUR" gives 5.07:1: the reading needs no flat glyph core, which that size does not have |
+| The dark budget test keeps its audit and its two admissions; each other contrast issue of the audit is admitted, and `assertVeilTextContrast` runs after it | `UITests/NativePlanningContrastTests.swift` | The admissions hold state that the later steps of the test check |
+| `dateInterval` reads each date, the delimiter, and the interval with `inkRatio` | `UITests/NativeExactValuePixels.swift` | The flat-color reader gave 1.06:1 for the delimiter on the veil, the difference of two veil colors |
+| `completeLightText`: light canvas floor 230 → 200 | `UITests/NativeExactValuePixels.swift` | Kept. It is a check of the appearance before OCR, not of contrast: the neutral light is behind the title of a pushed page (measured 227), and a dark canvas is below 50 |
+| `assertRenderedShellText` and `exactValue` compare with `ShellTextReading.commaSpacing` | `UITests/ShellRenderedText.swift`, `UITests/NativeExactValuePixels.swift`, `Tests/VeyrandiShellTests/ShellTextReading.swift` | Vision reads "Nov 25,2026" for "Nov 25, 2026" on the veil. Only a space after a comma is ignored; the first version ignored each space and is replaced |
 
-With these changes the goal test and the dark budget test pass. The light budget test still fails: the system
-audit reports the caption "Nov 25 – Dec 24, 2026 · EUR" of the pace section, and `admitsMeasuredText` cannot
-measure its small glyphs. The pixels of that caption give 5.05:1 (ink (100, 101, 110) on (236, 239, 251)).
+The system audit stays for the other audit types (`budgetElementAudits`) and for each page with no veil.
 
-These changes make assertions less strict, so they need an owner decision. Alternatives: keep the strict
-audit and give these tests an opaque surface (Reduce Transparency), or replace the system audit on a veil page
-with the pixel measurement of each text.
+| Check | Command | Exit code | Result |
+| --- | --- | --- | --- |
+| The comma comparison rejects a truncated or changed value; the ink reading is 21:1 for black on white, below 4.5:1 for `#777777`, and nil for a crop with too few pixels | `./tools/test-ios.sh unit VeyrandiShellTests/ShellVeilTextTests VeyrandiShellTests/ShellTextReadingTests` | 0 | 52 of 52 tests passed |
+| Mutation: the goal caption ink at 60 % opacity | `./tools/test-ios.sh ui "VeyrandiUITests/NativePlanningContrastTests/testLightGoalRegularValuesAndMeaningfulCaptionContrast()"` | 1 | The test fails and names the pair: "The text "Saving a goal does not assign cash." has 2.37:1 on the veil; the floor is 4.5:1." The ink was restored after the run |
+| Readings of the light budget page | Attachment "Light budget pixel contrast of each text" | 0 | 25 readings; the lowest are the captions at 5.06:1 to 5.94:1, each other text is above 18:1 |
+| Final revision | `./tools/test-ios.sh ui` for `NativePlanningContrastTests` and the six other classes of the table of checks | See the result | `NativePlanningContrastTests` 3 of 3, `NativeGoalFundingTests` 2 of 2, `NativeRecordPageTests` 6 of 6, and `NativeCardSystemTests` 4 of 4 passed in one run that the 45-minute limit of the build slot stopped (exit code 137). `NativeTransactionsTests`: exit code 0, 6 of 6. `NativeFinancialCaptionContrastTests` with `NativeCapitalAccessibilityTests`: exit code 1, one failure, see "Known failures outside this slice" |
+| Final revision | `./tools/analyze.sh --changed-since refs/heads/main` | 0 | No finding in a changed file |
 
-Known failure outside this slice: `NativeAccountRowIdentityTests` fails in the setup form ("Neither element
-nor any descendant has keyboard focus" at `native.setup.opening`). It fails in the same way on `main` at
-`9a72e257` (`./tools/test-ios.sh ui` for this class in a work tree of `main`, exit code 1).
+Limit of the measurement: a row that speaks as one element is also measured line by line from its pixels, so a
+reading names the label of the whole element. A button with a symbol and no text is not measured.
+
+Known failures outside this slice:
+
+- `NativeFinancialCaptionContrastTests/testOverviewRegularCaptionsMeetLightContrastFloor()` measures captions of
+  the Overview root with the flat-color reader. It is not stable on `main` at `9a72e257`: three runs in a work
+  tree of `main` gave pass, pass, and fail (1.08:1). On the branch it passed one time and failed two times
+  (1.07:1 and 4.43:1). This slice does not change the Overview root. The root needs the rule of the veil too.
+- `NativeAccountRowIdentityTests` fails in the setup form ("Neither element nor any descendant has keyboard focus" at
+  `native.setup.opening`). It fails in the same way on `main` at `9a72e257` (`./tools/test-ios.sh ui` for this
+  class in a work tree of `main`, exit code 1).
 
 Corrections during the slice:
 

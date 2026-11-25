@@ -19,7 +19,8 @@ enum NativeExactValuePixels {
         brightness.sort()
         let median = try XCTUnwrap(brightness.isEmpty ? nil : brightness[brightness.count / 2])
         XCTAssertEqual(nonopaque, 0, "The actual rendered title canvas must be opaque.")
-        // The neutral light of a pushed page is behind the title, so the canvas is light, not white.
+        // This is a check of the appearance before OCR, not of contrast. The neutral light of a pushed page is
+        // behind the title (measured 227), so the canvas is light, not white; a dark canvas is below 50.
         XCTAssertGreaterThan(median, 200, "The actual title canvas must be light before OCR.")
         retainInterval(
             XCTAttachment(string: "Median opaque sRGB channel mean: \(median); nonopaque pixels: \(nonopaque)"),
@@ -97,7 +98,9 @@ enum NativeExactValuePixels {
         ]
         for (index, box) in (boxes + [observation.boundingBox]).enumerated() {
             let pixels = try glyphs(in: image, box: box)
-            let ratio = try contrast(pixels)
+            // The interval is on the veil, which is not one flat color: the reading is the ink of the line.
+            let ratio = try XCTUnwrap(
+                ShellPixelContrast.inkRatio(rgba: try rgba(pixels)), "Each component needs pixels to measure.")
             retainInterval(XCTAttachment(image: UIImage(cgImage: pixels)), name: components[index] + " actual glyphs")
             let source = index < ranges.count ? String(candidate.string[ranges[index]]) : candidate.string
             retainInterval(
@@ -145,7 +148,7 @@ enum NativeExactValuePixels {
                 let rectangle = try candidate.boundingBox(for: range)
             {
                 boxes.append(rectangle.boundingBox)
-            } else if candidate.string.filter({ !$0.isWhitespace }) == expected.filter({ !$0.isWhitespace }) {
+            } else if ShellTextReading.commaSpacing(candidate.string) == ShellTextReading.commaSpacing(expected) {
                 // Vision can leave out the space after a comma on the veil; the observation is the whole value.
                 boxes.append(observation.boundingBox)
             }
@@ -222,22 +225,53 @@ enum NativeExactValuePixels {
 }
 
 extension NativeExactValuePixels {
-    /// The system audit reads the edge of the translucent veil in the frame of a row as a part of its text. An
-    /// issue is admitted only when the one text of its element has at least 4.5:1 in the actual pixels. It records
-    /// no failure of its own: an issue that it does not admit fails the audit.
-    @MainActor static func admitsMeasuredText(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
-        guard issue.auditType == .contrast, let element = issue.element, element.exists,
-            let pixels = element.screenshot().image.cgImage
-        else { return false }
+    /// The contrast check of a page on the veil (docs/testing.md, "Contrast on the veil"). The system contrast
+    /// audit gives wrong reports on a translucent surface, so each visible text of the content is measured from
+    /// its own pixels, one line at a time, with the floor of 4.5:1. A text with no readable line fails. A button
+    /// with a symbol and no text has no line and is not measured; a disabled control is not measured.
+    @MainActor static func assertVeilTextContrast(
+        in content: XCUIElement, app: XCUIApplication, name: String, file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let window = app.windows.firstMatch.frame
+        let top = app.navigationBars.firstMatch.exists ? app.navigationBars.firstMatch.frame.maxY : window.minY
+        let bottom = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : window.maxY
+        let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
+        let texts = content.descendants(matching: .staticText).allElementsBoundByIndex.map { ($0, true) }
+        let buttons = content.descendants(matching: .button).allElementsBoundByIndex.map { ($0, false) }
+        var readings: [String] = []
+        for (element, isText) in texts + buttons {
+            guard element.exists, element.isEnabled, !element.label.isEmpty, !element.frame.isEmpty,
+                viewport.contains(element.frame), let pixels = element.screenshot().image.cgImage
+            else { continue }
+            let lines = textLines(in: pixels)
+            if lines.isEmpty, isText {
+                XCTFail("The text \"\(element.label)\" has no line that Vision can read.", file: file, line: line)
+            }
+            for glyphs in lines {
+                guard let bytes = try? rgba(glyphs), let ratio = ShellPixelContrast.inkRatio(rgba: bytes) else {
+                    XCTFail("The text \"\(element.label)\" cannot be measured.", file: file, line: line)
+                    continue
+                }
+                let value = (ratio * 100).rounded() / 100
+                readings.append("\(value):1 \(element.label)")
+                XCTAssertGreaterThanOrEqual(
+                    ratio, 4.5, "The text \"\(element.label)\" has \(value):1 on the veil; the floor is 4.5:1.",
+                    file: file, line: line)
+            }
+        }
+        XCTAssertFalse(readings.isEmpty, "The page must show text to measure.", file: file, line: line)
+        retainInterval(
+            XCTAttachment(string: readings.joined(separator: "\n")), name: name + " pixel contrast of each text")
+    }
+
+    /// The crop of each line of text that Vision reads in the image.
+    private static func textLines(in image: CGImage) -> [CGImage] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
         request.recognitionLanguages = ["en-US"]
-        try? VNImageRequestHandler(cgImage: pixels, options: [:]).perform([request])
-        guard let observations = request.results, observations.count == 1,
-            let glyphs = try? glyphs(in: pixels, box: observations[0].boundingBox), let bytes = try? rgba(glyphs),
-            let reading = ShellPixelContrast.read(rgba: bytes, width: glyphs.width, height: glyphs.height)
-        else { return false }
-        return reading.flatCoreCount >= 12 && reading.ratio >= 4.5
+        try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        return (request.results ?? []).compactMap { try? glyphs(in: image, box: $0.boundingBox) }
     }
 
     /// Detects all text without expected words and returns final boxes on the matching original-pixel crop.
