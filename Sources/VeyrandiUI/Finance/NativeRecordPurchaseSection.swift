@@ -69,7 +69,7 @@
                         if !hidden, let actual = event.components.first?.amount,
                             let variance = try? NativeWaitDecisions.variance(wait, actual: actual)
                         {
-                            Text(verbatim: text.signed(variance)).monospacedDigit()
+                            Text(verbatim: text.signed(variance)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
                     } label: {
                         Text(verbatim: wait.name)
@@ -94,7 +94,7 @@
                         reviewing = purchase
                     } label: {
                         LabeledContent {
-                            Text.shell(stored.answer?.label ?? "Not answered")
+                            Text.shell(stored.answer?.label ?? "Not answered").foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Was it worth it?")
                         }
@@ -102,7 +102,7 @@
                     .accessibilityIdentifier("native.transaction.worthIt")
                     if let returnBy = stored.returnBy {
                         LabeledContent {
-                            Text(verbatim: text.day(returnBy))
+                            Text(verbatim: text.day(returnBy)).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Return by")
                         }

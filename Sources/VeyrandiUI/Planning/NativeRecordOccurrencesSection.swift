@@ -26,12 +26,12 @@
                     ForEach(links) { link in
                         VStack(alignment: .leading, spacing: 2) {
                             LabeledContent {
-                                Text(verbatim: text.money(link.payment.amount))
+                                Text(verbatim: text.money(link.payment.amount)).foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: text.name(link.occurrence.name))
                             }
                             Text(verbatim: text.date(link.occurrence.dueDate))
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                             if link.payment.coverage != nil {
                                 Button {
                                     Task { await unlink(link) }
@@ -53,7 +53,7 @@
                         }
                     }
                 } header: {
-                    Text.shell("Plans")
+                    Text.shell("Plans").foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityIdentifier("native.record.occurrences")
             }

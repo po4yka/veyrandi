@@ -169,8 +169,10 @@ extension XCTestCase {
         raw.name = "Raw native OCR observations and semantic reading"
         raw.lifetime = .keepAlways
         add(raw)
+        // Vision can leave out the space after a comma on the veil; see `ShellTextReading.commaSpacing`.
         XCTAssertEqual(
-            text, title.lowercased(), "The actual title pixels must contain the complete phrase without truncation.")
+            ShellTextReading.commaSpacing(text), ShellTextReading.commaSpacing(title.lowercased()),
+            "The actual title pixels must contain the complete phrase without truncation.")
     }
 
     private func renderedTitlePixelCrop(

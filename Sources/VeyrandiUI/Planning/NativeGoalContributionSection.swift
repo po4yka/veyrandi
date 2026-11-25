@@ -26,14 +26,16 @@
                             assign(suggestion.amount, suggestion.month)
                         } label: {
                             LabeledContent {
-                                Text(verbatim: shown(suggestion.amount)).monospacedDigit()
+                                Text(verbatim: shown(suggestion.amount)).monospacedDigit().foregroundStyle(
+                                    Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Suggested this month")
                             }
                         }
                         .accessibilityIdentifier("native.goal.suggestion").nativeWriteControl()
                     } footer: {
-                        Text.shell("A suggestion is not assigned until you review it.")
+                        Text.shell("A suggestion is not assigned until you review it.").foregroundStyle(
+                            Lumen.secondaryInk)
                     }
                 }
                 let history = NativeGoalContributions.history(of: source, in: book)
@@ -41,7 +43,7 @@
                     Section {
                         ForEach(history) { entry in row(entry, book: book) }
                     } header: {
-                        Text.shell("Contributions")
+                        Text.shell("Contributions").foregroundStyle(Lumen.secondaryInk)
                     }
                     .sheet(item: $release) { route in NativeGoalReleaseForm(route: route) }
                 }
@@ -91,18 +93,18 @@
                     Text(verbatim: shown(entry.allocation.assignment.money)).monospacedDigit()
                 }
                 Text(verbatim: sourceName(entry.allocation.assignment.source, book: book))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 if entry.allocation.assignment.protected {
-                    Text.shell("Protected").font(.footnote).foregroundStyle(.secondary)
+                    Text.shell("Protected").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 ForEach(entry.releases, id: \.id) { use in
-                    Text(verbatim: releaseText(use)).font(.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: releaseText(use)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 if entry.isReversed {
-                    Text.shell("Reversed").font(.footnote).foregroundStyle(.secondary)
+                    Text.shell("Reversed").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 } else if entry.remaining != entry.allocation.assignment.money {
                     Text(verbatim: String(localized: "\(shown(entry.remaining)) remains", locale: locale))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
