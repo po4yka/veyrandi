@@ -38,6 +38,7 @@
                 ForEach(event.content.classifications, id: \.id) { part in
                     LabeledContent {
                         Text(verbatim: Localizer(locale: locale).money(part.amount)).monospacedDigit()
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         if let name = book.catalog.categories.first(where: { $0.id == part.category?.id })?.name {
                             Text(verbatim: name)
@@ -51,15 +52,16 @@
                 ForEach(NativeRecordSplit.transferParts(of: event), id: \.id) { part in
                     LabeledContent {
                         Text(verbatim: Localizer(locale: locale).money(part.amount)).monospacedDigit()
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Transfer to \(destination(of: part, in: book))")
                     }
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                Text.shell("Parts")
+                Text.shell("Parts").foregroundStyle(Lumen.secondaryInk)
             } footer: {
-                Text.shell("To change a part, undo the split first.")
+                Text.shell("To change a part, undo the split first.").foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityIdentifier("native.transaction.split")
         }
@@ -91,6 +93,7 @@
                     if !hidden, let net = try? NativePurchaseRefund.remaining(of: event, in: book) {
                         LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(net)).monospacedDigit()
+                                .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Net")
                         }
@@ -98,7 +101,7 @@
                         .accessibilityIdentifier("native.transaction.refundNet")
                     }
                 } header: {
-                    Text.shell("Refunds")
+                    Text.shell("Refunds").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
@@ -117,7 +120,7 @@
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.transaction.purchase")
                 } header: {
-                    Text.shell("Refund of")
+                    Text.shell("Refund of").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

@@ -134,33 +134,47 @@
         var body: some View {
             if let name = author {
                 LabeledContent {
-                    Text(verbatim: name)
+                    Text(verbatim: name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Added by")
                 }
                 .accessibilityIdentifier("native.transaction.author")
             }
-            if participant != nil, author == nil {
-                Color.clear.frame(height: 0).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden).accessibilityHidden(true)
-                    .task(id: participant) {
-                        // The members come from iCloud; they load once when a record of another member opens.
-                        if sharing?.overview.members.isEmpty == true { await sharing?.load() }
-                    }
-            }
-        }
-
-        private var participant: String? {
-            guard let sync, let book = ledger.book, let device = NativeRecordAuthor.deviceID(of: event, in: book)
-            else { return nil }
-            return sync.status.authors[device]
         }
 
         private var author: String? {
-            guard let sharing, let participant,
+            guard let sharing, let participant = NativeRecordAuthor.participant(of: event, sync: sync, ledger: ledger),
                 let member = sharing.overview.members.first(where: { $0.id == participant }), !member.isCurrentUser
             else { return nil }
             return member.name
+        }
+    }
+
+    extension NativeRecordAuthor {
+        /// The iCloud participant that added the record; nil in a private book.
+        @MainActor
+        static func participant(
+            of event: EntityID<LedgerEvent>, sync: NativeSyncSession?, ledger: NativeLedgerSession
+        ) -> String? {
+            guard let sync, let book = ledger.book, let device = deviceID(of: event, in: book) else { return nil }
+            return sync.status.authors[device]
+        }
+    }
+
+    /// Loads the members of a shared book for `NativeRecordAuthorRow`. It is a modifier of a visible row, so the
+    /// section has no empty row for the load and its veil keeps its shape.
+    struct NativeRecordAuthorLoad: ViewModifier {
+        let event: EntityID<LedgerEvent>
+        @Environment(\.nativeSharingSession) private var sharing
+        @Environment(\.nativeSyncSession) private var sync
+        @Environment(NativeLedgerSession.self) private var ledger
+
+        func body(content: Content) -> some View {
+            let participant = NativeRecordAuthor.participant(of: event, sync: sync, ledger: ledger)
+            content.task(id: participant) {
+                // The members come from iCloud; they load once when a record of a shared book opens.
+                if participant != nil, sharing?.overview.members.isEmpty == true { await sharing?.load() }
+            }
         }
     }
 
