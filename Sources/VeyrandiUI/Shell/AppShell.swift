@@ -47,6 +47,7 @@
                 recordNotice.clear(); budgetNotice.clear()
             }
             .shellEnvironment(state)
+            .modifier(ShellClockModifier(state: state))
             .modifier(NativeWindowWidthReader())
             .task { if ledger.book == nil { await ledger.load() } }
         }
@@ -167,6 +168,21 @@
             content.environment(state)
                 .environment(\.amountsHidden, state.amountsHidden)
                 .tint(ShellTint.color(for: palette))
+        }
+    }
+
+    private struct ShellClockModifier: ViewModifier {
+        let state: ShellState
+        @Environment(\.scenePhase) private var scenePhase
+        private static let timeChange = NotificationCenter.default.publisher(
+            for: UIApplication.significantTimeChangeNotification)
+
+        func body(content: Content) -> some View {
+            content
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { state.setClock(Date()) }
+                }
+                .onReceive(Self.timeChange) { _ in state.setClock(Date()) }
         }
     }
 #endif

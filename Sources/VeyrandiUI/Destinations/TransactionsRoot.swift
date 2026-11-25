@@ -44,7 +44,7 @@
             let rowEditing: Bool
         }
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate ?? shell.now) }
 
         private var resultsKey: ResultsKey? {
             guard let book = ledger.book, let today else { return nil }
@@ -59,7 +59,7 @@
         }
 
         private var query: NativeTransactionQuery { shell.transactions.query }
-        private var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate) }
+        private var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate ?? shell.now) }
         private var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
         /// True when the month, not a filter or Search, sets the dates of the list.
         private var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }

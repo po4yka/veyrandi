@@ -21,11 +21,16 @@ public struct NativeTransactionTotals: Hashable, Sendable {
 
     /// With a Category filter, a split record counts only its shares in that category, as the reports do
     /// (`ReportRowSelection`): the total of "Food" is not the whole receipt.
-    public init(records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>? = nil) throws {
+    public init(
+        records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>? = nil, everyCurrency: Bool = false
+    ) throws {
         var sides: [Currency: (income: ExactDecimal, expense: ExactDecimal)] = [:]
         for event in records where !event.content.annotations.excludedFromReports {
             for component in event.components {
                 let flow = try ReportFlow.kind(component: component, movements: event.movements)
+                if everyCurrency, category == nil, sides[component.amount.currency] == nil {
+                    sides[component.amount.currency] = (.zero, .zero)
+                }
                 guard flow.income || flow.expense || flow.refund else { continue }
                 var amount = component.amount.amount
                 if let category {
@@ -74,7 +79,7 @@ extension NativeTransactionQuery {
         return try .init(
             days: Self.days(of: records, category: category),
             plans: plans(in: book, locale: locale, amountsHidden: amountsHidden, today: today),
-            totals: .init(records: records, category: category))
+            totals: .init(records: records, category: category, everyCurrency: true))
     }
 
     public func days(

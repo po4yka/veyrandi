@@ -14,7 +14,7 @@
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(ShellState.self) private var shell
 
-        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
+        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell.now) }
         private var scope: NativeAnalyticsScope? {
             session.scope(today: today, referenceDate: referenceDate, locale: locale)
         }
@@ -129,8 +129,9 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(ShellState.self) private var shell: ShellState?
 
-        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
+        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell?.now ?? Date()) }
 
         private var bounds: NativeAnalyticsBounds? {
             guard let read = ledger.financialRead, let today else { return nil }

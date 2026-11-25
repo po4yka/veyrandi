@@ -80,10 +80,11 @@
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(ShellState.self) private var shell: ShellState?
         @State private var session = NativeAnalyticsSession()
         @State private var loaded: NativeAnalyticsInput?
 
-        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
+        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell?.now ?? Date()) }
         private var firstWeekday: Int {
             NativeAnalyticsSession.firstWeekday(referenceDate: referenceDate, locale: locale)
         }

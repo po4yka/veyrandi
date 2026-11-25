@@ -64,6 +64,13 @@ public final class ShellState {
         pendingAIScope = .init(start: start)
         open(.analytics(.askAI))
     }
+    public private(set) var now = Date()
+
+    public func setClock(_ date: Date) {
+        let followed = Calendar.current.isDate(overviewMonth, equalTo: now, toGranularity: .month)
+        now = date
+        if followed { overviewMonth = date }
+    }
     /// The month that Overview shows. A relaunch returns to the current month.
     public var overviewMonth: Date
     /// The query, filters, search presentation, and selection of Transactions.

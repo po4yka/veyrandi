@@ -193,3 +193,14 @@ The owner answered the question of the contrast UI tests on a page with the veil
 - The floor is not lowered. The measurement runs on the real veil, not with Reduce Transparency.
 - A text that the measurement cannot read fails the test.
 - The system audit stays for the audit types other than contrast, and for a page with no veil.
+
+The owner answered the open questions of the period row change (section 3; the `app-shell` contract).
+
+- With more than one space, the avatar keeps the label "Space: <name>", because it is the space menu. With one space, the label stays "Settings · <name>".
+- The header of the iPad sidebar keeps the label "Space: <name>" as an exception.
+- Overview, Transactions, and Analytics use one clock for "today", so they name the same current month after midnight.
+- A currency that has only transfers in the period has a summary tile on Transactions, with an income of zero and an expense of zero.
+- After a rotation or a text size change, Add in the collapsed bar gets its form again; it does not wait for the top of the root.
+- The by-hand VoiceOver check is the evidence for the adjustable action of the period row; XCUITest cannot send that adjustment.
+- The collapsed bar shows the period as the system navigation subtitle: small and in the secondary style, below the title. The owner compared five SwiftUI variants; the earlier toolbar subtitle item drew the period larger than the title.
+

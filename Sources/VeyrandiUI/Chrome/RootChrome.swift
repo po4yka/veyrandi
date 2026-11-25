@@ -71,6 +71,7 @@
         let isSearchPresented: Binding<Bool>
         var mood: LumenMood = .neutral
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.dismissSearch) private var dismissSearch
         @State private var isHeaderVisible = true
         @State private var periodName: String?
@@ -109,12 +110,27 @@
                 .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
                     barWidth = width
                 }
+                .onChange(of: textSize) { _, _ in measureAddAgain() }
+                .onChange(of: horizontalSizeClass) { _, _ in measureAddAgain() }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
+                .navigationSubtitle(Text(verbatim: collapsedPeriod ?? ""))
                 .toolbarTitleDisplayMode(
                     destination == .transactions && isSearchPresented.wrappedValue && horizontalSizeClass == .regular
                         ? .inline : .large
                 )
                 .toolbar { toolbar }
+        }
+
+        private var headerShown: Bool { periodName == nil ? !isPastTitle : isHeaderVisible }
+
+        private func measureAddAgain() {
+            let showsWord = headerShown || itemWidths.wordFits(titleWidth: inlineTitleWidth, barWidth: barWidth)
+            if !showsWord { itemWidths.addWord = nil }
+        }
+
+        private var collapsedPeriod: String? {
+            let searching = destination == .transactions && isSearchPresented.wrappedValue
+            return headerShown || searching ? nil : periodName
         }
 
         @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -134,8 +150,7 @@
                     isSearchPresented: isSearchPresented,
                     isRegularWidth: horizontalSizeClass == .regular,
                     // A root with a period row measures the row; another root reads its scroll position.
-                    isHeaderVisible: periodName == nil ? !isPastTitle : isHeaderVisible,
-                    periodName: periodName,
+                    isHeaderVisible: headerShown,
                     titleWidth: inlineTitleWidth,
                     barWidth: barWidth,
                     itemWidths: $itemWidths
@@ -143,13 +158,11 @@
             }
         }
 
-        /// The lines of the inline title in the text styles of the bar. With a subtitle, the bar shows the title
-        /// in the smaller style. The bar scales its text with the text size up to xxL.
         private var inlineTitleMeasure: some View {
             VStack {
                 Text.shell(LocalizedStringKey(destination.titleKey))
-                    .font(periodName == nil ? .headline : .subheadline.weight(.semibold))
-                if let periodName { Text(verbatim: periodName) }
+                    .font(.headline)
+                if let periodName { Text(verbatim: periodName).font(.subheadline) }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .fixedSize()

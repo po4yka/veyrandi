@@ -13,7 +13,8 @@ import subprocess
 import sys
 import unittest
 
-BATCH = 16
+# Sixteen slow CI tests in one batch ran for 53 s and set the duration; four per batch gave 38 s on eight workers.
+BATCH = 4
 directory = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent / 'tests').resolve()
 # Script entry does not add caller CWD, unlike the original python -m unittest command.
 sys.path.insert(0, str(pathlib.Path.cwd()))

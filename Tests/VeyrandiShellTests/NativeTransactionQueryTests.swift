@@ -432,6 +432,17 @@ struct NativeTransactionQueryTests {
     }
 }
 
+extension NativeTransactionQueryTests {
+    @Test("The summary of the root gives a currency with only a transfer a line of zeros")
+    func transferOnlyCurrency() throws {
+        let fixture = try TransactionQueryFixture()
+        let zero = try Money("0", currency: .eur)
+        #expect(
+            try NativeTransactionTotals(records: [fixture.transfer], everyCurrency: true).lines
+                == [.init(income: zero, expense: zero, difference: zero)])
+    }
+}
+
 private struct TransactionQueryFixture {
     let space = SpaceID()
     let today: FinancialDate

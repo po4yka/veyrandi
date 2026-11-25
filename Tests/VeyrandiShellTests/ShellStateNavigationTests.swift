@@ -93,4 +93,20 @@ struct ShellStateNavigationTests {
         let decoded = try decoder.decode([RootDestination: [ShellRoute]].self, from: encoder.encode(stacks))
         #expect(decoded == stacks)
     }
+
+    @Test("The clock moves the Overview month only when Overview showed the month of the earlier clock")
+    func clockMovesTheFollowedMonth() throws {
+        let state = makeShellState()
+        let next = try #require(Calendar.current.date(byAdding: .month, value: 1, to: state.now))
+        state.setClock(next)
+        #expect(state.now == next)
+        #expect(state.overviewMonth == next)
+
+        let selected = try #require(Calendar.current.date(byAdding: .month, value: -3, to: next))
+        state.overviewMonth = selected
+        let later = try #require(Calendar.current.date(byAdding: .month, value: 1, to: next))
+        state.setClock(later)
+        #expect(state.now == later)
+        #expect(state.overviewMonth == selected)
+    }
 }

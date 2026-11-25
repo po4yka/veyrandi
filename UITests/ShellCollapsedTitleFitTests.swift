@@ -39,6 +39,30 @@ final class ShellCollapsedTitleFitTests: XCTestCase {
         XCTAssertEqual(add.frame.width, wordWidth, accuracy: 1, "Add must keep its word when the word fits.")
     }
 
+    func testRotationGivesTheCollapsedAddItsFormAgain() {
+        let app = launchShell(
+            ShellLaunch.russian
+                + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        let (add, wordWidth) = collapse(.overview, in: app)
+        XCTAssertLessThan(add.frame.width, wordWidth, "Portrait has no room for the word in Russian.")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
+        let wide = NSPredicate { _, _ in abs(add.frame.width - wordWidth) <= 1 }
+        expectation(for: wide, evaluatedWith: nil)
+        waitForExpectations(timeout: shellTimeout)
+        XCTAssertFalse(app.shellElement("shell.toolbar.avatar").isHittable, "The bar must stay collapsed.")
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(waitForShellWindow(in: app, landscape: false))
+        let narrow = NSPredicate { _, _ in add.frame.width < wordWidth - 1 }
+        expectation(for: narrow, evaluatedWith: nil)
+        waitForExpectations(timeout: shellTimeout)
+    }
+
     /// Scrolls the root until the avatar leaves the bar. Returns Add and its width at the top of the root.
     private func collapse(_ root: ShellRoot, in app: XCUIApplication) -> (add: XCUIElement, wordWidth: CGFloat) {
         selectShellRoot(root, in: app)
