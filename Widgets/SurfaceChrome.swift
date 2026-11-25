@@ -53,7 +53,6 @@ struct SurfacePage {
     let content: SystemSurfaceContent
     /// Never `locked`: a locked snapshot has no content.
     let disclosure: SystemSurfaceDisclosure
-    let audience: SystemSurfaceAudience
     let family: WidgetFamily
     /// The financial day of the entry. Day counts use it, not the snapshot day.
     let day: FinancialDate
@@ -69,15 +68,15 @@ struct SurfacePage {
     var precision: SystemSurfaceText.Precision { isCompact ? .whole : .exact }
     var heroSize: CGFloat { family == .systemSmall ? 34 : 36 }
     var isHidden: Bool { disclosure == .hidden }
-    var isGeneric: Bool { disclosure == .generic }
-    /// Permitted figures on a surface that others can see while the iPhone is locked.
-    var isSensitive: Bool { disclosure == .shown && audience != .homeScreen }
+    /// Amounts and names that the system covers on a locked device. It is the same on each surface: Today View
+    /// shows a Home Screen widget on a locked device, and an inner false value must not cancel the mark of the root.
+    var isSensitive: Bool { disclosure == .shown }
     var isStale: Bool { SystemSurfaceDisplay.isStale(snapshot, on: day) }
     /// The caption for the day of the values. The values are those of the snapshot day; an entry of a later day
     /// names that day and never calls old values today.
     var valuesDay: String { snapshot.day == day ? text("Today") : text.dayMonth(snapshot.day) }
     var time: String { text.time(snapshot.generatedAt, timeZoneID: snapshot.timeZoneID) }
-    var space: String { isGeneric ? "" : content.spaceName }
+    var space: String { content.spaceName }
     /// The compact space identifier of a small widget.
     var spaceInitial: String { space.first.map { String($0).uppercased() } ?? "" }
     var currency: String { content.reportingCurrency }
@@ -94,14 +93,13 @@ struct SurfacePage {
 
     /// An amount, or its mask in hidden mode.
     func amount(_ amount: SystemSurfaceAmount?, signed: Bool = false) -> String? {
-        if isGeneric { return nil }
         if isHidden { return text.mask(currencyCode: currency) }
         return amount.map { text.money($0, precision: precision, signed: signed) }
     }
 
-    /// "{name}, {space}: {period}, amounts hidden".
-    func hiddenLabel(_ block: SurfaceBlock, period: String) -> String {
-        text("\(block.name(text)), \(space): \(period), amounts hidden")
+    /// "{name}, {space}: {period}, amounts hidden". `name` is the name on the header when it is not the block name.
+    func hiddenLabel(_ block: SurfaceBlock, name: String? = nil, period: String) -> String {
+        text("\(name ?? block.name(text)), \(space): \(period), amounts hidden")
     }
 }
 
@@ -112,17 +110,9 @@ struct SurfaceWidgetView<Ready: View>: View {
     let entry: SurfaceEntry
     @ViewBuilder let ready: (SurfacePage) -> Ready
     @Environment(\.widgetFamily) private var family
-    @Environment(\.widgetRenderingMode) private var renderingMode
-    @Environment(\.showsWidgetContainerBackground) private var showsBackground
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isAccessory: Bool { [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) }
-
-    private var audience: SystemSurfaceAudience {
-        .widget(
-            accessory: isAccessory, small: family == .systemSmall, showsBackground: showsBackground,
-            accented: renderingMode == .accented, vibrant: renderingMode == .vibrant)
-    }
 
     var body: some View {
         let snapshot = currentSnapshot
@@ -151,7 +141,7 @@ struct SurfaceWidgetView<Ready: View>: View {
             case .ready:
                 if let content = entry.selection.content(in: snapshot) {
                     let page = page(snapshot, content: content, text: text)
-                    ready(page).privacySensitive(page.disclosure == .shown)
+                    ready(page).privacySensitive(page.isSensitive)
                 } else {
                     notice(text, kind: .unavailable(.calculationFailed))
                 }
@@ -171,8 +161,7 @@ struct SurfaceWidgetView<Ready: View>: View {
         let zone = TimeZone(identifier: snapshot.timeZoneID) ?? .current
         let day = SystemSurfaceDisplay.financialDay(entry.date, timeZone: zone).map { max($0, snapshot.day) }
         return SurfacePage(
-            snapshot: snapshot, content: content,
-            disclosure: SystemSurfaceDisplay.disclosure(snapshot, audience: audience), audience: audience,
+            snapshot: snapshot, content: content, disclosure: SystemSurfaceDisplay.disclosure(snapshot),
             family: family, day: day ?? snapshot.day, text: text, typeSize: typeSize)
     }
 }

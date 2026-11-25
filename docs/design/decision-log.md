@@ -162,6 +162,11 @@ The owner reviewed SwiftUI prototypes of the top of a root and selected the plai
 
 ## 2026-11-24
 
+The owner answered the open point of the widget amounts decision of 2026-11-22.
+
+- Hidden mode and the app lock reach a widget at its next render. When one of them comes on, the app removes the snapshot and requests a reload of the widget timelines at once. The system gives no confirmation of a reload, so an earlier render with amounts can stay visible on an unlocked device until the system renders the widget again. On a locked device the system mask covers the values (section 16, Privacy; `docs/product-decisions.md`).
+- The widget amounts of 2026-11-22 are built. The Budget widget shows the name of its budget in its header (section 16, Header).
+
 The owner answered the open questions of the design review of the period row (section 3).
 
 - Only the period names are fainter with distance. A result caption keeps the full secondary ink at every distance.
@@ -174,3 +179,8 @@ The owner answered the open defect of the collapsed navigation bar (section 3; t
 - When the collapsed navigation bar of a root has no room for its title and the period, Add shows its "+" symbol with no word. Its accessibility label stays.
 - The rule applies to all five roots.
 - The room of the bar makes the selection, for each language and device. A text size alone does not make it: Add keeps its word where the title and the period fit.
+
+The owner answered the question of the contrast gate about the system secondary style (section 9).
+
+- Text on the page, the veil, and the card uses the secondary ink (`Lumen.secondaryInk`), not the system `.secondary` style, which is below 4.5:1 there in light appearance.
+- Each screen slice of `extend-surface-layers` makes this replacement on the screens that it moves. No separate change replaces all uses at once.

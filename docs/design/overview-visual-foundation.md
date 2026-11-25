@@ -55,9 +55,9 @@ data is the light:
 | `deficit` | spending is more than income | amber, coral, magenta |
 | `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet, sky |
 
-The aurora is fixed to the screen; the page scrolls over it. In a transition
-the light moves with its page (owner decision 2026-11-22,
-[section 10](spec/10-motion-and-feedback.md); not built). Each color has
+The aurora stays in place while its page scrolls. It is a part of its page, so
+in a transition the light moves with its page (owner decision 2026-11-22,
+[section 10](spec/10-motion-and-feedback.md)). Each color has
 a limit: 92 % of the alpha at which the secondary ink still has 4.5:1 on that
 color (`LumenMood.limits`). In light mode the limits are 61 %, 32 %, and 44 %
 for mint, azure, and violet, and 63 %, 32 %, and 46 % for amber, coral, and
@@ -151,12 +151,12 @@ text set of [section 2](spec/02-native-foundation-and-identity.md).
   and 35 % in dark mode (owner decision 2026-11-22; text keeps 4.5:1 down to
   30 % in light mode).
 - The lit edge gives the depth in the two modes.
-- Reduce Transparency and Increase Contrast lower the aurora to 40 %. This
-  value can change: with Increase Contrast, text on the open page must keep
-  7:1, and the aurora weakens as much as that needs, down to off (owner
-  decision 2026-11-22,
-  [section 9](spec/09-visual-system.md#palette-and-appearance); the check is
-  not built).
+- Reduce Transparency and Increase Contrast lower the aurora to 40 %. The
+  value for Increase Contrast is `LumenBackdrop.increasedContrast`. It can
+  change: with Increase Contrast, text on the open page must keep 7:1, and the
+  aurora weakens as much as that needs, down to off (owner decision 2026-11-22,
+  [section 9](spec/09-visual-system.md#palette-and-appearance)).
+  `LumenAuroraContrastTests` checks the floor at this value.
 - Radius: card 30, inner element 14, a row with its own veil 26, chip
   capsule. Spacing grid 4; page margin 20; card padding 18; gap between
   cards 12. These values are exceptions to the spacing scale, the section
@@ -193,7 +193,8 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   Power Mode is off. In each other condition the GPU draws no new frame.
   **Owner decisions (2026-11-23):** the loop also runs on a pushed page. It stops
   while a sheet is open above the page and continues from the same frame when
-  the sheet closes. Not built.
+  the sheet closes. `LumenLoop` holds the time of the loop; `LumenPageBackdrop`
+  holds the conditions. No pushed page shows the light until its stage 2 slice.
 - The hero current is the second loop: it flows (owner decision 2026-11-18).
   This is an exception to the rule of DESIGN.md section 10 against loops and
   moving chart marks, for this mark only. A slow wave moves through the
@@ -276,12 +277,18 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | Modifier | Use |
 | --- | --- |
 | `LumenRootBackdrop` (in `rootChrome`), `LumenBackdrop` | The light: the aurora behind a root |
+| `lumenPage()` | The page color and the neutral light behind a pushed page or the Settings cover; no screen uses it until its stage 2 slice |
+| `lumenSheet()` | A sheet with no light: it removes the opaque background of a form or a list, and the sections use `lumenListRows` |
 | `lumenCard(padding:hue:)` | A veil card with the lit edge; `hue` adds the wash |
 | `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column |
 | `lumenListRow(_:separate:)` with `LumenRowPlace` | One row on its part of the section veil, for a long list of records |
 | `lumenSwipeRow` | A row with swipe actions on its part of the section veil |
 | `lumenOpenRows()` | Rows on the open page, with no surface and no separator |
 | `lumenFloating(cornerRadius:)`, `lumenFloating(in:)` | Liquid Glass behind an element that floats; put no glass control on it |
+| `lumenFloating(_:)` with `LumenFloatingForm` | The form of a custom glass element: `.line` is a capsule, and `.block` is a rounded rectangle with the row radius |
+| `LumenFloatingGroup` | One glass container for floating elements that are adjacent |
+| `Lumen.tile(_:in:)`, `LumenTile` | The tile of an identity color on a card or a veil: the opaque card color with the color mixed in at the tile mix |
+| `Lumen.track(_:in:)`, `LumenTrack` | The track of a bar or a ring on a card or a veil: the opaque card color with the chart ink mixed in at the track opacity |
 | `lumenEntrance()` | The scroll entrance of a card |
 | `Lumen.surface(reduceTransparency:)`, `Lumen.veil`, `Lumen.card`, `Lumen.page` | The colors behind these modifiers, for a new design system component only |
 

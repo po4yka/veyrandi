@@ -1,40 +1,31 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The kind of system surface that shows a snapshot. Lock Screen and StandBy can be seen without unlocking.
-public enum SystemSurfaceAudience: Hashable, Sendable {
-    case homeScreen, lockScreen, standBy, externalDisplay
-
-    /// On iOS, an accented system widget is on Home or Today View. A full-color small widget with its
-    /// background removed can be in CarPlay, so it cannot use the Lock Screen permission.
-    public static func widget(accessory: Bool, small: Bool, showsBackground: Bool, accented: Bool, vibrant: Bool)
-        -> Self
-    {
-        if accessory { return .lockScreen }
-        if small, vibrant { return .standBy }
-        if small, !showsBackground, !accented { return .externalDisplay }
-        return .homeScreen
-    }
-}
-
-/// What a surface may show of a snapshot, after the app lock, hidden mode, and the Lock Screen choice.
+/// What a widget may show of a snapshot, after the app lock and hidden mode.
 public enum SystemSurfaceDisclosure: Hashable, Sendable {
     /// The app lock is on: the name, the lock symbol, and Locked.
     case locked
     /// Hidden mode: names, dates, and counts with masked amounts.
     case hidden
-    /// Days, counts, and dates only.
-    case generic
+    /// Amounts and names. The widget marks them privacy sensitive, so the system covers them on a locked device.
     case shown
 }
 
 /// Pure display rules that widgets, the Live Activity, and intents share.
 public enum SystemSurfaceDisplay {
-    public static func disclosure(
-        _ snapshot: SystemSurfaceSnapshot, audience: SystemSurfaceAudience
-    ) -> SystemSurfaceDisclosure {
+    /// The rule of a widget on the Home Screen, on the Lock Screen, in StandBy, and in CarPlay (owner decision
+    /// 2026-11-22): the app lock, then hidden mode, then the amounts and names. The trip Live Activity does not use
+    /// this rule; its content stays generic.
+    public static func disclosure(_ snapshot: SystemSurfaceSnapshot) -> SystemSurfaceDisclosure {
         if case .locked = snapshot.state { return .locked }
-        return .generic
+        return snapshot.amountsHidden ? .hidden : .shown
+    }
+
+    /// True when the app must remove the snapshot and request a reload of the widget timelines before it writes
+    /// the next snapshot: the app lock is on, or hidden mode came on. The system gives no confirmation of a reload,
+    /// so an earlier render can stay until the next one (owner decision 2026-11-24).
+    public static func revokesSnapshot(appLocked: Bool, wasHidden: Bool, isHidden: Bool) -> Bool {
+        appLocked || (isHidden && !wasHidden)
     }
 
     /// A timeline entry after the snapshot day shows the content as stale.

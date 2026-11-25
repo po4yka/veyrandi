@@ -12,7 +12,10 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(NativeRecordUndoNotice.self) private var undoNotice: NativeRecordUndoNotice?
         @State private var submission: NativeOccurrenceSubmission?
+        /// The Approve that this sheet sent last, with the book it was prepared on, until its Undo banner shows.
+        @State private var approving: (prepared: NativeOccurrencePrepared, before: LedgerBook)?
         @State private var level: Level?
         @State private var confirmsApprove = false
         @State private var notPrepared = false
@@ -40,13 +43,16 @@
                 if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
                 if let failure = submission?.failure {
                     NativeOccurrenceFailure(failure: failure) {
-                        Task { await submission?.retry(at: Date()) }
+                        Task { if await submission?.retry(at: Date()) == true { postApproval() } }
                     } discard: {
-                        Task { await submission?.clear() }
+                        // A discard can find that the command was saved after all.
+                        Task { if await submission?.clear() == .saved { postApproval() } }
                     }
                 }
             }
             .accessibilityIdentifier("native.occurrence.sheet")
+            // The stack under this sheet shows the same notice, so Undo stays after the sheet closes.
+            .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
             .navigationTitle(Text.shell("Planned payment"))
             .toolbarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(submission?.pending != nil)
@@ -255,8 +261,25 @@
         }
 
         private func approve() async {
-            guard let occurrence else { return }
-            await run { try NativeOccurrenceCommands.approve(occurrence, read: $0, stamp: stamp()) }
+            guard let occurrence, let read = ledger.financialRead, let submission else { return }
+            guard let prepared = try? NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp()) else {
+                notPrepared = true
+                return
+            }
+            notPrepared = false
+            approving = (prepared, read.ledger)
+            if await submission.submit(prepared, at: Date()) { postApproval() }
+        }
+
+        /// Shows the Undo banner of the Approve that the ledger now holds. A retry of a failed Approve reaches it
+        /// too. The receipt refuses any other saved command, so no other change gets this banner.
+        private func postApproval() {
+            guard let sent = approving, let after = ledger.financialRead,
+                let receipt = try? NativeOccurrenceApproval.receipt(
+                    of: sent.prepared, before: sent.before, after: after)
+            else { return }
+            approving = nil
+            undoNotice?.postApproval(receipt)
         }
 
         private func skip(_ occurrence: NativeOccurrence) async {

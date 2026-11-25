@@ -25,17 +25,7 @@ struct CashFlowView: View {
     var body: some View {
         Group {
             if let flow = page.content.cashFlow {
-                if page.isGeneric {
-                    let date = text.dayMonth(page.snapshot.day)
-                    let name = SurfaceBlock.cashFlow.name(text)
-                    let month = text.monthName(flow.period.start)
-                    SurfaceGenericSmall(
-                        page: page, block: .cashFlow, title: text("As of \(date)"),
-                        period: text.monthShort(flow.period.start),
-                        label: text("\(name), \(month), as of \(date), open to view"))
-                } else {
-                    layout(flow)
-                }
+                layout(flow)
             } else {
                 SurfaceEmpty(page: page, block: .cashFlow, title: text("No records yet"))
             }

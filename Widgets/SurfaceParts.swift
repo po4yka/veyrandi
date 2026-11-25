@@ -8,6 +8,8 @@ import WidgetKit
 struct SurfaceHeader: View {
     let block: SurfaceBlock
     let text: SystemSurfaceText
+    /// The name of the object that the widget shows, such as the budget. Nil shows the block name.
+    var title: String?
     let trailing: String?
     var trailingIsFigure = false
     var isSensitive = false
@@ -15,7 +17,7 @@ struct SurfaceHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Image(systemName: block.symbol).foregroundStyle(.secondary)
-            Text(verbatim: block.name(text)).font(.footnote.weight(.semibold)).lineLimit(2)
+            Text(verbatim: title ?? block.name(text)).font(.footnote.weight(.semibold)).lineLimit(2)
             Spacer(minLength: 4)
             if let trailing {
                 Text(verbatim: trailing)

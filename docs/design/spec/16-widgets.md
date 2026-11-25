@@ -5,7 +5,7 @@ This file holds section 16 of the [Veyrandi design](../../../DESIGN.md) router.
 A widget keeps one block of the app available on the Home Screen, the Lock
 Screen, in StandBy, and in Control Center. **Owner decision (2026-11-22):** widgets
 show real amounts and names. On a locked device and in hidden mode, the system
-mask covers the values. Not built: the widgets show generic facts today. The Shows
+mask covers the values. The Shows
 column below lists the scope facts of each widget; the Figure, Caption, and
 Content rules give its amounts and names. A widget opens
 the selected space and destination. Check full-color, tinted, and clear Home
@@ -48,7 +48,7 @@ owns the scope and platform gates.
   amount, a small widget to Ahead of pace. A list that does not show every item
   states the count, such as 3 of 4 accounts.
 - Header: the block symbol in the secondary label color and the block name in the
-  footnote style semibold. The space, the period, or a total sits at the trailing
+  footnote style semibold. The Budget widget shows the name of its budget there. The space, the period, or a total sits at the trailing
   edge, as the configuration rule above states.
 - Content: at most three figures or counts, one chart, one list, and no text link. A
   share strip with its rows counts as one list. An over envelope row shows the
@@ -85,6 +85,12 @@ owns the scope and platform gates.
   values; counts, days, and dates can stay. This replaces the earlier rule that
   names, amounts, and financial marks stay in the app. The decision does not
   cover Live Activities: they keep generic content. An app lock replaces each widget with the block name and lock symbol.
+  **Owner decision (2026-11-24):** hidden mode and the app lock reach a widget at
+  its next render. The app removes the snapshot and asks the system for a new
+  render at once, but the system gives no confirmation, so an earlier render can
+  stay visible on an unlocked device for a short time. A full-color small widget
+  with no background can be in StandBy or in CarPlay; it shows the same content
+  as the Lock Screen and has the same privacy mark.
 - Stale data: the caption shows the time of the data, such as Updated 08:12.
   Each local midnight has its own timeline entry, so day counts stay current.
 - Other states: a placeholder redacts the figure and the caption on the same layout.

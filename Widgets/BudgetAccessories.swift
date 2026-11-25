@@ -3,7 +3,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import WidgetKit
 
-/// The Budget accessories on the Lock Screen. Generic output and hidden mode show the days left only.
+/// The Budget accessories on the Lock Screen. Hidden mode shows the days left only.
 struct BudgetAccessoryView: View {
     let facts: BudgetFacts
 

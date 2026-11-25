@@ -22,6 +22,8 @@ extension NativeCapitalTests {
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        // Capital has no row below its title, so on a short phone the first account rests behind the tab bar.
+        guard positionNativeRootControl(account, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
         account.tap()
 
         let more = app.buttons["native.account.more"]

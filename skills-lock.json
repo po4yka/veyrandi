@@ -477,7 +477,7 @@
         "SKILL.md": "50f855e5a785dd31c7b69b392a903257953468ecdbc57c3f0df5fd7f4f4980a0",
         "templates.md": "446b1bbfb6cc062d841e184376a2f88b0353b38eccb9143355f3d881ce0d5771",
         "veyrandi-live-activity.md": "15a0f8e8bb2c31a91768727c07bd8d0a7a68088f053db2163ae8cf7069fb7971",
-        "veyrandi-surfaces.md": "4c1ea523afd5beacd496b20a4931dc54db4da5c9d5f1d48f4d7011d567df5cc7"
+        "veyrandi-surfaces.md": "f266f149892ca07ee896f47a2ad1e74ec98a2040c73e50355b6464b4b3fdaf8e"
       },
       "license": "MIT",
       "source": {
@@ -486,7 +486,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "f1a5c1d25d82569ea6b10c6d1c78b569c827624e3ee2f462b7df9d523fc30e47"
+      "tree_sha256": "16c3046acc14303e804b071f27eb4cccefaeaaf60de4644a4a97610eb8de5803"
     },
     "fitness-functions": {
       "files_sha256": {

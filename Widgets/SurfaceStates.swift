@@ -46,7 +46,7 @@ struct SurfaceEmpty: View {
         VStack(alignment: .leading, spacing: 4) {
             SurfaceHeader(
                 block: block, text: page.text,
-                trailing: page.isGeneric ? nil : (page.family == .systemSmall ? page.spaceInitial : page.space))
+                trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
             Spacer(minLength: 4)
             Text(verbatim: title).font(.title3.weight(.semibold)).lineLimit(2)
             if let caption {
@@ -55,29 +55,5 @@ struct SurfaceEmpty: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
-
-/// The generic StandBy layout: days, counts, or dates only, with "Open to view".
-struct SurfaceGenericSmall: View {
-    let page: SurfacePage
-    let block: SurfaceBlock
-    /// The big line, such as "As of 24 Sep" or "6 days left".
-    let title: String
-    var period: String?
-    let label: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            SurfaceHeader(block: block, text: page.text, trailing: nil)
-            Spacer(minLength: 4)
-            Text(verbatim: title).font(.title2.weight(.bold)).lineLimit(2).minimumScaleFactor(0.8)
-            SurfaceCaption(
-                text: page.text, facts: (period.map { [$0] } ?? []) + [page.text("Open to view")],
-                updated: page.updated, isCompact: true)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: page.spoken(label)))
     }
 }
