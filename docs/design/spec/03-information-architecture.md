@@ -56,7 +56,8 @@ text only:
   the one luminous element of a root.
 - The collapsed navigation bar shows the selected period as its subtitle, only
   after the row leaves the content viewport completely. The avatar leaves the bar
-  at the same time, so the inline title fits. Active Transactions Search hides the
+  at the same time, so the inline title fits. When the word of Add leaves no room
+  for the title and the period, Add shows its "+" symbol only. Active Transactions Search hides the
   row; app-provided content, including the example banner and its exit, stays
   available.
 
