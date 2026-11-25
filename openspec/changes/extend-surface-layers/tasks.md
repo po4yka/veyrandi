@@ -24,8 +24,8 @@ Slice order: the contrast gate and the design system first, then the screens in 
 
 ## 4. Analytics reports and Overview details
 
-- [ ] 4.1 Apply the neutral light and the veil to the Analytics reports and the Overview detail pages; verify with the affected analysis lane
-- [ ] 4.2 Capture each page as in 3.2, and check the selected day in the tint and the selected strip segment
+- [x] 4.1 Apply the neutral light and the veil to the Analytics reports and the Overview detail pages; verify with the affected analysis lane
+- [x] 4.2 Capture each page as in 3.2, and check the selected day in the tint and the selected strip segment
 
 ## 5. Other pages, sheets, and the Settings cover
 

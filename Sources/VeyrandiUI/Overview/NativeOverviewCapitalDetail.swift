@@ -12,25 +12,29 @@
         @Environment(\.locale) private var locale
         var body: some View {
             List {
-                if let date = NativeFinancialDay.display(snapshot.capital.asOf) {
-                    Text(date, format: .dateTime.day().month().year())
-                }
-                let positions = liabilities ? snapshot.capital.liabilities : snapshot.capital.assets
-                if positions.isEmpty {
-                    Text.shell("Add source data to see this block.")
-                    NativeOverviewCreationAction(destination: .capital, key: "Open section")
-                }
-                ForEach(positions, id: \.id) { position in
-                    if let route = route(position) {
-                        NavigationLink(value: route) { positionRow(position) }
-                    } else {
-                        positionRow(position)
+                Group {
+                    if let date = NativeFinancialDay.display(snapshot.capital.asOf) {
+                        Text(date, format: .dateTime.day().month().year())
+                    }
+                    let positions = liabilities ? snapshot.capital.liabilities : snapshot.capital.assets
+                    if positions.isEmpty {
+                        Text.shell("Add source data to see this block.")
+                        NativeOverviewCreationAction(destination: .capital, key: "Open section")
+                    }
+                    ForEach(positions, id: \.id) { position in
+                        if let route = route(position) {
+                            NavigationLink(value: route) { positionRow(position) }
+                        } else {
+                            positionRow(position)
+                        }
+                    }
+                    if !snapshot.capital.gaps.isEmpty {
+                        Text.shell("Some values are unavailable. Open the source to check its basis.")
                     }
                 }
-                if !snapshot.capital.gaps.isEmpty {
-                    Text.shell("Some values are unavailable. Open the source to check its basis.")
-                }
+                .lumenListRows()
             }
+            .lumenPage()
             .navigationTitle(Text.shell(liabilities ? "Liabilities" : "Assets")).toolbarTitleDisplayMode(.inline)
         }
 
@@ -78,19 +82,24 @@
         var body: some View {
             ScrollViewReader { proxy in
                 List {
-                    totals
-                    changes
-                    Section {
-                        NativeNetWorthHistoryChart(
-                            history: history, currency: snapshot.query.reportingCurrency, selection: $selection,
-                            showList: { showList(proxy) }, showSnapshot: showSnapshot)
+                    Group {
+                        totals
+                        changes
+                        Section {
+                            NativeNetWorthHistoryChart(
+                                history: history, currency: snapshot.query.reportingCurrency, selection: $selection,
+                                showList: { showList(proxy) }, showSnapshot: showSnapshot)
+                        }
                     }
+                    .lumenListRows()
+                    // This section states the place of each row, so its identifier stays the target of the scroll.
                     NativeNetWorthSnapshotsSection(
                         history: history, selection: $selection, open: showSnapshot, focus: $snapshotsFocused
                     )
                     .id(Self.snapshotsID)
                 }
             }
+            .lumenPage()
             .navigationTitle(Text.shell("Net worth")).toolbarTitleDisplayMode(.inline)
         }
 

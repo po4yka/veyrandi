@@ -206,3 +206,117 @@ Limits of this slice:
   keep the system surface until their slice.
 - **Task 1.4 stays open.** The four pages and their sections have no `.secondary` style left. Other screens
   keep it until their slice.
+
+## Slice 4: Analytics reports and Overview details (2026-11-25)
+
+Simulator: `Veyrandi surface-4`, iPhone 17, iOS 27.0, a dedicated device, for the captures and the test lanes.
+Revision: the work tree of branch `claude/mystifying-lalande-2c7ffe` on `main` at `8fd93ea5`. Logs and
+captures are in the ignored folder `.local-output/surface4/` of the work tree.
+
+### Pages
+
+| Page | View | Change |
+| --- | --- | --- |
+| Cash flow report | `NativeAnalyticsCashFlowPage` | `lumenPage()`, each section on the veil with `lumenListRows()`; the chart keeps its own card |
+| Categories report | `NativeAnalyticsCategoriesPage` | The same |
+| Week over week | `NativeAnalyticsComparisonPage` | The same |
+| Places, list and states | `NativePlacesPage`, `NativePlacesList` | The same for the list, the loading state, and the failure state. The map fills the page and has no light behind it |
+| Not on the map | `NativePlacesNotOnMapPage` | The same |
+| Purchase patterns | `NativePurchasePatternsPage` | The sections are on the veil. The Analytics route applies `lumenPage()`, because a sheet also shows this page |
+| Record lists of Overview and Analytics | `NativeOverviewSourceRecords` | Each row states its place with `lumenListRow`, so the list stays lazy. The two routes apply `lumenPage()`, because a sheet also shows this list |
+| Cash flow of Overview | `NativeOverviewCashFlowDetail`, `NativeOverviewCashFlowList` | `lumenPage()`; the totals are on a card or on the veil |
+| Days, Week | `NativeOverviewDaysList` | `lumenPage()` and `lumenListRows()` |
+| Categories, Top spending | `OverviewRouteView.categories` | `lumenPage()`; the breakdown is on one card |
+| Upcoming | `NativeOverviewUpcomingList` | `lumenPage()` and `lumenListRows()` |
+| Assets, Liabilities | `NativeOverviewPositions` | The same |
+| Net worth | `NativeOverviewCapitalHistory`, `NativeNetWorthSnapshotsSection` | The same. The Snapshots section states the place of each row and keeps its identifier for Show as list |
+| Snapshot | `NativeNetWorthSnapshotDetail` | `lumenPage()` and `lumenListRows()` |
+| Trips and events, a trip | `NativeOverviewTripsList`, `NativeOverviewTripDetail` and its sections | The same |
+| Work equivalent | `NativeOverviewWorkInsightDetail` | The same |
+| Unavailable values, an empty block, a page that is gone | `NativeOverviewUnavailableValues`, `NativeOverviewEmptyOwner`, `NativeOverviewRouteUnavailable` | The same |
+
+On these pages and in the sections that they show, each header, footer, plain value of a labeled row, and
+caption uses `Lumen.secondaryInk`. The track of the settled part of a trip uses `Lumen.track`. No text, action,
+identifier, navigation value, or financial value changes. The page identifier is applied before `lumenPage()`,
+so a UI test finds the content of the page as a descendant of the identified element.
+
+`NativeLifeMoneyRow` is a shared row. Its value now uses `Lumen.secondaryInk` on each page that shows it (the
+trip page and the Life pages and sheets).
+
+### 4.1 and 4.2
+
+| Task | Check | Exit code | Result |
+| --- | --- | --- | --- |
+| 4.1 | `./tools/lint.sh` | 0 | No finding |
+| 4.1 | `./tools/analyze.sh --changed-since HEAD`, before the commit | 0 | 20 changed files in 4 groups, no finding |
+| 4.2 | `axe screenshot` of each page after `axe settings set`: `cap/<page>-light.png`, `-dark.png`, `-reduce-transparency.png`, `-increase-contrast.png`, `-increase-contrast-dark.png`; contact sheets `cap/sheet-<page>.png` | 0 | 27 pages and states, 135 captures, each sheet inspected. Each page shows the neutral light and one veil for each section in light and dark appearance. Reduce Transparency gives opaque sections. Increase Contrast gives a weaker light and outlined opaque sections |
+| 4.2 | Selected day of Over time: `cap/sheet-analytics-cash-flow-selected-day.png` | 0 | The name of the day and the bar of the day are in the tint in each of the five states; the other bars are dimmed |
+| 4.2 | Selected strip segment: `cap/sheet-analytics-categories-selected-segment.png` | 0 | The selected segment keeps its full color with its mark and its row; the other segments are dimmed. Increase Contrast adds an outline to the segment |
+
+Captured pages: Week over week and the records of one category; Cash flow report (top, selected day, period
+rows); Categories report (top, selected segment, By account); Places (map, list, Not on the map); Purchase
+patterns; Trips and events; a trip (top and lower part); Work equivalent; Upcoming; Assets; Liabilities; Net
+worth (top and Snapshots); a snapshot; Daily expense; Week; Top spending; the records of a category with its
+title chip; Cash flow of Overview in Flow mode.
+
+### UI tests of the pages
+
+No contrast UI test of these pages runs the system contrast audit, so no test moved to
+`assertVeilTextContrast`. `NativePlacesTests` runs the audit for the other audit types only.
+
+| Run | Command | Exit code | Result |
+| --- | --- | --- | --- |
+| First revision | `./tools/test-ios.sh ui` for `NativeAnalyticsRootTests`, `NativeReportTests`, `NativePlacesTests`, `NativeChartTests`, `NativeOverviewRouteTests` | 1 | 22 of 23 passed. `NativePlacesTests/testDeniedAccessShowsTheOffLineAndKeepsSearchAndSavedPlaces()` failed one time ("Central Market" not found in the list); it passed alone (exit code 0) and in the run of the final revision |
+| Revision after the review | `./tools/test-ios.sh ui` for `NativeOverviewTests`, `NativeOverviewRecoveryTests`, `NativeTypedRouteTests`, `NativeCardSystemTests`, `NativeAnalyticsInsightMarkTests` | 1 | 35 of 39 passed. Four tests of `NativeOverviewTests` failed; see below |
+| Baseline, `main` at `9b6b5e1c` in a detached work tree | `./tools/test-ios.sh ui` for the four failed tests | 1 | Three fail in the same way on `main`. `testOverviewChartModeAndCustomizationSurviveRelaunch()` passes on `main` |
+| Final revision | `./tools/test-ios.sh ui` for the five classes of the first run and `NativeOverviewTests/testOverviewChartModeAndCustomizationSurviveRelaunch()` | 0 | 24 of 24 passed |
+| Final revision | `./tools/test-ios.sh ui` for `NativePurchaseSheetTests`, `NativeTripLiveActivityTests`, `NativeHiddenBookTests`, `NativeSectionSheetTests`, `NativeAskFromCardsTests` | 0 | 19 of 19 passed |
+| Final revision | `./tools/test-ios.sh ui` for `NativeTypedRouteTests`, `NativeOverviewRecoveryTests`, `NativeCardSystemTests`, `NativeAnalyticsInsightMarkTests` | 1 | 13 of 15 passed, while the analysis of the merged tree ran at the same time. `NativeCardSystemTests/testHiddenModeKeepsTheSentencesWithoutAmounts()` ("The switch must read 1 after the tap") and `NativeTypedRouteTests/testCategoryRecordsPageKeepsItsRecordsAfterForegroundReturn()` ("The app must enter the background.") failed; both passed in the run before the review, and both passed alone on the merged tree (exit code 0, 2 of 2) |
+| Merged tree (`main` at `9b6b5e1c` merged into the branch) | `./tools/analyze.sh --changed-since refs/heads/main` | 0 | No finding in a changed file |
+| Merged tree | `./tools/lint.sh` | 0 | No finding |
+| Merged tree | `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | The change is valid |
+| Merged tree | `npm run spec:check` | 0 | 61 items and 284 archived items, no blocking issue |
+
+Correction from the tests: `testOverviewChartModeAndCustomizationSurviveRelaunch()` failed with "No matches
+found for Descendants matching type SegmentedControl". The identifier `native.overview.cashFlow.report` was
+after `lumenPage()`, which adds a background to the page, and the test did not find the chart mode control as
+a descendant of the identified element. The identifier is now before `lumenPage()` on each page of this slice.
+
+Known failures outside this slice, the same on `main` at `9b6b5e1c` on the same Simulator:
+`NativeOverviewTests/testLargestWorkInputDonePreservesAcceptedInputsAndHours()`,
+`testTripCreationEditingAndAcceptedLinksSurviveRelaunch()`, and
+`testWorkInsightEditedInputsAndCalculatedHoursSurviveRelaunch()` fail with "The same complete Overview input
+must stay above its keyboard with its original raw value." in the editor sheets, which this slice does not
+change.
+
+### Independent review
+
+One static review of the patch found one defect and one risk; both are corrected.
+
+- `NativeOverviewSourceRecords` had `lumenPage()` in the page, and the purchase check sheet also pushes this
+  list, so a sheet showed the light. The two routes now apply `lumenPage()`.
+- `lumenListRows()` builds each section again, so the identifier of the Snapshots section could stop as the
+  target of Show as list. The section is now outside `lumenListRows()` and states the place of each row. Check
+  on the Simulator: Show as list moves the page to the Snapshots rows (`show-as-list.png`).
+
+### Limits of this slice
+
+- No capture shows these pages: the Cash flow list of Overview (`NativeOverviewCashFlowList`), Unavailable
+  values, an empty block, a page that is gone, the loading and failure states of a report, and the record lists
+  of a period, a flow, and a place. They use the same modifiers as the captured pages; compilation and review
+  are their only checks. No capture shows the iPad.
+- Ask AI, an analysis run, and the month story are pages of the Analytics stack but not reports; they keep the
+  system surface until slice 5. `NativeWaitTiersPage` (a form that Purchase patterns opens) keeps it too.
+- A record list that a page opens with a link of its own (Purchase patterns, a challenge, commitments, the
+  month story) has veil rows and no light, because the list gets the light at a route only.
+- The purchase check sheet shows Purchase patterns with veil rows on the system list background. Slice 5.2
+  owns the sheets.
+- The value of a `Picker` with the navigation link style (Travel currency) and the placeholder of a text field
+  keep system styles; SwiftUI gives no style for them here.
+- The date on the trip cover is dark on the deep cover in light appearance
+  (`cap/sheet-overview-trip.png`). This slice does not change the cover; the state on `main` was not compared.
+- The first run of `NativeOverviewTests` (10 passed tests) was before the identifier correction; only its
+  chart mode test ran again on the final revision.
+- **Task 1.4 stays open.** These pages and their sections have no `.secondary` text style left, except the
+  system styles above. Other screens keep it until their slice.
+

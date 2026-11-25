@@ -31,7 +31,7 @@
                         title: "Operations")
                 case .purchasePatterns:
                     if let purchases, purchases.loaded {
-                        NativePurchasePatternsPage(session: purchases)
+                        NativePurchasePatternsPage(session: purchases).lumenPage()
                     } else {
                         NativeOverviewRouteUnavailable()
                     }
@@ -63,7 +63,7 @@
 
         @ViewBuilder private func records(_ events: [EntityID<LedgerEvent>]?, title: String) -> some View {
             if let events {
-                NativeOverviewSourceRecords(eventIDs: Set(events), title: title)
+                NativeOverviewSourceRecords(eventIDs: Set(events), title: title).lumenPage()
             } else {
                 NativeOverviewRouteUnavailable()
             }
@@ -78,42 +78,55 @@
 
         var body: some View {
             List {
-                if let report = session.report {
-                    Section {
-                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
-                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                        figure("Income", report.income, estimated: report.estimate.income)
-                        figure("Expense", report.expense, estimated: report.estimate.expense)
-                        figure("Difference", report.difference, estimated: report.estimate.difference, signed: true)
-                    }
-                    if let snapshot = session.snapshots.snapshot {
+                Group {
+                    if let report = session.report {
                         Section {
-                            NativeOverviewCashFlow(snapshot: snapshot, lead: false, showSummary: false, motion: motion)
-                                .listRowInsets(.init()).listRowBackground(Color.clear)
-                        } header: {
-                            Text(verbatim: OverviewPresentation.period(snapshot.query.period, locale: locale))
+                            Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
+                                .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                            figure("Income", report.income, estimated: report.estimate.income)
+                            figure("Expense", report.expense, estimated: report.estimate.expense)
+                            figure("Difference", report.difference, estimated: report.estimate.difference, signed: true)
                         }
-                    }
-                    Section {
-                        ForEach(report.rows, id: \.period) { row in
-                            NavigationLink(
-                                value: ShellRoute.analytics(
-                                    .periodRecords(start: row.period.start, end: row.period.end))
-                            ) {
-                                periodRow(row)
+                        if let snapshot = session.snapshots.snapshot {
+                            Section {
+                                NativeOverviewCashFlow(
+                                    snapshot: snapshot, lead: false, showSummary: false, motion: motion
+                                )
+                                .listRowInsets(.init()).listRowBackground(Color.clear)
+                            } header: {
+                                Text(verbatim: OverviewPresentation.period(snapshot.query.period, locale: locale))
+                                    .foregroundStyle(Lumen.secondaryInk)
                             }
                         }
-                    } header: {
-                        if report.rowsAreDays { Text.shell("By day") } else { Text.shell("By week") }
+                        periods(report)
+                    } else if session.failed {
+                        Text.shell("The report could not be calculated. Check its source and period.")
+                    } else {
+                        ProgressView()
                     }
-                } else if session.failed {
-                    Text.shell("The report could not be calculated. Check its source and period.")
-                } else {
-                    ProgressView()
                 }
+                .lumenListRows()
             }
             .accessibilityIdentifier("native.analytics.cashFlow")
+            .lumenPage()
             .navigationTitle(Text.shell("Cash flow")).toolbarTitleDisplayMode(.inline)
+        }
+
+        private func periods(_ report: NativeAnalyticsReport) -> some View {
+            Section {
+                ForEach(report.rows, id: \.period) { row in
+                    NavigationLink(
+                        value: ShellRoute.analytics(.periodRecords(start: row.period.start, end: row.period.end))
+                    ) {
+                        periodRow(row)
+                    }
+                }
+            } header: {
+                Group {
+                    if report.rowsAreDays { Text.shell("By day") } else { Text.shell("By week") }
+                }
+                .foregroundStyle(Lumen.secondaryInk)
+            }
         }
 
         private func figure(
@@ -151,35 +164,40 @@
 
         var body: some View {
             List {
-                if let comparison, !hidden {
-                    Section {
-                        Text(verbatim: NativeAnalyticsText.sentence(comparison, locale: locale))
-                        week(comparison.first, comparison.firstTotal, estimated: comparison.isEstimated)
-                        week(comparison.second, comparison.secondTotal, estimated: comparison.isEstimated)
-                        Text.shell("Net expense of two complete weeks, by financial date.")
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                    }
-                    Section {
-                        ForEach(comparison.contributions, id: \.self) { row in
-                            NavigationLink(
-                                value: ShellRoute.analytics(.comparisonCategory(categoryID: row.categoryID?.rawValue))
-                            ) {
-                                contribution(row)
-                            }
+                Group {
+                    if let comparison, !hidden {
+                        Section {
+                            Text(verbatim: NativeAnalyticsText.sentence(comparison, locale: locale))
+                            week(comparison.first, comparison.firstTotal, estimated: comparison.isEstimated)
+                            week(comparison.second, comparison.secondTotal, estimated: comparison.isEstimated)
+                            Text.shell("Net expense of two complete weeks, by financial date.")
+                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         }
-                    } header: {
-                        Text.shell("Category contributions to change")
-                    } footer: {
-                        Text.shell("Second week minus first week")
+                        Section {
+                            ForEach(comparison.contributions, id: \.self) { row in
+                                NavigationLink(
+                                    value: ShellRoute.analytics(
+                                        .comparisonCategory(categoryID: row.categoryID?.rawValue))
+                                ) {
+                                    contribution(row)
+                                }
+                            }
+                        } header: {
+                            Text.shell("Category contributions to change").foregroundStyle(Lumen.secondaryInk)
+                        } footer: {
+                            Text.shell("Second week minus first week").foregroundStyle(Lumen.secondaryInk)
+                        }
+                    } else if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text.shell("No complete comparison is available in this scope.")
+                            .accessibilityIdentifier("native.analytics.comparison.none")
                     }
-                } else if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
-                    Text.shell("No complete comparison is available in this scope.")
-                        .accessibilityIdentifier("native.analytics.comparison.none")
                 }
+                .lumenListRows()
             }
             .accessibilityIdentifier("native.analytics.comparison")
+            .lumenPage()
             .navigationTitle(Text.shell("Week over week")).toolbarTitleDisplayMode(.inline)
         }
 

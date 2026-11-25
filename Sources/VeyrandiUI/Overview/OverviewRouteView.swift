@@ -56,7 +56,9 @@
             _ eventIDs: Set<EntityID<LedgerEvent>>?, title: String, category: OverviewRoute.CategorySelector? = nil
         ) -> some View {
             if let eventIDs {
-                NativeOverviewSourceRecords(eventIDs: eventIDs, title: title, category: category)
+                // The route puts the light behind the record list. A sheet also shows the list, and a sheet has no
+                // light.
+                NativeOverviewSourceRecords(eventIDs: eventIDs, title: title, category: category).lumenPage()
             } else {
                 NativeOverviewRouteUnavailable()
             }
@@ -75,8 +77,10 @@
 
         private func categories(_ snapshot: NativeOverviewSnapshot, scope: OverviewRoute.Scope) -> some View {
             ScrollView {
-                NativeOverviewCategories(snapshot: snapshot, weekly: scope == .week, fullList: true).padding(20)
+                NativeOverviewCategories(snapshot: snapshot, weekly: scope == .week, fullList: true)
+                    .lumenCard().padding(20)
             }
+            .lumenPage()
             .navigationTitle(Text.shell(scope == .week ? "Top spending" : "Categories"))
             .toolbarTitleDisplayMode(.inline)
         }
@@ -86,10 +90,11 @@
     struct NativeOverviewRouteUnavailable: View {
         var body: some View {
             List {
-                Text.shell("This Overview page is no longer available.")
+                Text.shell("This Overview page is no longer available.").lumenListRow(.only)
             }
             .toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.overview.route.unavailable")
+            .lumenPage()
         }
     }
 
@@ -103,10 +108,11 @@
 
         var body: some View {
             List {
-                listContent
+                listContent.lumenListRows()
             }
             .navigationTitle(Text.shell("Unavailable values")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.overview.unavailable.page")
+            .lumenPage()
             .sheet(isPresented: $reviewRates) { NativeOverviewCurrencySheet(addRate: false) }
         }
 

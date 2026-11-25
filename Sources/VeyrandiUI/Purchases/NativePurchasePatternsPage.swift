@@ -18,12 +18,17 @@
         @State private var invalid = false
 
         var body: some View {
+            // The Analytics route puts the light behind this page. A sheet also shows the page, and a sheet has no
+            // light.
             List {
-                leadSection
-                groupsSection
-                smallSection
-                settingsSection
-                tiersSection
+                Group {
+                    leadSection
+                    groupsSection
+                    smallSection
+                    settingsSection
+                    tiersSection
+                }
+                .lumenListRows()
             }
             .navigationTitle(Text.shell("Spending patterns"))
             .toolbarTitleDisplayMode(.inline)
@@ -44,7 +49,7 @@
                         VStack(alignment: .leading, spacing: 4) {
                             label(lead.key).font(.headline)
                             Text.shell("\(lead.notWorthIt) of \(lead.answered) purchases were marked not worth it")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .accessibilityIdentifier("native.purchases.patterns.insight")
@@ -60,7 +65,7 @@
                         NativeOverviewSourceRecords(eventIDs: Set(group.records), title: "Answered purchases")
                     } label: {
                         LabeledContent {
-                            figure(group)
+                            figure(group).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             label(group.key)
                         }
@@ -68,9 +73,10 @@
                     .accessibilityIdentifier("native.purchases.patterns.group.\(index)")
                 }
             } header: {
-                Text.shell("Not worth it, by group")
+                Text.shell("Not worth it, by group").foregroundStyle(Lumen.secondaryInk)
             } footer: {
                 Text.shell("A rate shows from 5 answers. A deleted record leaves every group.")
+                    .foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -166,7 +172,7 @@
                     }
                     .accessibilityIdentifier("native.purchases.patterns.small")
                 } header: {
-                    Text.shell("Small purchases")
+                    Text.shell("Small purchases").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
@@ -207,9 +213,9 @@
                     .buttonStyle(.borderless)
                 }
             } header: {
-                Text.shell("Review purchases of \(reviewMinimum) or more in")
+                Text.shell("Review purchases of \(reviewMinimum) or more in").foregroundStyle(Lumen.secondaryInk)
             } footer: {
-                if invalid { Text.shell("Enter a valid amount.") }
+                if invalid { Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk) }
             }
         }
 

@@ -407,13 +407,17 @@
         @Environment(ShellState.self) private var shell
         var body: some View {
             List {
-                Text.shell("Add source data to see this block.")
-                Button {
-                    shell.selection = destination
-                } label: {
-                    Text.shell("Open section")
-                }.buttonStyle(.actionCapsule)
+                Group {
+                    Text.shell("Add source data to see this block.")
+                    Button {
+                        shell.selection = destination
+                    } label: {
+                        Text.shell("Open section")
+                    }.buttonStyle(.actionCapsule)
+                }
+                .lumenListRows()
             }
+            .lumenPage()
             .navigationTitle(Text.shell(LocalizedStringKey(kind.overviewKey)))
         }
 

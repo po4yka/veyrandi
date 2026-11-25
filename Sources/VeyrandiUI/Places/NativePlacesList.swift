@@ -12,21 +12,24 @@
 
         var body: some View {
             List {
-                Section { NativePlacesSummary(report: report, access: access, session: session) }
-                if !report.places.isEmpty {
-                    Section {
-                        ForEach(report.places) { place in
-                            Button {
-                                session.selection = place.id
-                                session.showsList = false
-                            } label: {
-                                row(place)
+                Group {
+                    Section { NativePlacesSummary(report: report, access: access, session: session) }
+                    if !report.places.isEmpty {
+                        Section {
+                            ForEach(report.places) { place in
+                                Button {
+                                    session.selection = place.id
+                                    session.showsList = false
+                                } label: {
+                                    row(place)
+                                }
+                                .foregroundStyle(.primary)
+                                .accessibilityIdentifier("native.places.row.\(place.id.rawValue.uuidString)")
                             }
-                            .foregroundStyle(.primary)
-                            .accessibilityIdentifier("native.places.row.\(place.id.rawValue.uuidString)")
                         }
                     }
                 }
+                .lumenListRows()
             }
             .accessibilityIdentifier("native.places.list")
         }
@@ -56,20 +59,24 @@
 
         var body: some View {
             List {
-                if !report.noPlace.isEmpty {
-                    section(
-                        report.noPlace, source: .noPlace, id: "noPlace",
-                        title: Text.shell("No place"),
-                        hint: Text.shell("Add a place in the Location field of a record."))
+                Group {
+                    if !report.noPlace.isEmpty {
+                        section(
+                            report.noPlace, source: .noPlace, id: "noPlace",
+                            title: Text.shell("No place"),
+                            hint: Text.shell("Add a place in the Location field of a record."))
+                    }
+                    if !report.noMapPosition.isEmpty {
+                        section(
+                            report.noMapPosition, source: .noMapPosition, id: "noMapPosition",
+                            title: Text.shell("No map position"),
+                            hint: Text.shell("Search for the place to keep its position."))
+                    }
                 }
-                if !report.noMapPosition.isEmpty {
-                    section(
-                        report.noMapPosition, source: .noMapPosition, id: "noMapPosition",
-                        title: Text.shell("No map position"),
-                        hint: Text.shell("Search for the place to keep its position."))
-                }
+                .lumenListRows()
             }
             .accessibilityIdentifier("native.places.notOnMapPage")
+            .lumenPage()
             .navigationTitle(Text.shell("Not on the map")).toolbarTitleDisplayMode(.inline)
         }
 
@@ -90,7 +97,7 @@
                 }
                 .accessibilityIdentifier("native.places.notOnMap.\(id)")
             } footer: {
-                hint
+                hint.foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
