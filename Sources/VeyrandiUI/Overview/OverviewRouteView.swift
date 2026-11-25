@@ -92,9 +92,9 @@
             List {
                 Text.shell("This Overview page is no longer available.").lumenListRow(.only)
             }
-            .lumenPage()
             .toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.overview.route.unavailable")
+            .lumenPage()
         }
     }
 
@@ -110,9 +110,9 @@
             List {
                 listContent.lumenListRows()
             }
-            .lumenPage()
             .navigationTitle(Text.shell("Unavailable values")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.overview.unavailable.page")
+            .lumenPage()
             .sheet(isPresented: $reviewRates) { NativeOverviewCurrencySheet(addRate: false) }
         }
 

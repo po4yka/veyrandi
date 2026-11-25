@@ -130,10 +130,10 @@
                 }
                 .lumenListRows()
             }
-            .lumenPage()
             .navigationTitle(Text(verbatim: NativeNetWorthHistoryText.date(figures.date, locale: locale)))
             .toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.chart.netWorthHistory.detail.page")
+            .lumenPage()
         }
 
         private func figure(_ key: LocalizedStringKey, money: Money?, signed: Bool = false) -> some View {

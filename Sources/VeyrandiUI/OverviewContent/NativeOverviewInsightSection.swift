@@ -292,7 +292,6 @@
                 }
                 .lumenListRows()
             }
-            .lumenPage()
             .navigationTitle(Text.shell("Work equivalent"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -322,6 +321,7 @@
                 }
             }
             .accessibilityIdentifier("native.overview.insight.detail")
+            .lumenPage()
         }
         private func basis(_ work: NativeOverviewWorkInsight) -> some View {
             Section {

@@ -27,7 +27,6 @@
 
         var body: some View {
             content
-                .accessibilityIdentifier("native.places")
                 .navigationTitle(Text.shell("Places")).toolbarTitleDisplayMode(.inline)
                 .navigationSubtitle(
                     session.report.map { OverviewPresentation.period($0.covered, locale: locale) } ?? ""
@@ -50,7 +49,9 @@
                 // The map fills the page, so the page draws no light behind it.
                 NativePlacesMap(
                     report: report, access: monitor.access, session: session,
-                    selected: session.selection.flatMap { id in report.places.first { $0.id == id } })
+                    selected: session.selection.flatMap { id in report.places.first { $0.id == id } }
+                )
+                .accessibilityIdentifier("native.places")
             } else {
                 Group {
                     if let report {
@@ -64,6 +65,8 @@
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The identifier is on the content, so a query for an element of the page finds it there.
+                .accessibilityIdentifier("native.places")
                 .lumenPage()
             }
         }

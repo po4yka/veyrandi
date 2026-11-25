@@ -107,8 +107,8 @@
                 }
                 .lumenListRows()
             }
-            .lumenPage()
             .accessibilityIdentifier("native.analytics.cashFlow")
+            .lumenPage()
             .navigationTitle(Text.shell("Cash flow")).toolbarTitleDisplayMode(.inline)
         }
 
@@ -196,8 +196,8 @@
                 }
                 .lumenListRows()
             }
-            .lumenPage()
             .accessibilityIdentifier("native.analytics.comparison")
+            .lumenPage()
             .navigationTitle(Text.shell("Week over week")).toolbarTitleDisplayMode(.inline)
         }
 

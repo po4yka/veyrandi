@@ -54,8 +54,8 @@
                 }
                 .lumenListRows()
             }
-            .lumenPage()
             .accessibilityIdentifier("native.analytics.categories")
+            .lumenPage()
             .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
             .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session) }
         }

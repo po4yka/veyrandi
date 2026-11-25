@@ -22,8 +22,8 @@
                 }
                 .padding(20).frame(maxWidth: 1100).frame(maxWidth: .infinity)
             }
-            .lumenPage()
             .accessibilityIdentifier("native.overview.cashFlow.report")
+            .lumenPage()
             .navigationTitle(Text.shell("Cash flow")).toolbarTitleDisplayMode(.inline)
         }
     }

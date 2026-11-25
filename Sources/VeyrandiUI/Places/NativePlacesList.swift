@@ -75,8 +75,8 @@
                 }
                 .lumenListRows()
             }
-            .lumenPage()
             .accessibilityIdentifier("native.places.notOnMapPage")
+            .lumenPage()
             .navigationTitle(Text.shell("Not on the map")).toolbarTitleDisplayMode(.inline)
         }
 
