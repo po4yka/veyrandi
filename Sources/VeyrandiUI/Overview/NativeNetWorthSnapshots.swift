@@ -19,11 +19,12 @@
             // Without a snapshot the chart section already says so, and an empty list adds nothing.
             if !history.rows.isEmpty {
                 Section {
-                    ForEach(history.rows) { row in
+                    ForEach(Array(history.rows.enumerated()), id: \.element.id) { index, row in
                         NativeNetWorthSnapshotRow(row: row, isSelected: row.date == selection) {
                             if row.isComplete { selection = row.date }
                             open(row.date)
                         }
+                        .lumenListRow(.init(index: index, count: history.rows.count))
                     }
                 } header: {
                     Text.shell("Snapshots").accessibilityFocused(focus).foregroundStyle(OverviewColors.secondaryLabel)
@@ -127,7 +128,9 @@
                     Text(verbatim: NativeNetWorthHistoryText.status(isCurrent: isCurrent, locale: locale))
                         .foregroundStyle(OverviewColors.secondaryLabel)
                 }
+                .lumenListRows()
             }
+            .lumenPage()
             .navigationTitle(Text(verbatim: NativeNetWorthHistoryText.date(figures.date, locale: locale)))
             .toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.chart.netWorthHistory.detail.page")

@@ -18,14 +18,17 @@
 
         var body: some View {
             LabeledContent {
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else if let value {
-                    let shown = Localizer(locale: locale).money(value)
-                    Text(verbatim: (estimated ? "≈\u{00A0}" : "") + shown).monospacedDigit()
-                } else {
-                    Text.shell(missing)
+                Group {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else if let value {
+                        let shown = Localizer(locale: locale).money(value)
+                        Text(verbatim: (estimated ? "≈\u{00A0}" : "") + shown).monospacedDigit()
+                    } else {
+                        Text.shell(missing)
+                    }
                 }
+                .foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell(title)
             }

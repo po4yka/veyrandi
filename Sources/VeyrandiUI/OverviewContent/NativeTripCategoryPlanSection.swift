@@ -21,6 +21,7 @@
                     ForEach(spending.rows) { row in
                         LabeledContent {
                             Text(verbatim: text(spent: row.spent, planned: row.planned)).monospacedDigit()
+                                .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: NativePurchaseCatalog.categoryName(row.category, in: ledger.book) ?? "")
                         }
@@ -40,7 +41,7 @@
                 }
                 .accessibilityIdentifier("native.overview.trip.category.edit").nativeWriteControl()
             } header: {
-                Text.shell("Budget by category")
+                Text.shell("Budget by category").foregroundStyle(Lumen.secondaryInk)
             }
             .sheet(isPresented: $editing) { NativeTripCategoryPlanEditor(trip: trip) }
         }

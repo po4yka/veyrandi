@@ -14,42 +14,47 @@
 
         var body: some View {
             List {
-                // Filters and the accounts name where the money went, and without amounts they change nothing here.
-                if !hidden { Section { filterBar } }
-                if let report = session.categoriesReport {
-                    Section {
-                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
-                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                        NativeOverviewCategoryBreakdown(categories: report.categories, fullList: true) {
-                            .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
-                        }
-                    }
-                    if !hidden, !report.accounts.isEmpty {
+                Group {
+                    // Filters and the accounts name where the money went, and without amounts they change nothing here.
+                    if !hidden { Section { filterBar } }
+                    if let report = session.categoriesReport {
                         Section {
-                            ForEach(report.accounts, id: \.accountID) { row in
-                                Button {
-                                    session.filter.account = row.accountID
-                                } label: {
-                                    LabeledContent {
-                                        OverviewAmount(
-                                            money: OverviewPresentation.money(row.expense), estimated: row.isEstimated)
-                                    } label: {
-                                        Text(verbatim: row.name)
-                                    }
-                                }
-                                .accessibilityIdentifier(
-                                    "native.analytics.account.\(row.accountID.rawValue.uuidString)")
+                            Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
+                                .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                            NativeOverviewCategoryBreakdown(categories: report.categories, fullList: true) {
+                                .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                             }
-                        } header: {
-                            Text.shell("By account")
                         }
+                        if !hidden, !report.accounts.isEmpty {
+                            Section {
+                                ForEach(report.accounts, id: \.accountID) { row in
+                                    Button {
+                                        session.filter.account = row.accountID
+                                    } label: {
+                                        LabeledContent {
+                                            OverviewAmount(
+                                                money: OverviewPresentation.money(row.expense),
+                                                estimated: row.isEstimated)
+                                        } label: {
+                                            Text(verbatim: row.name)
+                                        }
+                                    }
+                                    .accessibilityIdentifier(
+                                        "native.analytics.account.\(row.accountID.rawValue.uuidString)")
+                                }
+                            } header: {
+                                Text.shell("By account").foregroundStyle(Lumen.secondaryInk)
+                            }
+                        }
+                    } else if session.failed {
+                        Text.shell("The report could not be calculated. Check its source and period.")
+                    } else {
+                        ProgressView()
                     }
-                } else if session.failed {
-                    Text.shell("The report could not be calculated. Check its source and period.")
-                } else {
-                    ProgressView()
                 }
+                .lumenListRows()
             }
+            .lumenPage()
             .accessibilityIdentifier("native.analytics.categories")
             .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
             .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session) }
@@ -100,7 +105,7 @@
             Button(action: remove) {
                 HStack(spacing: 4) {
                     Text(verbatim: name)
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                 }
             }
             .buttonStyle(.actionCapsule)

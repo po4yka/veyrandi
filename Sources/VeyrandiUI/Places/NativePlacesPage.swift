@@ -46,20 +46,25 @@
         }
 
         @ViewBuilder private var content: some View {
-            if let report {
-                if session.showsList {
-                    NativePlacesList(report: report, access: monitor.access, session: session)
-                } else {
-                    NativePlacesMap(
-                        report: report, access: monitor.access, session: session,
-                        selected: session.selection.flatMap { id in report.places.first { $0.id == id } })
-                }
-            } else if session.failed {
-                ContentUnavailableView {
-                    Text.shell("The report could not be calculated. Check its source and period.")
-                }
+            if let report, !session.showsList {
+                // The map fills the page, so the page draws no light behind it.
+                NativePlacesMap(
+                    report: report, access: monitor.access, session: session,
+                    selected: session.selection.flatMap { id in report.places.first { $0.id == id } })
             } else {
-                ProgressView()
+                Group {
+                    if let report {
+                        NativePlacesList(report: report, access: monitor.access, session: session)
+                    } else if session.failed {
+                        ContentUnavailableView {
+                            Text.shell("The report could not be calculated. Check its source and period.")
+                        }
+                    } else {
+                        ProgressView()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .lumenPage()
             }
         }
 

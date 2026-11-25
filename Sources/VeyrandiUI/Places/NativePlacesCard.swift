@@ -177,7 +177,7 @@
             Button(action: remove) {
                 HStack(spacing: 4) {
                     Text(verbatim: name)
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                 }
             }
             .buttonStyle(.actionCapsule)

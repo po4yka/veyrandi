@@ -45,17 +45,19 @@
         var body: some View {
             if let travel, travel != spent.currency {
                 LabeledContent {
-                    if let value = conversion(to: travel) {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(verbatim: "≈\u{00A0}" + Localizer(locale: locale).money(value.converted))
-                            if let day = value.rateDate.flatMap(NativeFinancialDay.display) {
-                                Text(day, format: .dateTime.day().month().year()).font(.caption)
-                                    .foregroundStyle(.secondary)
+                    Group {
+                        if let value = conversion(to: travel) {
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(verbatim: "≈\u{00A0}" + Localizer(locale: locale).money(value.converted))
+                                if let day = value.rateDate.flatMap(NativeFinancialDay.display) {
+                                    Text(day, format: .dateTime.day().month().year()).font(.caption)
+                                }
                             }
+                        } else {
+                            Text.shell("No rate")
                         }
-                    } else {
-                        Text.shell("No rate")
                     }
+                    .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("In travel currency")
                 }
@@ -101,9 +103,10 @@
                 .accessibilityIdentifier("native.overview.trip.converter")
                 if failed { Text.shell("The change could not be saved. Try again.") }
             } header: {
-                Text.shell("Travel")
+                Text.shell("Travel").foregroundStyle(Lumen.secondaryInk)
             } footer: {
                 Text.shell("New records of this trip use an account in the travel currency when one exists.")
+                    .foregroundStyle(Lumen.secondaryInk)
             }
         }
 

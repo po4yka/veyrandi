@@ -274,21 +274,25 @@
         @State private var failed = false
         var body: some View {
             List {
-                if let value = content?.value, let work = value.workInsight {
-                    Section { NativeOverviewWorkValues(work: work, sentence: true) }
-                    basis(work)
-                    Button(role: .destructive) {
-                        removalRevision = value.revision
-                        removing = true
-                    } label: {
-                        Text.shell("Remove insight")
+                Group {
+                    if let value = content?.value, let work = value.workInsight {
+                        Section { NativeOverviewWorkValues(work: work, sentence: true) }
+                        basis(work)
+                        Button(role: .destructive) {
+                            removalRevision = value.revision
+                            removing = true
+                        } label: {
+                            Text.shell("Remove insight")
+                        }
+                        .accessibilityIdentifier("native.overview.insight.remove").nativeWriteControl()
+                    } else {
+                        Text.shell("No saved work equivalent")
                     }
-                    .accessibilityIdentifier("native.overview.insight.remove").nativeWriteControl()
-                } else {
-                    Text.shell("No saved work equivalent")
+                    if failed { Text.shell("The change could not be saved. Try again.") }
                 }
-                if failed { Text.shell("The change could not be saved. Try again.") }
+                .lumenListRows()
             }
+            .lumenPage()
             .navigationTitle(Text.shell("Work equivalent"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -325,19 +329,22 @@
                     Text.shell("Amounts are hidden")
                 } else {
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(work.cost))
+                        Text(verbatim: Localizer(locale: locale).money(work.cost)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Purchase price")
                     }
                     LabeledContent {
                         Text(verbatim: Localizer(locale: locale).money(work.netPay))
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Net earnings")
                     }
                     LabeledContent {
                         Text(
                             work.paidHours.decimalValue,
-                            format: .number.locale(locale).precision(.fractionLength(0...128)))
+                            format: .number.locale(locale).precision(.fractionLength(0...128))
+                        )
+                        .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Paid hours")
                     }
@@ -350,7 +357,7 @@
                 Text.shell("These personal inputs do not record income or a purchase.")
                     .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
             } header: {
-                Text.shell("Calculation basis")
+                Text.shell("Calculation basis").foregroundStyle(Lumen.secondaryInk)
             }
         }
     }

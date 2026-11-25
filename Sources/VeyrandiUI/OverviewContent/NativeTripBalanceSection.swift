@@ -28,7 +28,7 @@
                     NativeTripMembersEditor(tripID: trip.id)
                 } label: {
                     LabeledContent {
-                        Text(verbatim: "\(max(sharing.members.count, 1))")
+                        Text(verbatim: "\(max(sharing.members.count, 1))").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("People")
                     }
@@ -37,9 +37,10 @@
                 if sharing.isShared { shared }
                 if failed { Text.shell("The change could not be saved. Try again.") }
             } header: {
-                Text.shell("Shared balance")
+                Text.shell("Shared balance").foregroundStyle(Lumen.secondaryInk)
             } footer: {
                 Text.shell("Each record is split equally among the people. Settle up changes no account.")
+                    .foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -58,6 +59,7 @@
                         ForEach(Array(sharing.members.enumerated()), id: \.offset) { index, name in
                             LabeledContent {
                                 Text(verbatim: Localizer(locale: locale).money(balance.net[index])).monospacedDigit()
+                                    .foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: name)
                             }
@@ -188,6 +190,7 @@
         let balance: NativeTripCurrencyBalance
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.colorScheme) private var colorScheme
 
         var body: some View {
             VStack(alignment: .leading, spacing: 6) {
@@ -200,7 +203,7 @@
                 }
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(.quaternary)
+                        Capsule().fill(Lumen.track(.primary, in: colorScheme))
                         if !hidden, let share = balance.settledShare, share > 0 {
                             Capsule().fill(.primary).frame(width: max(4, geometry.size.width * share))
                         }

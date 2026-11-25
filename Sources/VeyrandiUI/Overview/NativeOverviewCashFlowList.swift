@@ -10,12 +10,16 @@
 
         var body: some View {
             List {
-                NativeOverviewCashFlowTotals(snapshot: snapshot)
-                categoryRows
-                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .periodRecords)) {
-                    Text.shell("Show operations")
+                Group {
+                    NativeOverviewCashFlowTotals(snapshot: snapshot)
+                    categoryRows
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .periodRecords)) {
+                        Text.shell("Show operations")
+                    }
                 }
+                .lumenListRows()
             }
+            .lumenPage()
             .navigationTitle(Text.shell("Cash flow")).toolbarTitleDisplayMode(.inline)
         }
 
@@ -26,7 +30,7 @@
                     NativeOverviewFlowSourceRow(category: category)
                 }
             } header: {
-                Text.shell("Categories")
+                Text.shell("Categories").foregroundStyle(Lumen.secondaryInk)
             }
         }
     }

@@ -25,23 +25,27 @@
             NativeOverviewTripCostView(trip: trip, attempt: costAttempt) { current, loading in
                 screen(projection: current, loading: loading)
             }
+            .lumenPage()
             .nativeTripZoomDestination(tripID, in: zoom)
         }
 
         private func screen(projection: NativeOverviewTripProjection?, loading: Bool) -> some View {
             List {
-                if let trip {
-                    Section { NativeOverviewContextCover(trip: trip).listRowInsets(EdgeInsets()) }
-                    facts(trip, projection: projection, loading: loading)
-                    NativeTripCategoryPlanSection(trip: trip)
-                    sources(trip, projection: projection)
-                    NativeTripTravelSection(trip: trip) { sheet = $0 }
-                    NativeTripBalanceSection(trip: trip) { sheet = $0 }
-                    actions(trip, revision: content?.value?.revision)
-                } else {
-                    Text.shell("This trip or event is no longer available.")
+                Group {
+                    if let trip {
+                        Section { NativeOverviewContextCover(trip: trip).listRowInsets(EdgeInsets()) }
+                        facts(trip, projection: projection, loading: loading)
+                        NativeTripCategoryPlanSection(trip: trip)
+                        sources(trip, projection: projection)
+                        NativeTripTravelSection(trip: trip) { sheet = $0 }
+                        NativeTripBalanceSection(trip: trip) { sheet = $0 }
+                        actions(trip, revision: content?.value?.revision)
+                    } else {
+                        Text.shell("This trip or event is no longer available.")
+                    }
+                    if failed { Text.shell("The change could not be saved. Try again.") }
                 }
-                if failed { Text.shell("The change could not be saved. Try again.") }
+                .lumenListRows()
             }
             .navigationTitle(hidden ? Text.shell("Trip or event") : Text(verbatim: trip?.definition.name ?? ""))
             .toolbarTitleDisplayMode(.inline)
@@ -87,6 +91,7 @@
                 if !hidden {
                     LabeledContent {
                         Text(verbatim: Localizer(locale: locale).money(trip.definition.budget))
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Planned budget")
                     }
@@ -97,7 +102,9 @@
                             Text(
                                 verbatim: ((projection?.isEstimated == true || spent.quantization.wasRounded)
                                     ? "≈\u{00A0}" : "")
-                                    + Localizer(locale: locale).money(spent.money))
+                                    + Localizer(locale: locale).money(spent.money)
+                            )
+                            .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Recorded expense")
                         }
@@ -153,7 +160,7 @@
                     Text.shell("Some linked records are no longer available.")
                 }
             } header: {
-                Text.shell("Linked records")
+                Text.shell("Linked records").foregroundStyle(Lumen.secondaryInk)
             }
         }
 
