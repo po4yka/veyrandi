@@ -187,6 +187,8 @@
         @Binding var isPastTitle: Bool
         /// The leading edge of the large title in the scene.
         @State private var titleEdge: CGFloat?
+        /// The geometry closure is not on the main actor, so it cannot read the device idiom itself.
+        private let isPad = UIDevice.current.userInterfaceIdiom == .pad
 
         func body(content: Content) -> some View {
             content
@@ -196,7 +198,7 @@
                 // starts before that inset.
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.frame(in: .global).minX
-                        - (UIDevice.current.userInterfaceIdiom == .pad ? proxy.safeAreaInsets.leading : 0)
+                        - (isPad ? proxy.safeAreaInsets.leading : 0)
                 } action: { edge in
                     titleEdge = edge + (isRegularWidth ? 20 : 16)
                 }
