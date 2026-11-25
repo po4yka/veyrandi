@@ -25,7 +25,8 @@ final class NativeTransactionsTests: XCTestCase {
 
         // An earlier period is selected at once, and its month has no records.
         guard movePeriod(identifier, .earlier(fromIndex: 0), expecting: "August 2026", in: app) else { return }
-        let next = app.buttons["\(identifier).1"]
+        // The number of a period counts from the newest one: September is 0, August is 1, and July is 2.
+        let next = app.buttons["\(identifier).2"]
         XCTAssertTrue(next.waitForExistence(timeout: shellTimeout), "The first earlier period must exist.")
         XCTAssertTrue(next.label.hasPrefix("July"), "The first earlier period must be July: \(next.label)")
         let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in"))
@@ -40,15 +41,20 @@ final class NativeTransactionsTests: XCTestCase {
             return
         }
         year.tap()
-        var lastMonth: XCUIElement?
-        for name in ["March", "July", "September"] {
-            lastMonth = menuEntry(name, in: app)
-            XCTAssertNotNil(lastMonth, "The submenu \"2026\" must list \(name).")
+        // The earliest record of the example book is in May.
+        for name in ["May", "September"] {
+            XCTAssertNotNil(menuEntry(name, in: app), "The submenu \"2026\" must list \(name).")
         }
-        if let lastMonth { dismissShellMenu(lastMonth, root: .transactions, in: app) }
+        // A month of the open submenu is selected. A month entry has no identifier for the measured dismissal.
+        guard let july = menuEntry("July", in: app) else {
+            XCTFail("The submenu \"2026\" must list July.")
+            return
+        }
+        july.tap()
+        XCTAssertTrue(waitForShell(period, property: "value", equals: "July 2026"), "July must be selected.")
 
-        // A month chosen in the menu is selected, and "Current month" returns to the current month.
-        movePeriod(identifier, .month(year: "2026", name: "July"), expecting: "July 2026", in: app)
+        // A month chosen from the closed menu is selected, and "Current month" returns to the current month.
+        movePeriod(identifier, .month(year: "2026", name: "May"), expecting: "May 2026", in: app)
         movePeriod(identifier, .current(label: "Current month"), expecting: "September 2026", in: app)
     }
 

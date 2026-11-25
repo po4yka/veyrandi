@@ -60,14 +60,17 @@ extension XCTestCase {
         return changed
     }
 
-    /// The entry of an open menu with the label. It looks in the menu popup first. The earlier periods of the row
-    /// are buttons with month names too, so a query of the whole app comes last.
+    /// The entry of an open menu with the label. A menu entry is a button. The period row can show the same text:
+    /// the year is a caption (a static text) and an earlier period is a button with a numbered identifier. On
+    /// Transactions the row is in the list, which is a collection view as the menu popup is, so the query
+    /// excludes the periods of the row by their identifiers.
     func menuEntry(_ label: String, in app: XCUIApplication) -> XCUIElement? {
-        let popup = app.collectionViews.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@", label)).firstMatch
-        if popup.waitForExistence(timeout: shellTimeout) { return popup }
-        let button = app.buttons[label]
-        return button.waitForExistence(timeout: shellTimeout) ? button : nil
+        let entry = app.buttons.matching(
+            NSPredicate(
+                format: "label == %@ AND NOT (identifier MATCHES %@)", label,
+                #"native\.(overview\.period|transactions\.month|analytics\.period)\.[0-9]+"#)
+        ).firstMatch
+        return entry.waitForExistence(timeout: shellTimeout) ? entry : nil
     }
 
     private func tapPeriodMenuEntry(_ label: String, in app: XCUIApplication) -> Bool {
