@@ -4,9 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Cover moves limit from a source envelope into an overspent envelope for one period. The first step chooses the
-    /// source and the amount; the preview shows both capacities and the unchanged total. Nothing changes before
-    /// the confirmed save, and a failed save keeps the input for Retry.
     struct NativeBudgetCoverForm: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeCurrencySession) private var currency
@@ -51,11 +48,9 @@
                 }
             }
             .interactiveDismissDisabled(busy || submission?.failure == .unknownOutcome)
-            // Cover tells amounts, so hidden mode closes it before the person confirms.
             .onChange(of: hidden) { _, isHidden in
                 if isHidden, !busy, submission?.failure != .unknownOutcome { close() }
             }
-            // A removed envelope or budget leaves nothing to cover: the sheet closes without an error.
             .onChange(of: targetGone) { _, gone in
                 if gone, !busy, submission?.failure != .unknownOutcome { close() }
             }
@@ -68,7 +63,6 @@
 
         private var busy: Bool { submission?.isSubmitting == true }
 
-        /// A loaded read without the target envelope. While the read loads, the target is not gone.
         private var targetGone: Bool { ledger.financialRead != nil && target == nil }
 
         private static let invalidText: String.LocalizationValue =
@@ -152,7 +146,6 @@
     }
 
     extension NativeBudgetCoverForm {
-        /// The amount field names the budget currency, so VoiceOver tells which currency to type.
         private var amountLabel: Text {
             let code = context?.plan.budget.definition.currency.code ?? ""
             return code.isEmpty ? Text.shell("Amount") : Text.shell("Amount · \(code)")
@@ -209,7 +202,6 @@
         private func failureNote(_ failure: NativeLedgerSession.Failure) -> some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text.shell(failure == .conflict ? "Review changed" : "Could not save").font(.headline)
-                // The move may be stored already, so an unknown outcome never says that nothing changed.
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."
@@ -236,9 +228,6 @@
             .accessibilityIdentifier("native.budget.cover.failure")
         }
 
-        /// Closes the sheet. A move that failed is still kept as a reviewed command, which Unfinished changes can
-        /// save later; a person who closes the sheet did not ask for that, so the command is taken back first. A
-        /// move that the store saved after all still tells its notice.
         private func close() {
             guard let model = submission, model.pending != nil, !model.saved else { dismiss(); return }
             Task {
@@ -259,8 +248,6 @@
             dismiss()
         }
 
-        /// A changed source makes the reviewed move stale: the person reviews the move again with the same input.
-        /// Any other failure retries the same command, so it cannot apply twice.
         private func retry() async {
             guard let model = submission else { return }
             if model.failure == .conflict {
@@ -271,8 +258,6 @@
             if model.saved { notice?.post(.allocationChanged); dismiss() }
         }
 
-        /// Settles the reviewed move without a resend. A stored move closes the sheet; a discarded one returns to
-        /// the first step with the same input and a new operation.
         private func reviewAgain() async {
             guard let model = submission else { return }
             guard await model.reviewAgain() else {
@@ -286,7 +271,6 @@
         }
     }
 
-    /// The preview step of Cover: what moves, both capacities before and after, and the unchanged total.
     struct NativeBudgetCoverPreview: View {
         let amount: Money
         let source: String

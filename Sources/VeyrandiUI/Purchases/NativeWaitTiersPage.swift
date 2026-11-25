@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Wait by price of this space (owner decision 2026-10-16): each row starts a wait at a price in the reporting
-    /// currency. A price below the first row has no wait. A commitment can only make a wait longer.
     struct NativeWaitTiersPage: View {
         let session: NativePurchaseSession
         let currency: Currency
@@ -80,7 +78,6 @@
             tiers.rows.map { .init(from: NativeOverviewInputText.number($0.from, locale: locale), days: $0.days) }
         }
 
-        /// The typed rows as tiers; nil while a price is empty, not a number, or not valid.
         private var tiers: NativeWaitTiers? {
             let parsed = rows.map { row in
                 (try? LocalizedMoneyInput.parse(row.from, currency: currency, locale: locale)).map {

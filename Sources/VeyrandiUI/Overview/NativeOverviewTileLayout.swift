@@ -1,7 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The tiles of one strip of the Overview: equal columns that fit the width, in rows of equal height.
     struct NativeOverviewTileLayout: Layout {
         let minimumWidth: CGFloat
         var maximumColumns = Int.max

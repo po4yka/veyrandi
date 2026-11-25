@@ -6,7 +6,6 @@ enum NativeAnalysisValidation {
         _ request: NativeAccountAnalysisRequest, source: CalculationReadBasis, at instant: Date
     ) throws {
         let run = request.run, scope = run.request.scope
-        // Balances have no period, so the run scope has none; the compared periods come from the cutoff.
         let records: Set<FinancialDomain> = [.accounts, .activity]
         let optional = Set(NativeConversationDomain.allCases.map(\.financial))
         guard scope.spaces == [source.spaceID], scope.domains.isSuperset(of: records),
@@ -19,8 +18,6 @@ enum NativeAnalysisValidation {
         }
     }
 
-    /// The on-device route sends nothing and costs nothing. A cloud route is paid by the person's own account,
-    /// names every recipient of the reviewed model, and uses a stored key or sign-in of the same service.
     static func routeIsConsistent(_ request: NativeAccountAnalysisRequest, principal: EntityID<LocalIdentity>) -> Bool {
         let run = request.run.request, auth = request.authorization, provider = auth.provider
         switch provider.route {
@@ -55,7 +52,6 @@ enum NativeAnalysisValidation {
 }
 
 public extension NativeAnalysisPrepared {
-    /// Reconstructed snapshots are evidence values only. Dispatch still rechecks the current trusted repository read.
     func validatedContext() throws -> ContextManifest {
         try NativeAnalysisValidation.authorize(request, source: source, at: capturedAt)
         guard Set(facts.map { $0.unit.id }) == request.selectedUnits,
@@ -74,7 +70,6 @@ public extension NativeAnalysisPrepared {
         }
         let activity = try AnalysisScope(spaces: [source.spaceID], domains: [.activity])
         resolved.append(try ResolvedContextInput(snapshot: makeSpendingSnapshot(spending), disclosure: activity))
-        // A domain that is on but has no complete item sends nothing, and the manifest names it as omitted.
         var omitted: Set<FinancialDomain> = []
         let values = conversationValues
         for (index, domain) in NativeConversationDomain.allCases.enumerated() where request.domains.contains(domain) {
@@ -113,8 +108,6 @@ public extension NativeAnalysisPrepared {
         else { throw NativeAnalysisFailure.invalidOutput }
     }
 
-    /// The evidence of the spending aggregate: both totals and each category value, in rank order. The record is
-    /// the first selected unit, and the query period covers both compared periods.
     private func makeSpendingSnapshot(_ spending: NativeSpendingFacts) throws -> CalculationSnapshot {
         guard let unit = facts.map(\.unit).min(by: { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }) else {
             throw NativeAnalysisFailure.invalidOutput
@@ -150,8 +143,6 @@ public extension NativeAnalysisPrepared {
             id: .init(manifestID.rawValue), currentReadBasis: source)
     }
 
-    /// The evidence of one Data scope domain: each amount that the run sends for it, by value id. The snapshot id
-    /// derives from the manifest, so a run rebuilt from history names the same snapshot.
     private func makeDomainSnapshot(
         _ domain: NativeConversationDomain, amounts: [NativeConversationValue], number: Int
     ) throws -> CalculationSnapshot {

@@ -3,9 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Synthetic data: one EUR account "Bank" and one USD account "Dollars" that open on 1 August 2026 (EUR 5000.00 and
-/// USD 1000.00, unless a test moves the opening), and a monthly expense-limit budget "Food" with two periods, 1 to 30
-/// September and 1 to 31 October 2026.
 struct NativeBudgetPaceFixture {
     let space = SpaceID()
     let instant = Date(timeIntervalSince1970: 1_790_208_000)
@@ -30,7 +27,6 @@ struct NativeBudgetPaceFixture {
         try FinancialDate(year: 2026, month: month, day: day)
     }
 
-    /// A category in the catalog of the book and its reference.
     struct Named {
         let record: VeyrandiCore.Category
         var reference: ScopedReference<VeyrandiCore.Category> { .init(spaceID: record.metadata.spaceID, id: record.id) }
@@ -43,7 +39,6 @@ struct NativeBudgetPaceFixture {
                 color: .housing))
     }
 
-    /// The budget with its periods; `rules` are selections that get the ranks 0, 1, and so on.
     func plan(
         limit: String?, rules: [BudgetSelection] = [], rollover: BudgetRollover? = nil
     ) throws -> BudgetPlan {
@@ -58,12 +53,10 @@ struct NativeBudgetPaceFixture {
         return try BudgetPlan(budget: budget, schedule: schedule, periods: made.periods, rules: ranked)
     }
 
-    /// The same budget and periods with another limit, as the book holds them after an edit.
     func edited(_ plan: BudgetPlan, limit: String) throws -> BudgetPlan {
         try BudgetPlan.make(budget: plan.budget, schedule: schedule(limit: limit), retaining: plan)
     }
 
-    /// A budget in the trash: it has no financial effect, so the engine gives it no calculation.
     func inactivePlan(limit: String) throws -> BudgetPlan {
         let removal = instant.addingTimeInterval(100)
         let trashed = try RecordMetadata(
@@ -78,7 +71,6 @@ struct NativeBudgetPaceFixture {
             limit: limit.map { try Money($0, currency: .eur) }, rollover: rollover ?? BudgetRollover())
     }
 
-    /// A cash-assignment budget with the same two periods. It has no limit and names a funding target.
     func cashPlan() throws -> BudgetPlan {
         let budget = Budget(
             metadata: metadata, definition: try .init(name: "Cash", mode: .cashAssignment, currency: .eur))
@@ -89,20 +81,17 @@ struct NativeBudgetPaceFixture {
             budget: budget, schedule: schedule, fundingTarget: .init(spaceID: space, id: EntityID()))
     }
 
-    /// The period of `plan` that starts on the first of `month`.
     func period(_ plan: BudgetPlan, _ month: Int) throws -> BudgetPeriod {
         let start = try day(month, 1)
         return try #require(plan.periods.first { $0.definition.dates.start == start })
     }
 
-    /// An outgoing expense, or an incoming refund, of EUR `amount` on `month` and `day` of 2026.
     func expense(
         _ amount: String, _ month: Int, _ day: Int, purpose: ComponentPurpose = .expense
     ) throws -> LedgerEvent {
         try event(amount, month, day, unit: unit, purpose: purpose)
     }
 
-    /// An outgoing expense in `unit`, classified in `category`, on `month` and `day` of 2026.
     func record(
         _ amount: String, unit: AccountUnit, category: Named, _ month: Int, _ day: Int
     ) throws -> LedgerEvent {
@@ -118,7 +107,6 @@ struct NativeBudgetPaceFixture {
             content: .init(components: [component], movements: [movement], classifications: [split]))
     }
 
-    /// An outgoing expense of USD `amount` on the account "Dollars". A EUR budget has no rate for it.
     func dollarExpense(_ amount: String, _ month: Int, _ day: Int) throws -> LedgerEvent {
         try event(amount, month, day, unit: dollarUnit, purpose: .expense)
     }
@@ -137,7 +125,6 @@ struct NativeBudgetPaceFixture {
             content: .init(components: [component], movements: [movement]))
     }
 
-    /// A read of the book with `plan`. The accounts open on `opening`, which is 1 August 2026 by default.
     func read(
         _ plan: BudgetPlan, _ events: [LedgerEvent], categories: [VeyrandiCore.Category] = [],
         opening date: FinancialDate? = nil, others: [BudgetPlan] = []
@@ -158,7 +145,6 @@ struct NativeBudgetPaceFixture {
                 storeGeneration: book.generation, accessRevision: .init(spaceID: space, generation: .initial)))
     }
 
-    /// The bar of the September period of a budget with `limit`, read on 24 September 2026.
     func bar(limit: String?, expenses: [String]) throws -> NativeBudgetBarShares {
         let budget = try plan(limit: limit)
         return try bar(plan: budget, events: expenses.map { try expense($0, 9, 5) })
@@ -179,10 +165,8 @@ struct NativeBudgetPaceFixture {
             catalog: source.ledger.catalog)
     }
 
-    /// EUR `amount` as money, for exact comparisons.
     func eur(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
 
-    /// The money of an exact quantity at display precision.
     func money(_ quantity: ExactQuantity) throws -> Money {
         try NativeBudgetAnalysis.displayAmount(quantity).money
     }

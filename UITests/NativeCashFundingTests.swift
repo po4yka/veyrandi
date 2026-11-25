@@ -19,7 +19,6 @@ final class NativeCashFundingTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.cash.proposal.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.proposal.done"].tap()
 
-        // The same slot asks for nothing more, so a second review has nothing to pay.
         XCTAssertTrue(app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(fund.waitForExistence(timeout: 2))
 
@@ -64,7 +63,6 @@ final class NativeCashFundingTests: XCTestCase {
         return true
     }
 
-    /// The fixed bottom action covers the end of a form, and a tap on a covered row reaches the action.
     private func reveal(_ element: XCUIElement, above bar: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<4 where !element.exists || element.frame.maxY > bar.frame.minY { app.swipeUp() }
     }

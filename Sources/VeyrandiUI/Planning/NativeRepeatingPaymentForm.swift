@@ -16,7 +16,6 @@
             }
         }
 
-        /// An edit that keeps the frequency keeps its day, so a new amount does not move the payments.
         func schedule(keeping kept: RecurrenceSchedule?, start: FinancialDate) -> RecurrenceSchedule? {
             if let kept, Self(kept) == self { return kept }
             return schedule(start: start)
@@ -30,14 +29,12 @@
                 calendar.timeZone = .current
                 let ordinal = calendar.ordinality(of: .weekday, in: .weekOfYear, for: date) ?? 1
                 return .weekly(every: 1, weekdays: [ordinal])
-            // A plan with one date keeps a schedule, and its one payment ends the rule.
             case .monthly, .never: return .monthly(every: 1, day: start.day)
             case .yearly: return .yearly(every: 1, month: start.month, day: start.day)
             }
         }
     }
 
-    /// The values of a record draft that becomes a planned payment.
     struct NativePlannedPaymentSeed {
         let amount: Money?
         let unit: EntityID<AccountUnit>?
@@ -46,7 +43,6 @@
         let date: FinancialDate
     }
 
-    /// Creates a rule, or changes it from a chosen day. Earlier payments keep what they were.
     struct NativeRepeatingPaymentForm: View {
         let original: EntityID<RepeatingPayment>?
         var seed: NativePlannedPaymentSeed?
@@ -60,9 +56,7 @@
         @State private var name = ""
         @State private var nameDisplay = NativeRetainedNameInput()
         @State private var loadedSchedule: RecurrenceSchedule?
-        /// The time zone of the rule that the form edits. An edit keeps it; the device zone is for a new rule only.
         @State private var loadedZone: String?
-        /// The account of the rule that the form edits.
         @State private var loadedUnit: EntityID<AccountUnit>?
         @State private var savedEarlier = false
         @State private var amountText = ""
@@ -80,8 +74,6 @@
         @FocusState private var focus: String?
 
         private var startDay: FinancialDate? { NativeFinancialDay.from(start) }
-        /// The active accounts, and the account of the rule that the form edits when it is archived: the rule
-        /// stays editable on its account. A new rule takes an active account only.
         private var units: [AccountUnit] {
             ledger.book?.units.filter { $0.metadata.state.isActive || $0.id == loadedUnit } ?? []
         }
@@ -127,12 +119,10 @@
             return seed == nil ? "New repeating payment" : "Planned payment"
         }
 
-        /// Only a form from a record draft can create one date. An existing plan keeps what it is.
         private var frequencies: [NativeRepeatFrequency] {
             seed == nil ? NativeRepeatFrequency.allCases.filter { $0 != .never } : NativeRepeatFrequency.allCases
         }
 
-        /// The date of an existing planned payment moves on its payment, so an edit does not show it.
         private var showsSchedule: Bool { original == nil || frequency != .never }
 
         @ViewBuilder private var formContent: some View {
@@ -205,8 +195,6 @@
                 set: { start = max($0, earliest ?? .distantPast) })
         }
 
-        /// An amount that came from the entry form is cleared, not relabelled, when the currency changes. So is the
-        /// stored amount of a rule that the form edits, until the person types an amount here.
         private var accountBinding: Binding<EntityID<AccountUnit>?> {
             Binding {
                 unitID
@@ -244,7 +232,6 @@
             }
         }
 
-        /// The day of the month that the saved rule uses.
         private var scheduleDay: Int {
             guard let startDay,
                 case .monthly(_, let day)? = frequency.schedule(keeping: loadedSchedule, start: startDay)
@@ -301,7 +288,6 @@
             start = input.repeats ? max(start, first) : first
         }
 
-        /// A plan looks ahead, so an earlier date of the draft moves to today. Hidden amounts stay out of the fields.
         private func apply(_ seed: NativePlannedPaymentSeed) {
             frequency = .never
             earliest = start
@@ -315,12 +301,9 @@
 
         private func save() async {
             guard let submission else { return }
-            // A new command from the current fields replaces one that failed.
             savedEarlier = false
             switch await submission.clear() {
             case .saved:
-                // The earlier command made the rule. A new rule closes here: one more save from this form would
-                // make a second, equal rule with a new identity. An edit stays open and names the state.
                 if original == nil {
                     onSaved()
                     dismiss()
@@ -333,7 +316,6 @@
             }
             guard let prepared = prepare() else { invalid = true; return }
             invalid = false
-            // Only a save that went through closes the form: a refused second tap has no failure and no save.
             if await submission.submit(prepared, at: Date()) {
                 onSaved()
                 dismiss()

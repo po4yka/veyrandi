@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A repeat draft copies a record. The record can change before the person saves the copy.
 struct NativeEntryRepeatSourceTests {
     private let fixture: NativeEntryFixture
     private let book: LedgerBook

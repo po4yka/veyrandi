@@ -4,10 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The share of the month (DESIGN.md section 5, owner decision of 2026-10-11): the planned average month of the
-    /// subscriptions against the recorded spending and income of the month of today, each as a labeled row with a
-    /// whole percent, the "Planned {part} of {base}" line, and a share track. A base that is zero or unavailable has no
-    /// row.
     struct NativeSubscriptionMonthShareRows: View {
         let share: NativeSubscriptionMonthShare
 

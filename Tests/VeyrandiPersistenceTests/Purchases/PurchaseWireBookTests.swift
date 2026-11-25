@@ -5,7 +5,6 @@ import VeyrandiCore
 
 @testable import VeyrandiPersistence
 
-/// Synthetic purchase books in EUR. Each stored form is written and read back as JSON, the format of the store.
 @Suite("Purchase wire book round trip and invalid stored values")
 struct PurchaseWireBookTests {
     let start = Date(timeIntervalSince1970: 1_792_000_000)
@@ -25,7 +24,6 @@ struct PurchaseWireBookTests {
         try JSONDecoder().decode(Wire.self, from: JSONEncoder().encode(wire))
     }
 
-    /// The stored JSON of `wire` after `change`, read back as the same wire type.
     private func edited<Wire: Codable>(_ wire: Wire, _ change: (inout [String: Any]) -> Void) throws -> Wire {
         var object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(wire)) as? [String: Any])
         change(&object)
@@ -183,7 +181,6 @@ struct PurchaseWireBookTests {
             let damaged = try edited(PurchaseWireWait(moved)) { $0.removeValue(forKey: key) }
             #expect(throws: invalid) { try damaged.value() }
         }
-        // Only a bought wait names a record.
         let record = UUID().uuidString
         let skippedWithRecord = try edited(PurchaseWireWait(moved)) { $0["boughtEvent"] = record }
         #expect(throws: invalid) { try skippedWithRecord.value() }
@@ -223,7 +220,6 @@ struct PurchaseWireBookTests {
         try boughtAgain.decide(.bought(event: record), desire: nil, at: start)
         let books: [NativePurchaseBook] = [
             .init(waits: [first, first]),
-            // Two stored reviews of one record hold two return dates; neither is the date.
             .init(reviews: [review, later]),
             .init(commitments: [commitment, commitment]),
             .init(challenges: [challenge, challenge]),
@@ -264,11 +260,9 @@ struct PurchaseWireBookTests {
     @Test("The stored end of a wait is read back and not calculated again; an end before the start is refused")
     func storedEnd() throws {
         let plain = try wait("Headphones")
-        // New time zone data can move the calculated end; the stored end stays the end of the wait.
         let earlier = plain.endsAt.addingTimeInterval(-3_600)
         let moved = try edited(PurchaseWireWait(plain)) { $0["endsAt"] = earlier.timeIntervalSinceReferenceDate }
         #expect(try moved.value().endsAt == earlier)
-        // A zone that the device no longer knows does not make the book unreadable.
         let unknownZone = try edited(PurchaseWireWait(plain)) { $0["timeZone"] = "Mars/Olympus" }
         #expect(try unknownZone.value().endsAt == plain.endsAt)
         let beforeStart = try edited(PurchaseWireWait(plain)) {

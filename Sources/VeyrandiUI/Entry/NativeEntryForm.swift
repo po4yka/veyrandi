@@ -6,7 +6,6 @@
 
     struct NativeEntryForm: View {
         let entry: NativeEntrySession
-        /// Closes the entry after a planned payment replaced its record.
         var finishPlanned: () -> Void = {}
         @Environment(\.locale) private var locale
         @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -95,7 +94,6 @@
                 NativeEntryArchivedAccountBanner(entry: entry)
                 if entry.inputMode == .amountFirst {
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
-                    // Amount first: the payee follows the amount, and the later fields wait under More details.
                     NativeEntryCatalogFields(entry: entry, hidden: hiddenFields)
                     head
                     DisclosureGroup(isExpanded: $moreDetails) {
@@ -116,7 +114,6 @@
             }
         }
 
-        /// The type, the account and the amount of the full form.
         @ViewBuilder private var head: some View {
             if entry.draft?.planPayment == nil { NativeEntryKindPicker(entry: entry, planned: $planning) }
             accountPicker("Account", selection: \.source, identifier: "native.entry.account")
@@ -137,7 +134,6 @@
             }
         }
 
-        /// Category, payee and tags, transfer terms, date, location and note.
         @ViewBuilder private var rest: some View {
             if entry.draft?.kind != .transfer || entry.draft?.category != nil {
                 NativeEntryCategoryPicker(entry: entry)
@@ -166,7 +162,6 @@
             }
         }
 
-        /// The draft stays open under the editor, and the editor stores only the template.
         @ViewBuilder private var saveAsTemplate: some View {
             if let draft = templatableDraft {
                 Section {
@@ -215,7 +210,6 @@
     }
 
     extension NativeEntryForm {
-        /// With amount arithmetic, `12.50+3` becomes the exact sum when the field loses focus.
         private func evaluateArithmetic() {
             guard entry.defaults?.arithmetic == true, let draft = entry.draft, let source = unit(draft.source),
                 draft.amountText.dropFirst().contains(where: { "+-\u{2212}".contains($0) })
@@ -247,7 +241,6 @@
             Task { await entry.save(amounts: amounts) }
         }
 
-        /// A foreign amount stays out: the plan has the currency of its account.
         private var plannedSeed: NativePlannedPaymentSeed? {
             guard let draft = entry.draft else { return nil }
             let amount = parsedInputAmount.flatMap { $0.currency == unit(draft.source)?.currency ? $0 : nil }
@@ -270,8 +263,6 @@
                     entry.updateInput { $0[keyPath: path] = value }
                 })
         }
-        /// A plan payment is an actual payment in the currency of its stage, so the form offers no later day and no
-        /// other currency.
         @ViewBuilder private var dateRow: some View {
             if entry.draft?.planPayment != nil {
                 DatePicker(
@@ -310,12 +301,10 @@
         }
         private var inputLocale: Locale { .init(identifier: entry.draft?.inputLocaleIdentifier ?? locale.identifier) }
         private var rates: [ExchangeRateBasis] { currencySession?.value?.activeRates ?? [] }
-        /// The typed amount in its own currency, also when the rate is still missing.
         private var parsedInputAmount: Money? {
             guard let draft = entry.draft, let source = unit(draft.source) else { return nil }
             let currency = draft.foreignCurrency ?? source.currency
             var amount = try? LocalizedMoneyInput.parse(draft.amountText, currency: currency, locale: inputLocale)
-            // Save evaluates a sum that is still in the field, so the sum must not disable Save.
             if amount == nil, entry.defaults?.arithmetic == true,
                 let value = try? NativeEntryArithmetic.evaluate(
                     draft.amountText, maximumFractionDigits: currency.minorUnits,
@@ -421,7 +410,6 @@
             }
             .labeledContentStyle(NativeEntryCompactLabeledContentStyle())
         }
-        /// The decimal pad has no sign keys, so arithmetic and the calculator keypad use the full keyboard.
         private func keyboard(for keyPath: WritableKeyPath<NativeEntryDraft, String>) -> UIKeyboardType {
             guard keyPath == \.amountText, let defaults = entry.defaults else { return .numbersAndPunctuation }
             return defaults.keypad == .decimal && !defaults.arithmetic ? .decimalPad : .numbersAndPunctuation

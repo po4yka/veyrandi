@@ -5,7 +5,6 @@ import VeyrandiCore
 import VeyrandiIntegrations
 
 struct FXTreasuryTests {
-    /// A Fiscal Data page. `totalCount` defaults to the number of rows; `withTotal: false` leaves the field out.
     static func json(
         _ rows: [(label: String, date: String)], pages: Int = 1, totalCount: Int? = nil, withTotal: Bool = true
     ) -> SecureHTTPResponse {
@@ -91,8 +90,6 @@ struct FXTreasuryTests {
         #expect(table.unmapped.map(\.date) == [try fxDay(2026, 9, 30)])
     }
 
-    // MARK: Page order and completeness (F190)
-
     private func snapshotClient(
         _ transport: FXScriptedTransport, mappings: [String: String] = [:]
     ) throws -> FXProviderClient {
@@ -147,8 +144,6 @@ struct FXTreasuryTests {
         #expect(Set(table.observations.map(\.quote.quote)) == ["EUR", "GEL", "JPY"])
     }
 
-    // MARK: Turkey-Lira label history (F171)
-
     private func turkishLira(on date: String, rate: String, mappings: [String: String] = [:]) async throws -> FXTable {
         let transport = FXScriptedTransport { _ in Self.body([("Turkey-Lira", date, rate)]) }
         let parts = date.split(separator: "-").compactMap { Int($0) }
@@ -186,8 +181,6 @@ struct FXTreasuryTests {
         #expect(table.observations.map(\.quote.quote) == ["TRY"])
     }
 
-    // MARK: Unmapped rows with a bad rate (F207)
-
     @Test(arguments: [("0.0" as String?), "bad", nil])
     func unmappedRowWithAnUnusableRateStaysEvidence(_ rate: String?) async throws {
         let transport = FXScriptedTransport { _ in
@@ -208,8 +201,6 @@ struct FXTreasuryTests {
             try await self.snapshotClient(transport).fetch(FXQuery(source: .treasury))
         }
     }
-
-    // MARK: Discovery size (F183)
 
     @Test func discoveryAsksForOneRowAndPagesAskForTheFullSize() async throws {
         let transport = FXScriptedTransport { _ in Self.json([("Euro Zone-Euro", "2026-09-30")]) }

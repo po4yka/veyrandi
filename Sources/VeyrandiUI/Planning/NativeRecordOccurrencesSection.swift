@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The `Plans` section of a record page: the planned payments that this record pays. The section is absent when
-    /// the record pays none.
     struct NativeRecordOccurrencesSection: View {
         let event: EntityID<LedgerEvent>
         @Environment(NativeLedgerSession.self) private var ledger

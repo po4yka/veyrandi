@@ -338,7 +338,6 @@ extension NativeInvestmentOpeningTests {
         if inspectInput { finishInspectedInput(text, field: field, done: done, in: app) }
     }
     private func createCash(in app: XCUIApplication) async {
-        // At the largest text size the docked bar and its reason line cover the setup rows.
         guard await chooseSetupCurrency("EUR", in: app) else { return }
         let account = app.textFields["native.setup.account"]
         account.tap(); account.typeText("Investment cash")
@@ -478,7 +477,6 @@ extension NativeInvestmentOpeningTests {
             XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
             let keyboard = app.keyboards.firstMatch
             XCTAssertTrue(keyboard.waitForExistence(timeout: shellTimeout))
-            // No tap or focus assignment after rotation: the existing responder must survive.
             let clear = await focusedQuantityIsClear(
                 raw, field: field, doneID: doneID, saveID: saveID, saveLabel: saveLabel, in: app,
                 landscape: landscape)

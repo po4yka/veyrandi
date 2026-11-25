@@ -13,7 +13,6 @@ struct LifeWireRecordLink: Codable {
 struct LifeWireJobTerms: Codable {
     let id: UUID
     let starts: LedgerWireDay
-    /// `hourly`, `fixed`, or `piece`.
     let basis: String
     let amount: PurchaseWireMoney
     let unitName: String?
@@ -127,7 +126,6 @@ struct LifeWireJob: Codable {
 struct LifeWireHabitOccurrence: Codable {
     let id: UUID
     let slot: LedgerWireDay
-    /// `avoided` or `consumed`.
     let outcome: String
     let estimate: PurchaseWireMoney?
     let actual: UUID?

@@ -74,7 +74,6 @@ struct OrbRenderingTests {
         #expect(renderer.cgImage != nil)
     }
 
-    /// Counts pixels with visible coverage. An empty Canvas has none.
     private func drawnPixels(_ image: CGImage) throws -> Int {
         var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
         try bytes.withUnsafeMutableBytes { buffer in

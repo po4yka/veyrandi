@@ -1,7 +1,5 @@
 import XCTest
 
-/// The Capital screens of noncash positions, holdings, corporate actions and the portfolio review pass the
-/// enforced VoiceOver audit in Russian at the largest text size. The same test runs on iPad.
 @MainActor
 final class NativeCapitalAccessibilityTests: XCTestCase {
     private let russianLargest = ShellLaunch.russian + ShellLaunch.largestText
@@ -77,7 +75,6 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         lifeTap(app.buttons["native.noncash.done"], in: app, inSheet: true)
     }
 
-    /// Runs the enforced audit types and keeps each issue and the screen as evidence.
     private func audit(_ name: String, in app: XCUIApplication) throws {
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = name; screen.lifetime = .keepAlways; add(screen)

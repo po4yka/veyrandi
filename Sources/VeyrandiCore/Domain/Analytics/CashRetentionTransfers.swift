@@ -18,8 +18,6 @@ extension CashRetentionState {
         }
         let sourceCurrencies = Set(outgoing.map { $0.amount.currency })
         let destinationCurrencies = Set(incoming.map { $0.amount.currency })
-        // Without reviewed weights only a one-to-one leg pair has an order-free allocation. Pooling several
-        // legs by identifier would give the older lots to an arbitrary leg.
         if sourceCurrencies.count == 1 && destinationCurrencies.count == 1 {
             guard outgoing.count == 1, incoming.count == 1 else {
                 try unknownTransfer(movements, event: event)
@@ -69,9 +67,6 @@ extension CashRetentionState {
         return weights
     }
 
-    /// Moves lots through a transfer with known leg weights. The lots taken from the source legs are pooled in a
-    /// canonical order, and each destination leg receives its share of every pooled lot. Weights fix the
-    /// amounts, so no leg identifier decides which lots go to which destination.
     private mutating func bridge(
         _ movements: [AccountMovement], event: LedgerEvent,
         weights: [EntityID<AccountMovement>: ExactRational]

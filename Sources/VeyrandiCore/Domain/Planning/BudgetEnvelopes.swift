@@ -1,4 +1,3 @@
-/// Moves envelope capacity from one envelope to another for one period. The budget total does not change.
 public struct BudgetLimitMove: DomainEntity, Hashable, Sendable {
     public static let stableTag = "BudgetLimitMove"
     public let id: EntityID<Self>
@@ -29,10 +28,8 @@ public struct BudgetLimitMove: DomainEntity, Hashable, Sendable {
 }
 
 extension BudgetPlan {
-    /// True when the rules are category envelopes with their own limits.
     public var hasEnvelopes: Bool { rules.contains { $0.limit != nil && $0.metadata.state.hasFinancialEffect } }
 
-    /// The envelope limit plus the incoming and minus the outgoing moves of the period.
     public func envelopeCapacity(rule: EntityID<BudgetRule>, period: EntityID<BudgetPeriod>) throws -> Money {
         guard let envelope = rules.first(where: { $0.id == rule && $0.metadata.state.hasFinancialEffect }),
             let limit = envelope.limit
@@ -42,7 +39,6 @@ extension BudgetPlan {
         guard periods.contains(where: { $0.id == period }) else {
             throw DomainValidationError.missingReference("budget period")
         }
-        // A move counts only between two live envelopes, so the capacities of a period add up to the limits.
         let live = Set(rules.filter { $0.limit != nil && $0.metadata.state.hasFinancialEffect }.map(\.id))
         var capacity = limit
         for move in limitMoves
@@ -58,7 +54,6 @@ extension BudgetPlan {
     static func validateEnvelopes(
         budget: Budget, schedule: BudgetSchedule, rules: [BudgetRule]
     ) throws {
-        // A rule without financial effect is no envelope: the engine ignores it, so the total ignores it too.
         let rules = rules.filter { $0.metadata.state.hasFinancialEffect }
         guard rules.contains(where: { $0.limit != nil }) else { return }
         guard budget.definition.mode == .expenseLimit else {
@@ -111,7 +106,6 @@ extension BudgetPlan {
         }
     }
 
-    /// Keeps the moves of retained periods whose envelopes still exist. A closed period keeps every move.
     static func retainedMoves(
         _ previous: BudgetPlan?, periods: [BudgetPeriod], rules: [BudgetRule]
     ) throws -> [BudgetLimitMove] {
@@ -132,7 +126,6 @@ extension BudgetPlan {
 }
 
 extension Category {
-    /// The parent of `id`, then its parent, and so on, nearest first. A missing parent or a cycle ends the list.
     public static func ancestors(
         of id: EntityID<Category>, in lookup: [EntityID<Category>: Category]
     ) -> [EntityID<Category>] {
@@ -148,8 +141,6 @@ extension Category {
 }
 
 extension PlanningCatalog {
-    /// An envelope of a category counts its descendants, so no envelope category is an ancestor of another one in
-    /// the same budget. Otherwise the spending of the child counts twice.
     static func validateEnvelopeLineage(_ plan: BudgetPlan, categories: [EntityID<Category>: Category]) throws {
         guard plan.hasEnvelopes else { return }
         let used = Set(

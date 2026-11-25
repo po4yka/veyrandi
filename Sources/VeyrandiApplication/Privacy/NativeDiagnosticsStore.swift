@@ -1,7 +1,5 @@
 public import Foundation
 
-/// System diagnostic reports (crashes and hangs) that the person chose to keep. They stay on the device; the person
-/// reads a report and sends it with the share sheet. A report has call stacks and device facts, not book data.
 public struct NativeDiagnosticsStore: Sendable {
     public struct Report: Hashable, Sendable, Identifiable {
         public let url: URL
@@ -15,10 +13,8 @@ public struct NativeDiagnosticsStore: Sendable {
 
     public init(directory: URL) { self.directory = directory }
 
-    /// Off by default: no flag file means off.
     public var isEnabled: Bool { FileManager.default.fileExists(atPath: flag.path) }
 
-    /// Off removes every kept report.
     public func setEnabled(_ enabled: Bool) throws {
         let files = FileManager.default
         if enabled {
@@ -29,7 +25,6 @@ public struct NativeDiagnosticsStore: Sendable {
         }
     }
 
-    /// Keeps a report only while diagnostics are on, and only the newest `limit` reports.
     public func receive(_ payload: Data, at instant: Date) throws {
         guard isEnabled else { return }
         let name = "\(Int64((instant.timeIntervalSince1970 * 1000).rounded()))-\(UUID().uuidString).json"
@@ -37,7 +32,6 @@ public struct NativeDiagnosticsStore: Sendable {
         for old in reports().dropFirst(Self.limit) { try FileManager.default.removeItem(at: old.url) }
     }
 
-    /// The kept reports, newest first.
     public func reports() -> [Report] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
         return names.compactMap { name -> Report? in
@@ -51,7 +45,6 @@ public struct NativeDiagnosticsStore: Sendable {
 }
 
 extension NativeDiagnosticsStore {
-    /// The folder of the app. Diagnostics belong to the device, not to a space.
     public static var standard: NativeDiagnosticsStore? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first.map {
             NativeDiagnosticsStore(directory: $0.appending(path: "Diagnostics", directoryHint: .isDirectory))

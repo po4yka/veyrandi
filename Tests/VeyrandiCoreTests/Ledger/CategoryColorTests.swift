@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// A new category takes its color by the rule of DESIGN.md section 9.
 struct CategoryColorTests {
     @Test func theFirstUnusedColorInTableOrderComesNext() {
         #expect(CategoryColor.next(after: []) == .housing)
@@ -24,7 +23,6 @@ struct CategoryColorTests {
     @Test func aRemovedCategoryDoesNotHoldItsColor() throws {
         let space = SpaceID()
         let housing = try Category(metadata: RecordMetadata(spaceID: space), name: "Rent", color: .housing)
-        // One instant for every timestamp: a removal is neither before the creation nor after the update.
         let instant = Date(timeIntervalSince1970: 0)
         let removed = try Category(
             metadata: RecordMetadata(spaceID: space, createdAt: instant, state: .trashed(removedAt: instant)),

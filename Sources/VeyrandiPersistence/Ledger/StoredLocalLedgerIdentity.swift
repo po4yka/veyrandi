@@ -2,7 +2,6 @@ import Foundation
 import SwiftData
 import VeyrandiCore
 
-/// Private local-store ownership is independent of the device that authors a financial command.
 @Model
 final class StoredLocalLedgerIdentity {
     @Attribute(.unique) var spaceID: UUID
@@ -33,8 +32,6 @@ final class StoredLocalLedgerIdentity {
 }
 
 extension CalculationReadBasis {
-    /// True for an earlier or equal read of the same store. A rebuilt book can repeat an earlier store generation,
-    /// so the store generation orders reads only inside one access generation.
     func isSameStoreNotNewer(than current: CalculationReadBasis) -> Bool {
         guard spaceID == current.spaceID, storeID == current.storeID, principal == current.principal,
             accessRevision.spaceID == current.accessRevision.spaceID

@@ -11,8 +11,6 @@ final class StoredLifeBook {
     init(id: String, contents: Data) { self.id = id; self.contents = contents }
 }
 
-/// The life tools of one book: shopping lists, weekend windows, and plans. It is separate from the
-/// ledger; a shopping checkout records its expense through a reviewed ledger command.
 public actor SwiftDataLifeBookStore: NativeLifeBookStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
@@ -62,7 +60,6 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
         }
     }
 
-    /// Writes the book of a restored space into a fresh store. A store that already holds a book is a conflict.
     static func install(_ book: NativeLifeBook, storeURL: URL, spaceID: SpaceID) throws {
         let store = try SwiftDataLifeBookStore(storeURL: storeURL, spaceID: spaceID)
         try store.gate.criticalSection.withLock { _ in
@@ -77,7 +74,6 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
         }
     }
 
-    /// A book that the store cannot read back is refused, so one invalid value never makes every later read fail.
     private static func encode(_ book: NativeLifeBook) throws -> Data {
         let wire = LifeWireBook(book)
         _ = try wire.value()

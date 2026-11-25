@@ -1,14 +1,8 @@
 public import SwiftUI
 
-/// A summary sentence with at most one inline chip (DESIGN.md §4).
-///
-/// The caller builds the localized sentence from the chip `Text`. The view calls `sentence` once for the capsule
-/// form and once for the plain form and shows the capsule form only when the chip and `trailing` fit on one line.
 public struct SummarySentence: View {
     public enum Size: Hashable, Sendable {
-        /// Title 2 on a lead sheet.
         case lead
-        /// Title 3 on a card in the page.
         case card
     }
 
@@ -65,8 +59,6 @@ public struct SummarySentence: View {
         }
     }
 
-    /// The capsule form: one unbreakable run with padding inside the text, because a renderer cannot change layout.
-    /// Its tracking is 0, which also keeps the edge kerning: the sentence tracking would replace it.
     private func capsule(_ chip: SummaryChip) -> Text {
         let glued = SummaryChip.capsuleName(chip.name)
         let edge = Text(verbatim: "\u{00A0}").kerning(padding)
@@ -81,7 +73,6 @@ public struct SummarySentence: View {
             .customAttribute(ChipMark(tone: chip.style.tone))
     }
 
-    /// The plain form: the glyph stays with the first word, and the name can wrap.
     private func plain(_ chip: SummaryChip) -> Text {
         Text("\(glyph(chip))\u{00A0}\(Text(verbatim: chip.name).foregroundStyle(.primary))")
     }
@@ -91,11 +82,8 @@ struct ChipMark: TextAttribute {
     let tone: SummaryChip.Tone
 }
 
-/// Marks the glyph of a capsule, so that the renderer can draw the sticker tile under it.
 struct ChipGlyphMark: TextAttribute {}
 
-/// The decorative treatment of a sentence chip (DESIGN.md section 9). The sticker is the default; the flat capsule
-/// stays available.
 public enum SummaryChipTreatment: Hashable, Sendable {
     case sticker, flat
 }
@@ -104,8 +92,6 @@ extension EnvironmentValues {
     @Entry public var summaryChipTreatment: SummaryChipTreatment = .sticker
 }
 
-/// Draws one capsule behind the chip runs of a line, never taller than the line. Layout stays native. The sticker
-/// tile tilts over the glyph; it adds no height to the line, so it can only extend into the display padding.
 struct ChipRenderer: TextRenderer {
     let colorScheme: ColorScheme
     var treatment = SummaryChipTreatment.sticker
@@ -165,7 +151,6 @@ struct ChipRenderer: TextRenderer {
         shadowed.fill(shape, with: .color(color))
         tilted.stroke(
             shape, with: .color(NativeStickerStyle.keyline), lineWidth: NativeStickerStyle.keylineWidth)
-        // The glyph has the size of the line; the tile holds it with a margin.
         tilted.translateBy(x: tile.midX, y: tile.midY)
         tilted.scaleBy(x: NativeStickerStyle.glyphScale, y: NativeStickerStyle.glyphScale)
         tilted.translateBy(x: -tile.midX, y: -tile.midY)
@@ -173,23 +158,17 @@ struct ChipRenderer: TextRenderer {
     }
 }
 
-/// The restrained sticker of DESIGN.md section 9: a solid tile, a keyline, a tilt of 6 degrees, and a soft shadow.
-/// A dark surface has a keyline in the surface color and no shadow, because a black shadow does not show there.
 enum NativeStickerStyle {
     static let tilt = -6.0
     static let shadowOpacity = 0.28
     static let shadowOffset: CGFloat = 3
-    /// The prototype blur of 6 pt. SwiftUI measures a shadow by radius, which is half of the blur.
     static let shadowRadius: CGFloat = 3
     static let keylineWidth: CGFloat = 1.5
     static let glyphScale: CGFloat = 0.68
 
-    /// White on a light surface and the dark surface color in dark appearance, which is the on-identity value.
     static var keyline: Color { Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle) }
 }
 
-/// Reports the width of the chip and its punctuation as the ideal width, so `ViewThatFits` keeps the capsule form
-/// exactly when the chip fits on one line.
 struct ChipFitLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard proposal.width == nil else { return subviews[0].sizeThatFits(proposal) }

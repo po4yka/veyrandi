@@ -76,7 +76,6 @@ public struct ShiftTiming: Hashable, Sendable {
     public let startedAt: Date
     public let endedAt: Date
     public let unpaidBreakSeconds: TimeInterval
-    /// Paid time in whole milliseconds, rounded half-even, so exact pay never depends on binary noise.
     public let paidMilliseconds: Int64
 
     public init(startedAt: Date, endedAt: Date, unpaidBreakSeconds: TimeInterval = 0) throws {

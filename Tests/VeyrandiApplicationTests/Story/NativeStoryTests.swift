@@ -29,11 +29,9 @@ struct NativeStoryTests {
         #expect(story.weeks.map(\.lastDay) == [7, 14, 21, 28, 30])
         #expect(story.weeks.map(\.spending.value) == [.zero, .zero, .zero, try amount("50"), .zero])
         #expect(story.busiestWeek?.firstDay == 22)
-        // Each week names its own records, so its source page does not depend on another report.
         #expect(story.weeks.map(\.records.count) == [0, 0, 0, 3, 0])
         let spendingEvents = Set(report.rows.filter { $0.expense || $0.refund }.map(\.event.id))
         #expect(story.busiestWeek?.records == spendingEvents)
-        // A past month: all 30 days of September are covered.
         #expect(story.coveredDays == 30 && story.monthDays == 30 && story.daysLeft == 0)
     }
 
@@ -45,7 +43,6 @@ struct NativeStoryTests {
         #expect(story.spending.value == (try amount("42.50")))
         #expect(story.weeks.map(\.lastDay) == [7, 14, 21, 25])
         #expect(story.weeks.map(\.covered) == [true, true, true, true])
-        // Month to date on 25 September: 25 of 30 days, 5 left.
         #expect(story.coveredDays == 25 && story.monthDays == 30 && story.daysLeft == 5)
     }
 
@@ -54,7 +51,6 @@ struct NativeStoryTests {
         let today = try day(9, 25)
         let report = try fixture.report(from: 1, to: 30, today: today)
         let month = try NativeStoryMonth(year: 2026, month: 9)
-        // 1 Sep 2026 is a Tuesday: with a Monday start one blank cell, with a Sunday start two.
         let monday = try NativeCalendarCalculation.make(report: report, month: month, today: today, firstWeekday: 2)
         let sunday = try NativeCalendarCalculation.make(report: report, month: month, today: today, firstWeekday: 1)
         #expect(monday.leadingBlanks == 1)
@@ -73,7 +69,6 @@ struct NativeStoryTests {
     }
 
     @Test func financialDayFollowsTheTimeZone() throws {
-        // 23:30 UTC on 24 Sep is already 25 Sep at UTC+3 and still 24 Sep at UTC-5.
         let instant = Date(timeIntervalSince1970: 1_790_292_600)
         let east = try #require(TimeZone(secondsFromGMT: 3 * 3600))
         let west = try #require(TimeZone(secondsFromGMT: -5 * 3600))

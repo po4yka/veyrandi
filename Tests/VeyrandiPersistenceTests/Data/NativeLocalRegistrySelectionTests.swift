@@ -98,7 +98,6 @@ struct NativeLocalRegistrySelectionTests {
         let review = try await registry.prepareSelection(spaceID: space, source: active.basis)
         let accepted = try await registry.select(review, at: Date())
 
-        // Another device saved an earlier command, so the selected book rebuilds and raises its access generation.
         let earlierInstant = Date(timeIntervalSince1970: 1_000_000)
         let other = try SwiftDataLedgerRepository(
             storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: fixture.owner)

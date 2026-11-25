@@ -1,7 +1,6 @@
 import UIKit
 import XCTest
 
-/// Rotating fixtures own dedicated devices and leave them in canonical portrait, including after failure.
 @MainActor
 final class ShellOrientationTests: XCTestCase {
     func testRotationFixturesReturnToPortraitAfterEverySupportedPose() async throws {
@@ -19,8 +18,6 @@ final class ShellOrientationTests: XCTestCase {
             let ready = await waitForShellScreenOrientation(expected)
             XCTAssertTrue(ready, "The native capture must reach its observed metadata for the supported pose.")
             XCTAssertEqual(device.orientation, pose)
-            // The observed upside-down bitmap carries .up metadata; the concrete setter and full PNG
-            // document that physical pose without claiming UIImage metadata distinguishes both portraits.
             let before = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             before.name = "Before portrait cleanup from device pose \(pose.rawValue)"
             before.lifetime = .keepAlways

@@ -2,7 +2,6 @@
     public import SwiftUI
     import VeyrandiApplication
 
-    /// Display language and region are person preferences, separate from financial currency and source rights.
     public struct NativeInterfaceSettings: View {
         @Environment(\.nativeInterfaceSession) private var session
         @Environment(\.locale) private var locale

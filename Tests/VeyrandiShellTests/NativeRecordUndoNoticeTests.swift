@@ -122,7 +122,6 @@ struct NativeRecordUndoNoticeTests {
     }
 }
 
-/// The two texts of the approval notice. Neither holds an amount, so hidden mode shows the same text.
 @MainActor
 struct NativeApprovalUndoNoticeStringsTests {
     @Test(

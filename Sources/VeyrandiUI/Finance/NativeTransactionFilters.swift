@@ -3,7 +3,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// Filter changes are a sheet-local draft until Apply. Cancel preserves the investigation context.
     struct NativeTransactionFilters: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Binding private var query: NativeTransactionQuery
@@ -193,8 +192,6 @@
             .accessibilityIdentifier("native.transactions.filter.state")
         }
 
-        /// The bounds are in the chosen currency, then in the currency of a bound that is already applied, then in
-        /// the first currency of the space. A record never converts, and an applied bound keeps its currency.
         fileprivate var amountCurrency: Currency? {
             draft.currency ?? draft.minimumAmount?.currency ?? draft.maximumAmount?.currency
                 ?? ledger.book?.units.first?.currency
@@ -222,7 +219,6 @@
             money?.amount.decimalValue.formatted(.number.locale(locale).grouping(.never)) ?? ""
         }
 
-        /// Nil for an empty field. A failed read stays visible through `validAmounts`.
         fileprivate func bound(_ text: String) -> Money? {
             let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !value.isEmpty, let amountCurrency,

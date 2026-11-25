@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Planning reads saved schedules from the same accepted generation as its financial inputs.
     struct PlanningRoot: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
@@ -21,7 +20,6 @@
         @State private var cashEditor: CashBudgetEditorRoute?
         @State private var bars: NativeBudgetBars = [:]
         @State private var lead: NativePlanningLead?
-        /// True until the first calculation of the main budget ends; the card shows its progress state meanwhile.
         @State private var leadPending = true
         @State private var repeatingPayment: NativeRepeatingPaymentRoute?
         @State private var isCreatingRepeatingPayment = false
@@ -29,7 +27,6 @@
         @State private var planForm: NativePlanFormRoute?
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
 
-        /// Removed budgets are archived; Planning lists only the active ones.
         private var budgets: [BudgetPlan] {
             (ledger.book?.planning.budgets ?? []).filter { $0.budget.metadata.state.isActive }
         }
@@ -66,12 +63,10 @@
                 if let notice { NativeBudgetUndoBanner(notice: notice) }
             }
             .rootChrome(for: .planning)
-            // After rootChrome, so the toolbar's More menu reads the Planning items.
             .environment(\.planningMenu, menu)
             .sheet(item: $planForm) { NativePlanForm(route: $0, locale: locale) }
             .onChange(of: ledger.spaceID) { _, _ in
                 notice?.clear()
-                // The card of the earlier space does not stay while the new space calculates.
                 lead = nil
                 leadPending = true
             }
@@ -110,7 +105,6 @@
         }
         private func refreshDrafts() { Task { await reloadDrafts() } }
 
-        /// The Planning items of More. Each opens its form on Planning.
         private var menu: NativePlanningMenu {
             NativePlanningMenu(
                 hasBudget: !budgets.isEmpty,
@@ -132,8 +126,6 @@
                 expense: { planForm = .init(original: nil, purchase: false) })
         }
 
-        /// The name of a budget, with its bar and status once the current period is calculated. A cash budget keeps
-        /// its name only: its remaining amount is the outstanding funded cash, not the limit less the spending.
         @ViewBuilder private func budgetLabel(_ plan: BudgetPlan) -> some View {
             let name = NativePlanningOwnerLabel.text(
                 plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale)
@@ -164,11 +156,9 @@
             let rates: [ExchangeRateBasis]
         }
 
-        /// Evaluates the lead off the main actor; a newer basis or day cancels the older task.
         fileprivate func reloadLead() async {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
                 lead = nil
-                // With a read but no day, no calculation follows; without a read, the book still loads.
                 if ledger.financialRead != nil { leadPending = false }
                 return
             }
@@ -187,7 +177,6 @@
             }
         }
 
-        /// The block is absent until the book has a budget.
         @ViewBuilder fileprivate var budgetsSection: some View {
             if lead != nil || !budgets.isEmpty {
                 budgetsBlock
@@ -231,7 +220,6 @@
             }
         }
 
-        /// The block is absent until the book has a subscription.
         @ViewBuilder private var subscriptionsSection: some View {
             if ledger.book?.planning.subscriptions.isEmpty == false {
                 subscriptionsBlock
@@ -290,21 +278,18 @@
             }
         }
 
-        /// The block lists the active group; the list page shows the rest.
         private var activeSubscriptions: [SubscriptionPlan] {
             guard let today = NativeFinancialDay.current(referenceDate) else { return [] }
             return NativeSubscriptionStatus.groups(ledger.book?.planning.subscriptions ?? [], on: today)
                 .first { $0.group == .active }?.plans ?? []
         }
 
-        /// Paused, cancelling and ended subscriptions; archived ones stay on the list page only.
         private var otherSubscriptions: Int {
             guard let today = NativeFinancialDay.current(referenceDate) else { return 0 }
             return NativeSubscriptionStatus.groups(ledger.book?.planning.subscriptions ?? [], on: today)
                 .filter { $0.group == .pausedOrEnding || $0.group == .ended }.map(\.plans.count).reduce(0, +)
         }
 
-        /// The subscriptions with a decision to make or a usage question due.
         private var toReview: Int {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return 0 }
             let plans = book.planning.subscriptions.filter { $0.subscription.metadata.state.isActive }
@@ -314,15 +299,12 @@
             return Set(decisions.map(\.subscription) + usage.map(\.subscription.id)).count
         }
 
-        /// The picker closes first; the form opens after it, with the chosen start.
         private func openChosenSubscription() {
             guard let start = subscriptionStart, let day = NativeFinancialDay.current(referenceDate) else { return }
             subscriptionStart = nil
             subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: start)
         }
 
-        /// The block is absent until the book has a goal. A goal that is not active stays reachable, because
-        /// this list is the only way to open it; it is shown apart from the active goals.
         @ViewBuilder private var goalsSection: some View {
             if let planning = ledger.book?.planning {
                 let active = planning.goals.filter { goal in

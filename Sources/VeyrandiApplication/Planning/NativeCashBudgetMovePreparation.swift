@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// One review moves held money to another envelope or period. Each side keeps its source and protection.
 public struct NativeCashBudgetMoveInput: Hashable, Sendable {
     public let budget: NativeCashBudgetSource
     public let period: BudgetPeriod
@@ -48,9 +47,6 @@ public struct NativeCashBudgetMoveInput: Hashable, Sendable {
         self.destinationPeriod = destinationPeriod; self.confirmedProtectedRelease = confirmedProtectedRelease
     }
 
-    /// A new review of the same move from the current records and the current financial day. The stored budget,
-    /// period, and allocation can be older than the read, and Core refuses a review day that is not today. A
-    /// source that no longer exists is a conflict; a destination that no longer exists is chosen again.
     public func startingFreshReview(
         read: FinancialEngineRead, cutoff: FinancialDate, timeZoneIdentifier: String
     ) throws -> Self {
@@ -74,13 +70,11 @@ public struct NativeCashBudgetMoveInput: Hashable, Sendable {
     }
 }
 
-/// Before and after values for one move. Cash and spending do not change, so they are not figures here.
 public struct NativeCashBudgetMovePreview: Hashable, Sendable {
     public let sourceBefore: Money
     public let sourceAfter: Money
     public let destinationBefore: Money
     public let destinationAfter: Money
-    /// New distance to the source target after the move. Nil means that the move opens no new gap.
     public let newShortfall: Money?
     public let protectedSource: Bool
     public let breachesMinimumReserve: Bool
@@ -116,7 +110,6 @@ public enum NativeCashBudgetMovePreparation {
             backingShortage: run.shortage)
     }
 
-    /// Protection stays with the money, so an unprotected source cannot enter a protected envelope.
     public static func destinations(
         for input: NativeCashBudgetMoveInput, in book: LedgerBook
     ) -> [NativeCashBudgetSource] {
@@ -182,7 +175,6 @@ public enum NativeCashBudgetMovePreparation {
         _ input: NativeCashBudgetMoveInput, amount: Money, run: FundingRun
     ) throws -> Money? {
         guard let target = input.budget.target.definition.target else { return nil }
-        // Money moved to an earlier period of this target is still held through the source period.
         if input.destinationBudget?.target.id == input.budget.target.id,
             let destination = input.destinationPeriod,
             destination.definition.dates.start <= input.period.definition.dates.start

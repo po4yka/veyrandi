@@ -2,8 +2,6 @@ import SwiftUI
 import Testing
 import VeyrandiUI
 
-/// The shaders are compiled into the VeyrandiUI resource bundle. A missing function or a wrong argument list fails
-/// here, not silently at run time.
 @MainActor
 struct NativeShaderLibraryTests {
     private var library: ShaderLibrary { .bundle(VeyrandiTypography.localizationBundle) }

@@ -1,11 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The progress ring of a tile: a neutral track and a lit part that starts at the top and runs clockwise.
-    /// The lit part brightens toward its head and ends in a small bright core, so the head reads as
-    /// the point that moves. `trim` is the part of the turn to light, from 0 to 1; `nil` draws the track only, for
-    /// hidden amounts. A full turn is one plain color with no head. Increase Contrast draws the lit part in one plain
-    /// color. The lit part grows from the top when the tile first shows.
     struct LumenTileRing: View {
         let trim: Double?
         var lineWidth: CGFloat = 10
@@ -46,7 +41,6 @@
         private func fill(_ tint: Color, lit: Double) -> AnyShapeStyle {
             guard lit < 1, contrast != .increased else { return AnyShapeStyle(tint) }
             return AnyShapeStyle(
-                // The last stop returns to the soft color, so the round cap before the start is soft too.
                 AngularGradient(
                     stops: [
                         .init(color: tint.opacity(0.5), location: 0), .init(color: tint, location: lit),

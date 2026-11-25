@@ -112,7 +112,6 @@ struct ShellTextReadingTests {
             ShellTextReading.recognitionCrop(
                 region: CGRect(x: 0.125, y: 0.125, width: 0.25, height: 0.5),
                 rasterSize: CGSize(width: 128, height: 256), orientation: orientation) == expected)
-        // Half the 0.5 line height: 64 pixels of the 256-pixel display height, 32 of the 128 when rotated.
         let margin: CGFloat = [.left, .right, .leftMirrored, .rightMirrored].contains(orientation) ? 32 : 64
         #expect(
             ShellTextReading.observedTextCrop(
@@ -590,12 +589,10 @@ struct ShellVeilTextTests {
         }
         let black = ShellPixelContrast.inkRatio(rgba: crop(ground: 255, ink: 0, inkPixels: 100))
         #expect(black.map { abs($0 - 21) < 0.01 } == true)
-        // #777777 on white is 4.48:1, below the floor; #767676 is 4.54:1.
         let below = ShellPixelContrast.inkRatio(rgba: crop(ground: 255, ink: 0x77, inkPixels: 100))
         #expect(below.map { $0 < 4.5 } == true)
         let above = ShellPixelContrast.inkRatio(rgba: crop(ground: 255, ink: 0x76, inkPixels: 100))
         #expect(above.map { $0 >= 4.5 } == true)
-        // Light text on a dark ground reads the same pair.
         let light = ShellPixelContrast.inkRatio(rgba: crop(ground: 0, ink: 255, inkPixels: 100))
         #expect(light.map { abs($0 - 21) < 0.01 } == true)
         #expect(

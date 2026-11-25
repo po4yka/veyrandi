@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// Today is Thursday 24 September 2026. Every expected value is calculated by hand.
 struct NativePlannedCalendarTests {
     private let fixture: NativeSubscriptionPlanFixture
     private let end: FinancialDate
@@ -23,8 +22,6 @@ struct NativePlannedCalendarTests {
             source: .subscription(.init()), name: name, date: date,
             amount: try amount.map { try fixture.money($0, currency) }, isEstimate: false, status: nil)
     }
-
-    // MARK: Week start
 
     @Test func weekFollowsTheWeekStartAndNeverMovesItsDays() throws {
         let today = fixture.today
@@ -46,7 +43,6 @@ struct NativePlannedCalendarTests {
     }
 
     @Test func monthPlacesItsFirstDayByTheWeekStartAndKeepsItsDates() throws {
-        // 1 Sep 2026 is a Tuesday: one blank cell with a Monday start, two with a Sunday start.
         let month = try NativeStoryMonth(year: 2026, month: 9)
         let items = [try item("Rent", try fixture.day(2026, 9, 2), "900")]
         let monday = try NativePlannedCalendar.month(month, items: items, firstWeekday: 2)
@@ -57,8 +53,6 @@ struct NativePlannedCalendarTests {
         #expect(monday.days.count == 30)
         #expect(monday.days[1].items.map(\.name) == ["Rent"])
     }
-
-    // MARK: Items
 
     @Test func onlyAChargeBeforeTodayIsHandledAndEachSourceHasItsOwnID() throws {
         let today = fixture.today
@@ -77,8 +71,6 @@ struct NativePlannedCalendarTests {
         #expect(payment.id == "payment/\(plan.rawValue.uuidString)/2026-09-23")
         #expect(try NativePlannedDay(date: today, items: []).id == today)
     }
-
-    // MARK: Day groups
 
     @Test func dayTotalsStayExactAndNeverAddCurrencies() throws {
         let day = try fixture.day(2026, 10, 1)
@@ -116,10 +108,7 @@ struct NativePlannedCalendarTests {
         #expect(try NativePlannedCalendar.subscriptionItems(plans: [plan], window: window).isEmpty)
     }
 
-    // MARK: Month cost
-
     @Test func monthCostRanksByAmountThenChargeDayWithPercentsThatAddUp() throws {
-        // 24.90 + 12.99 + 12.99 = 50.88. Shares 48.94, 25.53, 25.53: largest remainder gives 49, 26, 25.
         let plans = [
             try fixture.steady("Late", .monthly(every: 1, day: 22), "12.99", through: end),
             try fixture.steady("Internet", .monthly(every: 1, day: 2), "24.90", through: end),

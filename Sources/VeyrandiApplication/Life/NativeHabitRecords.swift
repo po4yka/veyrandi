@@ -1,15 +1,11 @@
 public import Foundation
 public import VeyrandiCore
 
-/// What the person states for a slot. A slot without a statement is unknown.
 public enum NativeHabitOutcome: Hashable, Sendable {
-    /// A stated estimate keeps its own basis. Nil uses the current baseline of the habit.
     case avoided(estimate: Money?)
-    /// The optional confirmed expense of the slot.
     case consumed(actual: EntityID<LedgerEvent>?)
 }
 
-/// The stated result of one nominal slot.
 public struct NativeHabitOccurrence: Hashable, Sendable, Identifiable {
     public let id: EntityID<HabitOccurrence>
     public var slot: FinancialDate
@@ -22,8 +18,6 @@ public struct NativeHabitOccurrence: Hashable, Sendable, Identifiable {
     }
 }
 
-/// A habit: a nominal schedule, an optional baseline cost, pauses, and stated results. An avoided cost is an estimate;
-/// it creates no income and no goal funding.
 public struct NativeHabit: Hashable, Sendable, Identifiable {
     public let id: EntityID<HabitRule>
     public let recurrence: EntityID<RecurrenceRule>
@@ -32,7 +26,6 @@ public struct NativeHabit: Hashable, Sendable, Identifiable {
     public var schedule: RecurrenceSchedule
     public var starts: FinancialDate
     public var ends: FinancialDate?
-    /// The currency of the baseline and of each stated estimate.
     public var currency: Currency
     public var baseline: Money?
     public var pauses: [FinancialDateRange]
@@ -62,7 +55,6 @@ public struct NativeHabit: Hashable, Sendable, Identifiable {
         self.createdAt = createdAt
     }
 
-    /// Nil means unknown.
     public func outcome(on slot: FinancialDate) -> NativeHabitOutcome? {
         occurrences.first { $0.slot == slot }?.outcome
     }
@@ -75,18 +67,12 @@ public enum NativeHabitRecords {
         public let unknown: Int
         public let currentStreak: Int
         public let longestStreak: Int
-        /// Nil when an avoided slot has no estimate, so a saving cannot be claimed.
         public let avoidedCost: Money?
-        /// Avoided slots with neither a stated estimate nor a baseline.
         public let slotsWithoutEstimate: Int
-        /// Consumed slots with no linked expense.
         public let unlinkedConsumed: Int
-        /// The slots from the start through the cutoff, latest first. A paused slot is not listed.
         public let slots: [FinancialDate]
     }
 
-    /// The streak and the avoided-cost estimate from Core. A stated result on a slot that the current schedule no
-    /// longer has is retained and does not count; a link to a record that has no effect now counts as not linked.
     public static func summary(
         _ habit: NativeHabit, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> Summary {
@@ -126,7 +112,6 @@ public enum NativeHabitRecords {
             slots: value.slots.filter { $0 <= cutoff }.reversed())
     }
 
-    /// Effective expenses up to `today` that no other result of the habit names, latest first.
     public static func actualSources(
         for habit: NativeHabit, slot: FinancialDate, in book: LedgerBook, today: FinancialDate
     ) -> [NativeSourceRecords.Source] {
@@ -180,7 +165,6 @@ public enum NativeHabitRecords {
 }
 
 extension NativeLifeBook {
-    /// States or corrects the result of a slot. Nil clears the statement, so the slot is unknown again.
     public mutating func setOutcome(
         _ outcome: NativeHabitOutcome?, slot: FinancialDate, habitID: EntityID<HabitRule>
     ) throws {

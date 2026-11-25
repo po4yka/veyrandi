@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The reviewed effect of one trade reversal: the reason, the quantity after, and the account balances after.
     struct NativeInvestmentReversalFacts: View {
         let value: NativeInvestmentReversalPrepared
         let locale: Locale

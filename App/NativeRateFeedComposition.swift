@@ -4,11 +4,8 @@ import VeyrandiCore
 import VeyrandiIntegrations
 import VeyrandiUI
 
-/// The central-bank feed reader. An isolated test store never reaches a bank: it reads fixed rates instead.
 @MainActor
 enum NativeRateFeedComposition {
-    /// The loaded currency session. A feed that is on reads its bank at most once a day; nothing is sent while no
-    /// feed is on.
     static func session(_ store: any NativeCurrencyStore) async -> NativeCurrencySession {
         let session = NativeCurrencySession(store: store, feeds: reader())
         await session.load()
@@ -27,7 +24,6 @@ enum NativeRateFeedComposition {
 }
 
 #if DEBUG
-    /// Fixed official rates of the chosen bank on the day of the read; no request leaves the device.
     private struct NativeRateFeedTestReader: NativeRateFeedReader {
         func latest(_ feed: NativeRateFeed, asOf day: FinancialDate) throws -> [ExchangeRateBasis] {
             let rows: [(String, String)] =
@@ -38,7 +34,6 @@ enum NativeRateFeedComposition {
                 }
             return try rows.map { code, rate in
                 let other = try Currency(code: code)
-                // The ECB quotes foreign units per euro; NBG and CBR quote their own currency per foreign unit.
                 let pair =
                     feed == .ecb
                     ? CurrencyPair(source: feed.currency, destination: other)

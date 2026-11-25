@@ -1,10 +1,7 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The accepted rate of a converted amount. A typed rate wins; an empty rate uses the newest saved rate that is
-/// known on the record date. The record retains the rate that this returns.
 public enum NativeEntryRate {
-    /// An inverse or a cross rate has no exact decimal. The record retains this quantized rate as its accepted rate.
     private static let derivedScale = 12
 
     public static func basis(
@@ -20,14 +17,12 @@ public enum NativeEntryRate {
         let value = try NativeEntryRateInput.parse(draft.rateText, locale: locale)
         let captured = (draft.original ?? draft.repeatedEvent)?.content.conversionRates ?? []
         let retained = captured + [saved].compactMap { $0 }
-        // Core refuses a rate dated after the record, so a date edit turns the same value into a manual rate.
         let match = retained.first { $0.pair == pair && $0.rate == value && $0.provenance.date <= draft.date }
         if let match { return match }
         return try .init(
             pair: pair, rate: value, provenance: .init(source: "Manual entry", date: draft.date, manualOverride: true))
     }
 
-    /// The saved rate of the pair on `date`, or nil when none is known. It never assumes a rate of one.
     public static func savedRate(
         pair: CurrencyPair, on date: FinancialDate, rates: [ExchangeRateBasis]
     ) throws -> ExchangeRateBasis? {

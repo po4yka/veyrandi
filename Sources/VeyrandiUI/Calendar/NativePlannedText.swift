@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The words of a planned row and a day. Hidden mode keeps the schedule and removes names and amounts.
     struct NativePlannedText {
         let locale: Locale
         let hidden: Bool
@@ -23,7 +22,6 @@
             return item.isEstimate ? payment.estimate(amount) : payment.money(amount)
         }
 
-        /// A planned row shows its category only, because the caption above the list says it is not paid.
         func detail(_ item: NativePlannedItem, today: FinancialDate) -> String? {
             guard let status = item.status else {
                 return localizer(item.isHandled(asOf: today) ? "Handled" : "Renews")
@@ -32,7 +30,6 @@
             return payment.status(status)
         }
 
-        /// Name, category, state, amount. Hidden mode reads the state of the schedule and nothing else.
         func accessibilityLabel(_ item: NativePlannedItem, today: FinancialDate) -> String {
             var parts = [name(item)]
             if !hidden, let category = item.category { parts.append(category) }
@@ -47,7 +44,6 @@
             return parts.joined(separator: ", ")
         }
 
-        /// The sum of each currency, and a word when a price is missing. `nil` in hidden mode.
         func total(_ day: NativePlannedDay) -> String? {
             guard !hidden else { return nil }
             let amounts = day.totals.map { payment.money($0) } + (day.hasGap ? [localizer("No price")] : [])
@@ -71,7 +67,6 @@
             return Date.IntervalFormatStyle(locale: locale).day().month(.abbreviated).format(first..<last)
         }
 
-        /// The date, Today, then the count and total of the day, or that it holds nothing.
         func tileLabel(_ day: NativePlannedDay, today: FinancialDate) -> String {
             var parts = [date(day.date)]
             if day.date == today { parts.append(localizer("Today")) }
@@ -84,7 +79,6 @@
             return parts.joined(separator: ", ")
         }
 
-        /// "Sum · count" of a figure. Hidden mode keeps the count.
         func figure(_ items: [NativePlannedItem], on date: FinancialDate) -> String {
             let count = localizer("\(items.count) planned items")
             guard let day = try? NativePlannedDay(date: date, items: items), let total = total(day) else {

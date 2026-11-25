@@ -196,9 +196,7 @@ struct FXContractTests {
     }
 }
 
-/// A dated read of a timestamp-based provider must not return a publication from after the requested day (F168).
 struct FXDatedTimestampTests {
-    /// 2026-09-30T00:00:00Z, 2026-10-01T23:59:59Z and 2026-10-02T00:00:00Z.
     private static let september30 = (1_790_726_400, "2026-09-30T00:00:00Z")
     private static let lateOctober1 = (1_790_899_199, "2026-10-01T23:59:59Z")
     private static let october2 = (1_790_899_200, "2026-10-02T00:00:00Z")
@@ -235,7 +233,6 @@ struct FXDatedTimestampTests {
     }
 }
 
-/// A bad value for a code outside the registry is ignored; a bad value for a registered code fails the read (F185).
 struct FXRowValidationTests {
     private func rates(_ rates: String, source: FXSource = .openExchangeRates) async throws -> FXTable {
         let payload = #"{"timestamp":1790985600,"base":"USD","rates":\#(rates)}"#
@@ -278,7 +275,6 @@ struct FXRowValidationTests {
     }
 }
 
-/// Table order is a total order, so the same data in any input order gives the same table (F737).
 struct FXTableOrderTests {
     @Test func nbgItemsThatTieOnEveryKeyUseTheRawDateText() async throws {
         let rawDates = (0..<8).map { "2026-10-03T00:00:00.00\($0)Z" }
@@ -314,7 +310,6 @@ struct FXTableOrderTests {
     }
 }
 
-/// A provider instant before 1990-01-01 is a wrong answer, not a 1970 table (F209).
 struct FXTimestampBoundTests {
     private func read(_ seconds: Int) async throws -> FXTable {
         let payload = #"{"timestamp":\#(seconds),"base":"USD","rates":{"EUR":0.9}}"#

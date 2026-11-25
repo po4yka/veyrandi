@@ -32,7 +32,6 @@ extension NativeRestorePreparationAbandonmentTests {
     }
 }
 
-/// Observes only the public request; every storage, ciphertext and receipt operation uses actual adapters.
 actor ObservedRestorePreparationStore: NativeLocalRestoreRecoveryStore {
     var retention: SwiftDataLocalDataRegistry
     var abandonment: SwiftDataLocalDataRegistry

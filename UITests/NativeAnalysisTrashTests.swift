@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// Analysis history: an export states its data first, and Delete moves a run to Trash, from where it returns.
 extension NativeEntryTests {
     func testARunExportsWithItsDisclosureAndReturnsFromTrash() async {
         let app = launchShell(

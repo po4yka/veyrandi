@@ -168,9 +168,6 @@ public struct SavedFact: Hashable, DomainEntity {
         self.result = result
     }
 
-    /// Checks the fact against the current local profile and snapshot records: same identifiers and space, the
-    /// pinned snapshot revision, and a result that agrees with the profile definition. An unavailable result holds
-    /// no value and passes the unit check.
     public func validate(profile: ComparisonProfile, snapshot: CalculationSnapshot) throws {
         guard profile.id == self.profile.id else { throw DomainValidationError.missingReference("saved fact profile") }
         guard snapshot.id == self.snapshot.id else {
@@ -196,9 +193,6 @@ extension FormulaValue {
     }
 }
 
-/// The unit rules that tie a statistical value to its comparison definition. Money metrics need money in the
-/// reporting currency, and time metrics need a duration. A date, a free-form quantity and an unknown value carry no
-/// comparable unit.
 enum StatisticalValueRules {
     static func require(unit: NumericUnit, definition: ComparisonDefinition) throws {
         if case .money(let currency) = unit {

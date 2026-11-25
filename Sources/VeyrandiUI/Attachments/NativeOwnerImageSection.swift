@@ -5,7 +5,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The optional image of a holding or a goal. The file stays in the attachment store; the owner names it.
     struct NativeOwnerImageSection: View {
         let owner: NativeAttachmentOwner
         let image: ScopedReference<Attachment>?
@@ -35,7 +34,6 @@
         }
 
         @ViewBuilder private func actions(_ store: any NativeAttachmentStore) -> some View {
-            // The picker label closure is not main-actor isolated, so it reads a captured bundle.
             let bundle = VeyrandiTypography.localizationBundle
             let adding = image == nil
             PhotosPicker(selection: $photo, matching: .images) {
@@ -79,14 +77,12 @@
                 do {
                     try await change(to: added.id, removing: image?.id, in: store)
                 } catch {
-                    // An unknown outcome can be a saved change that names this file, so the file stays.
                     if ledger.failure != .unknownOutcome { try? await store.remove(added.id) }
                     throw error
                 }
             }
         }
 
-        /// Names the new image in the ledger first; the earlier file leaves the store only after that commit.
         private func change(
             to new: EntityID<Attachment>?, removing old: EntityID<Attachment>?, in store: any NativeAttachmentStore
         ) async throws {

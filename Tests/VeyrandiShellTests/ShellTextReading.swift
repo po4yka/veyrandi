@@ -2,16 +2,12 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-/// Test-only native OCR geometry and reading. Phrase normalization never takes the expected phrase.
 enum ShellTextReading {
     struct Line: Sendable {
         let text: String
         let bounds: CGRect
     }
 
-    /// Selects one complete original token without changing the observed text or its native string indices.
-    /// The text with no space after a comma. Vision can leave out that space on a translucent surface. Each
-    /// other character and each other space stays in a comparison, so a truncated or changed value is not equal.
     static func commaSpacing(_ text: String) -> String {
         text.replacingOccurrences(of: ", ", with: ",")
     }
@@ -55,7 +51,6 @@ enum ShellTextReading {
     private static func completeFinancialBoundary(prefix: Substring, suffix: Substring) -> Bool {
         let before = prefix.reversed().drop(while: \.isWhitespace)
         let after = suffix.drop(while: \.isWhitespace)
-        // Grouping spaces do not detach adjacent digits from the original financial token.
         for character in [before.first, after.first].compactMap({ $0 }) {
             if character.isNumber || "+−-–—%‰".contains(character) || currencySymbol(character) { return false }
         }
@@ -65,7 +60,6 @@ enum ShellTextReading {
         if let separator = suffix.first, ".,/".contains(separator), suffix.dropFirst().first?.isNumber == true {
             return false
         }
-        // Inspect actual adjacent qualifiers; never translate a code or symbol into the expected currency.
         let precedingCode = String(before.prefix(while: \.isLetter).reversed())
         let followingCode = String(after.prefix(while: \.isLetter))
         return !currencyCodes.contains(precedingCode) && !currencyCodes.contains(followingCode)
@@ -75,7 +69,6 @@ enum ShellTextReading {
         character.unicodeScalars.contains { $0.properties.generalCategory == .currencySymbol }
     }
 
-    /// Projects native point coordinates onto the actual capture grid, removing only unrepresented subpixel drift.
     static func pixelFrame(_ frame: CGRect, scale: CGFloat) -> CGRect {
         let minX = (frame.minX * scale).rounded()
         let minY = (frame.minY * scale).rounded()
@@ -84,7 +77,6 @@ enum ShellTextReading {
         return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
 
-    /// Display-normalized Vision region from actual capture-grid rectangles, with no image transform.
     static func visibleRegion(framePixels: CGRect, viewportPixels: CGRect) -> CGRect? {
         guard valid(framePixels), valid(viewportPixels) else { return nil }
         let visible = framePixels.intersection(viewportPixels)
@@ -95,7 +87,6 @@ enum ShellTextReading {
             width: visible.width / framePixels.width, height: visible.height / framePixels.height)
     }
 
-    /// Maps a display-normalized Vision region into an inward crop on the original oriented raster.
     static func recognitionCrop(
         region: CGRect, rasterSize: CGSize, orientation: CGImagePropertyOrientation
     ) -> CGRect? {
@@ -115,8 +106,6 @@ enum ShellTextReading {
         return crop
     }
 
-    /// Encloses every observed text region on the original raster with a margin that follows the observed line
-    /// height; no words select or change this crop.
     static func observedTextCrop(
         _ observations: [CGRect], rasterSize: CGSize, orientation: CGImagePropertyOrientation
     ) -> CGRect? {
@@ -130,8 +119,6 @@ enum ShellTextReading {
         guard valid(union) else { return nil }
         let display = CGRect(x: union.minX, y: 1 - union.maxY, width: union.width, height: union.height)
         guard let raw = rawRasterRegion(display, orientation: orientation) else { return nil }
-        // Vision drops an edge glyph when the crop ends two pixels past the text ("Cancel" read as "Cance"), so the
-        // margin is half of the smallest observed line height in original pixels, and at least two pixels.
         let rotated = [.left, .right, .leftMirrored, .rightMirrored].contains(orientation)
         let lineHeight = (observations.map(\.height).min() ?? 0) * (rotated ? rasterSize.width : rasterSize.height)
         let margin = max(2, (lineHeight / 2).rounded(.up))
@@ -164,7 +151,6 @@ enum ShellTextReading {
         }
     }
 
-    /// Integral raw pixels wholly inside a lower-left, display-normalized region. No raster transform is applied.
     static func nativePixelCrop(
         region: CGRect, width: Int, height: Int, orientation: CGImagePropertyOrientation
     ) -> CGRect? {
@@ -238,7 +224,6 @@ enum ShellTextReading {
     }
 
     private static func valid(_ bounds: CGRect) -> Bool {
-        // Vision estimates can overhang a crop edge; continuation depends on finite relative row geometry.
         bounds.width > 0 && bounds.height > 0 && bounds.minX.isFinite && bounds.minY.isFinite
             && bounds.maxX.isFinite && bounds.maxY.isFinite
     }

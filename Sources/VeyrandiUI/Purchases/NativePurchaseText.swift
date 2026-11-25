@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Money, dates, and names of the purchase decision views. Hidden mode shows no amount.
     struct NativePurchaseText {
         let locale: Locale
         let hidden: Bool
@@ -25,12 +24,10 @@
             NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month()) ?? ""
         }
 
-        /// The day in full for VoiceOver, which reads an abbreviated month as written.
         func spokenDayAndMonth(_ value: FinancialDate) -> String {
             NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month(.wide)) ?? ""
         }
 
-        /// The currencies that lack a rate, as a list with "or".
         func sources(_ rate: NativeMissingRate) -> String {
             rate.sources.map(\.code).formatted(.list(type: .or).locale(locale))
         }
@@ -40,7 +37,6 @@
         }
     }
 
-    /// The categories and payees that the forms offer: the active ones, by name.
     @MainActor
     enum NativePurchaseCatalog {
         static func categories(_ book: LedgerBook?, expense: Bool = true) -> [VeyrandiCore.Category] {

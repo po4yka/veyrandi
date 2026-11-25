@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The accepted budget after a save: the values of the receipt of `operationID`, not of the draft.
     struct NativeBudgetCompletion: View {
         let budgetID: EntityID<Budget>
         let operationID: UUID

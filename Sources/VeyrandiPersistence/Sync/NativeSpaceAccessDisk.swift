@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// The access record of each book in one small file. Every write check reads it again, so all stores of a book see
-/// one current role without shared state.
 public struct NativeSpaceAccessDisk: NativeSpaceAccessStore {
     private let directory: URL
 

@@ -76,19 +76,15 @@ struct IdentityAccessTests {
         let active = try grant()
         #expect(active.allows(.read, member: member, at: issuedAt, accessRevision: access))
         #expect(active.allows(.create, member: member, at: Date(timeIntervalSince1970: 199), accessRevision: access))
-        // A permission outside the set.
         #expect(!active.allows(.delete, member: member, at: issuedAt, accessRevision: access))
-        // Time: before issuance, at expiry, after expiry.
         let early = Date(timeIntervalSince1970: 99)
         #expect(!active.allows(.read, member: member, at: early, accessRevision: access))
         #expect(!active.allows(.read, member: member, at: expiresAt, accessRevision: access))
         #expect(!active.allows(.read, member: member, at: later, accessRevision: access))
-        // Revision: another generation and another space.
         let newer = AccessRevision(spaceID: spaceID, generation: Revision(2))
         #expect(!active.allows(.read, member: member, at: issuedAt, accessRevision: newer))
         let foreignRevision = AccessRevision(spaceID: SpaceID(), generation: .initial)
         #expect(!active.allows(.read, member: member, at: issuedAt, accessRevision: foreignRevision))
-        // Member: suspended, another ID, another space, archived and trashed.
         let suspended = SpaceMember(
             id: member.id, metadata: try metadata(), identityID: member.identityID, membershipState: .suspended)
         #expect(!active.allows(.read, member: suspended, at: issuedAt, accessRevision: access))
@@ -201,10 +197,8 @@ struct IdentityAccessTests {
         let anyone = EntityID<LocalIdentity>()
         let inviterGrant = try grant([.read, .create, .invite])
 
-        // An open invitation inside the inviter authority passes for any identity.
         try invitation().validate(
             inviter: inviter, inviterGrant: inviterGrant, accepting: anyone, accessRevision: access, at: now)
-        // A named invitation passes for the named recipient only.
         let named = EntityID<LocalIdentity>()
         let namedInvitation = try invitation(permissions: [.read, .create], recipient: named)
         try namedInvitation.validate(
@@ -213,37 +207,31 @@ struct IdentityAccessTests {
             try namedInvitation.validate(
                 inviter: inviter, inviterGrant: inviterGrant, accepting: anyone, accessRevision: access, at: now)
         }
-        // The inviter needs the invite right.
         let noInvite = try grant([.read, .create])
         #expect(throws: DomainValidationError.invalidState("inviter lacks invite right")) {
             try invitation().validate(
                 inviter: inviter, inviterGrant: noInvite, accepting: anyone, accessRevision: access, at: now)
         }
-        // The invitation cannot grant a permission the inviter does not hold.
         #expect(throws: DomainValidationError.invalidValue("invitation permissions")) {
             try invitation(permissions: [.read, .delete]).validate(
                 inviter: inviter, inviterGrant: inviterGrant, accepting: anyone, accessRevision: access, at: now)
         }
-        // A revoked inviter cannot invite.
         let revoked = SpaceMember(
             id: inviter.id, metadata: metadata, identityID: inviter.identityID, membershipState: .revoked)
         #expect(throws: DomainValidationError.invalidState("inviter lacks invite right")) {
             try invitation().validate(
                 inviter: revoked, inviterGrant: inviterGrant, accepting: anyone, accessRevision: access, at: now)
         }
-        // A stale access revision fails.
         let newer = AccessRevision(spaceID: spaceID, generation: Revision(2))
         #expect(throws: DomainValidationError.invalidState("inviter lacks invite right")) {
             try invitation().validate(
                 inviter: inviter, inviterGrant: inviterGrant, accepting: anyone, accessRevision: newer, at: now)
         }
-        // Another member is not the inviter.
         let stranger = SpaceMember(metadata: metadata, identityID: .init())
         #expect(throws: DomainValidationError.missingReference("inviter")) {
             try invitation().validate(
                 inviter: stranger, inviterGrant: inviterGrant, accepting: anyone, accessRevision: access, at: now)
         }
-        // The pending, expiry and lifecycle checks still apply.
         #expect(throws: DomainValidationError.expired) {
             try invitation().validate(
                 inviter: inviter, inviterGrant: inviterGrant, accepting: anyone, accessRevision: access,

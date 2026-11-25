@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A noncash waiver with a reason, or the reversal of one settlement with its linked cash.
     struct NativeDebtSettlementChangeForm: View {
         enum Kind { case waiver, reversal(EntityID<DebtSettlement>) }
         @Environment(NativeLedgerSession.self) private var ledger
@@ -97,7 +96,6 @@
             }
         }
 
-        /// A waiver creates no cash movement. A reversal shows the account read after its event moves to Trash.
         @ViewBuilder private func cashRow(_ value: NativeDebtSettlementChangePrepared) -> some View {
             if let event = value.projection.event, let movement = event.movements.first,
                 let balance = value.projection.balances.first(where: { $0.unit.id == movement.accountUnit.id }),

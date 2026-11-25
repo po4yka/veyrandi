@@ -2,7 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Preserves the original price observation clock while dispatch uses its actual acceptance time.
 @MainActor
 public enum NativeInvestmentPriceSubmission {
     public static func submit(

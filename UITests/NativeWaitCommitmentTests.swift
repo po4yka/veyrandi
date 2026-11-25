@@ -1,6 +1,5 @@
 import XCTest
 
-/// A wait commitment with its own days (F-265): the form, the list row, the delay text, and the purchase check.
 @MainActor
 final class NativeWaitCommitmentTests: XCTestCase {
     func testWaitRuleSetsTheDaysOfTheCheck() {
@@ -53,7 +52,6 @@ final class NativeWaitCommitmentTests: XCTestCase {
         retain("Check with the rule", in: app)
     }
 
-    /// An action capsule fills the left part of its row, and the element has the frame of the row.
     private func tapCapsule(_ element: XCUIElement) {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
     }

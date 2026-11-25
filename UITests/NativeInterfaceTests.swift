@@ -1,6 +1,5 @@
 import XCTest
 
-/// Language/region changes use real preferences and retain the original parsing locale of a paused draft.
 @MainActor
 final class NativeInterfaceTests: XCTestCase {
     func testRussianRegionSurvivesRelaunchAndPreservesPausedEnglishInput() async {
@@ -88,7 +87,6 @@ final class NativeInterfaceTests: XCTestCase {
         app.shellElement("shell.toolbar.add").tap()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
-        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
         showCoreControl(draft, in: app)
         draft.tap()
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))

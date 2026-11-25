@@ -1,6 +1,5 @@
 public import Foundation
 
-/// A noncash correction of initial facts. It is not a trade or broker instruction.
 public struct ReviewedInvestmentOpening: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let source: InvestmentHoldingPlan

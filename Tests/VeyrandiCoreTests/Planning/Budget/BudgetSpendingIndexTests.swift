@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct BudgetSpendingIndexTests {
-    /// 366 daily periods and 2000 events must give the same per-period spending as a plain sum by day.
     @Test func spendingPerDailyPeriodMatchesAnIndependentSum() throws {
         var scenario = try BudgetScenario()
         scenario.cutoffOffset = 400

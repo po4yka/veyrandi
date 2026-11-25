@@ -309,7 +309,6 @@ extension NativeEntrySessionBoundaryTests {
     }
 }
 
-/// The entry fixture of `NativeEntrySessionTests`: one EUR account of 500 and an open expense form.
 @MainActor
 private struct EntryBoundaryHarness {
     let entry: NativeEntrySession
@@ -342,7 +341,6 @@ private struct EntryBoundaryHarness {
         return .init(entry: entry, repository: repository, drafts: drafts)
     }
 
-    /// Saves the open form as a 12.50 expense and returns the accepted record.
     func savedExpense() async throws -> LedgerEvent {
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
         try #require(entry.saved)
@@ -375,7 +373,6 @@ private struct EntryBoundaryHarness {
     }
 }
 
-/// The in-memory entry draft store with separate save and removal failures.
 private actor EntryBoundaryDraftStore: NativeEntryDraftStore {
     private var values: [UUID: NativeEntryDraft] = [:]
     private var failing = false
@@ -394,7 +391,6 @@ private actor EntryBoundaryDraftStore: NativeEntryDraftStore {
     }
 }
 
-/// A Record action reaches the ledger only through the normal form, and an interruption loses no input.
 @MainActor
 struct NativeAutomationEntryReviewTests {
     @Test func recordActionDraftSurvivesInterruptionAndWritesOnlyOnSave() async throws {
@@ -411,7 +407,6 @@ struct NativeAutomationEntryReviewTests {
         let draft = try request.draft(in: book, locale: Locale(identifier: "en_US"))
         try await harness.drafts.save(draft)
 
-        // The app closes before review: a new session finds both drafts, and the ledger did not change.
         let reopened = NativeEntrySession(ledger: ledger)
         await reopened.loadDrafts()
         #expect(Set(reopened.retained.map(\.id)) == [formDraft.id, draft.id])

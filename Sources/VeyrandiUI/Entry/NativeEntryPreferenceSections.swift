@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Settings › Entry: the default category of this book, the date, the keypad, amount arithmetic and the optional
-    /// rows of the form. Each choice saves at once.
     struct NativeEntryPreferenceSections: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var session: NativeEntrySettingsSession?

@@ -1,13 +1,6 @@
 public import CoreText
 public import SwiftUI
 
-/// Product fonts that scale with native text styles.
-///
-/// Content styles use the system font. Display styles use the bundled Geist faces for
-/// hero figures and summary sentences (DESIGN.md §2): a hero is 48 pt on a lead sheet and
-/// 34 pt on a card, with its currency at about 0.58 of the digits; a sentence is Title 2 on a
-/// lead sheet and Title 3 on a card, with its chip at about 0.86 of the sentence. Each display style also has a
-/// tracking in em that scales with its size.
 @MainActor
 public enum VeyrandiTypography {
     public enum Style: Sendable {
@@ -60,10 +53,6 @@ public enum VeyrandiTypography {
 
     private final class BundleToken {}
 
-    /// The SwiftPM resource bundle of this module, or nil when it is not packaged.
-    ///
-    /// `Bundle.module` stops the process when the bundle is missing, so the lookup checks the places that
-    /// SwiftPM and Xcode use: the app resources, the app bundle and the bundle that holds this code.
     static func resourceBundle(named name: String = "Veyrandi_VeyrandiUI") -> Bundle? {
         let own = Bundle(for: BundleToken.self)
         let roots = [
@@ -76,14 +65,10 @@ public enum VeyrandiTypography {
         return nil
     }
 
-    /// The bundle that holds the string catalog: the module resources, or the main bundle when they are absent.
-    /// Views use it instead of `Bundle.module`, which stops the process when the bundle is missing.
     public static let localizationBundle: Bundle = localizationBundle(resourceBundle())
 
     static func localizationBundle(_ resources: Bundle?) -> Bundle { resources ?? .main }
 
-    /// Registers every face and returns the names that are available. A face that is already registered
-    /// counts as available, and a missing or failing face does not stop the others.
     static func register(names: [String], in bundle: Bundle?) -> Set<String> {
         guard let bundle else { return [] }
         var available: Set<String> = []
@@ -98,7 +83,6 @@ public enum VeyrandiTypography {
         return available
     }
 
-    /// The selected face and size (nil for the system font), tracking in em, native text style, and weight of a style.
     public struct Specification: Equatable, Sendable {
         public let face: String?
         public let size: CGFloat?
@@ -124,9 +108,6 @@ public enum VeyrandiTypography {
         )
     }
 
-    /// The tracking of a style in points: its em value times its size times `scale`, the Dynamic Type factor of its
-    /// text style (for example `@ScaledMetric(relativeTo: .largeTitle) var scale: CGFloat = 1`), so it grows with
-    /// the font. It is 0 when Geist is missing, because the system font keeps its own tracking.
     public static func tracking(_ style: Style, scale: CGFloat) -> CGFloat {
         guard let display = style.display, availableFaces.contains(display.name) else { return 0 }
         return display.tracking * display.size * scale

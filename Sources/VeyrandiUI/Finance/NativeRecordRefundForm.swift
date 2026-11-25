@@ -4,9 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Record a refund from the record page. The expense stays as it was. Owner decisions 2026-11-08: a foreign
-    /// purchase takes the amount that the bank credited, and the refund of a split purchase has the purchase shares,
-    /// with a category that the person can change on each share.
     struct NativeRecordRefundSheet: View {
         let purchase: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
@@ -40,11 +37,9 @@
         @State private var credited = ""
         @State private var typed: Set<Field> = []
         @State private var date: Date
-        /// Categories that the person chose for a share, by share position.
         @State private var chosen: [Int: EntityID<VeyrandiCore.Category>?] = [:]
         @FocusState private var focused: Field?
 
-        /// `locale` is the locale that the form parses with, so the first amount reads back as written.
         init(purchase: LedgerEvent, remaining: Money, creditCurrency: Currency?, locale: Locale, today: Date) {
             self.purchase = purchase
             self.remaining = remaining
@@ -73,7 +68,6 @@
 
         var body: some View {
             Form {
-                // Retry reads the form again, so an edit after a failed save is not replaced by the older input.
                 NativeRecordCommitFailure(commit: commit) { save() }
                 Section {
                     TextField(text: binding(.amount, $amount)) { Text.shell("Amount") }
@@ -102,7 +96,6 @@
             .navigationTitle(Text.shell("Record a refund"))
             .toolbarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(commit.locked)
-            // A refused save leaves no kept review after the form closes.
             .onDisappear { Task { await commit.release(ledger: ledger) } }
             .toolbar { toolbar }
         }
@@ -181,14 +174,12 @@
             }
         }
 
-        /// The amount, or the masked amount while amounts are hidden.
         private func shown(_ money: Money) -> String {
             hidden
                 ? String(HeroFigure.parts(for: .hidden(money.currency), locale: locale).characters)
                 : Localizer(locale: locale).money(money)
         }
 
-        /// While amounts are hidden, a field shows only what the person types into it while it has focus.
         private func binding(_ field: Field, _ value: Binding<String>) -> Binding<String> {
             Binding(
                 get: { !hidden || (focused == field && typed.contains(field)) ? value.wrappedValue : "" },

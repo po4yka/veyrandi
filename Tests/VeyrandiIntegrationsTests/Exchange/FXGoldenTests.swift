@@ -4,11 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-/// Expected values come from the provider documentation, not from the code under test.
 struct FXGoldenTests {
-    // MARK: ExchangeRate-API history (F166)
-
-    /// Shaped like the documented historical response: the date is in year, month and day, with no timestamp.
     private func history(_ year: Int, _ month: Int, _ day: Int) -> String {
         """
         {"result":"success","documentation":"https://www.exchangerate-api.com/docs",\
@@ -51,8 +47,6 @@ struct FXGoldenTests {
             ])
     }
 
-    // MARK: Date role of timestamp rows (F202)
-
     @Test(arguments: [
         FXSource.exchangeRateOpen, .exchangeRatePaid, .openExchangeRates, .currencyAPI, .exchangeRateHost,
     ])
@@ -66,10 +60,6 @@ struct FXGoldenTests {
         }
     }
 
-    // MARK: NBG date prefix (F686)
-
-    /// The reviewed NBG notes say to keep the written effective calendar date and the raw text. A Z-suffixed value
-    /// that is not at midnight UTC therefore keeps its written day, and the raw item date stays in the publication.
     @Test func nbgKeepsTheWrittenDayOfANonMidnightTimestamp() async throws {
         let payload = """
             [{"date":"2026-10-03T00:00:00.000Z","currencies":[{"code":"USD","quantity":1,"rate":2.6,\
@@ -81,8 +71,6 @@ struct FXGoldenTests {
         #expect(row.evidence.publication?.rawDate == "2026-10-02T20:00:00.000Z")
         #expect(row.evidence.publication?.instant == nil)
     }
-
-    // MARK: Frankfurter blend date (F203)
 
     @Test func frankfurterBlendKeepsTheAggregateDateAndEveryContributor() async throws {
         let payload = """
@@ -109,8 +97,6 @@ struct FXGoldenTests {
         #expect(evidence.kind == .officialReference)
         #expect(evidence.provider == "ECB")
     }
-
-    // MARK: TBC official reads (F200, F201)
 
     @Test func tbcDatedOfficialReadLabelsTheRequestedDayAsUnconfirmed() async throws {
         let transport = FXFixtureTransport(#"[{"currency":"USD","value":2.6}]"#)
@@ -139,11 +125,6 @@ struct FXGoldenTests {
         #expect(row.quote.nominal == ExactDecimal(integer: 1))
     }
 
-    // MARK: Per-source golden rows (F184, F785)
-
-    /// One line per observation: pair, value, nominal, reference date, kind and provider. The expected lines are
-    /// worked by hand from the fixture text and the provider documentation, in the table order: date, base, quote,
-    /// then kind.
     private func lines(_ table: FXTable) -> [String] {
         table.observations.map { row in
             let quote = row.quote
@@ -247,7 +228,6 @@ struct FXGoldenTests {
         #expect(lines(table) == ["USD/EUR 0.88 x1 2026-09-15 blendedReference Frankfurter blend"])
     }
 
-    /// 1790985600 is 2026-10-03T00:00:00Z and 1791072000 is 2026-10-04T00:00:00Z.
     @Test(arguments: [
         (FXSource.exchangeRateOpen, true), (.exchangeRatePaid, false), (.openExchangeRates, false),
     ])

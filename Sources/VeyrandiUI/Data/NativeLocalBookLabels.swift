@@ -2,7 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Presentation only. The caller supplies the complete registry order, never a selected subset.
 public struct NativeLocalBookLabels: Sendable {
     private let books: [NativeLocalBook]
     private let indices: [SpaceID: Int]
@@ -39,7 +38,6 @@ public struct NativeLocalBookLabels: Sendable {
 }
 
 extension NativeLocalBookLabels {
-    /// The name of a space in a list of spaces. Personal keeps its built-in name, as in the shell.
     static func spaceName(
         _ book: NativeLocalBook, labels: NativeLocalBookLabels?, hidden: Bool, locale: Locale
     ) -> String {

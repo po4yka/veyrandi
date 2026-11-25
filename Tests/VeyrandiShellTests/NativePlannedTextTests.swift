@@ -6,7 +6,6 @@
 
     @testable import VeyrandiUI
 
-    /// Hidden mode, the source routes, and the week start of the Planned view and the Planning agenda.
     struct NativePlannedTextTests {
         private let locale = Locale(identifier: "en_US")
         private let today: FinancialDate
@@ -26,8 +25,6 @@
                 source: .subscription(owner), name: "Netflix", date: date, amount: try Money("12.99", currency: .eur),
                 isEstimate: false, status: nil)
         }
-
-        // MARK: Hidden state
 
         @Test func hiddenRowsShowNoNameCategoryOrAmount() throws {
             let text = NativePlannedText(locale: locale, hidden: true)
@@ -84,8 +81,6 @@
             #expect(!text.accessibilityLabel(overdue, today: today).contains("not paid"))
         }
 
-        // MARK: Source routes
-
         @Test func aPaymentOpensItsOccurrenceAndAChargeItsSubscription() throws {
             let space = UUID()
             #expect(
@@ -98,8 +93,6 @@
                 NativePlannedDestination(source: try charge(on: today).source, root: .transactions, spaceID: space)
                     == .page(.subscription(root: .transactions, spaceID: space, ownerID: owner.rawValue)))
         }
-
-        // MARK: Week start
 
         @Test func reportsUseGregorianMonthsWithAnAlternateDisplayCalendar() throws {
             let locale = Locale(identifier: "en_US@calendar=islamic-umalqura")

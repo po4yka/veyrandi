@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Two devices edit the same record offline. The person sees both versions and keeps one.
 struct NativeSyncConflictChoiceTests {
     private let records: NativeSyncRecords
     private let cloud = NativeSyncTestCloud()

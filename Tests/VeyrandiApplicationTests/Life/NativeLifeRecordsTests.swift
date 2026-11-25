@@ -50,8 +50,6 @@ struct NativeLifeRecordsTests {
             overtimeSeconds: ExactDecimal(integer: Int64(overtimeHours * 3600)))
     }
 
-    // MARK: Work
-
     @Test("Eight paid hours with two at time and a half and a ten percent deduction give 90 gross and 81 net")
     func workEstimateIsExactAndReceiptsStaySeparate() throws {
         let (book, events) = try fixture.book([.init(amount: "70.00", day: try fixture.day(9, 20), purpose: .income)])
@@ -98,8 +96,6 @@ struct NativeLifeRecordsTests {
         let (book, _) = try fixture.book([])
         let start = try fixture.day(9, 1)
         var job = NativeJob(name: "Cafe", currency: .eur, terms: [try hourly(from: start)], createdAt: instant)
-        // Two 8-hour shifts at 10.00 with a 10 percent deduction: 160.00 gross, 144.00 net, 16 hours. The shift on
-        // 25 September is outside the period.
         job.shifts = [
             .init(details: try shift(10, from: 8, to: 16)), .init(details: try shift(11, from: 8, to: 16)),
             .init(details: try shift(25, from: 8, to: 16)),
@@ -206,7 +202,6 @@ struct NativeLifeRecordsTests {
                     ExactRational(ExactDecimal(integer: 10)),
                     netPerHour: .init(value: ExactRational(ExactDecimal(integer: 9)), unit: .money(.eur)), terms: terms)
         )
-        // A deduction of 100 % has terms, so the reason is the net pay, not missing terms.
         job.terms = [try hourly(deduction: "1", from: try fixture.day(9, 1))]
         #expect(try NativeWorkRecords.purchaseHours(for: fixture.money("90.00"), job: job, on: day) == .noNetPay)
         var fixed = try NativeJobTerms(
@@ -223,8 +218,6 @@ struct NativeLifeRecordsTests {
         else { Issue.record("Stated reference hours give hours."); return }
         #expect(hours == ExactRational(ExactDecimal(integer: 9)))
     }
-
-    // MARK: Habits
 
     func habit(baseline: String? = "5.00", pauses: [FinancialDateRange] = []) throws -> NativeHabit {
         .init(
@@ -315,8 +308,6 @@ struct NativeLifeRecordsTests {
             ).isEmpty)
     }
 
-    // MARK: Owned items
-
     @Test("The last covered day has zero days left; the next day is expired; no terms stay unresolved")
     func warrantyDates() throws {
         let (ledger, _) = try fixture.book([])
@@ -372,8 +363,6 @@ struct NativeLifeRecordsTests {
         let sources = NativeOwnedItems.purchaseSources(in: ledger, today: try fixture.day(9, 30))
         #expect(sources.map(\.event.id) == [event.id])
     }
-
-    // MARK: Restore
 
     @Test("A restored book moves receipts, habit expenses, and purchases to new identities and drops lost links")
     func restoreMovesLinks() throws {

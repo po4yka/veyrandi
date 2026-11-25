@@ -6,7 +6,6 @@ public struct NativeOverviewSampleSeed: Hashable, Sendable {
     public let state: NativeOverviewState
 }
 
-/// A separate, explicitly labelled example book. Values are accepted through normal local commands.
 public struct NativeOverviewSampleDataset: Sendable {
     public let scope: NativeOverviewScope
     public let deviceID: UUID
@@ -20,7 +19,6 @@ public struct NativeOverviewSampleDataset: Sendable {
         referenceInstant = Date(timeIntervalSince1970: 1_790_251_200)
     }
 
-    /// The manual rate of the Lari account. The person-owned currency store keeps it, not the book.
     public func manualRates() throws -> [NativeManualRateFact] {
         [try NativeOverviewSampleLedger(dataset: self).lariRate()]
     }

@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The part of `value` in `whole` for drawing only. The exact values stay in the source rows.
     private func drawingRatio(_ value: ExactRational, of whole: ExactRational) -> Double {
         guard whole.isPositive, !value.isNegative, let share = try? value.divided(by: whole),
             let top = Double(share.canonicalNumerator), let bottom = Double(share.canonicalDenominator), bottom > 0
@@ -12,7 +11,6 @@
         return min(1, top / bottom)
     }
 
-    /// The days of the month that the records cover, as a track from the first to the last day.
     struct NativeStoryCoverageTrack: View {
         let covered: Int
         let total: Int
@@ -31,7 +29,6 @@
         }
     }
 
-    /// Two capsule tracks: income and spending, drawn against the larger of the two.
     struct NativeStoryFlowTracks: View {
         let story: NativeMonthStory
         @Environment(\.locale) private var locale
@@ -75,7 +72,6 @@
         }
     }
 
-    /// The category share strip: one segment for each category, in the category colors.
     struct NativeStoryShareStrip: View {
         let categories: [NativeOverviewCategory]
         let locale: Locale
@@ -106,7 +102,6 @@
         }
     }
 
-    /// Week columns on tracks: seven-day blocks counted from the first day of the month.
     struct NativeStoryWeekColumns: View {
         let weeks: [NativeMonthStory.Week]
         let locale: Locale

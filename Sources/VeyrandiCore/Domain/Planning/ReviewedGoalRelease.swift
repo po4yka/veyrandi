@@ -1,7 +1,5 @@
 import Foundation
 
-/// A reviewed release of goal money: a withdrawal of part of one assignment, or the reversal of a whole assignment
-/// with its reason. The cash stays in its account; only the reservation for the goal ends.
 public struct ReviewedGoalRelease: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let cutoff: FinancialDate
@@ -34,7 +32,6 @@ public struct ReviewedGoalRelease: Hashable, Sendable {
 }
 
 extension LedgerBook {
-    /// The released assignment is an active assignment of the active goal, in the goal currency.
     func requireGoalRelease(_ review: ReviewedGoalRelease) throws {
         guard let goal = planning.goals.first(where: { $0.id == review.goal.id }), goal.metadata.state.isActive,
             let target = planning.targets.first(where: { $0.id == goal.target.id }), target.metadata.state.isActive,

@@ -2,8 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The text of a budget warning. The disclosure is already projected for privacy, so the codec never adds a name or
-/// an amount that the projection removed.
 enum NativeBudgetWarningNotificationCodec {
     static let base = "dev.po4yka.veyrandi.budget-warning."
 

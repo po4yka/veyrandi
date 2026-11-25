@@ -2,7 +2,6 @@ import XCTest
 
 @MainActor
 final class ShellToolbarTests: XCTestCase {
-    /// The label of the context item of each root: Hide amounts, Search, Hide amounts, Hide amounts, and Ask AI.
     private static let englishContextLabels = ["Hide amounts", "Search", "Hide amounts", "Hide amounts", "Ask AI"]
 
     func testEveryRootShowsItsAcceptedContent() async {
@@ -49,7 +48,6 @@ final class ShellToolbarTests: XCTestCase {
         assertControlsReachable(in: app)
     }
 
-    /// Checks the actual accepted source, with no invented records or amounts.
     private func showRoot(_ root: ShellRoot, language: Int, in app: XCUIApplication) {
         selectShellRoot(root, in: app)
         XCTAssertTrue(app.navigationBars[root.titles[language]].exists)
@@ -77,13 +75,11 @@ final class ShellToolbarTests: XCTestCase {
                 "The actual row must retain the full localized zero amount, without matching a larger amount suffix.")
             XCTAssertEqual(label.components(separatedBy: expected).count - 1, 1)
         case .transactions:
-            // An empty month names itself, for example "No records in Nov 2026".
             let empty = NSPredicate(format: "label BEGINSWITH %@", language == 0 ? "No records in " : "Нет записей за ")
             XCTAssertTrue(app.staticTexts.matching(empty).firstMatch.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(
                 app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count, 0)
         case .planning:
-            // A book with no budget leaves the Budgets block out, so Planning has no budget row and no empty text.
             XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(
                 app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.")).count, 0)
@@ -95,8 +91,6 @@ final class ShellToolbarTests: XCTestCase {
         }
     }
 
-    /// Asserts the toolbar of the selected root: the avatar, the context item, More, Add, and, below the title, the
-    /// period row.
     private func assertToolbar(of root: ShellRoot, contextLabel: String, in app: XCUIApplication) {
         let add = app.shellElement("shell.toolbar.add")
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout), "Add must exist on \(root).")
@@ -132,7 +126,6 @@ final class ShellToolbarTests: XCTestCase {
         }
     }
 
-    /// Asserts that the five tabs, the avatar, the context item, More, and Add can be activated on every root.
     private func assertControlsReachable(in app: XCUIApplication) {
         for root in ShellRoot.allCases {
             let tab = shellTabButton(root, in: app)

@@ -116,7 +116,6 @@ private enum LocalBooksSelectionFailure: Error { case unavailable }
 @MainActor
 private final class LocalBooksSelectionObserver { var values: [NativeLocalRegistryRead] = [] }
 
-/// Two registered books: the mounted source and one target. Real on-disk selection has Persistence tests.
 private actor LocalBooksSelectionRegistry: NativeLocalDataRegistry {
     nonisolated let target: CalculationReadBasis
     private var value: NativeLocalRegistryRead

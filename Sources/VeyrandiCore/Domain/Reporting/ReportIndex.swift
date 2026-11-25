@@ -1,22 +1,15 @@
-/// The request and the lookups that one report calculation uses.
 struct ReportScope {
     let read: FinancialReportRead
     let index: ReportIndex
 }
 
-/// Lookups that one report calculation builds once, so validation and row selection do not scan
-/// the ledger, the links or the catalog for every row.
 struct ReportIndex {
-    /// The first event with each id, as `first(where:)` finds it.
     let eventsByID: [EntityID<LedgerEvent>: LedgerEvent]
     let componentIDs: Set<EntityID<EventComponent>>
     let splitIDs: Set<EntityID<ClassificationSplit>>
     let accountByUnit: [EntityID<AccountUnit>: ScopedReference<Account>]
-    /// Targets that carry a link of a selected tag.
     let taggedTargets: Set<ClassificationTarget>
-    /// Effective links of selected contexts, by the event they point at.
     let contextLinksByEvent: [ScopedReference<LedgerEvent>: [ContextLink]]
-    /// The selected categories, with their descendants when the selection asks for them.
     let matchingCategories: Set<ScopedReference<Category>>
 
     init(_ read: FinancialReportRead) {

@@ -2,7 +2,6 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativeDataDeliveryOutputKind: String, Hashable, Sendable { case json, protectedBackup, recordCSV }
-/// The size and checksum of a prepared file. History keeps no file bytes, so a backup never holds an earlier backup.
 public struct NativeDataDeliveryOutput: Hashable, Sendable {
     public let kind: NativeDataDeliveryOutputKind
     public let byteCount: Int
@@ -43,7 +42,6 @@ public struct NativeDataDeliveryHistoryState: Hashable, Sendable {
         self.state = state; self.attemptID = attemptID; self.unknownAttemptID = unknownAttemptID
     }
 }
-/// Read-only original facts and output. It contains no recovery code, device key or resumable grant.
 public struct NativeDataDeliveryHistory: Hashable, Sendable {
     public let identity: NativeDataDeliveryHistoryIdentity
     public let facts: [FinancialEngineRead]

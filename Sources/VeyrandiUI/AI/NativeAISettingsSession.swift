@@ -2,14 +2,11 @@ public import Foundation
 public import Observation
 public import VeyrandiApplication
 
-/// Settings > AI analysis: the route, the keys, and the model of each provider. A key is stored only after its
-/// check passes, and a change of route applies to the next review, never to a reviewed request.
 @MainActor @Observable
 public final class NativeAISettingsSession {
     public private(set) var preferences = NativeAIPreferences()
     public private(set) var catalogs: [NativeAIProvider: NativeAIModelCatalog] = [:]
     public private(set) var accounts: [NativeAIProvider: NativeAIAccountFacts] = [:]
-    /// The use of each provider in the current month, as this device recorded it.
     public private(set) var totals: [NativeAIProvider: NativeAIUsageTotal] = [:]
     public private(set) var busy: NativeAIProvider?
     public private(set) var failure: NativeAIFailure?
@@ -36,11 +33,9 @@ public final class NativeAISettingsSession {
         } catch { storeUnavailable = true }
     }
 
-    /// The reason a provider cannot be used yet, or nil when it can.
     public func blocker(_ provider: NativeAIProvider) -> NativeAIFailure? {
         if preferences.credentials[provider] == nil { return .missingKey }
         guard let model = preferences.models[provider] else { return .modelUnavailable }
-        // A list that no longer has the chosen model stops the route. Ask AI reads a missing or old list again.
         if let catalog = catalogs[provider], !catalog.models.contains(where: { $0.id == model }) {
             return .modelUnavailable
         }
@@ -53,22 +48,18 @@ public final class NativeAISettingsSession {
         return await update { $0.route = route }
     }
 
-    /// Sets the monthly limit in US dollars; nil removes it. A limit must be above zero.
     @discardableResult
     public func setMonthlyLimit(_ value: Decimal?) async -> Bool {
         if let value, value.isNaN || value <= 0 { return false }
         return await update { $0.monthlyLimitUSD = value }
     }
 
-    /// What the limit counts this month on this device, over every provider: charges and the estimates held for
-    /// requests without a known charge.
     public var monthSpentUSD: Decimal { totals.values.reduce(0) { $0 + $1.chargeUSD + $1.heldUSD } }
 
     public func refreshAllUsage() async {
         for provider in NativeAIProvider.allCases { await refreshUsage(provider) }
     }
 
-    /// Adds the review, or replaces the stored review with the same identity.
     @discardableResult
     public func saveReview(_ review: NativeAIReviewPolicy) async -> Bool {
         await update { value in
@@ -94,7 +85,6 @@ public final class NativeAISettingsSession {
         await update { $0.models[provider] = id }
     }
 
-    /// Checks the key with a read that costs nothing. A rejected key leaves the previous key in place.
     @discardableResult
     public func connect(key: String, provider: NativeAIProvider) async -> Bool {
         await run(provider) {
@@ -103,7 +93,6 @@ public final class NativeAISettingsSession {
         }
     }
 
-    /// Removes the key from this device. The provider keeps the key until the person revokes it there.
     public func removeKey(_ provider: NativeAIProvider) async {
         await run(provider) {
             try await self.service.removeKey(provider)
@@ -120,7 +109,6 @@ public final class NativeAISettingsSession {
         await run(provider) { try await self.loadCatalog(provider) }
     }
 
-    /// Reads the total of the current month. A total that cannot be read shows as no total.
     public func refreshUsage(_ provider: NativeAIProvider) async {
         totals[provider] = try? await store.usageTotal(for: provider, month: NativeAIUsageMonth(now()))
     }
@@ -130,14 +118,12 @@ public final class NativeAISettingsSession {
         await run(provider) { self.accounts[provider] = try await self.service.account(provider) }
     }
 
-    /// Starts OpenRouter sign-in. The URL holds a challenge and a callback, never a key.
     public func beginOpenRouterSignIn() -> URL {
         let signIn = NativeOpenRouterSignIn()
         pendingSignIn = signIn
         return signIn.authorizationURL
     }
 
-    /// Finishes OpenRouter sign-in with the callback of the system browser session.
     @discardableResult
     public func finishOpenRouterSignIn(callback: URL?) async -> Bool {
         let pending = pendingSignIn
@@ -160,8 +146,6 @@ public final class NativeAISettingsSession {
         accounts[provider] = facts
         let status = NativeAICredentialStatus(suffix: facts.suffix, origin: origin, validatedAt: now())
         guard await update({ $0.credentials[provider] = status }) else {
-            // The Keychain already holds the new key. With the old status, an earlier approval would cover a
-            // request on the new key, so the key leaves the device and the person connects again.
             try? await service.removeKey(provider)
             accounts[provider] = nil
             throw NativeAIFailure.keyStoreUnavailable
@@ -192,8 +176,6 @@ public final class NativeAISettingsSession {
         }
     }
 
-    /// Saves a change. After a conflict, the change applies once more to the stored value, so a key in the
-    /// Keychain and its status stay together.
     @discardableResult
     private func update(_ change: (inout NativeAIPreferences) -> Void) async -> Bool {
         for _ in 0..<2 {

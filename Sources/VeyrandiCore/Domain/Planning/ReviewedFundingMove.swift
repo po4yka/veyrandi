@@ -1,6 +1,5 @@
 import Foundation
 
-/// One atomic review moves held money to another envelope or period. Cash and spending do not change.
 public struct ReviewedFundingMove: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let cutoff: FinancialDate

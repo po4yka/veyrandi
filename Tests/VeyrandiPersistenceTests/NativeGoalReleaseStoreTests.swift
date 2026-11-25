@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A reversed goal contribution keeps its reason after the store reopens.
 @Test func aGoalReversalAndItsReasonSurviveRestart() async throws {
     let base = try NativeLedgerFixture()
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

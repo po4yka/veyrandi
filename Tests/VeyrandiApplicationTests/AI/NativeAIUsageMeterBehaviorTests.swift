@@ -5,10 +5,8 @@ import VeyrandiCore
 
 private func decimal(_ text: String) -> Decimal? { Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) }
 
-/// 2026-11-15T12:00:00Z, in November in every time zone.
 private let november15 = Date(timeIntervalSince1970: 1_794_744_000)
 
-/// Usage records and catalogs in memory. A record can fail like a full store.
 private actor MeterStore: NativeAIPreferencesStore {
     private let catalogs: [NativeAIProvider: NativeAIModelCatalog]
     private let recordFails: Bool
@@ -28,7 +26,6 @@ private actor MeterStore: NativeAIPreferencesStore {
     }
 }
 
-/// The base service: it answers with the scripted usage and records each call that it forwards.
 private actor BaseService: NativeAIService {
     private let usage: NativeAIUsage?
     private(set) var calls: [String] = []
@@ -75,7 +72,6 @@ private actor BaseService: NativeAIService {
 private let request = NativeAIStructuredRequest(
     model: "gpt-6.1-terra", instructions: "", input: "", schemaName: "s", schema: .object([.init("ok", .boolean)]))
 
-/// The month key that the service derives from the device calendar, so the tests hold on any host calendar.
 private let novemberKey = NativeAIUsageMonth(november15).key
 
 private func utc() throws -> Calendar {
@@ -106,7 +102,6 @@ struct NativeAIMeteredServiceBehaviorTests {
         let base = BaseService(usage: .init(inputTokens: 100, outputTokens: 10))
         let service = NativeAIMeteredService(base, store: store) { november15 }
         let response = try await service.generate(request, provider: .openAI)
-        // 100 × 0.000002 + 10 × 0.00001 = 0.0003 at the listed prices; the table would give 0.00015.
         #expect(response.usage?.calculatedCostUSD == decimal("0.0003"))
         #expect(response.usage?.calculatedFrom?.source == .modelList)
         #expect(await store.recorded == ["openai \(novemberKey) 0.0003"])
@@ -177,7 +172,6 @@ struct NativeAIUsageTotalBehaviorTests {
     }
 
     @Test func monthKeyPadsTheMonthAndFollowsTheCalendarZone() throws {
-        // 2026-12-31T23:30:00Z is already January in Tbilisi.
         let instant = Date(timeIntervalSince1970: 1_798_759_800)
         #expect(NativeAIUsageMonth(instant, calendar: try utc()).key == "2026-12")
         var tbilisi = Calendar(identifier: .gregorian)

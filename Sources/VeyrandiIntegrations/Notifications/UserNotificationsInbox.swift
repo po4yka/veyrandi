@@ -2,8 +2,6 @@ import Foundation
 import UserNotifications
 public import VeyrandiApplication
 
-/// The delivered notifications of the app from Notification Center, newest first. A notification that the person
-/// cleared is gone from the inbox too.
 public struct UserNotificationsInbox: NativeNotificationInboxReading {
     public init() {}
 

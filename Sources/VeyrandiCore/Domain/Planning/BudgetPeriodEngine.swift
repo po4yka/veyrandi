@@ -57,7 +57,6 @@ public enum BudgetPeriodEngine {
         }
         return date
     }
-    /// Returns nil when the boundary lies after 9999-12-31. A cycle size that overflows still throws.
     static func representableBoundary(anchor: FinancialDate, cycle: BudgetCycle, index: Int) throws -> FinancialDate? {
         let count: Int
         let multiplier: Int

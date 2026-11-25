@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiCore
 
 extension NativeSubscriptionEditing {
-    /// The same plan with another profile: type, paying account, website, usage answer, or reminder. No charge,
-    /// term, or state changes.
     public static func profile(
         _ original: SubscriptionPlan, profile: SubscriptionProfile, at instant: Date
     ) throws -> SubscriptionPlan {
@@ -21,8 +19,6 @@ extension NativeSubscriptionEditing {
             horizon: original.horizon, actualLinks: original.actualLinks)
     }
 
-    /// Starts tracking an ended subscription again with the same identity: new terms from `change.dates.start`.
-    /// Earlier terms, payments, and history stay. The plan horizon grows to the end of the new terms.
     public static func reactivate(
         _ original: SubscriptionPlan, change: NativeSubscriptionDatedChange, today: FinancialDate, at instant: Date
     ) throws -> SubscriptionPlan {

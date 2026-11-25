@@ -1,10 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Worked example: 1 to 10 October 2026, all days elapsed. Income 1000 on day 1; expenses 300 on day 2
-/// (merchant "Shop") and 100 on day 5; refund 50 on day 6.
-/// Net spending is 400 - 50 = 350, savings 1000 - 350 = 650, savings rate 650 / 1000 = 0.65,
-/// average daily spending 350 / 10 = 35, cash in 1050, cash out 400, net cash 650.
 @Suite struct FinancialReportTotalsTests {
     private struct Example {
         let base: FinancialEngineFixture
@@ -140,12 +136,10 @@ import VeyrandiCore
     }
 
     @Test func anInProgressPeriodAveragesOverTheElapsedDays() throws {
-        // 1 to 31 October, cutoff 10 October: 10 elapsed days, spending 100, so 10 per day.
         #expect(try averageDailySpending(cutoff: 9)?.value == (try decimal("10")))
     }
 
     @Test func aFullyElapsedPeriodAveragesOverItsWholeLength() throws {
-        // 31 days, spending 100: 100 / 31.
         let expected = try decimal("100").divided(by: decimal("31"))
         #expect(try averageDailySpending(cutoff: 40)?.value == expected)
     }

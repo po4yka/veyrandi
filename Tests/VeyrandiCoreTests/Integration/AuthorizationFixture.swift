@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// Synthetic records that authorize one AI run.
 struct AuthorizationFixture {
     let spaceID = SpaceID()
     let principal: EntityID<LocalIdentity>

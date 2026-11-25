@@ -7,7 +7,6 @@ import VeyrandiPersistence
 struct SwiftDataLifeBookStoreTests {
     static let instant = Date(timeIntervalSince1970: 1_792_000_000)
 
-    /// A plan that uses every stored part of the plan structure.
     static func structuredPlan(event: EntityID<LedgerEvent>, day: FinancialDate) throws -> NativePlan {
         let stage = NativePlanStage(
             name: "Deposit", kind: .deposit, amount: try Money("600.50", currency: .eur), dueDate: day,
@@ -251,7 +250,6 @@ struct SwiftDataLifeBookStoreTests {
             restored.shoppingLists.first?.checkouts.first?.state
                 == .reversed(
                     reason: "Duplicate entry", at: Self.instant))
-        // The pending checkout names an event that was never recorded, so it is dropped.
         #expect(restored.shoppingLists.first?.pendingCheckout == nil)
         #expect(restored.shoppingLists.first?.items.map(\.category) == [nil, nil, nil])
         #expect(restored.shoppingLists.first?.items.map(\.name) == ["Apples", "Bread", "Water"])

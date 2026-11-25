@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The options and the scenarios of a plan. The List of the page hosts the sheet.
     struct NativePlanOptionSections: View {
         let plan: NativePlan
         @Binding var sheet: NativePlanSheet?
@@ -23,7 +22,6 @@
                     Button {
                         sheet = .option(option)
                     } label: {
-                        // A LabeledContent with no content removes the button from the accessibility tree.
                         if option.id == plan.selectedOption {
                             LabeledContent {
                                 Text.shell("Selected")

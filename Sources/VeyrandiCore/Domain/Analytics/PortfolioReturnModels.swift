@@ -28,12 +28,10 @@ public enum PortfolioReturnEngine {
             throw DomainValidationError.outOfRange("return periods")
         }
         var factors: [ExactRational] = []
-        // Exact products of unrelated fractions outgrow the 4096-digit limit after a few hundred periods.
         let quantization = try DecimalQuantization(scale: 20, rounding: .halfEven)
         var growth = ExactRational.one
         var wasQuantized = false
         var prior: PortfolioReturnPeriod?
-        // The cutoff check of every period comes before any conversion gap, so a missing rate is reported last.
         var missingRate = false
         for period in periods {
             guard let opening = period.opening, let closing = period.closingBeforeFlow else {

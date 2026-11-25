@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A correction states a new value for the date of one valuation. The original stays in history.
 struct NativeNoncashCorrectionTests {
     private func flat(_ fixture: NativeLedgerFixture) throws -> LedgerBook {
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
@@ -57,7 +56,6 @@ struct NativeNoncashCorrectionTests {
         let original = book.capital.noncash[0].valuations[0]
         let first = try correct(fixture, book, value: "900")
         let next = try book.applying(first.command, at: fixture.instant.addingTimeInterval(60)).book
-        // The first value is no longer current, so a second correction must name the current record.
         #expect(throws: DomainValidationError.self) {
             try correct(fixture, next, value: "950", valuation: original, after: 120)
         }

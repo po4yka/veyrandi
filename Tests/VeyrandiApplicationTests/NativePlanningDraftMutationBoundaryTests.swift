@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Changes one retained identity while preserving the original operation and scope.
 extension NativePlanningDraftBoundaryFixture {
     static func changedOwner(_ content: NativePlanningDraftContent) throws -> NativePlanningDraftContent {
         switch content {

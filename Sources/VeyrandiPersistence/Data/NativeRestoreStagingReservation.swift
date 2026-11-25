@@ -10,7 +10,6 @@ final class StoredNativeRestoreStaging {
     init(operationID: UUID, binding: Data) { operationKey = operationID.uuidString; self.binding = binding }
 }
 
-/// Opaque transaction progress. The protected original intent retains the reviewed user inputs.
 struct NativeRestoreStagingBinding: Codable, Equatable {
     let format: String
     let operationID: UUID

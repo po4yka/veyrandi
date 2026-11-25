@@ -2,7 +2,6 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativeTemplateUse {
-    /// Selection returns raw input only. The regular review and explicit Save own financial effects.
     public static func draft(
         _ value: EntryTemplate, in book: LedgerBook, date: FinancialDate, locale: Locale,
         defaults: NativeEntryDefaults? = nil
@@ -21,7 +20,6 @@ public enum NativeTemplateUse {
             kind: value.candidate.purpose == .income ? .income : .expense, inputLocaleIdentifier: locale.identifier)
         draft.source = value.candidate.accountUnit
         draft.amountCurrency = value.currency
-        // A template without an account may be foreign to the next account, so its amount keeps its own currency.
         if value.candidate.accountUnit == nil { draft.foreignCurrency = value.currency }
         draft.namedTemplate = value
         draft.category = value.candidate.category

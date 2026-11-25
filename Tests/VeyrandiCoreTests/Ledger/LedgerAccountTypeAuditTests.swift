@@ -122,7 +122,6 @@ struct LedgerAccountTypeAuditTests {
     }
 }
 
-/// A unit keeps its currency and an opening keeps its unit once they have history (F48, F70).
 extension LedgerAccountTypeAuditTests {
     private struct HistoryScenario {
         let fixture: LedgerExecutionFixture

@@ -1,13 +1,8 @@
 import Foundation
 
-/// The sentences of a streamed answer before the check. They show as provisional text: an amount shows only
-/// after financial validation, so each value token shows as a placeholder.
 public enum NativeConversationProvisional {
-    /// The mark that stands for an amount until the answer is checked.
     public static let placeholder = "…"
 
-    /// The complete sentence objects of an unfinished JSON reply `{"sentences":[{...},{...`, in order. An object
-    /// counts only when its closing brace has arrived; the open last object waits.
     public static func partialReply(_ text: String) -> [NativeConversationReply.Sentence] {
         guard let key = text.range(of: #""sentences""#),
             let open = text[key.upperBound...].firstIndex(of: "[")
@@ -36,7 +31,6 @@ public enum NativeConversationProvisional {
     }
 }
 
-/// Finds the top-level objects of a JSON array one character at a time; braces inside strings do not count.
 private struct NativeJSONObjectScanner {
     enum Event { case object(start: String.Index), arrayEnd }
     private var depth = 0
@@ -77,7 +71,6 @@ private struct NativeJSONObjectScanner {
     }
 }
 
-/// Sends a provisional step only when its text changed.
 actor NativeProvisionalSteps {
     private let prepared: NativeAnalysisPrepared
     private let send: @Sendable ([String]) async -> Void
@@ -96,8 +89,6 @@ actor NativeProvisionalSteps {
 }
 
 public extension NativeAnalysisPrepared {
-    /// The provisional text of streamed sentences, in order. Each sentence passes the same amount check as the
-    /// final answer; the first sentence that fails it ends the provisional text, so nothing unchecked shows.
     func provisional(_ raw: [NativeConversationReply.Sentence]) -> [String] {
         let checker = NativeConversationAmountCheck(
             values: conversationValues, context: conversation, window: spending.window)

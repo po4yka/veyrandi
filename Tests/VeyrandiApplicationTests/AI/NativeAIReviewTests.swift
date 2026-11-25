@@ -17,7 +17,6 @@ struct NativeAIReviewTests {
         #expect(try policy.period(today: day(12, 1), firstWeekday: 2).start == (try day(12, 1)))
     }
 
-    /// 8 November 2026 is a Sunday.
     @Test func aWeeklyReviewStartsOnTheFirstWeekday() throws {
         let policy = try NativeAIReviewPolicy(spaceID: space, name: "Weekly review", cadence: .weekly)
         #expect(try policy.period(today: day(11, 8), firstWeekday: 2).start == (try day(11, 2)))

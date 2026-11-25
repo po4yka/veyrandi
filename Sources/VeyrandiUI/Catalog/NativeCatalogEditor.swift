@@ -45,7 +45,6 @@
                 }
             }
             .interactiveDismissDisabled(submission?.saved != true)
-            // A review that was not saved does not stay in Unfinished changes after the form closes.
             .onDisappear { Task { await submission?.close() } }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
@@ -142,7 +141,6 @@
             guard route.kind == .template else { return nil }
             if input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter a name to continue." }
             let name = input.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            // The saved name is the trimmed name, so a space at the end does not count.
             if name.count > 40 { return "Use 40 characters or fewer." }
             if source?.ledger.catalog.templates.contains(where: {
                 $0.id != route.template?.id

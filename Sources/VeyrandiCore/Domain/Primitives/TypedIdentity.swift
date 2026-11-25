@@ -1,6 +1,5 @@
 public import Foundation
 
-/// The phantom target binds identity to one domain record type.
 public struct EntityID<Entity>: Hashable, Sendable {
     public let rawValue: UUID
 

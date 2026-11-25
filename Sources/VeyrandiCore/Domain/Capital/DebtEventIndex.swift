@@ -1,5 +1,3 @@
-/// Event components of one debt input found by identity, built once so a settlement part costs a lookup instead of a
-/// scan of every event. When an identity repeats, the first event wins, as a linear search would.
 struct DebtEventIndex {
     struct Entry {
         let event: LedgerEvent

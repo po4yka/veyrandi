@@ -9,7 +9,6 @@ import VeyrandiPersistence
 
 @testable import VeyrandiUI
 
-/// A recognizer that returns only when the test lets it, and that does not stop on cancellation.
 private actor RecognitionGate {
     private var held: CheckedContinuation<Void, Never>?
     private var waiter: CheckedContinuation<Void, Never>?
@@ -90,8 +89,6 @@ struct NativeEntryCaptureLogicTests {
         return session
     }
 
-    // MARK: Capture
-
     @Test("A text recognition that returns after Cancel does not restart the capture")
     func lateRecognitionAfterCancelChangesNothing() async throws {
         let gate = RecognitionGate()
@@ -130,14 +127,12 @@ struct NativeEntryCaptureLogicTests {
         #expect(session.failure == .save)
         #expect(book.ledger.pendingReviews.isEmpty, "The refused command is not kept as an unfinished change")
         await book.repository.rejectOriginalSave(false)
-        // Another change is saved first, as sync or another screen can do.
         let other = try NativeAccountSetup().command(
             .init(name: "Other", type: .cash, opening: Money("10", currency: .eur), date: today),
             spaceID: book.ledger.spaceID, deviceID: UUID(), instant: instant)
         #expect(
             await book.ledger.commit(
                 other, expectedBasis: try #require(book.ledger.financialRead).basis, at: instant))
-        // The command of the first attempt is on the old book. That attempt prepares the draft again.
         await session.save(today: today, locale: locale)
         await session.save(today: today, locale: locale)
         #expect(session.failure == nil)
@@ -146,8 +141,6 @@ struct NativeEntryCaptureLogicTests {
         #expect(await book.drafts.values.isEmpty)
         #expect(book.ledger.pendingReviews.isEmpty)
     }
-
-    // MARK: Entry
 
     @Test("A draft that could not be deleted does not stay as the form in progress")
     func failedDraftDeletionRestoresTheSession() async throws {
@@ -193,8 +186,6 @@ struct NativeEntryCaptureLogicTests {
             #expect(try LocalizedMoneyInput.parse(text, currency: .eur, locale: locale) == money, "\(identifier)")
         }
     }
-
-    // MARK: Search
 
     @Test("An amount search accepts a currency code in any letter case and a symbol with letters")
     func amountSearchMarkers() throws {

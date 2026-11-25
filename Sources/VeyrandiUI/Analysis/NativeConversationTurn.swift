@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One turn of the conversation: the question, then the checked answer or the failure of that run.
-    /// The scope that the Ask AI page would ask with now. An answer of another scope is stale.
     struct AskAITurnScope: Hashable {
         let units: Set<EntityID<AccountUnit>>
         let period: NativeSpendingRequest.Period
@@ -16,9 +14,7 @@
         let record: NativeAnalysisRecord
         var openEvidence: ((NativeConversationEvidenceItem) -> Void)?
         var openPreview: (() -> Void)?
-        /// Nil outside the Ask AI page: only a records change makes the answer stale there.
         var scope: AskAITurnScope?
-        /// Starts a new request with the question of this run, with a new review on a cloud route.
         var askAgain: (() -> Void)?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
@@ -62,7 +58,6 @@
                     Text.shell(LocalizedStringKey(record.statusKey))
                         .accessibilityIdentifier("native.analysis.status")
                     if let failure = record.failure { NativeAnalysisCloudFailureText(failure: failure) }
-                    // A reply that arrived and is hidden still states what the provider reported for it.
                     if let usage = record.withheldUsage { NativeAIUsageText(usage: usage) }
                     if record.mayStillCharge {
                         Text.shell("The provider may still charge for work already done.")
@@ -90,7 +85,6 @@
                 basis: basis, units: scope.units, period: scope.period, domains: scope.domains)
         }
 
-        /// The answer keeps its values; Ask again sends the same question over the current records and scope.
         @ViewBuilder fileprivate var stale: some View {
             let state = staleness
             if state != .current {
@@ -112,7 +106,6 @@
         }
     }
 
-    /// A typed question can hold an amount or an account name, so hidden mode shows neither.
     struct NativeConversationQuestionText: View {
         let question: String
         @Environment(\.amountsHidden) private var hidden
@@ -121,17 +114,14 @@
         }
     }
 
-    /// Writes the amounts from `Money`, never from model text, so hidden mode masks them like any amount.
     struct NativeConversationSentenceView: View {
         let sentence: NativeConversationSentence
         let identifier: String
-        /// The names that hidden mode masks, also where the model repeats one in its prose.
         var accountNames: [String] = []
         var openEvidence: ((NativeConversationEvidenceItem) -> Void)?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
-        /// The chips that fit under a sentence; the sheet of any chip shows the rest.
         private static let inlineLimit = 3
 
         var body: some View {
@@ -191,7 +181,6 @@
             }
         }
 
-        /// A screen reader never reads the four dots of a hidden amount.
         private var spoken: String {
             sentence.parts.map { part in
                 switch part {

@@ -50,8 +50,6 @@ struct FXParsingTests {
         await #expect(throws: FXError.invalidResponse) { try await client.fetch(FXQuery(source: .ecb)) }
     }
 
-    // MARK: Strict numeric and date text (F192)
-
     @Test func decimalCommaIsOnlyReadForCBR() throws {
         let cbr = try context(.cbr).quote(base: "USD", code: "RUB", value: "80,5000")
         #expect(cbr?.value == (try ExactDecimal("80.5")))
@@ -96,14 +94,11 @@ struct FXParsingTests {
         #expect(try FXDateText.parse(text) == (try FinancialDate(year: 2026, month: 10, day: 3)))
     }
 
-    // MARK: JSON parser limits and grammar (F198)
-
     private func parseJSON(_ text: String) throws -> FXJSON {
         var parser = try FXJSONParser(data: Data(text.utf8), source: .nbg)
         return try parser.parse()
     }
 
-    /// `depth` arrays around one number.
     private func nested(_ depth: Int) -> String {
         String(repeating: "[", count: depth) + "1" + String(repeating: "]", count: depth)
     }
@@ -117,7 +112,6 @@ struct FXParsingTests {
     }
 
     @Test func jsonAcceptsOneHundredThousandNodes() throws {
-        // One array node and 99,999 number nodes.
         let text = "[" + Array(repeating: "1", count: 99_999).joined(separator: ",") + "]"
         let root = try parseJSON(text)
         #expect(try root.array.count == 99_999)
@@ -175,8 +169,6 @@ struct FXParsingTests {
         #expect(try root.required("d").array.isEmpty)
     }
 
-    // MARK: XML entity markers (F198)
-
     private func xml(_ text: String, _ encoding: String.Encoding) -> Data {
         text.data(using: encoding) ?? Data()
     }
@@ -200,8 +192,6 @@ struct FXParsingTests {
         let text = "<ValCurs Date=\"03.10.2026\"><Valute><CharCode>USD</CharCode><Value>80,0</Value></Valute></ValCurs>"
         #expect(throws: FXError.invalidResponse) { try FXXMLRates(context: context(.cbr)).decode(Data(text.utf8)) }
     }
-
-    // MARK: Date and numeric corners (F198)
 
     @Test(arguments: ["2026-02-30", "2026-13-01", "2026-00-10", "2026-10-00", "2026-10-32"])
     func impossibleCalendarDaysFail(_ text: String) {

@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The sentences of a streamed answer before the check, in order. Each amount is a placeholder until the
-    /// check; hidden mode shows none of the text, because the model's prose can name an account.
     struct AskAIProvisionalAnswer: View {
         let sentences: [String]
         @Environment(\.amountsHidden) private var hidden
@@ -32,13 +30,11 @@
         }
     }
 
-    /// The run whose change preview is open.
     struct AskAIPreviewItem: Identifiable {
         let record: NativeAnalysisRecord
         var id: EntityID<AnalysisRun> { record.prepared.request.run.id }
     }
 
-    /// The label of the Ask AI progress row: the provider that answers, or this device.
     @MainActor
     enum AskAIRunningLabel {
         static func text(_ session: NativeAnalysisSession) -> LocalizedStringResource {
@@ -52,7 +48,6 @@
         }
     }
 
-    /// AI analysis settings over Ask AI, with the Close control of the settings page.
     struct NativeAIRouteSheet: View {
         @Environment(\.dismiss) private var dismiss
         var body: some View {
@@ -61,7 +56,6 @@
         }
     }
 
-    /// The progress of a run: the provisional sentences, the working orb with Stop, and the attempt.
     struct AskAIRunningSection: View {
         let session: NativeAnalysisSession
 
@@ -85,7 +79,6 @@
         }
     }
 
-    /// The sentence of a failed request or of a history that could not be opened.
     struct AskAIFailureText: View {
         let failure: NativeAnalysisSessionFailure?
 

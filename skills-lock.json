@@ -781,6 +781,17 @@
         "type": "github"
       },
       "tree_sha256": "29b571e0c8f2bbf1af9482fd8d6473ce96f392ea991aeda8070efbd64b48aff5"
+    },
+    "delete-comment": {
+      "files_sha256": {
+        "SKILL.md": "d6815e8d2f578ffe6c8a71164706fc7ae355226c601adc2e3ebb2c33e47dfa37"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "c5d57e17bceb76d66f88633121232307918f5c695cbabdadd1c3f7da7056c136"
     }
   }
 }

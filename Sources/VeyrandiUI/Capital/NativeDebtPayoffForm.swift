@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One repayment scenario across the open owed debts of the budget currency. Saving creates no payment.
     struct NativeDebtPayoffForm: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -105,7 +104,6 @@
         }
     }
 
-    /// The retained schedule rows, in date order.
     struct NativeDebtPayoffSchedule: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale

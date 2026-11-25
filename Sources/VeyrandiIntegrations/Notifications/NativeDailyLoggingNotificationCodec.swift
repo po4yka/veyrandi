@@ -3,7 +3,6 @@ import UserNotifications
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Decode SDK values inside their callback; only immutable application values cross the read boundary.
 enum NativeDailyLoggingNotificationCodec {
     static func authorization(_ settings: UNNotificationSettings) -> NativeNotificationAuthorization {
         switch settings.authorizationStatus {

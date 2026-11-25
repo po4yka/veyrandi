@@ -5,7 +5,6 @@ import VeyrandiApplication
 
 @testable import VeyrandiIntegrations
 
-/// The on-device model reports its own errors; the analysis history keeps only the app failure that each one maps to.
 struct OnDeviceAnalysisFailureTranslationTests {
     private enum UnknownModelError: Error { case lost }
 

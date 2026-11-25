@@ -2,9 +2,6 @@ import Testing
 @testable import VeyrandiApplication
 import VeyrandiCore
 
-/// The Data scope domains read from one accepted read: only complete exact amounts, in a stable order, with at most
-/// 20 items. Expected values come from the amounts of each test. Budget fixture: limit EUR 400.00, period September
-/// 2026, cutoff 24 September 2026. Subscription fixture: today 24 September 2026.
 @Suite("Ask AI data scope domains")
 struct NativeConversationDomainSourceTests {
     @Test("A budget sends the limit and the spending of its current period; a trashed budget sends nothing")

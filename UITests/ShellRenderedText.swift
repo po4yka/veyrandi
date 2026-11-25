@@ -4,20 +4,16 @@ import UIKit
 import Vision
 import XCTest
 
-/// Native elements of the smallest container that holds the selected title and its unique description.
 struct ShellRenderedContent {
     let description: XCUIElement
     let iconFrame: CGRect?
 }
 
-/// Reads complete native title pixels and checks their actual canvas appearance.
 @MainActor
 extension XCTestCase {
-    /// Waits for a real system appearance transition in the foreground app, without relaunching the app.
     func waitForShellCanvas(in element: XCUIElement, appearance: XCUIDevice.Appearance) async throws -> Bool {
         let initial = element.exists ? element.screenshot().image.cgImage.flatMap(ShellCanvas.read) : nil
         let predicate = NSPredicate { _, _ in
-            // The SDK guarantees main-actor predicate evaluation with async fulfillment, not synchronous wait.
             MainActor.assumeIsolated {
                 guard element.exists, let image = element.screenshot().image.cgImage,
                     let sample = ShellCanvas.read(image), sample.nonopaque == 0
@@ -43,7 +39,6 @@ extension XCTestCase {
         return result == .completed
     }
 
-    /// Uses native accessibility identity and ancestry. Geometry is diagnostic and never an identity key.
     func shellRenderedContent(
         anchor: String, description: String, iconName: String, app: XCUIApplication, close: String? = nil
     ) throws -> ShellRenderedContent {
@@ -169,7 +164,6 @@ extension XCTestCase {
         raw.name = "Raw native OCR observations and semantic reading"
         raw.lifetime = .keepAlways
         add(raw)
-        // Vision can leave out the space after a comma on the veil; see `ShellTextReading.commaSpacing`.
         XCTAssertEqual(
             ShellTextReading.commaSpacing(text), ShellTextReading.commaSpacing(title.lowercased()),
             "The actual title pixels must contain the complete phrase without truncation.")
@@ -219,7 +213,6 @@ extension XCTestCase {
         if !pixels.intersects(iconPixels) { return whole }
         XCTAssertTrue(
             pixels.contains(iconPixels), "A decorative icon must not partly overlap the complete text pixels.")
-        // The semantic Label includes its decorative icon. Keep every title pixel below the actual icon.
         let region = CGRect(x: 0, y: 0, width: 1, height: (pixels.maxY - iconPixels.maxY) / pixels.height)
         XCTAssertGreaterThan(region.height, 0, "The complete title region must have height.")
         XCTAssertTrue(whole.contains(region), "The title region must be unclipped.")
@@ -234,7 +227,6 @@ private enum ShellCanvas {
         let nonopaque: Int
     }
 
-    /// Pure pixel measurement; a not-yet-ready frame is not an assertion failure during the bounded wait.
     static func read(_ image: CGImage) -> Sample? {
         let width = image.width
         let height = image.height

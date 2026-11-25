@@ -19,7 +19,6 @@ actor EntryTestRepository: LedgerRepository {
     init(_ book: LedgerBook) throws { self.book = book; owner = try .init(displayName: "Synthetic entry owner") }
     func setFailures(acknowledgement: Bool, read: Bool) {
         failAcknowledgement = acknowledgement
-        // Inject loss at the actual post-save phase; the trusted pre-dispatch read must still succeed.
         failReadAfterCommit = acknowledgement && read
         failRead = read && !acknowledgement
     }
@@ -479,7 +478,6 @@ struct NativeEntrySessionTests {
         #expect(await repository.commands.count == 1)
     }
 
-    /// Two forms edit one record. The second save finds the newer version and offers the choice.
     private func conflictingEdit() async throws -> (NativeEntrySession, LedgerEvent) {
         let (entry, _, _) = try await harness()
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
@@ -755,7 +753,6 @@ extension NativeEntrySessionTests {
     }
 }
 
-/// Entry rules do not claim Planning durability; its real SwiftData boundary has separate tests.
 actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
     func read(spaceID: SpaceID) async throws -> [NativePlanningDraft] { [] }
     func save(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws -> NativePlanningDraft {
@@ -766,8 +763,6 @@ actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
     }
 }
 
-/// Fails the family read while keeping exact new-ID writes operational.
-/// This seam exercises session recovery; it does not claim a real disk failure.
 private actor EntryReadFailureStore: NativeEntryDraftStore {
     let base: EntryTestDraftStore
     private var readsFail = false

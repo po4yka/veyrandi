@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Protected review input. Neither the archive plaintext nor its recovery code is stored here.
 public struct NativeProtectedLocalRestore: Hashable, Sendable {
     public let identity: NativeRestoreIntentIdentity
     public let registryBasis: NativeLocalRegistryBasis
@@ -23,9 +22,6 @@ public struct NativeProtectedLocalRestore: Hashable, Sendable {
     }
 }
 
-/// What a backup keeps of a restore that waits: its identity, the digest of its review, and the size and SHA-256
-/// checksum of the earlier backup. It holds no backup bytes and no protected review, so one backup never holds
-/// another.
 public struct NativePendingRestoreEvidence: Hashable, Sendable {
     public let identity: NativeRestoreIntentIdentity
     public let registryBasis: NativeLocalRegistryBasis
@@ -67,7 +63,6 @@ public enum NativeLocalRestorePreparationLookup: Hashable, Sendable {
     case deleted(NativeLocalRestoreTombstone)
 }
 
-/// Execution and cancellation use the same source, registry and pending-intent gates.
 public protocol NativeLocalRestoreRecoveryStore: Sendable {
     func inspectRestorePreparation(
         _ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis

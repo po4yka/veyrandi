@@ -3,16 +3,11 @@ import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The read-only Siri and Shortcuts snippet. It draws one answer from the snapshot: a hero with a caption, or one
-/// sentence with a category chip. It has no button; the whole snippet opens the app.
 struct SystemSurfaceSnippetView: View {
     enum Kind: Hashable, Sendable {
         case budgetRemaining
-        /// The expense of one category this month. A nil identifier is the records without a category. `name`
-        /// is the name that the person chose, for a category that has no spending in the snapshot.
         case categorySpending(categoryID: UUID?, name: String)
         case subscriptionCount
-        /// "When is rent due?": the next occurrence with this title.
         case due(title: String)
     }
 
@@ -46,30 +41,24 @@ struct SystemSurfaceSnippetView: View {
     }
 }
 
-/// The answer of a snippet for one snapshot state.
 @MainActor
 struct SystemSurfaceSnippetAnswer {
     let snapshot: SystemSurfaceSnapshot?
     let kind: SystemSurfaceSnippetView.Kind
     let text: SystemSurfaceText
 
-    /// A hero answer: a figure or a count, a caption, and the spoken text.
     private struct Hero {
         let amount: SystemSurfaceAmount?
-        /// A count in place of an amount. A count stays in hidden mode.
         let count: String?
         let caption: String
         let said: String
         let hiddenSaid: String
     }
 
-    /// A sentence answer with its category chip.
     private struct Sentence {
         let amount: SystemSurfaceAmount?
         let category: String?
-        /// True when refunds are larger than spending; `amount` then holds the excess as a positive value.
         var refundsExceed = false
-        /// The month has no spending in this category. That is an answer, not missing data.
         var nothing = false
     }
 
@@ -80,13 +69,10 @@ struct SystemSurfaceSnippetAnswer {
 
     private var isHidden: Bool { snapshot?.amountsHidden == true }
 
-    /// Today in the time zone of the snapshot.
     nonisolated static func today(_ snapshot: SystemSurfaceSnapshot, now: Date = Date()) -> FinancialDate? {
         SystemSurfaceDisplay.financialDay(now, timeZone: TimeZone(identifier: snapshot.timeZoneID) ?? .current)
     }
 
-    /// The next occurrence with this title that is still ahead today. The snapshot can be older than today, so a
-    /// day that has passed is not the answer to "When is rent due?".
     nonisolated static func nextDue(
         _ title: String, in content: SystemSurfaceContent, snapshot: SystemSurfaceSnapshot?, now: Date = Date()
     ) -> SystemSurfaceUpcoming.Item? {
@@ -163,8 +149,6 @@ struct SystemSurfaceSnippetAnswer {
             let elapsed = try? FinancialDateRange(
                 start: budget.period.start, end: min(snapshot.day, budget.period.end))
         else { return nil }
-        // The amount is that of the snapshot day, which the range names. The days left count from today: the
-        // snapshot can be older than the question.
         let today = Self.today(snapshot) ?? snapshot.day
         let daysPhrase = text("\(SystemSurfaceDisplay.daysLeft(in: budget.period, on: today)) days left")
         let range = text.range(elapsed)
@@ -194,14 +178,12 @@ struct SystemSurfaceSnippetAnswer {
         guard case .categorySpending(let id, let name) = kind, let flow = content.cashFlow else { return nil }
         let sentence: Sentence?
         if isHidden {
-            // A hidden snapshot has no category rows, and the answer does not say which ones have spending.
             sentence = Sentence(amount: nil, category: nil)
         } else if let category = flow.categories.first(where: { $0.categoryID == id }) {
             sentence = Sentence(amount: category.amount, category: category.name ?? name)
         } else {
             sentence = Sentence(amount: nil, category: name, nothing: true)
         }
-        // Net spending is negative when refunds are larger than spending; say that instead of "spent −€20".
         guard let sentence, let amount = sentence.amount, amount.money.isNegative,
             let excess = try? amount.money.negated()
         else { return sentence }
@@ -226,8 +208,6 @@ struct SystemSurfaceSnippetAnswer {
         }
     }
 
-    /// "Rent of €702.00 is due on 1 Oct from Everyday." with the date as a chip; the day and the month stay together.
-    /// Hidden mode keeps the title, the date, and the account and drops the amount.
     @ViewBuilder private func dueView(_ item: SystemSurfaceUpcoming.Item?, title: String) -> some View {
         if let item {
             Text(dueSentence(item))
@@ -270,7 +250,6 @@ struct SystemSurfaceSnippetAnswer {
 }
 
 extension SystemSurfaceSnippetAnswer {
-    /// The sentence at Title 2 in Geist, with the category as a decorative chip on a light tint fill.
     private func sentenceText(value: String, category: String?, refundsExceed: Bool) -> AttributedString {
         let plain =
             refundsExceed

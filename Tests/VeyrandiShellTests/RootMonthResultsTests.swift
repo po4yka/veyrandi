@@ -6,7 +6,6 @@
 
     @testable import VeyrandiUI
 
-    /// The result captions of the root month row, on the example book: records in September 2026 in EUR and GEL.
     @Suite("Root month results")
     struct RootMonthResultsTests {
         private func input(rates: Bool) async throws -> (RootMonthResults.Input, NativeStoryMonth, NativeStoryMonth) {
@@ -23,7 +22,6 @@
         @Test("The month of today shows the difference that Overview shows for it, and states that it is in progress")
         func monthWithRecords() async throws {
             let (input, september, _) = try await input(rates: true)
-            // Overview shows this figure for September of the example book. Today is 24 September.
             #expect(input.captions()[september] == "\u{2248}\u{00A0}+€1,979.03 · in progress")
         }
 
@@ -56,7 +54,6 @@
         @Test("A converted amount gives the estimate mark also when its rate has the date of the cutoff")
         func rateOnTheCutoffDay() throws {
             let book = try MonthBook()
-            // 100 EUR of income minus 100 GEL of expense at 0.5 EUR for 1 GEL: 100 - 50 = 50.
             let input = try book.input(
                 events: [book.event(.income, "100", month: 7), book.event(.expense, "100", month: 7, lari: true)],
                 rates: [
@@ -68,7 +65,6 @@
         @Test("A deficit month starts with the minus sign U+2212 and has no estimate mark in one currency")
         func deficitMonth() throws {
             let book = try MonthBook()
-            // 100 - 250.50 = -150.50
             let input = try book.input(events: [
                 book.event(.income, "100", month: 6), book.event(.expense, "250.50", month: 6),
             ])
@@ -125,8 +121,6 @@
         }
     }
 
-    /// A small book in 2026 with a EUR unit, a GEL unit, and a second EUR unit. Today is 24 September 2026 and
-    /// the reporting currency is EUR.
     private struct MonthBook {
         let space = SpaceID()
         let metadata: RecordMetadata
@@ -151,7 +145,6 @@
 
         func month(_ month: Int) throws -> NativeStoryMonth { try .init(year: 2026, month: month) }
 
-        /// An income or an expense on day 5 of the month, in EUR or in GEL.
         func event(
             _ purpose: ComponentPurpose, _ amount: String, month: Int, lari: Bool = false
         ) throws -> LedgerEvent {
@@ -167,7 +160,6 @@
                 content: .init(components: [component], movements: [movement]))
         }
 
-        /// A transfer of EUR from the checking account to the savings account on day 5 of the month.
         func transfer(_ amount: String, month: Int) throws -> LedgerEvent {
             let money = try Money(amount, currency: .eur)
             let component = try EventComponent(metadata: metadata, purpose: .transferPrincipal, amount: money)
@@ -183,7 +175,6 @@
                     ]))
         }
 
-        /// The input of the captions for each month of 2026 that this suite uses.
         func input(
             events: [LedgerEvent], openings: [AccountOpening] = [], rates: [ExchangeRateBasis] = [],
             locale: Locale = Locale(identifier: "en_US")

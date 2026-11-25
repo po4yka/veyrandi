@@ -1,5 +1,3 @@
-/// Maps frame opacity to drawn opacity. Small marks keep a visible floor,
-/// and Increase Contrast raises every mark while it keeps the depth order.
 enum OrbContrast {
     static let standardMinimum = 0.2
     static let increasedMinimum = 0.55

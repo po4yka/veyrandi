@@ -1,4 +1,3 @@
-/// Mutable identity allocation exists only while preparing one immutable reviewed reconstruction.
 final class LedgerRestoreMapper {
     let source: SpaceID
     let destination: SpaceID

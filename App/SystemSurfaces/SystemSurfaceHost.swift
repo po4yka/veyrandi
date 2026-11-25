@@ -7,7 +7,6 @@ import VeyrandiCore
 import VeyrandiIntegrations
 import VeyrandiUI
 
-/// The app state that system surfaces read. `NativeAppView` passes it on each update.
 @MainActor
 struct SystemSurfaceHostInput {
     let shell: ShellState
@@ -18,16 +17,12 @@ struct SystemSurfaceHostInput {
     let lock: AppLockSession
     let locale: Locale
     let namespace: UUID?
-    /// True while the example book is mounted. Its data is never published as personal data.
     let example: Bool
     let palette: NativePalette
     let localBooks: NativeLocalBooksSession?
-    /// The spaces that are not open.
     let otherSpaces: SystemSurfaceOtherSpaces?
 }
 
-/// Publishes the snapshot, the trip Live Activity, and the upcoming-due reminders when an input changes, and opens
-/// system surface links in the mounted space.
 @MainActor
 struct SystemSurfaceHost: ViewModifier {
     private struct Trigger: Hashable {
@@ -78,7 +73,6 @@ struct SystemSurfaceHost: ViewModifier {
     private struct OtherSpacesKey: Hashable {
         let mounted: UUID?
         let activations: Int
-        /// A widget of another space shows its name, so a rename reads the spaces again.
         let names: [String]
     }
 
@@ -109,7 +103,6 @@ struct SystemSurfaceHost: ViewModifier {
                     publish()
                 }
             }
-            // Only the open space changes while the app runs, so the other spaces are read once for each activation.
             .task(
                 id: OtherSpacesKey(
                     mounted: input.ledger?.spaceID.rawValue, activations: activations,
@@ -121,11 +114,9 @@ struct SystemSurfaceHost: ViewModifier {
                 publish()
             }
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in publish() }
-            // Fires at midnight too, so the day, the month, and the reminders move on while the app stays open.
             .onReceive(Self.timeChange) { _ in publish() }
             .onChange(of: inbox.pending, initial: true) { openPendingLink() }
             .onChange(of: mountedShell) { openPendingLink() }
-            // The changes of the new mount can arrive while the switch still runs, so the link opens after it.
             .onChange(of: switchingSpace) { if !switchingSpace { openPendingLink() } }
             .onChange(of: entryRequests.pending, initial: true) { openEntryRequests() }
             .alert(
@@ -143,8 +134,6 @@ struct SystemSurfaceHost: ViewModifier {
             }
     }
 
-    /// Saves each validated Record request as an unsaved draft, then opens the last one in the normal form. Only the
-    /// form's Save writes to the ledger. The draft survives a lock, a background move, or a closed app.
     private func openEntryRequests() {
         guard !input.example, let ledger = input.ledger, let book = ledger.book else { return }
         #if DEBUG
@@ -157,8 +146,6 @@ struct SystemSurfaceHost: ViewModifier {
         let inbox = entryRequests
         Task {
             var last: UUID?
-            // A request that the book refuses is finished once the person is told; a failed draft save waits for
-            // the next launch.
             var finished: [NativeAutomationEntryRequest] = []
             for request in requests {
                 let draft: NativeEntryDraft
@@ -172,7 +159,6 @@ struct SystemSurfaceHost: ViewModifier {
                 do {
                     try await ledger.draftStore.save(draft)
                     last = draft.id
-                    // The request leaves the file with its draft, so an app that ends here makes no second draft.
                     inbox.finished([request])
                 } catch {
                     entryRequestFailed = true
@@ -183,10 +169,7 @@ struct SystemSurfaceHost: ViewModifier {
         }
     }
 
-    /// A link for another space waits until the spaces and the open ledger are known, then opens that space. The
-    /// link stays in the inbox and opens when the new space is mounted.
     private func openPendingLink() {
-        // The book decides what a link can show, for example an earlier month, so the link waits for the first read.
         guard let ledger = input.ledger, let link = inbox.pending, !switchingSpace, ledger.financialRead != nil
         else { return }
         let mounted = ledger.spaceID.rawValue
@@ -202,10 +185,8 @@ struct SystemSurfaceHost: ViewModifier {
             switchingSpace = true
             Task {
                 await books.prepare(spaceID: SpaceID(space))
-                // Only the review of this link opens a space, never one that the person left open in the list.
                 var opened = false
                 if books.review?.target.spaceID == SpaceID(space) { opened = await books.acceptSelection() }
-                // A link that came during the switch, or one that raced a ledger operation, stays.
                 if !opened, !ledger.isSaving, !ledger.isLoading, inbox.pending == link { _ = inbox.take() }
                 switchingSpace = false
             }
@@ -250,7 +231,6 @@ struct SystemSurfaceHost: ViewModifier {
     }
 }
 
-/// Runs one publication at a time. A newer publication cancels the older one.
 @MainActor
 final class SystemSurfacePublisher {
     private let writer = SystemSurfaceSnapshotWriter()
@@ -272,8 +252,6 @@ final class SystemSurfacePublisher {
     }
 
     func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {
-        // One publication at a time: the newer one waits until the cancelled one has finished, so an older Live
-        // Activity update or reminder replacement can never land after a newer, more private one.
         let previous = task
         previous?.cancel()
         let generation = SystemSurfaceSnapshotWriter.generation
@@ -307,7 +285,6 @@ final class SystemSurfacePublisher {
             await SystemSurfaceLiveActivity.apply(
                 trip, now: snapshot.generatedAt, timeZone: timeZone,
                 foreground: UIApplication.shared.applicationState == .active)
-            // The category phrases offer the categories of the new snapshot.
             VeyrandiShortcuts.updateAppShortcutParameters()
             guard !Task.isCancelled else { return }
             let due = SystemSurfaceDueReminder.reminders(

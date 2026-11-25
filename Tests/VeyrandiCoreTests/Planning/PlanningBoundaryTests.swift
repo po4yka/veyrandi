@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct PlanningBoundaryTests {
-    /// The span of the representable days in each unit of `every`: years 1 to 9999.
     enum StrideKind: CaseIterable, CustomTestStringConvertible {
         case daily, interval, weekly, monthly, yearly
 

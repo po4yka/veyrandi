@@ -1,12 +1,7 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The chart light of the Lumen foundation (docs/design/overview-visual-foundation.md): the slot of a day in
-    /// the daily columns, the band of the Flow chart, and the callout of a scrub.
     extension Lumen {
-        /// The slot behind one day column, as tall as the plot. Today has a quiet flat slot. The selected day
-        /// (`lit`) has a light that rises from the baseline and fades to the top of the plot. `flat` is the
-        /// Reduce Transparency and Increase Contrast form: one plain, stronger fill.
         static func daySlot(_ color: Color, lit: Bool, flat: Bool) -> LinearGradient {
             let top = lit ? (flat ? 0.26 : 0.05) : (flat ? 0.14 : 0.08)
             let foot = lit ? (flat ? 0.26 : 0.42) : (flat ? 0.14 : 0.08)
@@ -14,9 +9,6 @@
                 colors: [color.opacity(top), color.opacity(foot)], startPoint: .top, endPoint: .bottom)
         }
 
-        /// A Flow band: the income color where the money leaves the Income node, the color of the target where it
-        /// arrives, and a softer middle, so the labels lead and the nodes hold the weight. `start` and `end` are
-        /// the horizontal positions of the two nodes in the unit space of the view that draws the band.
         static func flowBand(
             from source: Color, to target: Color, strength: Double, start: CGFloat, end: CGFloat
         ) -> LinearGradient {
@@ -29,8 +21,6 @@
         }
     }
 
-    /// A small capsule label on a chart: the amount at the end of a scrub leader, or the name of a rule. It is an
-    /// opaque card surface with a hairline in the color of its mark.
     struct LumenChartCallout<Label: View>: View {
         let color: Color
         @ViewBuilder let label: Label

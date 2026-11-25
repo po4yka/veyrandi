@@ -5,9 +5,6 @@ public import VeyrandiCore
 extension NativeImportCommand {
     static let undoReason = "Undo bank import"
 
-    /// Undo import: one Trash group holds the records of the import, so Trash can bring them back. The accounts,
-    /// categories, and repeating payments that the import created are archived, unless another record, category,
-    /// or payment record now uses them.
     public static func undo(
         _ imported: LedgerCommand, book: LedgerBook, deviceID: UUID, operationID: UUID, at instant: Date
     ) throws -> LedgerCommand {
@@ -16,7 +13,6 @@ extension NativeImportCommand {
         guard !events.isEmpty, events.count == batch.events.count else {
             throw DomainValidationError.invalidState("imported records")
         }
-        // A refund of an imported purchase goes with it, as it does in Trash.
         let removed = events + events.flatMap { book.linkedRecords(of: $0.id) }
         var operations: [LedgerCommandOperation] = [.trashEvents(Set(removed.map(\.id)))]
         var expected: [ExpectedLedgerRevision] = removed.map {
@@ -39,7 +35,6 @@ extension NativeImportCommand {
     }
 }
 
-/// What one import command created.
 private struct NativeImportBatch {
     var events = Set<EntityID<LedgerEvent>>()
     var accounts = Set<EntityID<Account>>()
@@ -60,7 +55,6 @@ private struct NativeImportBatch {
         }
     }
 
-    /// The archive operations for the created accounts, units, categories, and payments that nothing else uses.
     func archiving(
         book: LedgerBook, at instant: Date
     ) throws -> (operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision]) {
@@ -112,14 +106,12 @@ private struct NativeImportBatch {
         return (operations + payments.operations, expected + payments.expected)
     }
 
-    /// The archive operations for the created repeating payments that have no record or link.
     private func planArchiving(
         book: LedgerBook, at instant: Date
     ) throws -> (operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision]) {
         var operations: [LedgerCommandOperation] = []
         var expected: [ExpectedLedgerRevision] = []
         for plan in book.planning.repeatingPayments where plans.contains(plan.payment.id) {
-            // A payment that has a record or a link is in use.
             guard plan.payment.metadata.state.isActive,
                 !plan.occurrences.contains(where: { $0.metadata.state.hasFinancialEffect }),
                 !plan.coverage.contains(where: { $0.metadata.state.hasFinancialEffect })

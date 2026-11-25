@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// What the plan page opens for its purchase decision.
     enum NativePlanDecisionSheet: Identifiable {
         case check
         case decide(NativePurchaseWait)
@@ -16,8 +15,6 @@
         }
     }
 
-    /// The purchase decision of a plan: the wait dates and ratings, the outcome, and the difference from the last
-    /// price. A plan with no decision offers the check.
     struct NativePlanDecisionSection: View {
         let plan: NativePlan
         let wait: NativePurchaseWait?
@@ -93,7 +90,6 @@
         }
     }
 
-    /// One word for where a decision stands, with the days left of an open wait.
     struct NativeWaitStatusText: View {
         let wait: NativePurchaseWait
 

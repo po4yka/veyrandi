@@ -1,12 +1,9 @@
-/// The records of a history by ID, built once so that each validation step looks up a record in constant time. A
-/// duplicate ID keeps the first record, as a linear search would.
 struct CostBasisRecordIndex {
     let lots: [EntityID<CostLot>: CostLot]
     let trades: [EntityID<Trade>: Trade]
     let events: [EntityID<LedgerEvent>: LedgerEvent]
     let actions: [EntityID<CorporateAction>: CorporateAction]
     let selections: [EntityID<Trade>: TradeCashSelection]
-    /// The effective lots of each acquisition trade.
     let lotsByAcquisition: [EntityID<Trade>: [CostLot]]
 
     init(_ records: CostBasisRecords) {
@@ -79,10 +76,6 @@ enum CostBasisHistoryValidation {
         }
     }
 
-    /// Effective actions up to the cutoff follow the conversion chain that starts at the initial asset, in date
-    /// order, so an action of any other asset fails. Every action of one date belongs to the asset held at the start
-    /// of that date, so the record IDs do not matter. Quantity-changing actions do not commute, so one position has
-    /// at most one of them per date.
     private static func validateActions(_ records: CostBasisRecords, cutoff: FinancialDate) throws {
         let position = ScopedReference(spaceID: records.position.metadata.spaceID, id: records.position.id)
         let byDate = Dictionary(
@@ -102,8 +95,6 @@ enum CostBasisHistoryValidation {
         }
     }
 
-    /// Links and scope are checked for every record. Lifecycle and date rules apply only to records up to the
-    /// cutoff, so a later record that is still incomplete does not fail an earlier calculation.
     private static func validateDisposals(
         _ records: CostBasisRecords, index: CostBasisRecordIndex, cutoff: FinancialDate
     ) throws {

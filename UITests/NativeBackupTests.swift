@@ -159,7 +159,6 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); setShellSwitch(hide, to: "1")
         XCTAssertEqual(hide.value as? String, "1"); app.buttons["shell.sheet.close"].tap()
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
-        // With more than one space, the avatar is the space menu and its label names the space.
         XCTAssertEqual(avatar.label, "Space: Local space 2")
         XCTAssertFalse(app.staticTexts[savedName].exists)
         let root = XCTAttachment(screenshot: app.screenshot())

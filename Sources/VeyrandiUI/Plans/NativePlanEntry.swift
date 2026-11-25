@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// What the entry form opens with for the first unpaid stage of a plan. Hidden amounts leave the amount empty.
     struct NativePlanEntrySeed: Hashable {
         let payment: NativeEntryPlanPayment
         let amount: Money?
@@ -12,7 +11,6 @@
         let note: String
         let category: EntityID<VeyrandiCore.Category>?
 
-        /// Nil when no stage waits for a payment or no active account can pay in the currency of the stage.
         init?(_ plan: NativePlan, book: LedgerBook?, hidden: Bool) {
             guard let unpaid = try? NativePlanRecords.firstUnpaid(plan),
                 Self.unit(unpaid.left.currency, book: book) != nil
@@ -35,7 +33,6 @@
         }
     }
 
-    /// What the Expense form opens with for a purchase. Hidden amounts leave the amount empty.
     struct NativePurchaseEntrySeed: Hashable {
         let amount: Money?
         let currency: Currency
@@ -45,7 +42,6 @@
 
     extension NativeEntrySession {
         func startPlanPayment(_ seed: NativePlanEntrySeed, date: FinancialDate, locale: Locale) async {
-            // A draft that still waits for this stage comes first: a second record would pay the stage twice.
             await loadDrafts()
             if let waiting = retained.first(where: { $0.planPayment == seed.payment }) {
                 await resume(waiting)
@@ -56,8 +52,6 @@
                 payment: seed.payment, date: date, locale: locale)
         }
 
-        /// Opens the Expense form with what a purchase decision knows. It links nothing: the saved record gets a
-        /// match card on its page, and the person confirms it there.
         func startFilled(
             _ seed: NativePurchaseEntrySeed, payment: NativeEntryPlanPayment? = nil, date: FinancialDate, locale: Locale
         ) async {
@@ -78,8 +72,6 @@
             }
         }
 
-        /// Writes the plan link of the accepted record. The draft stays recoverable until the link is durable, and a
-        /// retry changes nothing that already saved.
         func finishPlanLink(life: NativeLifeSession?, referenceDate: Date?) async -> Bool {
             guard saved, let value = draft, let payment = value.planPayment else { return true }
             guard let life, let plans = life.book?.plans, let read = ledger.financialRead,
@@ -102,7 +94,6 @@
     }
 
     extension NativeEntrySession {
-        /// Ends the wait for a plan link. A link that saved before its funding use failed is removed with it.
         func keepRecordWithoutPlan(life: NativeLifeSession?) async -> Bool {
             if let value = draft, let payment = value.planPayment, let life, let read = ledger.financialRead,
                 let plan = life.book?.plans.first(where: { $0.id == payment.plan })
@@ -117,7 +108,6 @@
         }
     }
 
-    /// The plan and the stage that this record pays.
     struct NativePlanEntryContext: View {
         let payment: NativeEntryPlanPayment?
         @Environment(\.nativeLifeSession) private var life

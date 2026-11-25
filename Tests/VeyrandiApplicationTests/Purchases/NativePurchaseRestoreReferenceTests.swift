@@ -67,7 +67,6 @@ struct NativePurchaseRestoreReferenceTests {
         let restored = try LedgerRestore.rebuild(book, destination: SpaceID())
         let moved = try NativePurchaseBook(waits: [open]).restoring(from: fixture.space, using: restored)
         let newEvent = try #require(restored.book.events.first)
-        // The life book keeps the plan under the same identifier, so a new one would add a second plan.
         #expect(moved.waits[0].plan == open.plan)
         #expect(moved.waits[0].reasons == [.need, .sale])
         #expect(moved.waits[0].decisionReasons == [.want])
@@ -129,7 +128,6 @@ struct NativePurchaseRestoreReferenceTests {
             category: newShopping, period: .monthly, limit: try fixture.money("600.00"))
         #expect(moved.commitments[1].pending == .init(rule: monthly, paused: false, effectiveAt: effective))
         #expect(moved.commitments[2].pending == .init(rule: nil, paused: false, effectiveAt: effective))
-        // The change to a lost category does not become a delete: it is dropped, and the cap stays.
         #expect(moved.commitments[3].rule == newCap)
         #expect(moved.commitments[3].pending == nil)
     }

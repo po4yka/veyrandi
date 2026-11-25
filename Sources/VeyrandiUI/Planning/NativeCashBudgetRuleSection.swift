@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The funding rule of one envelope. A field appears only when the chosen rule uses it.
     struct NativeCashBudgetRuleSection: View {
         @Binding var rule: NativeCashBudgetRule
         @Binding var dueDate: Date

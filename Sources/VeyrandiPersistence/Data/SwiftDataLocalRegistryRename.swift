@@ -3,7 +3,6 @@ public import VeyrandiApplication
 public import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry {
-    /// Personal keeps its built-in name. The new name replaces only the name of the descriptor.
     public func rename(
         spaceID: SpaceID, to name: String, from registry: NativeLocalRegistryRead
     ) async throws -> NativeLocalRegistryRead {

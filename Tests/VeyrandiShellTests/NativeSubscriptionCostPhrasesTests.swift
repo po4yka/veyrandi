@@ -4,9 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The phrases of the cost views in both languages, assembled by the code that the views call. Every amount is
-/// calculated by hand from the preview plan: a saving of 100.00 over 12 months is 8.333... a month, which shows as
-/// 8.33.
 @Suite("Subscription cost phrases")
 struct NativeSubscriptionCostPhrasesTests {
     private let english = NativeSubscriptionCostPhrases(locale: englishLocale)
@@ -14,16 +11,12 @@ struct NativeSubscriptionCostPhrasesTests {
 
     private func eur(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
 
-    // MARK: Approximate sign
-
     @Test func anEstimatedAmountCarriesTheApproximateSignOnce() throws {
         let money = try eur("8.33")
         #expect(english.amount(money) == "€8.33")
         #expect(english.amount(money, estimated: true) == "≈\u{00A0}€8.33")
         #expect(russian.amount(money, estimated: true) == "≈\u{00A0}8,33\u{00A0}€")
     }
-
-    // MARK: What if
 
     @Test func theWhatIfHeadlineHedgesTheMonthOnceWithTheWordAbout() throws {
         let headline = english.whatIfHeadline(saving: try eur("100.00"), perMonth: try eur("8.33"))
@@ -47,7 +40,6 @@ struct NativeSubscriptionCostPhrasesTests {
     }
 
     @Test func theWhatIfPromptAndLabelKeepTheirOrder() {
-        // A switch that is on keeps the subscription in the plan; the prompt tells the person to turn one off.
         #expect(english.whatIfPrompt == "Turn a subscription off to see the plan without it.")
         #expect(russian.whatIfPrompt == "Выключите подписку, чтобы увидеть план без неё.")
         #expect(
@@ -57,16 +49,12 @@ struct NativeSubscriptionCostPhrasesTests {
                 == "Текущий план a; если исключить: b; экономия c")
     }
 
-    // MARK: Share of the month
-
     @Test func theShareDetailNamesTheAverageMonthAsPlanned() {
         #expect(english.shareDetail(part: "€36.89", base: "€1,378.22") == "Planned €36.89 of €1,378.22")
         #expect(
             russian.shareDetail(part: "36,89\u{00A0}€", base: "1\u{00A0}378,22\u{00A0}€")
                 == "План: 36,89\u{00A0}€ из 1\u{00A0}378,22\u{00A0}€")
     }
-
-    // MARK: Charge stream
 
     @Test func aStreamRowWithoutAPriceChangeIsOnePlannedSentence() {
         #expect(

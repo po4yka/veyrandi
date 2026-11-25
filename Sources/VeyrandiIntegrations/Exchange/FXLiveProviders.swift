@@ -8,7 +8,6 @@ public enum FXLiveProviders {
     ) throws -> FXProviderClient {
         try client(source: source, transport: transport(for: source), credentials: credentials, options: options)
     }
-    /// One transport, and so one URL session, serves every source that has the same size limit.
     public static func all(
         credentials: (any FXCredentialStore)? = nil,
         options: FXProviderOptions

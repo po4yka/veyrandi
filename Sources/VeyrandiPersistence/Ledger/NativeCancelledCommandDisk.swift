@@ -13,7 +13,6 @@ final class StoredNativeCancelledCommand {
     }
 }
 
-/// These synchronous helpers are called only while the ordered ledger/review/cancellation gates are held.
 struct NativeCancelledCommandDisk {
     let url: URL
     func lookup(_ identity: UUID, spaceID: SpaceID) throws -> NativeCancelledLedgerCommand? {

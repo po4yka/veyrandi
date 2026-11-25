@@ -7,7 +7,6 @@
         case window, invalidGeometry, inventoryLimit
     }
 
-    /// Public native metadata only. No record qualifies an image owner, pixel mapping, or contrast.
     @MainActor
     enum NativeSimulatorObservationGeometry {
         static func observe() throws -> [String: Any] {
@@ -78,7 +77,6 @@
                 _ = try NativeObservationNumbers.affine(view.transform)
                 _ = try NativeObservationNumbers.scalar(view.alpha)
                 if view.isHidden || view.alpha <= 0 { continue }
-                // Zero-size containers may have visible, unclipped descendants. Do not prune them.
                 let children = view.subviews
                 guard queue.count + children.count <= 20_000 else {
                     throw NativeObservationGeometryFailure.inventoryLimit
@@ -186,7 +184,6 @@
 
     @MainActor
     private enum NativeObservationViewGeometry {
-        /// Every scroll view under the selected actual window, including hidden and offscreen branches.
         static func scrollViews(in window: UIWindow) throws -> [[String: Any]] {
             var queue: [UIView] = [window], records: [[String: Any]] = []
             var visited = 0
@@ -347,7 +344,6 @@
     private enum NativeObservationNumbers {
         static func scalar(_ value: CGFloat) throws -> Double {
             guard value.isFinite else { throw NativeObservationGeometryFailure.invalidGeometry }
-            // JSON has one canonical zero; UIKit transforms may contain negative floating-point zero.
             return value == 0 ? 0 : Double(value)
         }
 

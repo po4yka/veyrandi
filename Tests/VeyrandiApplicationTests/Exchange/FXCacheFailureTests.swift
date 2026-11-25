@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A cache whose save always fails and whose load returns an older table.
 struct SaveFailingCache: FXRateCache {
     struct SaveFailure: Error {}
     let older: FXTable
@@ -25,21 +24,18 @@ struct FXCacheFailureTests {
     }
 }
 
-/// A provider that always throws the given error.
 struct FailingProvider: FXRateProvider {
     let source: FXSource = .nbg
     let error: any Error
     func fetch(_ query: FXQuery) async throws -> FXTable { throw error }
 }
 
-/// A cache whose load always throws.
 struct LoadFailingCache: FXRateCache {
     struct LoadFailure: Error {}
     func load(_ query: FXQuery) async throws -> FXTable? { throw LoadFailure() }
     func save(_ table: FXTable, for query: FXQuery) async throws {}
 }
 
-/// A cache whose load waits until the test opens the gate, then returns the stored table.
 actor GatedLoadCache: FXRateCache {
     private let stored: FXTable
     private var entered = false

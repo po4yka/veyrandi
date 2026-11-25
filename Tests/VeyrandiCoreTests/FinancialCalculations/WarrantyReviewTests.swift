@@ -12,7 +12,6 @@ import VeyrandiCore
         var testDescription: String { name }
     }
 
-    // Coverage starts on day 0 and expires on day 10, inclusive.
     private static let cases: [Case] = [
         .init(
             name: "day before start", cutoff: -1, expires: true, inactive: false, status: .notStarted, days: nil
@@ -29,7 +28,6 @@ import VeyrandiCore
         .init(name: "inactive record", cutoff: 5, expires: true, inactive: true, status: .inactive, days: nil),
     ]
 
-    // F493, F809
     @Test(arguments: cases) private func statusAndDaysFollowTheCutoff(_ item: Case) throws {
         let base = try FinancialEngineFixture()
         let space = base.metadata.spaceID

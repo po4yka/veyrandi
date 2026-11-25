@@ -8,7 +8,6 @@
         case restore(ScopedReference<TrashGroup>)
     }
 
-    /// Retains the exact reviewed operation for retry. No optimistic record effect is published.
     struct NativeRecordReviewSheet: View {
         let action: NativeRecordReviewAction
         let onAccepted: () -> Void
@@ -20,7 +19,6 @@
         @State private var linkRefused = false
         @State private var submitting = false
         @State private var failure: NativeLedgerSession.Failure?
-        /// The command that was sent and not saved. Its kept review is removed when the sheet closes.
         @State private var refused: Prepared?
         @State private var operationID = UUID()
 
@@ -150,7 +148,6 @@
                 let records: [LedgerEvent]
                 switch action {
                 case .trash:
-                    // Linked refunds and settlements go too, so the review names them.
                     let ids = command.operations.reduce(into: Set<EntityID<LedgerEvent>>()) { result, operation in
                         if case .trashEvents(let values) = operation { result.formUnion(values) }
                     }

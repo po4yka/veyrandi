@@ -20,7 +20,6 @@ struct NativeBudgetRemovalTests {
             try NativeBudgetRemoval.prepareRemove(
                 budgetID: plan.budget.id, read: removed, deviceID: fixture.device, operationID: UUID(), at: later)
         }
-        // The receipt from the trial and the receipt from the accepted read both pass the revision check.
         let receipt = try NativeBudgetUndo.receipt(
             kind: .removed, before: plan, budgetID: plan.budget.id, read: removed)
         for undo in [removal.undo, receipt] {

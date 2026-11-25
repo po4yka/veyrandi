@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// One immutable manual observation and its explicit correction link.
 public struct NativeManualRateFact: Hashable, Sendable {
     public let basis: ExchangeRateBasis
     public let replacesID: EntityID<ExchangeRateBasis>?
@@ -15,11 +14,9 @@ public struct NativeManualRateFact: Hashable, Sendable {
     }
 }
 
-/// Person-owned reporting choice and retained facts. No account or interface locale selects a currency.
 public struct NativeCurrencyPreferences: Hashable, Sendable {
     public let reportingCurrency: Currency?
     public let facts: [NativeManualRateFact]
-    /// The central-bank feed that the person turned on, with its retained rates. Nil while no feed is on.
     public let feedState: NativeRateFeedState?
     public let revision: Revision
 
@@ -54,7 +51,6 @@ public struct NativeCurrencyPreferences: Hashable, Sendable {
         self.revision = revision
     }
 
-    /// The manual rates, then the feed rates. A manual rate of the same currencies and day wins over a feed rate.
     public var activeRates: [ExchangeRateBasis] {
         let replaced = Set(facts.compactMap(\.replacesID))
         let manual = facts.map(\.basis).filter { !replaced.contains($0.id) }
@@ -62,21 +58,16 @@ public struct NativeCurrencyPreferences: Hashable, Sendable {
         return manual + feedRates.filter { !taken.contains(Self.key($0)) }
     }
 
-    /// The currencies in either order and the day of a rate.
     private static func key(_ rate: ExchangeRateBasis) -> String {
         [rate.pair.source.code, rate.pair.destination.code].sorted().joined(separator: "/") + " \(rate.provenance.date)"
     }
 }
 
-/// The feed that is on and the rates that it gave. Each rate comes from that feed, once for each pair and day.
 public struct NativeRateFeedState: Hashable, Sendable {
     public let feed: NativeRateFeed
     public let rates: [ExchangeRateBasis]
-    /// Rates older than this many days before the newest rate are not kept.
     public static let retentionDays = 400
-    /// When the last successful read finished; nil before the first one.
     public let updatedAt: Date?
-    /// When the last read started, also a failed one; the app reads at most once a day.
     public let checkedAt: Date?
 
     public init(
@@ -88,12 +79,10 @@ public struct NativeRateFeedState: Hashable, Sendable {
         self.feed = feed; self.rates = rates; self.updatedAt = updatedAt; self.checkedAt = checkedAt ?? updatedAt
     }
 
-    /// The same state after a read that failed at `instant`.
     public func checked(at instant: Date) throws -> Self {
         try .init(feed: feed, rates: rates, updatedAt: updatedAt, checkedAt: instant)
     }
 
-    /// The rates of a new read added to the retained ones; a pair and day that is already retained stays.
     public func adding(_ read: [ExchangeRateBasis], at instant: Date) throws -> Self {
         func key(_ rate: ExchangeRateBasis) -> String {
             "\(rate.pair.source.code)/\(rate.pair.destination.code) \(rate.provenance.date)"
@@ -114,6 +103,5 @@ public protocol NativeCurrencyStore: Sendable {
         -> NativeCurrencyPreferences
     func retainManualRate(_ fact: NativeManualRateFact, expectedRevision: Revision) async throws
         -> NativeCurrencyPreferences
-    /// Replaces the feed state; nil turns the feed off and drops its rates.
     func saveFeed(_ state: NativeRateFeedState?, expectedRevision: Revision) async throws -> NativeCurrencyPreferences
 }

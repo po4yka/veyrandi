@@ -30,7 +30,6 @@ extension ObligationCalendar {
         try validateOverrides(overrides, rule: rule, terms: terms)
     }
 
-    /// An override belongs to the nominal slot of its rule. The terms reference in its key is provenance only.
     static func validateOverrides(
         _ overrides: [CalendarOverride], rule: RecurrenceRule, terms: [AnchoredRecurrenceTerms]
     ) throws {

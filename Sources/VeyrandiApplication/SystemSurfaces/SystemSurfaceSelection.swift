@@ -1,8 +1,6 @@
 public import Foundation
 import VeyrandiCore
 
-/// What one widget is configured to show. Nil and empty values keep the defaults: the current space, the current
-/// period, the main budget, every account, and the current trip.
 public struct SystemSurfaceSelection: Hashable, Sendable {
     public enum Period: Hashable, Sendable { case current, previous }
 
@@ -20,7 +18,6 @@ public struct SystemSurfaceSelection: Hashable, Sendable {
         self.accountIDs = accountIDs; self.tripID = tripID
     }
 
-    /// An explicit selection must be present in full before the widget can show its figures.
     public func content(in snapshot: SystemSurfaceSnapshot) -> SystemSurfaceContent? {
         guard case .ready(let current) = snapshot.state else { return nil }
         let space: SystemSurfaceContent
@@ -49,7 +46,6 @@ public struct SystemSurfaceSelection: Hashable, Sendable {
 }
 
 extension SystemSurfaceAccounts {
-    /// The rows of an accepted set with their own total. An empty set keeps every row.
     fileprivate func selecting(_ ids: Set<UUID>, reportingCurrency: String) -> SystemSurfaceAccounts {
         let selected = rows.filter { ids.contains($0.unitID) }
         guard !selected.isEmpty, selected.count != rows.count else { return self }

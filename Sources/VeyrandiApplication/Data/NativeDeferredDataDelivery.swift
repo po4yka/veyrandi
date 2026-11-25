@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Imported copies of this preparation are evidence only. Only the original local store may resume it.
 public struct NativeDeferredDataDelivery: Hashable, Sendable {
     public let prepared: NativePreparedDataDelivery
     public let registry: NativeLocalRegistryBasis

@@ -25,10 +25,8 @@ public struct NoncashDefinition: Hashable, Sendable {
     public let name: String
     public let direction: NoncashDirection
     public let ownership: ExactDecimal
-    /// A valuation older than this many days stays in the total and is marked stale.
     public let freshnessDays: Int
     public let includedInNetWorth: Bool
-    /// The row identity of the capital position that already states this economic value, so it counts once.
     public let economicIdentity: String?
     public let note: String?
 
@@ -49,15 +47,12 @@ public struct NoncashDefinition: Hashable, Sendable {
     }
 }
 
-/// An owned asset or an owed amount that has no account, stated by dated manual valuations. Every valuation stays,
-/// so a new value never replaces an earlier one, and no valuation moves cash.
 public struct NoncashPosition: DomainEntity, Hashable, Sendable {
     public static let stableTag = "NoncashPosition"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: NoncashDefinition
     public let valuations: [NoncashValuation]
-    /// From this date net worth no longer counts the position. Only an archived position has one.
     public let archivedOn: FinancialDate?
 
     public init(
@@ -81,15 +76,12 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
 
     public var firstDate: FinancialDate? { valuations.map(\.date).min() }
 
-    /// The latest valuation on or before the day. A later record of one date replaces an earlier one of that date.
     public func valuation(asOf day: FinancialDate) -> NoncashValuation? {
         valuations.filter { $0.date <= day }.max {
             $0.date == $1.date ? $0.recordedAt < $1.recordedAt : $0.date < $1.date
         }
     }
 
-    /// The value times the owned share, in the currency of the valuation, on or before the day. Nothing from the
-    /// archive date on.
     public func ownedValue(asOf day: FinancialDate) throws -> ExactQuantity? {
         if let archivedOn, archivedOn <= day { return nil }
         return try valuation(asOf: day).map {
@@ -97,7 +89,6 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
         }
     }
 
-    /// True when a later record of the same date replaces the valuation.
     public func replaced(_ valuation: NoncashValuation) -> Bool {
         valuations.contains { $0.date == valuation.date && $0.recordedAt > valuation.recordedAt }
     }
@@ -109,7 +100,6 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
 }
 
 extension LedgerCommandWorkingRead {
-    /// A valuation is retained history: a command may add valuations but it may not change or remove one.
     mutating func updateNoncash(_ value: NoncashPosition, at instant: Date) throws {
         let old = noncash.first { $0.id == value.id }
         if let old {

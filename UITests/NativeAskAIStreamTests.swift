@@ -1,8 +1,6 @@
 import Foundation
 import XCTest
 
-/// A streamed cloud answer: a complete sentence shows as provisional text with a placeholder for its amount, and
-/// the checked answer replaces it.
 extension NativeEntryTests {
     func testAStreamedAnswerShowsProvisionalTextUntilTheCheck() async {
         let app = launchShell(

@@ -6,8 +6,6 @@
 
     @testable import VeyrandiUI
 
-    /// "Still using this?" and the found review save at the book's instant, not at the device clock.
-    /// The example book runs on a fixed day, 24 September 2026.
     @MainActor
     struct NativeSubscriptionQuickSaveClockTests {
         private let space = SpaceID()
@@ -29,7 +27,6 @@
             return ledger
         }
 
-        /// Three monthly charges of one payee, recorded on the example day.
         private func charges() throws -> LedgerBook {
             let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
             let account = try Account(metadata: metadata, name: "Everyday", type: .bank)

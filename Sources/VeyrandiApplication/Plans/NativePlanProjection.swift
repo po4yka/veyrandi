@@ -1,6 +1,5 @@
 import VeyrandiCore
 
-/// Reads a stored plan as the Core plan records, so one set of engines computes every plan figure.
 enum NativePlanProjection {
     static func evaluate(
         _ plan: NativePlan, option: EntityID<PlanVariant>?, context: FinancialCalculationContext,
@@ -55,7 +54,6 @@ enum NativePlanProjection {
         }
     }
 
-    /// A monthly or yearly cost counts over the horizon of the plan: quantity times its payments in that time.
     static func occurrences(_ frequency: NativePlanCostFrequency, months: Int) -> Int {
         switch frequency {
         case .once: 1
@@ -101,7 +99,6 @@ enum NativePlanProjection {
         }
     }
 
-    /// The links of a plan. A return or a retained deposit is not a payment, so it is not a Core payment link.
     static func actualRecords(_ plan: NativePlan, spaceID: SpaceID) throws -> PlanActualRecords {
         let metadata = try metadata(plan, spaceID: spaceID)
         let deposits = Dictionary(

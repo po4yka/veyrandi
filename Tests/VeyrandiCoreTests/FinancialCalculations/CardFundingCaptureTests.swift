@@ -78,7 +78,6 @@ import VeyrandiCore
         var records = fixture.read.funding.records
         records.events = try (0..<count).map { _ in try fixture.base.expense("1") }
         let inputs = try summaryInputs(try read(fixture, records: records), fixture)
-        // 2 accounts, 2 units, 2 targets, 1 allocation and 1 binding, then an event, a component and a movement each.
         #expect(inputs.count == 8 + 3 * count)
         let sample = try #require(records.events.last)
         let captured = try #require(inputs.first { $0.reference.rawValue == sample.id.rawValue })

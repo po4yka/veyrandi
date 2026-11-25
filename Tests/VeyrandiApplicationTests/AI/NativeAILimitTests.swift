@@ -7,10 +7,8 @@ private func decimal(_ text: String) -> Decimal {
     Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) ?? .nan
 }
 
-/// 2026-11-15T12:00:00Z, in November in every time zone.
 private let november15 = Date(timeIntervalSince1970: 1_794_744_000)
 
-/// A limit, the charges of this month per provider, and the held estimates, with an atomic hold as the store has.
 private actor LimitStore: NativeAIPreferencesStore {
     private let limit: Decimal?
     private var spent: [NativeAIProvider: Decimal]
@@ -43,7 +41,6 @@ private actor LimitStore: NativeAIPreferencesStore {
     func release(_ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth) { held -= estimate }
 }
 
-/// Answers with the scripted result and counts what leaves the device.
 private actor ScriptedService: NativeAIService {
     private let failure: NativeAIFailure?
     private let usage: NativeAIUsage?
@@ -70,8 +67,6 @@ private let request = NativeAIStructuredRequest(
     model: "gpt-6.1-terra", instructions: "Answer.", input: "{}", schemaName: "s",
     schema: .object([.init("ok", .boolean)]))
 
-/// At 1 USD and 5 USD per million tokens, the full output limit alone costs 0.04096 USD, so each estimate is a
-/// little above 0.04 and below 0.05.
 private func send(
     _ store: LimitStore, _ service: ScriptedService = ScriptedService(), model: String = "gpt-6.1-terra"
 ) async throws {
@@ -121,7 +116,6 @@ struct NativeAILimitTests {
         try await send(LimitStore(limit: nil), model: "unpriced-model")
     }
 
-    /// The provider can charge a request that ends truncated, refused or unanswered, so its estimate stays held.
     @Test(arguments: [NativeAIFailure.truncated, .refused, .timedOut, .invalidOutput])
     func aFailureThatMayHaveBeenChargedKeepsItsEstimate(_ failure: NativeAIFailure) async throws {
         let store = LimitStore(limit: decimal("0.06"))

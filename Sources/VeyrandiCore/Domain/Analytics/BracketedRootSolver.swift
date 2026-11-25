@@ -1,5 +1,4 @@
 public enum BracketedRootSolver {
-    /// Bisection requires caller-asserted continuity and valid evaluation errors.
     public static func solve(
         bracket: NumericalInterval,
         tolerance: NumericalTolerance,

@@ -50,7 +50,6 @@ public enum NativeGoalAnalysis {
             isEstimated: converted || rounded, poolIsEstimated: poolConverted || rounded)
     }
 
-    /// Funding accepts one dated observation per pair. Use Core selection over the retained rate history.
     static func selectedRates(
         _ rates: [ExchangeRateBasis], cutoff: FinancialDate
     ) throws -> [ExchangeRateBasis] {

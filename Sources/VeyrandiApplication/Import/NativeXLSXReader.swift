@@ -1,9 +1,5 @@
 public import Foundation
 
-/// Reads an Office Open XML workbook: every visible sheet with a table, typed cells, shared and inline strings,
-/// date formats, and a formula as its cached value. A password-protected workbook is an OLE file, not a ZIP archive.
-/// Each part inflates as a stream into the XML parser, so the reader holds the file, the buffer of the parser, the
-/// shared strings, and the cells inside the row and column limits, and never an inflated part.
 public enum NativeXLSXReader {
     public static func read(_ data: Data) throws -> NativeBankFileTable {
         if NativeCompoundFile.isCompoundFile(data) { throw NativeBankFileError.lockedWorkbook }
@@ -25,7 +21,6 @@ public enum NativeXLSXReader {
         var budget = NativeWorkbookGrid.maximumCells
         var read: Set<String> = []
         for sheet in book.sheets {
-            // A list entry that names a part again is the same sheet; it is read once.
             guard let target = targets[sheet.relationship], read.insert(path(target)).inserted else { continue }
             guard read.count <= NativeWorkbookGrid.maximumSheets else { throw NativeBankFileError.unreadable }
             guard let part = try zip.stream(path(target)) else { continue }
@@ -47,7 +42,6 @@ public enum NativeXLSXReader {
         target.hasPrefix("/") ? String(target.dropFirst()) : "xl/" + target
     }
 
-    /// Gives each event of a part to `each`. False when the archive has no such part.
     private static func events(
         _ zip: NativeZipArchive, _ name: String, each: (NativeXMLEvent) -> Void
     ) throws -> Bool {
@@ -76,7 +70,6 @@ enum NativeXLSXParts {
         }
     }
 
-    /// Each `si` item joins its `t` runs; phonetic runs (`rPh`) are left out.
     static func sharedStrings(_ part: InputStream) throws -> [String] {
         var result: [String] = []
         var current = ""
@@ -98,7 +91,6 @@ enum NativeXLSXParts {
         return result
     }
 
-    /// The cell style indexes whose number format is a date.
     struct DateStyles {
         private var codes: [Int: String] = [:]
         private var formats: [Int] = []

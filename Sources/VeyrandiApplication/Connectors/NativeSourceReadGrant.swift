@@ -13,7 +13,6 @@ public struct NativeSourceAccount: Codable, Hashable, Sendable {
         self.id = id; self.name = name; self.currencies = currencies
     }
 }
-/// Protected credential handle only. This type has no payment, trade or withdrawal authority.
 public struct SourceReadGrant: Codable, Hashable, Sendable {
     public let connectionID: UUID
     public let connectorID: String
@@ -62,7 +61,6 @@ public struct NativeSourceAuthorizationCallback: Hashable, Sendable {
 
 public protocol NativeSourceAdapter: Sendable {
     var manifest: NativeConnectorManifest { get }
-    /// The platform/adapter owns its credential setup; the host accepts only read handles and checked accounts.
     func authorizeRead(
         request: NativeConnectorMutation, callback: NativeSourceAuthorizationCallback
     ) async throws -> NativeSourceAuthorizationResult

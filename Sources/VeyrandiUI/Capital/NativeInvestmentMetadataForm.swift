@@ -138,8 +138,6 @@
             }
         }
         private static let feedbackID = "native.investment.asset.feedback"
-        // A pinned failure covers about half the screen at accessibility sizes,
-        // so there it scrolls with the Form, above the facts it asks to review.
         private var inlineFeedback: Bool { failed && textSize.isAccessibilitySize }
         @ViewBuilder private var feedback: some View {
             if incompatiblePrecision {

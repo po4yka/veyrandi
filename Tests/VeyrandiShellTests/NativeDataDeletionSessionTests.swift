@@ -164,7 +164,6 @@ extension NativeDataDeletionSessionTests {
 
 @MainActor private final class DeletionDisclosureGate { var allowed = true }
 
-/// Controlled UI review/acknowledgement boundary. Actual deletion disk semantics have separate adapter tests.
 actor DeletionPresentationStore: NativeLocalDataRegistry, NativeLocalDeletionRecoveryStore {
     private let registry: ExportPresentationRegistry
     private(set) var dispatches = 0

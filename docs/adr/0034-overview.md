@@ -1,0 +1,130 @@
+# 0034. Decisions in Overview
+
+Status: Accepted
+
+## Context
+
+These decisions were code comments. ADR 0001 removed the comments and moved
+the decisions here. Each entry names the file that holds the code.
+
+## Decisions
+
+### VeyrandiApplication: Backup restore
+
+- An expired source stays unavailable. It must never attach to an unrelated destination event. (`Sources/VeyrandiApplication/Overview/NativeOverviewArchiveRemapping.swift`)
+- A planned category that the restore did not keep leaves the plan. (`Sources/VeyrandiApplication/Overview/NativeOverviewArchiveRemapping.swift`)
+
+### VeyrandiApplication: Capital projection
+
+- A report exclusion changes presentation only. Every economic cash movement still needs a bridge. (`Sources/VeyrandiApplication/Overview/NativeOverviewCapitalProjection.swift`)
+- Points are the six months before the selected month and the selected month. The month before the first point is read only as the basis of its change. (`Sources/VeyrandiApplication/Overview/NativeOverviewCapitalProjection.swift`)
+- A debt that cannot be evaluated is a row without a value, so other rows still read and net worth shows the gap. A stale read still fails the whole read. (`Sources/VeyrandiApplication/Overview/NativeOverviewCapitalSources.swift`)
+- A valuation with no reporting value has a price and lacks only the rate. (`Sources/VeyrandiApplication/Overview/NativeOverviewCapitalSources.swift`)
+- A position counts from its first valuation. A position that names a row already counted adds nothing when both state one value. When they differ, the value is unknown instead of a guess. (`Sources/VeyrandiApplication/Overview/NativeOverviewCapitalSources.swift`)
+- `quoteInstant` judges a past cutoff at the end of its own day. Today's instant would make every past provider quote stale. (`Sources/VeyrandiApplication/Overview/NativeOverviewCapitalSources.swift`)
+- A pre-opening balance is unknown. The aggregate uses the first complete balance basis. (`Sources/VeyrandiApplication/Overview/NativeOverviewLiabilityProjection.swift`)
+
+### VeyrandiApplication: Net worth history
+
+- A row without a net worth is an incomplete snapshot. It breaks the line and shows as unavailable in the list. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
+- The change of the first snapshot is unavailable. A change across an incomplete snapshot is also unavailable, so no change is inferred across a gap. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
+- The change of the first snapshot and a change that crosses an incomplete snapshot are dropped, because the snapshot they start from is not in the list. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
+- An incomplete snapshot between the first and last complete snapshot of a range breaks the line. A gap outside the range does not. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
+- The capital balance bar is the assets of today. Net worth is the ink segment. Liabilities are the outlined segment (DESIGN.md section 5). A negative net worth leaves liabilities only. Incomplete totals give no shares. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
+
+### VeyrandiApplication: Overview
+
+- Explicit inputs make a dashboard repeatable and independent of the device clock. (`Sources/VeyrandiApplication/Overview/NativeOverviewModels.swift`)
+- An unfinished goal never shows 100 percent. The percent is floored. (`Sources/VeyrandiApplication/Overview/NativeOverviewProjection.swift`)
+- Largest remainder operates on the exact ratio. No rounded money becomes its weight. (`Sources/VeyrandiApplication/Overview/NativeOverviewShares.swift`)
+- `NativeOverviewState` holds personal noncash inputs and layout. Saving it never posts a ledger event. (`Sources/VeyrandiApplication/Overview/NativeOverviewStore.swift`)
+- Recorded future actuals are not unpaid schedules. Distinct currencies never share one total. (`Sources/VeyrandiApplication/Overview/NativeOverviewUpcomingTotals.swift`)
+
+### VeyrandiApplication: Trip balance
+
+- `net` is paid minus share plus settlements made minus settlements received. Positive is owed to the member. (`Sources/VeyrandiApplication/Overview/NativeTripBalance.swift`)
+- `transfers` pay the largest debt to the largest credit first, so there are at most one fewer payments than people. This is not always the smallest possible number. (`Sources/VeyrandiApplication/Overview/NativeTripBalance.swift`)
+- `NativeTripBalance` counts the records that the trip spent figure counts. Each linked expense is split equally. The remainder in minor units goes to the first members. Amounts stay in their own currency with no conversion. (`Sources/VeyrandiApplication/Overview/NativeTripBalance.swift`)
+- The balance uses the report rule of the trip spent figure: no record after today and none excluded from reports. (`Sources/VeyrandiApplication/Overview/NativeTripBalance.swift`)
+- A settled currency stays visible after its last linked record is unlinked. (`Sources/VeyrandiApplication/Overview/NativeTripBalance.swift`)
+- `split` gives equal parts in whole minor units. The first members take the remainder. A negative amount splits by its size and keeps its sign, so the parts add up. (`Sources/VeyrandiApplication/Overview/NativeTripBalance.swift`)
+- `removingMembers` removes only people who paid and settled nothing. Later people move up with every payer and settlement index. Fewer than two people leave a trip without sharing. (`Sources/VeyrandiApplication/Overview/NativeTripSharing.swift`)
+
+### VeyrandiApplication: Trip travel currency
+
+- A trip travel currency is temporary. It does not change the reporting currency or other records (F-008). (`Sources/VeyrandiApplication/Overview/NativeTripSharing.swift`)
+
+### VeyrandiApplication: Work comparison
+
+- The work-time comparison uses the viewing person's own jobs and pay (owner decision 2026-10-16). Inputs come from the shifts of one job in one period, so the paid hours and net pay match. (`Sources/VeyrandiApplication/Overview/NativeWorkComparison.swift`)
+
+### VeyrandiPersistence: Storage restore
+
+- Only the restore transaction calls SwiftDataOverviewStore.install, for a destination directory that it allocated exclusively. (`Sources/VeyrandiPersistence/Overview/SwiftDataOverviewStore.swift`)
+
+### VeyrandiUI: Amount display
+
+- The spoken amount of a net worth snapshot comes from the exact Money. The plotted Double never reaches this text. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistorySpeech.swift`)
+- Each amount in NativeNetWorthHistoryText comes from the amount formatter of the exact Money. The plotted Double never reaches a text. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistoryText.swift`)
+- NativeOverviewCategory.fraction is a geometry hint for a strip or bar only. The shown text comes from percent. (`Sources/VeyrandiUI/Overview/NativeOverviewCategories.swift`)
+- OverviewChartGeometry holds renderer-only numbers. Financial labels keep their own exact money formatting. (`Sources/VeyrandiUI/Overview/OverviewChartGeometry.swift`)
+- The components of an ExactRational can each have 4096 digits. Convert only bounded leading significands and their relative exponent to Double. Never divide infinity by infinity. (`Sources/VeyrandiUI/Overview/OverviewChartGeometry.swift`)
+
+### VeyrandiUI: Capital balance bar
+
+- A segment shorter than its round cap stays hidden. The other segment then takes the whole bar. (`Sources/VeyrandiUI/Overview/NativeBalanceBarGeometry.swift`)
+- The native projection has no converted share. The estimate flag of the figure marks a converted part with the approximate sign instead of stripes. (`Sources/VeyrandiUI/Overview/NativeCapitalBalanceBar.swift`)
+
+### VeyrandiUI: Chart axis labels
+
+- Compact notation shows exactly the fraction digits that the tick set needs, so no label is rounded and no two ticks share a label. A set that needs more than two digits uses whole units. Whole-unit notation keeps one precision per axis. (`Sources/VeyrandiUI/Overview/NativeAmountAxisLabels.swift`)
+
+### VeyrandiUI: Motion
+
+- Hide replaces the marks at once. Only the show fades them in (DESIGN.md section 10). (`Sources/VeyrandiUI/Overview/NativeCapitalTileCharts.swift`)
+
+### VeyrandiUI: Net worth history
+
+- The gridline labels come from the ticks of the axis that the chart draws. Each label is exact and no two gridlines share a label. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistoryChart.swift`)
+
+### VeyrandiUI: Net worth tile
+
+- An unavailable month change differs from a change of zero. It draws a dashed empty track. (`Sources/VeyrandiUI/Overview/NativeCapitalTileCharts.swift`)
+
+### VeyrandiUI: Overview charts
+
+- A period step requests the entrance before the new values arrive. NativeOverviewChartReveal holds the request until the chart period changes, then plays it once. (`Sources/VeyrandiUI/Overview/NativeOverviewChartMotion.swift`)
+- The reveal request waits for the new period first, because the allowed flag can depend on the values of that period. (`Sources/VeyrandiUI/Overview/NativeOverviewChartMotion.swift`)
+- The room above the plot for the callout is the same with and without a selection. A scrub then never moves the plot under the finger. (`Sources/VeyrandiUI/Overview/NativeOverviewDailyChart.swift`)
+- A chart mark has no blend mode. The breaks of clipped columns are an overlay in the compositing group of the plot, so the card surface shows in the gap. (`Sources/VeyrandiUI/Overview/NativeOverviewDailyChart.swift`)
+- pace is the spending as a part of the income and sets the speed of the current only. Spending with no income counts as more than the income. (`Sources/VeyrandiUI/Overview/NativeOverviewHeroFlow.swift`)
+- The net worth tile chart shows the change of the last six months. The first month end of the history only gives the basis of the second month. (`Sources/VeyrandiUI/Overview/NativeOverviewTileChart.swift`)
+- The goal ring closes only when the target is reached. A ring below the target keeps its gap. (`Sources/VeyrandiUI/Overview/NativeOverviewTileChart.swift`)
+
+### VeyrandiUI: Overview charts accessibility
+
+- The audio graph uses Double coordinates. Never invent money text from an interpolated coordinate. Never pick one label when distinct exact amounts share a coordinate. (`Sources/VeyrandiUI/Overview/NativeOverviewChartAccessibility.swift`)
+- Only the rank list is visible to assistive technology. Calling accessibilityHidden(false) would make an element of each placeholder bar, and VoiceOver would stop on a bar with no words. (`Sources/VeyrandiUI/Overview/NativeOverviewTileChart.swift`)
+
+### VeyrandiUI: Overview layout
+
+- Tabular digits make the longest percent text the widest one. The percent column takes that width. (`Sources/VeyrandiUI/Overview/NativeOverviewCategories.swift`)
+- The Income node and the target column share one height through a fixed vertical size. Each band then keeps its share of the height from end to end. (`Sources/VeyrandiUI/Overview/NativeOverviewFlowChart.swift`)
+- The tap gesture comes before the long press. The page scroll stays free when a swipe starts on the current. (`Sources/VeyrandiUI/Overview/NativeOverviewHeroFlow.swift`)
+- A source edit or foreground return keeps the same month on screen while it recalculates. A month step keeps the outgoing month for LumenHeroMotion.hold. A currency change clears old figures at once. (`Sources/VeyrandiUI/Overview/NativeOverviewScreen.swift`)
+- The system large title starts 16 points from the edge at compact width and 20 at regular width. The month row uses these insets. (`Sources/VeyrandiUI/Overview/NativeOverviewScreen.swift`)
+- The Overview root is the only writer of NativeOverviewSnapshotSession. A pushed page reads it and resolves its own subject. A recalculation of the same month then refreshes the page instead of popping it. (`Sources/VeyrandiUI/Overview/NativeOverviewSnapshotSession.swift`)
+- Hidden mode numbers the accounts in the stored order. The Accounts card keeps that order and shows no account type. (`Sources/VeyrandiUI/Overview/NativeOverviewSources.swift`)
+
+### VeyrandiUI: Overview routes
+
+- A route subject that is no longer in the published result resolves to nil. The page then shows its recovery state, never another subject. (`Sources/VeyrandiUI/Overview/OverviewRouteResolution.swift`)
+- The Other row of the Overview strip groups the smaller categories. It is not in the ledger result, so the resolver rebuilds it with NativeOverviewProjection.chartCategories. (`Sources/VeyrandiUI/Overview/OverviewRouteResolution.swift`)
+- A missing result or subject shows the recovery page, never another subject. (`Sources/VeyrandiUI/Overview/OverviewRouteView.swift`)
+
+### VeyrandiUI: Overview runway
+
+- A due day outside selectable shows its bar but takes no selection. A selected day then never shows the rows of other days. (`Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift`)
+- A tap selects a day. A press and hold, then a drag, scrubs between due days. A plain vertical drag still scrolls the page. (`Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift`)
+- NativeRunwayWeights gives layout hints only; no figure comes from the Double. Only items in the most frequent currency have a weight, because amounts in two currencies do not compare. (`Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift`)
+- The currency code breaks a tie between currencies of equal count. The bar heights then stay the same from launch to launch. (`Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift`)

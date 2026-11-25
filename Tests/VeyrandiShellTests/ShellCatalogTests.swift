@@ -3,7 +3,6 @@ import Testing
 
 @testable import VeyrandiUI
 
-/// The keys of design decision 12 that the shell still uses.
 private let shellKeys = [
     "Overview", "Transactions", "Planning", "Capital", "Analytics",
     "Add", "More", "Search", "Ask AI", "Settings",
@@ -11,17 +10,14 @@ private let shellKeys = [
     "Privacy", "Hides amounts across the app. The setting resets when the app restarts.",
 ]
 
-/// Keys that earlier changes added and the shell reuses.
 private let existingKeys = ["Hide amounts", "Show amounts"]
 
 private let checkedKeys = shellKeys + existingKeys
 
-/// The keys that resolve without a format argument.
 private let plainKeys = checkedKeys.filter { !$0.contains("%") }
 
 private typealias Strings = [String: [String: Any]]
 
-/// The compiled catalog omits English values that equal their key, so the tests read the source catalog.
 private func catalog() throws -> Strings {
     let url = URL(filePath: #filePath).deletingLastPathComponent()
         .appending(path: "../../Sources/VeyrandiUI/Resources/Localizable.xcstrings").standardized
@@ -29,13 +25,11 @@ private func catalog() throws -> Strings {
     return try #require(root["strings"] as? Strings)
 }
 
-/// The plain string unit of one language, or nil when the entry or the value is missing.
 private func value(_ key: String, _ language: String, in strings: Strings) -> String? {
     let localizations = strings[key]?["localizations"] as? [String: [String: Any]]
     return (localizations?[language]?["stringUnit"] as? [String: String])?["value"]
 }
 
-/// The format specifiers of a value without their position, in sorted order.
 private func placeholders(in text: String) -> [String] {
     text.matches(of: /%(?:\d+\$)?(?:ll)?[@df]/).map { String($0.output.replacing(/\d+\$/, with: "")) }.sorted()
 }

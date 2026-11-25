@@ -1,19 +1,14 @@
 import Foundation
 
-/// Lookups built once per validation, so each link resolves its event, use and sibling links without a scan.
 struct CardFundingIndex {
     let components: [EntityID<EventComponent>: ResolvedFinancialComponent]
     let uses: [EntityID<FundingUse>: FundingUse]
-    /// The effective bindings and allocations by ID. A duplicate ID keeps the first record, as a linear search would.
     let bindings: [EntityID<CardReserveBinding>: CardReserveBinding]
     let allocations: [EntityID<FundingAllocation>: FundingAllocation]
-    /// The debt repayment targets. A binding needs an effective one; the reserve rules of an allocation accept any.
     let effectiveReserveTargets: Set<EntityID<FundingTarget>>
     let reserveTargets: Set<EntityID<FundingTarget>>
     let lookup: CardRepaymentLookup
     let linksByActual: [ScopedReference<EventComponent>: [CardReserveLink]]
-    /// Native amount already consumed directly from funding, which shares the cap of a purchase with its reserve.
-    /// A failure stays unthrown until a purchase-side check needs it, so link checks keep their earlier errors.
     let consumedByActual: Result<[ScopedReference<EventComponent>: ExactRational], any Error>
 
     init(_ read: CardFundingRead) {
@@ -72,7 +67,6 @@ enum CardFundingValidation {
             else { throw DomainValidationError.conflict }
             try existingUse(use, request: link.request, binding: binding, index: index)
         }
-        // Coverage runs after every link matches its use, so a wrong link reports a conflict before a cap error.
         for (link, actual) in checked {
             try coverage(link.request, actual: actual, read: read, index: index, includeNew: false)
         }
@@ -161,7 +155,6 @@ enum CardFundingValidation {
         _ request: CardFundingRequest, actual: ResolvedFinancialComponent, read: CardFundingRead,
         index: CardFundingIndex, includeNew: Bool = true
     ) throws {
-        // Each candidate is converted once and counts toward the actual and, on the same binding, the card.
         var total: ExactRational = .zero
         var cardReserved: ExactRational = .zero
         let requests = (index.linksByActual[request.actual] ?? []).map(\.request) + (includeNew ? [request] : [])

@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Planning engine review F448: the sign of the plan variance, consumed cost minus the selected target.
 struct PlanActualVarianceTests {
     private func variance(estimate: String, paid: String) throws -> ExactRational? {
         let fixture = try RemainingPlanFixture()

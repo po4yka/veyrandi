@@ -1,6 +1,5 @@
 import Darwin
 
-/// Static samples support the volume without competing with the active strands.
 enum OrbCurveSamples {
     static let inlineGhost = sphere(count: 18)
     static let regularGhost = sphere(count: 48)

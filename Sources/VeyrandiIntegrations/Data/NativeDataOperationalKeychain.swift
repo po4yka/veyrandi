@@ -10,8 +10,6 @@ public actor NativeDataOperationalKeychain: NativeDataOperationalKeyStore {
         keychainQuery = [kSecUseDataProtectionKeychain: true]
     }
     #if os(macOS)
-        /// Keeps every item in `fileKeychain`. An unsigned macOS test host has no data protection Keychain
-        /// entitlement, and the login Keychain belongs to the host user, so tests pass a temporary file Keychain.
         init(service: String, fileKeychain: sending SecKeychain) throws {
             self.service = try Self.validated(service)
             keychainQuery = [kSecUseKeychain: fileKeychain, kSecMatchSearchList: [fileKeychain]]
@@ -74,7 +72,6 @@ public actor NativeDataOperationalKeychain: NativeDataOperationalKeyStore {
         query[kSecAttrAccount] = registry.uuidString + "." + artifactID.uuidString + ".retired"
         return query
     }
-    /// Maps a Keychain status: true for success, false for no item, and a store error for every other status.
     static func found(_ status: OSStatus) throws -> Bool {
         switch status {
         case errSecSuccess: return true
@@ -86,13 +83,9 @@ public actor NativeDataOperationalKeychain: NativeDataOperationalKeyStore {
         guard let data, data.count == 32 else { throw NativeDataOperationalProtectionError.unavailable }
         return data
     }
-    /// After first unlock, as the data files: the nightly backup reads the delivery history on a locked device.
     static func attributes(for bytes: Data) -> [CFString: Any] {
         [kSecValueData: bytes, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
     }
-    /// `kSecUseDataProtectionKeychain` makes macOS use the same Keychain as iOS. The legacy macOS Keychain ignores
-    /// `kSecAttrAccessible` and would store the item with different semantics. A test store names its file Keychain
-    /// for an add (`kSecUseKeychain`) and for a search (`kSecMatchSearchList`).
     func identity(_ registryStoreID: UUID, artifactID: UUID) -> [CFString: Any] {
         let identity: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword, kSecAttrService: service,

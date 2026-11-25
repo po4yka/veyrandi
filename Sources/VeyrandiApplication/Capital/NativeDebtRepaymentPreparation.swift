@@ -20,7 +20,6 @@ public struct NativeDebtRepaymentInput: Hashable, Sendable {
         components = [.init(), .init(), .init()]; movements = [.init(), .init(), .init(), .init()]
     }
 }
-/// Calculates exact total cash in the application layer; views supply three original money portions.
 public struct NativeDebtRepaymentAmounts: Hashable, Sendable {
     public let settlement: DebtSettlementAmounts
     public init(principal: Money, interest: Money, fees: Money) throws {
@@ -112,7 +111,6 @@ extension NativeDebtRepaymentPreparation {
                 id: input.movements[index], metadata: metadata,
                 component: reference, unit: unit, amount: money)
             var movements = [movement]
-            // The linked liability side balances the principal, so the transfer is not an expense.
             if portion.1 == .principal, let linked = input.source.debt.definition.liabilityAccount,
                 let linkedUnit = units.first(where: { $0.id == linked.id })
             {

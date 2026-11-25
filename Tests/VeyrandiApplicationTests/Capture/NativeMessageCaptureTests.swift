@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A bank message from a Shortcuts automation becomes unsaved drafts that the person reviews.
 struct NativeMessageCaptureTests {
     @Test func aBankMessageBecomesAnUnsavedDraftOnTheDefaultAccount() throws {
         let entry = try NativeEntryFixture()

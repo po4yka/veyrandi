@@ -2,8 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct DebtPortfolioScaleTests {
-    /// 6000 payments of 1, each with its own event and component, on days 1 to 6000 of an interest-free loan of 10000.
-    /// The size is chosen so that scanning every event for every actual part exceeds the time limit.
     private func manyPaymentsInput(_ fixture: DebtFixture) throws -> DebtCalculationInput {
         let payments = try (1...6000).map { try fixture.payment(principal: "1", on: $0) }
         return try fixture.input(

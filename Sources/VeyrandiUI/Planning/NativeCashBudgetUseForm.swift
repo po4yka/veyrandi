@@ -82,7 +82,6 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
-            // A newer budget write ends the Undo of an older one, so the Planning notice never reverses the wrong one.
             .onChange(of: saved) { _, isSaved in if isSaved { notice?.clear() } }
             .onChange(of: focused) { _, _ in typedAmount = false }
             .onChange(of: hidden) { _, _ in

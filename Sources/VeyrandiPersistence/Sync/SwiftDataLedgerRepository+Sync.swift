@@ -10,7 +10,6 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         return zip(commands, book.journal).map { ($0, Self.events(of: $1)) }
     }
 
-    /// The book and its journal as sync commands, in the fixed order, from one read of the store.
     nonisolated private func orderedJournal(spaceID: SpaceID) throws -> (LedgerBook, [NativeSyncCommand]) {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
         return try gate.criticalSection.withLock { _ in
@@ -31,8 +30,6 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         return try gate.criticalSection.withLock { _ in try mergeLocked(incoming, held: held) }
     }
 
-    /// Throws when the book holds records that its command history cannot rebuild, such as a restored archive
-    /// without its full history. Sync rebuilds books, so such a book cannot sync without data loss.
     public func requireRebuildable(spaceID: SpaceID) async throws {
         let (book, commands) = try orderedJournal(spaceID: spaceID)
         let rebuilt = try Self.rebuild(commands, spaceID: spaceID).book
@@ -46,7 +43,6 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let applied = try current.applying(rebased, at: command.committedAt).book
         let before = Dictionary(uniqueKeysWithValues: current.events.map { ($0.id, $0) })
         let after = Dictionary(uniqueKeysWithValues: applied.events.map { ($0.id, $0) })
-        // The content decides; a new revision alone is no difference that a person can choose between.
         let changed = Set(before.keys).union(after.keys).filter { id in
             before[id]?.content != after[id]?.content || before[id]?.dates != after[id]?.dates
         }
@@ -89,19 +85,15 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         if appendable {
             result = try Self.apply(fresh, to: current.book, after: tail)
         } else {
-            // Rebuilding needs the full history; refuse instead of dropping records that it cannot reproduce.
             guard Self.sameRecords(try Self.rebuild(local, spaceID: spaceID).book, current.book) else {
                 throw NativeSyncError.notRebuildable
             }
             result = try Self.rebuild(local + fresh + retry, spaceID: spaceID)
-            // Held commands stay held for good. When the rebuild gives the book that an append gives, keep the
-            // append, so older reads and prepared reviews stay valid.
             if sortsLast, try Self.apply(fresh, to: current.book, after: tail).book == result.book {
                 appendable = true
             }
         }
         let identity = current.identity ?? makeIdentity()
-        // A rebuilt book can repeat an earlier generation, so a new access generation voids every older read.
         if !appendable { identity.accessGeneration += 1 }
         var orders = Dictionary(uniqueKeysWithValues: local.map { ($0.operationID, $0.order) })
         for command in fresh + retry { orders[command.operationID] = command.order }
@@ -147,8 +139,6 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         }
     }
 
-    /// The order of each journal command. A command without a stored order takes the next number after the
-    /// commands before it, so a book that never had an order keeps its journal order.
     static func orders(_ stored: Data?, journal: [LedgerCommandRecord]) throws -> [UUID: UInt64] {
         var known: [String: UInt64] = [:]
         if let stored, !stored.isEmpty {
@@ -189,10 +179,6 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         return commands.filter { seen.insert($0.operationID).inserted }
     }
 
-    /// Applies commands at their own commit time; a command that the book refuses is skipped and reported. So is
-    /// a command whose order is more than `maximumOrderGap` above the newest accepted order before it: `newest` is
-    /// the largest order in the journal of `start`. Only an accepted command raises it, so the journal alone gives
-    /// the same decisions as the journal with the refused commands.
     private static func apply(
         _ commands: [NativeSyncCommand], to start: LedgerBook, after newest: UInt64
     ) throws -> (book: LedgerBook, rejected: [UUID]) {

@@ -1,6 +1,5 @@
 import XCTest
 
-/// Split, Undo split, in-place Category, linked refund, the row menu and batch Edit on a real store and a relaunch.
 @MainActor
 final class NativeRecordPageTests: XCTestCase {
     var args: [String] = []
@@ -9,7 +8,6 @@ final class NativeRecordPageTests: XCTestCase {
         args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
     }
 
-    /// A typed place is set, shown and removed, and each state survives a relaunch.
     func testLocationIsSetShownAndRemovedAcrossRelaunch() async {
         let app = launchShell(args)
         await createAccount(app)
@@ -22,7 +20,6 @@ final class NativeRecordPageTests: XCTestCase {
         row.tap()
         let name = app.textFields["native.record.location.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        // Search rows move the disclosure below the keyboard after typing.
         XCTAssertTrue(app.staticTexts["Location is not sent for analysis."].exists)
         name.tap()
         guard waitForNativeKeyboard(in: app) else { return }
@@ -51,7 +48,6 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertTrue(row.label.contains("Add location"), row.label)
     }
 
-    /// The Tags row saves the chosen tags, and they survive a relaunch.
     func testTagsRowSavesAndSurvivesRelaunch() async {
         let app = launchShell(args)
         await createAccount(app)
@@ -95,7 +91,6 @@ final class NativeRecordPageTests: XCTestCase {
         await createExpense("60", in: app)
         openFirstRecord(app)
 
-        // Category in place.
         let category = app.buttons["native.transaction.category"]
         XCTAssertTrue(category.waitForExistence(timeout: shellTimeout))
         category.tap()
@@ -105,7 +100,6 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertTrue(category.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(category.label.contains("Food"), category.label)
 
-        // Split 35 and 25, with the live remainder.
         openMore(app, action: "native.transaction.split.open")
         let first = app.textFields["native.record.split.amount.0"]
         XCTAssertTrue(first.waitForExistence(timeout: shellTimeout))
@@ -122,7 +116,6 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["€25.00"].exists)
         XCTAssertFalse(app.buttons["native.transaction.edit"].exists)
 
-        // The split stays after a relaunch, and Undo restores the original.
         app.terminate()
         _ = launchShell(args)
         openFirstRecord(app)
@@ -140,8 +133,6 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.transaction.edit"].waitForExistence(timeout: shellTimeout))
     }
 
-    /// A part note shows on the record. With amounts hidden, Split and Record a refund still open, and their amount
-    /// fields show no stored amount until the person types one.
     func testPartNoteShowsAndHiddenAmountsKeepSplitAndRefund() async {
         let app = launchShell(args)
         await createAccount(app)
@@ -216,7 +207,6 @@ final class NativeRecordPageTests: XCTestCase {
         app.terminate()
         _ = launchShell(args)
         app.shellRootControl(.transactions).tap()
-        // Two records: the purchase and its refund. The purchase is the older one, so open by its Refunds section.
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(rows.count, 2)
@@ -254,25 +244,21 @@ final class NativeRecordPageTests: XCTestCase {
 
         let identities = [rows.element(boundBy: 0).identifier, rows.element(boundBy: 1).identifier]
 
-        // Swipe shows Edit and Select at the start and Move to Trash at the end.
         rows.element(boundBy: 0).swipeLeft()
         XCTAssertTrue(app.buttons["Move to Trash"].waitForExistence(timeout: shellTimeout))
         rows.element(boundBy: 0).swipeRight()
         XCTAssertTrue(app.buttons["Move to Trash"].waitForNonExistence(timeout: shellTimeout))
-        // Long press opens the row menu with its four actions.
         rows.element(boundBy: 0).press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["native.transaction.row.edit"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["native.transaction.row.duplicate"].exists)
         XCTAssertTrue(app.buttons["native.transaction.row.trash"].exists)
         app.buttons["native.transaction.row.select"].tap()
 
-        // A row with a menu can report another control type, so find it by identifier alone.
         let selected = app.descendants(matching: .any)[identities[0]]
         XCTAssertTrue(selected.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(selected.value as? String, "Selected")
         let second = app.descendants(matching: .any)[identities[1]]
         XCTAssertTrue(second.waitForExistence(timeout: shellTimeout))
-        // The summary, day header and selection actions put this row under the floating tab bar.
         for _ in 0..<4 where second.frame.maxY >= app.tabBars.firstMatch.frame.minY { app.swipeUp() }
         second.tap()
         XCTAssertEqual(second.value as? String, "Selected")
@@ -301,8 +287,6 @@ final class NativeRecordPageTests: XCTestCase {
             app.navigationBars["Record"].buttons.firstMatch.tap()
         }
     }
-
-    // MARK: - Steps
 
     func openFirstRecord(_ app: XCUIApplication) {
         app.shellRootControl(.transactions).tap()

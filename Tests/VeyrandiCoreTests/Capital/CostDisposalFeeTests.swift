@@ -25,7 +25,6 @@ struct CostDisposalFeeTests {
         ])
         let result = try CostBasisEngine.dispose(
             fixture.sell(quantity: "4", gross: "100", fees: "2"), inventory: inventory, policy: .average)
-        // The average cost is 100 / 10 = 10 per unit, so 4 units carry 40.
         try expect(result, basis: "40", net: "98", gain: "58")
     }
 
@@ -36,7 +35,6 @@ struct CostDisposalFeeTests {
         let result = try CostBasisEngine.dispose(
             fixture.sell(quantity: "5", gross: "90", fees: "5"), inventory: fixture.inventory([first, second]),
             policy: .selectedLots, selected: [fixture.selection(second, "3"), fixture.selection(first, "2")])
-        // 3 units at 12 and 2 units at 10 carry 36 + 20.
         try expect(result, basis: "56", net: "85", gain: "29")
     }
 

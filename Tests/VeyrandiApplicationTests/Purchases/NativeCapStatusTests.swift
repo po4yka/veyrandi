@@ -3,8 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// Cap status with F-035 budget logic: the category and its subcategories, consumption parts, actuals up to today, and
-/// conversion with the rate of today.
 @Suite("Native cap status: period, actuals up to today, subcategories, fees, and other currencies")
 struct NativeCapStatusTests {
     let fixture: NativePurchaseFixture
@@ -23,7 +21,6 @@ struct NativeCapStatusTests {
     func monthlyStatus() throws {
         let (book, _) = try fixture.book([
             .init(amount: "30.00", day: fixture.day(10, 1), category: fixture.shopping),
-            // After today (20 Oct): accepted, but outside the spending of today.
             .init(amount: "25.00", day: fixture.day(10, 31), category: fixture.shopping),
             .init(amount: "10.00", day: fixture.day(10, 20), category: fixture.shopping, purpose: .refund),
             .init(amount: "99.00", day: fixture.day(9, 30), category: fixture.shopping),
@@ -33,7 +30,6 @@ struct NativeCapStatusTests {
         ])
         let monthly = try status(book, limit: "100.00", today: fixture.day(10, 20))
         #expect(monthly.period == (try FinancialDateRange(start: fixture.day(10, 1), end: fixture.day(10, 31))))
-        // 30.00 − 10.00 = 20.00; the 25.00 of 31 Oct waits for its day.
         #expect(monthly.spent == .value(try fixture.money("20.00")))
         #expect(monthly.over == nil)
         #expect(monthly.left == (try fixture.money("80.00")))
@@ -63,7 +59,6 @@ struct NativeCapStatusTests {
             .init(amount: "5.00", day: fixture.day(10, 3), category: fixture.shopping, purpose: .fee),
             .init(amount: "8.00", day: fixture.day(10, 4), category: fixture.clothes, purpose: .refund),
         ])
-        // 40.00 + 5.00 − 8.00 = 37.00.
         let cap = try status(book, limit: "100.00", today: fixture.day(10, 14))
         #expect(cap.spent == .value(try fixture.money("37.00")))
         #expect(cap.left == (try fixture.money("63.00")))
@@ -75,7 +70,6 @@ struct NativeCapStatusTests {
             .init(amount: "30.00", day: fixture.day(10, 2), category: fixture.shopping),
             .init(amount: "15.00", day: fixture.day(10, 3), category: fixture.shopping, state: .archived),
         ])
-        // 30.00 + 15.00: archiving keeps the financial effect.
         let cap = try status(book, limit: "100.00", today: fixture.day(10, 14))
         #expect(cap.spent == .value(try fixture.money("45.00")))
         #expect(cap.left == (try fixture.money("55.00")))
@@ -92,7 +86,6 @@ struct NativeCapStatusTests {
         ])
         let rate = try fixture.rate(.usd, .eur, "0.92", on: fixture.day(10, 14))
         let converted = try status(book, limit: "100.00", today: fixture.day(10, 14), rates: [rate])
-        // 30.00 + 20.00 × 0.92 − 10.00 × 0.92 = 30.00 + 18.40 − 9.20 = 39.20.
         #expect(converted.spent == .value(try fixture.money("39.20")))
         #expect(converted.left == (try fixture.money("60.80")))
     }

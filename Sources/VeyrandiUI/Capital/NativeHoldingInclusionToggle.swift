@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The linked position account of a holding, and the choice to count it in net worth or leave it out.
-    /// Records, cost and cash stay as entered.
     struct NativeHoldingInclusionToggle: View {
         let source: InvestmentHoldingPlan
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

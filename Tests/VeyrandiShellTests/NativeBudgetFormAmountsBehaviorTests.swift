@@ -5,7 +5,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The amounts that the budget editor saves and checks, from the exact texts that a person typed.
 @Suite("Budget form amounts")
 struct NativeBudgetFormAmountsBehaviorTests {
     private func eur(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
@@ -29,7 +28,6 @@ struct NativeBudgetFormAmountsBehaviorTests {
         value.rollover = .positiveOnly
         let capped = try #require(NativeBudgetFormAmounts.save(value, texts: texts, locale: englishLocale))
         #expect(capped.cap == (try eur("100")))
-        // The preparation refuses a cap that is not positive, so Save does not offer it.
         let zeroCap = NativeBudgetFormAmounts.Texts(limit: "250.75", cap: "0", envelopes: [:])
         #expect(NativeBudgetFormAmounts.save(value, texts: zeroCap, locale: englishLocale) == nil)
         let uncapped = NativeBudgetFormAmounts.Texts(limit: "250.75", cap: "", envelopes: [:])
@@ -137,7 +135,6 @@ struct NativeBudgetFormAmountsBehaviorTests {
         #expect(shown.count == 3)
         #expect(shown[ids[0]] == .init(row: below, hint: below))
         #expect(shown[ids[1]] == .init(row: "Not valid: ab", hint: "Cafe: Amount is missing or not a number."))
-        // The third category is not in the list, so its texts have no name.
         #expect(shown[ids[2]]?.row == "No limit")
         #expect(shown[ids[2]]?.hint.hasSuffix("Enter a limit above zero.") == true)
         #expect(shown[ids[2]]?.hint.contains("Groceries") == false)

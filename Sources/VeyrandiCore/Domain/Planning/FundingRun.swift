@@ -17,8 +17,6 @@ public struct FundingRun: Hashable, Sendable {
     public let outstanding: [EntityID<FundingAllocation>: Money]
     public let actualCoverage: [FundingActualCoverage]
     public let gaps: Set<FundingGap>
-    /// Records whose accepted funding consumption does not count, because the record was removed or corrected
-    /// below its consumed total. The money stays allocated; show each as a gap. It does not block acceptance.
     public let inactiveConsumption: Set<ScopedReference<EventComponent>>
     public let netCash: ExactQuantity
     public let available: Money

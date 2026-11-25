@@ -2,8 +2,6 @@ import Foundation
 import FoundationModels
 public import VeyrandiApplication
 
-/// The on-device route. The exact parser finds the items, amounts, and dates; the on-device model only proposes a
-/// name, a kind, and a category for each passage. Without a ready model the parser result is used unchanged.
 public actor FoundationModelsCaptureExtractor: NativeCaptureExtractor {
     public init() {}
 
@@ -28,7 +26,6 @@ public actor FoundationModelsCaptureExtractor: NativeCaptureExtractor {
         } catch is CancellationError {
             throw NativeCaptureFailure.cancelled
         } catch {
-            // A model failure leaves the exact parser result. It never blocks the review.
             return baseline
         }
     }

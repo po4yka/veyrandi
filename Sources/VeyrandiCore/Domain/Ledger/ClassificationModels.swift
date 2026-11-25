@@ -3,8 +3,6 @@ public import Foundation
 public enum CategoryApplicability: String, Hashable, Sendable {
     case expense, income, both
 
-    /// Expense, fee, refund and outgoing interest components take expense categories; income and incoming
-    /// interest components take income categories. `both` accepts either side. Every other purpose takes no category.
     public func permits(_ purpose: ComponentPurpose, direction: TransferDirection) -> Bool {
         let side: Self
         switch purpose {
@@ -17,20 +15,14 @@ public enum CategoryApplicability: String, Hashable, Sendable {
     }
 }
 
-/// The Lucide icon of a category (DESIGN.md section 2). The raw value is the asset name, and `tag` is the icon of a
-/// category that has no choice. Uncategorized has no category, so its dashed icon is not a case here.
 public enum CategoryIcon: String, Hashable, Sendable, CaseIterable {
     case tag, house, shoppingBasket = "shopping-basket", utensils, bus, calendarSync = "calendar-sync"
     case heartPulse = "heart-pulse", receiptText = "receipt-text", plane
 }
 
-/// The identity color of a category, from the category color set of DESIGN.md section 9, in table order. A person
-/// chooses one of these only; Uncategorized has no category, so its grey is not a case here.
 public enum CategoryColor: String, Hashable, Sendable, CaseIterable {
     case housing, eating, fees, groceries, transport, travel, subscriptions, health
 
-    /// The color of a new category: the first color in table order that no category uses, else the color that the
-    /// fewest categories use, first in table order on a tie.
     public static func next(after used: some Sequence<Self>) -> Self {
         var counts = Dictionary(uniqueKeysWithValues: allCases.map { ($0, 0) })
         for color in used { counts[color, default: 0] += 1 }
@@ -39,7 +31,6 @@ public enum CategoryColor: String, Hashable, Sendable, CaseIterable {
 }
 
 extension LedgerCatalog {
-    /// The color of the next new category of this space; removed categories do not hold a color.
     public var nextCategoryColor: CategoryColor {
         CategoryColor.next(after: categories.filter(\.metadata.state.isActive).map(\.color))
     }
@@ -164,7 +155,6 @@ public struct ClassificationSplit: Hashable, DomainEntity {
     public let component: ScopedReference<EventComponent>
     public let amount: Money
     public let category: ScopedReference<Category>?
-    /// What this part was for, when the person wrote it. The record note stays on the event.
     public let note: String?
 
     public init(
@@ -219,8 +209,6 @@ public struct TagLink: Hashable, Sendable {
         self.tag = tag
     }
 
-    /// Checks that each tag is linked once per target and not again at a level below a target that already
-    /// carries it (event, then component, then split).
     public static func validateUnique(_ links: [TagLink], events: [LedgerEvent]) throws {
         guard Set(links).count == links.count else { throw DomainValidationError.invalidValue("duplicate tag link") }
         var parentOfComponent: [EntityID<EventComponent>: ClassificationTarget] = [:]
@@ -306,7 +294,6 @@ public struct ClassificationRule: Hashable, DomainEntity {
     public static let stableTag = "ClassificationRule"
     public let id: EntityID<ClassificationRule>
     public let metadata: RecordMetadata
-    /// Lower rank wins, as for a budget rule `rank`. The funding `priority` orders the other way: higher first.
     public let rank: Int
     public let conditions: [RuleCondition]
     public let action: RuleAction
@@ -334,9 +321,6 @@ public struct ClassificationRule: Hashable, DomainEntity {
         self.action = action
     }
 
-    /// Input contains rules already matched to the candidate. Archived and trashed rules are disabled.
-    /// Lower rank wins. Actions of equal rank merge: tags are united, exclusion is on when any action
-    /// is on, and categories and account units must agree or be absent, otherwise the result is a conflict.
     public static func resolveMatched(_ rules: [Self]) throws -> RuleAction? {
         guard Set(rules.map(\.metadata.spaceID)).count <= 1 else {
             throw DomainValidationError.scopeMismatch

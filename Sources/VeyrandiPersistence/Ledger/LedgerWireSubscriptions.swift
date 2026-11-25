@@ -173,7 +173,6 @@ struct LedgerWireSubscriptionProfile: Codable {
     }
     let website: String?
     let usage: Usage?
-    /// `standard`, `off`, or a whole number of days before a charge.
     let reminder: String
     struct Cancellation: Codable {
         let day: LedgerWireDay
@@ -202,7 +201,6 @@ struct LedgerWireSubscriptionProfile: Codable {
     func value() throws -> SubscriptionProfile {
         guard let kind = SubscriptionKind(rawValue: kind) else { throw LedgerPersistenceError.invalidArchive }
         let usage = try self.usage.map { SubscriptionUsageAnswer(inUse: $0.inUse, day: try $0.day.value()) }
-        // A stored website that no longer reads as a URL is damage, not an empty field.
         let url = try website.map { text in
             guard let url = URL(string: text) else { throw LedgerPersistenceError.invalidArchive }
             return url

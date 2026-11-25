@@ -18,9 +18,6 @@ extension NativeSharingService {
         do { return try services.crypto.open(record, with: secret) } catch { throw NativeSharingError.mismatch }
     }
 
-    // MARK: Rules
-
-    /// A person who left has no place on the share but kept the key, so the book key rotates. Expired invitations end.
     func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws {
         guard let kit = try await services.keys.kit(spaceID: spaceID),
             let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
@@ -44,7 +41,6 @@ extension NativeSharingService {
         }
     }
 
-    /// The Core rule for an invitation: the inviter holds the right now, and offers no more than the inviter holds.
     func validateTerms(
         role: NativeSpaceRole, spaceID: SpaceID, invitationID: UUID, at instant: Date, expiresAt: Date
     ) throws {

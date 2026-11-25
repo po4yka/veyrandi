@@ -2,13 +2,10 @@ public import Foundation
 public import Observation
 public import VeyrandiApplication
 
-/// User-owned file sync as Settings shows it: the folder, the state of the file, and the one code that opens it.
 @MainActor @Observable
 public final class NativeFileSyncSession {
     public struct Services: Sendable {
-        /// Encrypts every own book of this device under the code.
         let seal: @Sendable (NativeBackupRecoveryCode) async throws -> Data
-        /// The code of file sync on this device, made at the first upload. It lives in the device-only Keychain.
         let code: @Sendable () async throws -> NativeBackupRecoveryCode
         public init(
             seal: @escaping @Sendable (NativeBackupRecoveryCode) async throws -> Data,
@@ -71,7 +68,6 @@ public final class NativeFileSyncSession {
         }
     }
 
-    /// Forgets the folder. The file stays in it.
     public func forget() {
         guard !writing else { return }
         folderVersion += 1
@@ -93,7 +89,6 @@ public final class NativeFileSyncSession {
         if !Task.isCancelled, version == folderVersion, previous == state { status = result }
     }
 
-    /// `replacing` is the explicit choice after another device changed the file.
     public func upload(replacing: Bool = false) async {
         if !loaded { await load() }
         guard let folder, !busy else { return }
@@ -102,8 +97,6 @@ public final class NativeFileSyncSession {
         defer { busy = false }
         do {
             let sealed = try await services.seal(try await services.code())
-            // The person changed or forgot the folder during the seal. Nothing goes to the old folder, and its
-            // state does not become the state of the new one.
             guard folderVersion == version else { return }
             writing = true
             defer { writing = false }
@@ -153,6 +146,5 @@ public final class NativeFileSyncSession {
         return try NativeFileSync.upload(sealed, to: folder, after: previous, at: Date(), replacing: replacing)
     }
 
-    /// Read only to show the code once, or to restore the file on this device.
     public func code() async -> NativeBackupRecoveryCode? { try? await services.code() }
 }

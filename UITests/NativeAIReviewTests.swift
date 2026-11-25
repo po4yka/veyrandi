@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// Manual periodic reviews: Generate sends one run per period through Ask AI; the next tap opens that run.
 extension NativeEntryTests {
     private func openReviews(_ app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -33,7 +32,6 @@ extension NativeEntryTests {
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.contains("Monthly review") && row.label.contains("Monthly"), row.label)
 
-        // Generate leaves Settings and sends the review question through Ask AI.
         row.tap()
         let generate = app.buttons["native.ai.review.generate"]
         XCTAssertTrue(generate.waitForExistence(timeout: shellTimeout))
@@ -44,7 +42,6 @@ extension NativeEntryTests {
         XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Review my finances for this month."].exists)
 
-        // The same period now opens its run and sends nothing, also after a relaunch.
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         openReviews(app)

@@ -1,7 +1,5 @@
 import XCTest
 
-/// The sheets and dialogs that a Section in a trip or a transaction presents stay open until the person closes them.
-/// An example book.
 @MainActor
 final class NativeSectionSheetTests: XCTestCase {
     func testTripConverterStaysOpen() async {
@@ -86,7 +84,6 @@ final class NativeSectionSheetTests: XCTestCase {
         element.tap()
     }
 
-    /// The element appears and is still there two seconds later: a sheet that closes itself does so at once.
     private func stays(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), file: file, line: line)
         XCTAssertFalse(element.waitForNonExistence(timeout: 2), "The sheet closed itself.", file: file, line: line)

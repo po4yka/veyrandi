@@ -152,7 +152,6 @@ extension XCTestCase {
             } else {
                 distance = (searchUpward ? 1 : -1) * viewport.height * 0.4
             }
-            // A button, switch, menu, picker, or DatePicker under the press takes the drag, so it starts in free space.
             let window = app.windows.firstMatch.frame
             guard let blocked = corePressBlockers(in: app, viewport: viewport) else {
                 pressFailure = "no scroll container under viewport \(viewport) takes touches"
@@ -165,8 +164,6 @@ extension XCTestCase {
                 full.map { ($0, distance) }
                 ?? ShellRootPanGeometry.shortenedStart(
                     viewport: viewport, upward: distance < 0, blocked: pressBlocked, distance: distance)
-            // Rows that tile the viewport leave no free box. A fast drag then starts away from the control and breaks
-            // from a Menu row before the Menu reacts; this pass only, because tiled rows are not the overshoot case.
             let tiled = pan == nil
             let rowStart = ShellRootPanGeometry.startTarget(
                 viewport: viewport, upward: distance < 0, blocked: rendered ? [frame] : [], distance: distance)
@@ -184,7 +181,6 @@ extension XCTestCase {
             if tiled {
                 start.press(forDuration: 0.1, thenDragTo: end)
             } else {
-                // A slow drag with a hold moves the list by the computed distance, without momentum.
                 start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
             }
         }
@@ -200,12 +196,8 @@ extension XCTestCase {
                 + "navigation bars: \(app.navigationBarFacts); \(pressFailure)")
     }
 
-    /// Interactive frames in the scroll container under the viewport, read from one snapshot. The container excludes
-    /// a covered root screen behind a full-screen host; `nil` means that no container under the viewport takes touches.
     private func corePressBlockers(in app: XCUIApplication, viewport: CGRect) -> [CGRect]? {
         let containers = app.collectionViews.allElementsBoundByIndex + app.scrollViews.allElementsBoundByIndex
-        // A full-screen Form reports isHittable false for itself, but its visible buttons, switches or cells are
-        // hittable; the covered root behind it has none.
         let candidates = containers.filter { container in
             container.frame.intersects(viewport)
                 && (container.isHittable
@@ -225,7 +217,6 @@ extension XCTestCase {
         ]
         var frames: [CGRect] = []
         func visit(_ node: any XCUIElementSnapshot) {
-            // The native scroll indicator is an Other element whose accessibility value is a percentage.
             let indicator = node.elementType == .other && (node.value as? String)?.hasSuffix("%") == true
             if interactive.contains(node.elementType) || indicator { frames.append(node.frame) }
             node.children.forEach(visit)

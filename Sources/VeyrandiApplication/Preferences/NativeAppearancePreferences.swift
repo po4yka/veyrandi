@@ -4,16 +4,13 @@ public enum NativeAppearanceMode: String, CaseIterable, Hashable, Sendable {
     case system, light, dark
 }
 
-/// The palettes of docs/design/color-tokens.json, in its order; the first is the default (DESIGN.md section 9).
 public enum NativePalette: String, CaseIterable, Hashable, Sendable, Codable {
     case slate, sage, stone, graphite
 }
 
-/// Person-owned presentation choices. These do not change ledger values or access authority.
 public struct NativeAppearancePreferences: Hashable, Sendable {
     public let mode: NativeAppearanceMode
     public let palette: NativePalette
-    /// The results of DESIGN.md section 10 play a haptic. Native controls keep their own feedback.
     public let haptics: Bool
     public let revision: Revision
 

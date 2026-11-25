@@ -94,7 +94,6 @@ extension FXProviderClient {
         return "https://api.frankfurter.dev/v2/rates"
     }
 
-    /// The query parameter that selects a day, or nil when the source takes the day in its path or its window.
     private func dateParameter(_ query: FXQuery) -> String? {
         switch source {
         case .cbr: return "date_req"
@@ -127,7 +126,6 @@ extension FXProviderClient {
     }
 }
 
-/// Query items are percent-encoded outside the unreserved set, so a credential with `+`, `&` or `%` stays one value.
 enum FXQueryEncoding {
     private static let unreserved = CharacterSet(
         charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")

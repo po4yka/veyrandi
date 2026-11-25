@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Group order is part of the report contract: calendar order for days, code order for currencies,
-/// declaration order for purposes, and id order for references with the absent key first.
 @Suite struct FinancialReportGroupOrderTests {
     private struct Setup {
         let base: FinancialEngineFixture
@@ -102,7 +100,6 @@ import VeyrandiCore
         let purposes: [ComponentPurpose] = [.refund, .fee, .income, .expense]
         let events = try purposes.map { try setup.event($0) }
         let keys = try setup.groups(events, by: .purpose)
-        // Declaration order is expense, income, fee, refund; the names alone would sort fee before income.
         #expect(keys == [.purpose(.expense), .purpose(.income), .purpose(.fee), .purpose(.refund)])
     }
 

@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The saved templates of the book in the Add chooser. A template opens a prefilled form.
     struct NativeAddTemplatesSection: View {
         let entry: NativeEntrySession
         let today: FinancialDate?
@@ -42,7 +41,6 @@
         }
     }
 
-    /// Import a bank file from Add. The file can name new accounts, so it needs no account first.
     struct NativeAddImportSection: View {
         @State private var importing = false
 
@@ -63,7 +61,6 @@
         }
     }
 
-    /// Settings › Import a bank file.
     struct NativeSettingsImportButton: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var importing = false

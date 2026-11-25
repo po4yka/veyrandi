@@ -12,7 +12,6 @@ struct NativePortfolioReviewTests {
             valuationInstant: fixture.instant, timeZone: TimeZone(identifier: "UTC") ?? .gmt)
     }
 
-    /// Two owned assets: A worth 300 and B worth 100, so A has 75 percent and B has 25 percent.
     private func twoAssets(_ fixture: NativeLedgerFixture, priceB: Bool = true) throws -> FinancialEngineRead {
         var book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
         for (name, price) in [("A", "30"), ("B", priceB ? "10" : "")] {
@@ -69,7 +68,6 @@ struct NativePortfolioReviewTests {
         #expect(review.total == (try Money("400", currency: .eur)))
         #expect(review.lines[0].currentWeight == (try ExactRational(ExactDecimal("0.75"))))
         #expect(review.lines[0].target == (try ExactDecimal("0.5")))
-        // Half of 400 is 200: sell 100 of A, buy 100 of B.
         #expect(review.lines[0].adjustment == (try Money("-100", currency: .eur)))
         #expect(review.lines[1].adjustment == (try Money("100", currency: .eur)))
         let balance = try read.ledger.balance(for: fixture.sourceOpening.accountUnit, asOf: fixture.day).basis
@@ -191,7 +189,6 @@ struct NativeNoncashTests {
             fixture, fixture.read(next), { $0.name = "Family note" }, value: "200", direction: .liability)
         next = try next.applying(loan.command, at: fixture.instant).book
         let value = try capital(fixture, next)
-        // 600 of cash, half of 1000 owned, and 200 owed.
         #expect(value.netWorth == (try Money("900", currency: .eur)))
         #expect(value.assetTotal == (try Money("1100", currency: .eur)))
         #expect(value.liabilityTotal == (try Money("200", currency: .eur)))
@@ -240,9 +237,7 @@ struct NativeNoncashTests {
             try position.ownedValue(asOf: .init(year: 2026, month: 8, day: 31))?.value == .init(ExactDecimal("1000")))
         #expect(try position.ownedValue(asOf: .init(year: 2026, month: 8, day: 9)) == nil)
         let monthly = try capital(fixture, two).monthly
-        // Today states 600 of cash and the latest value, 1500.
         #expect(monthly.last?.netWorth == (try Money("2100", currency: .eur)))
-        // A command that drops a valuation is refused, so the first value cannot be lost.
         let dropped = try NoncashPosition(
             id: position.id, metadata: position.metadata, definition: position.definition,
             valuations: [position.valuations[1]])
@@ -316,7 +311,6 @@ struct NativeNoncashTests {
         let two = try one.applying(edit.command, at: fixture.instant).book
         #expect(two.capital.noncash[0].definition.name == "Renamed")
         #expect(two.capital.noncash[0].valuations.count == 1)
-        // The replayed identity is accepted once; a new command on the old revision is a conflict.
         #expect(try two.applying(edit.command, at: fixture.instant).replayed)
         let stale = try prepare(
             fixture, fixture.read(one), { $0.name = "Other" }, value: nil, source: one.capital.noncash[0])

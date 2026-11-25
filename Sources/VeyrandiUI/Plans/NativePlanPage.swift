@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One plan: its facts, Edit, Archive or Restore, and for a purchase plan the wishlist state. Bought links a
-    /// confirmed expense of the space; nothing here moves money.
     struct NativePlanPage: View {
         let planID: UUID
         @Environment(\.nativeLifeSession) private var life
@@ -78,8 +76,6 @@
             .nativeLifeWriteFailure($retry, session: life)
         }
 
-        /// A decision owns the bought state of its plan, so a plan with one shows the decision in place of the
-        /// wishlist actions.
         @ViewBuilder private func purchaseSections(_ plan: NativePlan) -> some View {
             let wait = purchases.flatMap { NativePurchasePlans.decision(for: plan.id, in: $0.book) }
             if purchases?.loaded == true {
@@ -138,7 +134,6 @@
             }
         }
 
-        /// The linked record of a bought plan, or a notice when it is no longer an effective expense.
         @ViewBuilder private func confirmed(_ event: EntityID<LedgerEvent>) -> some View {
             if let record = confirmedRecord(event) {
                 LabeledContent {
@@ -232,7 +227,6 @@
             }
         }
 
-        /// Opens the form with a copy: new identities, no links, funding, payments or revisions.
         private func duplicate(_ plan: NativePlan) {
             let localizer = Localizer(locale: locale)
             let name = String(localizer("Copy of \(plan.name)").prefix(80)).trimmingCharacters(in: .whitespaces)
@@ -241,7 +235,6 @@
         }
     }
 
-    /// Mark bought: the recent effective expenses of the space that no other plan links. No new expense is made.
     struct NativeWishlistBoughtSheet: View {
         let planID: UUID
         @Environment(\.nativeLifeSession) private var life
@@ -322,7 +315,6 @@
     }
 
     extension NativePlanPage {
-        /// The form reports its save here, so the page shows Undo.
         fileprivate func withUndo(_ route: NativePlanFormRoute) -> NativePlanFormRoute {
             var route = route
             route.saved = { undo = $0 }

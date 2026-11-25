@@ -2,8 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A synthetic book: income 100.25 on 24 Sep 2026; expenses 12.50 Groceries (24 Sep), 30 Transport (25 Sep),
-/// 7.50 Groceries (28 Sep), all in EUR.
 struct NativeStoryFixture {
     let base: NativeEntryFixture
     let book: LedgerBook

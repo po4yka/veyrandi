@@ -26,12 +26,10 @@ public enum InvestmentEngine {
             return .init(holding: holding, cost: cost, valuation: nil)
         }
         try CapitalReconciliation.requireMatching(holding: position, history: history)
-        // After a conversion the holding is of the target asset, so the quotes of that asset price it.
         let priced = position.pricedAsset(source: asset, assets: assets)
         let valuationContext = try context.capturing(CapitalArithmetic.inputs(priced.quotes))
         let policy = try ValuationQuotePolicy(
             asOfInstant: instant, maximumAgeBySource: priced.maximumAgeBySource, explicitQuote: priced.selectedQuote)
-        // A retained observation does not grant implicit selection. Zero owned quantity still values to zero.
         let quotes = priced.selectedQuote == nil ? [] : priced.quotes
         let valuation = try ValuationEngine.evaluate(
             holding: position, quotes: quotes, policy: policy, context: valuationContext, currentBasis: read.basis)

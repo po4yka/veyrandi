@@ -1,6 +1,5 @@
 import Darwin
 
-/// Static paths and distinct signed speeds make each orbit an independent moving layer.
 private struct OrbOrbit {
     let radius: Double
     let yaw: Double

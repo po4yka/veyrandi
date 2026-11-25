@@ -1,10 +1,7 @@
 import XCTest
 
-/// The record rules that the owner decided on 2026-11-08: a transfer part in a split, the shares of a split refund,
-/// and the credited amount of a foreign refund.
 @MainActor
 extension NativeRecordPageTests {
-    /// Owner decision 2026-11-08: a split part can move money to another account; it is not spending.
     func testSplitPartMovesMoneyToAnotherAccount() async {
         let app = launchShell(args)
         await createAccount(app)
@@ -17,7 +14,6 @@ extension NativeRecordPageTests {
         first.tap()
         guard waitForNativeKeyboard(in: app) else { return }
         first.typeText("35")
-        // On an iPad the split form is a small sheet, and the keyboard bar takes the first tap outside the field.
         closeKeyboard(app)
         let remainder = app.buttons["native.record.split.remainder.1"]
         scrollTo(remainder, in: app)
@@ -30,7 +26,6 @@ extension NativeRecordPageTests {
         transfer.tap()
         XCTAssertTrue(use.label.contains("Savings"), use.label)
         app.buttons["native.record.split.confirm"].tap()
-        // The Parts section names its rows with its own identifier, so the row is found by its text.
         XCTAssertTrue(app.staticTexts["Parts"].waitForExistence(timeout: shellTimeout))
         let part = app.descendants(matching: .any).matching(
             NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Transfer to Savings · EUR", "€25.00")
@@ -39,7 +34,6 @@ extension NativeRecordPageTests {
         attach(app, "Split with a transfer part")
     }
 
-    /// Owner decision 2026-11-08: the refund of a split purchase starts with the purchase shares.
     func testRefundOfASplitPurchaseStartsWithItsShares() async {
         let app = launchShell(args)
         await createAccount(app)
@@ -51,7 +45,6 @@ extension NativeRecordPageTests {
         first.tap()
         guard waitForNativeKeyboard(in: app) else { return }
         first.typeText("45")
-        // On an iPad the split form is a small sheet, and the keyboard bar takes the first tap outside the field.
         closeKeyboard(app)
         let remainder = app.buttons["native.record.split.remainder.1"]
         scrollTo(remainder, in: app)
@@ -79,7 +72,6 @@ extension NativeRecordPageTests {
         XCTAssertTrue(net.label.contains("€40.00"), net.label)
     }
 
-    /// Owner decision 2026-11-08: a refund of a foreign purchase moves the amount that the bank credited.
     func testForeignRefundMovesTheCreditedAmount() async {
         let app = launchShell(args)
         await createAccount(app)

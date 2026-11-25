@@ -129,7 +129,6 @@ struct NativePendingRestoreCaptureTests {
         let review = try NativeReviewedLocalRestore.prepare(
             archive: archive, registry: fixture.registryRead, authority: .selectedBook(source.basis),
             names: ["Synthetic pending private copy"])
-        // Opaque storage/capture boundary only. Real authenticated cipher proof is in Integration tests.
         let intent = try NativeProtectedLocalRestore(
             identity: .init(operationID: review.operationID, sourceArtifactID: UUID()),
             registryBasis: fixture.registryRead.basis, sourceSpaceID: fixture.space,

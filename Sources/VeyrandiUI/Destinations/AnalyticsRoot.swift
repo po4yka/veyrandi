@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Dated reports resolve their exact totals and source records from the accepted local ledger.
     struct AnalyticsRoot: View {
         @Environment(\.nativeAnalytics) private var analytics
         @Environment(ShellState.self) private var shell
@@ -12,7 +11,6 @@
         var body: some View {
             List {
                 NativeRootHeader(period: analytics.map { AnyView(NativeAnalyticsRootPeriodRow(session: $0)) })
-                // The lead is one figure: it sits on the open page.
                 if let analytics { NativeAnalyticsLead(session: analytics).lumenOpenRows() }
                 Group {
                     if let analytics {
@@ -48,7 +46,6 @@
                 .lumenListRows()
             }
             .accessibilityIdentifier("native.analytics.results")
-            // No session gives no row: the collapsed bar shows no period.
             .transformPreference(NativeRootPeriodName.self) { name in
                 if analytics == nil { name = "" }
             }

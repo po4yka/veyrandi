@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiApplication
 
-/// An inbox row names the kind of its notification with a glyph (DESIGN.md section 12).
 struct NativeNotificationInboxTests {
     @Test func eachOwnedRequestHasItsKind() {
         #expect(NativeInboxEntry.Kind(identifier: "dev.po4yka.veyrandi.upcoming-due.due.x") == .due)

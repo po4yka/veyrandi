@@ -43,8 +43,6 @@ struct SubscriptionCostState {
         guard let current = terms.first(where: { $0.effective.contains(date) }),
             let recurrence = recurrences.first(where: { $0.terms.effective.contains(date) })
         else {
-            // Terms that all ended before the date mean the subscription costs nothing then; a hole or a start
-            // after the date stays unknown.
             let termsEnded = !terms.isEmpty && terms.allSatisfy { $0.effective.end < date }
             let recurrencesEnded = !recurrences.isEmpty && recurrences.allSatisfy { $0.terms.effective.end < date }
             if termsEnded && recurrencesEnded {

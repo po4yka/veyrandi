@@ -3,7 +3,6 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Capture and reviewed local file delivery confer no financial execution or source authority.
 public struct NativeDataExportServices: Sendable {
     let preparation: NativeDataDeliveryPreparation
     let verification: any NativeDataDeliveryVerifying
@@ -80,7 +79,6 @@ public final class NativeDataExportSession {
         do {
             let current = try await registry.read()
             let archive = try await capture(spaceIDs, Date(), format)
-            // The person left the page during the capture: that is a cancellation, not a failed file.
             guard ticket == generation else { throw CancellationError() }
             guard archive.books.map({ $0.source.basis.spaceID }) == spaceIDs else {
                 throw DomainValidationError.conflict

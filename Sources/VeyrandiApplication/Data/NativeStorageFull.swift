@@ -1,8 +1,6 @@
 import Foundation
 
-/// Finds a save that failed because the device storage is full: the file system, or SQLite under SwiftData.
 public enum NativeStorageFull {
-    /// SQLITE_FULL.
     private static let sqliteFull = 13
 
     public static func matches(_ error: any Error) -> Bool { matches(error as NSError, depth: 0) }

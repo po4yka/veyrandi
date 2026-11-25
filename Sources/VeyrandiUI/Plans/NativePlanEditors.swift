@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Routes one sheet of a plan page to its view.
     struct NativePlanSheetView: View {
         let sheet: NativePlanSheet
         let plan: NativePlan
@@ -29,7 +28,6 @@
         }
     }
 
-    /// The frame of a plan editor. A failed save keeps the input and says that nothing changed.
     struct NativePlanEditor<Content: View>: View {
         let title: LocalizedStringKey
         var message: LocalizedStringKey?
@@ -57,7 +55,6 @@
                     Text.shell(message).foregroundStyle(Color("OverviewNegative", bundle: .module))
                         .accessibilityIdentifier("native.plan.editor.message")
                 }
-                // A message says what to fix, so the general failure stays hidden while one shows.
                 if failed && message == nil {
                     Section {
                         Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .module))
@@ -101,7 +98,6 @@
     }
 
     extension NativeLifeSession {
-        /// Replaces one plan of the book through one save.
         func updatePlan(_ id: UUID, _ edit: (inout NativePlan) throws -> Void) async -> Bool {
             await update { book in
                 guard let index = book.plans.firstIndex(where: { $0.id == id }) else {
@@ -113,7 +109,6 @@
         }
     }
 
-    /// Adds or edits one cost. An empty price is a known cost with an unknown price.
     struct NativePlanCostForm: View {
         let plan: NativePlan
         let cost: NativePlanCost?
@@ -272,7 +267,6 @@
         }
     }
 
-    /// The currencies of the active units of the space, with the current one first.
     struct NativePlanCurrencyPicker: View {
         @Binding var selection: Currency?
         let extra: Currency?

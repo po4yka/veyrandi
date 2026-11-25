@@ -46,7 +46,6 @@
         }
     }
 
-    /// Keeps the stateful SwiftUI hierarchy intact while its own scene window applies the accepted mode.
     private struct NativeWindowAppearance: UIViewRepresentable {
         let mode: NativeAppearanceMode
 
@@ -79,7 +78,6 @@
     }
 
     public extension View {
-        /// Applies accepted person-owned choices to the scene, its sheets and the privacy-window anchor.
         @MainActor
         func nativeAppearance(_ session: NativeAppearanceSession?) -> some View {
             modifier(NativeAppearanceModifier(session: session))

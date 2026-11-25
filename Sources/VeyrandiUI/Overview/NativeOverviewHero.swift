@@ -3,9 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Cash flow hero of the Overview (docs/design/overview-visual-foundation.md, widget 1). The lead hero is
-    /// on the open page over the aurora, with no plate; a hero in the page flow sits on its card. The words, the
-    /// actions, and the accessible label come from `DifferenceCardContent`, as in the Difference card.
     struct NativeOverviewHero: View {
         let summary: DifferenceSummary
         let snapshot: NativeOverviewSnapshot
@@ -16,12 +13,10 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.dynamicTypeSize) private var textSize
-        // The loading placeholders grow with the text that they stand for, so the hero keeps its height on load.
         @ScaledMetric(relativeTo: .caption) private var captionLine: CGFloat = 14
         @ScaledMetric(relativeTo: .largeTitle) private var figureLine: CGFloat = 60
         @ScaledMetric(relativeTo: .title3) private var sentenceLine: CGFloat = 18
 
-        /// The lead hero at a standard text size: the current is between the figure and the summary text.
         private var open: Bool { surface == .lead && !textSize.isAccessibilitySize }
 
         var body: some View {
@@ -62,18 +57,12 @@
 
     }
 
-    // MARK: Layouts
-
     extension NativeOverviewHero {
-        /// The open hero: the caption and the figure, the current with the names of its two ends, then the summary
-        /// text. The current shows in each state, so the hero keeps its height; it has light only with complete
-        /// totals.
         fileprivate func openBody(_ content: DifferenceCardContent) -> some View {
             VStack(alignment: .leading, spacing: 14) {
                 summaryButton(content) {
                     VStack(alignment: .leading, spacing: 2) {
                         caption(content)
-                        // The line height of the figure, so a state word keeps the height of the hero.
                         figure(content).frame(minHeight: figureLine * 1.25)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,9 +71,7 @@
                     flow: content.state == .loading ? nil : flow, query: snapshot.query, mood: content.lumenMood,
                     amounts: showsAmounts(content), onOpen: { onIntent(.openDetail) }
                 )
-                // A wide window keeps the current the size of a phone hero.
                 .frame(maxWidth: 420)
-                // The summary button speaks this text; here it repeats for sight and touch only.
                 text(content)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -94,7 +81,6 @@
             }
         }
 
-        /// The stack: the caption, the figure, and the summary text, then the current with its names.
         fileprivate func stackBody(_ content: DifferenceCardContent) -> some View {
             VStack(alignment: .leading, spacing: 14) {
                 summaryButton(content) {
@@ -105,7 +91,6 @@
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                // The current shows on load with no light, so the hero keeps its height.
                 if content.state == .loading || flow != nil {
                     NativeOverviewHeroFlow(
                         flow: content.state == .loading ? nil : flow, query: snapshot.query, mood: content.lumenMood,
@@ -116,12 +101,10 @@
             }
         }
 
-        /// A sentence without the amounts of the two sides: the names under the current show them.
         private func showsAmounts(_ content: DifferenceCardContent) -> Bool {
             !content.sentences.contains { if case .flow = $0 { true } else { false } }
         }
 
-        /// The one button of the summary: it opens the detail, speaks the whole summary, and keeps the actions.
         private func summaryButton(
             _ content: DifferenceCardContent, @ViewBuilder label: () -> some View
         ) -> some View {
@@ -167,7 +150,6 @@
             }
         }
 
-        /// The figure with its motion: a new sign, currency, or state crossfades; a new value rolls its digits.
         private func figure(_ content: DifferenceCardContent) -> some View {
             figureContent(content)
                 .id(content.motionIdentity)
@@ -186,8 +168,6 @@
         }
 
     }
-
-    // MARK: Parts
 
     extension NativeOverviewHero {
         @ViewBuilder private func figureContent(_ content: DifferenceCardContent) -> some View {
@@ -217,7 +197,6 @@
             }
         }
 
-        /// A state that asks the person to act shows a warning mark before its word; a calm state shows the word only.
         private static func attentionGlyph(_ state: DifferenceCardContent.State) -> String? {
             switch state {
             case .error: "exclamationmark.triangle.fill"
@@ -226,7 +205,6 @@
             }
         }
 
-        /// The summary text while it loads: lines of the sentence width with the loading band.
         private var loadingText: some View {
             VStack(alignment: .leading, spacing: 9) {
                 ForEach([1.0, 0.86, 0.6], id: \.self) { fraction in
@@ -240,10 +218,8 @@
             }
         }
 
-        /// The month totals, only when they are complete, the amounts show, and one side is not zero.
         private var flow: NativeOverviewHeroTotals? { Self.flow(of: snapshot, hidden: hidden) }
 
-        /// The Cash flow readout repeats the month totals only when the hero cannot show them.
         static func showsFlow(of snapshot: NativeOverviewSnapshot, hidden: Bool) -> Bool {
             flow(of: snapshot, hidden: hidden) != nil
         }
@@ -257,7 +233,6 @@
                 !(income.amount.isZero && spending.amount.isZero),
                 !spending.amount.isNegative
             else { return nil }
-            // The same parts as the Categories strip, so one category has one color and one share on the screen.
             let parts = (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? []
             let known = parts.allSatisfy { $0.percent != nil }
             return NativeOverviewHeroTotals(
@@ -269,9 +244,6 @@
         }
     }
 
-    /// The lead hero sits on the open page over the aurora: no plate and no card. As it leaves the top of the
-    /// screen it falls back, slows, and fades, so the first card rises over it. Reduce Motion keeps the fade only;
-    /// an accessibility text size keeps the hero as it is. A hero in the page flow sits on the card of its block.
     private struct HeroSurface: ViewModifier {
         let lead: Bool
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -288,7 +260,6 @@
                         let leaving = phase == .topLeading ? -phase.value : 0
                         return
                             view
-                            // At an accessibility text size the hero is taller than the screen, so it never dims.
                             .opacity(large ? 1 : 1 - 0.55 * leaving)
                             .scaleEffect(moves ? 1 - 0.06 * leaving : 1, anchor: .bottom)
                             .offset(y: moves ? LumenHeroMotion.handOff * leaving : 0)

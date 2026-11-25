@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Spending by place: a report grouped by place gives one group for each referenced place and one for rows
-/// without a place. Refunds lower the net spending of their place, and excluded events add nothing.
 @Suite struct FinancialReportPlaceTests {
     private struct Setup {
         let base: FinancialEngineFixture
@@ -80,7 +78,6 @@ import VeyrandiCore
         #expect(group.expenses.value == (try decimal("25")))
     }
 
-    /// Groups use the place reference only; the shared name shows that no name matching joins them.
     @Test func twoPlacesWithOneNameStaySeparate() throws {
         let setup = try Setup()
         let first = try setup.place("Corner Supermarket")

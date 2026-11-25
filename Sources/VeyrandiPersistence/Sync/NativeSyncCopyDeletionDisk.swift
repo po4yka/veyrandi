@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// The unsettled copies of deleted spaces, next to the sync state. It holds identities, the space name and
-/// outcomes, no records.
 public actor NativeSyncCopyDeletionDisk: NativeSyncCopyDeletionStore {
     private let directory: URL
     private var file: URL { directory.appending(path: "copy-deletions.json") }

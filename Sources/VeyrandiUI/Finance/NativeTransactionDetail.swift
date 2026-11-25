@@ -52,7 +52,6 @@
         }
 
         private func content(_ event: LedgerEvent) -> some View {
-            // DESIGN.md section 6: the record and its classification first; the destructive action last.
             List {
                 Group {
                     Section {
@@ -128,7 +127,6 @@
             return ledger.book?.catalog.counterparties.first { $0.id == ref.id }
         }
 
-        /// Distinct names in record order; a reference without a catalog entry is left out.
         private func names(_ ids: [UUID], in names: [(id: UUID, name: String)]) -> String? {
             var seen = Set<UUID>()
             let values = ids.filter { seen.insert($0).inserted }.compactMap { id in names.first { $0.id == id }?.name }
@@ -214,7 +212,6 @@
     }
 
     extension NativeTransactionDetail {
-        /// A return or a retention keeps its purpose, deposit, account and currency when it is corrected.
         private func settlement(_ event: LedgerEvent) -> (kind: NativeDepositSettlementKind, deposit: LedgerEvent)? {
             guard let book = ledger.book, event.content.annotations.settles != nil,
                 let deposit = NativeDeposit.source(of: event, in: book)
@@ -235,7 +232,6 @@
             }
         }
 
-        /// The metadata form, or a closable notice when the record has no component or read to edit.
         @ViewBuilder private func metadataSheet(_ event: LedgerEvent) -> some View {
             if let read = ledger.financialRead, let component = event.components.first {
                 NativeRecordMetadataForm(event: event, read: read, component: component)
@@ -258,7 +254,6 @@
             }
         }
 
-        /// A record that the simple form cannot represent offers neither action.
         @ViewBuilder private func moreMenu(_ event: LedgerEvent) -> some View {
             let actions = NativeRecordMoreActions(event: event, hidden: hidden)
             let pdf = hidden ? nil : ledger.book.map { NativePDFDocument.record(event, book: $0, locale: locale) }
@@ -367,7 +362,6 @@
     }
 
     extension NativeTransactionDetail {
-        /// A Viewer sees the tags as text; a person who can write opens the tag list.
         @ViewBuilder private func tagsRow(_ tags: String?, catalogHasTags: Bool) -> some View {
             if !writable, let tags {
                 LabeledContent {

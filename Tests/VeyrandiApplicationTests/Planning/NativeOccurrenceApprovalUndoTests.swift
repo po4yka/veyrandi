@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A rule of EUR 40 on day 1 from 1 Oct 2026, paid from the source account of EUR 500.
 struct NativeOccurrenceApprovalUndoTests {
     private struct Context {
         let fixture: NativeEntryFixture
@@ -26,7 +25,6 @@ struct NativeOccurrenceApprovalUndoTests {
 
         var read: FinancialEngineRead { get throws { try fixture.read(book) } }
 
-        /// Each command gets a later instant and a new operation.
         mutating func stamp() -> NativeOccurrenceStamp {
             clock = clock.addingTimeInterval(60)
             return .init(operationID: UUID(), deviceID: fixture.device, instant: clock)
@@ -51,7 +49,6 @@ struct NativeOccurrenceApprovalUndoTests {
 
         var liveRecords: [LedgerEvent] { book.events.filter { $0.metadata.state.hasFinancialEffect } }
 
-        /// Approves the October payment and returns the receipt of that save.
         mutating func approve() throws -> NativeOccurrenceApproval {
             let before = book
             let prepared = try NativeOccurrenceCommands.approve(payment(), read: read, stamp: stamp())
@@ -76,7 +73,6 @@ struct NativeOccurrenceApprovalUndoTests {
         #expect(context.liveRecords.isEmpty)
         #expect(try context.balance() == opening)
         #expect(try context.payment() == pending)
-        // The record is in Trash, as after a record removal, and the receipt applies once.
         #expect(context.book.trash.flatMap(\.priorEvents).map(\.id) == [approval.record])
         #expect(throws: NativeOccurrenceCommands.ApprovalUndoRefusal.changed) {
             try NativeOccurrenceCommands.undoApproval(approval, read: context.read, stamp: context.stamp())
@@ -90,7 +86,6 @@ struct NativeOccurrenceApprovalUndoTests {
         let approval = try context.approve()
         #expect(approval.previous == nil)
         try context.undo(approval)
-        // No stored entry stays, so the calendar generates the slot as it did before the approval.
         #expect(stored(context.book).isEmpty)
         let rows = try NativeOccurrenceAgenda.occurrences(
             in: context.book, window: .init(start: context.day(10, 1), end: context.day(11, 30)),
@@ -98,7 +93,6 @@ struct NativeOccurrenceApprovalUndoTests {
         #expect(rows.map(\.status) == [.planned, .planned])
         #expect(rows.allSatisfy { $0.payments.isEmpty })
 
-        // The payment can be approved again, and that approval has its own Undo.
         let again = try context.approve()
         #expect(again.previous == nil)
         #expect(context.liveRecords.count == 1)
@@ -107,7 +101,6 @@ struct NativeOccurrenceApprovalUndoTests {
         #expect(try context.payment().status == .planned)
     }
 
-    /// A plan update alone cannot drop a stored entry: not one with an obligation, and not one with a live record.
     @Test(arguments: [true, false])
     func ledgerStillKeepsAnEntryThatIsInUse(approved: Bool) throws {
         var context = try Context()
@@ -182,14 +175,12 @@ struct NativeOccurrenceApprovalUndoTests {
         let before = context.book
         let prepared = try NativeOccurrenceCommands.approve(
             context.payment(), read: context.read, stamp: context.stamp())
-        // Not saved yet.
         #expect(throws: NativeOccurrenceCommands.ApprovalUndoRefusal.changed) {
             try NativeOccurrenceApproval.receipt(of: prepared, before: before, after: context.read)
         }
         try context.apply(prepared.command)
         try context.apply(
             NativeOccurrenceCommands.skip(context.payment(11), read: context.read, stamp: context.stamp()).command)
-        // Saved, but the plan has a newer change.
         #expect(throws: NativeOccurrenceCommands.ApprovalUndoRefusal.changed) {
             try NativeOccurrenceApproval.receipt(of: prepared, before: before, after: context.read)
         }

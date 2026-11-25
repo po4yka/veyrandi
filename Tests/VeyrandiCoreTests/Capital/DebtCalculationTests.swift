@@ -101,7 +101,6 @@ extension DebtCalculationTests {
         }
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
-        // Each debt alone stays within the 100 of the event; together they spend 120.
         for input in inputs { _ = try DebtEngine.evaluate(input, context: context, currentBasis: context.basis) }
         #expect(throws: DomainValidationError.outOfRange("global debt settlement cap")) {
             try DebtEngine.evaluatePortfolio(inputs, context: context, currentBasis: context.basis)

@@ -2,11 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// Synthetic spokes for previews only. By month: October EUR 36.89 and every other month EUR 12.98. By
-    /// subscription: Domain renewal EUR 286.92, Music streaming EUR 119.88, Cloud storage EUR 35.88 (12-month
-    /// totals). Flat: every month EUR 36.89. Many: 24 services whose 12-month totals run from EUR 3.99 to EUR 26.99
-    /// in steps of 1.00, a crowded plot. The plotted values are the same numbers as `Double`, for geometry only;
-    /// every label is a literal text.
     private enum RadialPlanPreview {
         static let months = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"]
         static let russianMonths = ["окт", "ноя", "дек", "янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен"]

@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The sheet frame of a life form: Cancel, a Save action that runs `save`, and the error line.
     struct NativeLifeFormFrame<Content: View>: View {
         let title: LocalizedStringKey
         let session: NativeLifeSession
@@ -51,7 +50,6 @@
         }
     }
 
-    /// Creates or edits a shopping list: its name, note, and currency. The currency is fixed after creation.
     struct NativeShoppingListForm: View {
         let session: NativeLifeSession
         let existing: NativeShoppingList?
@@ -99,7 +97,6 @@
         }
     }
 
-    /// The currency of a new list or window budget: the account currencies and the reporting currency.
     struct NativeLifeCurrencyPicker: View {
         @Binding var currency: Currency?
         let fallback: Currency?
@@ -117,7 +114,6 @@
         }
     }
 
-    /// An optional expense category picker with a None choice.
     struct NativeLifeCategoryPicker: View {
         let title: LocalizedStringKey
         let none: LocalizedStringKey
@@ -136,7 +132,6 @@
         }
     }
 
-    /// Active savings goals of the book, by target name.
     enum NativeLifeGoals {
         static func all(_ book: LedgerBook?) -> [(id: EntityID<SavingsGoal>, name: String)] {
             guard let book else { return [] }
@@ -155,7 +150,6 @@
         }
     }
 
-    /// An optional savings goal of the book.
     struct NativeLifeGoalPicker: View {
         let title: LocalizedStringKey
         @Binding var goal: EntityID<SavingsGoal>?
@@ -173,7 +167,6 @@
         }
     }
 
-    /// An optional habit of the life book that is not archived, or the habit that is already chosen.
     struct NativeLifeHabitPicker: View {
         let title: LocalizedStringKey
         let habits: [NativeHabit]

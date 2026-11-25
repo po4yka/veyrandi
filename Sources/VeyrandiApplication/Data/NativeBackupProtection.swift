@@ -9,7 +9,6 @@ public enum NativeBackupProtectionError: Error, Equatable, Sendable {
     case incompleteAttachments
 }
 
-/// The user keeps this secret separately from the encrypted artifact. It is never a Codable archive field.
 public struct NativeBackupRecoveryCode: Hashable, Sendable {
     private let bytes: Data
 
@@ -26,9 +25,7 @@ public struct NativeBackupRecoveryCode: Hashable, Sendable {
         self.bytes = bytes
     }
 
-    /// Read only for explicit user recovery review or copying the separate recovery code.
     public var displayText: String { bytes.base64EncodedString() }
-    /// Read only by the backup cryptography adapter. Never include it in an artifact or diagnostics.
     public var keyMaterial: Data { bytes }
 }
 
@@ -60,7 +57,6 @@ extension NativeAuthenticatedBackup: CustomDebugStringConvertible, CustomReflect
     public var customMirror: Mirror { Mirror(self, children: ["artifact": "<redacted>"]) }
 }
 
-/// Pure bounded cryptography. Source authority and local delivery are checked by the Data service.
 public protocol NativeBackupProtection: Sendable {
     func seal(_ plaintext: Data) throws -> NativeProtectedBackup
     func open(_ artifact: Data, recoveryCode: NativeBackupRecoveryCode) throws -> NativeAuthenticatedBackup

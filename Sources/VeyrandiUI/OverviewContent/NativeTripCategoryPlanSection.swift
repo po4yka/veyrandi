@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The trip budget by category: each planned category with its spending through today, and the spending outside
-    /// the plan.
     struct NativeTripCategoryPlanSection: View {
         let trip: NativeOverviewTrip
         @Environment(NativeLedgerSession.self) private var ledger
@@ -53,7 +51,6 @@
                 trip: trip, read: read, today: today, rates: currency?.value?.activeRates ?? [])
         }
 
-        /// "€25.00 spent of €100.00 planned", or the planned amount alone when the spending is unknown.
         private func text(spent: Money?, planned: Money) -> String {
             guard !hidden else { return String(localized: "Amounts are hidden", locale: locale) }
             let format = Localizer(locale: locale)
@@ -63,7 +60,6 @@
         }
     }
 
-    /// Edits the planned amount of each category, in the trip budget currency. An empty amount removes the category.
     struct NativeTripCategoryPlanEditor: View {
         let trip: NativeOverviewTrip
         @Environment(NativeLedgerSession.self) private var ledger
@@ -134,7 +130,6 @@
         private func save() async {
             let currency = trip.definition.budget.currency
             var plan: [NativeTripCategoryBudget] = []
-            // The saved order stays first; new categories follow in the catalog order.
             let order =
                 trip.extras.categoryPlan.map(\.category)
                 + NativePurchaseCatalog.categories(ledger.book).map(\.id).filter { id in

@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// Largest remainder operates on the exact ratio; no rounded money becomes its weight.
 enum NativeOverviewShares {
     static func allocate(_ weights: [ExactRational], scale: Int) throws -> [ExactDecimal]? {
         guard !weights.isEmpty, weights.allSatisfy({ !$0.isNegative }) else { return nil }

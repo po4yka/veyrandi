@@ -45,7 +45,6 @@ public struct ProviderActionTerms: Hashable, Sendable {
     }
 }
 
-/// An inspectable external request. Creating it performs no provider operation.
 public struct ActionIntent: Hashable, DomainEntity {
     public static let stableTag = "ActionIntent"
     public let id: EntityID<Self>
@@ -67,7 +66,6 @@ public struct ActionIntent: Hashable, DomainEntity {
         self.terms = terms
     }
 
-    /// Check that a quote exists and is still valid at the instant. A quote ends at its expiry.
     public func requireQuoteValid(at instant: Date) throws {
         try IntegrationValidation.requireFinite(instant, field: "quote check instant")
         guard let quoteExpiresAt = terms.quoteExpiresAt else {

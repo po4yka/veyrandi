@@ -3,7 +3,6 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Publishes only durable accepted Overview content. Forms retain their own drafts after rejection.
 @MainActor @Observable
 public final class NativeOverviewContentSession {
     public let scope: NativeOverviewScope
@@ -82,12 +81,10 @@ public final class NativeOverviewContentSession {
         do { return await save(try value.replacing(workInsight: work)) } catch { failed = true; return false }
     }
 
-    /// The records of closed trips. A batch change leaves them where they are.
     public var recordsInClosedTrips: Set<UUID> {
         value?.trips.filter(\.isClosed).reduce(into: []) { $0.formUnion($1.linkedEventIDs) } ?? []
     }
 
-    /// Links `records` to one trip, or to none, in one save. A record keeps one trip.
     public func assign(records selected: Set<UUID>, to tripID: UUID?, read: FinancialEngineRead) async -> Bool {
         guard let value else { return false }
         let records = selected.subtracting(recordsInClosedTrips)
@@ -104,7 +101,6 @@ public final class NativeOverviewContentSession {
         } catch { failed = true; return false }
     }
 
-    /// Accept only the identity of a record proved by the current accepted command receipt.
     public func linkAcceptedEntry(_ draft: NativeEntryDraft, read: FinancialEngineRead) async -> Bool {
         guard let tripID = draft.overviewTripID, let value,
             let trip = value.trips.first(where: { $0.id == tripID }), let prepared = draft.prepared,

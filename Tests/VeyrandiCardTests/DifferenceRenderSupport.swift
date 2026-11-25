@@ -42,8 +42,6 @@
             return .init(image: image, text: text, lines: lines)
         }
 
-        /// Fixed two-stage OCR retains full pixel resolution of each detected line.
-        /// This does not substitute model text for unreadable glyphs or alter the expected amount.
         private static func recognizedLine(
             _ line: VNRecognizedTextObservation, in image: CGImage, languages: [String]
         ) throws -> String {
@@ -63,7 +61,6 @@
             return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
         }
 
-        /// Normalize OCR spacing and equivalent minus glyphs; retain every digit, decimal separator, word and sign.
         static func normalized(_ value: String) -> String {
             value.replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: "—", with: "-")
                 .replacingOccurrences(of: "–", with: "-").lowercased().filter { !$0.isWhitespace }

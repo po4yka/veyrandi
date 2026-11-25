@@ -65,8 +65,6 @@ public struct FXEvidence: Hashable, Sendable {
 }
 
 extension FXEvidence {
-    /// The date used to judge how old the rate is. A blend is no fresher than its stalest input, so for the
-    /// blended kind it is the oldest non-excluded contributor date, capped at the reference date.
     public var freshnessDate: FinancialDate {
         guard kind == .blendedReference,
             let oldest = contributors.filter({ !$0.excluded }).map(\.date).min()
@@ -83,9 +81,6 @@ public struct FXObservation: Hashable, Sendable {
         self.source = source; self.quote = quote; self.evidence = evidence
     }
 
-    /// An order on observations: provider, pair, kind, the published value and nominal, then the publication
-    /// evidence (instant, raw date, date role) and the contributor count. Rows that still compare equal
-    /// differ only in contributor detail beyond the count; they carry the same rate, so either one is a valid choice.
     static func ordersBefore(_ lhs: Self, _ rhs: Self) -> Bool {
         func key(_ row: Self) -> [String] {
             [row.evidence.provider, row.quote.base, row.quote.quote, row.evidence.kind.rawValue]
@@ -135,7 +130,6 @@ public struct FXTable: Hashable, Sendable {
             observations.allSatisfy({ $0.source == source })
         else { throw FXError.invalidResponse }
         guard Set(observations).count == observations.count else { throw FXError.conflict }
-        // Keep the first quote per identity; compare exact rationals only when a later quote differs as published.
         var firstQuotes: [FXQuoteIdentity: FXQuote] = [:]
         for row in observations {
             let key = FXQuoteIdentity(

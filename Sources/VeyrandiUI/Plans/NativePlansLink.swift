@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Planning row that opens Plans. It shows only when the life tools of the book are available.
     struct NativePlansLink: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeLifeSession) private var life

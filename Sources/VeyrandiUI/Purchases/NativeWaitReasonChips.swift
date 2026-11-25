@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// Optional reason chips of a wait. Each chip is a toggle with its state in words for VoiceOver.
     struct NativeWaitReasonChips: View {
         @Binding var selection: Set<NativeWaitReason>
 

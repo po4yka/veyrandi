@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// The declared names sort Alpha before Zeta; the stable tags sort the other way.
 private struct AlphaRecord: DomainEntity {
     static let stableTag = "z.last"
 }

@@ -1,8 +1,6 @@
 public import Foundation
 
 extension LedgerBook {
-    /// The same operations as `command` under a new operation identity, expecting the revisions of the book now.
-    /// It lets a person keep a version that the fixed sync order rejected; the book still checks every operation.
     public func rebased(_ command: LedgerCommand, operationID: UUID = UUID()) throws -> LedgerCommand {
         let existing = try commandTargets(command).filter { metadata(for: $0) != nil }
         let expected = try existing.map { target in

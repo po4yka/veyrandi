@@ -37,7 +37,6 @@ struct NativeLocalBooksSessionTests {
         let observer = LocalBooksTestingObserver()
         let session = NativeLocalBooksSession(registry: registry, ledger: nil) { observer.values.append($0) }
         await session.load()
-        // The first acknowledgement of this registry fails; the retry keeps the original review.
         #expect(await session.create(name: "Synthetic home") == false)
         #expect(await session.create(name: "Synthetic home"))
         let book = try #require(session.value?.books.first)
@@ -55,8 +54,6 @@ struct NativeLocalBooksSessionTests {
         await session.load()
         #expect(await session.create(name: "Synthetic home") == false)
         let kept = try #require(session.creationReview)
-        // The person changes the name before the retry. The first save landed without its answer, so the retry
-        // finishes that operation and renames its space: one space, with the name on screen.
         #expect(await session.create(name: "Synthetic travel"))
         #expect(session.value?.books.map(\.name) == ["Synthetic travel"])
         #expect(session.value?.books.map(\.spaceID) == [kept.book.spaceID])
@@ -79,7 +76,6 @@ private enum LocalBooksTestingError: Error { case unavailable }
 @MainActor
 private final class LocalBooksTestingObserver { var values: [NativeLocalRegistryRead] = [] }
 
-/// Explicit acknowledgement-failure seam. Real on-disk creation/retirement is covered in Persistence tests.
 private actor LocalBooksTestingRegistry: NativeLocalDataRegistry {
     private var value: NativeLocalRegistryRead
     private var accepted: NativeLocalBookCreationAcceptance?

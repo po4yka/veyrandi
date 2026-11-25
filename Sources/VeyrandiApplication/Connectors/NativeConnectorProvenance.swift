@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Immutable source evidence. No field can activate an adapter or convey a credential.
 public struct NativeConnectorEvidence: Codable, Hashable, Sendable {
     public let connectionID: UUID
     public let connectorID: String

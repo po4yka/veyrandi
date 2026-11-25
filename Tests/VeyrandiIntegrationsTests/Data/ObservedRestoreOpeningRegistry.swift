@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// Records the public selection request; actual SwiftData adapters perform every read and write.
 actor ObservedRestoreOpeningRegistry: NativeLocalDataRegistry {
     let current: SwiftDataLocalDataRegistry
     let firstSelection: SwiftDataLocalDataRegistry

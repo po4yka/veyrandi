@@ -1,6 +1,5 @@
 import Darwin
 
-/// A small reversible sequence. A turn leaves its own selection coordinate unchanged.
 private enum OrbSolveAxis {
     case horizontal, vertical, depth
 

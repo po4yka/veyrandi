@@ -1,21 +1,16 @@
 public import Foundation
 public import VeyrandiCore
 
-/// A repeating charge found in the records that no subscription tracks yet (F-110).
 public struct NativeSubscriptionFound: Hashable, Sendable, Identifiable {
     public let candidate: SubscriptionDiscoveryCandidate
     public let name: String
-    /// The dates of the charges, oldest first.
     public let dates: [FinancialDate]
-    /// The latest charge: the amount that a new subscription uses.
     public let latest: Money
     public let schedule: RecurrenceSchedule
 
     public var id: SubscriptionPattern { candidate.pattern }
 }
 
-/// Finds repeating charges in the records and turns the ones that the person picks into subscriptions. Finding
-/// creates nothing; only the picked candidates become plans, and no payment is added.
 public enum NativeSubscriptionDiscoveryReview {
     public static func found(
         read: FinancialEngineRead, today: FinancialDate, dismissed: Set<SubscriptionPattern> = []
@@ -27,7 +22,6 @@ public enum NativeSubscriptionDiscoveryReview {
             dismissed: dismissed,
             context: .init(basis: read.basis, cutoff: today, reportingCurrency: currency), current: read.basis)
         let tracked = Set(ledger.planning.subscriptions.compactMap(\.subscription.counterparty?.id))
-        // A tracked subscription without a payee can only be matched by its name.
         let trackedNames = Set(
             ledger.planning.subscriptions.filter { $0.subscription.counterparty == nil }
                 .map { $0.subscription.name.lowercased() })
@@ -48,9 +42,6 @@ public enum NativeSubscriptionDiscoveryReview {
         }
     }
 
-    /// One subscription for a found candidate: the payee, the latest charge (with the observed range when the
-    /// price varied), and the latest charge date as the start and the schedule anchor, so the anchor and the charge
-    /// day of the schedule agree. Like a new manual subscription, it runs for one year.
     public static func plan(
         _ found: NativeSubscriptionFound, spaceID: SpaceID, today: FinancialDate, at instant: Date
     ) throws -> SubscriptionPlan {

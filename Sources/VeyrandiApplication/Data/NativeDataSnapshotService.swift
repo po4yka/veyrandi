@@ -57,14 +57,12 @@ public struct NativeDataSnapshotPreferenceSources: Sendable {
     }
 }
 
-/// Capture requires stable accepted reads; it does not promise a cross-file database transaction.
 public struct NativeDataSnapshotService: Sendable {
     let registry: any NativeLocalDataRegistry
     let resolveSource: @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource
     let preferences: NativeDataSnapshotPreferenceSources
     let restoreIntents: any NativeLocalRestoreRecoveryStore
     let deliveryHistory: any NativeDataDeliveryHistoryReading
-    /// The role rule for export. CloudKit cannot enforce it: a member still holds a local copy.
     let access: (any NativeSpaceAccessStore)?
     public init(
         registry: any NativeLocalDataRegistry,
@@ -75,7 +73,6 @@ public struct NativeDataSnapshotService: Sendable {
         self.registry = registry; resolveSource = source; self.preferences = preferences
         self.restoreIntents = restoreIntents; self.deliveryHistory = deliveryHistory; self.access = access
     }
-    /// Only an encrypted backup asks for attachment content. A readable file lists the attachments.
     public func capture(
         spaceIDs: [SpaceID], at instant: Date, format: NativeDataDeliveryFormat = .protectedBackup
     ) async throws -> NativeDataArchive {

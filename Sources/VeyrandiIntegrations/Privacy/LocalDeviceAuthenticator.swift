@@ -3,7 +3,6 @@
     import LocalAuthentication
     public import VeyrandiApplication
 
-    /// Uses the system's device-owner policy, including its device passcode fallback.
     @MainActor
     public final class LocalDeviceAuthenticator: DeviceAuthenticator {
         private var context: LAContext?

@@ -2,8 +2,6 @@
     import AppIntents
     import SwiftUI
 
-    /// The actions that the app really gives to Shortcuts and Siri. The system owns installed shortcuts and their
-    /// runs, so this page shows no install state and no run history.
     struct NativeShortcutsHub: View {
         private struct Action: Identifiable {
             let title: LocalizedStringKey

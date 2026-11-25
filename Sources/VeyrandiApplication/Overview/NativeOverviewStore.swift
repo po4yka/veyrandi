@@ -17,7 +17,6 @@ public enum NativeOverviewCashFlowMode: String, CaseIterable, Hashable, Sendable
     case overTime, flow
 }
 
-/// Personal noncash inputs and layout. Saving this value never posts a ledger event.
 public struct NativeOverviewState: Hashable, Sendable {
     public let scope: NativeOverviewScope
     public let revision: Revision

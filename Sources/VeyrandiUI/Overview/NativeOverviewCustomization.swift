@@ -35,7 +35,6 @@
                 .navigationTitle(Text.shell("Customize Overview"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar { actions }
-                // The first load can still run or fail when the sheet opens; start the draft once a value arrives.
                 .task(id: content?.value?.revision) {
                     guard !initialized else { return }
                     await content?.load()

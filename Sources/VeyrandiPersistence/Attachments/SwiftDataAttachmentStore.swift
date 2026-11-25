@@ -7,7 +7,6 @@ public import VeyrandiCore
 @Model
 final class StoredAttachment {
     @Attribute(.unique) var id: UUID
-    /// The kind and identity of the owner: a ledger record, a holding or a goal.
     var ownerKind: String
     var ownerID: UUID
     var blobReference: String
@@ -15,7 +14,6 @@ final class StoredAttachment {
     var byteCount: Int
     var checksum: String
     var createdAt: Date
-    /// The body stays inside the store file, so deleting the book's stores deletes every attachment.
     var body: Data
 
     init(_ value: NativeAttachment, body: Data) {
@@ -27,8 +25,6 @@ final class StoredAttachment {
     }
 }
 
-/// The attachments of one book. The store is listed with the other stores of the book, so deleting the book
-/// removes it.
 public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentArchiveReading {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
@@ -104,18 +100,15 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
             descriptor.propertiesToFetch = [
                 \.id, \.ownerKind, \.ownerID, \.blobReference, \.contentType, \.byteCount, \.checksum, \.createdAt,
             ]
-            // A row with an unknown owner kind fails the read; a backup must not omit it silently.
             let rows = try makeContext().fetch(descriptor)
                 .filter { row in try owners.contains(NativeAttachmentOwner(kind: row.ownerKind, id: row.ownerID)) }
                 .sorted { $0.id.uuidString < $1.id.uuidString }
-            // The archive holds content as Base64 text, so check the encoded size before any body loads.
             guard !includingContent || rows.reduce(0, { $0 + $1.byteCount }) / 3 * 4 <= NativeBackupLimits.archiveBytes
             else { throw NativeBackupProtectionError.tooLarge }
             return try rows.map { try .init(attachment: value($0), content: includingContent ? $0.body : nil) }
         }
     }
 
-    /// Writes the attachments of a restored space into a fresh store and reads them back before it returns.
     static func install(_ attachments: [NativeArchivedAttachment], storeURL: URL, spaceID: SpaceID) throws {
         let store = try SwiftDataAttachmentStore(storeURL: storeURL, spaceID: spaceID)
         try store.gate.criticalSection.withLock { _ in

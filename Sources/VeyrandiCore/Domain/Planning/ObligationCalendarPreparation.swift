@@ -18,11 +18,9 @@ public enum CalendarPreparation: Hashable, Sendable {
 public struct CalendarPreparationRequest: Hashable, Sendable {
     public let slot: CalendarSlot
     public let terms: ObligationTerms
-    /// The metadata of the new obligation and draft. It must be at the initial revision.
     public let metadata: RecordMetadata
     public let candidate: DraftCandidate
     public let identities: CalendarPreparationIDs
-    /// The revision of the occurrence that the caller read. It is required when the slot has an occurrence.
     public let expectedOccurrenceRevision: Revision?
 
     public init(
@@ -84,7 +82,6 @@ extension ObligationCalendar {
                 draft: ScopedReference(spaceID: metadata.spaceID, id: draft.id)))
         return .prepared(occurrence, obligation, draft)
     }
-    /// The effective occurrence of the slot. A slot whose only record is trashed cannot be prepared again.
     static func matchingOccurrence(of slot: CalendarSlot, in existing: [Occurrence]) throws -> Occurrence? {
         let matches = existing.filter { $0.key.rule == slot.key.rule && $0.key.slot == slot.key.slot }
         let effective = matches.first { $0.metadata.state.hasFinancialEffect }

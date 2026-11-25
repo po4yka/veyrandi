@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Edit in Select mode: Category, Tags, Trip or event, or Account for every selected record, in one atomic write.
-    /// A failure changes no record and keeps the selection.
     struct NativeRecordBatchEditSheet: View {
         let selected: [EntityID<LedgerEvent>]
         let onAccepted: () -> Void
@@ -194,7 +192,6 @@
         }
     }
 
-    /// The exact records that change and those that keep their value, then one write.
     private struct NativeRecordBatchReview: View {
         let selected: [EntityID<LedgerEvent>]
         let change: NativeRecordEditChange
@@ -226,7 +223,6 @@
             .navigationTitle(Text.shell("Review changes"))
             .navigationBarBackButtonHidden(commit.locked)
             .interactiveDismissDisabled(commit.locked)
-            // A refused save leaves no kept review after the form closes.
             .onDisappear { Task { await commit.release(ledger: ledger) } }
             .task { if plan == nil { prepare() } }
         }
@@ -250,9 +246,7 @@
                     let plan = try NativeRecordEdit.prepare(
                         change, records: selected.map { .init(spaceID: read.ledger.spaceID, id: $0) },
                         book: read.ledger, deviceID: device, operationID: id, at: instant)
-                    // The write must change the records that the review lists, not a set that formed later.
                     guard Set(plan.changed.map(\.id)) == shown else { throw DomainValidationError.conflict }
-                    // The reviewed change no longer applies, so nothing would be written.
                     guard let command = plan.command else { throw DomainValidationError.conflict }
                     return command
                 }
@@ -307,7 +301,6 @@
         }
     }
 
-    /// A trip link lives with the trip, so this level saves one Overview change instead of a ledger command.
     private struct NativeRecordBatchTripReview: View {
         let selected: [EntityID<LedgerEvent>]
         let trip: NativeOverviewTrip?

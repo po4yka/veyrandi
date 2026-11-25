@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Streams one sentence, then a sentence with a written number, and replies with the first sentence only.
 private actor StreamingModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
@@ -22,8 +21,6 @@ private actor StreamingModel: NativeAnalysisModel {
     }
 }
 
-/// A streamed answer shows complete sentences in order as provisional text. No amount shows before the check,
-/// and a sentence with a written number stops the provisional text.
 struct NativeConversationStreamTests {
     @Test func aTokenShowsAsAPlaceholderAndAnUncheckedAmountStopsTheText() async throws {
         let fixture = try SpendingFixture()

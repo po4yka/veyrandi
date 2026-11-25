@@ -3,7 +3,6 @@ import Testing
 
 struct NativeChartGeometryTests {
     @Test func axisStepFollowsTheOneTwoTwoAndAHalfFiveRule() {
-        // The net worth example fits 6950...11059 with a 2000 step: span 4109 / 3.2 = 1284 rounds up to 2000.
         #expect(NativeChartGeometry.axisStep(span: 4109) == 2000)
         #expect(NativeChartGeometry.axisStep(span: 320) == 100)
         #expect(NativeChartGeometry.axisStep(span: 640) == 200)
@@ -17,7 +16,6 @@ struct NativeChartGeometryTests {
         let axis = NativeChartGeometry.axis(values: [6950, 7480, 7990, 8420, 8760, 8983.22, 11059])
         #expect(axis.domain == 6000...12000)
         #expect(axis.ticks == [6000, 8000, 10000, 12000])
-        // A flat series sits in the middle of its plot, one whole-unit step above and below the value.
         let flat = NativeChartGeometry.axis(values: [1920, 1920])
         #expect(flat.domain == 1919...1921)
         #expect(flat.ticks == [1919, 1920, 1921])
@@ -46,14 +44,12 @@ struct NativeChartGeometryTests {
     }
 
     @Test func theNearestPointWithAValueWinsAndAMissingValueIsNeverChosen() {
-        // The positions are the seconds of the days on the axis; a nil position is a missing snapshot.
         let positions: [Double?] = [0, 10, nil, 30, 40]
         let indices = Array(positions.indices)
         func nearest(_ target: Double) -> Int? {
             NativeChartGeometry.nearest(to: target, in: indices) { positions[$0] }
         }
         #expect(nearest(12) == 1)
-        // 21 is 9 from 30 and 11 from 10; the missing value at 20 is not a candidate.
         #expect(nearest(21) == 3)
         #expect(nearest(-50) == 0)
         #expect(nearest(99) == 4)

@@ -27,7 +27,6 @@ struct NativeProtectedRestoreWire: Codable {
     }
 }
 
-/// The archive form of a waiting restore: evidence only, with no backup bytes.
 struct NativePendingRestoreEvidenceWire: Codable {
     let operationID: UUID
     let sourceArtifactID: UUID

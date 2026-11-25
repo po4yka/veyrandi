@@ -1,6 +1,5 @@
 import XCTest
 
-/// The capital growth scenario starts from net worth, takes the person's assumptions, and changes no records.
 @MainActor
 final class NativeCapitalGrowthTests: XCTestCase {
     func testGrowthScenarioCompoundsTheAssumptionsAndStatesWhenCapitalRunsOut() {

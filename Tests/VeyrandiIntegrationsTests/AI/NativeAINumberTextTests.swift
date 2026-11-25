@@ -10,7 +10,6 @@ struct NativeAINumberTextTests {
         return OpenRouterChatAdapter.text(object?["cost"])
     }
 
-    /// A reported charge is exact decimal text. These values got extra digits from the 16-digit number text.
     @Test(arguments: ["0.07", "9.95", "8.2e-06", "0.0000666", "0.000357", "0.1", "12", "0"])
     func aReportedCostKeepsItsDecimalValue(text: String) throws {
         let posix = Locale(identifier: "en_US_POSIX")
@@ -23,9 +22,6 @@ struct NativeAINumberTextTests {
         #expect(try cost("null") == nil)
     }
 
-    // MARK: The provider text, not a `Double`
-
-    /// 17 significant digits: a `Double` gives 0.12345678901234568.
     private static let long = "0.12345678901234567"
 
     private func body(_ cost: String) -> String {

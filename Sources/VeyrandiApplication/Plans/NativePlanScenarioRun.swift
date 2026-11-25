@@ -8,19 +8,15 @@ public struct NativePlanScenarioPoint: Hashable, Sendable, Identifiable {
     public var id: FinancialDate { date }
 }
 
-/// A dated balance path. It is an estimate from the stated inputs, not a statement that a purchase is safe.
 public struct NativePlanScenarioResult: Hashable, Sendable {
     public let start: Money
     public let points: [NativePlanScenarioPoint]
     public let minimum: Money
     public let end: Money
-    /// How far the lowest balance falls below the floor.
     public let shortfall: Money
-    /// False when an undated stage or receipt, a missing balance, or a missing rate left something out.
     public let complete: Bool
 }
 
-/// The day, the exchange rates and the currency that a scenario run reports in.
 public struct NativePlanScenarioMarket: Sendable {
     public let cutoff: FinancialDate
     public let rates: [ExchangeRateBasis]
@@ -50,8 +46,6 @@ public enum NativePlanScenarioRun {
         records.rates = try NativeGoalAnalysis.selectedRates(rates, cutoff: cutoff)
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: cutoff, reportingCurrency: reporting, rates: records.rates)
-        // The floor is entered in the reporting currency of that day; after a change of it, the rates convert it.
-        // A floor of zero needs no rate.
         let stated = scenario.floor.amount.isZero ? Money(.zero, currency: reporting) : scenario.floor
         guard let floor = try context.converted(stated).map(money) else {
             throw DomainValidationError.missingReference("scenario floor rate")
@@ -88,7 +82,6 @@ public enum NativePlanScenarioRun {
             complete: complete && run.isComplete)
     }
 
-    /// The unpaid stages of the active plans and of this plan. False when an undated stage was left out.
     private static func appendObligations(
         _ scenario: NativePlanScenario, plan: NativePlan, plans: [NativePlan], to records: inout ForecastRecords,
         metadata: RecordMetadata
@@ -116,8 +109,6 @@ public enum NativePlanScenarioRun {
         return complete
     }
 
-    /// A plan with no stage has no payment schedule, so its amount still to pay is one payment on its
-    /// target date. This plan counts the option of the scenario. False when the date or the amount is unknown.
     private static func appendUnstagedCosts(  // swiftlint:disable:this function_parameter_count
         _ scenario: NativePlanScenario, plan: NativePlan, plans: [NativePlan], to records: inout ForecastRecords,
         read: FinancialEngineRead, market: NativePlanScenarioMarket, metadata: RecordMetadata
@@ -127,7 +118,6 @@ public enum NativePlanScenarioRun {
         subject.selectedOption = scenario.option ?? plan.selectedOption
         let others = plans.filter { $0.id != plan.id && $0.status == .active && !$0.archived }
         for item in others + [subject] where item.stages.isEmpty {
-            // A plan with no amount at all has nothing to leave out.
             guard item.estimate != nil || !item.selectedCosts.isEmpty else { continue }
             let figures = try NativePlanAnalysis.evaluate(
                 item, read: read, cutoff: market.cutoff, rates: market.rates, reporting: market.reporting)
@@ -145,7 +135,6 @@ public enum NativePlanScenarioRun {
         return complete
     }
 
-    /// A subscription payment appears once, from its own schedule. An unknown price leaves the path incomplete.
     private static func appendSubscriptions(
         _ subscriptions: [SubscriptionPlan], to records: inout ForecastRecords, horizon: FinancialDateRange,
         metadata: RecordMetadata
@@ -182,7 +171,6 @@ public enum NativePlanScenarioRun {
         return complete
     }
 
-    /// Applies the dates and option of a scenario after a review. It creates no payment and no funding.
     public static func apply(
         _ scenario: NativePlanScenario, to plan: NativePlan, at instant: Date
     ) throws -> NativePlan {

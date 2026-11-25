@@ -35,7 +35,6 @@ public extension NativeConnectorEvidence {
 }
 
 public extension NativeConnectorProvenance {
-    /// Validate only original read-only facts against their captured source. This grants no restored access.
     func requireValid(source: FinancialEngineRead) throws {
         guard basis == source.basis, connections.count <= 1024, receipts.count <= 4096,
             Set(connections.map(\.connectionID)).count == connections.count,
@@ -54,8 +53,6 @@ public extension NativeConnectorProvenance {
         guard latest.count == connections.count, connections.allSatisfy({ latest[$0.connectionID] == $0 })
         else { throw DomainValidationError.invalidValue("source evidence history") }
     }
-    /// A receipt is an earlier or equal read of the same store. A sync rebuild raises the access generation and
-    /// can repeat a store generation, so the store generation orders reads only inside one access generation.
     private func requireOriginalAuthority(_ original: CalculationReadBasis) throws {
         guard original.spaceID == basis.spaceID, original.storeID == basis.storeID,
             original.principal == basis.principal, original.accessRevision.spaceID == basis.accessRevision.spaceID,
@@ -75,8 +72,6 @@ public extension NativeConnectorProvenance {
         _ receipt: NativeConnectorReceiptEvidence, prior: NativeConnectorEvidence?
     ) throws {
         let next = receipt.reviewed
-        // The store keeps the newest receipts only, so the first receipt of a connection in this evidence either
-        // starts the connection or continues receipts that left the store. Its own construction checked both forms.
         guard let prior else { return }
         guard receipt.expectedRevision == prior.revision, next.revision == prior.revision,
             next.connectorID == prior.connectorID, next.manifestRevision == prior.manifestRevision,

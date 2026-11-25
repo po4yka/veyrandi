@@ -17,14 +17,12 @@ struct NativeSyncMergeOrderTests {
             expectedBasis: deviceA.read(spaceID: base.space).basis, at: base.instant)
         _ = try await deviceB.merge(
             deviceA.syncCommands(spaceID: base.space).map(\.command), held: [], spaceID: base.space)
-        // The clock of device B is 200 seconds ahead.
         _ = try await deviceB.commit(
             base.command("later clock", [.account(base.destination)]),
             expectedBasis: deviceB.read(spaceID: base.space).basis, at: base.instant.addingTimeInterval(200))
         let received = try await deviceA.merge(
             deviceB.syncCommands(spaceID: base.space).map(\.command), held: [], spaceID: base.space)
         #expect(!received.replayed)
-        // Device A adds a unit to the account from device B, 100 seconds before that account by its own clock.
         _ = try await deviceA.commit(
             base.command("depends on later clock", [.unit(base.destinationUnit)]),
             expectedBasis: deviceA.read(spaceID: base.space).basis, at: base.instant.addingTimeInterval(100))
@@ -40,7 +38,6 @@ struct NativeSyncMergeOrderTests {
         let bookB = try await deviceB.read(spaceID: base.space).ledger
         #expect(bookA.units == bookB.units)
         #expect(bookA.accounts == bookB.accounts)
-        // The order survives a reopen of the store.
         let reopened = try folder.repository("a", base)
         #expect(try await reopened.syncCommands(spaceID: base.space).map(\.command) == journal)
     }
@@ -92,20 +89,16 @@ struct NativeSyncMergeOrderTests {
         func command(order: UInt64) -> NativeSyncCommand {
             .init(operationID: sent.operationID, order: order, committedAt: sent.committedAt, payload: sent.payload)
         }
-        // The command before it has order 1.
         let jump = command(order: 1 + NativeSyncCommand.maximumOrderGap + 1)
         let appended = try await device.merge([jump], held: [], spaceID: base.space)
         #expect(appended.rejected == [sent.operationID])
         #expect(try await device.read(spaceID: base.space).ledger.accounts.count == 1)
 
-        // A device that gets all commands at once refuses the same command.
         let fresh = try folder.repository("fresh", base)
         let together = try await fresh.merge(setup + [jump], held: [], spaceID: base.space)
         #expect(together.rejected == [sent.operationID])
         #expect(try await fresh.read(spaceID: base.space).ledger.accounts.map(\.id) == [base.source.id])
 
-        // A refused command does not raise the order: a second jump from it is refused too, and later merges and
-        // the rebuild check go on with both commands held.
         let unreadable = NativeSyncCommand(
             operationID: UUID(), order: 1 + NativeSyncCommand.maximumOrderGap, committedAt: sent.committedAt,
             payload: Data([0]))
@@ -113,7 +106,6 @@ struct NativeSyncMergeOrderTests {
         #expect(Set(pair.rejected) == [unreadable.operationID, sent.operationID])
         try await device.requireRebuildable(spaceID: base.space)
 
-        // The next commit of the device takes the next order, and the largest allowed jump is accepted.
         let read = try await device.read(spaceID: base.space)
         _ = try await device.commit(
             base.command("unit", [.unit(base.sourceUnit)]), expectedBasis: read.basis,
@@ -134,7 +126,6 @@ struct NativeSyncMergeOrderTests {
         _ = try await device.commit(
             base.command("setup", [.account(base.source)]),
             expectedBasis: device.read(spaceID: base.space).basis, at: base.instant)
-        // The unit of an account that this device does not have: the device rejects and holds it.
         let other = try folder.repository("other", base)
         _ = try await other.commit(
             base.command("account", [.account(base.destination)]),
@@ -147,7 +138,6 @@ struct NativeSyncMergeOrderTests {
         let first = try await device.merge([unit], held: [], spaceID: base.space)
         #expect(first.rejected == [unit.operationID])
 
-        // The second command of a third device has order 2, so it sorts after the one local command.
         let third = try folder.repository("third", base)
         let metadata = try RecordMetadata(spaceID: base.space, createdAt: base.instant)
         for name in ["Unused", "Third"] {
@@ -164,7 +154,6 @@ struct NativeSyncMergeOrderTests {
         #expect(after.basis.accessRevision == before.accessRevision)
         #expect(after.ledger.accounts.count == 2)
 
-        // The missing account arrives and sorts before the held unit: the rebuild still accepts the held command.
         let healed = try await device.merge([account], held: [unit], spaceID: base.space)
         #expect(healed.replayed)
         #expect(healed.rejected.isEmpty)

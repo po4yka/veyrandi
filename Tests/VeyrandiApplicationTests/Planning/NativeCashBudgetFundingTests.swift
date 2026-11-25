@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The fixture has 600 EUR of received cash in two accounts.
 struct NativeCashBudgetFundingTests {
     let fixture: NativeEntryFixture
     let timeZone = "UTC"
@@ -59,8 +58,6 @@ struct NativeCashBudgetFundingTests {
         input.destinationBudget = destination; input.destinationPeriod = destination.plan.periods[period]
         return input
     }
-
-    // MARK: Target rules
 
     @Test func eachRuleKindKeepsItsOwnAmountsThroughEditing() throws {
         let due = try fixture.day.adding(days: 20)
@@ -118,8 +115,6 @@ struct NativeCashBudgetFundingTests {
                 release, amount: eur("10"), read: basis(assigned), deviceID: fixture.device, at: fixture.instant)
         }
     }
-
-    // MARK: Funding proposals
 
     @Test func previewChangesNothingAndHigherPriorityIsFundedFirst() throws {
         var (book, food) = try budget("Food", in: opened()) {
@@ -260,7 +255,6 @@ struct NativeCashBudgetFundingTests {
         let rent: NativeCashBudgetSource
     }
 
-    /// 600 is assigned, then a 50 expense leaves 550 of cash behind 600 of holds.
     private func shortage() throws -> Shortage {
         var (book, food) = try budget("Food", in: opened())
         let rent: NativeCashBudgetSource
@@ -291,8 +285,6 @@ struct NativeCashBudgetFundingTests {
                 input, read: basis(book), deviceID: fixture.device, at: fixture.instant)
         }
     }
-
-    // MARK: Moves
 
     @Test func movingBetweenPeriodsShowsBothSidesAndKeepsCashAndSpending() throws {
         var (book, food) = try budget("Food", in: opened()) { $0.target = try eur("100") }
@@ -368,7 +360,6 @@ struct NativeCashBudgetFundingTests {
         let later = try fixture.day.adding(days: 1)
         let fresh = try input.startingFreshReview(read: try basis(book), cutoff: later, timeZoneIdentifier: timeZone)
         #expect(!fresh.confirmedProtectedRelease)
-        // The new review is for the current day and the current records, under a new operation.
         #expect(fresh.cutoff == later && fresh.operationID != input.operationID)
         #expect(fresh.allocation == allocation && fresh.destinationBudget?.plan.budget.id == reserve.plan.budget.id)
         #expect(fresh.useID == input.useID && fresh.destinationAllocationID == input.destinationAllocationID)
@@ -467,7 +458,6 @@ extension NativeCashBudgetFundingTests {
 }
 
 extension NativeCashBudgetFundingTests {
-    /// The fixture has 600 EUR in two included accounts; 100 EUR assigned to an envelope stays out of the pool.
     @Test func thePoolBreakdownNamesTheAccountsAndWhatBudgetsHold() throws {
         let (book, source) = try budget("Food", in: opened())
         let (assigned, _) = try assign(source, amount: "100", in: book)

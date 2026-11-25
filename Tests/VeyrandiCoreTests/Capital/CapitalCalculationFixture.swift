@@ -89,7 +89,6 @@ extension CapitalCalculationFixture {
 }
 
 extension CapitalCalculationFixture {
-    /// A broker account with one USD unit.
     static func brokerUnit(_ metadata: RecordMetadata) throws -> (account: Account, unit: AccountUnit) {
         let account = try Account(metadata: metadata, name: "Broker", type: .bank)
         let unit = try AccountUnit(

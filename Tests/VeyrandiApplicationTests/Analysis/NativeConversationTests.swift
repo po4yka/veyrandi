@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Replies with a fixed sentence and change list, and keeps each prompt that it received.
 private actor ConversationModel: NativeAnalysisModel {
     private(set) var prompts: [String] = []
     private let reply: @Sendable (NativeAnalysisPrepared?) -> NativeConversationReply
@@ -16,7 +15,6 @@ private actor ConversationModel: NativeAnalysisModel {
         self.reply = reply; self.onCall = onCall
     }
     func set(_ value: NativeAnalysisPrepared) { prepared = value }
-    /// The usage that the synthetic provider reports with each reply.
     private var usage: NativeAIUsage?
     func report(_ value: NativeAIUsage) { usage = value }
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
@@ -29,7 +27,6 @@ private actor ConversationModel: NativeAnalysisModel {
     }
 }
 
-/// Counts every command, so a test can prove that generation does not write.
 private actor ConversationRepository: LedgerRepository {
     var value: FinancialEngineRead
     private(set) var commits = 0
@@ -86,7 +83,6 @@ private struct ConversationHarness {
 }
 
 extension SpendingFixture {
-    /// One more expense in the current period, so the source and the values change.
     func expense(_ category: VeyrandiCore.Category, day: Int) throws -> LedgerCommand {
         var draft = NativeEntryDraft(spaceID: entry.space, date: try FinancialDate(year: 2026, month: 9, day: day))
         draft.source = .init(spaceID: entry.space, id: entry.sourceUnit.id)
@@ -124,7 +120,6 @@ struct NativeConversationTests {
 
     @Test func aWithheldReplyKeepsTheUsageThatTheProviderReported() async throws {
         let usage = NativeAIUsage(inputTokens: 120, outputTokens: 40, reportedCostUSD: "0.0042")
-        // A reply with an amount that the app did not calculate is refused after it arrived.
         let refused = try ConversationHarness { _ in
             .init(sentences: [.init(text: "You spent 50 on food.", evidence: [])])
         }
@@ -133,7 +128,6 @@ struct NativeConversationTests {
         #expect(hidden.state == .refused)
         #expect(hidden.selection == nil)
         #expect(hidden.withheldUsage == usage)
-        // Records that change while the model answers make the reply stale.
         let stale = try ConversationHarness(
             onCall: { repository, changed in await repository.replace(changed) },
             reply: { _ in .init(sentences: [.init(text: "Nothing stands out.", evidence: [])]) })
@@ -154,11 +148,8 @@ struct NativeConversationTests {
         "Потрачено 50 за 3 дня.", "It was v3 days.",
         "There was a 1200 charge.", "Spending of 1500 may exceed it.", "Ушло 1500 разными покупками.",
         "Оплачено 1500 платежом.", "It took 3 day.",
-        // An amount before a count noun: the context holds no such count.
         "There were 1200 charges.", "Было 1500 покупок.", "It took 900 days.", "Rose in 9 of 5 categories.",
-        // A year outside the dates of the context, and a day that no month has.
         "It rose in 1999.", "It rose on November 45.", "There were 2026 charges.",
-        // A year or a day after "of" does not make the first number a part, and a year needs its lead word.
         "You spent 1500 of 2026 on rent.", "You spent 20 of 31 October.", "You spent 2026 on food.",
         "There was a 2026 charge.",
     ])
@@ -321,7 +312,6 @@ struct NativeConversationTests {
         let record = try await harness.ask()
         let change = try #require(record.answer?.changes.first)
         let fixture = harness.fixture
-        // The record changes after the run: its revision no longer matches the proposal.
         let plan = try NativeRecordEdit.prepare(
             .category(nil), records: [change.record], book: fixture.book, deviceID: fixture.entry.device,
             operationID: UUID(), at: fixture.entry.instant)
@@ -374,8 +364,6 @@ struct NativeConversationTests {
         #expect(results[changes[0].id] == .saved)
         #expect(results[changes[1].id] == .notSaved)
 
-        // A cancelled task, for example a closed preview, stops before the next row. That row claims no result.
-        // The cancellation runs in a child task: a cancelled test task counts as a skipped test on the Simulator.
         let firstChange = changes[0].id
         let (stopped, stoppedCalls) = await Task {
             var cancelledBook = fixture.book

@@ -1,11 +1,8 @@
 public import VeyrandiCore
 
-/// The group of an answered purchase. Time bands are 06–12, 12–18, 18–22, and 22–06; income bands are 0–2, 3–7,
-/// and 8 or more days after the last income record.
 public enum NativePatternKey: Hashable, Sendable {
     case category(String?)
     case payee(String?)
-    /// Monday is 0.
     case weekday(Int)
     case timeBand(Int)
     case noTime
@@ -13,14 +10,11 @@ public enum NativePatternKey: Hashable, Sendable {
     case noIncome
 }
 
-/// Facts about the answers of one group (F-264). A rate needs five answers; it is not a cause, a score, or advice.
 public struct NativePatternGroup: Hashable, Sendable {
     public let key: NativePatternKey
     public let answered: Int
     public let notWorthIt: Int
     public let records: [EntityID<LedgerEvent>]
-    /// The whole percent of Not worth it among the answers, rounded half up as the calculation rules state, only
-    /// with five or more answers.
     public var percent: Int? {
         guard answered >= NativePurchasePatterns.minimumAnswers else { return nil }
         let (quotient, remainder) = (notWorthIt * 100).quotientAndRemainder(dividingBy: answered)
@@ -28,7 +22,6 @@ public struct NativePatternGroup: Hashable, Sendable {
     }
 }
 
-/// Purchases below a threshold in a month: a count and a total, never a savings projection.
 public struct NativeSmallPurchases: Hashable, Sendable {
     public let period: FinancialDateRange
     public let count: Int
@@ -39,8 +32,6 @@ public struct NativeSmallPurchases: Hashable, Sendable {
 public enum NativePurchasePatterns {
     public static let minimumAnswers = 5
 
-    /// The groups of the answered reviews of active records, in the order of the dimensions; groups with no answer
-    /// are not listed. A deleted record leaves every group.
     public static func groups(ledger: LedgerBook, book: NativePurchaseBook) -> [NativePatternGroup] {
         let active = Dictionary(
             ledger.events.filter { $0.metadata.state.isActive }.map { ($0.id, $0) },
@@ -97,8 +88,6 @@ public enum NativePurchasePatterns {
         }
     }
 
-    /// Expense records whose expense total is below the threshold, in the month that contains `today`. Each record
-    /// counts once, whatever its number of parts.
     public static func small(
         ledger: LedgerBook, threshold: Money, today: FinancialDate
     ) throws -> NativeSmallPurchases {

@@ -1,7 +1,5 @@
 import Foundation
 
-/// The identifiers of the budget warnings that were sent, kept in the defaults, so each warning is sent only once.
-/// A later period has a new identifier, so the same envelope can warn again in the next period.
 struct NativeSentBudgetWarnings {
     private let defaults: UserDefaults
     private let key: String

@@ -6,7 +6,6 @@ import VeyrandiCore
 
 @testable import VeyrandiIntegrations
 
-/// The budget warning text: one envelope in the title, one status and one amount in the body (DESIGN.md §12).
 struct BudgetWarningTextTests {
     private let shown = SystemSurfaceBudgetWarning.Disclosure.shown(
         envelope: "Transport", over: try! Money("66.22", currency: .eur))  // swiftlint:disable:this force_try

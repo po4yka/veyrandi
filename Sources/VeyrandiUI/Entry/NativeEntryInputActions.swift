@@ -54,7 +54,6 @@
         }
     }
 
-    /// Keeps the same field subtree while native size classes select the row direction.
     struct NativeEntryCompactLabeledContentStyle: LabeledContentStyle {
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass

@@ -1,8 +1,6 @@
 import Compression
 import Foundation
 
-/// Synthetic workbooks written byte by byte, so the readers are checked against the file formats, not against
-/// themselves. 46298 and 46299 are the Excel serial days of 2026-10-03 and 2026-10-04.
 enum NativeWorkbookSamples {
     static func xlsx() throws -> Data {
         let workbook = """
@@ -37,8 +35,6 @@ enum NativeWorkbookSamples {
         ])
     }
 
-    /// Each entry is deflated; the reader ignores the CRC field, so it stays zero.
-    /// `packedPrefix` cuts the deflated bytes of the named entries, for an entry that is broken after that point.
     static func zip(_ entries: [(String, String)], packedPrefix: [String: Double] = [:]) throws -> Data {
         var body: [UInt8] = []
         var directory: [UInt8] = []
@@ -97,8 +93,6 @@ enum NativeWorkbookSamples {
         compoundFile(name: "EncryptionInfo", stream: [UInt8](repeating: 1, count: 4_200))
     }
 
-    /// One FAT sector (0), one directory sector (1), then the stream from sector 2. The stream is at least
-    /// 4096 bytes, so it is not in the mini stream.
     static func compoundFile(name: String, stream: [UInt8]) -> Data {
         let sectors = (stream.count + 511) / 512
         var header = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1] + [UInt8](repeating: 0, count: 16)

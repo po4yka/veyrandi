@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A cloud route request: the person's own account pays, every recipient is named, and a stored key is referenced.
 private struct CloudRouteFixture {
     let read: FinancialEngineRead
     let unit: AccountUnit
@@ -111,7 +110,6 @@ struct NativeAnalysisCloudRouteTests {
     @Test func theRunKeepsTheEstimateAtThePricesOfItsReview() async throws {
         let fixture = try CloudRouteFixture()
         let model = "anthropic/claude-haiku-5-5"
-        // OpenRouter has no price table in the app: its prices come from the model list only.
         let listed = try #require(
             NativeAIPricing(prompt: "0.000001", completion: "0.000005", listedAt: fixture.now))
         let request = try fixture.request(provider: .openRouter, model: model)

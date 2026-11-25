@@ -94,7 +94,6 @@ struct BudgetEditProof {
     var cleanup = false
 }
 
-/// One owner-approved profile and one visible control; all admission remains provisional.
 @MainActor
 final class NativeBudgetVisibleEdit {
     private let app: XCUIApplication
@@ -159,7 +158,6 @@ final class NativeBudgetVisibleEdit {
             throw failure("The intrinsic current native profile changed after the original audit.")
         }
         var proof = BudgetEditProof(original: original)
-        // Caller reaches here only after every unchanged financial proof returned successfully.
         proof.financialComplete = true
         do {
             guard let pixels = originalPixels else { throw failure("Original native pixels are missing.") }
@@ -451,7 +449,6 @@ private extension NativeBudgetVisibleEdit {
     func correctAndReopen(_ original: BudgetEditBinding, proof: inout BudgetEditProof) async throws {
         let before = try editorFacts(limit: "150.00")
         guard before == originalEditorFacts else { throw failure("VO activated a different original editor state.") }
-        // UUID is bound through the unique native detail route, not an internal editor metadata read.
         proof.editorBudget = original.budget; proof.originalFacts = true
         let form = app.collectionViews["native.budget.form"]
         let amount = app.textFields["native.budget.limit"]

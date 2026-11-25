@@ -37,7 +37,6 @@
         @State private var addingAccount = false
         @State private var chartMotion = NativeOverviewChartMotion()
         @State private var monthSteps = 0
-        /// The month that a step leaves. It stays on screen until the new month is calculated.
         @State private var outgoing: FinancialDateRange?
         @Environment(\.amountsHidden) private var amountsHidden
 
@@ -55,9 +54,6 @@
             return .init(read: read, query: query)
         }
 
-        /// A source edit or foreground return keeps the same month on screen while it recalculates, so pushed
-        /// details and selections stay. A month step keeps the outgoing month for a moment (`LumenHeroMotion.hold`),
-        /// so the hero changes in place. A currency change clears old figures at once.
         private var current: NativeOverviewSnapshot? {
             guard let snapshot, !failed, let query = input?.query,
                 snapshot.query.period == query.period || snapshot.query.period == outgoing,
@@ -87,14 +83,12 @@
             .task(id: input) { await reload() }
             .onChange(of: current, initial: true) { _, value in snapshots?.publish(value) }
             .task {
-                // The example month opens once per reference; a later appearance keeps the chosen month.
                 if let referenceDate, appliedReference != referenceDate {
                     appliedReference = referenceDate
                     shell.overviewMonth = referenceDate
                 }
                 await content?.load()
             }
-            // The screen leaves: a month hold in progress ends, so no old month stays.
             .onDisappear { outgoing = nil }
             .nativeScrubHaptic(monthSteps == 0 ? nil : monthSteps)
         }
@@ -145,7 +139,6 @@
             if visibleBlocks.isEmpty {
                 Text.shell("All blocks are hidden. Add a block in Customize Overview.")
             }
-            // The lead alone leaves no block for the page, so it adds no empty row.
             if !visible.isEmpty {
                 NativeOverviewBlockLayout(
                     minimumColumn: textSize.isAccessibilitySize ? .infinity : minimumColumnWidth, spacing: Lumen.cardGap
@@ -186,10 +179,8 @@
     }
 
     extension NativeOverviewScreen {
-        /// The lead of the page: the month row and the first block.
         fileprivate var leadSheet: some View {
             VStack(alignment: .leading, spacing: 28) {
-                // The row runs from one edge of the page to the other.
                 NativeRootHeader(placement: .scroll, period: AnyView(monthPicker))
                     .padding(.horizontal, -Lumen.pageMargin)
                 if content?.failed == true {
@@ -227,18 +218,15 @@
 
         fileprivate var visibleBlocks: [DashboardBlock] { blocks.filter { !$0.hidden } }
 
-        /// The first visible block leads in the sheet unless it is a tile.
         fileprivate var leadBlock: DashboardBlock? {
             visibleBlocks.first.flatMap { $0.kind.isOverviewTile ? nil : $0 }
         }
 
         fileprivate var isRegularWidth: Bool { widthClass == .regular }
         fileprivate var isExtraLargeText: Bool { textSize >= .xxLarge }
-        /// A phone keeps its tiles as they fit. A regular width shows one strip of three by two, or wider tiles at xxL.
         fileprivate var minimumTileWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 440 : 180) : 160 }
         fileprivate var minimumColumnWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 456 : 380) : .infinity }
 
-        /// One stack per block, so that a block with several parts keeps one cell. The lead spans the row.
         fileprivate func blockCell(
             _ kind: DashboardBlockKind, snapshot: NativeOverviewSnapshot, lead: Bool
         ) -> some View {
@@ -257,7 +245,6 @@
         static let defaultValue = false
     }
 
-    /// The dashboard blocks. They flow row by row in the Customize order, and the lead and a tile strip span the row.
     private struct NativeOverviewBlockLayout: Layout {
         let minimumColumn: CGFloat
         let spacing: CGFloat
@@ -302,7 +289,6 @@
         func reload() async {
             failed = false
             guard let input else { snapshot = nil; return }
-            // A slow calculation ends the hold of the outgoing month, so the loading state shows.
             let hold = Task {
                 try? await Task.sleep(for: LumenHeroMotion.hold)
                 if !Task.isCancelled { outgoing = nil }
@@ -331,7 +317,6 @@
             }
         }
 
-        /// The state of the month for the aurora.
         var mood: LumenMood {
             guard let snapshot = current,
                 let summary = try? snapshot.differenceSummary(hidden: amountsHidden, locale: locale)
@@ -339,7 +324,6 @@
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood
         }
 
-        /// The month row. Its bounds are the data bounds of DESIGN.md section 5.
         @ViewBuilder var monthPicker: some View {
             if let today = NativeFinancialDay.from(referenceDate ?? shell.now),
                 let day = NativeFinancialDay.from(shell.overviewMonth)
@@ -348,7 +332,6 @@
                     ledger.book?.events.map(\.dates.financialDate).min() ?? today,
                     ledger.book?.openings.map(\.date).min() ?? today)
                 let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
-                // The system large title starts 16 points from the edge in a compact width and 20 in a regular one.
                 RootMonthRow(
                     identifier: "native.overview.period", bounds: earliest...latest, today: today,
                     selected: NativeStoryMonth(containing: day), inset: widthClass == .regular ? Lumen.pageMargin : 16
@@ -365,7 +348,6 @@
 
     public extension EnvironmentValues {
         @Entry internal var overviewCustomizePresentation: Binding<Bool>?
-        /// The day that example mode treats as today on every screen; nil uses the real clock.
         @Entry var nativeOverviewReferenceDate: Date?
         @Entry var nativeOverviewValuationInstant: Date?
     }

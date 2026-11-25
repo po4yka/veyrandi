@@ -1,13 +1,10 @@
 import XCTest
 
-/// The Places report with denied location access, its list equivalent, places without a map position, and the Location
-/// row of the entry form. All places are synthetic. Pin positions and map tiles are not asserted here.
 @MainActor
 final class NativePlacesTests: XCTestCase {
     private let denyTitles = ["Don\u{2019}t Allow", "Don't Allow"]
 
     private func launchPlaces(store: String = UUID().uuidString) -> XCUIApplication {
-        // The Simulator keeps a location answer between tests.
         XCUIApplication().resetAuthorizationStatus(for: .location)
         let app = launchShell(ShellLaunch.english + ["-native-test-store", store, "-native-test-demo"])
         selectShellRoot(.analytics, in: app)
@@ -64,7 +61,6 @@ final class NativePlacesTests: XCTestCase {
     func testMapAndListPassTheAudit() throws {
         let app = launchPlaces()
         openReport(in: app)
-        // MapKit owns the size of its attribution label.
         try app.performAccessibilityAudit(for: [.elementDetection, .hitRegion, .sufficientElementDescription, .trait]) {
             $0.detailedDescription.contains("MKAttributionLabel")
         }
@@ -113,7 +109,6 @@ final class NativePlacesTests: XCTestCase {
         app.buttons["native.record.location.done"].tap()
         XCTAssertTrue(waitForLabel(of: row, containing: "Corner Cafe"), row.label)
 
-        // A selected place shows its card on the map, and the list shows the summary with the off line.
         let toggle = app.shellElement("native.places.toggle")
         for _ in 0..<3 where !toggle.exists {
             app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -136,7 +131,6 @@ final class NativePlacesTests: XCTestCase {
         app.buttons["native.entry.inputDone"].tap()
 
         let row = app.buttons["native.entry.location"]
-        // The fixed Save bar stays over the end of the form, and a tap on a row below it reaches Save.
         let bar = app.buttons["native.entry.save"]
         for _ in 0..<6 where !(row.isHittable && row.frame.maxY < bar.frame.minY) { app.swipeUp() }
         XCTAssertTrue(row.label.contains("Add location"), row.label)

@@ -3,10 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Previews of the pace chart and its days list, from `NativeBudgetPreviewFixture` (under the limit, over the
-    /// limit, past period, nothing spent, incomplete inputs, unavailable, hidden amounts, Russian, an accessibility
-    /// size, and iPad width; the days list in two sizes and two states).
-
     private struct PaceChartPreviewHost: View {
         let pace: NativeBudgetPace?
 

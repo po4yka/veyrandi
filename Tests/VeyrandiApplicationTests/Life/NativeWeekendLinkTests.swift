@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A weekend window can name one savings goal and one habit of the same book.
 struct NativeWeekendLinkTests {
     static let instant = Date(timeIntervalSince1970: 1_792_000_000)
 

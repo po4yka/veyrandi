@@ -9,7 +9,6 @@ struct DailyAllowanceTests {
     @Test func anExactCapacityDividesWithoutAnEarlierRounding() throws {
         let today = try FinancialDate(year: 2026, month: 10, day: 1)
         let period = try FinancialDateRange(start: today, end: today.adding(days: 1))
-        // 16.87 − 9.204 = 7.666, and 7.666 ÷ 2 = 3.833.
         let capacity = try dollars("16.87").subtracting(dollars("9.204"))
         let result = try DailyAllowance.evaluate(capacity: capacity, today: today, period: period)
         #expect(result.days == 2)

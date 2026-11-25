@@ -22,14 +22,12 @@ struct LedgerTransferTests {
         #expect(transfer.terms.conversionBasis == accepted)
         #expect(transfer.source.amount == (try Money("-100", currency: .eur)))
         #expect(transfer.destination.amount == (try Money("90", currency: .usd)))
-        // 100 EUR at 0.9 is exactly 90 USD, so 91 USD is not the converted amount.
         let wrongDestination = try side(space: destination.event.spaceID, amount: Money("91", currency: .usd))
         #expect(throws: DomainValidationError.invalidValue("bilateral converted amount")) {
             try CrossSpaceTransfer(
                 source: source, destination: wrongDestination,
                 terms: .init(disclosure: disclosure, conversionBasis: accepted))
         }
-        // A basis for the opposite pair does not describe this conversion.
         let reversed = try basis(.init(source: .usd, destination: .eur))
         #expect(throws: DomainValidationError.missingReference("bilateral conversion")) {
             try CrossSpaceTransfer(
@@ -163,7 +161,6 @@ struct LedgerTransferTests {
                     disclosure: .init(permittedReaderSpaces: [source.event.spaceID, destination.event.spaceID]),
                     conversionBasis: basis))
         }
-        // 1234.56 x 0.50000405002592016588906168999481596683 = 617.2850...096448, which rounds up to 617.29.
         let longRate = "0.50000405002592016588906168999481596683"
         _ = try transfer(rate: longRate, destination: "617.29")
         #expect(throws: DomainValidationError.invalidValue("bilateral converted amount")) {

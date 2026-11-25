@@ -2,14 +2,12 @@ public import Foundation
 import Security
 public import VeyrandiApplication
 
-/// Where the code of each automatic backup lives. The app uses the device-only Keychain.
 public protocol NativeBackupCodeVault: Sendable {
     func save(_ code: NativeBackupRecoveryCode, id: UUID) async throws
     func code(id: UUID) async throws -> NativeBackupRecoveryCode?
     func remove(id: UUID) async throws
 }
 
-/// The automatic backup files of this device, one file per backup, with the settings beside them.
 public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
     private let directory: URL
     private let codes: any NativeBackupCodeVault
@@ -30,7 +28,6 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
         try JSONEncoder().encode(settings).write(to: settingsURL, options: Self.writeOptions)
     }
 
-    /// Newest first. A file whose name does not parse is not a backup of this app.
     public func backups() throws -> [NativeAutomaticBackup] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
         return names.compactMap { name -> NativeAutomaticBackup? in
@@ -45,7 +42,6 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
         .sorted { $0.createdAt > $1.createdAt }
     }
 
-    /// The code is saved first, so a file never exists without the code that opens it.
     public func keep(_ backup: NativeProtectedBackup, at instant: Date) async throws -> NativeAutomaticBackup {
         try prepareDirectory()
         try await codes.save(backup.recoveryCode, id: backup.artifactID)
@@ -62,7 +58,6 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
 
     public func recoveryCode(for id: UUID) async throws -> NativeBackupRecoveryCode? { try await codes.code(id: id) }
 
-    /// The file goes first, so a code never opens a file that a failed removal left.
     public func remove(_ id: UUID) async throws {
         for backup in try backups() where backup.id == id { try FileManager.default.removeItem(at: backup.url) }
         try await codes.remove(id: id)
@@ -74,14 +69,11 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
     }
 
-    /// The nightly run happens while the device is locked, after the first unlock.
     private static let writeOptions: Data.WritingOptions = [
         .atomic, .completeFileProtectionUntilFirstUserAuthentication,
     ]
 }
 
-/// The device-only Keychain. The codes do not sync through iCloud Keychain and are not in a device backup that opens
-/// on another device, so an automatic backup opens only on this device.
 public struct NativeBackupCodeKeychain: NativeBackupCodeVault {
     private let service = "dev.po4yka.veyrandi.automatic-backup.code"
     public init() {}
@@ -123,7 +115,6 @@ public struct NativeBackupCodeKeychain: NativeBackupCodeVault {
     }
 }
 
-/// For tests and previews only: the codes stay in memory.
 public actor NativeBackupCodeMemoryVault: NativeBackupCodeVault {
     private var values: [UUID: NativeBackupRecoveryCode] = [:]
     public init() {}

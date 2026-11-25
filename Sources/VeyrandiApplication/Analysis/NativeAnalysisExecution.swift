@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiCore
 
 public extension NativeAnalysisService {
-    /// Runs the reviewed turn. `partial` receives the provisional sentences of a streamed answer when they change;
-    /// the delivery holds only the checked answer.
     func perform(
         _ prepared: NativeAnalysisPrepared, partial: (@Sendable ([String]) async -> Void)? = nil
     ) async throws -> NativeAnalysisDelivery {
@@ -23,7 +21,6 @@ public extension NativeAnalysisService {
         try validateFresh(prepared, read: current)
         switch await model.readiness(language: prepared.request.language) {
         case .available(let info):
-            // A changed route after the review never runs the reviewed request elsewhere.
             guard info.modelID == prepared.model.modelID, info.provider == prepared.model.provider,
                 info.keyHandle == prepared.model.keyHandle
             else {
@@ -77,8 +74,6 @@ public extension NativeAnalysisService {
         cancelled.insert(runID); tasks[runID]?.cancel()
     }
 
-    /// History is disclosed only under the current trusted adapter's unchanged owner, store and access revision.
-    /// Moves a finished run of the current book to Trash for thirty days.
     func trash(runID: EntityID<AnalysisRun>, spaceID: SpaceID, at instant: Date) async throws {
         guard try await records(spaceID: spaceID).contains(where: { $0.prepared.request.run.id == runID }) else {
             throw NativeAnalysisFailure.accessChanged
@@ -97,7 +92,6 @@ public extension NativeAnalysisService {
         try await history.restore(runID: runID, at: instant)
     }
 
-    /// The runs of the current book in Trash. A changed access shows none of them.
     func trashed(spaceID: SpaceID, at instant: Date) async throws -> [NativeTrashedAnalysisRun] {
         let read = try await repository.read(spaceID: spaceID)
         return try await history.trashed(
@@ -139,7 +133,6 @@ extension NativeAnalysisService {
             return try await model.converse(prepared.conversationInput) { await steps.offer($0) }
         }
         tasks[id] = task
-        // A reply that arrives and is then withheld still has the usage that the provider reported for it.
         var received: NativeAnalysisSelection?
         do {
             let selection = try await withTaskCancellationHandler(
@@ -147,7 +140,6 @@ extension NativeAnalysisService {
             received = selection
             _ = try prepared.answer(selection.reply)
             if cancelled.contains(id) || Task.isCancelled { throw CancellationError() }
-            // No amount of a reply is final until the values still match the ledger.
             try validateFresh(prepared, read: try await repository.read(spaceID: prepared.source.spaceID))
             return .init(prepared: prepared, state: .validated, selection: selection)
         } catch {
@@ -176,7 +168,6 @@ extension NativeAnalysisService {
     }
 
     func retain(_ outcome: NativeAnalysisRecord, started: NativeAnalysisRecord) async -> NativeAnalysisDelivery {
-        // A cancelled caller still needs its original attempt receipt saved. This task has no financial writer.
         let repository = repository, history = history
         return await Task.detached {
             let prepared = outcome.prepared, id = prepared.request.run.id

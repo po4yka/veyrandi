@@ -42,7 +42,6 @@ extension LedgerBook {
                 totals[part.amount.currency] = subtotal
             }
         }
-        // Every event stays listed, so a trash or restore changes the manifest; each entry carries the selected date.
         let dateName = "\(dateBasis.rawValue)Date"
         let inputs = ordered.map { event in
             let selected: CalculationInputValue =

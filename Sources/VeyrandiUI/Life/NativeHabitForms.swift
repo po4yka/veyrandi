@@ -16,8 +16,6 @@
         }
     }
 
-    /// Creates or edits a habit. A result on a slot that the new schedule no longer has stays stored and stops
-    /// counting.
     struct NativeHabitForm: View {
         let session: NativeLifeSession
         let existing: NativeHabit?
@@ -28,7 +26,6 @@
         @Environment(\.dismiss) private var dismiss
         @State private var name = ""
         @State private var frequency = NativeHabitFrequency.daily
-        /// 1 is Monday, as in Core.
         @State private var weekdays: Set<Int> = [1]
         @State private var monthDay = 1
         @State private var starts = Date()
@@ -74,7 +71,6 @@
         private var weekdayToggles: some View {
             let symbols = Calendar.current.standaloneWeekdaySymbols
             return ForEach(1...7, id: \.self) { day in
-                // Core counts from Monday; the calendar symbols count from Sunday.
                 Toggle(
                     isOn: Binding(
                         get: { weekdays.contains(day) },
@@ -113,7 +109,6 @@
             }
         }
 
-        /// The outer nil is invalid input. An untouched field in hidden mode keeps the stored baseline.
         private func baselineMoney(currency: Currency) -> Money?? {
             guard !baseline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return .some(hidden ? existing?.baseline : nil)
@@ -164,7 +159,6 @@
         }
     }
 
-    /// Adds a pause. Slots in it are not listed and do not break the streak.
     struct NativeHabitPauseForm: View {
         let session: NativeLifeSession
         let habit: NativeHabit
@@ -195,7 +189,6 @@
                 }
                 book.habits[index].pauses.append(range)
             }
-            // The date message is for a refused pause; a failed save says so.
             if saved {
                 dismiss()
             } else {
@@ -204,7 +197,6 @@
         }
     }
 
-    /// States or corrects the result of a slot.
     struct NativeHabitOutcomeForm: View {
         enum Choice: String, CaseIterable, Identifiable {
             case unknown, avoided, consumed

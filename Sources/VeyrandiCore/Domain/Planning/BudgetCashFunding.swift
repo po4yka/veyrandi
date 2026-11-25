@@ -50,7 +50,6 @@ extension BudgetEngine {
         }
         return BudgetFundingAmounts(assigned: assigned, outstanding: outstanding)
     }
-    /// Assigned and outstanding amounts of one allocation in the budget currency, or nil with a gap.
     private static func amounts(
         of allocation: FundingAllocation, source: BudgetCashFunding, input: BudgetCalculationInput,
         context: FinancialCalculationContext, gaps: inout [String]
@@ -58,8 +57,6 @@ extension BudgetEngine {
         let currency = input.budget.definition.currency
         let repaymentTargets = Set(
             source.funding.read.records.targets.filter { $0.definition.purpose == .debtRepayment }.map(\.id))
-        // A card purchase moves funding to the repayment reserve while spending counts it in full.
-        // The move must not shrink the capacity a second time.
         let released = source.funding.read.records.uses.filter {
             guard $0.allocation.id == allocation.id else { return false }
             switch $0.kind {
@@ -84,9 +81,6 @@ extension BudgetEngine {
 
     private enum Attribution { case contained, disjoint, ambiguous }
 
-    /// An allocation counts when its period lies inside the budget period, or when it has no period and the
-    /// budget period contains the cutoff. A disjoint allocation belongs to another period. Anything else
-    /// cannot be attributed without inventing a split.
     private static func attribution(
         of allocation: FundingAllocation, to dates: FinancialDateRange, cutoff: FinancialDate
     ) -> Attribution {
@@ -95,8 +89,6 @@ extension BudgetEngine {
         return range.end < dates.start || dates.end < range.start ? .disjoint : .ambiguous
     }
 
-    /// Outstanding and assigned amounts depend only on the target allocations, their uses and rates,
-    /// so a gap blocks only when it concerns the source unit or the currency of a target allocation.
     private static func blocks(_ gap: FundingGap, allocations: [FundingAllocation]) -> Bool {
         switch gap {
         case .balance(let unit), .ineligibleSource(let unit):

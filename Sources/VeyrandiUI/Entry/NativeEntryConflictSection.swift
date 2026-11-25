@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Another change to this record was saved first, for example on another device of a shared book. The person
-    /// chooses which version stays; nothing merges silently.
     struct NativeEntryConflictSection: View {
         let entry: NativeEntrySession
         let amounts: NativeEntryAmounts?

@@ -23,8 +23,6 @@ import VeyrandiPersistence
             }
         }
 
-        /// A reference to the Keychain for one use. A store takes its reference with `sending`, so Swift region
-        /// checking needs a separate value for each store and each query.
         func open() throws -> SecKeychain {
             var status = errSecSuccess
             guard let keychain = Self.functions.open(path, status: &status) else {
@@ -47,8 +45,6 @@ import VeyrandiPersistence
         let status: OSStatus
     }
 
-    /// The file Keychain functions are deprecated, and the build treats warnings as errors. The witnesses are marked
-    /// deprecated, and the calls go through this protocol, so no call site reports a deprecation.
     private protocol FileKeychainFunctions: Sendable {
         func create(_ path: String, password: String) -> OSStatus
         func open(_ path: String, status: inout OSStatus) -> SecKeychain?

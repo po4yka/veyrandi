@@ -6,13 +6,7 @@ import VeyrandiCore
 
 private typealias PlanFixture = NativeSubscriptionPlanFixture
 
-/// The projections behind the cost views of the Subscription costs page: the renewal calendar, the charge stream,
-/// the what-if, and the average month of a row. Today is 24 September 2026, so the window is October 2026 to
-/// September 2027. Every expected value is calculated by hand from the prices.
 struct NativeSubscriptionCostViewsTests {
-    /// Music streaming 9.99 on the 28th, Cloud storage 2.99 on the 3rd, and Domain renewal 23.91 once a year on
-    /// 7 October. October holds 2.99 + 23.91 + 9.99 = 36.89; every other month holds 2.99 + 9.99 = 12.98; the plan is
-    /// 11 x 12.98 + 36.89 = 179.67, so the average month is 14.9725.
     private func sampleMix(_ fixture: PlanFixture) throws -> NativeSubscriptionPlan {
         let end = try fixture.day(2027, 9, 30)
         return try fixture.project([
@@ -24,8 +18,6 @@ struct NativeSubscriptionCostViewsTests {
         ])
     }
 
-    /// Three monthly subscriptions: Music streaming 9.99 (119.88 in 12 months), Cloud storage 2.99 (35.88), and
-    /// Domain renewal 23.91 (286.92). The plan is 12 x 36.89 = 442.68.
     private func threeMonthly(_ fixture: PlanFixture) throws -> NativeSubscriptionPlan {
         let end = try fixture.day(2027, 9, 30)
         return try fixture.project([
@@ -43,8 +35,6 @@ struct NativeSubscriptionCostViewsTests {
         return try fixture.project([music])
     }
 
-    // MARK: Renewal calendar
-
     @Test func octoberIsBoldAndShowsThreeDotsOfWhichOneIsLarge() throws {
         let fixture = try PlanFixture()
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: sampleMix(fixture)))
@@ -52,12 +42,9 @@ struct NativeSubscriptionCostViewsTests {
         #expect(calendar.largestCharge == (try fixture.money("23.91")))
         let october = calendar.tiles[0]
         #expect(october.id == "2026-10")
-        // 36.89 rounds to a whole 37; the exact total stays on the month.
         #expect(october.wholeAmount == (try fixture.money("37")))
         #expect(october.month.total == (try fixture.money("36.89")))
-        // 36.89 > 1.15 x 14.9725 = 17.22.
         #expect(october.isBold)
-        // 23.91 >= 0.6 x 23.91; 9.99 < 14.346 and 2.99 < 14.346.
         #expect(
             october.dots.map(\.charge.amount) == [
                 try fixture.money("2.99"), try fixture.money("23.91"), try fixture.money("9.99"),
@@ -69,7 +56,6 @@ struct NativeSubscriptionCostViewsTests {
         let fixture = try PlanFixture()
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: sampleMix(fixture)))
         for tile in calendar.tiles[1...] {
-            // 12.98 < 17.22, and 12.98 rounds to 13.
             #expect(!tile.isBold)
             #expect(tile.wholeAmount == (try fixture.money("13")))
             #expect(tile.dots.count == 2)
@@ -82,10 +68,8 @@ struct NativeSubscriptionCostViewsTests {
         let fixture = try PlanFixture()
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: threeMonthly(fixture)))
         let thirtySeven = try fixture.money("37")
-        // Every month is 36.89, which is the average and not 15 percent above it.
         #expect(calendar.tiles.allSatisfy { !$0.isBold })
         #expect(calendar.tiles.allSatisfy { $0.wholeAmount == thirtySeven })
-        // 9.99 x 5 = 49.95 < 23.91 x 3 = 71.73, so only the 23.91 charge is large.
         #expect(calendar.tiles[3].dots.map(\.isLarge) == [false, true, false])
     }
 
@@ -98,7 +82,6 @@ struct NativeSubscriptionCostViewsTests {
             fixture.steady("Small", .monthly(every: 1, day: 15), "5.99", through: end),
         ])
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: plan))
-        // 6.00 x 5 = 30 = 10.00 x 3 is large; 5.99 x 5 = 29.95 < 30 is not.
         #expect(calendar.tiles[0].dots.map(\.isLarge) == [true, true, false])
     }
 
@@ -112,7 +95,6 @@ struct NativeSubscriptionCostViewsTests {
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: free))
         #expect(calendar.largestCharge.isZero)
         #expect(calendar.tiles.allSatisfy { $0.dots.count == 2 })
-        // 0 x 5 >= 0 x 3 holds, but a charge of no size is not 60 percent of any charge, so no dot is large.
         #expect(calendar.tiles.allSatisfy { $0.dots.allSatisfy { !$0.isLarge } })
         #expect(calendar.tiles.allSatisfy { !$0.isBold })
     }
@@ -127,7 +109,6 @@ struct NativeSubscriptionCostViewsTests {
                 "Odd", .yearly(every: 1, month: 11, day: 7), "3.50", through: end, anchor: fixture.day(2026, 11, 7)),
         ])
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: plan))
-        // 2.50 rounds to 2 and 3.50 rounds to 4, half to even.
         #expect(calendar.tiles[0].wholeAmount == (try fixture.money("2")))
         #expect(calendar.tiles[1].wholeAmount == (try fixture.money("4")))
         #expect(calendar.tiles[2].wholeAmount == (try fixture.money("0")))
@@ -146,8 +127,6 @@ struct NativeSubscriptionCostViewsTests {
         #expect(try NativeSubscriptionStream.make(plan: empty) == nil)
         #expect(try NativeSubscriptionWhatIf.make(plan: empty, excluding: []) == nil)
     }
-
-    // MARK: Charge stream
 
     @Test func eachStreamRowSpansItsFirstToItsLastChargeWithADotForEachCharge() throws {
         let fixture = try PlanFixture()
@@ -198,8 +177,6 @@ struct NativeSubscriptionCostViewsTests {
         #expect(row.charges.count == 12)
     }
 
-    // MARK: What if
-
     @Test func leavingOutMusicStreamingSavesItsTwelveMonths() throws {
         let fixture = try PlanFixture()
         let plan = try threeMonthly(fixture)
@@ -238,7 +215,6 @@ struct NativeSubscriptionCostViewsTests {
         #expect(none.remaining == none.current)
         let whole = try #require(none.remainingShare)
         #expect(try whole.compared(to: .one) == .orderedSame)
-        // A subscription that is not a row of the plan is ignored.
         let stranger = try #require(
             try NativeSubscriptionWhatIf.make(plan: plan, excluding: [EntityID<Subscription>()]))
         #expect(stranger == none)
@@ -253,14 +229,11 @@ struct NativeSubscriptionCostViewsTests {
         #expect(result.remainingShare == nil)
     }
 
-    // MARK: A month for the rows
-
     @Test func theAverageMonthOfARowIsItsTwelveMonthTotalOverTwelve() throws {
         let fixture = try PlanFixture()
         let plan = try threeMonthly(fixture)
         let domain = try #require(plan.rows.first)
         let average = try #require(domain.averageMonth)
-        // 286.92 / 12 = 23.91 exactly.
         let exact = try MoneyCalculations.quantize(average, using: DecimalQuantization(scale: 2))
         #expect(exact.money == (try fixture.money("23.91")))
         #expect(!exact.quantization.wasRounded)
@@ -278,7 +251,6 @@ struct NativeSubscriptionCostViewsTests {
             "Yearly", .yearly(every: 1, month: 10, day: 7), total, through: end, anchor: fixture.day(2026, 10, 7))
         let plan = try fixture.project([yearly])
         let average = try #require(plan.rows.first?.averageMonth)
-        // 100.00 / 12 = 8.333, 0.18 / 12 = 0.015 (the 1 is odd, so up), 0.30 / 12 = 0.025 (the 2 is even, so down).
         let result = try MoneyCalculations.quantize(average, using: DecimalQuantization(scale: 2))
         #expect(result.money == (try fixture.money(rounded)))
         #expect(result.quantization.wasRounded == wasRounded)

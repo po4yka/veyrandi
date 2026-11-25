@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Repeating charges found in the records. Nothing is chosen at first; only the chosen ones become
-    /// subscriptions, and no payment is added (F-110).
     struct NativeSubscriptionFoundReview: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
@@ -12,9 +10,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var chosen: Set<SubscriptionPattern> = []
-        /// A chosen pattern that left the found list after a refresh does not count: `add` cannot save it.
         private var chosenCount: Int { found.filter { chosen.contains($0.id) }.count }
-        /// Dismissed patterns stay out for this review only.
         @State private var dismissed: Set<SubscriptionPattern> = []
         @State private var saving = false
         @State private var failed = false
@@ -54,7 +50,6 @@
 
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
 
-        /// Discovery reads the whole ledger, so it runs once for each accepted book and dismissal, not on each draw.
         private func refresh() {
             guard let read = ledger.financialRead, let today else { found = []; return }
             found = (try? NativeSubscriptionDiscoveryReview.found(read: read, today: today, dismissed: dismissed)) ?? []
@@ -91,7 +86,6 @@
                 } label: {
                     Text.shell("Not a subscription")
                 }
-                // A borderless button keeps its own tap target, so a tap does not also flip the toggle of the row.
                 .buttonStyle(.borderless)
                 .font(.footnote)
             }

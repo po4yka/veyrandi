@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Synthetic spending: Groceries 40.00 EUR in August and 70.00 EUR in September, Taxi 30.00 EUR and 10.00 EUR.
 struct Expense {
     let category: VeyrandiCore.Category
     let month: Int
@@ -54,7 +53,6 @@ struct SpendingFixture {
                 deviceID: entry.device, instant: entry.instant)
             book = try book.applying(prepared.command, at: entry.instant).book
         }
-        // A USD taxi ride on the dollar account, used only when that account is selected.
         var ride = NativeEntryDraft(spaceID: entry.space, date: try FinancialDate(year: 2026, month: 9, day: 6))
         ride.source = .init(spaceID: entry.space, id: dollars.id)
         ride.category = .init(spaceID: entry.space, id: taxi.id)
@@ -113,7 +111,6 @@ actor SpendingRepository: LedgerRepository {
     }
 }
 
-/// Names the first value of each turn, and keeps each input that it received.
 actor SpendingModel: NativeAnalysisModel {
     private(set) var inputs: [NativeConversationInput] = []
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
@@ -183,7 +180,6 @@ struct NativeAnalysisSpendingTests {
 
     @Test func aChosenPeriodChangesTheFacts() async throws {
         let fixture = try SpendingFixture()
-        // 6 to 24 September has only the September groceries; 18 August to 5 September has the taxi of 5 September.
         let request = try fixture.request(
             spending: .init(period: .since(FinancialDate(year: 2026, month: 9, day: 6))))
         let spending = try await fixture.service().prepare(request).spending
@@ -202,7 +198,6 @@ struct NativeAnalysisSpendingTests {
         let spending = try await fixture.service().prepare(request).spending
         #expect(spending.currency == .eur)
         #expect(spending.complete)
-        // 10.00 USD at 0.5 is 5.00 EUR, so taxi is 15.00 EUR this month and spending is 85.00 EUR.
         #expect(try spending.current == eur("85.00"))
         #expect(spending.categories.first { $0.name == "Taxi" }?.current == (try eur("15.00")))
         let missing = try fixture.request(units: units, spending: .init(currency: .eur))

@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import WidgetKit
 
-/// The block of a widget: its name, header symbol, and destination.
 enum SurfaceBlock: Hashable, Sendable {
     case cashFlow, budget, accounts, upcoming, netWorth, trip
 
@@ -47,20 +46,15 @@ enum SurfaceBlock: Hashable, Sendable {
     }
 }
 
-/// Everything that a ready widget view needs for one entry.
 struct SurfacePage {
     let snapshot: SystemSurfaceSnapshot
     let content: SystemSurfaceContent
-    /// Never `locked`: a locked snapshot has no content.
     let disclosure: SystemSurfaceDisclosure
     let family: WidgetFamily
-    /// The financial day of the entry. Day counts use it, not the snapshot day.
     let day: FinancialDate
     let text: SystemSurfaceText
     var typeSize: DynamicTypeSize = .large
 
-    /// DESIGN.md section 16: at larger text a small widget keeps its figure and caption and drops its bar,
-    /// secondary figures, and status.
     var dropsDetail: Bool { family == .systemSmall && typeSize >= .xxLarge }
 
     var isAccessory: Bool { [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) }
@@ -68,43 +62,32 @@ struct SurfacePage {
     var precision: SystemSurfaceText.Precision { isCompact ? .whole : .exact }
     var heroSize: CGFloat { family == .systemSmall ? 34 : 36 }
     var isHidden: Bool { disclosure == .hidden }
-    /// Amounts and names that the system covers on a locked device. It is the same on each surface: Today View
-    /// shows a Home Screen widget on a locked device, and an inner false value must not cancel the mark of the root.
     var isSensitive: Bool { disclosure == .shown }
     var isStale: Bool { SystemSurfaceDisplay.isStale(snapshot, on: day) }
-    /// The caption for the day of the values. The values are those of the snapshot day; an entry of a later day
-    /// names that day and never calls old values today.
     var valuesDay: String { snapshot.day == day ? text("Today") : text.dayMonth(snapshot.day) }
     var time: String { text.time(snapshot.generatedAt, timeZoneID: snapshot.timeZoneID) }
     var space: String { content.spaceName }
-    /// The compact space identifier of a small widget.
     var spaceInitial: String { space.first.map { String($0).uppercased() } ?? "" }
     var currency: String { content.reportingCurrency }
 
-    /// The visible stale fact, which closes the caption.
     var updated: SurfaceCaption.Updated? {
         isStale ? SurfaceCaption.Updated(word: text("Updated \(time)"), time: time) : nil
     }
 
-    /// The label with the spoken stale suffix.
     func spoken(_ label: String) -> String {
         isStale ? text.clauses([label, text("Updated \(time)")]) : label
     }
 
-    /// An amount, or its mask in hidden mode.
     func amount(_ amount: SystemSurfaceAmount?, signed: Bool = false) -> String? {
         if isHidden { return text.mask(currencyCode: currency) }
         return amount.map { text.money($0, precision: precision, signed: signed) }
     }
 
-    /// "{name}, {space}: {period}, amounts hidden". `name` is the name on the header when it is not the block name.
     func hiddenLabel(_ block: SurfaceBlock, name: String? = nil, period: String) -> String {
         text("\(name ?? block.name(text)), \(space): \(period), amounts hidden")
     }
 }
 
-/// The root of every widget: the placeholder, the missing snapshot, the app lock, the unavailable states, and the
-/// ready content with its link.
 struct SurfaceWidgetView<Ready: View>: View {
     let block: SurfaceBlock
     let entry: SurfaceEntry
@@ -166,7 +149,6 @@ struct SurfaceWidgetView<Ready: View>: View {
     }
 }
 
-/// A widget without figures: loading, no snapshot, locked, or unavailable.
 struct SurfaceNotice: View {
     enum Kind: Hashable {
         case loading, noSnapshot, locked

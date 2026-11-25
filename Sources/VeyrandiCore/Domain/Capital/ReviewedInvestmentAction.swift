@@ -1,20 +1,14 @@
 public import Foundation
 
-/// A reviewed split, quantity correction or received distribution of one holding. It grants no broker authority.
 public struct ReviewedInvestmentAction: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let asset: InvestmentAsset
     public let source: InvestmentHoldingPlan
     public let action: CorporateAction
-    /// The lots after a quantity correction.
     public let adjustment: CorporateLotAdjustment?
-    /// The record of the lot that a correction up adds.
     public let addedLot: CostLot?
-    /// The stated cost of the units that a correction up adds. A missing cost makes the basis unknown.
     public let addedCost: Money?
-    /// The basis after a correction down.
     public let treatment: CorporateBasisTreatment?
-    /// The cash of a received distribution.
     public let event: LedgerEvent?
     public let reason: String?
     public let cutoff: FinancialDate
@@ -84,11 +78,9 @@ public struct ReviewedInvestmentAction: Hashable, Sendable {
 }
 
 extension DomainValidationError {
-    /// A split ratio must be a finite decimal. An endless one is a quantity correction.
     public static let investmentActionEndlessRatio = invalidValue("investment split ratio")
     public static let investmentActionNoChange = invalidValue("investment correction without change")
     public static let investmentActionNothingHeld = invalidState("investment action without held quantity")
-    /// A quantity correction states a quantity at its date, so no later trade may depend on the old quantity.
     public static let investmentActionBeforeLaterHistory = invalidState("investment correction before later history")
 }
 
@@ -98,7 +90,6 @@ public struct InvestmentActionProjection: Hashable, Sendable {
     public let beforeBalances: [LedgerUnitBalance]
     public let balances: [LedgerUnitBalance]
 
-    /// Reads the holding with the action added to a copy of the accepted book, so the preview reads what is kept.
     public static func evaluate(
         _ review: ReviewedInvestmentAction, read: FinancialEngineRead, at instant: Date
     ) throws -> Self {
@@ -131,7 +122,6 @@ public struct InvestmentActionProjection: Hashable, Sendable {
 }
 
 extension CostBasisEngine {
-    /// The lots after a correction down: the oldest lots lose the quantity, each keeping its exact cost per unit.
     public static func reducedOldestFirst(
         _ inventory: CostBasisInventory, by quantity: ExactDecimal
     ) throws -> [CostInventoryLot] {

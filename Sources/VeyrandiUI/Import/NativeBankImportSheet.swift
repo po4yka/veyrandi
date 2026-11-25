@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Import a bank file: choose the file, map its columns, review the rows, then import (F-023).
     struct NativeBankImportSheet: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
@@ -67,7 +66,6 @@
         let session: NativeBankImportSession
         @State private var choosing = false
 
-        /// Delimited text, workbooks, and bank files. A type that the system does not know is matched by extension.
         static let contentTypes: [UTType] =
             [.commaSeparatedText, .tabSeparatedText, .plainText, .spreadsheet]
             + ["tsv", "tab", "xls", "xlsx", "ofx", "qfx", "qif"].compactMap { UTType(filenameExtension: $0) }
@@ -84,7 +82,6 @@
                     .disabled(session.isReading)
                     .accessibilityIdentifier("native.import.choose")
                     if session.isReading {
-                        // The bank file read shares the scan sweep of receipts and photos (DESIGN.md section 10).
                         ProgressView().frame(maxWidth: .infinity, minHeight: 44).scanSweep(active: true)
                     }
                     if let failure = session.readFailure {
@@ -114,7 +111,6 @@
         }
     }
 
-    /// The result: the records, the balances, and Undo import. Undo moves the records to Trash as one group.
     struct NativeBankImportDone: View {
         let session: NativeBankImportSession
         let onDone: () -> Void
@@ -217,7 +213,6 @@
         }
     }
 
-    /// One balance sentence with the account, the direction, and the two exact values.
     struct NativeBankImportBalanceText: View {
         enum Phase { case review, result }
         let line: NativeImportBalanceLine

@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// The account page More menu: Reconcile, Include in totals and Archive, on a real local store.
 extension NativeCapitalTests {
     func testAccountPageReconcilesLeavesTotalsAndArchives() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
@@ -22,13 +21,11 @@ extension NativeCapitalTests {
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        // Capital has no row below its title, so on a short phone the first account rests behind the tab bar.
         guard positionNativeRootControl(account, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
         account.tap()
 
         let more = app.buttons["native.account.more"]
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout))
-        // Menu items inside a section lose their identifiers, so the test taps the English labels.
         more.tap(); app.buttons["Reconcile"].firstMatch.tap()
         let statement = app.textFields["native.account.reconcile.statement"]
         XCTAssertTrue(statement.waitForExistence(timeout: shellTimeout))

@@ -3,7 +3,6 @@ import UserNotifications
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Real local OS scheduling. An accepted pending request is not delivery evidence.
 public actor UserNotificationsDailyLoggingCenter: NativeNotificationCenter {
     private var center: UNUserNotificationCenter { .current() }
     private let identifier: String
@@ -31,14 +30,12 @@ public actor UserNotificationsDailyLoggingCenter: NativeNotificationCenter {
         return try await authorization()
     }
 
-    /// One request with the identifier of the center replaces the pending one, so the reminder never doubles.
     public func replaceDailyLogging(_ schedule: NativeDailyLoggingSchedule) async throws {
         let request = try Self.request(schedule, identifier: identifier)
         try Task.checkCancellation()
         try await system.add(request)
     }
 
-    /// The repeating request of a schedule: the hour and minute in the zone of the schedule, on every day.
     static func request(_ schedule: NativeDailyLoggingSchedule, identifier: String) throws -> UNNotificationRequest {
         guard let zone = DomainTimeZone.zone(for: schedule.timeZoneID) else {
             throw DomainValidationError.invalidValue("daily logging time zone")

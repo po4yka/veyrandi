@@ -45,7 +45,6 @@ struct NativeDataRestoreSessionTests {
     }
 }
 
-/// Controlled UI state/permission boundary only. Real cryptography and restart use actual adapter tests.
 private struct RestorePresentationFixture {
     let source: ExportPresentationFixture
     let store: RestorePresentationStore

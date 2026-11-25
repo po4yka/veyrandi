@@ -39,7 +39,6 @@ struct NativeEntryDuplicateTests {
         #expect(NativeEntryDuplicate.match(income, book: book) == nil)
     }
 
-    /// The typed digits are in the chosen currency, so 12.50 USD is not the saved 12.50 EUR.
     @Test func aForeignAmountIsComparedInItsOwnCurrency() throws {
         var foreign = draft("12.50")
         foreign.foreignCurrency = .usd

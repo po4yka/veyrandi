@@ -1,4 +1,3 @@
-/// Hidden repayment controls use one policy before control visibility and save dispatch.
 public enum NativeDebtRepaymentConfirmation: Equatable, Sendable {
     case none
     case overpaymentCredit

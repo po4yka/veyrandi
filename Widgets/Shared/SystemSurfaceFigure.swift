@@ -3,8 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// A hero figure of a system surface (DESIGN.md sections 2 and 16): Geist Bold digits, the currency at 0.58 of the
-/// digit size in the caption color, and "≈" for an estimate. The figure shrinks as one unit, down to 0.7.
 struct SystemSurfaceFigure: View {
     let runs: [SystemSurfaceText.Run]
     let isEstimated: Bool
@@ -16,7 +14,6 @@ struct SystemSurfaceFigure: View {
         self.size = size
     }
 
-    /// An amount, or the hidden mask in `currencyCode` when the amount is nil.
     init(
         _ amount: SystemSurfaceAmount?, currencyCode: String, text: SystemSurfaceText,
         precision: SystemSurfaceText.Precision, size: CGFloat, signed: Bool = false
@@ -54,8 +51,6 @@ struct SystemSurfaceFigure: View {
         return piece
     }
 
-    /// A bundled Geist face. Reading a product font first registers the bundled faces in this process; a face that
-    /// is not available falls back to the system font.
     @MainActor
     static func font(face: String, size: CGFloat) -> Font {
         _ = VeyrandiTypography.font(.hero)
@@ -63,7 +58,6 @@ struct SystemSurfaceFigure: View {
     }
 }
 
-/// Colors of the product palette that system surfaces use, read from the `VeyrandiUI` asset catalog.
 @MainActor
 enum SystemSurfaceColor {
     static var negative: Color { named("OverviewNegative") }
@@ -84,6 +78,5 @@ enum SystemSurfaceColor {
 }
 
 extension EnvironmentValues {
-    /// The palette of the snapshot or the Live Activity that the surface draws.
     @Entry var surfacePalette: NativePalette = .slate
 }

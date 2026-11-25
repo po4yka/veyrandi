@@ -5,7 +5,6 @@ import VeyrandiCore
 
 @testable import VeyrandiIntegrations
 
-/// Answers each request with one fixed response and keeps the requests.
 private actor StatisticsTransport: SecureHTTPTransport {
     let response: SecureHTTPResponse
     private(set) var requests: [SecureHTTPRequest] = []
@@ -18,7 +17,6 @@ private actor StatisticsTransport: SecureHTTPTransport {
 
 @Suite("Native statistics offices")
 struct NativeStatisticsOfficesTests {
-    /// The response of the Eurostat request for Germany on 2026-11-11, without its labels and annotations.
     static let eurostat = """
         {"version":"2.0","class":"dataset","id":["freq","quant_inc","statinfo","unit","geo","time"],\
         "size":[1,9,1,1,1,1],"updated":"2026-10-23T23:00:00+0200","value":{"0":14556,"1":18789,"2":22240,\
@@ -28,7 +26,6 @@ struct NativeStatisticsOfficesTests {
         {"category":{"index":{"DE":0}}},"time":{"category":{"index":{"2025":0}}}}}
         """
 
-    /// The last three years of the Geostat response of 2026-11-11.
     static func geostat(_ values: String = "485.5,562.4,630.7") -> String {
         """
         {"dataset":{"dimension":{"id":["Target","Source","Year","Area"],"size":[1,1,3,1],"Year":{"category":\
@@ -52,10 +49,8 @@ struct NativeStatisticsOfficesTests {
         #expect(request.method == SecureHTTPRequest.Method.get && request.url.host == "ec.europa.eu")
         let items = URLComponents(url: request.url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         #expect(items.filter { $0.name == "geo" }.map(\.value) == ["DE"])
-        // The request names the series and the area only.
         let names: Set<String> = Set(items.map { $0.name })
         #expect(names == ["format", "lang", "geo", "statinfo", "unit", "quant_inc", "lastTimePeriod"])
-        // Another area in the response than the one asked for is not accepted.
         await #expect(throws: NativeStatisticsError.invalidResponse) {
             try await NativeStatisticsOffices(transport: StatisticsTransport(Self.eurostat))
                 .latest(.eurostat, geography: "FR")

@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The words of plan kinds, statuses, and wishlist states, and the plan amounts. Hidden mode shows the currency
-    /// with dots and says that amounts are hidden.
     enum NativePlanText {
         static let expenseKinds: [PlanKind] = [.event, .relocation, .repair, .other]
         static let kinds: [PlanKind] = [.purchase] + expenseKinds
@@ -76,7 +74,6 @@
             }
         }
 
-        /// A change with its sign: a rise starts with a plus.
         static func signed(_ value: Money, locale: Locale) -> String {
             Localizer(locale: locale).money(value, signed: true)
         }
@@ -90,7 +87,6 @@
             }
         }
 
-        /// The kind, status, wishlist state, target date, and archive state of a row, in the locale.
         static func details(_ plan: NativePlan, locale: Locale) -> [String] {
             let localizer = Localizer(locale: locale)
             var parts = [kind(plan.kind), status(plan.status)].map { localizer(String.LocalizationValue($0)) }
@@ -104,15 +100,12 @@
             NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
         }
 
-        /// The text of an editable amount, with no group separator so the strict parser reads it back.
         static func input(_ value: Money, locale: Locale) -> String {
             value.amount.decimalValue.formatted(
                 .number.locale(locale).grouping(.never).precision(.fractionLength(0...value.currency.minorUnits)))
         }
     }
 
-    /// One amount of a plan. Hidden mode shows the currency with dots and speaks no value.
-    /// A payment or a funding use that counts for nothing, named by the date of its record and its amount.
     struct NativeInactiveLinkRow: View {
         let title: LocalizedStringKey
         let link: NativeInactiveLink

@@ -1,4 +1,3 @@
-/// A complete value read. An adapter must persist an applied replacement atomically.
 public struct LedgerBook: Hashable, Sendable {
     public let spaceID: SpaceID
     public let generation: Revision

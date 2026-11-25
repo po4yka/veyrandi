@@ -50,7 +50,6 @@ public struct FXCapabilities: Hashable, Sendable {
         }
     }
 
-    /// True when the adapter stamps rows with the UTC day of an instant or of the retrieval time.
     public func stampsUTCDay(variant: FXVariant) -> Bool {
         switch source {
         case .exchangeRateOpen, .exchangeRatePaid, .openExchangeRates, .currencyAPI, .exchangeRateHost: return true

@@ -1,13 +1,11 @@
 import VeyrandiCore
 
-/// The values of one row before its account and category are resolved.
 struct NativeImportRowDraft {
     let index: Int
     let id: String
     let date: FinancialDate?
     let signed: ExactDecimal?
     let currency: Currency?
-    /// The folded Account value, or nil when the row has none.
     let accountKey: String?
     let accountName: String
     var issues: [NativeImportIssue]
@@ -68,7 +66,6 @@ extension NativeImportEvaluation {
         if choice == .target, settings.target == nil { choice = .create }
         let currencies = rows.compactMap { $0.currency ?? settings.currency }
         let counts = Dictionary(currencies.map { ($0.code, 1) }, uniquingKeysWith: +)
-        // The most frequent currency; a tie goes to the first code in alphabetical order, so every run agrees.
         let currency = counts.max { ($0.value, $1.key) < ($1.value, $0.key) }
             .flatMap { best in currencies.first { $0.code == best.key } }
         let earliest = rows.compactMap(\.date).min()
@@ -99,7 +96,6 @@ extension NativeImportEvaluation {
         let counterparty = payee.isEmpty ? nil : counterparties[NativeImportValues.key(payee)]
         let note = [counterparty == nil ? payee : "", NativeImportValues.plain(cell(.note, draft.index))]
             .filter { !$0.isEmpty }.joined(separator: "; ")
-        // An earlier import of the same row saved the payee as a counterparty name or inside this note.
         var match: NativeRecordMatch?
         if let amount, let date = draft.date {
             let keys = [payee, note].compactMap {

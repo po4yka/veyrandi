@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// The monthly AI limit refuses a cloud send whose upper estimate goes over it; nothing is sent.
 extension NativeEntryTests {
     func testASendOverTheMonthlyLimitIsRefusedWithAClearMessage() async {
         let app = launchShell(
@@ -21,7 +20,6 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
 
-        // One cent is below the highest possible charge of any request.
         let limit = app.buttons["native.ai.limit"]
         for _ in 0..<6 where !limit.isHittable { app.swipeUp() }
         XCTAssertTrue(limit.label.contains("No limit"), limit.label)

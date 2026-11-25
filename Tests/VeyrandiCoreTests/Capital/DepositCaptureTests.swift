@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Captured inputs of `DepositEngine.evaluate`: two evaluations that differ in a value share no inputs.
 struct DepositCaptureTests {
     private struct Fixture {
         let metadata: RecordMetadata

@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 
-/// The compiled catalog omits English values that equal their key, so the test reads the source catalog.
 @Test("Every catalog key has English and Russian values")
 func catalogHasBothLanguages() throws {
     let url = URL(filePath: #filePath).deletingLastPathComponent()

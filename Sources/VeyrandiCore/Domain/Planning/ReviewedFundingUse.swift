@@ -1,6 +1,5 @@
 import Foundation
 
-/// A standalone immutable review releases reserved money or links it to one accepted actual.
 public struct ReviewedFundingUse: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let cutoff: FinancialDate

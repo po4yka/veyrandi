@@ -4,17 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Overview Upcoming runway (DESIGN.md section 5): fourteen day columns from today under the weekday initials.
-    /// A due day carries a lit bar in the colors of its items; the bar height shows the weight of the day, and a day
-    /// with no item shows a dot. Today has a filled day number. A tap selects a due day; a press and hold, then a
-    /// drag, moves the selection to the nearest due day. The selected day shows its date and its total under the
-    /// columns, and the card then shows the rows of that day. The columns are one accessibility element with an
-    /// adjustable action; the rows under it stay the exact equivalent. Hidden mode keeps the schedule and gives each
-    /// due day the same height and no color.
     struct NativeOverviewRunway: View {
         @Binding var selection: FinancialDate?
-        /// The days that have rows in the card. A due day outside this set shows its bar but takes no selection,
-        /// so that a selected day never shows the rows of other days.
         let selectable: Set<FinancialDate>
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -22,9 +13,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.layoutDirection) private var layoutDirection
-        /// False until the first appearance, so that the bars rise once.
         @State private var filled = false
-        /// The width of the columns, for the day under a touch.
         @State private var width: CGFloat = 0
 
         private var days: [NativePlannedDay] {
@@ -70,8 +59,6 @@
             }
         }
 
-        /// The date of the selected day and the exact total of its planned items. VoiceOver reads the same facts in
-        /// the value of the columns.
         private func readout(_ day: NativePlannedDay, text: NativePlannedText) -> some View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -102,8 +89,6 @@
             }
         }
 
-        /// A tap selects the day under it. A press and hold, then a drag, scrubs from one due day to the next; the
-        /// vertical scroll of the page keeps a plain drag.
         private func touch(_ days: [NativePlannedDay]) -> some Gesture {
             SpatialTapGesture().onEnded { tap in
                 if let touched = day(at: tap.location.x, in: days) { toggle(touched) }
@@ -127,7 +112,6 @@
             index(at: position, count: days.count).map { days[$0] }
         }
 
-        /// The selection follows the finger to the nearest day that has rows, so a scrub never shows an empty day.
         private func scrub(to position: CGFloat, in days: [NativePlannedDay]) {
             guard let touched = index(at: position, count: days.count) else { return }
             let due = days.indices.filter { canSelect(days[$0]) }
@@ -137,7 +121,6 @@
             withAnimation(reduceMotion ? Motion.fade : Motion.select) { selection = next }
         }
 
-        /// The selected due day for VoiceOver, or nothing.
         private func value(_ days: [NativePlannedDay], today: FinancialDate, text: NativePlannedText) -> String {
             days.first { $0.date == active(days) }.map { text.tileLabel($0, today: today) } ?? ""
         }
@@ -146,8 +129,6 @@
             !day.items.isEmpty && selectable.contains(day.date)
         }
 
-        /// The stored selection while it is still a selectable day of the runway; a recorded payment or a new day
-        /// ends it.
         private func active(_ days: [NativePlannedDay]) -> FinancialDate? {
             days.first { $0.date == selection && canSelect($0) }?.date
         }
@@ -157,7 +138,6 @@
             withAnimation(reduceMotion ? Motion.fade : Motion.select) { selection = next }
         }
 
-        /// VoiceOver moves the selection from one due day to the next.
         private func adjust(_ direction: AccessibilityAdjustmentDirection, days: [NativePlannedDay]) {
             let due = days.filter(canSelect).map(\.date)
             guard !due.isEmpty else { return }
@@ -175,7 +155,6 @@
             return calendar.veryShortStandaloneWeekdaySymbols[NativeStoryMonth.weekday(of: date) - 1]
         }
 
-        /// "Next 14 days, 24 Sep to 7 Oct" and then each day with an item, its count, and its total.
         private func label(
             _ days: [NativePlannedDay], first: NativePlannedDay, last: NativePlannedDay, text: NativePlannedText
         ) -> String {
@@ -186,21 +165,15 @@
         }
     }
 
-    /// The bar geometry of the runway. A `Double` here is a layout hint only; no figure comes from it.
-    /// Only items in the most frequent currency have a weight, because amounts in two currencies do not compare.
     private struct NativeRunwayWeights {
-        /// The bar height of each day, from 0 (no item) to 1 (the heaviest day).
         let day: [Double]
-        /// The share of each item in the bar of its day; the shares of a day add up to 1.
         let parts: [[Double]]
 
-        /// The smallest bar of a due day, so that a small payment stays visible.
         private static let floor = 0.3
 
         init(days: [NativePlannedDay], hidden: Bool) {
             let amounts = days.flatMap(\.items).compactMap(\.amount)
             let counts = Dictionary(amounts.map { ($0.currency, 1) }, uniquingKeysWith: +)
-            // The currency code breaks a tie, so that the heights do not change from launch to launch.
             let currency = counts.max { ($0.value, $1.key.code) < ($1.value, $0.key.code) }?.key
             func magnitude(_ item: NativePlannedItem) -> Double {
                 guard !hidden, let money = item.amount, money.currency == currency else { return 0 }
@@ -217,7 +190,6 @@
             parts = zip(days, item).map { day, values in
                 let sum = values.reduce(0, +)
                 guard sum > 0 else { return day.items.map { _ in 1 / Double(day.items.count) } }
-                // An item without a weight keeps a thin part, so that its color still shows.
                 let shares = values.map { max($0 / sum, 0.12) }
                 let total = shares.reduce(0, +)
                 return shares.map { $0 / total }
@@ -225,14 +197,11 @@
         }
     }
 
-    /// One runway day: the weekday initial, the bar, and the day number. Today has a filled day number; the
-    /// selection has a tint cell, and the other days step back while a day is selected.
     private struct NativeRunwayColumn: View {
         let day: NativePlannedDay
         let initial: String
         let isToday: Bool
         let isSelected: Bool
-        /// Another day is selected.
         let isDimmed: Bool
         let weight: Double
         let parts: [Double]
@@ -267,12 +236,10 @@
         private var bar: some View {
             let width: CGFloat = 12
             let height = max(barHeight * weight, day.items.isEmpty ? 0 : width)
-            // The parts share the height that the gaps between them leave.
             let gap: CGFloat = 1.5
             let segments = max(height - gap * CGFloat(day.items.count - 1), 0)
             return ZStack(alignment: .bottom) {
                 if day.items.isEmpty {
-                    // A day with no item keeps its place on the line of days.
                     Circle().fill(.fill.secondary).frame(width: 4, height: 4)
                 } else {
                     VStack(spacing: gap) {
@@ -291,7 +258,6 @@
             .frame(height: barHeight * 1.06, alignment: .bottom)
         }
 
-        /// Reduce Motion shows the bars at their height at once and fades them in.
         private var grown: Bool { filled || reduceMotion }
 
         private var entrance: Animation {
@@ -303,7 +269,6 @@
             NativeEntityStyle(hidden ? .uncategorized : item.identity, hideCategory: hidden).disc
         }
 
-        /// Today is the one filled day number, as a calendar marks the current day.
         private var number: some View {
             Text(verbatim: String(day.date.day))
                 .font(.caption2.weight(isToday || isSelected ? .bold : .medium).monospacedDigit())
@@ -313,13 +278,11 @@
                         : AnyShapeStyle(isSelected ? Color.primary : Lumen.secondaryInk)
                 )
                 .lineLimit(1).minimumScaleFactor(0.8)
-                // The column can be narrower than the number frame; the disc then fits the column.
                 .frame(maxWidth: numberSide).frame(height: numberSide)
                 .background { if isToday { Circle().fill(.primary) } }
         }
     }
 
-    /// The relative name of a near day: "Today", "Tomorrow", "In 3 days". A day a week or more away has none.
     enum NativeUpcomingDay {
         static func relative(_ date: FinancialDate, today: FinancialDate?, locale: Locale) -> String? {
             guard let today else { return nil }

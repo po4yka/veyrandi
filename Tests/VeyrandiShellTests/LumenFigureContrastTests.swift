@@ -3,9 +3,6 @@
     import UIKit
     @testable import VeyrandiUI
 
-    /// The small parts of a Lumen figure (the minor units, the separator, the symbol) use the secondary ink. The
-    /// aurora and veil grounds are in `LumenAuroraContrastTests`; this test adds the opaque card, and the Increase
-    /// Contrast ink at 7:1 on the card and on the veil, which Increase Contrast makes opaque.
     @MainActor struct LumenFigureContrastTests {
         @Test(arguments: [UIUserInterfaceStyle.light, .dark])
         func secondaryInkKeepsItsContrastOnTheCard(style: UIUserInterfaceStyle) throws {
@@ -45,7 +42,6 @@
             return ([Double(red), Double(green), Double(blue)], Double(alpha))
         }
 
-        /// The relative luminance of an encoded sRGB color (WCAG 2.2).
         private static func luminance(_ color: [Double]) -> Double {
             let values = color.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
             return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2]

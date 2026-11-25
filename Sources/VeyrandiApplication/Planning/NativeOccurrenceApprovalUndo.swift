@@ -2,8 +2,6 @@ import CryptoKit
 import Foundation
 public import VeyrandiCore
 
-/// What one saved Approve left: the record and the plan at the revisions of that save, and the stored entry that the
-/// slot had before it. Undo applies only while both revisions are the same.
 public struct NativeOccurrenceApproval: Hashable, Sendable {
     public let spaceID: SpaceID
     public let plan: EntityID<RepeatingPayment>
@@ -11,10 +9,8 @@ public struct NativeOccurrenceApproval: Hashable, Sendable {
     public let record: EntityID<LedgerEvent>
     public let recordRevision: Revision
     public let planRevision: Revision
-    /// Nil when the slot had no stored entry before the approval.
     public let previous: Occurrence?
 
-    /// The receipt of an Approve that `after` already holds. `before` is the book that the command was prepared on.
     public static func receipt(
         of prepared: NativeOccurrencePrepared, before: LedgerBook, after: FinancialEngineRead
     ) throws -> Self {
@@ -33,7 +29,6 @@ public struct NativeOccurrenceApproval: Hashable, Sendable {
             plan.occurrences.contains(where: { $0.id == entry.id && $0.outcome == entry.outcome }),
             let record = book.events.first(where: { $0.id == created.id }),
             let earlier = before.planning.repeatingPayments.first(where: { $0.payment.id == plan.payment.id }),
-            // A newer change of the record or of the plan is not the state that this Approve saved.
             record.metadata.revision == .initial,
             try plan.payment.metadata.revision == earlier.payment.metadata.revision.advanced()
         else { throw NativeOccurrenceCommands.ApprovalUndoRefusal.changed }
@@ -48,9 +43,6 @@ public struct NativeOccurrenceApproval: Hashable, Sendable {
 extension NativeOccurrenceCommands {
     public enum ApprovalUndoRefusal: Error, Hashable { case changed }
 
-    /// The inverse of Approve: the record goes to Trash and the payment is pending again, in one command. A newer
-    /// change of the record or of the plan refuses it. A slot that had no stored entry before the approval has none
-    /// after the undo, so the calendar generates it again. An earlier entry gets its outcome back.
     public static func undoApproval(
         _ approval: NativeOccurrenceApproval, read: FinancialEngineRead, stamp: NativeOccurrenceStamp
     ) throws -> NativeOccurrencePrepared {
@@ -61,14 +53,12 @@ extension NativeOccurrenceCommands {
             plan.payment.metadata.state.isActive, plan.payment.metadata.revision == approval.planRevision,
             let record = book.events.first(where: { $0.id == approval.record }),
             record.metadata.state.isActive, record.metadata.revision == approval.recordRevision,
-            // A refund or a settlement of the record is a newer change, and Trash would take it too.
             book.linkedRecords(of: record.id).isEmpty,
             let entry = plan.occurrences.first(where: { $0.key.slot == approval.slot }),
             entry.outcome == .actual(reference)
         else { throw ApprovalUndoRefusal.changed }
         var entries = plan.occurrences.filter { $0.id != entry.id }
         if let previous = approval.previous {
-            // The earlier record was in Trash at the approval. A restored one can pay something else now.
             if case .actual(let earlier) = previous.outcome,
                 book.events.contains(where: { $0.id == earlier.id && $0.metadata.state.hasFinancialEffect })
             {

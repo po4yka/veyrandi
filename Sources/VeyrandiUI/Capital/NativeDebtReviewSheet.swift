@@ -4,13 +4,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A prepared command with its trusted basis. A retry reuses the same retained operation.
     struct NativeDebtReviewCommand {
         let command: LedgerCommand
         let expectedBasis: CalculationReadBasis
     }
 
-    /// The shared path of a debt correction: fields, a reviewed preview, one save, and recovery of an unknown result.
     struct NativeDebtReviewSheet<Prepared, Fields: View, Review: View>: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
@@ -27,7 +25,6 @@
         let onDiscard: () -> Void
         @ViewBuilder let fields: () -> Fields
         @ViewBuilder let review: (Prepared) -> Review
-        /// The sheet owns the reviewed value, so its facts and its save always come from one preparation.
         @State private var prepared: Prepared?
         @State private var notice: LocalizedStringKey?
         @State private var confirmed = false
@@ -165,7 +162,6 @@
         }
     }
 
-    /// A label and an exact amount. Hidden mode keeps the label and masks the amount.
     struct NativeDebtAmountRow: View {
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -178,7 +174,6 @@
             self.title = title; self.money = money; self.approximate = approximate; self.id = id
         }
 
-        /// A rounded exact value carries the approximate mark.
         init(_ title: LocalizedStringKey, exact value: ExactQuantity?, id: String = "") {
             let projected = value.flatMap { quantity -> QuantizedMoney? in
                 guard case .money(let currency) = quantity.unit else { return nil }
@@ -204,7 +199,6 @@
         }
     }
 
-    /// A money entry field that stays empty in hidden mode until the person types in it.
     struct NativeDebtMoneyField: View {
         @Environment(\.amountsHidden) private var hidden
         let title: LocalizedStringKey

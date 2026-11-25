@@ -1,7 +1,5 @@
 import XCTest
 
-/// Cash proposal, move and release on the example book, which has a fixed day. Each reviewed command must save on
-/// that day, not on the day of the device clock.
 @MainActor
 final class NativeExampleCashFundingTests: XCTestCase {
     func testProposalSavesOnTheFixedDay() async {
@@ -82,7 +80,6 @@ final class NativeExampleCashFundingTests: XCTestCase {
             "The restored review must save on the fixed day.")
     }
 
-    /// A release that the store cannot save changes nothing. The kept review saves after a relaunch.
     func testFailedReleaseSaveKeepsTheReservationUntilTheKeptReviewSaves() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(args)

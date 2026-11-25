@@ -1,7 +1,6 @@
 import VeyrandiCore
 
 extension NativePlanningDraft {
-    /// Editing raw fields cannot replace the retained owner, origin or prepared command.
     public func requireContinuation(of prior: NativePlanningDraft) throws {
         guard id == prior.id, sourceBasis == prior.sourceBasis, units == prior.units,
             inputLocaleIdentifier == prior.inputLocaleIdentifier, revision == prior.revision,

@@ -2,7 +2,6 @@ import SwiftUI
 import VeyrandiCore
 
 extension DifferenceCardContent {
-    /// A change of this identity crossfades the figure and the text; a value change keeps it and rolls digits.
     var motionIdentity: String {
         switch hero {
         case .value(let money):
@@ -17,7 +16,6 @@ extension DifferenceCardContent {
     func image(_ glyph: Glyph) -> Image {
         switch glyph {
         case .system(let name): Image(systemName: name)
-        // Not decorative: a context menu hides the whole item from VoiceOver when its image is decorative.
         case .bundled(let name): Image(name, bundle: SummaryChip.glyphBundle)
         }
     }
@@ -26,7 +24,6 @@ extension DifferenceCardContent {
         Text(verbatim: text("Estimate")).foregroundStyle(Color.primary)
     }
 
-    /// Preserve the canonical secondary caption role; meaning-changing Estimate stays primary.
     @MainActor var captionText: some View {
         let text = Localizer(locale: locale)
         let period = Text(verbatim: period)
@@ -46,7 +43,6 @@ extension DifferenceCardContent {
     }
 }
 
-/// The hero: the figure, the hidden figure, a state word, or a static placeholder.
 struct DifferenceCardHero: View {
     let content: DifferenceCardContent
     let large: Bool
@@ -69,14 +65,12 @@ struct DifferenceCardHero: View {
                     .frame(maxWidth: 220, minHeight: large ? 48 : 34)
             }
         }
-        // A new sign, currency, or state crossfades the whole figure; a value change rolls digits.
         .id(content.motionIdentity)
         .transition(.opacity)
         .frostOnShow(hidden: amountsHidden)
     }
 }
 
-/// A static placeholder in the sheet fill: no shimmer and no gradient (DESIGN.md §4).
 struct PlaceholderBar: View {
     let fraction: Double
     let height: CGFloat
@@ -92,7 +86,6 @@ struct PlaceholderBar: View {
     }
 }
 
-/// The summary text: one or two localized sentences with at most one chip, or static placeholders while loading.
 struct DifferenceCardText: View {
     let content: DifferenceCardContent
     let size: SummarySentence.Size
@@ -116,10 +109,7 @@ struct DifferenceCardText: View {
                     Text("\($0) \($1.text(spans, chip: chip))")
                 }
             }
-            // A lead sentence stops at the readable width of a regular window.
             .frame(maxWidth: 720, alignment: .leading)
-            // The same forms with new values keep their words in place; a new form, chip, sign, currency, or state
-            // crossfades the whole text.
             .contentTransition(.numericText())
             .id([content.motionIdentity] + content.sentences.map(\.form))
             .id(content.chip)
@@ -129,7 +119,6 @@ struct DifferenceCardText: View {
 }
 
 extension DifferenceSentence {
-    /// The form without its values, so that a value change keeps the identity of the text.
     var form: String {
         switch self {
         case .flow(let income, let expense):

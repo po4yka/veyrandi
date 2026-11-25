@@ -1,11 +1,7 @@
 import XCTest
 
-/// Life tools on the example store: a shopping checkout and its reversal, and a weekend budget that reads recorded
-/// spending.
 @MainActor
 final class NativeLifeToolsTests: XCTestCase {
-    /// Two priced items and one item with no price leave the estimate incomplete. The explicit checkout amount is
-    /// reviewed, recorded once, shown in Checkout history, and reversed with a reason.
     func testShoppingCheckoutRecordsExplicitAmountAndReversesWithReason() {
         let app = launchLifeExample()
         openPlanningLink("native.life.open", page: "native.life.tools", in: app)
@@ -74,7 +70,6 @@ final class NativeLifeToolsTests: XCTestCase {
         lifeRetain("Reversed checkout", in: app)
     }
 
-    /// A weekend budget from the reference day reads the expenses recorded that day: €30.80 and €12.47.
     func testWeekendBudgetShowsRecordedSpendingBetweenItsDates() {
         let app = launchLifeExample()
         openPlanningLink("native.life.open", page: "native.life.tools", in: app)
@@ -99,7 +94,6 @@ final class NativeLifeToolsTests: XCTestCase {
         lifeRetain("Weekend budget with recorded spending", in: app)
     }
 
-    /// Adds one item through the item form. A nil price leaves the price unknown.
     private func addItem(_ name: String, price: String?, in app: XCUIApplication) {
         lifeTap(app.buttons["native.life.item.add"], in: app)
         lifeType(name, into: app.textFields["native.life.item.name"], in: app)

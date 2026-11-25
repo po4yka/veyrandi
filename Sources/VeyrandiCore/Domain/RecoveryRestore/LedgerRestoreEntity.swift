@@ -1,5 +1,4 @@
 extension LedgerRestoreMapper {
-    // The compiler requires this mapping to cover every case of the closed typed reference enum.
     // swiftlint:disable:next cyclomatic_complexity
     func entity(_ value: LedgerEntityReference) throws -> LedgerEntityReference {
         switch value {

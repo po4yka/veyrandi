@@ -1,7 +1,6 @@
 public import VeyrandiCore
 
 extension NativeEntryDraft {
-    /// An explicit account choice carries currency; incompatible monetary input is cleared, never converted.
     public func selectingSource(_ reference: ScopedReference<AccountUnit>?, in book: LedgerBook) throws -> Self {
         guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
         guard prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }
@@ -14,7 +13,6 @@ extension NativeEntryDraft {
             throw DomainValidationError.invalidState("unavailable entry account")
         }
         if let foreignCurrency {
-            // The typed amount stays in its chosen currency; only the rate depends on the account.
             result.source = reference; result.rateText = ""; result.receivedText = ""; result.feeText = ""
             result.foreignCurrency = foreignCurrency == unit.currency ? nil : foreignCurrency
             result.amountCurrency = foreignCurrency
@@ -28,7 +26,6 @@ extension NativeEntryDraft {
         return result
     }
 
-    /// The chosen currency labels the typed digits and is never a conversion of them.
     public func selectingCurrency(_ currency: Currency, in book: LedgerBook) throws -> Self {
         guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
         guard prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }
@@ -45,7 +42,6 @@ extension NativeEntryDraft {
         return result
     }
 
-    /// A transfer moves the account currency, so a foreign amount is cleared and never read in another currency.
     public func selectingKind(_ value: NativeEntryKind, in book: LedgerBook) throws -> Self {
         var result = self
         result.kind = value

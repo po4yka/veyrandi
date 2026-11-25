@@ -4,11 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The cost views of the Subscription costs page between the plan and the rows (DESIGN.md section 5, owner
-    /// decisions of 2026-10-11 and 2026-10-14): the renewal calendar, the charge stream, the share of the month, and
-    /// the what-if. They read the 12-month plan; a plan with a charge date that has no price shows none of them,
-    /// because a gap is not a zero. Hidden amounts hide every view and keep the names of the sections. The what-if
-    /// state belongs to the page, resets when the page closes, and writes nothing.
     struct NativeSubscriptionCostViews: View {
         let data: NativeSubscriptionCostsData
         let selectedMonth: String?
@@ -68,8 +63,6 @@
             whatIf
         }
 
-        /// The what-if is a cheap function of the plan and the switched-off subscriptions, so it follows the
-        /// switches. A calculation that fails says so in the section; it never removes the section without a word.
         @ViewBuilder private var whatIf: some View {
             switch Result(catching: { try NativeSubscriptionWhatIf.make(plan: plan, excluding: excluded) }) {
             case .success(let result?):
@@ -97,8 +90,6 @@
             }
         }
 
-        /// Hidden amounts keep the names of the views and say why nothing shows. The names do not depend on the
-        /// amounts: a name that appeared only when the month has a base would reveal that base.
         @ViewBuilder private var hiddenSections: some View {
             hiddenSection("Renewal calendar")
             hiddenSection("Charge stream")
@@ -115,12 +106,10 @@
         }
     }
 
-    /// What the amounts of the rows of By subscription show: the 12-month amount, or that amount divided by 12.
     enum NativeSubscriptionRowPeriod: String, CaseIterable, Hashable {
         case year, month
     }
 
-    /// The In 12 months and A month control above the rows. At accessibility text sizes it stacks as two rows.
     struct NativeSubscriptionRowPeriodControl: View {
         @Binding var period: NativeSubscriptionRowPeriod
         @Environment(\.dynamicTypeSize) private var textSize

@@ -1,8 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// The first map step proposal. A bank file states its own mapping; a plain table gets columns by header name,
-/// and a date format and decimal separator that read every filled cell. The person can change each choice.
 extension NativeImportSettings {
     static let headerWords: [(NativeImportTarget, [String])] = [
         (.accountType, ["account type", "тип счета"]),
@@ -38,7 +36,6 @@ extension NativeImportSettings {
             dateFormat: hints.dateFormat ?? fitting.first ?? "yyyy-MM-dd",
             decimalSeparator: hints.decimalSeparator ?? NativeImportValues.decimalSeparator(for: amounts),
             expenseSign: hints.expenseSign ?? .negative, target: target)
-        // The formatter also reads another separator, so only another order of the parts is an ambiguity.
         settings.ambiguousDateFormats = Set(fitting.map { $0.filter(\.isLetter) }).count > 1 ? fitting : []
         settings.encoding = file.table.encoding
         return settings

@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// A separate review assigns received cash to one currently accepted goal.
 public struct NativeGoalAssignmentInput: Hashable, Sendable {
     public let goal: NativeGoalSource
     public let allocationID: EntityID<FundingAllocation>
@@ -10,13 +9,9 @@ public struct NativeGoalAssignmentInput: Hashable, Sendable {
     public let cutoff: FinancialDate
     public let timeZoneIdentifier: String
     public var source: FundingSource?
-    /// A protected assignment is released only after an explicit confirmation.
     public var protected: Bool
-    /// The month of the suggested contribution that this assignment accepts, if any.
     public var period: FinancialDateRange?
-    /// Another account unit that first moves the amount into the linked savings account, in the same command.
     public var transferFrom: EntityID<AccountUnit>?
-    /// The identities of that transfer, kept for a retry of the same review.
     public let transferEventID: EntityID<LedgerEvent>
     public let transferComponentID: EntityID<EventComponent>
 
@@ -74,7 +69,6 @@ public enum NativeGoalAssignmentPreparation {
             timeZoneIdentifier: input.timeZoneIdentifier)
         let transfer = try linkedTransfer(input, amount: amount, source: source, book: read.ledger, at: instant)
         let command = try LedgerCommand(
-            // The allocation is new. Dependency freshness is bound to the whole accepted generation.
             identity: .init(
                 operationID: input.operationID,
                 payloadDigest: digest(review, transfer: input.transferFrom, deviceID: deviceID)),
@@ -94,7 +88,6 @@ public enum NativeGoalAssignmentPreparation {
         try Money(.zero, currency: unit.currency).require(currency: currency)
     }
 
-    /// The transfer of `amount` from `transferFrom` into the linked savings account that backs the assignment.
     private static func linkedTransfer(
         _ input: NativeGoalAssignmentInput, amount: Money, source: FundingSource, book: LedgerBook, at instant: Date
     ) throws -> LedgerEvent? {

@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One recording. Audio stays in the transcriber; only the text reaches this model.
     @MainActor @Observable
     final class NativeCaptureVoiceRecorder {
         enum State: Hashable { case idle, listening, stopping, stopped }
@@ -14,7 +13,6 @@
         private(set) var failure: NativeCaptureFailure?
         private(set) var readiness: NativeCaptureVoiceReadiness?
         private(set) var downloading = false
-        /// The level of the listening orb: it rises with each new word of the transcript.
         private(set) var voice = OrbVoiceLevel()
         @ObservationIgnored private var heardWords = 0
         @ObservationIgnored private var task: Task<Void, Never>?
@@ -25,7 +23,6 @@
             readiness = await transcriber.readiness(localeIdentifier: locale.identifier)
         }
 
-        /// The model download comes from Apple's servers. It starts only after the person asks.
         func download(_ transcriber: any NativeCaptureTranscriber, locale: Locale) async {
             downloading = true
             defer { downloading = false }
@@ -60,7 +57,6 @@
             Task { await transcriber.finish() }
         }
 
-        /// Cancel ends the recording without final text and saves nothing.
         func cancel() {
             task?.cancel(); task = nil
         }
@@ -78,7 +74,6 @@
         }
 
         private func finishRecording(_ failure: NativeCaptureFailure?) {
-            // The final text so far stays for editing after an interruption.
             finalText += volatileText
             volatileText = ""
             if failure != .cancelled { self.failure = failure }
@@ -86,7 +81,6 @@
         }
     }
 
-    /// Voice: a stage, live captions with heard marks on the device route, then the editable transcript.
     struct NativeCaptureVoiceInput: View {
         @Bindable var session: NativeCaptureSession
         let today: FinancialDate
@@ -96,7 +90,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var recorder = NativeCaptureVoiceRecorder()
-        /// The last recording was longer than the text limit, so its end is not in the transcript.
         @State private var cut = false
         @FocusState private var editing: Bool
 
@@ -116,7 +109,6 @@
             }
             .onDisappear { recorder.cancel() }
             .onChange(of: recorder.state) { _, state in
-                // A recording that gave no words, or that did not start, keeps the earlier text.
                 if state == .stopped, !recorder.transcript.isEmpty {
                     cut = recorder.transcript.count > NativeCaptureInput.textLimit
                     session.text = String(recorder.transcript.prefix(NativeCaptureInput.textLimit))
@@ -124,7 +116,6 @@
             }
         }
 
-        /// The transcript stays after the review too, because the session keeps the text.
         private var showsTranscript: Bool {
             recorder.state != .listening && recorder.state != .stopping && !session.text.isEmpty
         }
@@ -215,7 +206,6 @@
             }
         }
 
-        /// The account that the drafts of this transcript save to.
         private var savesTo: String? {
             guard let unit = session.unit, let book = session.ledger.book else { return nil }
             return try? NativeAccountUnitLabel.text(
@@ -284,8 +274,6 @@
     }
 
     extension NativeCaptureVoiceInput {
-        /// Final text in the label color and provisional text in the secondary color. On the device route each
-        /// candidate amount and date word has a neutral mark; a cloud route and hidden mode show plain text.
         private var live: AttributedString {
             let finalPart = hidden ? Self.masked(recorder.finalText) : recorder.finalText
             let volatilePart = hidden ? Self.masked(recorder.volatileText) : recorder.volatileText

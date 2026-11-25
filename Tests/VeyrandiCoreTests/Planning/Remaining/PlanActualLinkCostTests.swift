@@ -41,7 +41,6 @@ struct PlanActualLinkCostTests {
         }
     }
 
-    // F424: an active claim on a trashed cost is a data error.
     @Test func activeLinkToTrashedCostThrowsInvalidState() throws {
         let setup = try Setup()
         let removed = try RecordMetadata.fixture(
@@ -63,7 +62,6 @@ struct PlanActualLinkCostTests {
         }
     }
 
-    // F424: a payment on a cost outside the selected estimate is reported, not dropped silently.
     @Test func linkToUnselectedVariantCostAddsAGapNamingTheLink() throws {
         let setup = try Setup()
         let other = try PlanVariant(
@@ -93,12 +91,10 @@ struct PlanActualLinkCostTests {
         #expect(result.value?.grossPaid.value == ExactRational(try ExactDecimal("30")))
     }
 
-    // Owner decision 1: a link to a removed record stays, pays nothing, and is reported.
     @Test func linkToARemovedRecordIsInactiveAndNamed() throws {
         let setup = try Setup()
         let link = try setup.link(setup.selected, share: "30")
         let finance = setup.fixture.finance
-        // The record is trashed through the ledger command, which accepts it although the link exists.
         func command(_ label: String, _ operations: [LedgerCommandOperation], _ revisions: [ExpectedLedgerRevision])
             throws -> LedgerCommand
         {
@@ -133,7 +129,6 @@ struct PlanActualLinkCostTests {
         #expect(result.value?.grossPaid.value == .zero)
     }
 
-    // Owner decision 1: a record corrected below the total of its links leaves every link inactive.
     @Test func linksAboveTheRecordAmountAreInactiveAndNamed() throws {
         let setup = try Setup()
         let links = [try setup.link(setup.selected, share: "40"), try setup.link(setup.selected, share: "30")]

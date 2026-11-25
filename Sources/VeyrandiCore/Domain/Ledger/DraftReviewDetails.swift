@@ -38,9 +38,6 @@ public struct DraftReviewDetails: Hashable, Sendable {
         self.associations = associations
     }
 
-    /// The annotations of the event accepted from this review. The note and the place are copied. Report exclusion is
-    /// on when this review or the matched rule action sets it, so an explicit exclusion wins and nothing can switch it
-    /// off.
     public func annotations(
         applying rule: RuleAction? = nil, conversionRates: [ExchangeRateBasis] = [],
         transferTopology: TransferTopology = .local

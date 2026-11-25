@@ -1,8 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Long annuity terms. The expected payments come from a 200-digit decimal calculation outside the project:
-/// payment = principal * i * (1 + i)^n / ((1 + i)^n - 1), rounded half-even to cents.
 struct AnnuityPrecisionAmortizationTests {
     private func monthlyDates(_ count: Int) throws -> [FinancialDate] {
         try (0..<count).map { try FinancialDate(year: 2026 + $0 / 12, month: $0 % 12 + 1, day: 1) }
@@ -53,7 +51,6 @@ struct AnnuityPrecisionAmortizationTests {
         #expect(try lines[0].payment.amount == (try ExactDecimal("10")))
     }
 
-    /// 0.05 over 10 periods gives a payment of 0.005, which rounds half-even to 0.00.
     @Test func aRegularPaymentThatRoundsToZeroIsRejected() throws {
         #expect(throws: DomainValidationError.invalidValue("installment equal share")) {
             try schedule("0.05", rate: "0", periods: 10)

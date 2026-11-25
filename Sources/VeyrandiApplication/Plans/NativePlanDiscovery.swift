@@ -1,19 +1,14 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Why a set of plan filters cannot be applied.
 public enum NativePlanDiscoveryError: Error, Hashable, Sendable {
-    /// The Date through day is before the Date from day.
     case endBeforeStart
 }
 
-/// Plan discovery of one book (F-200): the All, Purchases, and Expenses views, search, filters, the sort, and the
-/// summary. It reads the life book only; it never changes a plan or money.
 public enum NativePlanDiscovery {
     public enum View: String, Hashable, Sendable, CaseIterable {
         case all, purchases, expenses, waiting
 
-        /// Expenses are every kind except a purchase. Waiting is purchases; the page narrows it to open waits.
         public func contains(_ kind: PlanKind) -> Bool {
             switch self {
             case .all: true
@@ -35,8 +30,6 @@ public enum NativePlanDiscovery {
         }
     }
 
-    /// The filters of the Plans page. Nil means every value. Cancelled plans stay hidden unless a status filter
-    /// names them or `showCancelled` is on.
     public struct Filters: Hashable, Sendable {
         public var kinds: Set<PlanKind>?
         public var statuses: Set<NativePlanStatus>?
@@ -81,8 +74,6 @@ public enum NativePlanDiscovery {
         }
     }
 
-    /// The plans of the view that match the search text and the filters: cancelled plans last, then by target
-    /// date (plans without one after dated plans), then by name. Invalid filters match nothing.
     public static func plans(
         _ book: NativeLifeBook, view: View, search: String, filters: Filters, locale: Locale
     ) -> [NativePlan] {
@@ -106,7 +97,6 @@ public enum NativePlanDiscovery {
         }
     }
 
-    /// NFKC, then lowercase in the locale: full-width and composed forms match, accents stay distinct.
     static func fold(_ text: String, locale: Locale) -> String {
         text.precomposedStringWithCompatibilityMapping.lowercased(with: locale)
     }

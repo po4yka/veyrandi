@@ -13,7 +13,6 @@
         }
     }
 
-    /// User-owned file sync: an encrypted file in a folder of the person. Another device restores it with the code.
     struct NativeFileSyncPage: View {
         let session: NativeFileSyncSession
         @State private var choosing = false

@@ -10,7 +10,6 @@ struct NativePurchaseGoalDelayTests {
 
     init() throws { fixture = try NativePurchaseFixture() }
 
-    /// The book with one goal of 300.00 EUR named `name`, due on `deadline` or with no date.
     private func book(goal name: String, deadline: FinancialDate?) throws -> LedgerBook {
         let (book, _) = try fixture.book([])
         var input = NativeGoalInput(spaceID: fixture.space)
@@ -29,11 +28,9 @@ struct NativePurchaseGoalDelayTests {
 
     @Test("Goal delay is the price over the goal saving rate a day, rounded up to whole days")
     func delay() throws {
-        // 31 Oct to 29 Nov is 30 days, today included: 300.00 / 30 = 10.00 a day. 90.00 / 10.00 = 9 days.
         let book = try book(goal: "Bike", deadline: fixture.day(11, 29))
         let exact = try check("90.00", book)
         #expect(exact.goalDelay == .value(.init(goal: "Bike", days: 9, perDay: try fixture.money("10.00"))))
-        // 95.00 / 10.00 = 9.5, rounded up to 10 days.
         let partial = try check("95.00", book)
         #expect(partial.goalDelay == .value(.init(goal: "Bike", days: 10, perDay: try fixture.money("10.00"))))
     }
@@ -51,7 +48,6 @@ struct NativePurchaseGoalDelayTests {
         }
         func hours(_ job: NativeJob) throws -> NativeCheckLine<ExactDecimal> {
             var settings = NativePurchaseBook()
-            // The chosen job wins over a typed rate.
             settings.settings.payPerHour = try fixture.money("9.00")
             return try NativePurchaseChecks.evaluate(
                 .init(price: fixture.money("90.00"), payJob: job), read: fixture.entry.read(book), rates: [],
@@ -59,7 +55,6 @@ struct NativePurchaseGoalDelayTests {
             ).workHours
         }
         #expect(try hours(job(.hourly(fixture.money("20.00")))) == .value(try ExactDecimal("5")))
-        // A fixed pay of 1800.00 for 160 stated hours is 11.25 an hour, 10.125 net: 90.00 / 10.125 is 8.9 hours.
         #expect(try hours(job(.fixed(fixture.money("1800.00")), reference: "160")) == .value(try ExactDecimal("8.9")))
         #expect(try hours(job(.fixed(fixture.money("1800.00")))) == .unavailable(.setPayBasis))
     }

@@ -50,7 +50,6 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
         return (Self(unchecked: result), UInt32(remainder))
     }
 
-    /// Number of decimal digits in `decimalString`, computed from the limbs without building the string.
     var decimalDigitCount: Int {
         guard var top = limbs.last else { return 1 }
         var digits = 1
@@ -125,7 +124,6 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
         return try Self(checked: result)
     }
 
-    /// Multiplies by 10^exponent for at most `digitsPerLimb` digits. The result is scratch: it is not range checked.
     func scratchMultiplied(byPowerOfTen exponent: Int) -> Self {
         var factor: UInt64 = 1
         for _ in 0..<exponent { factor *= 10 }

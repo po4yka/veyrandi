@@ -6,8 +6,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The state of one Places page: its own account and category filters, its selection, and the map or list view.
-    /// The period stays the Analytics period, so Analytics and Places keep one scope.
     @MainActor @Observable
     final class NativePlacesSession {
         var filter = NativeAnalyticsFilter()
@@ -61,8 +59,6 @@
         }
     }
 
-    /// Reads the authorization of the app and follows its changes. It never asks for access: only the Location level
-    /// of a record asks, when the person chooses the current place.
     @MainActor @Observable
     final class NativeLocationAccessMonitor: NSObject, CLLocationManagerDelegate {
         private(set) var access = NativeLocationAccess.notAsked

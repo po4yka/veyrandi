@@ -3,24 +3,12 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// One month of the Net worth tile. `change` is the change from the preceding month end; `nil` means that the
-    /// change is unavailable, because the month has no complete net worth or the month before it has none. An
-    /// unavailable change is different from a change of zero.
     struct NativeNetWorthTileMonth: Hashable, Sendable {
         let date: FinancialDate
         let change: Money?
-        /// The selected month: its column and its label take the emphasis.
         var isCurrent = false
     }
 
-    /// The columns of the Net worth tile (DESIGN.md section 5, the zero-line rule). The selected month is the
-    /// palette tint; an earlier gain is ink, lit from its top, and an earlier loss is the softer ink, so a loss reads
-    /// by its direction and its weight and not by a color. The columns grow out of the zero line when the tile first
-    /// shows. One scale includes zero. Each column has its own track over the whole scale: gains rise from the zero
-    /// line and losses hang below it, and one zero line crosses the row when a month is negative. A valid zero draws
-    /// its track only. A month with an unavailable change draws a dashed empty track, the track capsule stroked
-    /// with a dash. Hidden amounts keep every track on a fixed scale and hide the marks and the zero line. The tile
-    /// hides the chart from assistive technology; the tile text carries the values.
     struct NativeNetWorthTileColumns: View {
         let months: [NativeNetWorthTileMonth]
         @Environment(\.amountsHidden) private var hidden
@@ -32,15 +20,12 @@
         @Environment(\.colorSchemeContrast) private var contrast
 
         private static let spacing: CGFloat = 8
-        /// A capsule track.
         private static let width: CGFloat = 10
         private static let radius: CGFloat = 5
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
 
-        /// The scale from the lowest loss to the highest gain, always through zero. Hidden amounts use a fixed
-        /// scale, so the tracks say nothing about the values.
         private var scale: ClosedRange<Double> {
             let values = hidden ? [] : months.compactMap(\.change).map { OverviewPresentation.geometry($0) }
             let low = min(0, values.min() ?? 0)
@@ -58,7 +43,6 @@
                 if !textSize.isAccessibilitySize { labels }
             }
             .animation(reduceMotion ? nil : Motion.settle(), value: months)
-            // DESIGN.md section 10: hide replaces the marks at once; only the show fades them in.
             .animation(reduceMotion || hidden ? nil : Motion.fade, value: hidden)
         }
 
@@ -98,8 +82,6 @@
             .frame(maxWidth: .infinity)
         }
 
-        /// The column from the zero line up for a gain and down for a loss: the tint for the selected month, ink
-        /// for the others. It grows out of the zero line.
         private func mark(_ change: Money, current: Bool, height: CGFloat, zero: CGFloat) -> some View {
             let value = OverviewPresentation.geometry(change)
             let length = CGFloat(abs(value) / (scale.upperBound - scale.lowerBound)) * height
@@ -133,9 +115,6 @@
         }
     }
 
-    /// The line of the Liabilities tile: the compact Lumen trend line, with the earlier snapshots neutral, the
-    /// current period tinted and heavier, and the end dot in the tint. Hidden amounts draw the 3 pt neutral track
-    /// only.
     struct NativeLiabilitiesTileLine: View {
         let points: [NativeTrendPoint]
 

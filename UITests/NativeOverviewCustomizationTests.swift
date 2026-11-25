@@ -1,9 +1,7 @@
 import XCTest
 
-/// The Overview customization menu and native drag, reached from the running app.
 @MainActor
 extension NativeOverviewTests {
-    /// Adds native caller coverage to the existing Overview boundary red; no separate red is claimed.
     func testCustomizationMenuAndNativeDragPersistOrder() async {
         let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)

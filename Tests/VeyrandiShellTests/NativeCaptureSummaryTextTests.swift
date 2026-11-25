@@ -19,7 +19,6 @@ private func sentence(_ summary: NativeCaptureSummary, _ locale: Locale) -> Stri
     String(NativeCaptureSummaryText(summary: summary, locale: locale, tint: .blue).attributed.characters)
 }
 
-/// Builds summaries through the public review rules, so the sentence reads the same values as the review.
 enum NativeCaptureSummaryFixture {
     static func make(
         _ entries: [(String, Money?)], noun: NativeCaptureSummary.Noun, count: Int, remaining: Int,

@@ -2,8 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A goal with a linked savings account takes a contribution from another account as one command: the transfer into
-/// the savings account and the assignment from it.
 struct NativeGoalLinkedTransferTests {
     let fixture: NativeEntryFixture
     let book: LedgerBook

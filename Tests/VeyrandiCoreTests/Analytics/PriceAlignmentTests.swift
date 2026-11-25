@@ -92,7 +92,6 @@ struct PriceAlignmentTests {
 
     @Test func cpiPeriodsAfterTheCutoffMakeTheAlignmentUnavailable() throws {
         let fixture = try AnalyticsFixture()
-        // The fixture cutoff is day 90.
         let futureTarget = try PriceAlignmentEngine.cpi(
             context: fixture.context, current: fixture.context.basis, amount: fixture.money("80"),
             base: index(fixture, 0, 30, "100"), target: index(fixture, 61, 120, "110"))

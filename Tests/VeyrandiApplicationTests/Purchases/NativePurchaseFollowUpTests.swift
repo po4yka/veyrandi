@@ -128,7 +128,6 @@ struct NativePurchaseFollowUpTests {
         #expect(requests.map(\.day) == [try fixture.day(10, 24), try fixture.day(10, 28)])
         #expect(requests.map(\.kind) == [.review, .returnWindow])
         #expect(requests.allSatisfy { $0.id.allSatisfy { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" } })
-        // A tap on either reminder opens the review sheet of its record.
         #expect(
             requests.map(\.link)
                 == Array(
@@ -138,11 +137,9 @@ struct NativePurchaseFollowUpTests {
     @Test("A wait that ends gets one reminder that opens its decide sheet, never before the end")
     func waitEnded() throws {
         let (book, _) = try fixture.book([])
-        // A 7-day wait from 22 Oct 19:30 in Berlin ends on 29 Oct 19:30, after 09:00, so the notice is on 30 Oct.
         let evening = try NativePurchaseWait(
             name: "Lamp", price: fixture.money("240.00"), startedAt: fixture.berlin(10, 22, 19, 30), tierDays: 7,
             timeZoneIdentifier: "Europe/Berlin")
-        // A wait that ends at 08:00 gets its notice at 09:00 the same day.
         let morning = try NativePurchaseWait(
             name: "Desk", price: fixture.money("240.00"), startedAt: fixture.berlin(10, 21, 8, 0), tierDays: 1,
             timeZoneIdentifier: "Europe/Berlin")

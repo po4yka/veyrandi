@@ -4,9 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The rows of the Overview Budgets block: the name of each budget with its bar and status, as the Planning
-    /// root shows them. A cash-assignment budget keeps its name only, because its remaining amount is the funded
-    /// cash and not a limit less the spending. Hidden amounts show the word Budget and the empty track.
     struct NativeOverviewBudgetRows: View {
         let budgets: [NativeOverviewBudget]
         let today: FinancialDate

@@ -1,10 +1,8 @@
 public import Foundation
 public import VeyrandiCore
 
-/// A request that the Difference card returns to its owner. The card does not navigate or change data.
 public enum DifferenceCardIntent: Hashable, Sendable {
     case openDetail
-    /// Nil opens the Uncategorized records.
     case openCategory(EntityID<VeyrandiCore.Category>?)
     case conversionBasis
     case showAsList
@@ -15,7 +13,6 @@ public enum DifferenceCardIntent: Hashable, Sendable {
     case retry
 }
 
-/// One sentence of the summary text. Each case is one localized string with typed placeholders.
 public enum DifferenceSentence: Hashable, Sendable {
     case flow(income: DifferenceTotals.Side?, expense: DifferenceTotals.Side?)
     case largest(SummaryChip, Money)
@@ -30,7 +27,6 @@ public enum DifferenceSentence: Hashable, Sendable {
     case hidden
 }
 
-/// What the Difference card shows for one summary and locale. The views only render this value.
 public struct DifferenceCardContent: Hashable, Sendable {
     public enum State: Hashable, Sendable { case values, estimate, incomplete, empty, future, error, loading }
 
@@ -43,7 +39,6 @@ public struct DifferenceCardContent: Hashable, Sendable {
 
     public enum Status: Hashable, Sendable { case inProgress, estimate }
 
-    /// A system symbol or a custom symbol from the `VeyrandiUI` asset catalog.
     public enum Glyph: Hashable, Sendable {
         case system(String)
         case bundled(String)
@@ -62,10 +57,8 @@ public struct DifferenceCardContent: Hashable, Sendable {
     public let status: Status?
     public let caption: String
     public let sentences: [DifferenceSentence]
-    /// The resolved summary text, as VoiceOver reads it.
     public let text: String
     public let chip: SummaryChip?
-    /// The punctuation that follows the chip in the resolved text.
     public let chipTrailing: String
     public let action: Action?
     public let menu: [Action]

@@ -1,8 +1,6 @@
 import Foundation
 import XCTest
 
-/// A spoken question from the Ask AI composer, with the test voice source. It saves nothing and runs the same
-/// request as a typed question.
 extension NativeEntryTests {
     private func openAskByVoice(_ extra: [String]) async -> XCUIApplication {
         let app = launchShell(

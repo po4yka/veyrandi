@@ -1,7 +1,5 @@
 import XCTest
 
-/// Jobs, habits, and owned items on the example store: a correction recalculates the estimate, overlap is refused, and
-/// each record is the same after a relaunch.
 @MainActor
 final class NativeLifeRecordsTests: XCTestCase {
     private func open(_ app: XCUIApplication) {
@@ -15,7 +13,6 @@ final class NativeLifeRecordsTests: XCTestCase {
         open(app)
     }
 
-    /// Scrolls first: the list is lazy, so a row below the visible part does not exist until then.
     private func tapListed(_ element: XCUIElement, in app: XCUIApplication) {
         lifeReveal(element, in: app)
         lifeTap(element, in: app)

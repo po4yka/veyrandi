@@ -3,8 +3,6 @@ import Security
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// The book key and the recovery kit in the data protection Keychain, on this device only. The items never sync
-/// through iCloud Keychain, so an Apple account alone never unlocks a book.
 public actor NativeSyncKeychain: NativeSyncKeyStore {
     private let service: String
     private let keychainQuery: [CFString: Any]
@@ -15,7 +13,6 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
     }
 
     #if os(macOS)
-        /// Tests pass a temporary file Keychain; an unsigned macOS test host has no data protection Keychain.
         init(service: String, fileKeychain: sending SecKeychain) {
             self.service = service
             keychainQuery = [kSecUseKeychain: fileKeychain, kSecMatchSearchList: [fileKeychain]]
@@ -30,8 +27,6 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
         try read(account(spaceID, "kit")).map { try NativeSyncRecoveryKit(spaceID: spaceID, code: $0) }
     }
 
-    /// Saves both items or neither, so the device never keeps a key without its kit. A failed key write puts back the
-    /// kit that was there before, so an existing key keeps its kit.
     public func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) throws {
         let kitAccount = account(kit.spaceID, "kit")
         let previous = try read(kitAccount)

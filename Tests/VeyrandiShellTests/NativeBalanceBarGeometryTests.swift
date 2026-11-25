@@ -2,8 +2,6 @@ import Testing
 
 @testable import VeyrandiUI
 
-/// The widths of the capital balance bar. The expected widths are calculated by hand: on a bar of 300 with a gap of
-/// 2 the two segments share 298, so the shares 0.85 and 0.15 give 253.3 and 44.7.
 struct NativeBalanceBarGeometryTests {
     @Test func twoSegmentsShareTheWidthLessTheGap() {
         let widths = NativeBalanceBarGeometry.widths(
@@ -14,7 +12,6 @@ struct NativeBalanceBarGeometryTests {
     }
 
     @Test func aSegmentShorterThanItsCapStaysHiddenAndTheOtherTakesTheBar() {
-        // 0.005 of 298 is 1.49, which is shorter than the cap of 6.
         let small = NativeBalanceBarGeometry.widths(
             netWeight: 0.995, liabilitiesWeight: 0.005, width: 300, gap: 2, cap: 6)
         #expect(small.liabilities == 0)

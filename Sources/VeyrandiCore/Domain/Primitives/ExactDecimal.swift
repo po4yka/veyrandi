@@ -1,6 +1,5 @@
 public import Foundation
 
-/// Exact finite decimal. Arithmetic fails when the representation cannot retain the result.
 public struct ExactDecimal: Hashable, Comparable, Sendable {
     let value: Decimal
 
@@ -14,7 +13,6 @@ public struct ExactDecimal: Hashable, Comparable, Sendable {
         value = decimal
     }
 
-    /// A decimal has at most 38 significant digits and a power-of-ten exponent from -128 through 127.
     private static func requireSupportedShape(_ normalized: String) throws {
         let unsigned = normalized.hasPrefix("-") ? normalized.dropFirst() : Substring(normalized)
         let parts = unsigned.split(separator: ".", omittingEmptySubsequences: false)
@@ -43,14 +41,12 @@ public struct ExactDecimal: Hashable, Comparable, Sendable {
         DecimalText.string(value)
     }
 
-    /// The exact value, for locale formatting at the presentation boundary.
     public var decimalValue: Decimal { value }
 
     public var isZero: Bool { self == .zero }
     public var isPositive: Bool { self > .zero }
     public var isNegative: Bool { self < .zero }
 
-    /// Foundation `Decimal` hashes through `Double`, which merges values that differ past 17 digits.
     public func hash(into hasher: inout Hasher) {
         hasher.combine(canonicalString)
     }

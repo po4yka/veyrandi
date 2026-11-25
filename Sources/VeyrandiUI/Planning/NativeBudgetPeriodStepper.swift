@@ -3,16 +3,10 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The period stepper of the budget detail (DESIGN.md section 5, design defaults for charts): Previous, the
-    /// period menu, and Next. Previous and Next stop at the data bounds, and the accessible label of a turned-off
-    /// button names the end it has reached. The menu lists every period, so any period stays reachable. Without
-    /// bounds, which are known once the financial read arrives, both buttons stay off and the menu still works.
     struct NativeBudgetPeriodStepper: View {
-        /// The periods with financial effect, earliest first.
         let periods: [BudgetPeriod]
         @Binding var selection: EntityID<BudgetPeriod>
         let bounds: NativeBudgetPace.Bounds?
-        /// The period that contains today, which names the end of Next when the person is on it.
         let currentID: EntityID<BudgetPeriod>?
         @Environment(\.locale) private var locale
 
@@ -62,7 +56,6 @@
             .accessibilityIdentifier("native.chart.budgetPace.period." + identifier)
         }
 
-        /// True when a step of `offset` would leave the bounds. Without bounds no step is allowed.
         private func isAtEnd(_ offset: Int) -> Bool {
             guard let index, let bounds,
                 let first = periods.firstIndex(where: { $0.id == bounds.first }),
@@ -71,8 +64,6 @@
             return offset < 0 ? index <= first : index >= last
         }
 
-        /// A button that steps says where it goes. A turned-off one names the end: the earliest period, or the
-        /// current period, or else the latest period with a record.
         private func label(_ offset: Int) -> LocalizedStringKey {
             guard bounds != nil, isAtEnd(offset) else { return offset < 0 ? "Previous period" : "Next period" }
             if offset < 0 { return "Earliest period" }

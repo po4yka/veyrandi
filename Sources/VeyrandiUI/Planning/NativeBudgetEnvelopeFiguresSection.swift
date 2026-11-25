@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The envelopes of an expense-limit budget in the current period, with Cover on an over envelope. Hidden mode
-    /// shows the names only and no Cover, because the status and the action tell the amounts.
     struct NativeBudgetEnvelopeFiguresSection: View {
         let plan: BudgetPlan
         @Environment(NativeLedgerSession.self) private var ledger
@@ -13,7 +11,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var currency
-        /// The page presents the sheet: a sheet on a list section does not present reliably.
         @Binding var cover: NativeBudgetCoverRoute?
 
         private var figures: (period: BudgetPeriod, rows: [NativeBudgetEnvelopeFigures], today: FinancialDate)? {
@@ -114,7 +111,6 @@
             .accessibilityIdentifier("native.budget.envelope.row." + row.categoryID.rawValue.uuidString)
         }
 
-        /// The envelope with the largest overspend, so the lead action helps where it matters most.
         private func mostOver(_ rows: [NativeBudgetEnvelopeFigures]) -> NativeBudgetEnvelopeFigures? {
             rows.filter(\.isOver).min { first, second in
                 guard let one = first.remaining, let two = second.remaining,

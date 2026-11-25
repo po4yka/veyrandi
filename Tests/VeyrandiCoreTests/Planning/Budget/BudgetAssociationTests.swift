@@ -14,7 +14,6 @@ struct BudgetAssociationTests {
         }
     }
 
-    /// One 100 USD expense plus a 25 USD expense that carries no association.
     private func setup(splits: [String] = []) throws -> Setup {
         var scenario = try BudgetScenario()
         try scenario.addPeriod(0, 0, limit: "500")

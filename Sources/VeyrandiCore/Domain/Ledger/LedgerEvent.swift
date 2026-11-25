@@ -28,8 +28,6 @@ public struct EventComponent: Hashable, DomainEntity {
     }
 }
 
-/// A signed money movement on one account unit. A zero amount is the neutral movement of a retained deposit, which
-/// names the unit that held the deposit and moves no money; `LedgerEvent` requires every other movement to be nonzero.
 public struct AccountMovement: Hashable, DomainEntity {
     public static let stableTag = "AccountMovement"
     public let id: EntityID<AccountMovement>
@@ -65,9 +63,7 @@ public struct LedgerEventAnnotations: Hashable, Sendable {
     public let conversionRates: [ExchangeRateBasis]
     public let transferTopology: TransferTopology
     public let excludedFromReports: Bool
-    /// The one place where the event happened, for every component of it.
     public let place: ScopedReference<Place>?
-    /// The earlier record that this one returns or closes: the purchase of a refund, the deposit of a settlement.
     public let settles: ScopedReference<LedgerEvent>?
     public init(
         note: String? = nil, conversionRates: [ExchangeRateBasis] = [], transferTopology: TransferTopology = .local,
@@ -111,7 +107,6 @@ public struct LedgerEvent: Hashable, DomainEntity {
     public let metadata: RecordMetadata
     public let dates: DateRoles
     public let content: LedgerEventContent
-    /// Stable source identity across attempts to import one bank-file row.
     public let bankImportRow: UUID?
     public var components: [EventComponent] { content.components }
     public var movements: [AccountMovement] { content.movements }

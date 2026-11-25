@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Retirement fixes the selected local scope and its reviewed replacement. It conveys no remote authority.
 public struct NativeReviewedLocalBookDeletion: Hashable, Sendable {
     public let operationID: UUID
     public let registry: NativeLocalRegistryRead

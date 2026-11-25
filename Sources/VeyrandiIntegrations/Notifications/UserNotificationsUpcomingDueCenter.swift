@@ -3,18 +3,13 @@ import UserNotifications
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Schedules the upcoming-due, renewal, and monthly review reminders. It is separate from the daily logging center:
-/// it owns only the requests with
-/// its own prefix, and the daily logging readback ignores them.
 public protocol NativeUpcomingDueCenter: Sendable {
-    /// Replaces every owned request with `reminders`. Without notification permission it removes them all.
     func replaceUpcomingDue(
         _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
     ) async throws
     func removeUpcomingDue() async throws
 }
 
-/// Real local OS scheduling of upcoming-due reminders. An accepted pending request is not delivery evidence.
 public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
     private let center = UNUserNotificationCenter.current()
     private let namespace: UUID?
@@ -36,8 +31,6 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
     private func replaceNow(
         _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
     ) async throws {
-        // Before the removal the record also holds the times of the pending requests. A late reminder keeps its
-        // time, so a new publication does not move it later.
         let recorded = fired.times
         let requests = await center.pendingNotificationRequests()
         let existing = Dictionary(
@@ -57,7 +50,6 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         }
         fired.setPermitted(at: now)
         let language = NativeUpcomingDueNotificationCodec.language(locale)
-        // The record keeps only times that have come. A payment that left the list leaves it.
         var times = recorded
         let planned = NativeUpcomingDueNotificationCodec.schedule(
             reminders, fired: recorded, timeZone: timeZone, now: now)
@@ -71,7 +63,6 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
             try Task.checkCancellation()
             let id = NativeUpcomingDueNotificationCodec.identifier(reminder, namespace: namespace)
             let next = request(id, reminder: reminder, fire: fire, locale: locale, language: language)
-            // Same-ID replacement keeps its slot. At capacity, move only one slot at a time and restore it if needed.
             let isNew = existing[id] == nil
             let displaced = isNew && count >= limit ? obsolete.popLast().flatMap { existing[$0] } : nil
             try await Self.install(next, displacing: displaced)
@@ -127,12 +118,10 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
             trigger: UNCalendarNotificationTrigger(dateMatching: fire.components, repeats: false))
     }
 
-    /// The removal waits for a running replacement, so that replacement cannot add requests after it.
     public func removeUpcomingDue() async throws {
         try await NativeNotificationGate.shared.run { try await self.removeOwned(now: Date()) }
     }
 
-    /// Removes the pending requests. A removed request never fires, so its time leaves the record with it.
     private func removeOwned(now: Date) async throws {
         let namespace = self.namespace
         let owned = try await NativeNotificationRead.value { reply in

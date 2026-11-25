@@ -5,7 +5,6 @@ import Testing
 
 @Suite("Repeating payment commands")
 struct RepeatingPaymentCommandTests {
-    /// A monthly payment on day 1 from 2026-10-01, paid from the USD unit of the engine fixture.
     private struct Scenario {
         let finance: FinancialEngineFixture
         let instant = Date(timeIntervalSince1970: 1_790_812_800)
@@ -44,7 +43,6 @@ struct RepeatingPaymentCommandTests {
                 metadata: finance.metadata, terms: .init(direction: .payable, due: due, dueDate: finance.day))
         }
 
-        /// A link from the first component of `event` to `obligation`, made `order` seconds after the fixture time.
         func link(
             _ obligation: Obligation, _ event: LedgerEvent, _ amounts: CoverageAmounts, order: TimeInterval = 0
         ) throws -> PaidCoverage {
@@ -71,7 +69,6 @@ struct RepeatingPaymentCommandTests {
             try #require(book.planning.repeatingPayments.first { $0.payment.id == payment.id })
         }
 
-        /// The stored plan with more records. Stored records keep their accepted metadata, so they are not new.
         func extended(
             in book: LedgerBook, occurrences: [Occurrence] = [], coverage: [PaidCoverage] = []
         ) throws -> RepeatingPaymentPlan {
@@ -82,8 +79,6 @@ struct RepeatingPaymentCommandTests {
                 coverage: plan.coverage + coverage)
         }
 
-        /// Applies the operations. With a book, the command expects the current revision of the payment and of
-        /// each named event in it.
         func apply(
             _ operations: [LedgerCommandOperation], to book: LedgerBook? = nil, changing events: [LedgerEvent] = [],
             digest: String
@@ -165,7 +160,6 @@ struct RepeatingPaymentCommandTests {
                     scenario.plan(occurrences: [due], obligations: [obligation], coverage: [first])),
             ], digest: "linked")
 
-        // The record is corrected from 50 to 40 USD, so the first link is paid 40 of its 50 USD.
         let component = try EventComponent(
             id: event.components[0].id, metadata: event.components[0].metadata, purpose: .expense,
             amount: scenario.usd("40"))
@@ -181,7 +175,6 @@ struct RepeatingPaymentCommandTests {
             in: smaller.planning.repeatingPayments, events: smaller.events)
         #expect(paid[first.id] == (try scenario.usd("40")))
 
-        // 40 of 50 USD is 32 of 40 EUR. A second link of 8 EUR brings the obligation to 40 of 100 EUR.
         let extra = try scenario.finance.expense("10")
         let second = try scenario.link(
             obligation, extra,
@@ -191,7 +184,6 @@ struct RepeatingPaymentCommandTests {
         let both = try scenario.extended(in: smaller, coverage: [second])
         _ = try scenario.apply([.event(extra), .repeatingPayment(both)], to: smaller, digest: "second")
 
-        // A second link above what the obligation still needs is refused on amount, not on currency.
         let large = try scenario.finance.expense("100")
         let tooMuch = try scenario.link(
             obligation, large,

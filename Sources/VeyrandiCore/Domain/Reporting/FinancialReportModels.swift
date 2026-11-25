@@ -56,7 +56,6 @@ public struct FinancialReportRow: Hashable, Sendable {
     public let date: FinancialDate
     public let category: ScopedReference<Category>?
     public let counterparty: ScopedReference<Counterparty>?
-    /// The place of the event, for every row of it.
     public let place: ScopedReference<Place>?
     public let accounts: Set<ScopedReference<Account>>
     public let purpose: ComponentPurpose
@@ -84,8 +83,6 @@ public struct FinancialReportTotals: Hashable, Sendable {
     public let netSpending: ExactQuantity
     public let savings: ExactQuantity
     public let savingsRate: ExactRational?
-    /// Net spending per elapsed day, from the period start through the earlier of its end and the cutoff.
-    /// Nil when the cutoff is before the period start.
     public let averageDailySpending: ExactQuantity?
     public let cashInflow: ExactQuantity
     public let cashOutflow: ExactQuantity
@@ -97,10 +94,7 @@ public struct FinancialReport: Hashable, Sendable {
     public var query: FinancialReportQuery { read.query }
     public let rows: [FinancialReportRow]
     public let totals: FinancialReportTotals
-    /// True when every income, expense and refund row has a value and a date. Gaps that touch other rows,
-    /// such as a cash rate or a transfer row without a rate, do not clear it.
     public let flowTotalsComplete: Bool
-    /// The parts of components that the rows use, in row order, one per component and split.
     public var drillDown: [FinancialReportSource] { get throws { try FinancialReportSource.sources(of: rows) } }
 }
 
@@ -114,8 +108,6 @@ public struct FinancialPeriodComparison: Hashable, Sendable {
     public let sameDuration: Bool
 }
 
-/// The part of one component (or of one split of it) that a report used.
-/// The selected amount is `original * share`; `share` adds up the row shares over accounts.
 public struct FinancialReportSource: Hashable, Sendable {
     public let event: ScopedReference<LedgerEvent>
     public let component: ScopedReference<EventComponent>

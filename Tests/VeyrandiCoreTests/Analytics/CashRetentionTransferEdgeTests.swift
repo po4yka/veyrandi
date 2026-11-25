@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @Suite("Cash retention transfer edges")
 struct CashRetentionTransferEdgeTests {
-    /// One side of a cross-space transfer: a single principal movement on `unit`. `amount` is signed.
     private func side(
         _ book: CashRetentionBook, _ amount: String, unit: AccountUnit, day: Int
     ) throws -> LedgerEvent {
@@ -24,7 +23,6 @@ struct CashRetentionTransferEdgeTests {
                         correlation: .init(), direction: money.isNegative ? .outgoing : .incoming))))
     }
 
-    /// One event with a separate principal component for each pair of legs. Each pair is signed and sums to zero.
     private func pairedTransfer(
         _ book: CashRetentionBook, _ pairs: [(from: AccountUnit, to: AccountUnit, amount: String)], day: Int
     ) throws -> LedgerEvent {
@@ -59,7 +57,6 @@ struct CashRetentionTransferEdgeTests {
         ]
         let result = try book.evaluate(window: 0...10)
         let summary = try #require(result.value?.summaries.first)
-        // The outgoing side takes 40 of the day 1 receipt; the spend takes its other 60 and 20 of the incoming side.
         #expect(try summary.knownConsumed.value == .decimal("60"))
         #expect(try summary.weightedAgeDays == .decimal("4"))
         #expect(try summary.unknownConsumed.value == .decimal("20"))
@@ -69,7 +66,6 @@ struct CashRetentionTransferEdgeTests {
         }
     }
 
-    /// A source with 100 received on day 1, split over two destinations (60 and 40) on day 3.
     private func splitBook() throws -> (book: CashRetentionBook, legs: [UUID]) {
         var book = try CashRetentionBook()
         let source = try book.addUnit()

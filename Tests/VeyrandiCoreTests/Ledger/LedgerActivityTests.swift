@@ -2,9 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Period activity over synthetic books. Expected values come from the ledger-models spec: expense, fee and
-/// retained deposit count as expenses; outgoing interest is an expense; income and incoming interest are income;
-/// refunds reduce spending; every other purpose has no activity total.
 @Suite("Ledger activity classification and manifest")
 struct LedgerActivityTests {
     @Test("A component purpose and direction fall into one activity total", arguments: ClassificationRow.table)
@@ -159,7 +156,6 @@ struct ClassificationRow: Sendable {
     let expenses: String
     let refunds: String
     let income: String
-    /// The component amount when it differs from the movement, as for the neutral movement of a retained deposit.
     var component: String?
 
     static let table: [ClassificationRow] = [

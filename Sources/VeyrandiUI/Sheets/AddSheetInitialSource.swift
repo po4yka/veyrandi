@@ -4,7 +4,6 @@
     import VeyrandiCore
 
     extension AddSheet.InitialSource {
-        /// Opens the entry form on this source. A source that needs a date does nothing without one.
         @MainActor func begin(  // swiftlint:disable:this cyclomatic_complexity
             in entry: NativeEntrySession?, today: FinancialDate?, locale: Locale
         ) async {
@@ -27,7 +26,6 @@
             }
         }
 
-        /// A record of the account page: an expense from the unit, or a transfer that covers its deficit.
         @MainActor private static func beginAccount(
             _ unit: ScopedReference<AccountUnit>, cover: Money?, in entry: NativeEntrySession, today: FinancialDate,
             locale: Locale

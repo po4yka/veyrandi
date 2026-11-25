@@ -6,7 +6,6 @@ import VeyrandiCore
 
 @Suite("Native statistical sources and the income comparison")
 struct NativeIncomePositionTests {
-    /// The Eurostat ilc_di01 cut-offs of Germany for 2025, in EUR, as the API returned them on 2026-11-11.
     private static let germany = ["14556", "18789", "22240", "25499", "28891", "32676", "37343", "43525", "54971"]
 
     private func eurostat(_ cuts: [String] = germany) throws -> NativeStatisticalTable {
@@ -32,17 +31,13 @@ struct NativeIncomePositionTests {
     @Test("Deciles give the band of people with a lower equivalised income, the tails, and a point on a cut-off")
     func deciles() throws {
         let table = try eurostat()
-        // 2500 a month alone is 30000 a year: above D5 28891 and below D6 32676, so 50 to 60 percent.
         #expect(try NativeIncomePosition.fact(profile("2500"), table: table) == .lowerIncomeShare(lower: 50, upper: 60))
-        // 5250 a month for 2 adults and 2 children: 63000 / 2.1 = 30000 a year, the same band.
         #expect(
             try NativeIncomePosition.fact(profile("5250", adults: 2, children: 2), table: table)
                 == .lowerIncomeShare(lower: 50, upper: 60))
-        // 1000 a month is 12000 a year, below D1: 0 to 10 percent. 5000 a month is 60000, above D9: 90 to 100.
         #expect(try NativeIncomePosition.fact(profile("1000"), table: table) == .lowerIncomeShare(lower: 0, upper: 10))
         #expect(
             try NativeIncomePosition.fact(profile("5000"), table: table) == .lowerIncomeShare(lower: 90, upper: 100))
-        // 1213 a month is 14556 a year, exactly D1: 10 percent.
         #expect(try NativeIncomePosition.fact(profile("1213"), table: table) == .lowerIncomeShare(lower: 10, upper: 10))
     }
 
@@ -51,11 +46,9 @@ struct NativeIncomePositionTests {
         let table = try NativeStatisticalTable(
             source: .geostat, geography: "GE", year: 2025, values: .monthlyAverage(ExactDecimal("630.7")),
             release: "2025|630.7", retrievedAt: Date())
-        // 3000 a month for 3 people is 1000 a person; 1000 / 630.7 = 1.5855..., so 1.6 times the average.
         #expect(
             try NativeIncomePosition.fact(profile("3000", .gel, adults: 2, children: 1), table: table)
                 == .timesAverage(ExactDecimal("1.6")))
-        // An income in another currency is never compared without a rate.
         #expect(throws: DomainValidationError.currencyMismatch) {
             try NativeIncomePosition.fact(profile("3000", adults: 2, children: 1), table: table)
         }

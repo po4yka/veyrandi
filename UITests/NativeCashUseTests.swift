@@ -135,7 +135,6 @@ final class NativeCashUseTests: XCTestCase {
         app.buttons["Cash backing · EUR"].tap()
         let categoryPicker = app.shellElement("native.entry.category")
         XCTAssertTrue(categoryPicker.waitForExistence(timeout: shellTimeout)); categoryPicker.tap()
-        // The form also shows a Groceries category chip; choose the option of the open menu.
         app.buttons.matching(
             NSPredicate(
                 format: "label == %@ AND NOT (identifier BEGINSWITH %@)", "Groceries", "native.entry.categoryChip.")

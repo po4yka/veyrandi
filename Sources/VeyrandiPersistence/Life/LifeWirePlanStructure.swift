@@ -90,7 +90,6 @@ struct LifeWirePlanLifecycle: Codable {
     let reason: String?
     let changedAt: Date
 
-    /// The stored key stays `at`.
     private enum CodingKeys: String, CodingKey {
         case status, reason
         case changedAt = "at"
@@ -146,7 +145,6 @@ struct LifeWirePlanScenario: Codable {
     func value() throws -> NativePlanScenario {
         var dates: [EntityID<PaymentStage>: FinancialDate] = [:]
         for item in stageDates {
-            // Two dates for one stage name no date; the record is damaged.
             guard dates.updateValue(try item.date.value(), forKey: .init(item.stage)) == nil else {
                 throw LedgerPersistenceError.invalidArchive
             }
@@ -157,7 +155,6 @@ struct LifeWirePlanScenario: Codable {
     }
 }
 
-/// The stored structure of one plan. The id sets are sorted so that one book always encodes to the same bytes.
 struct LifeWirePlanStructure: Codable {
     let costs: [LifeWirePlanCost]
     let stages: [LifeWirePlanStage]

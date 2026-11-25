@@ -4,9 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// Every manual price stays in history, and the person chooses the one that values the holding.
 struct NativeQuoteSelectionTests {
-    /// The fixture holding with two manual prices of 20 and 25; the later one is selected.
     private func priced(_ fixture: NativeLedgerFixture) throws -> LedgerBook {
         var read = try InvestmentTradeFixture.read(fixture)
         for (price, seconds) in [("20", 0.0), ("25", 60.0)] {
@@ -38,7 +36,6 @@ struct NativeQuoteSelectionTests {
         let book = try priced(fixture)
         let asset = book.capital.assets[0]
         #expect(asset.quotes.count == 2)
-        // Half of 10 shares at the selected 25.
         let before = try value(fixture, book)
         let selectedValue = try Money("125", currency: .eur)
         #expect(before == selectedValue)

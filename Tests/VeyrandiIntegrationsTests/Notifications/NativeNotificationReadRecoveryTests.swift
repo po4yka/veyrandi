@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiIntegrations
 
-/// Controlled read transport only; this is not real OS authorization or scheduling evidence.
 @Suite(.timeLimit(.minutes(1)))
 struct NativeNotificationReadRecoveryTests {
     @Test func readTimeoutReleasesTheServiceAndExplicitRecheckReadsTheOriginalPendingWithoutCommands() async throws {

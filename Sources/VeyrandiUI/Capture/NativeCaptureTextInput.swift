@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Text card: up to 600 characters, an example, the data path, and Analyze.
     struct NativeCaptureTextInput: View {
         @Bindable var session: NativeCaptureSession
         let today: FinancialDate

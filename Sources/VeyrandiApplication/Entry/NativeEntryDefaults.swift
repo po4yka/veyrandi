@@ -7,17 +7,14 @@ public enum NativeEntryMode: String, CaseIterable, Hashable, Sendable {
 
 public enum NativeEntryDateMode: String, CaseIterable, Hashable, Sendable { case today, lastUsed }
 public enum NativeEntryKeypad: String, CaseIterable, Hashable, Sendable { case decimal, calculator }
-/// The optional rows of the form that the person can hide.
 public enum NativeEntryOptionalField: String, CaseIterable, Hashable, Sendable { case payee, tags, location, note }
 
-/// Presentation preference belongs to this person/app; account and category choices keep their space scope.
 public struct NativeEntryDefaults: Hashable, Sendable {
     public let mode: NativeEntryMode
     public let defaultUnits: [ScopedReference<AccountUnit>]
     public let defaultCategories: [ScopedReference<VeyrandiCore.Category>]
     public let dateMode: NativeEntryDateMode
     public let keypad: NativeEntryKeypad
-    /// The amount field accepts `12.50+3` and saves the exact sum.
     public let arithmetic: Bool
     public let hiddenFields: Set<NativeEntryOptionalField>
     public let revision: Revision
@@ -43,7 +40,6 @@ public struct NativeEntryDefaults: Hashable, Sendable {
         self.revision = revision
     }
 
-    /// The same preferences with another mode, units or revision.
     public func with(  // swiftlint:disable:this function_parameter_count
         mode: NativeEntryMode? = nil, defaultUnits: [ScopedReference<AccountUnit>]? = nil,
         defaultCategories: [ScopedReference<VeyrandiCore.Category>]? = nil, dateMode: NativeEntryDateMode? = nil,
@@ -57,7 +53,6 @@ public struct NativeEntryDefaults: Hashable, Sendable {
             hiddenFields: hiddenFields ?? self.hiddenFields, revision: revision ?? self.revision)
     }
 
-    /// The default category of this book, while it is active.
     public func category(in book: LedgerBook) -> ScopedReference<VeyrandiCore.Category>? {
         guard let selected = defaultCategories.first(where: { $0.spaceID == book.spaceID }),
             book.catalog.categories.contains(where: { $0.id == selected.id && $0.metadata.state.isActive })
@@ -78,7 +73,6 @@ public struct NativeEntryDefaults: Hashable, Sendable {
         return try with(defaultCategories: categories)
     }
 
-    /// Today, or with Last used the date of the newest saved record.
     public func startDate(today: FinancialDate, book: LedgerBook) -> FinancialDate {
         guard dateMode == .lastUsed,
             let newest = book.events.filter({ $0.metadata.state.isActive }).max(by: {
@@ -96,7 +90,6 @@ public struct NativeEntryDefaults: Hashable, Sendable {
         return .available(unit)
     }
 
-    /// Settings validates the exact active unit before accepting this local presentation preference.
     public func selecting(_ unit: ScopedReference<AccountUnit>?, in book: LedgerBook) throws -> Self {
         if let unit {
             try unit.require(spaceID: book.spaceID)
@@ -121,7 +114,6 @@ public protocol NativeEntryDefaultsStore: Sendable {
     func save(_ value: NativeEntryDefaults, expectedRevision: Revision) async throws -> NativeEntryDefaults
 }
 
-/// Amount arithmetic: terms in the input locale joined by `+` and `-`, summed exactly.
 public enum NativeEntryArithmetic {
     public static func evaluate(
         _ text: String, maximumFractionDigits: Int, localeIdentifier: String
@@ -132,7 +124,6 @@ public enum NativeEntryArithmetic {
         for character in text.trimmingCharacters(in: .whitespaces) {
             if character == "+" || character == "-" || character == "\u{2212}" {
                 if current.trimmingCharacters(in: .whitespaces).isEmpty {
-                    // Only the first term can start with a sign.
                     guard terms.isEmpty, current.isEmpty, !negative, character != "+" else {
                         throw DomainValidationError.invalidValue("arithmetic term")
                     }

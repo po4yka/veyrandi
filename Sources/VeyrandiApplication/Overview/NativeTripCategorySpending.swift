@@ -1,24 +1,18 @@
 public import VeyrandiCore
 
-/// The trip budget plan by category beside the spending of the linked records in each category.
 public struct NativeTripCategorySpending: Hashable, Sendable {
     public struct Row: Hashable, Sendable, Identifiable {
         public let category: EntityID<VeyrandiCore.Category>
         public let planned: Money
-        /// Nil when a linked record is unavailable or has no conversion.
         public let spent: Money?
         public var remaining: Money? { spent.flatMap { try? planned.subtracting($0) } }
         public var id: EntityID<VeyrandiCore.Category> { category }
     }
 
-    /// The planned categories, in the entered order.
     public let rows: [Row]
-    /// The spending of the linked records outside the planned categories, nil when unknown.
     public let other: Money?
-    /// The sum of the planned amounts.
     public let planned: Money
 
-    /// Expenses less refunds of the linked records through `today`, by category, in the trip budget currency.
     public static func read(
         trip: NativeOverviewTrip, read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis] = []
     ) throws -> Self {

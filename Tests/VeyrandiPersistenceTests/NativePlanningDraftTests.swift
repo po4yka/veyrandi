@@ -31,7 +31,6 @@ struct NativePlanningDraftTests {
         let goalRaw = try NativePlanningDraft(
             content: .goal(
                 goal, amountText: "40,", deadlineEnabled: false, deadlineDate: fixture.day,
-                // The typed reserve and the monthly switch have no place in the goal input while a text is not valid.
                 extras: .init(reserveText: "5,", monthlyText: "", monthlyEnabled: true)),
             source: source, inputLocaleIdentifier: "ru_RU")
         let savedGoal = try await store.save(goalRaw, expectedRevision: .initial)

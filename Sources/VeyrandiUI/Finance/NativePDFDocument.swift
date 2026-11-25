@@ -7,8 +7,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A file in the temporary folder for a share. A note or an account name can hold "/" or ":", or be too long
-    /// for a file name, so the name keeps only safe characters.
     enum NativeExportFile {
         static func url(_ name: String, extension type: String) -> URL {
             let safe = String(
@@ -23,7 +21,6 @@
         }
     }
 
-    /// A plain A4 PDF of rows: a title, then label and value pairs. It is built only when the person shares it.
     struct NativePDFDocument: Transferable {
         struct Row: Hashable, Sendable {
             let label: String
@@ -32,7 +29,6 @@
 
         let fileName: String
         let title: String
-        /// The subtitle and rows, built only when the person shares the file.
         let content: @Sendable () throws -> (subtitle: String, rows: [Row])
 
         static var transferRepresentation: some TransferRepresentation {
@@ -89,7 +85,6 @@
     }
 
     extension NativePDFDocument {
-        /// The statement of one account unit, from its opening to today.
         static func statement(
             _ unit: AccountUnit, book: LedgerBook, accountName: String, through: FinancialDate, locale: Locale
         ) -> Self {
@@ -124,7 +119,6 @@
     }
 
     extension NativePDFDocument {
-        /// One record: its date, each account amount, payee, category, tags and note.
         static func record(_ event: LedgerEvent, book: LedgerBook, locale: Locale) -> Self {
             let text = Localizer(locale: locale)
             let day =
@@ -158,7 +152,6 @@
         }
     }
 
-    /// A CSV file of records that is built and written only when the person shares it.
     struct NativeCSVDocument: Transferable {
         let fileName: String
         let records: [LedgerEvent]

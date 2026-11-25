@@ -6,7 +6,6 @@
     import VeyrandiCore
     import VisionKit
 
-    /// Receipt or photo: take a photo or choose one, crop it, then read the text on this iPhone.
     struct NativeCaptureImageInput: View {
         @Bindable var session: NativeCaptureSession
         let today: FinancialDate
@@ -15,7 +14,6 @@
         @State private var imageData: Data?
         @State private var crop = CGRect(x: 0, y: 0, width: 1, height: 1)
         @State private var camera = false
-        /// The chosen photo gave no data. The picker has closed, so the person needs a text.
         @State private var inputFailure: NativeCaptureFailure?
         @State private var processing: Task<Void, Never>?
 
@@ -84,7 +82,6 @@
                     .accessibilityIdentifier("native.capture.image.camera")
                     .disabled(processing != nil || session.busy)
                 }
-                // The picker label closure is not main-actor isolated, so it reads a captured bundle.
                 let bundle = VeyrandiTypography.localizationBundle
                 PhotosPicker(selection: $item, matching: .images) {
                     Label {
@@ -123,12 +120,10 @@
             inputFailure = nil
             Task {
                 let data = try? await item.loadTransferable(type: Data.self)
-                // A slow load of an earlier choice must not replace the photo that the person chose after it.
                 guard self.item == item else { return }
                 if let data {
                     imageData = data; crop = CGRect(x: 0, y: 0, width: 1, height: 1)
                 } else {
-                    // The same photo can be chosen again only after the failed choice is cleared.
                     self.item = nil
                     inputFailure = .unreadable
                 }
@@ -226,7 +221,6 @@
         }
     }
 
-    /// A crop rectangle with four corner handles over the image, in normalized coordinates.
     struct NativeCaptureCropView: View {
         let image: UIImage
         @Binding var crop: CGRect
@@ -303,7 +297,6 @@
         }
     }
 
-    /// The system document camera. It asks for the camera at its use point.
     struct NativeDocumentCamera: UIViewControllerRepresentable {
         let finish: @MainActor (VNDocumentCameraScan) -> Void
         let cancel: @MainActor () -> Void

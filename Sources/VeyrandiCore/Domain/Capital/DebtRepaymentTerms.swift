@@ -1,11 +1,8 @@
-/// Planned repayment terms. They drive the timeline and the payoff scenarios and never change an accepted balance.
 public struct DebtRepaymentTerms: Hashable, Sendable {
     public static let defaultPriority = 1000
     public static let none = Self()
     public let minimum: Money?
-    /// A lower number is paid first by an explicit priority plan.
     public let priority: Int
-    /// Accrual continues during a pause. Only the planned payments stop.
     public let pause: FinancialDateRange?
 
     private init() {
@@ -32,7 +29,6 @@ public struct RetainedDebtPayoffRow: Hashable, Sendable {
     public let principal: Money
     public let interest: Money
     public let fees: Money
-    /// Rounded once from the exact payment, so it can differ from the sum of the rounded portions.
     public let total: Money
 
     public init(
@@ -44,8 +40,6 @@ public struct RetainedDebtPayoffRow: Hashable, Sendable {
     }
 }
 
-/// A selected scenario and its schedule as reviewed. It is separate from actual repayments, and the digest of its
-/// source inputs shows when those inputs changed after the save.
 public struct RetainedDebtPayoff: Hashable, Sendable {
     public let strategy: RetainedDebtPayoffStrategy
     public let budget: Money
@@ -53,12 +47,10 @@ public struct RetainedDebtPayoff: Hashable, Sendable {
     public let horizonMonths: Int
     public let rows: [RetainedDebtPayoffRow]
     public let remaining: Money
-    /// Interest the plan adds up to its last date, paid or still owed then.
     public let interest: Money
     public let completed: Bool
     public let sourceDigest: String
 
-    /// The calendar months from the first payment to the last, with any pause between them.
     public var spanMonths: Int {
         guard let first = rows.first?.date, let last = rows.last?.date else { return 0 }
         return (last.year - first.year) * 12 + last.month - first.month + 1
@@ -82,6 +74,5 @@ public struct RetainedDebtPayoff: Hashable, Sendable {
 }
 
 extension DebtTerms {
-    /// The last day of a term with no planned end. The next dated term closes it.
     public static var openEnd: FinancialDate { get throws { try FinancialDate(year: 9999, month: 12, day: 31) } }
 }

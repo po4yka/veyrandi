@@ -43,9 +43,6 @@ enum CardPaymentEvidence {
         guard quantized == expected else { throw DomainValidationError.invalidValue("card payment conversion") }
     }
 
-    /// A same-currency payment is one component that moves cash out and card debt down. A foreign payment has a paid
-    /// part and a separate received part with no record tying them, so it is unambiguous only when the event has a
-    /// single paid principal part.
     private static func creditedMovements(
         actual: ResolvedFinancialComponent, binding: CardReserveBinding
     ) throws -> [AccountMovement] {

@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// Failure, cancellation, and history paths of Ask AI over the real analysis service with controlled boundaries.
 @MainActor
 struct NativeAnalysisSessionBehaviorTests {
     @Test("A history read failure empties history and reports it")
@@ -401,7 +400,6 @@ private struct AnalysisBehaviorParts {
             service: NativeAnalysisService(repository: repository, model: model, history: history))
     }
 
-    /// Loads the space and reviews the fixture request, then returns the disclosure that the review used.
     func reviewed() async throws -> NativeAnalysisAccountDisclosure {
         let disclosure = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: false)
         #expect(await session.load(spaceID: space, language: .english))
@@ -410,7 +408,6 @@ private struct AnalysisBehaviorParts {
         return disclosure
     }
 
-    /// The Try again action of the page: a new review of a new run with one more attempt, then the run.
     func retry(_ disclosure: NativeAnalysisAccountDisclosure) async -> Bool {
         guard
             await session.ask(disclosure: disclosure, retrying: true, request: { _ in try fixture.anotherRun() })
@@ -425,7 +422,6 @@ private actor AnalysisBehaviorRepository: LedgerRepository {
     private var readsBeforeFailure: Int?
     init(_ value: FinancialEngineRead) { self.value = value }
     func setFailure(_ value: Bool) { failing = value }
-    /// The next `count` reads succeed; every later read fails.
     func failAfter(reads count: Int) { readsBeforeFailure = count }
     func read(spaceID: SpaceID) throws -> FinancialEngineRead {
         if let remaining = readsBeforeFailure {
@@ -491,7 +487,6 @@ private actor AnalysisBehaviorHistory: NativeAnalysisHistoryStore {
     func setFailure(records: Bool) { failRecords = records }
     func setFailure(validated: Bool) { rejectValidated = validated }
     func setForgetValidated(_ value: Bool) { forgetValidated = value }
-    /// After a validated record saves, the source allows the one read that confirms the save, then fails.
     func failSourceAfterValidated(_ repository: AnalysisBehaviorRepository) { sourceAfterValidated = repository }
     func records(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID) throws -> [NativeAnalysisRecord] {
         if failRecords { throw DomainValidationError.invalidState("controlled history failure") }

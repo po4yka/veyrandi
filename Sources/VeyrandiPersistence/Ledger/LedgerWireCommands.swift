@@ -48,7 +48,6 @@ enum LedgerWireOperation: Codable {
     case reviewedGoalRelease(LedgerWireReviewedGoalRelease)
     case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
     case trashEvents([UUID]), restore(UUID)
-    // The closed Codable representation must map every typed Core case exhaustively.
     // swiftlint:disable:next cyclomatic_complexity
     init(_ value: LedgerCommandOperation) {
         switch value {
@@ -91,7 +90,6 @@ enum LedgerWireOperation: Codable {
         case .restore(let id): self = .restore(id.rawValue)
         }
     }
-    // The closed Codable representation must map every typed Core case exhaustively.
     // swiftlint:disable:next cyclomatic_complexity
     func value(units: [UUID: AccountUnit]) throws -> LedgerCommandOperation {
         switch self {

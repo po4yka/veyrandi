@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Spending patterns (F-264): facts about the "Worth it?" answers, not causes, scores, or advice. A rate needs
-    /// five answers. Small purchases are a count and a total.
     struct NativePurchasePatternsPage: View {
         let session: NativePurchaseSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -28,7 +26,6 @@
             .navigationTitle(Text.shell("Spending patterns"))
             .toolbarTitleDisplayMode(.inline)
             .onAppear {
-                // The parser reads the field in the locale, so the stored amount is written in the locale.
                 let settings = session.book.settings
                 threshold = settings.smallPurchaseThreshold.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
                 pay = settings.payPerHour.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
@@ -96,7 +93,6 @@
             return NativePurchasePatterns.groups(ledger: book, book: session.book)
         }
 
-        /// The group with the highest rate of Not worth it, from five answers and above zero; ties keep the first.
         private var leading: NativePatternGroup? {
             groups.filter { ($0.percent ?? 0) > 0 }.max { ($0.percent ?? 0) < ($1.percent ?? 0) }
         }
@@ -122,7 +118,6 @@
             }
         }
 
-        /// Sunday first, in the language of the interface.
         private var weekdaySymbols: [String] {
             var calendar = Calendar(identifier: .gregorian)
             calendar.locale = locale
@@ -218,7 +213,6 @@
                 reportingCurrency: currencySession?.value?.reportingCurrency, locale: locale)
         }
 
-        /// The viewing person's job whose terms give the pay basis; nil uses the typed rate.
         private var payJob: Binding<EntityID<Job>?> {
             Binding(
                 get: { session.book.settings.payJob },
@@ -241,7 +235,6 @@
                 })
         }
 
-        /// The pay basis of the work-hours line of a purchase check, in the currency of the first account.
         private func savePay() async {
             await save(pay) { $0.settings.payPerHour = $1 }
         }
@@ -250,7 +243,6 @@
             await save(threshold) { $0.settings.smallPurchaseThreshold = $1 }
         }
 
-        /// Empty text or zero removes the setting. Text that is not an amount keeps the stored one and the text.
         private func save(_ text: String, _ set: (inout NativePurchaseBook, Money?) -> Void) async {
             let currency = ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
             let setting = NativePurchaseAmountInput.setting(text, currency: currency, locale: locale)

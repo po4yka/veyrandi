@@ -3,9 +3,6 @@ public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// AES-256-GCM with a random 96-bit nonce per envelope; the header is the authenticated data. The book key is
-/// sealed under HKDF-SHA256(recovery code, random salt). The recovery code has 256 random bits, so it needs no
-/// password stretching. Nonces are random: one key seals far fewer than 2^32 envelopes.
 public struct CryptoKitSyncCrypto: NativeSyncCrypto {
     private static let keyRecordFormat = Data("veyrandi-sync-key-1".utf8)
     public init() {}

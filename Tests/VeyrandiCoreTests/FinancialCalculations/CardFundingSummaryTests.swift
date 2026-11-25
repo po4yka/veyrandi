@@ -23,7 +23,6 @@ import VeyrandiCore
             pair: pair, rate: ExactDecimal(value), provenance: .init(source: "Synthetic summary rate", date: day))
     }
 
-    /// A 40 EUR reserve whose estimate rate converts to GEL, so the allocation rate cannot reach USD.
     private func estimatedEuroReserve(_ fixture: CardFundingFixture, reportingRate: String?) throws -> FundingRecords {
         let day = fixture.base.day
         let assignment = try FundingAssignment(
@@ -41,7 +40,6 @@ import VeyrandiCore
         let fixture = try CardFundingFixture()
         let result = try summary(fixture, records: estimatedEuroReserve(fixture, reportingRate: "1.25"))
         #expect(result.value?.reserve.value == (try ExactRational(ExactDecimal("50"))))
-        // Debt 40 USD is fully covered by the 50 USD reserve.
         #expect(result.value?.unreservedDebt?.value.isZero == true)
         #expect(!result.gaps.contains("card-reserve-rate"))
     }
@@ -85,7 +83,6 @@ import VeyrandiCore
         let reserve = try FundingAllocation(
             metadata: fixture.base.metadata, target: fixture.read.bindings[0].target,
             assignment: .init(money: Money("40", currency: .usd), source: .pool))
-        // Another target needs 5000 USD from 1000 USD of cash, so the read is short.
         let other = try FundingAllocation(
             metadata: fixture.base.metadata, target: fixture.read.funding.records.allocations[0].target,
             assignment: .init(money: Money("5000", currency: .usd), source: .pool))

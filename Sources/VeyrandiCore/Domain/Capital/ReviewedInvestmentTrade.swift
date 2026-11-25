@@ -1,6 +1,5 @@
 public import Foundation
 
-/// Local accounting acceptance only. It grants no exchange or broker execution authority.
 public struct ReviewedInvestmentTrade: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let source: InvestmentHoldingPlan

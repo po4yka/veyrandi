@@ -1,8 +1,5 @@
 import VeyrandiCore
 
-/// Owner decision 2026-11-08: a split part can move money to another account of the person. The expense keeps its
-/// identity, its movement and the spending parts; each transfer part is a transfer principal that leaves the
-/// purchase account and reaches the other account. The account of the purchase keeps one total.
 enum NativeRecordSplitTransfer {
     static func event(
         _ event: LedgerEvent, parts: [NativeRecordSplitPart], splits: [ClassificationSplit], book: LedgerBook
@@ -15,7 +12,6 @@ enum NativeRecordSplitTransfer {
         let spending = parts.filter { $0.transfer == nil }
         guard !spending.isEmpty else { throw DomainValidationError.invalidValue("split parts") }
         let kept = try spending.reduce(Money(.zero, currency: component.amount.currency)) { try $0.adding($1.amount) }
-        // Linked refunds stay within the spending that is left.
         try NativePurchaseRefund.requireEdit(
             of: event, isExpense: true, amount: kept, unit: movement.accountUnit, in: book)
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
@@ -53,7 +49,6 @@ enum NativeRecordSplitTransfer {
         }
     }
 
-    /// The record before its transfer split, from its retained history, with the current note and other details.
     static func restored(_ event: LedgerEvent, in book: LedgerBook) throws -> LedgerEvent {
         let target = LedgerEntityReference.event(.init(spaceID: book.spaceID, id: event.id))
         let history = book.revisions.filter { $0.target == target }.sorted { $0.revision > $1.revision }

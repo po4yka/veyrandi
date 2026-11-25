@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// Display authorization only; this does not grant access to financial sources.
 public struct NativeAnalysisAccountDisclosure: Sendable {
     let basis: CalculationReadBasis
     private let available: Set<EntityID<AccountUnit>>

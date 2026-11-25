@@ -1,8 +1,5 @@
 import XCTest
 
-/// These waits replace the XCTest waits of the same name at each call site in the test targets. An XCTest wait
-/// makes its first check after one second, and that second was 29% of the measured UI test time. These check at
-/// once, then every 50 ms. The run loop turns between checks, as it does in an XCTest wait.
 extension XCUIElement {
     @nonobjc func waitForExistence(timeout: TimeInterval) -> Bool { poll(timeout) { exists } }
     @nonobjc func waitForNonExistence(timeout: TimeInterval) -> Bool { poll(timeout) { !exists } }
@@ -17,13 +14,8 @@ extension XCUIElement {
     }
 }
 
-/// Waits that tolerate slow input and lazy lists.
 @MainActor
 extension XCTestCase {
-    /// Reaches an element of a lazy root list. At the largest text size the rows above can fill the window, and
-    /// the list builds a row only near the window. Slow drags have no momentum, so the row stays where they end.
-    /// The floating tab bar covers the list end, and XCUITest still reports a covered row as hittable, so the row
-    /// must end above the tab bar.
     func revealLazyRow(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let window = app.windows.firstMatch
         func clear() -> Bool {
@@ -31,8 +23,6 @@ extension XCTestCase {
             let bar = app.tabBars.firstMatch
             return !bar.exists || bar.frame.isEmpty || element.frame.maxY <= bar.frame.minY
         }
-        // A row that exists shows the direction. A row that does not exist is first looked for further down the
-        // list, then back up, because a page can open scrolled past it.
         for step in 0..<24 {
             if element.waitForExistence(timeout: 1), clear() { return true }
             let above = element.exists ? element.frame.midY < window.frame.midY : step >= 12
@@ -44,8 +34,6 @@ extension XCTestCase {
         return clear()
     }
 
-    /// The avatar leaves the toolbar while the space menu of the root is out of view. A root that a test scrolled
-    /// returns to its top before the test reads the avatar.
     @discardableResult
     func revealRootTop(in app: XCUIApplication) -> XCUIElement {
         let avatar = app.shellElement("shell.toolbar.avatar")
@@ -53,8 +41,6 @@ extension XCTestCase {
         return avatar
     }
 
-    /// Waits for typed text: on a keyboard without the typed letters, the field gets the rest of the text after
-    /// `typeText` returns.
     func waitForValue(_ text: String, of field: XCUIElement) -> Bool {
         let predicate = NSPredicate { _, _ in MainActor.assumeIsolated { field.value as? String == text } }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
@@ -63,8 +49,6 @@ extension XCTestCase {
         return typed
     }
 
-    /// Waits for the app to leave the foreground. Under load the app can reach the suspended state before a slow
-    /// poll sees `.runningBackground`.
     func waitForBackground(_ app: XCUIApplication) -> Bool {
         let predicate = NSPredicate { _, _ in
             MainActor.assumeIsolated { [.runningBackground, .runningBackgroundSuspended].contains(app.state) }
@@ -73,14 +57,10 @@ extension XCTestCase {
         return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
     }
 
-    /// At the largest text size the rows of the sidebar are taller than the sidebar, so a row can be outside the
-    /// window. A tap on its centre then selects nothing. The sidebar scrolls, as it does for a person.
-    /// Returns the control.
     func revealShellSidebarCell(_ control: XCUIElement, in app: XCUIApplication) -> XCUIElement {
         guard control.elementType == .cell else { return control }
         let window = app.windows.firstMatch
         for _ in 0..<4 {
-            // The sidebar header and the Settings bar cover the top and the bottom edge.
             let visible = window.frame.insetBy(dx: 0, dy: 80)
             let centre = control.frame.midY
             guard centre < visible.minY || centre > visible.maxY else { break }
@@ -94,8 +74,6 @@ extension XCTestCase {
         return control
     }
 
-    /// Creates an account for feature tests. The Simulator can enter text with its keyboard off-screen.
-    /// Setup tests separately check software keyboard geometry.
     func createAccountFixture(named title: String, balance: String, in app: XCUIApplication) async {
         guard await chooseSetupCurrency("EUR", in: app) else { return }
         let name = app.textFields["native.setup.account"]
@@ -127,7 +105,6 @@ extension XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
-    /// A native setup control must fit clear of navigation, the keyboard, and the fixed action before one tap.
     func prepareNativeSetupControl(
         _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication,
         usesHardwareInput: Bool = false
@@ -155,7 +132,6 @@ extension XCTestCase {
                     else { break }
                     displacement = viewport.midY - before.midY
                 }
-                // Gesture endpoints need clear space, not a full control target at each end.
                 let margin = min(44, viewport.height * 0.1)
                 let distance = min(abs(displacement), viewport.height - 2 * margin)
                 guard distance > 0 else { break }
@@ -206,7 +182,6 @@ extension XCTestCase {
         guard !content.isEmpty, !content.isNull, !content.isInfinite else { return nil }
         let top = max(content.minY, navigation)
         var bottom = min(content.maxY, action.frame.minY)
-        // A blocked action shows its reason line above the action in the same docked bar.
         let reason = app.staticTexts["\(actionIdentifier).reason"]
         if reason.exists, !reason.frame.isEmpty { bottom = min(bottom, reason.frame.minY) }
         let keyboard = app.keyboards.firstMatch

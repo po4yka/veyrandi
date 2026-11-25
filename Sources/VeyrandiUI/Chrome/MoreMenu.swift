@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The contextual More menu with amount privacy and Overview customization.
     struct MoreMenu: View {
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
@@ -26,7 +25,6 @@
             .accessibilityIdentifier("native.analytics.placesReport")
         }
 
-        /// The commands of the 2026-11-11 gaps: the pages of each root, and the space settings outside Personal.
         @ViewBuilder private var addedCommands: some View {
             if let space = ledger?.book?.spaceID.rawValue { rootCommands(space) }
             if !state.space.isPersonal {
@@ -43,7 +41,6 @@
             }
         }
 
-        /// The pages of each root that have no visible button there.
         @ViewBuilder private func rootCommands(_ space: UUID) -> some View {
             switch state.selection {
             case .transactions:

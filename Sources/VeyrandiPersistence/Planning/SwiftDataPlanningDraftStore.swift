@@ -15,7 +15,6 @@ final class StoredPlanningDraft {
     }
 }
 
-/// Drafts have a separate local lifecycle; this repository never accepts financial commands.
 public actor SwiftDataPlanningDraftStore: NativePlanningDraftStore {
     private let spaceID: SpaceID
     private let container: ModelContainer

@@ -1,7 +1,6 @@
 import CoreGraphics
 import XCTest
 
-/// Binds Budget measurements to the actual native navigation and root-control owners.
 @MainActor
 struct NativeBudgetRootChromeTestSupport {
     let navigation: XCUIElement

@@ -3,11 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic price terms for previews only. Today is 24 September 2026. Video streaming charges EUR 12.99
-    /// until 21 November 2026 and EUR 15.99 from 22 November 2026 (one planned step). The three-step plan charges
-    /// EUR 9.99 until 28 February 2026, EUR 12.99 from 1 March until 21 November 2026, and EUR 15.99 from
-    /// 22 November 2026 (one planned step). The one-term plan (EUR 12.99) and the plan with mixed currencies (EUR
-    /// 12.99, then USD 14.99) draw no chart.
     private enum PriceHistoryPreview {
         static let space = SpaceID()
 
@@ -24,7 +19,6 @@
             var currency = Currency.eur
         }
 
-        /// A term from its first day, its last day, and its amount; days are `[year, month, day]`.
         static func term(_ first: [Int], _ last: [Int], _ amount: String, currency: Currency = .eur) throws -> Term {
             Term(
                 first: try day(first[0], first[1], first[2]), last: try day(last[0], last[1], last[2]),

@@ -1,9 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Members, invitations and access of one device. It keeps three rules:
-/// CloudKit decides who reaches the zone; each link secret opens only the keys of one invitation; and a removal
-/// rotates the book key, so later records do not open with a key that the removed person kept.
 public actor NativeSharingService: NativeSyncAccessPreparing {
     public struct Services: Sendable {
         let authority: any NativeSharingAuthority
@@ -33,8 +30,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         self.services = services
     }
 
-    // MARK: Owner
-
     public func overview(spaceID: SpaceID, at instant: Date) async throws -> NativeSharingOverview {
         guard let record = try readAccess(spaceID) else { return .privateBook }
         guard record.standing == .active, !record.isMember else {
@@ -59,8 +54,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         }
     }
 
-    /// iCloud adds the person first, because the grant names them. If the grant cannot be saved, they leave the share
-    /// again, so nobody stays on a share without keys.
     public func invite(
         _ contact: NativeSharingContact, role: NativeSpaceRole, bookName: String, spaceID: SpaceID, at instant: Date
     ) async throws -> NativeSharingInvitationLink {
@@ -70,7 +63,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         let invitationID = UUID()
         let expiresAt = instant.addingTimeInterval(Self.invitationLifetime)
         try validateTerms(role: role, spaceID: spaceID, invitationID: invitationID, at: instant, expiresAt: expiresAt)
-        // A stale device must not grant fewer keys than the book has.
         try await mapped { try await refreshOwnerKeys(spaceID: spaceID) }
         let secret = try services.crypto.newRecoveryKit(spaceID: spaceID)
         let (person, url) = try await mapped {
@@ -81,9 +73,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                 id: invitationID, participantID: person, secret: secret, kit: kit, role: role, expiresAt: expiresAt,
                 spaceID: spaceID)
             try await updateDirectory(spaceID) { directory in
-                // Another owner device can rotate the key after this device read its keys. The grant then takes
-                // each epoch of the directory version that it is saved over. An entry that the kit does not open
-                // was forged and is skipped, as a key refresh skips it.
                 var complete = grant
                 for (epoch, sealed) in directory.epochs where complete.keys[epoch] == nil {
                     guard let key = try? services.crypto.open(sealed, with: kit) else { continue }
@@ -103,8 +92,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             expiresAt: expiresAt)
     }
 
-    /// A pending invitation ends without a rotation, because its person never had a key. A person who accepted after
-    /// the page loaded holds the key, so their invitation ends as a removal.
     public func revoke(invitationID: UUID, spaceID: SpaceID, at instant: Date) async throws {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         let kit = try await ownerKit(spaceID)
@@ -130,8 +117,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         guard NativeSpaceRole.invitable.contains(role) else { throw NativeSharingError.notAllowed }
         try await mapped {
-            // An invitation states its role in its link and in its sealed terms, so a changed role makes the join
-            // fail. A pending invitation is revoked and sent again with the new role.
             guard
                 try await services.authority.participants(spaceID: spaceID)
                     .contains(where: { $0.id == participantID && $0.accepted })
@@ -140,14 +125,11 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         }
     }
 
-    /// iCloud access ends first. The rotation then runs, and it runs again before the next sync if it fails here.
-    /// An owner device without an access record gets one to keep that, as an invitation gives it one.
     public func remove(participantID: String, spaceID: SpaceID, at instant: Date) async throws {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         let kit = try await ownerKit(spaceID)
         try await mapped {
             try await services.authority.removeParticipant(participantID, spaceID: spaceID)
-            // A device without an access record still rotates: the removed person holds the current key.
             var record =
                 try services.access.read(spaceID: spaceID) ?? .init(spaceID: spaceID, role: .owner, issuedAt: instant)
             record.rotationPending = true
@@ -160,8 +142,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         }
     }
 
-    // MARK: Recipient
-
     public func preview(_ link: NativeSharingInvitationLink, at instant: Date) async throws -> NativeSharePreview {
         let preview = try await mapped { try await services.authority.preview(shareURL: link.shareURL) }
         guard preview.accepted || instant < link.expiresAt else { throw NativeSharingError.expired }
@@ -169,10 +149,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         return preview
     }
 
-    /// Joins the book in the link. Keys and the access record are saved only after iCloud accepted the person and the
-    /// sealed terms opened, so an expired or revoked invitation leaves this device as it was. A private book of this
-    /// person is not touched: the shared book has its own space. Sync progress of an earlier membership stays, so
-    /// held commands survive and a rejoin does not upload the journal again.
     public func join(  // swiftlint:disable:this cyclomatic_complexity
         _ link: NativeSharingInvitationLink, at instant: Date
     ) async throws {
@@ -209,7 +185,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                 }
             } catch {
                 if !hasKey { try? await services.keys.remove(spaceID: link.spaceID) }
-                // A former member stays denied: without a record the book would read as private and writable.
                 if let previous {
                     try? services.access.save(previous)
                 } else {
@@ -218,7 +193,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                 throw error
             }
         } catch {
-            // iCloud accepted the person, but this device will not use the book.
             try? await services.authority.leave(spaceID: link.spaceID, zoneOwner: zoneOwner)
             throw map(error)
         }
@@ -227,9 +201,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
 }
 
 extension NativeSharingService {
-    /// iCloud access ends. The local copy stays readable, and waiting commands stay listed as work that was not
-    /// delivered. The owner's book and this person's private books do not change. The keys stay until the book leaves
-    /// this device: a person who held them cannot unlearn them, so the owner's rotation is what protects later records.
     public func leave(spaceID: SpaceID, at instant: Date) async throws {
         guard var record = try readAccess(spaceID), let zoneOwner = record.zoneOwner, record.standing == .active else {
             throw NativeSharingError.notAllowed
@@ -248,10 +219,7 @@ extension NativeSharingService {
 
     public func access(spaceID: SpaceID) throws -> NativeSpaceAccessRecord? { try readAccess(spaceID) }
 
-    // MARK: Sync
-
     public func prepareSync(spaceID: SpaceID, at instant: Date) async throws -> Bool {
-        // The owner's other devices have no access record, and they must not seal under a key that a removal retired.
         guard var record = try services.access.read(spaceID: spaceID) else {
             try await refreshOwnerKeys(spaceID: spaceID)
             return true
@@ -268,8 +236,6 @@ extension NativeSharingService {
         return try await prepareMember(&record, zoneOwner: zoneOwner, at: instant)
     }
 
-    /// A removal is rechecked at each sync, because an absent zone can also mean another signed-in account. No key
-    /// leaves on removal, so a person whose access returns continues without a new invitation.
     private func prepareMember(
         _ record: inout NativeSpaceAccessRecord, zoneOwner: String, at instant: Date
     ) async throws -> Bool {
@@ -295,7 +261,6 @@ extension NativeSharingService {
 
     public func isMember(spaceID: SpaceID) throws -> Bool { try readAccess(spaceID)?.isMember ?? false }
 
-    /// Fetches keys of a newer epoch that a sync found.
     public func refreshKeys(spaceID: SpaceID) async throws {
         if let record = try services.access.read(spaceID: spaceID), let zoneOwner = record.zoneOwner {
             try await refreshMemberKeys(record, zoneOwner: zoneOwner)
@@ -304,10 +269,6 @@ extension NativeSharingService {
         }
     }
 
-    // MARK: Keys
-
-    /// Writes the directory only over the version that it read. A loser reads again, so two devices never publish
-    /// different keys for one epoch, and a key is kept on this device only after iCloud took it.
     func updateDirectory(
         _ spaceID: SpaceID, _ change: (inout NativeShareDirectory) async throws -> Void
     ) async throws {
@@ -329,7 +290,6 @@ extension NativeSharingService {
         var rotated: (key: NativeSyncKey, epoch: Int)?
         try await updateDirectory(spaceID) { directory in
             for id in removed { directory.grants[id] = nil }
-            // An overwrite of this record can drop epochs that this device still holds.
             for (epoch, key) in known where directory.epochs[epoch] == nil {
                 directory.epochs[epoch] = try services.crypto.seal(key, with: kit)
             }
@@ -337,7 +297,6 @@ extension NativeSharingService {
             let key = try services.crypto.newKey()
             directory.epochs[epoch] = try services.crypto.seal(key, with: kit)
             for (id, grant) in directory.grants {
-                // A grant that fails authentication was forged. Its person needs a new invitation.
                 guard let opened = openOwnerPart(grant, id: id, kit: kit) else {
                     directory.grants[id] = nil
                     continue
@@ -371,7 +330,6 @@ extension NativeSharingService {
         else { return }
         let known = try await services.keys.epochKeys(spaceID: record.spaceID)
         for (epoch, sealed) in grant.keys where epoch > 1 && known[epoch] == nil {
-            // A forged record fails authentication and changes no key.
             guard let key = try? services.crypto.open(sealed, with: secret) else { continue }
             try await services.keys.saveEpochKey(key, epoch: epoch, spaceID: record.spaceID)
         }
@@ -403,8 +361,6 @@ extension NativeSharingService {
         let expiresAt: TimeInterval
     }
 
-    /// Only the recovery kit opens this part, and it is bound to its invitation. An editor can overwrite the record but
-    /// cannot point a grant at another person, reuse a secret, or extend an expiry.
     struct OwnerPart: Codable {
         let participantID: String
         let secret: Data
@@ -419,7 +375,6 @@ extension NativeSharingService {
         .init(spaceID: spaceID, objectID: invitationID, format: Self.ownerFormat)
     }
 
-    /// Nil when authentication fails.
     func openOwnerPart(
         _ grant: NativeShareGrant, id: UUID, kit: NativeSyncRecoveryKit
     ) -> (participantID: String, secret: NativeSyncRecoveryKit, expiresAt: Date)? {

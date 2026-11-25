@@ -78,7 +78,6 @@ struct LedgerBookCommandSafetyTests {
 }
 
 extension LedgerBookCommandSafetyTests {
-    /// 38 significant digits, the largest supported width. With the 100 opening, two of them need 39 digits.
     private static let wide = "499999999999999999999999999999999999.99"
 
     private func command(_ label: String, _ operations: [LedgerCommandOperation]) throws -> LedgerCommand {
@@ -181,7 +180,6 @@ extension LedgerBookCommandSafetyTests {
     }
 }
 
-/// Trash groups are addressed by the command ID, so one command removes events through one operation (F748).
 extension LedgerBookCommandSafetyTests {
     @Test("Two removal operations in one command fail, while one operation may name both events")
     func multipleRemovalOperations() throws {
@@ -208,7 +206,6 @@ extension LedgerBookCommandSafetyTests {
     }
 }
 
-/// One test per guard of `LedgerBook.applying`; each asserts the exact error and that the book is unchanged.
 extension LedgerBookCommandSafetyTests {
     private struct GuardScenario {
         let fixture: LedgerExecutionFixture

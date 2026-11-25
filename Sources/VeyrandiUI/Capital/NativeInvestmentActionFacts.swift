@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The reviewed effect of one corporate action: quantity and basis before and after, and the cash it moves.
     struct NativeInvestmentActionFacts: View {
         let value: NativeInvestmentActionPrepared
         let locale: Locale
@@ -119,7 +118,6 @@
         }
     }
 
-    /// The accepted corporate actions of one holding, newest first, each with its own reason.
     struct NativeInvestmentActionHistory: View {
         let source: InvestmentHoldingPlan
         let asset: InvestmentAsset
@@ -200,7 +198,6 @@
                 record.command.operations.contains { operation in
                     switch operation {
                     case .reviewedInvestmentAction(let review): review.action.id == action.id
-                    // A reversed action shows the reason of its reversal.
                     case .reviewedInvestmentActionReversal(let review): review.action == action.id
                     default: false
                     }

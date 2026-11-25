@@ -11,7 +11,6 @@ struct NativeConnectorAuthorizationReplayTests {
         let first = run.start()
         await run.adapter.waitForRequest()
         let second = run.start()
-        // Each caller has independently read the actual authorizing connection under the real store's basis gate.
         await run.store.waitForConnections(2)
         await run.adapter.release()
         let firstResult = await first.result, secondResult = await second.result
@@ -125,7 +124,6 @@ extension NativeConnectorAuthorizationReplayTests {
         await run.store.waitForConnections(2)
         await run.adapter.release()
         let accepted = try await owner.value
-        // The initiating call and its transient host-map ownership have ended before the duplicate resumes.
         await run.store.releaseRead()
         #expect(try await duplicate.value == accepted)
         #expect(await run.adapter.calls == 1)
@@ -269,7 +267,6 @@ private actor ConcurrentCompletionAdapter: NativeSourceAdapter {
     }
 }
 
-/// Reads remain the real store's checked current authority. Only admission suspension is controlled here.
 private actor ConnectorAdmissionStore: NativeConnectorStore {
     let base: any NativeConnectorStore
     private let pauseSecondRead: Bool

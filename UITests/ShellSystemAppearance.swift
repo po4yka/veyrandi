@@ -2,7 +2,6 @@ import CoreGraphics
 import Foundation
 import XCTest
 
-/// Uses the actual Settings controls and restores the original mode and schedule.
 @MainActor
 final class ShellSystemAppearance {
     private struct State {
@@ -74,7 +73,6 @@ final class ShellSystemAppearance {
 }
 
 extension ShellSystemAppearance {
-    /// Sets a system Settings switch, such as Automatic, inside the Settings app and waits for its value.
     static func setSwitch(_ control: XCUIElement, value expected: String, in settings: XCUIApplication) throws {
         guard control.waitForExistence(timeout: shellTimeout),
             let current = control.value as? String, ["0", "1"].contains(current)

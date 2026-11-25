@@ -1,8 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The raw reserve and monthly fields of a goal draft. The goal input holds them only while both texts are valid,
-/// so a paused draft keeps the typed text and the switch here.
 public struct NativeGoalDraftExtras: Hashable, Sendable {
     public var reserveText: String
     public var monthlyText: String
@@ -13,7 +11,6 @@ public struct NativeGoalDraftExtras: Hashable, Sendable {
     }
 }
 
-/// Raw input provenance never grants financial execution authority.
 public enum NativePlanningDraftContent: Hashable, Sendable {
     case budget(
         NativeBudgetInput, limitText: String, capText: String, envelopeTexts: [EntityID<BudgetRule>: String] = [:])

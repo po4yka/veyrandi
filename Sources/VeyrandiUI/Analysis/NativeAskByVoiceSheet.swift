@@ -2,13 +2,9 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The Voice sheet in question mode. It saves nothing and shows no draft review: Ask hands the spoken question
-    /// to the same request path as a typed one, so a cloud route still shows its review first.
     struct NativeAskByVoiceSheet: View {
-        /// The device route marks heard amounts and dates; a cloud route and hidden mode show plain text.
         let onDevice: Bool
         let ask: (String) -> Void
-        /// Closes the sheet so the person can type the question.
         let type: () -> Void
         @Environment(\.nativeCaptureServices) private var services
         @Environment(\.dismiss) private var dismiss
@@ -221,8 +217,6 @@
             dismiss()
         }
 
-        /// Final text in the label color and provisional text in the secondary color. On the device route each
-        /// heard amount and date word has a neutral mark, as in Voice; hidden mode masks digits and has no marks.
         private var live: AttributedString {
             let finalPart = hidden ? NativeCaptureVoiceInput.masked(recorder.finalText) : recorder.finalText
             let volatilePart = hidden ? NativeCaptureVoiceInput.masked(recorder.volatileText) : recorder.volatileText

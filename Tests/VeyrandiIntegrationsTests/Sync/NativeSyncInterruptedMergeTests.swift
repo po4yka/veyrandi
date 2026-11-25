@@ -6,7 +6,6 @@ import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
 
-/// Forwards to the test cloud and fails the upload of a device record while it is told to.
 private actor DeviceRecordFailingCloud: NativeSyncTransport {
     private let cloud: NativeSyncTestCloud
     private var failing = true
@@ -30,7 +29,6 @@ private actor DeviceRecordFailingCloud: NativeSyncTransport {
     func holdsCloudCopy(spaceID: SpaceID) async throws -> Bool { try await cloud.holdsCloudCopy(spaceID: spaceID) }
 }
 
-/// The merge writes the ledger before the sync state. A sync that fails after the merge must keep the conflict.
 struct NativeSyncInterruptedMergeTests {
     private let records: NativeSyncRecords
     private let cloud = NativeSyncTestCloud()
@@ -51,14 +49,12 @@ struct NativeSyncInterruptedMergeTests {
         let original = try #require(try await first.book().events.first)
         let (fromFirst, firstExpected) = try records.edit(original, note: "First device")
         let (fromSecond, secondExpected) = try records.edit(original, note: "Second device")
-        // The second device uploads its later edit first, so its change token is already after that command.
         try await second.commit(
             [.event(fromSecond)], expected: secondExpected, at: records.start.addingTimeInterval(20))
         _ = try await second.engine.sync()
         try await first.commit([.event(fromFirst)], expected: firstExpected, at: records.start.addingTimeInterval(10))
         _ = try await first.engine.sync()
 
-        // The next sync of the second device merges the earlier edit, rejects its own, and then fails.
         let interrupted = NativeSyncEngine(
             spaceID: records.space,
             services: .init(
@@ -76,12 +72,10 @@ struct NativeSyncInterruptedMergeTests {
     }
 }
 
-/// The commit time is the first part of the fixed command order, so every device must hold the same value.
 struct NativeSyncCommitTimeTests {
     @Test func aCommandKeepsItsExactCommitTimeOnAnotherDevice() async throws {
         let records = try NativeSyncRecords()
         let cloud = NativeSyncTestCloud()
-        // An instant that changes on a round trip through the interval since 1970.
         let instant = try #require(
             (1..<64).lazy.map { Date(timeIntervalSinceReferenceDate: 811_900_800 + Double($0) * 0.012_345_7) }
                 .first { Date(timeIntervalSince1970: $0.timeIntervalSince1970) != $0 })

@@ -114,7 +114,6 @@
     struct NativeManualRateEditorSelection: Identifiable {
         let id = UUID()
         let previous: ExchangeRateBasis?
-        /// The rate that a check lacks: the editor starts with its first pair and its day.
         var missing: NativeMissingRate?
 
         var source: String? { (previous?.pair.source ?? missing?.sources.first)?.code }

@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Saves one subscription owner through the same reviewed command as the form: one plan per command.
-    /// The caller gives the instant of the book's day, so the example book saves on its fixed day.
     @MainActor
     enum NativeSubscriptionQuickSave {
         static func save(
@@ -25,7 +23,6 @@
             return submission.saved
         }
 
-        /// Keeps the answer to "Still using this?" with today's date. The plan, its terms, and its state stay.
         static func answerUsage(
             _ plan: SubscriptionPlan, inUse: Bool, ledger: NativeLedgerSession, today: FinancialDate, at instant: Date
         ) async -> Bool {

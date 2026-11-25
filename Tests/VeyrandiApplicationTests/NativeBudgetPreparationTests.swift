@@ -32,7 +32,6 @@ struct NativeBudgetPreparationTests {
         #expect(accepted.events.isEmpty)
     }
 
-    /// A custom one-cycle budget: 10 financial days from the anchor make one period that ends on the horizon.
     @Test func aSingleCycleBudgetHasOnePeriodOfItsCustomDays() throws {
         let fixture = try NativeEntryFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
@@ -57,7 +56,6 @@ struct NativeBudgetPreparationTests {
         #expect(try NativeBudgetInput(editing: prepared.plan).isSingleCycle)
     }
 
-    /// A typed category and a native category use the same envelope editor; the save creates the typed one.
     @Test func aTypedEnvelopeCategoryIsCreatedWithTheBudget() throws {
         let fixture = try NativeEntryFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
@@ -80,7 +78,6 @@ struct NativeBudgetPreparationTests {
         let category = try #require(accepted.catalog.categories.first { $0.id == typed.categoryID })
         #expect(category.name == "Pets" && category.applicability == .expense)
         #expect(prepared.plan.rules.first?.selection.categories.first?.id == typed.categoryID)
-        // The draft review accepts the command that also creates the typed category, so Save can stage it.
         try NativePlanningDraftContent.budget(input, limitText: "", capText: "")
             .requireMatchingReview(prepared.command)
         var chosen = input
@@ -89,7 +86,6 @@ struct NativeBudgetPreparationTests {
             try NativePlanningDraftContent.budget(chosen, limitText: "", capText: "")
                 .requireMatchingReview(prepared.command)
         }
-        // A name that an active category has is refused, so the envelope chooses that category instead.
         let again = NativeBudgetEnvelopeInput(categoryID: .init(), newCategoryName: "pets")
         var second = NativeBudgetInput(
             spaceID: book.spaceID, anchor: fixture.day, horizonEnd: try fixture.day.adding(days: 27))

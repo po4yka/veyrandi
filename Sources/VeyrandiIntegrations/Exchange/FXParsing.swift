@@ -31,8 +31,6 @@ public enum FXDateText {
 }
 
 enum FXNumeric {
-    /// Reads a decimal token: plain digits with an optional fraction, optionally with an exponent. The decimal comma
-    /// (`80,5`) is read only when the source writes it, which is the Bank of Russia.
     static func decimal(_ text: String, decimalComma: Bool = false) throws -> ExactDecimal {
         if decimalComma, text.range(of: #"^[0-9]+,[0-9]+\z"#, options: .regularExpression) != nil {
             return try ExactDecimal(text.replacingOccurrences(of: ",", with: "."))

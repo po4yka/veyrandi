@@ -1,6 +1,5 @@
 public import Foundation
 
-/// The anchor keeps schedule phase when effective terms or the requested window change.
 public struct AnchoredRecurrenceTerms: Hashable, Sendable {
     public let terms: RecurrenceTerms
     public let anchor: FinancialDate
@@ -53,8 +52,6 @@ public struct CalendarExpansionContext: Hashable, Sendable {
 }
 
 public enum ObligationCalendar {
-    /// Weekday numbers use ISO order: Monday is 1 and Sunday is 7.
-    /// The window selects nominal slots. A postponed due date can fall outside it.
     public static func expand(
         rule: RecurrenceRule, terms: [AnchoredRecurrenceTerms], within window: FinancialDateRange,
         context: CalendarExpansionContext = .init()
@@ -81,7 +78,6 @@ public enum ObligationCalendar {
                 let recorded = recordedSlots[key.slot]
                 let paused = entry.terms.pauses.contains { $0.contains(date) }
                 let state = slotState(recorded: recorded, paused: paused, skipped: override?.skipped == true)
-                // Only slots that `prepare` can accept need an instant.
                 let clock =
                     try canPrepare(state, retryFailed: true) ? clockResolver.resolve(day: dueDate) : (nil, .none)
                 result.append(
@@ -98,8 +94,6 @@ public enum ObligationCalendar {
             return $0.key.slot < $1.key.slot
         }
     }
-    /// A processed occurrence whose slot no terms generate any more is a recorded fact and stays visible.
-    /// Pending and failed occurrences hold no outcome, so they are dropped with their slot.
     static func retainedSlots(
         existing: Dictionary<FinancialDate, Occurrence>.Values, generated: Set<FinancialDate>,
         within window: FinancialDateRange, used: Int, limit: Int

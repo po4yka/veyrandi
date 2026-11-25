@@ -146,7 +146,6 @@ struct ShellMenuGeometryTests {
         #expect(ShellMenuGeometry.outsideTarget(window: window, navigation: top(window), popup: popup) == nil)
     }
 
-    /// A native root bar at the top of the window keeps the whole window as the tap surface.
     private func top(_ window: CGRect) -> CGRect {
         CGRect(x: window.minX, y: window.minY, width: window.width, height: 1)
     }

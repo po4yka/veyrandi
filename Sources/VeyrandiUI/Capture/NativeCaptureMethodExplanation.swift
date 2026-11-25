@@ -3,7 +3,6 @@
     import UIKit
     import VeyrandiApplication
 
-    /// An AI entry method that cannot open, and why.
     struct NativeCaptureExplainedMethod: Hashable {
         let source: NativeCaptureSource
         let state: NativeCaptureMethodState
@@ -18,8 +17,6 @@
         }
     }
 
-    /// The AI entry methods of the Add chooser with their one availability state. An unavailable method still opens,
-    /// to explain why. The state is read again when the person returns from Settings.
     struct NativeCaptureMethodList: View {
         let services: NativeCaptureServices
         let disabled: Bool
@@ -38,7 +35,6 @@
             } header: {
                 Text.shell("With AI")
             }
-            // The sheet can report an inactive scene when it appears, so the first read does not wait for it.
             .task { await readStates() }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await readStates() } }
@@ -83,11 +79,9 @@
         }
     }
 
-    /// Why an AI entry method cannot open: the cause, the fix, and the other ways to add. The form is always here.
     struct NativeCaptureMethodExplanation: View {
         let method: NativeCaptureExplainedMethod
         let openForm: () -> Void
-        /// Opens the Text card, when the cause leaves it available.
         let openText: (() -> Void)?
 
         var body: some View {

@@ -1,7 +1,6 @@
 import UIKit
 import XCTest
 
-/// Real local reporting preferences and dated manual observations, without provider calls.
 @MainActor
 final class NativeCurrencyTests: XCTestCase {
     func testReportingExplanationMeetsLightContrastFloor() async throws {

@@ -37,7 +37,6 @@ enum CalculationProjection {
         }
     }
 
-    /// The display bound for gap text. The structured gaps stay complete in the basis and the trace.
     static let descriptionLimit = 10
 
     static func descriptions(_ gaps: Set<CalculationGap>) -> [String] {

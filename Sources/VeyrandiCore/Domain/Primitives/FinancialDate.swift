@@ -15,7 +15,6 @@ public struct FinancialDate: Hashable, Comparable, Sendable, Codable {
         self.day = day
     }
 
-    /// Decoding uses the validating initializer, so a stored or transmitted date is checked like a typed one.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(
@@ -49,7 +48,6 @@ public struct FinancialDateRange: Hashable, Sendable, Codable {
         self.end = end
     }
 
-    /// Decoding uses the validating initializer, so a decoded range keeps its order.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(

@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Reports rows that open a month story: the last complete month, and the current month so far.
     struct NativeStoryRows: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 

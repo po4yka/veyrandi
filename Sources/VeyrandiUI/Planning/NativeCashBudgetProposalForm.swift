@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Selected envelopes get a preview; one confirmation writes every proposed amount.
     struct NativeCashBudgetProposalForm: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
@@ -215,8 +214,6 @@
         }
 
         private func reviewAgain() async {
-            // A new review takes the current financial day: Core refuses a proposal whose review day is not today,
-            // so a draft resumed on a later day could never save with its stored day.
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 var fresh = try? NativeCashBudgetProposalInput(
                     currency: input.currency, read: read, cutoff: today,

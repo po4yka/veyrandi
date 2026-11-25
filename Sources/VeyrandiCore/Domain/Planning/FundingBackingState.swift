@@ -85,8 +85,6 @@ struct FundingBackingState {
             let uses = recorded[allocation.id] ?? []
             let applied = effective[allocation.id] ?? []
             var remaining = try allocation.remaining(after: uses)
-            // `applied` keeps the order of the uses with financial effect and only drops consumptions after the cutoff,
-            // so equal counts mean the same list and the same remainder.
             if applied.count != uses.count(where: \.metadata.state.hasFinancialEffect) {
                 remaining = try allocation.remaining(after: applied)
             }
@@ -95,9 +93,7 @@ struct FundingBackingState {
             guard let group = try reserveGroup(remaining, source: allocation.assignment.source) else { continue }
             reserved[group] = try (reserved[group] ?? .zero).adding(ExactRational(remaining.amount))
         }
-        // Exact sums give the same totals as converting and drawing each reserve, with one conversion per group.
         for (group, amount) in reserved {
-            // A group exists only for a currency with a factor, so the cached factor is never nil here.
             guard let factor = try reportingFactor(group.currency) else { continue }
             assigned = try assigned.adding(amount.multiplied(by: factor))
             if case .accountUnit(let reference) = group.source, let available = sources[reference] {
@@ -106,7 +102,6 @@ struct FundingBackingState {
         }
     }
 
-    /// The group that totals a reserve, or nil when its currency has no reporting rate. Records the reserve gaps.
     private mutating func reserveGroup(_ remaining: Money, source: FundingSource) throws -> ReserveGroup? {
         guard try reportingFactor(remaining.currency) != nil else {
             gaps.insert(.conversion(CurrencyPair(source: remaining.currency, destination: read.reportingCurrency)))
@@ -124,7 +119,6 @@ struct FundingBackingState {
         return ReserveGroup(currency: remaining.currency, source: source)
     }
 
-    /// The reporting value of one unit of `currency`, or nil without a rate. Each currency is selected once.
     private mutating func reportingFactor(_ currency: Currency) throws -> ExactRational? {
         if let known = factors[currency] { return known }
         let factor = try FundingArithmetic.converted(

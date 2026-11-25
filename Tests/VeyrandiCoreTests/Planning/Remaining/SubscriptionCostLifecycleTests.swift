@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Subscription cost review fixes: captured inputs, slot dates, lifecycle states and normalization dates.
 struct SubscriptionCostLifecycleTests {
     private struct Scenario {
         let finance: FinancialEngineFixture
@@ -86,7 +85,6 @@ struct SubscriptionCostLifecycleTests {
         return scenario
     }
 
-    // G-planning-plans-subs-11: the occurrence records that decide a slot state are captured read inputs.
     @Test func resultCapturesTheOccurrenceRecordsOfTheCalendar() throws {
         var scenario = try Self.yearlyScenario()
         let occurrence = try Occurrence(
@@ -102,7 +100,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.context.inputs.contains(expected))
     }
 
-    // G-planning-plans-subs-15: the nominal slot date selects the price term and is the reported date.
     @Test func postponedSlotKeepsItsNominalDateAndPriceTerm() throws {
         let january = try FinancialDateRange(start: Self.date(2026, 1, 1), end: Self.date(2026, 1, 31))
         var scenario = try Scenario(
@@ -122,7 +119,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.gaps.isEmpty)
     }
 
-    // F458: a rule without financial effect gives an unknown scheduled range and a gap.
     @Test func trashedRecurrenceRuleGivesAnUnknownScheduledRangeAndAGap() throws {
         var scenario = try Scenario(
             schedule: .yearly(every: 1, month: 1, day: 1),
@@ -135,8 +131,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.gaps.contains("subscription inactive recurrence rule"))
     }
 
-    // F433: the scheduled view lists the calendar charges of the period; a paid slot stays in it, and the actual view
-    // is separate.
     @Test func pastPaidSlotShowsAsScheduledAndAsActual() throws {
         var scenario = try Self.yearlyScenario()
         let event = try scenario.finance.expense("120")
@@ -161,7 +155,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.value?.actual.value == (try Self.decimal("120")))
     }
 
-    // F430: a price term that is archived still has financial effect.
     @Test func archivedPriceTermIsUsedBySlots() throws {
         var scenario = try Scenario(
             schedule: .yearly(every: 1, month: 1, day: 1),
@@ -175,7 +168,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.gaps.isEmpty)
     }
 
-    // F430: the engine reports an unknown schedule and a gap for an archived rule, not a zero.
     @Test func archivedRuleGivesAnUnknownScheduledRangeAndAGap() throws {
         var scenario = try Scenario(
             schedule: .yearly(every: 1, month: 1, day: 1),
@@ -200,7 +192,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.gaps.contains("subscription inactive recurrence terms"))
     }
 
-    // G-planning-plans-subs-14: a slot without effective terms keeps its date.
     @Test func slotWithoutEffectiveTermsKeepsItsDate() throws {
         var scenario = try Scenario(
             schedule: .yearly(every: 1, month: 1, day: 1),
@@ -214,7 +205,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.gaps.contains("subscription terms missing"))
     }
 
-    // F429: only terms with financial effect take part in the overlap check.
     @Test func trashedTermOverlappingItsReplacementDoesNotFailEvaluation() throws {
         var scenario = try Self.yearlyScenario()
         try scenario.addPrice(
@@ -230,7 +220,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(throws: DomainValidationError.self) { try scenario.evaluate() }
     }
 
-    // G-planning-plans-subs-7: normalization is dated at the earlier of the cutoff and the period end.
     @Test func normalizationOfAnEarlierPeriodUsesTheTermOfThatPeriod() throws {
         let year = try FinancialDateRange(start: Self.date(2025, 1, 1), end: Self.date(2025, 12, 31))
         var scenario = try Scenario(
@@ -244,7 +233,6 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.value?.normalizedMonthly.target?.value == (try Self.decimal("10")))
     }
 
-    // G-planning-plans-subs-8: an ended subscription costs a known zero; a hole between terms stays a gap.
     @Test func endedSubscriptionHasKnownZeroNormalizedCostWithoutGap() throws {
         var scenario = try Scenario(
             schedule: .monthly(every: 1, day: 1),

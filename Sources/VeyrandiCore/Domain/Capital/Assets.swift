@@ -20,7 +20,6 @@ public struct AssetDefinition: Hashable, Sendable {
         self.quantityPrecision = quantityPrecision
     }
 
-    /// A quantity of this asset has at most `quantityPrecision` decimal places.
     public func requireQuantity(_ quantity: ExactDecimal) throws {
         guard try quantity.rounded(scale: quantityPrecision) == quantity else {
             throw DomainValidationError.outOfRange("asset quantity precision")
@@ -70,9 +69,7 @@ public struct AssetPosition: DomainEntity, Hashable, Sendable {
     public let asset: ScopedReference<Asset>
     public let account: ScopedReference<Account>?
     public let basis: PositionBasis
-    /// False when the person leaves the holding out of net worth. Its records and cash stay as entered.
     public let includedInNetWorth: Bool
-    /// An optional photo in the attachment store. It states no value.
     public let image: ScopedReference<Attachment>?
 
     public init(

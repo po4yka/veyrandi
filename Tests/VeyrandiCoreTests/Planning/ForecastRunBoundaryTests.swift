@@ -35,8 +35,6 @@ struct ForecastRunBoundaryTests {
         #expect(end.balance == MoneyCalculations.quantity(try Money("-50", currency: .eur)))
         #expect(end.deficit == MoneyCalculations.quantity(try Money("50", currency: .eur)))
         #expect(end.floorShortage == MoneyCalculations.quantity(try Money("75", currency: .eur)))
-        // The floor is one reporting amount for all money, so a native path has a floor of zero: its floor
-        // shortage is its deficit, not the 75 of the reporting path.
         let native = try #require(run.currencyPaths.first { $0.currency == .eur }?.points.last)
         #expect(native.balance == end.balance)
         #expect(native.floorShortage == native.deficit)
@@ -133,7 +131,6 @@ struct ForecastRunBoundaryTests {
                 records: records)
             return try ForecastRun.evaluate(read: changed, currentReadBasis: read.basis)
         }
-        // The obligation is 900 with 300 paid, so 600 remains: a dispute of 900 covers the paid part too.
         let base = try ForecastRun.evaluate(read: read, currentReadBasis: read.basis)
         #expect(try evaluate(disputed: "900").flows == base.flows)
         #expect(throws: DomainValidationError.outOfRange("disputed obligation")) {
@@ -340,7 +337,6 @@ extension ForecastRunBoundaryTests {
     }
 }
 
-/// Adds a unit and its cash account to a direct forecast read.
 private func forecastUnit(
     _ records: inout ForecastRecords, metadata: RecordMetadata, currency: Currency
 ) throws -> AccountUnit {

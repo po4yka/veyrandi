@@ -181,7 +181,6 @@ enum InvestmentReversalFixture {
             .init(side: .sell, quantity: quantity, gross: gross, fee: fee)
         }
     }
-    /// Applies each trade in order on the synthetic holding of 10 units and returns the read and the trade IDs.
     static func traded(
         _ fixture: NativeLedgerFixture, _ trades: [Step]
     ) throws -> (FinancialEngineRead, [EntityID<Trade>]) {

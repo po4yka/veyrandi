@@ -2,7 +2,6 @@ import Foundation
 import Synchronization
 import VeyrandiCore
 
-/// The host app is the only cross-process writer. Instances in this process share one store critical section.
 final class LedgerStoreGate: Sendable {
     private static let registry = Mutex<[URL: LedgerStoreGate]>([:])
     let criticalSection = Mutex(())

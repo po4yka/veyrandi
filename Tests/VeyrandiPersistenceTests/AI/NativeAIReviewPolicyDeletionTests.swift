@@ -23,7 +23,6 @@ struct NativeAIReviewPolicyDeletionTests {
         let completed = try await recovery.completeDeletion(accepted)
         #expect(completed.cleanup == .complete)
         #expect(try await preferences.read().reviews == [kept])
-        // The removal can repeat.
         let retried = try await recovery.retryDeletionCleanup(
             operationID: accepted.receipt.operationID, expected: accepted.registry.basis)
         #expect(retried.cleanup == .complete)

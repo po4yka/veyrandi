@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Card repayment evidence must tie the credited card part to the requested actual, not to any sibling payment.
 @Suite struct CardPaymentEvidenceTests {
     private struct Setup {
         let fixture: CardFundingFixture
@@ -32,7 +31,6 @@ import VeyrandiCore
         }
     }
 
-    /// Two cards, each with a repayment reserve of 40 USD funded from the pool.
     private func makeSetup() throws -> Setup {
         let fixture = try CardFundingFixture()
         let metadata = fixture.base.metadata
@@ -86,7 +84,6 @@ import VeyrandiCore
         let first = try payment(setup, card: setup.fixture.cardUnit)
         let second = try payment(setup, card: setup.secondCard)
         let read = try setup.read(events: [event(setup, [first, second])])
-        // The first component pays card 1, so it cannot be used for the card 2 reserve.
         #expect(throws: DomainValidationError.invalidValue("card payment credit part")) {
             try CardFundingEngine.accept(
                 setup.request(actual: first.0, card: 2), read: read, currentReadBasis: read.funding.basis)

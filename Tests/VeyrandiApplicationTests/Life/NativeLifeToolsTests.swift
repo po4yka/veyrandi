@@ -61,12 +61,10 @@ struct NativeLifeToolsTests {
             for: pending, list: life.shoppingLists[0], category: shopping.id, book: book,
             stamp: (fixture.entry.device, today))
         #expect(command.identity.operationID == pending.operationID)
-        // The date was reviewed on its day. A device day that moved back does not refuse the pending checkout.
         let earlier = try NativeShoppingCheckoutFlow.command(
             for: pending, list: life.shoppingLists[0], category: shopping.id, book: book,
             stamp: (fixture.entry.device, try today.adding(days: -1)))
         #expect(earlier.identity == command.identity)
-        // The ledger accepted the command, but the person saw no outcome.
         let recorded = try book.applying(command, at: fixture.entry.instant).book
         #expect(NativeShoppingCheckoutFlow.resolution(of: pending, in: recorded) == .recorded)
         let again = (try? recorded.applying(command, at: fixture.entry.instant).book) ?? recorded
@@ -140,11 +138,9 @@ struct NativeLifeToolsTests {
         try life.reverseCheckout(checkout.id, listID: listID, reason: "Duplicate entry", at: fixture.entry.instant)
         let input = NativeShoppingCheckoutFlow.Input(
             amount: try fixture.money("1.00"), unit: fixture.entry.sourceUnit.id, date: today)
-        // The reversal never trashed the expense, or Trash restored it: the ledger still holds an effective expense.
         #expect(throws: NativeShoppingCheckoutFlow.InputError.alreadyRecorded) {
             try NativeShoppingCheckoutFlow.check(input, list: life.shoppingLists[0], book: recorded, today: today)
         }
-        // Without the effective expense the list is open again.
         try NativeShoppingCheckoutFlow.check(input, list: life.shoppingLists[0], book: book, today: today)
     }
 
@@ -175,7 +171,6 @@ struct NativeLifeToolsTests {
             try NativeWeekendSpending.read(any, read: read, today: try fixture.day(9, 25), currency: .eur))
         #expect(later.recorded == (try fixture.money("0")))
 
-        // A refund in the window counts against its spending, as in budgets.
         let (refunded, _) = try fixture.book([
             .init(amount: "80.00", day: saturday, category: fixture.shopping),
             .init(amount: "30.00", day: sunday, category: fixture.shopping, purpose: .refund),

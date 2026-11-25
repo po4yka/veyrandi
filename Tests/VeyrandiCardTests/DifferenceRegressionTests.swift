@@ -6,7 +6,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// Defects found in the summary card reviews.
 @Suite("Difference card regressions")
 struct DifferenceRegressionTests {
     @Test(

@@ -4,7 +4,6 @@
     import VeyrandiCore
     @testable import VeyrandiUI
 
-    /// Every headline figure rolls its changed digits; a hidden figure has no value to roll (DESIGN.md §10).
     @MainActor
     struct HeroFigureRollTests {
         @Test func anAmountRollsToItsValueAndAHiddenFigureDoesNot() throws {

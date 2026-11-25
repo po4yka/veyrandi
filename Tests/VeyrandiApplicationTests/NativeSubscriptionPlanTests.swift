@@ -65,8 +65,6 @@ struct NativeSubscriptionPlanTests {
             plan.rows.map(\.total) == [
                 try fixture.money("286.92"), try fixture.money("119.88"), try fixture.money("35.88"),
             ])
-        // 286.92 / 442.68 = 64.8 %, 119.88 / 442.68 = 27.1 %, 35.88 / 442.68 = 8.1 %: the floors add up to 99 and
-        // the largest remainder (0.8) takes the missing percent.
         #expect(plan.rows.map(\.percent) == [65, 27, 8])
         #expect(plan.rows.map(\.chargeCount) == [12, 12, 12])
         let domain = try #require(plan.rows.first)
@@ -95,7 +93,6 @@ struct NativeSubscriptionPlanTests {
         #expect(plan.months[0].total == (try fixture.money("36.89")))
         #expect(plan.months[0].charges.count == 3)
         for month in plan.months[1...10] { #expect(month.total == (try fixture.money("12.98"))) }
-        // The 28 September 2027 charge is after the end of the terms; the 3 September charge is not.
         let last = plan.months[11]
         #expect(last.total == (try fixture.money("2.99")))
         #expect(last.charges.map(\.date) == [try fixture.day(2027, 9, 3)])
@@ -139,7 +136,6 @@ struct NativeSubscriptionPlanTests {
         let plan = try fixture.project([yearly])
         #expect(plan.peak == .largest(plan.months[0]))
         #expect(plan.months[0].largestCharge?.name == "Domain renewal")
-        // 100.00 / 12 = 8.333...: the exact ratio stays in the projection and only the display rounds it.
         let average = try #require(plan.averageMonth)
         let rounded = try MoneyCalculations.quantize(average, using: DecimalQuantization(scale: 2))
         #expect(rounded.money == (try fixture.money("8.33")))
@@ -199,9 +195,6 @@ struct NativeSubscriptionPlanTests {
         #expect(empty.months.isEmpty)
     }
 
-    // The first term ends on 21 November and the second starts on 22 November, so a charge on the 21st takes the old
-    // price and a charge on the 22nd the new one. Day 21: 2 x 12.99 + 10 x 15.99 = 185.88. Day 22: 12.99 + 11 x
-    // 15.99 = 188.88.
     @Test(arguments: [
         (28, "15.99", "188.88"), (3, "12.99", "185.88"), (21, "12.99", "185.88"), (22, "15.99", "188.88"),
     ])
@@ -346,9 +339,6 @@ struct NativeSubscriptionPlanTests {
         }
     }
 
-    // Music streaming costs 12 x 9.99 = 119.88, Cloud storage 12 x 2.99 = 35.88, and the free tier 0, so the total is
-    // 155.76. 119.88 / 155.76 = 76.97 percent and 35.88 / 155.76 = 23.03 percent: the floors add up to 99 and the
-    // largest remainder (0.97) takes the missing percent.
     @Test func aFreeSubscriptionNextToPaidOnesHasAZeroShareAndTheSharesAddUpToOneHundred() throws {
         let fixture = try PlanFixture()
         let end = try fixture.day(2027, 9, 30)
@@ -374,7 +364,6 @@ struct NativeSubscriptionPlanTests {
             fixture.steady("Beta", .monthly(every: 1, day: 7), "5.00", through: end),
             fixture.steady("Alpha", .monthly(every: 1, day: 3), "5.00", through: end),
         ])
-        // Both cost 60.00 in 12 months, each is half of 120.00.
         #expect(plan.rows.map(\.name) == ["Alpha", "Beta"])
         #expect(plan.rows.map(\.percent) == [50, 50])
     }
@@ -390,7 +379,6 @@ struct NativeSubscriptionPlanTests {
         ])
         let music = try #require(plan.rows.first { $0.name == "Music streaming" })
         let cloud = try #require(plan.rows.first { $0.name == "Cloud storage" })
-        // An unknown price is not a zero share: the row has no percent and no ratio.
         #expect(music.hasGap)
         #expect(music.percent == nil)
         #expect(music.share == nil)
@@ -404,12 +392,10 @@ struct NativeSubscriptionPlanTests {
         let free = try fixture.steady("Free tier", .monthly(every: 1, day: 28), "0.00", through: end)
         let plan = try fixture.project([free])
         let row = try #require(plan.rows.first)
-        // A price of zero is known, so the row has a share of zero (a plain track); a missing price has no share.
         #expect(row.chargeCount == 12)
         #expect(!row.hasGap)
         #expect(row.total.isZero)
         #expect(try row.share?.compared(to: .zero) == .orderedSame)
-        // A whole percent of a zero total does not exist.
         #expect(row.percent == nil)
         #expect(plan.isComplete)
         #expect(plan.peak == nil)
@@ -422,7 +408,6 @@ struct NativeSubscriptionPlanTests {
             through: fixture.day(2027, 9, 30),
             prices: [.init(first: fixture.today, last: fixture.day(2026, 12, 31), amount: "9.99")])
         let plan = try fixture.project([music])
-        // October, November, and December charge; nothing follows the last price term, and that is not a gap.
         #expect(plan.endsOn == (try fixture.day(2026, 12, 31)))
         #expect(plan.chargeCount == 3)
         #expect(plan.isComplete)

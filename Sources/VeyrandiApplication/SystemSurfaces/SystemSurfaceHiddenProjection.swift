@@ -1,6 +1,4 @@
 extension SystemSurfaceContent {
-    /// The content for hidden mode: no amount and no financial mark. Names, dates, and counts stay, except
-    /// spending categories: only a category with spending has a row, and the row order is its rank.
     func hidingAmounts() -> SystemSurfaceContent {
         .init(
             spaceID: spaceID, spaceName: spaceName, reportingCurrency: reportingCurrency,

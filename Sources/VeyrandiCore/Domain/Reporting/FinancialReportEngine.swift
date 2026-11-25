@@ -21,8 +21,6 @@ public enum FinancialReportEngine {
             gaps: state.gaps)
     }
 
-    /// Report order: selected date, financial date, recording instant, then event id.
-    /// An undated event sorts by its financial date.
     private static func precedes(_ first: LedgerEvent, _ second: LedgerEvent, basis: LedgerDateBasis) -> Bool {
         let firstDate = first.dates.day(for: basis) ?? first.dates.financialDate
         let secondDate = second.dates.day(for: basis) ?? second.dates.financialDate
@@ -71,7 +69,6 @@ struct FinancialReportState {
     let index: ReportIndex
     var rows: [FinancialReportRow] = []
     var gaps: [String] = []
-    /// False when a row that counts as income, expense or refund has no value, or has no date.
     var flowTotalsComplete = true
 
     private var scope: ReportScope { .init(read: read, index: index) }
@@ -88,7 +85,6 @@ struct FinancialReportState {
         }
     }
 
-    /// An event without the selected date adds no rows. It adds a gap when the query would have selected it.
     private mutating func includeUndated(_ event: LedgerEvent) throws {
         var undated: [FinancialReportRow] = []
         for component in event.components {

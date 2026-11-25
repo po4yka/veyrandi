@@ -1,9 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// A pressed row inside a Lumen card: a raised cell shows under the row and the row scales to 0.98 with no
-    /// overshoot. The cell reaches 10 pt into the card padding, so the row content keeps its margin. Reduce Motion
-    /// keeps the cell and does not scale.
     struct LumenRowPressStyle: ButtonStyle {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.colorSchemeContrast) private var contrast
@@ -25,11 +22,8 @@
         static var lumenRowPress: LumenRowPressStyle { LumenRowPressStyle() }
     }
 
-    /// The date cue of a row: a short capsule such as "Tomorrow" or "In 3 days". A near cue takes the tint, so the
-    /// payment that is due first reads first; the words carry the meaning, the color does not.
     struct LumenDueChip: View {
         let text: String
-        /// Today or tomorrow.
         var near = false
         @Environment(\.colorSchemeContrast) private var contrast
 
@@ -46,8 +40,6 @@
         }
     }
 
-    /// The light on a stacked chart column: a soft highlight from the cap to the middle, over the colors of the
-    /// parts, so that the column reads as one lit object. Increase Contrast shows the plain colors.
     struct LumenColumnLight: View {
         @Environment(\.colorSchemeContrast) private var contrast
 

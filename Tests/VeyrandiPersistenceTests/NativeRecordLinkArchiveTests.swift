@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A linked refund and a split survive the store format and a restore to a new space.
 struct NativeRecordLinkArchiveTests {
     private func expense(_ fixture: NativeLedgerFixture, _ category: VeyrandiCore.Category) throws -> LedgerEvent {
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
@@ -60,7 +59,6 @@ struct NativeRecordLinkArchiveTests {
         #expect(decoded.linkedRecords(of: event.id).count == 1)
         let parts = try #require(decoded.events.first { $0.id == event.id }).content.classifications
         #expect(parts.map(\.note) == ["Groceries", nil])
-        // The undo after a relaunch still finds the classification from before the split.
         let undoAt = refundAt.addingTimeInterval(1)
         let undone = try decoded.applying(
             NativeRecordSplit.undo(

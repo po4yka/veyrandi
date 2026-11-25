@@ -5,8 +5,6 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// The file where the Wallet intent leaves payments until the app moves them into the open book. An isolated test
-/// namespace has its own file.
 enum NativeWalletInboxLocation {
     static func inbox(namespace: UUID?) -> NativeWalletInbox? {
         guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
@@ -16,7 +14,6 @@ enum NativeWalletInboxLocation {
         return NativeWalletInbox(url: base.appending(path: "Purchases").appending(path: name))
     }
 
-    /// The space of the book that is open, so a payment that arrives later goes to that book.
     static func setActiveSpace(_ spaceID: UUID, namespace: UUID?) {
         UserDefaults.standard.set(spaceID.uuidString, forKey: key(namespace: namespace))
     }
@@ -30,7 +27,6 @@ enum NativeWalletInboxLocation {
     }
 }
 
-/// Opens the purchase session of the selected book: the Wallet inbox, the reminders, and the first load.
 enum NativePurchaseComposition {
     @MainActor
     static func session(
@@ -42,7 +38,6 @@ enum NativePurchaseComposition {
         NativeWalletInboxLocation.setActiveSpace(spaceID, namespace: namespace)
         let inbox = NativeWalletInboxLocation.inbox(namespace: namespace)
         #if DEBUG
-            // A payment for a UI test, because the Wallet intent cannot run there. Only an isolated store takes it.
             if namespace != nil, ProcessInfo.processInfo.arguments.contains("-native-test-wallet-payment") {
                 try? inbox?.append(
                     .init(

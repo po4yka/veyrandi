@@ -1,15 +1,12 @@
 #if DEBUG
     public import SwiftUI
 
-    /// Explicit synthetic examples, with no provider, persistence, or financial operation.
-    /// This development screen uses verbatim English, so the shipped catalog holds no DEBUG strings.
     public struct ThinkingOrbGallery: View {
         public init() {}
 
         @State private var selected = ThinkingOrbState.working
         @State private var playing = true
         @State private var outcome: String?
-        /// A new value gives every orb a new identity, so a restart begins at the initial phase.
         @State private var run = 0
 
         public var body: some View {

@@ -26,7 +26,6 @@
             _input = State(initialValue: input); self.locale = locale
             _priceText = State(
                 initialValue: original?.basis.unitPrice.amount.decimalValue.formatted(
-                    // No group separator: the strict parser reads only groups of three.
                     .number.locale(locale).grouping(.never).precision(.fractionLength(0...128))) ?? "")
         }
         var body: some View {

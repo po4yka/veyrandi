@@ -2,7 +2,6 @@ public import Foundation
 import Synchronization
 public import VeyrandiCore
 
-/// The investigation context is separate from the accepted ledger and survives detail navigation.
 public struct NativeTransactionQuery: Hashable, Sendable {
     public var text = ""
     public var account: ScopedReference<AccountUnit>?
@@ -13,11 +12,9 @@ public struct NativeTransactionQuery: Hashable, Sendable {
     public var end: FinancialDate?
     public var tag: ScopedReference<Tag>?
     public var payee: ScopedReference<Counterparty>?
-    /// The bounds are original amounts of one currency. A record in another currency never matches: no conversion.
     public var minimumAmount: Money?
     public var maximumAmount: Money?
     public var state: State?
-    /// The one calendar day of a Transactions result.
     public var day: FinancialDate?
 
     public init() {}
@@ -26,7 +23,6 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         case recorded, future, draft, planned
     }
 
-    /// One filter that the person applied, in the order of its token. Search text is not a filter.
     public enum Filter: String, Hashable, Sendable, Identifiable {
         case account, purpose, category, currency, tag, payee, date, amount, state, day
         public var id: String { rawValue }
@@ -59,8 +55,6 @@ public struct NativeTransactionQuery: Hashable, Sendable {
 
     public var isAmountLookup: Bool { Self.isAmountText(text) }
 
-    /// The query of the record list: the month is its date range while Search is off and no date or day filter
-    /// is set. Search, a date filter, and the planned and draft lists keep every date.
     public func scoped(to month: FinancialDateRange?, searching: Bool) -> NativeTransactionQuery {
         guard let month, !searching, start == nil, end == nil, day == nil, state != .planned, state != .draft else {
             return self
@@ -79,7 +73,6 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         if state == .draft || state == .planned { return [] }
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let numeric = isAmountText(term, in: book, locale: locale)
-        // Hidden mode cannot disclose amounts through the result set or result count.
         if amountsHidden && numeric { return [] }
         let accountNames = Dictionary(uniqueKeysWithValues: book.accounts.map { ($0.id, $0.name) })
         let unitNames = Dictionary(uniqueKeysWithValues: book.units.map { ($0.id, accountNames[$0.account.id] ?? "") })
@@ -166,14 +159,12 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         guard let parsed = try? LocalizedMoneyInput.parse(value, currency: money.currency, locale: locale) else {
             return false
         }
-        // Unsigned lookup finds either original side; a signed lookup preserves the movement direction.
         if parsed == money { return true }
         return parsed.isPositive && money.isNegative && (try? money.negated()) == parsed
     }
 
     private static let symbols = Mutex<[String: String]>([:])
 
-    /// The currency symbol of the locale, made once: a search checks every part of every record on each key press.
     static func currencySymbol(_ currency: Currency, locale: Locale) -> String {
         let key = locale.identifier + "|" + currency.code
         if let known = symbols.withLock({ $0[key] }) { return known }
@@ -186,7 +177,6 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         return symbol
     }
 
-    /// Removes a currency code or symbol at either end, in any letter case, as the person can type it.
     static func strippingMarkers(_ markers: [String], from text: String) -> String {
         var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         for marker in markers where !marker.isEmpty {
@@ -201,8 +191,6 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         return value
     }
 
-    /// `symbols` are the currency symbols of the book in the locale: a symbol with letters, such as "kr", is not
-    /// search text.
     static func isAmountText(_ text: String, symbols: [String] = []) -> Bool {
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard term.contains(where: { $0.isNumber }) else { return false }

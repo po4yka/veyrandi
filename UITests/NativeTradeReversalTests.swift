@@ -1,7 +1,5 @@
 import XCTest
 
-/// A buy is reversed with a reason through the reviewed command, and Trade history keeps the trade, marked
-/// Reversed, with the reason. The test creates a cash account, a holding, and a buy in a new local store.
 @MainActor
 final class NativeTradeReversalTests: XCTestCase {
     func testRecordedBuyReversesWithReasonAndStaysInTradeHistory() async {
@@ -18,7 +16,6 @@ final class NativeTradeReversalTests: XCTestCase {
         ).firstMatch
         lifeReveal(app.buttons["Reverse trade"], in: app)
         lifeRetain("Holding after the buy", in: app)
-        // The combined row is not a hit target; the Reverse trade button under it is.
         reach(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.trade.reverse."))
                 .firstMatch, in: app)
@@ -60,7 +57,6 @@ final class NativeTradeReversalTests: XCTestCase {
         lifeRetain("Trade history with a reversed buy", in: app)
     }
 
-    /// Records a buy of 5 shares for €60 with a €2 fee from Investment cash.
     private func recordBuy(in app: XCUIApplication) async {
         let open = app.buttons["native.investment.trade.buy"]
         reach(open, in: app); open.tap()
@@ -87,7 +83,6 @@ final class NativeTradeReversalTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "15", in: app)
     }
 
-    /// Creates a holding of 10 shares with a known €100 cost, dated yesterday, and opens it.
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
@@ -159,7 +154,6 @@ final class NativeTradeReversalTests: XCTestCase {
         XCTAssertTrue(ready); if ready { button.tap() }
     }
 
-    /// Drags the visible list until the target sits inside the viewport, clear of the bars.
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
         if !target.exists { for _ in 0..<6 where !target.exists { app.swipeDown() } }
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)

@@ -4,11 +4,9 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The sources behind one sentence, for the Evidence sheet.
     struct NativeConversationEvidenceItem: Identifiable {
         let id = UUID()
         let evidence: [NativeConversationSentence.Evidence]
-        /// The chip that opened the sheet; nil opens the full list.
         let focus: Int?
         var shown: [NativeConversationSentence.Evidence] { focus.map { [evidence[$0]] } ?? evidence }
     }
@@ -47,7 +45,6 @@
         }
     }
 
-    /// What supports a sentence: each value with its amount, and the records that open their own pages.
     struct NativeConversationEvidenceSheet: View {
         let item: NativeConversationEvidenceItem
         @Environment(\.dismiss) private var dismiss
@@ -104,7 +101,6 @@
             }
         }
 
-        /// A record removed after the answer stays out of the list; the answer keeps its original value.
         @ViewBuilder private func recordRow(_ reference: ScopedReference<LedgerEvent>) -> some View {
             if let event = ledger.book?.events.first(where: { $0.id == reference.id && $0.metadata.state.isActive }) {
                 Button {

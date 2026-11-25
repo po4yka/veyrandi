@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// Yields until the condition holds; fails the test with a clear message after a fixed number of turns.
 @MainActor
 private func waitUntil(_ what: String, _ condition: () async -> Bool) async -> Bool {
     for _ in 0..<100_000 {
@@ -14,7 +13,6 @@ private func waitUntil(_ what: String, _ condition: () async -> Bool) async -> B
     return false
 }
 
-/// The session over the real notification service, with a controlled preference store and notification center.
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct NativeNotificationSessionBehaviorTests {

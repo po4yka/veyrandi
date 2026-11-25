@@ -37,7 +37,6 @@ final class NativeDebtInterestTests: XCTestCase {
         await repayThenReverse(in: app)
     }
 
-    /// The Capital row states the next minimum payment and the count left; hidden mode drops the amount.
     func testDebtRowStatesTheNextPaymentAndPaymentsLeft() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
@@ -89,7 +88,6 @@ final class NativeDebtInterestTests: XCTestCase {
         app.buttons["native.debt.rateChange.done"].tap()
         assertValue("native.debt.annualRate", includes: "10", in: app)
 
-        // The fee comes before the waiver: a fee on or before the day of the last settlement is refused.
         openMenu("Add fee", in: app)
         enter("5", in: app.textFields["native.debt.fee.amount"], app: app)
         guard await tapWhenReady(app.buttons["native.debt.fee.review"], in: app) else { return false }

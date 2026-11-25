@@ -44,8 +44,6 @@ struct CashRetentionQueue {
 }
 
 extension CashReceiptOrigin {
-    /// A total order that does not depend on input order: dated receipts oldest first, then the other
-    /// origins by kind, then identifier bytes.
     func precedes(_ other: CashReceiptOrigin) -> Bool {
         if rank != other.rank { return rank < other.rank }
         if case .received(_, let left) = self, case .received(_, let right) = other, left != right {

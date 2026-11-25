@@ -1,7 +1,6 @@
 // swift-tools-version: 6.4
 import PackageDescription
 
-/// Swift 6.4 upcoming features; project.yml enables the same set for the Xcode targets.
 let swiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("ExistentialAny"),
     .enableUpcomingFeature("MemberImportVisibility"),

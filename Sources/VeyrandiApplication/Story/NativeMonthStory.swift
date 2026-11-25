@@ -1,16 +1,12 @@
 import Foundation
 public import VeyrandiCore
 
-/// The facts of one month for the story page. Each value comes from one report; nothing is invented.
 public struct NativeMonthStory: Hashable, Sendable {
-    /// Seven days of the month, counted from its first day.
     public struct Week: Hashable, Sendable {
         public let firstDay: Int
         public let lastDay: Int
         public let spending: ExactQuantity
-        /// False when the week starts after the last covered day.
         public let covered: Bool
-        /// The expense and refund records of these days: the records that the spending counts.
         public let records: Set<EntityID<LedgerEvent>>
     }
 
@@ -19,22 +15,17 @@ public struct NativeMonthStory: Hashable, Sendable {
     public let spending: ExactQuantity
     public let incomeRecords: Int
     public let spendingRecords: Int
-    /// The categories by net spending, largest first. Empty when a figure is incomplete.
     public let categories: [NativeOverviewCategory]
     public let weeks: [Week]
-    /// False when a missing rate leaves an income, expense, or refund row without a value.
     public let isComplete: Bool
 
-    /// The days of the month that the report covers, up to today, and the days of the whole calendar month.
     public let coveredDays: Int
     public let monthDays: Int
 
     public var hasRecords: Bool { incomeRecords + spendingRecords > 0 }
-    /// The days of the month after the covered ones; zero for a past month.
     public var daysLeft: Int { monthDays - coveredDays }
     public var topCategory: NativeOverviewCategory? { categories.first }
 
-    /// The covered week with the largest positive spending. The first one wins a tie.
     public var busiestWeek: Week? {
         var best: Week?
         for week in weeks where week.covered && week.spending.value.isPositive {
@@ -48,7 +39,6 @@ public struct NativeMonthStory: Hashable, Sendable {
     }
 }
 
-/// Builds the story facts from a report of one month.
 public enum NativeMonthStoryCalculation {
     public static func make(report: FinancialReport, today: FinancialDate) throws -> NativeMonthStory {
         let period = report.query.period

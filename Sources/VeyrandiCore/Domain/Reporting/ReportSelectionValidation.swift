@@ -52,11 +52,8 @@ enum ReportSelectionValidation {
     }
 }
 
-/// An apportioned share is an amount in one currency. It covers the components of the event in that
-/// currency only, and the shares of one currency may not exceed those components together.
 enum ContextReportAllocation {
     static func validate(_ read: FinancialReportRead, index: ReportIndex) throws {
-        // Lower event ids first, so the reported error does not depend on dictionary order.
         let targets = index.contextLinksByEvent.sorted { $0.key.id.rawValue.uuidString < $1.key.id.rawValue.uuidString }
         for (ref, group) in targets {
             guard let event = index.eventsByID[ref.id] else {
@@ -70,8 +67,6 @@ enum ContextReportAllocation {
         }
     }
 
-    /// The part of one component that the selected contexts claim: 1 for a full reference, the shares in the
-    /// component's currency over the event's components in that currency, and 0 when no share has that currency.
     static func factor(
         event: LedgerEvent, component: EventComponent, read: FinancialReportRead, index: ReportIndex
     ) throws -> ExactRational {

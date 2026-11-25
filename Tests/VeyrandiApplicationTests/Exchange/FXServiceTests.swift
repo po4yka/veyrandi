@@ -70,7 +70,6 @@ struct FXServiceTests {
     }
 }
 
-/// Reads of the NBG service with a table of one USD/GEL row per requested offset from the reference day.
 struct FXServicePolicyTests {
     static var day: FinancialDate { get throws { try FinancialDate(year: 2026, month: 10, day: 10) } }
 

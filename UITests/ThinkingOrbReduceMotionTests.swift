@@ -1,6 +1,5 @@
 import XCTest
 
-/// Changes the real Simulator setting through Settings and restores its previous value.
 final class ThinkingOrbReduceMotionTests: XCTestCase {
     @MainActor
     func testSystemReduceMotionFreezesTheOrbAndRestoresLivePlayback() throws {
@@ -71,7 +70,6 @@ final class ThinkingOrbReduceMotionTests: XCTestCase {
         }
         let expected = enabled ? "1" : "0"
         if control.value as? String != expected {
-            // Settings exposes the label and switch as one wide element. The control is at its trailing edge.
             control.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
                 .withOffset(CGVector(dx: -24, dy: 0)).tap()
         }
@@ -86,7 +84,6 @@ final class ThinkingOrbReduceMotionTests: XCTestCase {
         _ = setMotion(value == "1", control: control)
     }
 
-    /// The interval measures actual frame changes; it does not wait for UI readiness.
     @MainActor
     private func frameDifference(_ element: XCUIElement) -> Int {
         let first = element.screenshot().image

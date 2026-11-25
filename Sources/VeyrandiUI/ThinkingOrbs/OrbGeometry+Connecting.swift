@@ -63,7 +63,6 @@ extension OrbGeometry {
                         visibility: proximity * proximity * (3 - 2 * proximity)))
             }
         }
-        // Keep a hard budget even if a future profile increases node drift or density.
         return Array(lines.prefix(64))
     }
 

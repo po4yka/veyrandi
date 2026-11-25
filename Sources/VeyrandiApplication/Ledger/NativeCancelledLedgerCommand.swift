@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Immutable local cancellation evidence. Imported copies never enter an active cancellation store.
 public struct NativeCancelledLedgerCommand: Hashable, Sendable {
     public let operationID: UUID
     public let payloadDigest: String

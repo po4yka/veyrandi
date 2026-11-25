@@ -1,6 +1,5 @@
 public import Foundation
 
-/// A planning owner label is projected before visible and spoken output.
 public enum NativePlanningOwnerLabel {
     public enum Kind: Sendable { case budget, goal }
 

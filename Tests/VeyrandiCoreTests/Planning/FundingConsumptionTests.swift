@@ -27,7 +27,6 @@ struct FundingConsumptionTests {
         }
     }
 
-    /// A trashed expense spent nothing, so the funding that paid it is held again and the run stays readable.
     @Test func consumptionOfATrashedActualReturnsToTheAllocation() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis, assigned: "300")
@@ -61,7 +60,6 @@ struct FundingConsumptionTests {
         #expect(trashed.actualCoverage.isEmpty)
         #expect(trashed.inactiveConsumption == [reference])
 
-        // A new use cannot name the removed record.
         var mutation = FundingMutation()
         mutation.uses = [
             try FundingUse(
@@ -73,14 +71,12 @@ struct FundingConsumptionTests {
             try FundingEngine.accept(run: trashed, mutation: mutation, currentReadBasis: basis)
         }
 
-        // A use that names no record at all is still an error.
         records.events = []
         #expect(throws: DomainValidationError.missingReference("funding consumption actual")) {
             try fundingRun(basis: basis, records: records)
         }
     }
 
-    /// Owner decision 1: a record corrected below its consumed total keeps its uses, but they do not count.
     @Test func consumptionAboveACorrectedRecordIsInactiveAndReported() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis, assigned: "300")
@@ -118,7 +114,6 @@ struct FundingConsumptionTests {
         #expect(corrected.inactiveConsumption == [reference])
         #expect(corrected.isComplete == before.isComplete)
 
-        // A new use cannot add to a record that is already consumed above its amount.
         var mutation = FundingMutation()
         mutation.uses = [try use("10")]
         #expect(throws: DomainValidationError.outOfRange("funding actual consumption")) {
@@ -158,7 +153,6 @@ struct FundingConsumptionTests {
     }
 
     @Test func consumptionRateIsSelectedAsOfTheActualDateNotTheCutoff() throws {
-        // Cutoff is 2026-10-04. A 100 EUR use at rate 1.2 consumes a 120 USD actual.
         let future = try consumptionRun(actualDay: 6, rateDay: 6)
         #expect(future.outstanding.values.first == (try Money("100", currency: .eur)))
 
@@ -215,7 +209,6 @@ struct FundingConsumptionTests {
     }
 }
 
-// F50: the funding that paid a deposit is consumed by the deposit exposure. A retained deposit moves no money.
 struct FundingDepositRetentionTests {
     private func run(consuming purpose: ComponentPurpose, movement: String) throws -> FundingRun {
         let basis = try executionBasis()

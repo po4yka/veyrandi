@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic marks, tiles, chips, and stickers for review. The day holds 12.00 EUR and 8.00 EUR, 20.00 EUR in all.
     struct NativeMarkGallery: View {
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {

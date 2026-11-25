@@ -2,17 +2,12 @@ import Foundation
 public import VeyrandiCore
 
 extension NativeSubscriptionPlan {
-    /// The 12 calendar months after the month of today.
     public static func window(after today: FinancialDate) throws -> FinancialDateRange {
         let first = try firstDay(ofMonthAt: 1, from: today)
         let last = try firstDay(ofMonthAt: 13, from: today).adding(days: -1)
         return try FinancialDateRange(start: first, end: last)
     }
 
-    /// Builds the plan of the active subscriptions. A subscription whose price terms in the window are all in the
-    /// plot currency enters the plot (a term that ended before the window does not count); any other is listed with
-    /// its original amount and stays out of the total, because no conversion is invented. `reportingCurrency` is
-    /// the currency of the person; without one the first active plan decides.
     public static func make(
         plans: [SubscriptionPlan], today: FinancialDate, reportingCurrency: Currency?
     ) throws -> NativeSubscriptionPlan {
@@ -54,7 +49,6 @@ extension NativeSubscriptionPlan {
             radial: bySubscription.count >= 3 ? .available : .needsThree(have: bySubscription.count))
     }
 
-    /// The plan as a whole ends inside the window only when every plotted subscription does.
     private static func planEnd(of rows: [NativeSubscriptionPlanRow]) -> FinancialDate? {
         rows.allSatisfy { $0.endsOn != nil } ? rows.compactMap(\.endsOn).max() : nil
     }
@@ -86,8 +80,6 @@ extension NativeSubscriptionPlan {
         return lhs.subscriptionID.rawValue.uuidString < rhs.subscriptionID.rawValue.uuidString
     }
 
-    /// Rows largest first. The whole percents use the largest remainder over the ranked rows, so they add up to
-    /// 100; the exact ratio stays for the detail.
     private static func planRows(
         of expansions: [NativeSubscriptionExpansion], window: FinancialDateRange, currency: Currency
     ) throws -> [NativeSubscriptionPlanRow] {
@@ -113,8 +105,6 @@ extension NativeSubscriptionPlan {
         }
     }
 
-    /// The exact ratio of one row. A row without any priced charge has none, because an unknown price is not a
-    /// zero share; a priced row of a plan that costs nothing has a share of zero, a valid zero.
     private static func share(
         of weight: ExactRational, in grand: ExactRational, priced: Bool
     ) throws -> ExactRational? {

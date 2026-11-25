@@ -1,10 +1,7 @@
-// MemberImportVisibility needs Foundation for the String.LocalizationValue interpolation members;
-// the unused_import analyzer does not see member-only uses.
 // swiftlint:disable:next unused_import
 import Foundation
 
 extension DifferenceSentence {
-    /// The sentence as VoiceOver reads it. The view renders the same keys with styled placeholders.
     func string(_ text: Localizer) -> String {
         switch self {
         case .flow(let income, let expense):
@@ -30,7 +27,6 @@ extension DifferenceSentence {
         }
     }
 
-    /// A complete side of the Incomplete state.
     private func complete(_ text: Localizer, _ side: DifferenceTotals.Side) -> String {
         let amount = text.money(side.amount)
         if case .earned = self {
@@ -65,7 +61,6 @@ extension DifferenceSentence {
         case (true, nil): return text("You earned an estimated \(earned) and recorded no expense.")
         case (nil, false): return text("You recorded no income and spent \(spent).")
         case (nil, true): return text("You recorded no income and spent an estimated \(spent).")
-        // Unreachable: a period without income and expense is the Empty or Future state.
         case (nil, nil): return ""
         }
     }

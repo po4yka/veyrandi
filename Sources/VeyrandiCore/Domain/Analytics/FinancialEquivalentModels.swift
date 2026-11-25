@@ -38,7 +38,6 @@ public enum FinancialEquivalentEngine {
             return try .init(
                 context: context, formula: "equivalent.earnings", value: nil, gaps: ["unmatched earnings periods"])
         }
-        // A positive rate cannot change a sign, so the native amount decides before any conversion.
         guard earnings.allSatisfy({ $0.netIncome.isPositive }) else {
             return try .init(
                 context: context, formula: "equivalent.earnings", value: nil, gaps: ["nonpositive job earnings"])

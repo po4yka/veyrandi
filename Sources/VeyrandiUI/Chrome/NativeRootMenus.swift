@@ -2,17 +2,14 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// The Transactions items of the More menu. Transactions sets them, so each item acts on its list.
     struct NativeTransactionsMenu {
         let selecting: Bool
         let select: () -> Void
         let filters: () -> Void
         let importStatement: () -> Void
-        /// The shown records; nil while amounts are hidden or the list is empty.
         let export: (records: [LedgerEvent], book: LedgerBook)?
     }
 
-    /// The Capital items of the More menu. Capital sets them, so each item opens its form on Capital.
     struct NativeCapitalMenu {
         let canCreate: Bool
         let canSaveSnapshot: Bool
@@ -98,8 +95,6 @@
         }
     }
 
-    /// One command of a root More menu. It returns the Button itself, so a Menu keeps its identifier;
-    /// a wrapping View would drop it.
     @MainActor func rootMenuItem(
         _ title: LocalizedStringKey, symbol: String, id: String, _ action: @escaping () -> Void
     ) -> some View {

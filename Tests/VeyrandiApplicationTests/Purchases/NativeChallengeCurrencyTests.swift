@@ -3,8 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// A challenge counts spending in every currency. A sum that lacks a rate is not available: it never reads as
-/// On track.
 struct NativeChallengeCurrencyTests {
     let fixture: NativePurchaseFixture
 
@@ -28,7 +26,6 @@ struct NativeChallengeCurrencyTests {
         }
         #expect(try status([]) == .unavailable(.missingRate(.init(sources: [.usd], target: .eur, asOf: today))))
         #expect(try status(nil) == .unavailable(.currencySettingsUnavailable))
-        // 12.50 USD at 0.92 EUR for each USD is 11.50 EUR.
         let rate = try fixture.rate(.usd, .eur, "0.92", on: today)
         #expect(try status([rate]) == .over(spent: fixture.money("11.50"), records: events))
         let days = try NativeChallenges.days(challenge, ledger: book, captures: [], today: today)

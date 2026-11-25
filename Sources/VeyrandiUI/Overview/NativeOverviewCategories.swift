@@ -31,7 +31,6 @@
         }
     }
 
-    /// The selection key of a category row and its strip segment. Other and Uncategorized have no category ID.
     enum NativeOverviewCategoryKey: Hashable {
         case category(EntityID<VeyrandiCore.Category>)
         case uncategorized
@@ -48,16 +47,11 @@
             name ?? Localizer(locale: locale)(isOther ? "Other" : "Uncategorized")
         }
 
-        /// The share as a geometry hint for a strip or a bar. The shown text comes from `percent`.
         var fraction: Double {
             percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 } ?? 0
         }
     }
 
-    /// The share strip and category rows that Overview and Analytics share. The owner of the list names the route.
-    /// A tap on a segment or a row selects its category: the readout names it with its share and amount, its
-    /// segment grows and keeps its full strength, its row shows the selection plate, and the other segments and
-    /// row bars become fainter.
     struct NativeOverviewCategoryBreakdown: View {
         let categories: [NativeOverviewCategory]
         var fullList = false
@@ -67,10 +61,8 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var selection: NativeOverviewCategoryKey?
-        /// Changes once, when the strip first shows, to play the entrance of the strip and the row bars.
         @State private var sweep = 0
         @Namespace private var plate
-        /// The parts of the strip: the largest four and one Other part for the rest (DESIGN.md section 5).
         private let grouped: [NativeOverviewCategory]
 
         init(
@@ -83,18 +75,15 @@
             grouped = (try? NativeOverviewProjection.chartCategories(categories)) ?? []
         }
 
-        /// The rows: the strip parts on Overview, so every segment has a row; every category in a full list.
         private var visible: [NativeOverviewCategory] {
             fullList ? categories : (grouped.isEmpty ? Array(categories.prefix(4)) : grouped)
         }
 
-        /// The selected category, read from the rows first, so a full list shows the exact row values.
         private var selected: NativeOverviewCategory? {
             guard let selection else { return nil }
             return visible.first { $0.selectionKey == selection } ?? grouped.first { $0.selectionKey == selection }
         }
 
-        /// The strip segment of the selection. A full-list row inside the Other part selects the Other segment.
         private var stripSelection: Binding<NativeOverviewCategoryKey?> {
             Binding {
                 guard let selection else { return nil }
@@ -106,11 +95,8 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 14) {
-                // The readout and the strip are one unit: the caret of the strip points from one to the other.
                 VStack(alignment: .leading, spacing: 4) {
                     if !hidden { readout }
-                    // One strip serves both modes, so a show after a hide does not replay the entrance. In hidden
-                    // mode the track stays and the marks hide (DESIGN.md section 12).
                     LumenCategoryStrip(
                         parts: hidden ? [] : stripParts, selection: hidden ? .constant(nil) : stripSelection,
                         sweep: sweep
@@ -120,7 +106,6 @@
                         }
                     }
                     .onScrollVisibilityChange(threshold: 0.01) { visible in
-                        // The entrance plays once, as the strip comes in at the edge of the screen.
                         guard visible, sweep == 0, !reduceMotion, !hidden else { return }
                         sweep = 1
                     }
@@ -134,7 +119,6 @@
                     VStack(spacing: 0) {
                         ForEach(Array(visible.enumerated()), id: \.element.selectionKey) { index, category in
                             if index > 0 {
-                                // The selection plate replaces the dividers at its edges.
                                 Divider().padding(.leading, textSize.isAccessibilitySize ? 0 : 52)
                                     .opacity(
                                         selection == category.selectionKey
@@ -146,13 +130,11 @@
                 }
             }
             .onChange(of: categories) {
-                // A new period keeps the selection only when its category still has a share.
                 if selection != nil, selected == nil { selection = nil }
             }
             .onChange(of: hidden) { if hidden { selection = nil } }
         }
 
-        /// A strip shows only parts with a known share; an incomplete total leaves the track alone.
         private var stripParts: [LumenStripPart<NativeOverviewCategoryKey>] {
             guard grouped.allSatisfy({ $0.percent != nil }) else { return [] }
             return grouped.map {
@@ -160,7 +142,6 @@
             }
         }
 
-        /// The line above the strip: what the strip measures, or the selected category with its share and amount.
         @ViewBuilder private var readout: some View {
             let layout =
                 textSize.isAccessibilitySize
@@ -177,14 +158,12 @@
                                 .fixedSize(horizontal: false, vertical: true)
                             if !textSize.isAccessibilitySize { percent(selected) }
                         }
-                        // At an accessibility size the percent has its own line, so it is never cut.
                         if textSize.isAccessibilitySize { percent(selected) }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
                         LumenMoneyText(
                             money: amount(selected), size: .row, estimated: selected.isEstimated)
                     }
                     .transition(.opacity)
-                    // The rows speak the same values, so the readout adds nothing to VoiceOver.
                     .accessibilityHidden(true)
                 } else {
                     Text.shell("Share of recorded expense").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
@@ -221,9 +200,7 @@
                     .padding(.horizontal, -8)
             }
             .buttonStyle(.lumenPress)
-            // The row draws its own chevron; a List would add a second one.
             .navigationLinkIndicatorVisibility(.hidden)
-            // The row opens its records and also selects its category, so the strip shows it on return.
             .simultaneousGesture(
                 TapGesture().onEnded {
                     withAnimation(reduceMotion ? Motion.fade : Motion.select) { selection = category.selectionKey }
@@ -262,9 +239,7 @@
                         LumenCategoryBar(
                             fraction: category.fraction, color: OverviewColors.category(category),
                             faded: selection != nil && selection != category.selectionKey,
-                            // The stagger stops after a few rows, so a long list has no late bars.
                             delay: Double(min(index, 5)) * 0.05, sweep: sweep)
-                        // Every percent takes the width of the widest one, so the bars share one scale.
                         Text(verbatim: large ? percent : widestPercent)
                             .hidden()
                             .overlay(alignment: .trailing) { Text(verbatim: percent).fixedSize() }
@@ -286,7 +261,6 @@
     }
 
     extension NativeOverviewCategoryBreakdown {
-        /// The longest percent text of the rows. Tabular digits make the longest text the widest one.
         private var widestPercent: String {
             visible.map { OverviewPresentation.percentage($0.percent, locale: locale) }
                 .max { $0.count < $1.count } ?? ""
@@ -298,12 +272,9 @@
         }
     }
 
-    /// The text of the leading strip segment (owner decision 2026-11-11).
     enum NativeOverviewShareStrip {
-        /// The leading segment names its category from this width, when the text fits.
         static func showsLabel(segmentWidth: CGFloat) -> Bool { segmentWidth >= 90 }
 
-        /// "Housing 54.60%" in the on-identity color; nothing when it does not fit, because the rows name the part.
         @ViewBuilder static func label(
             _ category: NativeOverviewCategory, width: CGFloat, locale: Locale
         ) -> some View {

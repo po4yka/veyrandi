@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// "When is rent due?" reads the next upcoming occurrence with that title (card use cases, Siri rent).
 struct SystemSurfaceUpcomingNextTests {
     private func item(_ title: String, day: Int) throws -> SystemSurfaceUpcoming.Item {
         .init(

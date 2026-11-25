@@ -15,8 +15,6 @@ struct FundingConsumptionState {
         }
     }
 
-    /// Removes the records whose posted consumption is above their amount and returns them.
-    /// A correction can lower a record below its accepted consumption; those uses then do not count.
     mutating func removeExceeded(
         components: [ScopedReference<EventComponent>: (EventComponent, FinancialDate, Bool)]
     ) throws -> Set<ScopedReference<EventComponent>> {

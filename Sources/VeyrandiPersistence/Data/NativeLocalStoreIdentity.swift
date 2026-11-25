@@ -1,8 +1,6 @@
 public import Foundation
 import VeyrandiCore
 
-/// The durable identity of one local store root. The file lives beside the stores it names, so it is kept and lost
-/// together with them. A stores root without this file fails closed: new identifiers would orphan its ledger.
 public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
     static let filename = "local-identity.json"
     private static let format = "veyrandi-local-store-identity"
@@ -11,7 +9,6 @@ public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
     public let deviceID: UUID
     public let ownerID: UUID
 
-    /// Reads the identity of `root`. Creates one only when `root` holds no store yet.
     public static func loadOrCreate(root: URL) throws -> Self {
         let url = root.appending(path: filename)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
@@ -29,7 +26,6 @@ public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
             at: root, withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
         let existing = try FileManager.default.contentsOfDirectory(atPath: root.path)
-        // Restored books keep their stores under books/, so that folder also marks an existing root.
         guard !existing.contains(where: { $0.contains(".sqlite") || $0 == "books" }) else {
             throw DomainValidationError.invalidState("local store identity missing")
         }

@@ -20,9 +20,7 @@ public struct DatedDebtSettlement: Hashable, Sendable {
     public let settlement: DebtSettlement
     public let date: FinancialDate
     public let actualParts: [DebtActualPart]
-    /// The reviewed reason of a waiver.
     public let reason: String?
-    /// The reviewed reason of a reversal. The settlement then has no financial effect.
     public let reversalReason: String?
     public init(
         _ settlement: DebtSettlement, date: FinancialDate, actualParts: [DebtActualPart] = [],
@@ -38,7 +36,6 @@ public struct DatedDebtSettlement: Hashable, Sendable {
 
 public enum DebtAccrualPolicy: Hashable, Sendable { case datedTerms, interestFree }
 
-/// A fee charged to the debt after its opening. Fees earn no interest, so a charge never splits an accrual segment.
 public struct DatedDebtFee: Hashable, Sendable {
     public let date: FinancialDate
     public let amount: Money
@@ -113,7 +110,6 @@ public struct DebtPosition: Hashable, Sendable {
     public let principal: ExactQuantity
     public let interest: ExactQuantity
     public let fees: ExactQuantity
-    /// Cash paid above the owed principal, interest or fees. Each of those portions is clamped at zero.
     public let overpayment: ExactQuantity
     public let paid: ExactQuantity
     public let waived: ExactQuantity

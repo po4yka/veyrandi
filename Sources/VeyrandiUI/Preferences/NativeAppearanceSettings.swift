@@ -2,7 +2,6 @@
     public import SwiftUI
     import VeyrandiApplication
 
-    /// The native person-owned appearance commands publish only a successfully saved selection.
     public struct NativeAppearanceSettings: View {
         @Environment(\.nativeAppearanceSession) private var session
 

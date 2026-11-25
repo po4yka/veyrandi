@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The inputs of one month report. Calendar and story pages share it.
     struct NativeMonthReportInput: Hashable, Sendable {
         let read: FinancialEngineRead
         let period: FinancialDateRange
@@ -11,7 +10,6 @@
         let currency: Currency
         let rates: [ExchangeRateBasis]
 
-        /// Nil while the book, the reporting currency, or the day is missing.
         @MainActor
         static func make(
             ledger: NativeLedgerSession, currency: NativeCurrencyPreferences?, reference: Date?,
@@ -25,7 +23,6 @@
             return .init(read: read, period: period, today: today, currency: reporting, rates: currency.activeRates)
         }
 
-        /// Calculates off the main actor. Returns nil when the task is cancelled or the report fails.
         func report() async -> FinancialReport? {
             let input = self
             let worker = Task.detached(priority: .userInitiated) {

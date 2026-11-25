@@ -1,8 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// The exact interpreter of captured text. It reads amounts and dates without `Double` and without a model, so a
-/// model route can only propose names, kinds, and categories for passages that this parser confirms.
 public enum NativeCaptureParser {
     public struct AmountMatch: Hashable, Sendable {
         public let range: Range<String.Index>
@@ -15,19 +13,12 @@ public enum NativeCaptureParser {
         public let date: FinancialDate
     }
 
-    /// How to read numbers and dates. A token that the context makes ambiguous gives no value.
     struct Reading: Sendable {
-        /// The decimal separator of the input language. One such separator before three digits is ambiguous.
         let decimalSeparator: Character?
-        /// A slash date reads month first in the United States.
         let monthFirst: Bool
-        /// Speech gives separate numbers with spaces, so spoken text never groups digits by spaces.
         let spaceGroups: Bool
-        /// The currency of the person's region. An ISO code that is also an English word counts only when it is
-        /// this currency.
         let homeCurrency: String?
 
-        /// Heard marks of a live transcript, before the input language is applied.
         static let voice = Self(decimalSeparator: nil, monthFirst: false, spaceGroups: false)
 
         init(decimalSeparator: Character?, monthFirst: Bool, spaceGroups: Bool, homeCurrency: String? = nil) {
@@ -43,8 +34,6 @@ public enum NativeCaptureParser {
         }
     }
 
-    /// The currency code of a token that names a currency this parser does not know. It never equals an account
-    /// currency, so the card always needs a decision.
     public static let unknownCurrencyCode = "XXX"
 
     public static func parse(_ input: NativeCaptureInput) -> NativeCaptureResult {
@@ -55,19 +44,15 @@ public enum NativeCaptureParser {
         }
     }
 
-    /// Candidate amounts and date words, for the heard marks of a live transcript. A mark makes no claim.
     public static func heardRanges(in text: String) -> [Range<String.Index>] {
         let dateRanges = dateCandidates(in: text, reading: .voice).map(\.range)
         let amountRanges = amounts(in: text, excluding: dateRanges, reading: .voice).map(\.range)
         return (dateRanges + amountRanges).sorted { $0.lowerBound < $1.lowerBound }
     }
 
-    /// The number of amount candidates in a transcript, for "Analyze · N heard".
     public static func heardAmountCount(in text: String) -> Int {
         amounts(in: text, excluding: dateCandidates(in: text, reading: .voice).map(\.range), reading: .voice).count
     }
-
-    // MARK: - Sentences (Text card and Voice)
 
     static func parseSentences(_ input: NativeCaptureInput) -> NativeCaptureResult {
         let reading = Reading(input)
@@ -76,9 +61,7 @@ public enum NativeCaptureParser {
         for segment in segments(of: input.text) {
             let quote = String(input.text[segment]).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !quote.isEmpty else { continue }
-            // The repeat words leave the text first, so "100/month" reads as an amount and the name stays clean.
             let (repeated, repeatRule) = withoutRepeat(quote)
-            // A balance that a bank message states after the amount is not a record, so the passage ends before it.
             let balance = balanceStart(in: repeated)
             let values = balance.map { String(repeated[..<$0]) } ?? repeated
             let dates = dates(in: values, today: input.today, reading: reading)
@@ -106,11 +89,9 @@ public enum NativeCaptureParser {
         return .init(items: items, notUnderstood: notUnderstood)
     }
 
-    /// The first repeat wording of a passage, and the passage with that wording blanked.
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
         let patterns: [(String, NativeCaptureRepeat)] = [
             ("regularly|from time to time|every few weeks|регулярно|время от времени", .unclear),
-            // "a month ago" is a time, not a repeat.
             (
                 "each month|every month|monthly|a month(?!\\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц"
                     + "|в месяц", .monthly
@@ -131,7 +112,6 @@ public enum NativeCaptureParser {
     }
 
     static func segments(of text: String) -> [Range<String.Index>] {
-        // A comma between a day and a year is inside a date, as in "Nov 17, 2026".
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
         let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
@@ -147,8 +127,6 @@ public enum NativeCaptureParser {
         result.append(start..<text.endIndex)
         return result
     }
-
-    // MARK: - Documents (Receipt or photo, File import)
 
     static func parseDocument(_ input: NativeCaptureInput) -> NativeCaptureResult {
         let reading = Reading(input)
@@ -213,7 +191,6 @@ public enum NativeCaptureParser {
             in: text)
     }
 
-    /// Where the first word that names a balance starts, or nil.
     static func balanceStart(in text: String) -> String.Index? {
         let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
@@ -222,8 +199,6 @@ public enum NativeCaptureParser {
         return Range(match.range, in: text)?.lowerBound
     }
 
-    /// Words that say the money came in. A refund is one of them: a captured item is an expense or an income, and
-    /// a refund adds to the account.
     static func isIncome(_ text: String) -> Bool {
         matches(
             #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|refund|refunded|"#
@@ -245,22 +220,15 @@ public enum NativeCaptureParser {
 }
 
 extension NativeCaptureParser {
-    // MARK: - Amounts
-
     static func amounts(
         in text: String, excluding excluded: [Range<String.Index>], reading: Reading
     ) -> [AmountMatch] {
-        // The atomic group keeps "12.5%" and "4.50/kg" from backtracking into a shorter amount.
-        // A space joins groups only after one to three digits, so "2026 500" is two numbers. A card mask such as
-        // "*1234" is not a number. A colon stands before a number only after a total word, as in "Total:500"; after
-        // another word it marks a code or a reference. Three capital letters can join the number, as in "USD100".
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
         let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
         let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
         let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         var result: [AmountMatch] = []
-        // The places in `result` of the numbers that stand before "pounds" and a product.
         var weights: [Int] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             guard let range = Range(match.range, in: text),
@@ -272,7 +240,6 @@ extension NativeCaptureParser {
             let suffix = currencyAfter(range.upperBound, in: text, home: reading.homeCurrency)
             if suffix == nil, let next = text[range.upperBound...].first, next.isLetter { continue }
             let prefix = currencyBefore(range.lowerBound, in: text, home: reading.homeCurrency)
-            // Letters that join the number and are not a currency code make a reference such as "ABC123".
             if prefix == nil, range.lowerBound > text.startIndex,
                 text[text.index(before: range.lowerBound)].isLetter
             {
@@ -283,9 +250,6 @@ extension NativeCaptureParser {
             if prefix == nil, isProductWeight(after: range.upperBound, in: text) { weights.append(result.count) }
             result.append(.init(range: lower..<upper, value: value, currencyCode: prefix?.code ?? suffix?.code))
         }
-        // "2 pounds cheese 5.40": next to a price the number before the unit is a quantity. A price has a currency
-        // or a decimal part; a bare count, as in "25 pounds taxi for 2 people", is not one. Alone the number is the
-        // amount of the passage, and two such numbers stay two amounts.
         let hasPrice = result.indices.contains { index in
             !weights.contains(index)
                 && (result[index].currencyCode != nil || text[result[index].range].contains { $0 == "." || $0 == "," })
@@ -294,7 +258,6 @@ extension NativeCaptureParser {
         return result
     }
 
-    /// Reads one localized number token as an exact canonical decimal string, or nil when the token is ambiguous.
     static func canonicalNumber(_ token: String, decimalSeparator: Character? = nil) -> String? {
         let digits = token.filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
         let separators = digits.indices.filter { digits[$0] == "." || digits[$0] == "," }
@@ -311,7 +274,6 @@ extension NativeCaptureParser {
             guard tail.count == 3 else { return nil }
             decimal = false
         } else if tail.count == 3 {
-            // "4,500" is 4.5 where the comma is the decimal separator and 4500 elsewhere.
             guard digits[last] != decimalSeparator else { return nil }
             decimal = false
         } else {
@@ -329,22 +291,16 @@ extension NativeCaptureParser {
 
     private static let symbols: [Character: String] = ["€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL"]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
-    /// ISO codes that are also English words on a receipt or in a message: "ALL 12.00", "TOP 100", "2 CUP".
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
 
-    /// An upper-case ISO code. A code that is also an English word counts only as the currency of the person's
-    /// region; elsewhere the amount keeps no currency and the review card asks for the account currency.
     private static func isCode(_ word: String, home: String?) -> Bool {
         word == word.uppercased() && isoCodes.contains(word) && (!wordCodes.contains(word) || word == home)
     }
 
-    /// "2 pounds of cheese" is a weight, so the number before it is a quantity and not an amount.
     private static func isWeight(after index: String.Index, in text: String) -> Bool {
         matches(#"^[ \u00A0]?pounds?\s+of(?!\p{L})"#, in: String(text[index...].prefix(16)))
     }
 
-    /// "2 pounds cheese": the unit stands directly before a word that is not a function word. Such a number is a
-    /// weight only when the passage also has a price.
     private static func isProductWeight(after index: String.Index, in text: String) -> Bool {
         let words = #"of|for|on|at|in|to|from|per|each|and|or|a|an|the|by|with"#
         return matches(
@@ -352,7 +308,6 @@ extension NativeCaptureParser {
             in: String(text[index...].prefix(24)))
     }
 
-    /// A known symbol, another currency symbol (an unknown currency), or an upper-case ISO code before the number.
     private static func currencyBefore(
         _ index: String.Index, in text: String, home: String?
     ) -> (start: String.Index, code: String)? {
@@ -414,8 +369,6 @@ extension NativeCaptureParser {
 }
 
 extension NativeCaptureParser {
-    // MARK: - Names
-
     static func cleanName(_ text: String, removing ranges: [Range<String.Index>]) -> String {
         var value = ""
         var cursor = text.startIndex
@@ -441,7 +394,6 @@ extension NativeCaptureParser {
     }
 }
 
-/// The on-device interpreter without a model. It sends nothing.
 public struct NativeCaptureRulesExtractor: NativeCaptureExtractor {
     public init() {}
     public func extract(_ input: NativeCaptureInput) async throws -> NativeCaptureResult {

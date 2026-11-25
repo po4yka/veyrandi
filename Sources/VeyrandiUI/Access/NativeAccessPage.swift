@@ -15,7 +15,6 @@
     }
 
     public extension View {
-        /// Provides the session and follows the Store while the app runs, so no transaction update waits for the page.
         @MainActor
         func nativeAccess(_ session: NativeAccessSession?) -> some View {
             environment(\.nativeAccessSession, session)
@@ -53,8 +52,6 @@
                     offersSection
                     if session.isOffered { actionsSection }
                 }
-                // The outcome is the last text of the page, below the last action. On a tall screen Restore shows
-                // above the fold with its outcome below, so the page scrolls to its end.
                 .onChange(of: session.outcome) { _, outcome in
                     if outcome != nil { withAnimation(Motion.settle()) { proxy.scrollTo(lastActionID, anchor: .top) } }
                 }

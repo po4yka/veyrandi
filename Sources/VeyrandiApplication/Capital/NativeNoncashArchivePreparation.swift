@@ -8,9 +8,7 @@ public struct NativeNoncashArchivePrepared: Hashable, Sendable {
     public let expectedBasis: CalculationReadBasis
 }
 
-/// Prepares the archive of a noncash position. Net worth stops counting it from the date; its valuations stay.
 public enum NativeNoncashArchivePreparation {
-    // The reviewed intent, its read, and its retry identity stay explicit at this boundary.
     // swiftlint:disable:next function_parameter_count
     public static func prepare(
         position: EntityID<NoncashPosition>, on date: FinancialDate, cutoff: FinancialDate, read: FinancialEngineRead,

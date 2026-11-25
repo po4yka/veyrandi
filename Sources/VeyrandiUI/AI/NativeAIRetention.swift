@@ -2,10 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// What each provider keeps, as the provider documents it, in one place for Settings and the data review. No
-    /// zero-retention promise is made.
     enum NativeAIRetention {
-        /// `retainsData` is known for one chosen model; without it, the lines cover every model of the provider.
         static func lines(_ provider: NativeAIProvider, retainsData: Bool? = nil) -> [LocalizedStringKey] {
             switch provider {
             case .openAI:
@@ -32,7 +29,6 @@
         }
     }
 
-    /// The retention lines of one provider as one footnote.
     struct NativeAIRetentionNote: View {
         let provider: NativeAIProvider
         var retainsData: Bool?

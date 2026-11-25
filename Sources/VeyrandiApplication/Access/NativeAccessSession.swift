@@ -2,8 +2,6 @@ public import Foundation
 public import Observation
 public import VeyrandiCore
 
-/// The state of the Purchases and access page. It reads rights from the Store each time and stores none, so a backup,
-/// a restored book or a changed membership cannot carry a purchase right.
 @MainActor
 @Observable
 public final class NativeAccessSession {
@@ -38,13 +36,10 @@ public final class NativeAccessSession {
         self.now = now
     }
 
-    /// The only question a future feature gate asks. A product that the Store did not verify as current answers no.
     public func isGranted(productID: String) -> Bool {
         access.contains { $0.id == productID && $0.isGranted(at: now()) }
     }
 
-    /// Follows the Store for the life of the caller's task, so that a renewal or a refund also arrives with no open
-    /// page. It subscribes before the first read, so a change during that read is not lost.
     public func run() async {
         let changes = store.changes()
         await reload()
@@ -58,9 +53,6 @@ public final class NativeAccessSession {
         _ = await read()
     }
 
-    /// Reads offers and rights apart, because a closed storefront says nothing about a right. A failed read keeps the
-    /// last known value: a network problem is not an expiry. A read that finishes after a later one changes nothing.
-    /// Returns the rights that this read found, or nil if it found none.
     private func read() async -> [NativeProductAccess]? {
         guard isOffered else {
             phase = .ready

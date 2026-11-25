@@ -90,7 +90,6 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
-            // A direct save and a save found by a status check both offer Undo on Planning.
             .onChange(of: saved) { _, isSaved in
                 guard isSaved else { return }
                 notice?.postSave(
@@ -289,11 +288,9 @@
             return .cashBudget(value, categoryKey: categoryKey, categoryName: categoryName)
         }
 
-        /// The text of a saved amount. The shared input text has no grouping, so the parser reads it in each locale.
         private static func text(_ value: Money, _ locale: Locale) -> String {
             LocalizedMoneyInput.text(value, locale: locale)
         }
-        /// Text in a field the chosen rule uses must read as money. An empty optional field means no value.
         private var ruleTextIsReadable: Bool {
             guard let currency = input.currency else { return true }
             var texts = [input.rule.targetText, input.rule.minimumText]

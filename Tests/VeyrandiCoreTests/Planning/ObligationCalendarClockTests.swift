@@ -11,7 +11,6 @@ struct ObligationCalendarClockTests {
         try FinancialDate(year: year, month: month, day: day)
     }
 
-    /// One daily timed rule over `range`, with optional pauses.
     func timedRule(
         range: FinancialDateRange, zone: String, hour: Int, minute: Int, pauses: [FinancialDateRange] = []
     ) throws -> (RecurrenceRule, AnchoredRecurrenceTerms) {
@@ -24,7 +23,6 @@ struct ObligationCalendarClockTests {
         return (rule, AnchoredRecurrenceTerms(terms: terms, anchor: range.start))
     }
 
-    /// The single slot of a timed daily rule on `date`.
     func slot(date: FinancialDate, zone: String, hour: Int, minute: Int) throws -> CalendarSlot {
         let range = try FinancialDateRange(start: date, end: date)
         let (rule, entry) = try timedRule(range: range, zone: zone, hour: hour, minute: minute)

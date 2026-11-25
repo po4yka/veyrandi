@@ -31,7 +31,6 @@ extension NumericUnit {
 }
 
 extension CalculationInputValue {
-    /// The datum of a captured value, or `nil` for a declared-missing field, which is a gap and not a value.
     var datum: CalculationDatum? {
         switch self {
         case .money(_, let value):

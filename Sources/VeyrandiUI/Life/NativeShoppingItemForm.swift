@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Adds or edits one shopping item. The price is optional: an empty price stays unknown, and zero is a price.
     struct NativeShoppingItemForm: View {
         let session: NativeLifeSession
         let list: NativeShoppingList

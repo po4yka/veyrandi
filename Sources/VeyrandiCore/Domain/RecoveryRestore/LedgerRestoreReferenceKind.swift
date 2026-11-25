@@ -1,5 +1,4 @@
 extension LedgerEntityReference {
-    // This discriminator must cover each case of the closed typed reference representation.
     var restoreKind: Int {
         switch self {
         case .account: 0

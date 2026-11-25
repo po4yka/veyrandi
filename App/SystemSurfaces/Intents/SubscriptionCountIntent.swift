@@ -1,10 +1,9 @@
 import AppIntents
 import Foundation
 // swiftlint:disable:next unused_import
-import SwiftUI  // result(dialog:view:); the analyzer does not see this member import.
+import SwiftUI
 import VeyrandiApplication
 
-/// "How many subscriptions?": the number of active subscriptions. The count stays in hidden mode.
 struct SubscriptionCountIntent: AppIntent {
     static let title = LocalizedStringResource("Subscription count", table: "AppIntents")
     static let description = IntentDescription(
@@ -31,7 +30,6 @@ struct SubscriptionCountIntent: AppIntent {
     }
 }
 
-/// The phrases that start the read-only intents. Each phrase names the app.
 struct VeyrandiShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

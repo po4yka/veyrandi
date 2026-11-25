@@ -6,12 +6,10 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// Composes concrete local services. No view constructs a database or provider client.
 @MainActor
 struct NativeAppView: View {
     private let configurationOverride: NativeStoreConfiguration?
     private let demoAction: (() async throws -> Void)?
-    /// Replaces a failed example with a fresh one; nil outside the example.
     private let resetExample: (() async -> Void)?
     init(
         configuration: NativeStoreConfiguration? = nil, demoAction: (() async throws -> Void)? = nil,
@@ -81,7 +79,6 @@ struct NativeAppView: View {
         .environment(\.nativeOverviewReferenceDate, usesExampleReference ? inheritedReferenceDate : nil)
         .environment(\.nativeOverviewValuationInstant, usesExampleReference ? inheritedValuationInstant : nil)
         .environment(\.nativeRootHeader, demoAction.map { _ in AnyView(exampleBanner) })
-        // Root lists show the header; empty, failed, and deletion states need their own way out of the example.
         .safeAreaInset(edge: .top, spacing: 0) {
             if ledger?.book?.accounts.isEmpty != false, demoAction != nil { exampleBanner }
         }
@@ -157,7 +154,6 @@ struct NativeAppView: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
             Task { await followDeviceTimeZone() }
         }
-        // A change that arrived while notification settings were busy is retried on the next activation.
         .onChange(of: scenePhase) {
             guard scenePhase == .active else { return }
             Task {
@@ -193,7 +189,6 @@ extension NativeAppView {
                     }
                 }
                 try await demoAction()
-                // Keep old mount callbacks disabled after this view has handed off to personal recording.
             } catch {
                 NativeStoreLog.failure("example exit", error)
                 leavingExample = false; exitFailed = true
@@ -201,7 +196,6 @@ extension NativeAppView {
         }
     }
 
-    /// The failed mount may already run example reminders; retire them before the example is deleted.
     private func requestExampleReset() {
         guard let resetExample, !opening, !leavingExample else { return }
         leavingExample = true
@@ -318,8 +312,6 @@ extension NativeAppView {
         _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
         configuration: NativeStoreConfiguration
     ) async {
-        // A switch that arrives during another mount waits for it. A silent return would leave the earlier book
-        // open after the registry selected this one.
         while opening, !leavingExample { try? await Task.sleep(for: .milliseconds(50)) }
         guard !leavingExample else { return }
         opening = true
@@ -402,14 +394,10 @@ private extension NativeAppView {
         let notifications = NativeNotificationComposition.session(preferences.notifications, namespace: namespace)
         self.notifications = notifications
         notificationNamespace = namespace
-        // Every mount shares one store and center, so the newest session retires them; a busy one keeps its work.
         if demoAction != nil { exampleNotifications = exampleNotifications.filter(\.busy) + [notifications] }
         await followDeviceTimeZone()
     }
 
-    /// F-066: recalculates the daily reminder after the device time zone changed, also while the app was not running.
-    /// The last seen device zone is a cache; losing it skips at most one change. A busy session keeps the cache, so
-    /// the next activation or zone change retries.
     func followDeviceTimeZone() async {
         guard let notifications else { return }
         await NativeNotificationComposition.followDeviceTimeZone(notifications, namespace: notificationNamespace)

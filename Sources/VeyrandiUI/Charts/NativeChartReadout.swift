@@ -2,9 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// The readout above a plot in the Health header idiom (DESIGN.md section 5): a small label, a large value,
-    /// a dates line, and a line of parts. It is a SwiftUI view that reads the projection and the selection; it
-    /// is the first thing VoiceOver reads for the chart, and it is not a chart annotation.
     struct NativeChartReadout<Parts: View>: View {
         let label: Text
         let money: Money?

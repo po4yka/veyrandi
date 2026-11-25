@@ -3,9 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Synthetic data: one EUR bank account "Bank" that opens on 1 August 2026, and a monthly expense-limit budget
-/// "Household" for September and October 2026 with the envelopes Groceries 250.00, Eating out 120.00 and
-/// Transport 30.00. By 24 September, Groceries spent 243.10, Eating out 168.40, and Coffee (no envelope) 12.50.
 struct NativeBudgetEnvelopeFixture {
     let space = SpaceID()
     let instant = Date(timeIntervalSince1970: 1_790_208_000)
@@ -55,7 +52,6 @@ struct NativeBudgetEnvelopeFixture {
             selection: .init(categories: [.init(spaceID: space, id: category.id)]), limit: eur(limit))
     }
 
-    /// The budget with the three envelopes. `moves` receives the plan without moves.
     func plan(moves: (BudgetPlan) throws -> [BudgetLimitMove] = { _ in [] }) throws -> BudgetPlan {
         let rules = [
             try envelope(groceries, "250", rank: 0), try envelope(eatingOut, "120", rank: 1),
@@ -84,7 +80,6 @@ struct NativeBudgetEnvelopeFixture {
             destination: rule(plan, destination).id, money: eur(amount))
     }
 
-    /// A categorized expense, or with `.income` an incoming income, of EUR `amount` on 2026-`month`-`day`.
     func event(
         _ amount: String, _ category: VeyrandiCore.Category, _ month: Int = 9, _ day: Int = 10,
         purpose: ComponentPurpose = .expense
@@ -101,7 +96,6 @@ struct NativeBudgetEnvelopeFixture {
             content: .init(components: [component], movements: [movement], classifications: [split]))
     }
 
-    /// The September spending of the scenario.
     func spending() throws -> [LedgerEvent] {
         [
             try event("243.10", groceries, 9, 5), try event("168.40", eatingOut, 9, 10),
@@ -126,7 +120,6 @@ struct NativeBudgetEnvelopeFixture {
                 accessRevision: .init(spaceID: space, generation: .initial)))
     }
 
-    /// Applies `prepared` and returns the read of the result.
     func applying(
         _ prepared: NativeBudgetPrepared, to read: FinancialEngineRead, at instant: Date
     ) throws -> FinancialEngineRead {

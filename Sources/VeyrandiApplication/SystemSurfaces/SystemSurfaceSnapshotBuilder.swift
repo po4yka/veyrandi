@@ -1,8 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Builds the system surface snapshot in the host app from the accepted ledger read. It is pure and synchronous,
-/// so the app runs it off the main actor and once for each change of its inputs.
 public enum SystemSurfaceSnapshotBuilder {
     public struct Input: Sendable {
         public let read: FinancialEngineRead
@@ -10,7 +8,6 @@ public enum SystemSurfaceSnapshotBuilder {
         public let currency: NativeCurrencyPreferences
         public let overview: NativeOverviewState?
         public let today: FinancialDate
-        /// The `Calendar` convention: 1 is Sunday and 7 is Saturday.
         public let firstWeekday: Int
         public let timeZone: TimeZone
         public let now: Date
@@ -34,7 +31,6 @@ public enum SystemSurfaceSnapshotBuilder {
         }
     }
 
-    /// The accepted read of a space that is not open.
     public struct OtherSpace: Sendable {
         public let read: FinancialEngineRead
         public let spaceName: String
@@ -45,8 +41,6 @@ public enum SystemSurfaceSnapshotBuilder {
         }
     }
 
-    /// The content of the current calendar month, with the hidden projection applied. It ignores the app lock,
-    /// which only `snapshot(_:)` and the surface projections apply. Nil when there is no reporting currency.
     public static func content(_ input: Input) throws -> SystemSurfaceContent? {
         guard let reporting = input.currency.reportingCurrency else { return nil }
         let period = try month(containing: input.today)
@@ -75,7 +69,6 @@ public enum SystemSurfaceSnapshotBuilder {
         return input.amountsHidden ? content.hidingAmounts() : content
     }
 
-    /// The snapshot to write. It never throws: a failed calculation gives an unavailable state, not a value.
     public static func snapshot(_ input: Input) -> SystemSurfaceSnapshot {
         let state: SystemSurfaceSnapshot.State
         if input.appLocked {
@@ -95,7 +88,6 @@ public enum SystemSurfaceSnapshotBuilder {
             palette: input.palette, state: state, otherSpaces: others)
     }
 
-    /// A snapshot without content, for example before a space is open. The app lock takes priority.
     public static func unavailable(  // swiftlint:disable:this function_parameter_count
         _ reason: SystemSurfaceUnavailableReason, appLocked: Bool, day: FinancialDate, timeZone: TimeZone,
         now: Date, localeIdentifier: String, amountsHidden: Bool,
@@ -107,7 +99,6 @@ public enum SystemSurfaceSnapshotBuilder {
             state: appLocked ? .locked : .unavailable(reason))
     }
 
-    /// The calendar month that contains `day`.
     static func month(containing day: FinancialDate) throws -> FinancialDateRange {
         let start = try FinancialDate(year: day.year, month: day.month, day: 1)
         let next =
@@ -117,14 +108,12 @@ public enum SystemSurfaceSnapshotBuilder {
         return try FinancialDateRange(start: start, end: next.adding(days: -1))
     }
 
-    /// The Overview query counts weekdays from Monday as 1; the input uses the `Calendar` convention.
     static func overviewWeekday(_ calendarWeekday: Int) -> Int {
         (calendarWeekday + 5) % 7 + 1
     }
 }
 
 extension SystemSurfaceSnapshotBuilder.Input {
-    /// The same choices for another space.
     fileprivate func replacing(_ other: SystemSurfaceSnapshotBuilder.OtherSpace) -> Self {
         .init(
             read: other.read, spaceName: other.spaceName, currency: currency, overview: other.overview, today: today,

@@ -3,14 +3,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// How a new subscription starts: a service template, or a custom one with an optional name.
     enum NativeSubscriptionStart: Hashable {
-        /// The template and its name in the interface language, which becomes the editable name.
         case service(NativeSubscriptionService, name: String)
         case custom(String)
     }
 
-    /// Add subscription: search the services, review the charges found in the records, or start a custom one.
     struct NativeSubscriptionPicker: View {
         let onChoose: (NativeSubscriptionStart) -> Void
         @Environment(NativeLedgerSession.self) private var ledger

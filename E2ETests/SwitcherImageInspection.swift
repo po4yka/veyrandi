@@ -8,7 +8,6 @@ import UIKit
 import Vision
 import XCTest
 
-/// Reads a real system app-switcher card without a hosted app view or an application screenshot baseline.
 struct SwitcherImageInspection {
     typealias PixelResult = (backgroundAlpha: UInt8, deviations: Int)
     private static let normalizedCornerRadius: CGFloat = 124.375 / 826
@@ -39,8 +38,6 @@ struct SwitcherImageInspection {
         cardText.compactMap { $0.topCandidates(1).first?.string }
     }
 
-    /// The crop is rectangular, so a neighbouring card can show through its rounded corners. Text whose centre lies
-    /// outside the card contour belongs to that card, not to this snapshot.
     private var cardText: [VNRecognizedTextObservation] {
         let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
         let radius = min(bounds.width, bounds.height) * Self.normalizedCornerRadius
@@ -51,9 +48,6 @@ struct SwitcherImageInspection {
         }
     }
 
-    /// Inspects the card's flat edges and interior, excluding only its rounded corners, a four-pixel boundary,
-    /// and the bounds of the single allowed phrase. The boundary avoids crop rounding and edge antialiasing.
-    /// The reviewed system decoration is compared exactly; none of its pixels are exempt.
     func assertCover(file: StaticString = #filePath, line: UInt = #line) throws {
         XCTAssertEqual(phrases, ["Veyrandi"], "The app snapshot must show the app name only.", file: file, line: line)
         let name = try XCTUnwrap(cardText.first, "The cover must contain its app name.", file: file, line: line)
@@ -74,8 +68,6 @@ struct SwitcherImageInspection {
             result.deviations, 0, "The cover must have a solid surface outside the app name.", file: file, line: line)
     }
 
-    /// Uses the native continuous corner shape calibrated to the captured 826-pixel card contour. Its curved
-    /// boundary excludes three pixels for antialiasing, without removing broad areas of white corner content.
     static func pixelResult(
         in image: CGImage, excluding textBounds: CGRect, decoration: CGImage? = nil
     ) throws -> PixelResult {
@@ -178,7 +170,6 @@ struct SwitcherImageInspection {
                     count += 1
                     continue
                 }
-                // Compare every template pixel, including its background pixels. This rectangle is not exempt.
                 if let decoration, (278..<338).contains(column), (791..<816).contains(row) {
                     let expected = ((row - 791) * 60 + column - 278) * 4
                     if (0..<4).contains(where: { pixels[index + $0] != decoration[expected + $0] }) {
@@ -196,7 +187,6 @@ struct SwitcherImageInspection {
     }
 }
 
-/// Captured public geometry binds the reviewed system decoration to its observed portrait geometry.
 struct SwitcherCardContext {
     let screen: CGRect
     let card: CGRect
@@ -212,7 +202,6 @@ struct SwitcherCardContext {
     }
 }
 
-/// Records one runner-only comparison. OCR uses the first normalized result; pixel checks use the original image.
 private enum SwitcherImageDiagnostic {
     private static let captured = Mutex(false)
 
@@ -289,7 +278,6 @@ private enum SwitcherImageDiagnostic {
     }
 }
 
-/// Makes bounded uniform OCR inputs; callers retain the original image for all pixel checks.
 private enum SwitcherImageRaster {
     static func copy(_ original: CGImage, scale: Int) throws -> CGImage {
         let area = original.width.multipliedReportingOverflow(by: original.height)
@@ -314,7 +302,6 @@ private enum SwitcherImageRaster {
     }
 }
 
-/// Tests the screenshot checker itself. These synthetic pixels do not prove any installed-app privacy behavior.
 @MainActor
 final class SwitcherImageInspectionTests: XCTestCase {
     func testUniformOpaquePixelsHaveNoDeviation() throws {
@@ -508,7 +495,6 @@ final class SwitcherImageInspectionTests: XCTestCase {
             ? SwitcherImageInspection.reviewedAdditionalDarkDecoration()
             : SwitcherImageInspection.reviewedDecoration(dark: dark)
         let decoration = try SwitcherImageInspection.rgba(in: resource)
-        // Both buffers use top-row coordinates, matching the reviewed PNG and the pixel checker.
         for row in 0..<25 {
             let destination = ((791 + row) * 614 + 278 + shift) * 4
             let source = row * 60 * 4

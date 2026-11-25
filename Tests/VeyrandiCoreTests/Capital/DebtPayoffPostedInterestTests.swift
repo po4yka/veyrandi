@@ -2,8 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct DebtPayoffPostedInterestTests {
-    /// 100 at 0.0146 a year accrues 100 * 0.0146 / 365 = 0.004 in one day. A payment posts interest in whole
-    /// minor units, so the loan needs 100.00, and a budget of 100.00 covers a minimum above the balance.
     @Test func minimumIsCappedByThePostedTotalNotByUnpostedInterest() throws {
         let fixture = try DebtFixture(principal: "100")
         let input = try fixture.input(terms: [fixture.terms("0.0146", from: 0, to: 10)])

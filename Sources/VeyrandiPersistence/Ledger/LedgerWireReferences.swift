@@ -1,6 +1,5 @@
 import VeyrandiCore
 
-/// Every persistent reference discriminator is a compiled domain case, never an arbitrary type name.
 struct LedgerWireEntityReference: Codable {
     enum Kind: String, Codable {
         case repeatingPayment, place
@@ -11,7 +10,6 @@ struct LedgerWireEntityReference: Codable {
     }
     let kind: Kind
     let reference: LedgerWireReference
-    // The closed persisted discriminator must bind every Core reference case exhaustively.
     // swiftlint:disable:next cyclomatic_complexity
     init(_ value: LedgerEntityReference) {
         switch value {
@@ -49,7 +47,6 @@ struct LedgerWireEntityReference: Codable {
         case .fundingUse(let ref): kind = .fundingUse; reference = .init(ref)
         }
     }
-    // Exhaustive reconstruction prevents untyped or silently substituted reference targets.
     // swiftlint:disable:next cyclomatic_complexity
     func value() -> LedgerEntityReference {
         switch kind {

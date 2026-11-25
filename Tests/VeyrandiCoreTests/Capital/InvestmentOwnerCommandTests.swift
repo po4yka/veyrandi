@@ -4,7 +4,6 @@ import Testing
 
 @Suite("Investment owner commands")
 struct InvestmentOwnerCommandTests {
-    /// A book with one share asset and one holding of 10 shares from one opening lot.
     private struct Scenario {
         let space = SpaceID()
         let instant = Date(timeIntervalSince1970: 1_790_208_000)
@@ -162,7 +161,6 @@ struct InvestmentOwnerCommandTests {
         }
     }
 
-    /// A working read whose holding has one trade in a given state, and that position with a changed basis or account.
     private struct AnchoredHolding {
         let read: LedgerCommandWorkingRead
         let plan: InvestmentHoldingPlan
@@ -174,7 +172,6 @@ struct InvestmentOwnerCommandTests {
         }
     }
 
-    /// `asMovement` holds the history as an asset movement instead of a trade.
     private func anchoredHolding(
         _ scenario: Scenario, trade state: LifecycleState, asMovement: Bool = false
     ) throws -> AnchoredHolding {

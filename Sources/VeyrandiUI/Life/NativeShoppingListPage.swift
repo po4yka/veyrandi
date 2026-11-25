@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One shopping list: the basket estimate, the items, the checkout, and the checkout history. Check and edit
-    /// change only the estimate; only a reviewed checkout records an expense.
     struct NativeShoppingListPage: View {
         let listID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
@@ -37,7 +35,6 @@
             }
             .navigationTitle(Text(verbatim: list?.name ?? ""))
             .accessibilityIdentifier("native.life.list")
-            // The ledger read is part of the key: a checkout that the ledger accepted later is finished without a tap.
             .task(id: PendingKey(checkout: list?.pendingCheckout?.id, basis: ledger.financialRead?.basis)) {
                 await resolvePending(retry: false)
             }
@@ -65,8 +62,6 @@
             let basis: CalculationReadBasis?
         }
 
-        /// The pending checkout. The status is unknown only when the ledger reports an unknown outcome or is not
-        /// read; otherwise the ledger holds no expense of the checkout. Review again abandons the retained review.
         private func pendingSection(_ pending: NativeShoppingCheckout) -> some View {
             let unknown = ledger.failure == .unknownOutcome || ledger.book == nil
             let busy = resolving || ledger.isSaving || ledger.isLoading || saving
@@ -159,8 +154,6 @@
             retry = await life?.write(edit)
         }
 
-        /// Finishes a pending checkout whose expense the ledger holds. A retry commits the retained review again;
-        /// without a retained review nothing was written, so the pending checkout is removed.
         private func resolvePending(retry: Bool) async {
             guard let life, let pending = list?.pendingCheckout, !resolving else { return }
             resolving = true
@@ -178,14 +171,10 @@
                     pendingFocused = true
                 }
             } else if ledger.failure == nil, !ledger.reviewStorageUnavailable {
-                // An unreadable review store can still hold the reviewed expense, so the checkout stays pending.
                 _ = await life.update { try $0.discardPendingCheckout(listID: listID) }
             }
         }
 
-        /// Abandons the retained review of the pending checkout, as the checkout sheet does. A review the ledger
-        /// already accepted completes the checkout; a discarded one removes the pending checkout and opens the
-        /// checkout sheet again. A blocked abandonment keeps the pending checkout.
         private func reviewAgain() async {
             guard let life, let pending = list?.pendingCheckout, !resolving else { return }
             resolving = true

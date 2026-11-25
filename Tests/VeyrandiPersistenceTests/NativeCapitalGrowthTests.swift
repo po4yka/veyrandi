@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The capital growth scenario states possible future capital from the person's assumptions. It records nothing.
 struct NativeCapitalGrowthTests {
     private func cents(_ value: ExactQuantity) throws -> Money {
         try MoneyCalculations.quantize(value, using: .init(scale: 2, rounding: .halfEven)).money
@@ -31,13 +30,11 @@ struct NativeCapitalGrowthTests {
         input.taxPercent = try ExactDecimal("25")
         input.years = 1
         let result = try NativeCapitalGrowthProjection.calculate(input, read: read(fixture), today: fixture.day)
-        // Each month: (capital + 100) grows 1 %, then 0.1 % fee, then 25 % tax on the positive gain.
         #expect(try cents(result.nominal) == Money("2337.89", currency: .eur))
         #expect(try cents(result.fees) == Money("20.66", currency: .eur))
         #expect(try cents(result.tax) == Money("45.96", currency: .eur))
         #expect(try cents(result.contributed) == Money("2200", currency: .eur))
         #expect(result.scenario.path.count == 12)
-        // The last month ends one year after today.
         let last = try #require(result.scenario.path.last?.date)
         #expect(last.year == fixture.day.year + 1 && last.month == fixture.day.month)
     }
@@ -49,7 +46,6 @@ struct NativeCapitalGrowthTests {
         input.annualInflationPercent = try ExactDecimal("12")
         input.years = 1
         let result = try NativeCapitalGrowthProjection.calculate(input, read: read(fixture), today: fixture.day)
-        // 100 × 1.01^12, and the same monthly inflation leaves 100 in today's money.
         #expect(try cents(result.nominal) == Money("112.68", currency: .eur))
         #expect(try cents(result.real) == Money("100", currency: .eur))
     }

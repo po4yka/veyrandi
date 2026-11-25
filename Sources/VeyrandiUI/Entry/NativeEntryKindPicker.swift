@@ -2,19 +2,16 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The record type of a form. A new entry also offers a planned payment, which opens its own form.
     struct NativeEntryKindPicker: View {
         let entry: NativeEntrySession
         @Binding var planned: Bool
         @Environment(\.amountsHidden) private var hidden
 
-        /// An edit does not turn a record into a refund or into a plan.
         private var isNew: Bool { entry.draft?.original == nil }
         private var kinds: [NativeEntryKind] {
             isNew ? NativeEntryKind.allCases : NativeEntryKind.allCases.filter { $0 != .refund }
         }
 
-        /// No selection stands for the planned payment: the draft keeps its kind until a plan is saved.
         private var selection: Binding<NativeEntryKind?> {
             Binding(
                 get: { entry.draft?.kind ?? .expense },

@@ -1,12 +1,9 @@
 public import Foundation
 
-/// Transport failures. A caller maps them to its own errors; no case carries a URL, a header, or a body.
 public enum SecureHTTPError: Error, Equatable, Sendable {
     case invalidRequest, transport, timedOut, offline, responseTooLarge, invalidResponse
 }
 
-/// The URL, headers, and body can hold a key or private text, so every textual and reflected form shows only the
-/// method and the host.
 public struct SecureHTTPRequest: Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
     public enum Method: String, Sendable { case get = "GET", post = "POST" }
     public let method: Method
@@ -32,15 +29,12 @@ public struct SecureHTTPResponse: Sendable {
 
 public protocol SecureHTTPTransport: Sendable {
     func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse
-    /// The same send; `received` gets each chunk of the body as it arrives, within the same limits. The
-    /// response still holds the whole body.
     func send(
         _ request: SecureHTTPRequest, received: @escaping @Sendable (Data) -> Void
     ) async throws -> SecureHTTPResponse
 }
 
 extension SecureHTTPTransport {
-    /// A transport without chunks delivers the whole body as one chunk.
     public func send(
         _ request: SecureHTTPRequest, received: @escaping @Sendable (Data) -> Void
     ) async throws -> SecureHTTPResponse {
@@ -51,9 +45,7 @@ extension SecureHTTPTransport {
 }
 
 public struct SecureTransportLimits: Sendable {
-    /// The usual response size limit. `FXResponseLimit.standard` reads this value.
     public static let standardMaximumBytes = 4_000_000
-    /// The largest limit that any client may set.
     public static let largestMaximumBytes = 32_000_000
     public let maximumBytes: Int
     public let timeout: TimeInterval
@@ -74,8 +66,6 @@ public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
         self.init(limits: limits, configuration: .ephemeral)
     }
 
-    /// Tests inject a configuration whose `protocolClasses` serve the responses and a callback that reports the
-    /// invalidation of the session.
     init(
         limits: SecureTransportLimits, configuration config: URLSessionConfiguration,
         onInvalidate: (@Sendable () -> Void)? = nil
@@ -90,7 +80,6 @@ public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
             configuration: config, delegate: SecureSessionDelegate(onInvalidate: onInvalidate), delegateQueue: nil)
     }
 
-    /// A session retains its delegate until it is invalidated, so release both with the transport.
     deinit { session.finishTasksAndInvalidate() }
 
     public func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse {
@@ -129,11 +118,6 @@ public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
     }
 }
 
-/// Reads one response in chunks and cancels the task as soon as the declared or the received size passes the
-/// limit. Redirects are refused, so a 3xx response is returned as it is. The delegate methods of one task run
-/// one at a time on the session queue. The outcome can arrive before or after `start`, and `cancel` can run on
-/// any thread, so the lock guards a small state machine: the first outcome wins, and `start` delivers an outcome
-/// that arrived earlier.
 final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private enum State {
         case idle
@@ -148,7 +132,6 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Se
     private var body = Data()
     private var failure: SecureHTTPError?
 
-    /// Gets each accepted chunk of the body, on the session queue.
     private let received: (@Sendable (Data) -> Void)?
 
     init(maximumBytes: Int, received: (@Sendable (Data) -> Void)? = nil) {
@@ -226,7 +209,6 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Se
             switch (error as? URLError)?.code {
             case .cancelled: finish(.failure(CancellationError()))
             case .timedOut: finish(.failure(SecureHTTPError.timedOut))
-            // Offline means that nothing was sent. A connection lost on the way may have delivered the request.
             case .notConnectedToInternet, .dataNotAllowed:
                 finish(.failure(SecureHTTPError.offline))
             default: finish(.failure(SecureHTTPError.transport))
@@ -242,7 +224,6 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Se
     }
 }
 
-/// Reports the invalidation of the session.
 private final class SecureSessionDelegate: NSObject, URLSessionDelegate, Sendable {
     private let onInvalidate: (@Sendable () -> Void)?
     init(onInvalidate: (@Sendable () -> Void)?) { self.onInvalidate = onInvalidate }

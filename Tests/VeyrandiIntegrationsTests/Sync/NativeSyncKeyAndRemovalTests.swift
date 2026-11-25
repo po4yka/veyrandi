@@ -6,7 +6,6 @@ import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
 
-/// A device uploads only into a zone that holds its key, and only while it is a device of the book.
 struct NativeSyncKeyAndRemovalTests {
     private let records: NativeSyncRecords
     private let cloud = NativeSyncTestCloud()
@@ -33,7 +32,6 @@ struct NativeSyncKeyAndRemovalTests {
         _ = try await third.engine.sync(at: records.start.addingTimeInterval(180))
         try await third.commit([.event(try records.expense("12.50"))], at: records.start.addingTimeInterval(200))
 
-        // The second device deletes the iCloud copy and turns sync on again, which makes a new key.
         try await second.engine.disable()
         try await cloud.deleteCloudCopy(spaceID: records.space)
         _ = try await second.engine.enable()
@@ -53,7 +51,6 @@ struct NativeSyncKeyAndRemovalTests {
     @Test func aRecordWithoutItsKeyHoldsTheChangeTokenForThreeSyncsOnly() async throws {
         let (first, second, _) = try await pair()
         defer { first.remove(); second.remove() }
-        // The first device holds a key of epoch 7 that the second device never gets.
         let key = try CryptoKitSyncCrypto().newKey()
         try await first.keys.saveEpochKey(key, epoch: 7, spaceID: records.space)
         try await first.commit([.event(try records.expense("12.50"))], at: records.start.addingTimeInterval(200))
@@ -72,7 +69,6 @@ struct NativeSyncKeyAndRemovalTests {
         #expect(try await second.state.read(spaceID: records.space)?.token != moved, "It does not wait again")
         #expect(try await second.book().events.isEmpty)
 
-        // When the key arrives, the device reads the zone again from the start and gets the record.
         try await second.keys.saveEpochKey(key, epoch: 7, spaceID: records.space)
         let status = try await second.engine.sync(at: records.start.addingTimeInterval(320))
         #expect(try await second.book().events.count == 1)
@@ -113,8 +109,6 @@ struct NativeSyncKeyAndRemovalTests {
     }
 }
 
-/// Forwards to the cloud. It cancels the running sync after the first batch of commands landed, and each later
-/// request of that sync fails, as a cancelled CloudKit request does.
 private actor CancelAfterFirstBatch: NativeSyncTransport {
     private let cloud: NativeSyncTestCloud
     private var batches = 0
@@ -152,7 +146,6 @@ struct NativeSyncUploadCancellationTests {
         try await device.commit(records.setup, at: records.start)
         _ = try await device.engine.enable()
         _ = try await device.engine.sync(at: records.start)
-        // More than one batch of 100 commands waits.
         for index in 1...104 {
             try await device.commit(
                 [.event(try records.expense("1.00"))], at: records.start.addingTimeInterval(Double(index)))

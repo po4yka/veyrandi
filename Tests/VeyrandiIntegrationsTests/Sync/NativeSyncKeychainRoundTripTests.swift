@@ -38,7 +38,6 @@ import VeyrandiPersistence
             #expect(try await store.kit(spaceID: book) == nil)
             #expect(try await store.key(spaceID: otherBook) == otherKey)
             #expect(try await store.kit(spaceID: otherBook) == otherKit)
-            // Removing a book that has no items is not an error.
             try await store.remove(spaceID: book)
         }
 
@@ -68,7 +67,6 @@ struct CloudKitSyncTransportBoundaryTests {
         #expect(containers.contains(CloudKitSyncTransport.containerIdentifier))
     }
 
-    /// The unsigned test host has no iCloud entitlement, so any use of the CloudKit container here would fail.
     @Test func bookWithSyncOffNeverOpensTheICloudContainer() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "sync-off-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

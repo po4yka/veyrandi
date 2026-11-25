@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// One localized phrase retains number agreement in both supported languages.
     struct NativeBudgetCycleLabel: View {
         let cycle: BudgetCycle
         var body: some View {

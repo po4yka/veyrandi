@@ -23,7 +23,6 @@ final class StoredMessageDraftReceipt {
     }
 }
 
-/// Draft storage has an independent lifecycle. Financial acceptance remains owned by the ledger's journal.
 public actor SwiftDataEntryDraftStore: NativeMessageDraftStore {
     private let spaceID: SpaceID
     private let container: ModelContainer

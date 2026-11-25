@@ -2,13 +2,9 @@
     import SwiftUI
 
     extension EnvironmentValues {
-        /// The height of the undo banner of the stack, or 0 while it does not show. A page that puts its own floating
-        /// element at the bottom edge moves it up by this value.
         @Entry var nativeRecordUndoBannerHeight: CGFloat = 0
     }
 
-    /// The status banner of the last record write, above the tab bar of every stack. It has no timer. VoiceOver hears
-    /// the text and then lands on the action.
     struct NativeRecordUndoBanner: View {
         @Environment(NativeRecordUndoNotice.self) private var notice: NativeRecordUndoNotice?
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?

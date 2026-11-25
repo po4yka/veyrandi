@@ -1,5 +1,3 @@
-// MemberImportVisibility needs CoreFoundation for the CGFloat literal initializers;
-// the unused_import analyzer does not see member-only uses.
 // swiftlint:disable:next unused_import
 import CoreFoundation
 import Testing

@@ -1,10 +1,6 @@
 public import Foundation
 
-/// Standard prices of OpenAI and Anthropic text models, whose model lists have no prices. The values come from
-/// the provider price pages read on `listedAt`; a provider can change them at any time, so each use shows the date.
-/// Batch, flex, fast mode, cache, and regional prices do not apply to the requests of this app.
 public enum NativeAIPriceList {
-    /// 2026-11-03, the day the price pages were read.
     public static let listedAt = Date(timeIntervalSince1970: 1_793_664_000)
 
     private struct Row {
@@ -12,7 +8,6 @@ public enum NativeAIPriceList {
         var long: (threshold: Int, prompt: String, completion: String)?
     }
 
-    /// US dollars per million tokens. OpenAI bills input above 272,000 tokens at long-context prices.
     private static let openAI: [String: Row] = [
         "gpt-6-astra": .init(prompt: "10", completion: "50", long: (272_000, "20", "75")),
         "gpt-6-sol": .init(prompt: "2", completion: "10"),
@@ -36,7 +31,6 @@ public enum NativeAIPriceList {
         "gpt-4o-mini": .init(prompt: "0.15", completion: "0.6"),
     ]
 
-    /// US dollars per million tokens. Claude Haiku 5.5 bills a prompt above 100,000 tokens at long-context prices.
     private static let anthropic: [String: Row] = [
         "claude-fable-5-1": .init(prompt: "10", completion: "50"),
         "claude-mythos-5-1": .init(prompt: "10", completion: "50"),
@@ -51,8 +45,6 @@ public enum NativeAIPriceList {
         "claude-haiku-4-5": .init(prompt: "1", completion: "5"),
     ]
 
-    /// The table prices of a model, or nil for a model that the table does not list. A dated snapshot, such as
-    /// `gpt-5-2025-08-07` or `claude-haiku-4-5-20251001`, has the prices of its model.
     public static func pricing(provider: NativeAIProvider, model: String) -> NativeAIPricing? {
         let table: [String: Row]
         switch provider {
@@ -64,7 +56,6 @@ public enum NativeAIPriceList {
         return pricing(row)
     }
 
-    /// The prices of the model list when it lists them, else the prices of this table.
     public static func pricing(
         provider: NativeAIProvider, model: String, catalog: NativeAIModelCatalog?
     ) -> NativeAIPricing? {

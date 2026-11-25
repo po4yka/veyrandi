@@ -1,7 +1,6 @@
 public import Foundation
 import VeyrandiCore
 
-/// Completeness includes owned book files and device-only delivery keys under the original deletion receipt.
 public protocol NativeDataDeletionCompleting: Sendable {
     func completeDeletion(_ accepted: NativeLocalBookDeletionAcceptance) async throws
         -> NativeLocalBookDeletionAcceptance
@@ -11,7 +10,6 @@ public struct NativeDataAggregateDeletionRecovery: NativeLocalDeletionRecoverySt
     let registry: any NativeLocalDataRegistry
     let files: any NativeLocalDeletionRecoveryStore
     let deliveries: any NativeDeferredDeliveryRetiring
-    /// The device AI preferences keep review policies by space. Nil leaves them alone.
     let aiPreferences: (any NativeAIPreferencesStore)?
     public init(
         registry: any NativeLocalDataRegistry, files: any NativeLocalDeletionRecoveryStore,
@@ -37,7 +35,6 @@ public struct NativeDataAggregateDeletionRecovery: NativeLocalDeletionRecoverySt
             receipt: accepted.receipt, registry: current,
             cleanup: !pendingFiles.contains(accepted.receipt) && keys == .complete && reviews ? .complete : .deferred)
     }
-    /// Removes the AI review policies of a deleted space. False asks for a retry; the removal can repeat.
     private func removeReviewPolicies(of spaceID: SpaceID) async -> Bool {
         guard let aiPreferences else { return true }
         do {
@@ -52,8 +49,6 @@ public struct NativeDataAggregateDeletionRecovery: NativeLocalDeletionRecoverySt
         let current = try await registry.read()
         var receipts = try await files.pendingDeletionCleanup()
         for operation in try await deliveries.pendingKeyCleanup() {
-            // A key cleanup without its deletion receipt has no retry here. It must not hide the cleanups that
-            // have a receipt, so it is left out of the list.
             guard let receipt = try await registry.deletionReceipt(operationID: operation) else { continue }
             if !receipts.contains(where: { $0.operationID == operation }) { receipts.append(receipt) }
         }

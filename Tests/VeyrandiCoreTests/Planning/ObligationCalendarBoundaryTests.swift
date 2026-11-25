@@ -164,7 +164,6 @@ struct ObligationCalendarBoundaryTests {
         var testDescription: String { name }
     }
 
-    /// Expected dates are worked by hand from the anchor phase and checked with an independent day-by-day count.
     static let phaseCases: [PhaseCase] = [
         PhaseCase(
             name: "monthly every 2, window starts off phase", schedule: .monthly(every: 2, day: 15),

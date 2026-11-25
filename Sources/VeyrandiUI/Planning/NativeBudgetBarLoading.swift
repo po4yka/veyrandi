@@ -4,20 +4,14 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The bar shares of the expense-limit budgets of a read, by budget.
     typealias NativeBudgetBars = [EntityID<Budget>: NativeBudgetBarShares]
 
     extension View {
-        /// Fills `bars` with the bar shares of the current period of every expense-limit budget, for the budget rows
-        /// of Planning and of the Overview Budgets block. The shares are evaluated once for each read basis and day.
-        /// A cash-assignment budget has no entry, so its row keeps the name only.
         func budgetBars(_ bars: Binding<NativeBudgetBars>, today: FinancialDate?) -> some View {
             modifier(NativeBudgetBarLoader(bars: bars, today: today))
         }
     }
 
-    /// Evaluates the budgets off the main actor and drops a stale result: a newer read basis or day cancels the
-    /// task of the older one, and a result whose basis is no longer the read of the ledger is not shown.
     private struct NativeBudgetBarLoader: ViewModifier {
         @Binding var bars: NativeBudgetBars
         let today: FinancialDate?

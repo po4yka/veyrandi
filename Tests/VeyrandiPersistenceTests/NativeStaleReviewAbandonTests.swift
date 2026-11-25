@@ -25,8 +25,6 @@ struct NativeStaleReviewAbandonTests {
             command: base.command("stale", [.account(base.source)]), source: unit.read, preparedAt: base.instant)
         try await fixture.reviews.retain(review)
 
-        // Another device saved its first command, which sorts before the second local one: this device rebuilds
-        // its book and raises its access generation.
         let earlierInstant = base.instant.addingTimeInterval(-100)
         let other = try SwiftDataLedgerRepository(
             storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: base.owner)
@@ -52,7 +50,6 @@ struct NativeStaleReviewAbandonTests {
         #expect(outcome.read == rebuilt)
         #expect(try await fixture.reviews.read(spaceID: space).isEmpty)
         #expect(try await fixture.executor.cancelledCommands(spaceID: space).map(\.operationID) == [review.operationID])
-        // A basis from a later access generation than the store never discards a review.
         let current = try NativeReviewedLedgerCommand(
             command: base.command("current", [.account(base.source)]), source: rebuilt, preparedAt: base.instant)
         try await fixture.reviews.retain(current)

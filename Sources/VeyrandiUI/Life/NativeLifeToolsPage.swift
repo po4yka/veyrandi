@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Life tools of the current book: shopping lists, weekend budgets, jobs, habits, and owned items.
     struct NativeLifeToolsPage: View {
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
@@ -169,7 +168,6 @@
         }
     }
 
-    /// The kind of record a Life tools create button opens.
     enum NativeLifeCreation: String, Identifiable {
         case list, window, job, habit, item
         var id: String { rawValue }

@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One challenge: its status, each day of the period with its state, the records that count, and Edit. The copy
-    /// is neutral: no badge, level, or celebration.
     struct NativeChallengePage: View {
         let session: NativePurchaseSession
         let id: UUID

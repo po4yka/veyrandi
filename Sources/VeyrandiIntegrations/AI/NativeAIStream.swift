@@ -1,8 +1,6 @@
 import Foundation
 import VeyrandiApplication
 
-/// Reads server-sent events from body chunks. An event ends at a blank line; its `data:` lines join into one JSON
-/// object. Comments, other fields and the `[DONE]` marker carry no answer and are skipped.
 struct NativeAIEventStream {
     private var buffer = Data()
 
@@ -16,7 +14,6 @@ struct NativeAIEventStream {
         return events
     }
 
-    /// The last event, when the body ends without a blank line.
     mutating func finish() -> [[String: Any]] {
         defer { buffer = Data() }
         return Self.event(buffer)
@@ -39,7 +36,6 @@ struct NativeAIEventStream {
 }
 
 extension NativeAIAdapter {
-    /// The generation request with streaming on. Everything else in the body stays the same.
     func streamGeneration(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest {
         let whole = try generation(request, key: key)
         var body = Self.object(whole.body ?? Data())
@@ -53,7 +49,6 @@ extension OpenAIResponsesAdapter {
         event["type"] as? String == "response.output_text.delta" ? event["delta"] as? String : nil
     }
 
-    /// The final event holds the whole response; a stream without one did not complete.
     func streamResponse(_ events: [[String: Any]], text: String) throws -> [String: Any] {
         let final = ["response.completed", "response.incomplete", "response.failed"]
         if let last = events.last(where: { final.contains($0["type"] as? String ?? "") }),
@@ -76,7 +71,6 @@ extension AnthropicMessagesAdapter {
         return delta["text"] as? String
     }
 
-    /// The message of the start event, with the stop reason and the output use of the delta event.
     func streamResponse(_ events: [[String: Any]], text: String) throws -> [String: Any] {
         if let error = events.last(where: { $0["type"] as? String == "error" }) {
             throw failure(status: 500, body: error)
@@ -101,7 +95,6 @@ extension OpenRouterChatAdapter {
         return (choice?["delta"] as? [String: Any])?["content"] as? String
     }
 
-    /// One completion from the chunks: the text, the last finish reason, and the usage of the last chunk.
     func streamResponse(_ events: [[String: Any]], text: String) throws -> [String: Any] {
         if let error = events.last(where: { $0["error"] != nil }) { return ["error": error["error"] ?? [:]] }
         let finish = events.compactMap { ($0["choices"] as? [[String: Any]])?.first?["finish_reason"] as? String }

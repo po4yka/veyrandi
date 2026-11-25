@@ -156,7 +156,6 @@ struct PlanningWireCashMove: Codable {
     func value() throws -> NativeCashBudgetMoveInput {
         let owner = try budget.value()
         let target = try destination?.value()
-        // A stored period needs its budget; a damaged period fails the read instead of becoming no period.
         let movedPeriod = try destinationPeriod.map { period in
             guard let target else { throw LedgerPersistenceError.invalidArchive }
             return try period.value(schedule: target.plan.schedule)

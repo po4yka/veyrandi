@@ -1,6 +1,5 @@
 import XCTest
 
-/// Uses real local preference writes and OS appearance changes on an isolated test store.
 @MainActor
 final class NativeAppearanceTests: XCTestCase {
     func testSystemDriverRestoresAvailableStateAfterDeviceRotation() throws {

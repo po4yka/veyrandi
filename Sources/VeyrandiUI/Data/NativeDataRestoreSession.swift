@@ -29,8 +29,6 @@ public final class NativeDataRestoreSession {
     public private(set) var isBusy = false
     public private(set) var failed = false
     public private(set) var unknown = false
-    /// Set before the restore opens: the space that the restored copy replaces. It stays on this device under the
-    /// recovery name, so no current record is lost.
     public var replacing: (spaceID: SpaceID, recoveryName: String)?
     private var candidate: NativeRestoreCandidate?
     private var pendingOpening: NativeReviewedLocalBookSelection?
@@ -106,7 +104,6 @@ public final class NativeDataRestoreSession {
             accepted = value; unknown = false; failed = false
             return true
         } catch {
-            // A refused retry of a restore with a lost answer proves nothing: only a check settles `unknown`.
             failed = true; if !(error is DomainValidationError) { unknown = true }
             return false
         }

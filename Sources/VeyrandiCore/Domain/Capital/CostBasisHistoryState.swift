@@ -6,7 +6,6 @@ struct CostBasisHistoryState {
     var inventory: CostBasisInventory
     var realized: [ScopedReference<Trade>: CostBasisDisposal] = [:]
     var gaps: [String] = []
-    /// The effective records, grouped once so that each date and trade reads only its own records.
     private let actionsByDate: [FinancialDate: [CorporateAction]]
     private let tradesByDate: [FinancialDate: [Trade]]
     private let openingLotsByDate: [FinancialDate: [CostLot]]
@@ -18,7 +17,6 @@ struct CostBasisHistoryState {
         self.cutoff = cutoff
         var opening: [FinancialDate: [CostLot]] = [:]
         var acquired: [EntityID<Trade>: [CostLot]] = [:]
-        // A lot that a correction adds enters the inventory through its reviewed adjustment, not as an opening lot.
         let addedByCorrection = Set(records.corporateLots.compactMap(\.addedLot))
         for lot in records.lots where lot.metadata.state.hasFinancialEffect && !addedByCorrection.contains(lot.id) {
             if let trade = records.acquisitionTrades[lot.id] {
@@ -41,7 +39,6 @@ struct CostBasisHistoryState {
                 spaceID: records.position.metadata.spaceID,
                 id: records.position.id), currency: currency, lots: [])
     }
-    /// The one currency that effective lots, effective trades and the position cost state, whatever their order.
     private static func currency(_ records: CostBasisRecords) throws -> Currency? {
         var currencies = Set(
             records.lots.filter(\.metadata.state.hasFinancialEffect).compactMap { $0.basis.cost?.currency })
@@ -66,7 +63,6 @@ struct CostBasisHistoryState {
             }
             for action in actions { try apply(action) }
             try append(openingLotsByDate[date] ?? [])
-            // The grouping keeps the stored order of the trades, which is the order of their acceptance.
             let trades = (tradesByDate[date] ?? []).enumerated()
                 .sorted { Self.sameDayOrder($0, $1) }.map(\.element)
             for trade in trades {
@@ -84,7 +80,6 @@ struct CostBasisHistoryState {
             gaps.append("unknown retained cost basis")
         }
     }
-    /// At the anchor the known lot costs must equal the position cost, or stay within it when a lot cost is unknown.
     private func requireOpeningCost() throws {
         let held = inventory.lots.filter { $0.quantity.isPositive }
         guard let positionCost = records.position.basis.cost, !held.isEmpty else { return }
@@ -99,9 +94,6 @@ struct CostBasisHistoryState {
         }
     }
 
-    /// Buys come before sells inside one date, so a sell may draw from a same-day buy. Trades of one side apply in
-    /// the order of their creation time and then in their stored order, because acceptance allocates a sell
-    /// against what the sells before it left. Both keys follow acceptance, so no record ID decides the order.
     private static func sameDayOrder(
         _ first: (offset: Int, element: Trade), _ second: (offset: Int, element: Trade)
     ) -> Bool {
@@ -120,13 +112,10 @@ struct CostBasisHistoryState {
             position: inventory.position, currency: inventory.currency, lots: lots)
         try settle(lots: inventory.lots + acquired.lots)
     }
-    /// The running inventory keeps open lots only. A closed lot never takes part in a later disposal, and the
-    /// calculation context already captures every input record of the history, so the inventory carries no inputs.
     private mutating func settle(lots: [CostInventoryLot]) throws {
         inventory = try CostBasisInventory(
             position: inventory.position, currency: inventory.currency, lots: lots.filter { $0.quantity.isPositive })
     }
-    /// The actual disposal rows of a trade, summed per lot in first-seen order.
     private func actualAllocations(of trade: Trade) throws -> [SpecificLotQuantity] {
         var allocations: [SpecificLotQuantity] = []
         for row in disposalsByTrade[trade.id] ?? [] {
@@ -158,12 +147,8 @@ struct CostBasisHistoryState {
         case .split(let ratio): inventory = try CostBasisEngine.split(inventory, ratio: ratio)
         case .distribution, .positionDistribution: break
         case .conversion:
-            // Without a held quantity there is nothing to convert. The conversion still moves the asset chain, which
-            // the validation follows.
             if inventory.lots.contains(where: \.quantity.isPositive) { try adjustedLots(action) }
         case .quantityAdjustment:
-            // An adjustment with a reviewed lot selection applies even to an empty inventory, so the review decides
-            // whether the quantity may change. An unreviewed one has nothing to adjust before any lot exists.
             let reviewed = records.corporateLots.contains { $0.action.id == action.id }
             if reviewed || inventory.lots.contains(where: \.quantity.isPositive) { try adjustedLots(action) }
         }

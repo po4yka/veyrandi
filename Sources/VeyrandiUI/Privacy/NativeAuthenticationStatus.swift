@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// Generic authentication feedback contains no private destination or draft information.
     struct NativeAuthenticationStatus: View {
         let status: DeviceAuthenticationResult?
 
@@ -25,7 +24,6 @@
     }
 
     extension View {
-        /// The system prompt has closed when a status arrives, so VoiceOver hears why the app is still locked.
         func announcesAuthenticationStatus(_ status: DeviceAuthenticationResult?) -> some View {
             modifier(NativeAuthenticationStatusAnnouncement(status: status))
         }

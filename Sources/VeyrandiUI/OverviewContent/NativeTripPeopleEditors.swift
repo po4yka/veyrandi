@@ -4,12 +4,10 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Names of the people on a trip. The first person is you. A person who paid or settled cannot be removed.
     struct NativeTripMembersEditor: View {
         let tripID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var content
-        /// The saved trip, read again after each change so that a later edit starts from it.
         private var trip: NativeOverviewTrip? { content?.value?.trips.first { $0.id == tripID } }
         @State private var name = ""
         @State private var failed = false
@@ -75,12 +73,10 @@
         }
     }
 
-    /// The person who paid each linked record. A record without a choice was paid by you.
     struct NativeTripPayersEditor: View {
         let tripID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var content
-        /// The saved trip, read again after each change so that a later edit starts from it.
         private var trip: NativeOverviewTrip? { content?.value?.trips.first { $0.id == tripID } }
         @State private var failed = false
 

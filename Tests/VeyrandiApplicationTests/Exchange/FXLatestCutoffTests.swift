@@ -9,7 +9,6 @@ struct StaticProvider: FXRateProvider {
     func fetch(_ query: FXQuery) async throws -> FXTable { table }
 }
 
-/// Latest reads of sources that stamp the UTC day, for a caller whose local day is behind UTC.
 struct FXLatestCutoffTests {
     static var callerDay: FinancialDate { get throws { try FinancialDate(year: 2026, month: 10, day: 4) } }
 
@@ -81,7 +80,6 @@ struct FXLatestCutoffTests {
     }
 }
 
-/// Answers a latest read with a table dated after the caller's day and a dated read with the table of that day.
 private actor NextDayProvider: FXRateProvider {
     nonisolated let source: FXSource
     private(set) var periods: [FXPeriod] = []
@@ -105,7 +103,6 @@ private actor NextDayProvider: FXRateProvider {
     }
 }
 
-/// A latest read of a source that publishes its own dates, for a caller whose local day is behind the bank day.
 struct FXLatestInForceTests {
     @Test(arguments: [FXSource.nbg, .cbr, .ecb])
     func callerBehindTheBankDayGetsTheTableInForceOnTheCallerDay(source: FXSource) async throws {

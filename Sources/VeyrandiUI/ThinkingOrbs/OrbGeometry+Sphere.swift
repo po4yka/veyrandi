@@ -1,7 +1,6 @@
 import Darwin
 
 extension OrbGeometry {
-    // Equal angular spacing along each ring prevents a dense patch at either pole.
     static let inlineSphere = sphere(bands: 4, columns: 12)
     static let regularSphere = sphere(bands: 8, columns: 24)
 
@@ -33,7 +32,6 @@ extension OrbGeometry {
         return sorted(dots)
     }
 
-    /// A voice level widens the wave. The dot emphasis follows the rest wave, so it keeps its range.
     private static func listeningDot(
         _ sample: OrbPoint, size: ThinkingOrbSize, time: Double, level: Double
     ) -> OrbDot {

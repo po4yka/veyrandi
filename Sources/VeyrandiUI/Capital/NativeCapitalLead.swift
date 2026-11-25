@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The lead of Capital: the net worth with its state and date, the action that completes it, the balance bar,
-    /// the Assets and Liabilities figures, and the history. It reads the same projection as Overview.
     struct NativeCapitalLead: View {
         let snapshot: NativeOverviewSnapshot?
         let failed: Bool
@@ -53,11 +51,9 @@
 
         @ViewBuilder private func hero(_ capital: NativeOverviewCapital, currency: Currency) -> some View {
             if hidden {
-                // The figure says "Amounts are hidden" instead of the symbol and the dots.
                 LumenMoneyText(money: nil, currency: currency, size: .hero)
                     .accessibilityIdentifier("native.capital.netWorth")
             } else if let worth = capital.netWorth {
-                // The figure reads the amount in words, as the net worth history does.
                 LumenMoneyText(money: worth, size: .hero, estimated: capital.isEstimated)
                     .accessibilityIdentifier("native.capital.netWorth")
             } else {
@@ -92,7 +88,6 @@
             .font(.footnote).foregroundStyle(.secondary)
         }
 
-        /// A holding without a price needs a price; a priced holding or another position needs a rate.
         @ViewBuilder private func completion(_ capital: NativeOverviewCapital) -> some View {
             if let holding = (capital.assets + capital.liabilities).first(where: { $0.gap == .price })?.holdingID {
                 Button {
@@ -107,7 +102,6 @@
             })
                 || !(capital.assets + capital.liabilities).contains(where: { $0.gap == .notOpened })
             {
-                // A holding that opens after the cutoff has no value yet, and no rate can give it one.
                 Button {
                     addingRate = true
                 } label: {
@@ -126,8 +120,6 @@
         }
     }
 
-    /// What the net worth rests on: its day and currency, each position without a value, each converted position,
-    /// and the rates in use.
     struct NativeCapitalBasisSheet: View {
         let snapshot: NativeOverviewSnapshot
         @Environment(\.dismiss) private var dismiss

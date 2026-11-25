@@ -1,4 +1,3 @@
-/// Joins the ledger value to a trusted adapter's common calculation read.
 public struct FinancialEngineRead: Hashable, Sendable {
     public let ledger: LedgerBook
     public let basis: CalculationReadBasis

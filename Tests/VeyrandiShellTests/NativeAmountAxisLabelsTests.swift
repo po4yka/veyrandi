@@ -4,10 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The gridline labels of an amount axis. Every label is the exact tick in the compact notation of the locale: a
-/// step of 500 gives 5K, 5.5K, 6K, and 6.5K, a step of 250 needs two fraction digits, and a set that would need
-/// more than two digits in the compact unit uses whole units. The Russian labels hold the no-break space that
-/// ICU puts before the unit and before the currency sign. A negative tick takes the minus sign.
 struct NativeAmountAxisLabelsTests {
     struct Row: CustomTestStringConvertible, Sendable {
         let name: String
@@ -89,7 +85,6 @@ struct NativeAmountAxisLabelsTests {
     }
 
     @Test func theTicksOfAnAxisThatSpansAboutNineHundredAreDistinctHalfThousands() {
-        // The span 5400...6300 is 900, so the step is 500 and the ticks are 5000, 5500, 6000, and 6500.
         let axis = NativeChartGeometry.axis(values: [5400, 5700, 6300])
         #expect(axis.ticks == [5000, 5500, 6000, 6500])
         #expect(labels(axis.ticks, locale: englishLocale) == ["€5K", "€5.5K", "€6K", "€6.5K"])

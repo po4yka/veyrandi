@@ -3,11 +3,9 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The estimated total of the scheduled payments, one figure for each currency.
     struct NativeOverviewUpcomingSummary: View {
         let items: [NativeOverviewUpcoming]
         var size: LumenMoneyText.Size = .row
-        /// The period of the total at the trailing end of the caption, such as "Next 14 days".
         var scope: LocalizedStringKey?
         private var totals: [Money]? {
             try? NativeOverviewProjection.upcomingTotals(items)

@@ -2,9 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// A EUR book with the categories Shopping, its subcategory Clothes, and Eating out, the payees Store and Cafe, and USD
-/// and GBP units on the second account. Each expense is written by hand, so every expected value comes from the amounts
-/// in the test.
 struct NativePurchaseFixture {
     let entry: NativeEntryFixture
     let shopping: VeyrandiCore.Category
@@ -47,7 +44,6 @@ struct NativePurchaseFixture {
     func day(_ month: Int, _ day: Int) throws -> FinancialDate { try FinancialDate(year: 2026, month: month, day: day) }
     func money(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
 
-    /// The account unit of a row in `currency`.
     func unit(_ currency: Currency) -> AccountUnit {
         switch currency {
         case .usd: dollarUnit
@@ -56,7 +52,6 @@ struct NativePurchaseFixture {
         }
     }
 
-    /// A manual rate from `source` to `destination` on `day`.
     func rate(
         _ source: Currency, _ destination: Currency, _ rate: String, on day: FinancialDate
     ) throws -> ExchangeRateBasis {
@@ -65,8 +60,6 @@ struct NativePurchaseFixture {
             provenance: .init(source: "Manual", date: day, manualOverride: true))
     }
 
-    /// The book with the accounts and catalog, then one event for each row and the `extra` events. Returns the book and
-    /// the event ids.
     func book(_ rows: [Row], extra: [LedgerEvent] = []) throws -> (book: LedgerBook, events: [EntityID<LedgerEvent>]) {
         var book = try LedgerBook(spaceID: space).applying(entry.setup(), at: entry.instant).book
         book = try book.applying(
@@ -109,7 +102,6 @@ struct NativePurchaseFixture {
             content: .init(components: [component], movements: [movement], classifications: split.map { [$0] } ?? []))
     }
 
-    /// One EUR expense part of `first + second`, split into `first` of `one` and `second` of `other`.
     func splitExpense(
         _ first: String, of one: VeyrandiCore.Category, _ second: String, of other: VeyrandiCore.Category,
         day: FinancialDate
@@ -130,7 +122,6 @@ struct NativePurchaseFixture {
             content: .init(components: [component], movements: [movement], classifications: splits))
     }
 
-    /// One EUR expense record with two expense parts, each in `category`.
     func twoParts(
         _ first: String, _ second: String, day: FinancialDate, category: VeyrandiCore.Category
     ) throws -> LedgerEvent {
@@ -156,7 +147,6 @@ struct NativePurchaseFixture {
             content: .init(components: components, movements: movements, classifications: splits))
     }
 
-    /// An instant in Europe/Berlin.
     func berlin(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int) throws -> Date {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))

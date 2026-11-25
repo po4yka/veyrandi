@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A goal names a linked savings account, a minimum reserve, and a monthly contribution, and keeps them on edit.
 struct NativeGoalFieldsTests {
     let fixture: NativeEntryFixture
     let book: LedgerBook

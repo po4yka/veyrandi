@@ -146,7 +146,6 @@ private struct PlanningSessionFixture {
     }
 }
 
-/// Controlled session-state boundary; real raw/review stores have separate durability regressions.
 private actor PlanningSessionStore: NativePlanningDraftStore {
     private var values: [UUID: NativePlanningDraft] = [:]
     private var failing = false

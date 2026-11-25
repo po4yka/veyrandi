@@ -1,6 +1,5 @@
 import VeyrandiCore
 
-/// Builds a cash-assignment budget with one period and one funding target for budget tests.
 struct BudgetCashFundingFixture {
     let fixture: FinancialEngineFixture
     let target: FundingTarget
@@ -33,7 +32,6 @@ struct BudgetCashFundingFixture {
             assignment: .init(money: Money(amount, currency: .usd), source: source), period: period)
     }
 
-    /// Adds an account unit; a nil opening amount leaves its balance unanchored.
     mutating func addUnit(currency: Currency, opening amount: String?) throws -> AccountUnit {
         let account = try Account(metadata: fixture.metadata, name: "Extra \(currency.code)", type: .bank)
         let unit = try AccountUnit(
@@ -56,7 +54,6 @@ struct BudgetCashFundingFixture {
             money: Money(amount, currency: .usd), kind: kind)
     }
 
-    /// Moves part of an allocation to another target, with the destination allocation the engine requires.
     mutating func reassign(_ allocation: FundingAllocation, _ amount: String, to destination: FundingTarget) throws {
         let reference = ScopedReference<FundingTarget>(spaceID: fixture.metadata.spaceID, id: destination.id)
         let moved = try FundingAllocation(

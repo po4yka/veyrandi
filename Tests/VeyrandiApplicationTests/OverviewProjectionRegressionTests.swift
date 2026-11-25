@@ -60,10 +60,6 @@ struct NativeOverviewProjectionRegressionTests {
         #expect(snapshot.capital.assetTotal == (try Money("1000", currency: .eur)))
     }
 
-    /// An opening of 1000.00 on 15 January 2026 and expenses of 100.00 on 10 April, 50.00 on 5 June, and 30.00
-    /// today, 24 September. The net worth at the month ends is 1000.00 for February (the baseline) and March,
-    /// 900.00 for April and May, 850.00 for June to August, and 820.00 today; the change of each point is the
-    /// net worth less that of the month end before it.
     @Test func historyHoldsSixMonthEndsAndToday() throws {
         let fixture = try OverviewProjectionFixture()
         let initial = try fixture.read(expenses: ["100", "50", "30"])

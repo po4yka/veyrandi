@@ -78,7 +78,6 @@ struct ForecastTransferCoverageTests {
 }
 
 extension ForecastTransferCoverageTests {
-    /// One coverage component on the fixture bank unit and an optional counter account, and the expected verdict.
     struct CoverageShape: Sendable, CustomTestStringConvertible {
         let purpose: ComponentPurpose
         let amount: String
@@ -93,7 +92,6 @@ extension ForecastTransferCoverageTests {
             return "\(purpose) \(amount): bank \(bank), \(side), for \(direction)"
         }
 
-        /// The shape for both directions; it covers only the given direction, or none for nil.
         static func both(
             _ purpose: ComponentPurpose, amount: String = "40", bank: String, counter: AccountType? = nil,
             counterAmount: String = "0", covers: ObligationDirection?

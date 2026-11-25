@@ -6,10 +6,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The charge stream (DESIGN.md section 5, owner decisions of 2026-10-11 and 2026-10-14): one row for each
-    /// subscription, largest first, with a striped span from its first to its last planned charge, a dot for each
-    /// charge, and a price change drawn in the chart ink as an arrow symbol with the new price. The rows share one
-    /// month axis with a label every third month.
     struct NativeChargeStream: View {
         let stream: NativeSubscriptionStream
         @Environment(\.nativePalette) private var palette
@@ -21,7 +17,6 @@
 
         var body: some View {
             let shape = NativeChargeStreamShape(stream: stream)
-            // One tile for every row: the render is not repeated for each chart.
             let stripes = NativePlannedStripes.paint(
                 color: colors.ink.opacity(NativeChartStyle.plannedStripeOpacity), colorScheme: scheme,
                 displayScale: displayScale)
@@ -38,15 +33,10 @@
         }
     }
 
-    /// The geometry that every row of the stream shares: the dates of the months, the x domain, and the padding of
-    /// the plot, so the rows and the axis line up. `Date` values are plot geometry only.
     struct NativeChargeStreamShape {
-        /// The horizontal room that keeps a dot at the end of the domain inside the plot.
         static let plotPadding: CGFloat = 6
-        /// A price change sits above the span; the spans and dots sit on the lower level.
         static let spanLevel = 0.28
         static let changeLevel = 0.78
-        /// The thickness of the span in points.
         static let spanHeight: CGFloat = 6
 
         let domain: ClosedRange<Date>
@@ -66,15 +56,12 @@
                 })
         }
 
-        /// The share of the domain at which a date sits: a price change near the end puts its label before the arrow.
         func position(of date: Date) -> Double {
             let span = domain.upperBound.timeIntervalSince(domain.lowerBound)
             return span > 0 ? date.timeIntervalSince(domain.lowerBound) / span : 0
         }
     }
 
-    /// One subscription of the stream: its name and a short chart. The row is one accessibility element with the
-    /// sentence of the stream label and an audio graph of its charges.
     private struct NativeChargeStreamRow: View {
         let row: NativeSubscriptionStreamRow
         let shape: NativeChargeStreamShape
@@ -82,7 +69,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        /// About 40 pt at the default text size; it grows with the text so a price label fits above the span.
         @ScaledMetric(relativeTo: .caption2) private var height: CGFloat = 40
 
         private var colors: OverviewColors { .init(palette: palette) }
@@ -125,8 +111,6 @@
             .animation(reduceMotion ? nil : Motion.settle(), value: row)
         }
 
-        /// The striped span from the first to the last planned charge, over a faint ink base. The stripes are the
-        /// planned pattern of the kit.
         @ChartContentBuilder private var span: some ChartContent {
             if let (first, last) = spanDates {
                 BarMark(
@@ -146,7 +130,6 @@
             }
         }
 
-        /// The first day of the first charge and the day after the last charge: the extent of the span.
         private var spanDates: (Date, Date)? {
             guard let first = NativeFinancialDay.display(row.first),
                 let last = (try? row.last.adding(days: 1)).flatMap(NativeFinancialDay.display)
@@ -154,8 +137,6 @@
             return (first, last)
         }
 
-        /// The arrow and the new price in the chart ink. The price sits after the arrow, or before it when the arrow
-        /// is in the second half of the year, so the label stays inside the plot.
         @ChartContentBuilder
         private func priceMark(_ mark: NativeSubscriptionStreamMark, _ day: Date) -> some ChartContent {
             let late = shape.position(of: day) > 0.6
@@ -174,7 +155,6 @@
         }
     }
 
-    /// The shared month axis under the rows: a label every third month, aligned with the plots of the rows.
     private struct NativeChargeStreamAxis: View {
         let stream: NativeSubscriptionStream
         let shape: NativeChargeStreamShape
@@ -204,8 +184,6 @@
         }
     }
 
-    /// The audio graph of a row: the days of the window on the x axis and the charge amounts on the y axis. Every
-    /// spoken value is the formatter text of the exact amount, never the `Double` that places the point.
     private struct NativeChargeStreamDescriptor: AXChartDescriptorRepresentable {
         let row: NativeSubscriptionStreamRow
         let locale: Locale

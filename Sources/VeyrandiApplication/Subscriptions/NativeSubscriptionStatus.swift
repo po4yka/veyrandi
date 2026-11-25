@@ -1,23 +1,17 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The local tracking state of a subscription on one day. The first matching state wins.
 public enum NativeSubscriptionState: Hashable, Sendable {
     case archived
-    /// No priced term reaches the day: the end, a cancel or a fixed term is over.
     case ended
     case paused
-    /// A cancel ends local tracking after this day.
     case cancelling(FinancialDate)
     case trial
     case prepaid
-    /// The terms end on this day, before the end of the horizon.
     case fixedTerm(FinancialDate)
     case active
-    /// Deleted: no list shows it.
     case deleted
 
-    /// The group of the Subscriptions list.
     public var group: NativeSubscriptionGroup? {
         switch self {
         case .active, .trial, .prepaid, .fixedTerm: .active
@@ -31,9 +25,7 @@ public enum NativeSubscriptionState: Hashable, Sendable {
 
 public enum NativeSubscriptionGroup: Hashable, Sendable, CaseIterable { case active, pausedOrEnding, ended, archived }
 
-/// One fact of Coming up on the subscription page.
 public enum NativeSubscriptionComingUp: Hashable, Sendable {
-    /// The next planned charge; `first` when no charge happened before it.
     case charge(FinancialDate, amount: Money?, first: Bool)
     case trialEnds(FinancialDate)
     case accessEnds(FinancialDate)
@@ -58,7 +50,6 @@ public enum NativeSubscriptionStatus {
         return .active
     }
 
-    /// The subscriptions of each group of the list, by name. Deleted subscriptions are left out.
     public static func groups(
         _ plans: [SubscriptionPlan], on day: FinancialDate, matching search: String = ""
     ) -> [(group: NativeSubscriptionGroup, plans: [SubscriptionPlan])] {
@@ -71,14 +62,12 @@ public enum NativeSubscriptionStatus {
         }
     }
 
-    /// The first planned charge after `day`, for an edit that applies from the next charge.
     public static func nextCharge(_ plan: SubscriptionPlan, after day: FinancialDate) throws -> FinancialDate? {
         let start = try day.adding(days: 1)
         guard start <= plan.horizon.end else { return nil }
         return try plan.chargeDates(in: .init(start: start, end: plan.horizon.end)).first
     }
 
-    /// The next charge on or after `day`, the end of a trial, and the end of declared access, in date order.
     public static func comingUp(
         _ plan: SubscriptionPlan, on day: FinancialDate
     ) throws -> [NativeSubscriptionComingUp] {
@@ -100,7 +89,6 @@ public enum NativeSubscriptionStatus {
         return items.sorted { $0.0 < $1.0 }.map(\.1)
     }
 
-    /// Accepted charges and refunds from the first day of the year through the financial cutoff.
     public static func paidThisYear(
         _ plan: SubscriptionPlan, read: FinancialEngineRead, on day: FinancialDate,
         rates: [ExchangeRateBasis] = []
@@ -112,7 +100,6 @@ public enum NativeSubscriptionStatus {
         return try NativeBudgetAnalysis.displayAmount(paid).money
     }
 
-    /// Eligible components that no subscription already claims. Names and merchant hints do not create a link.
     public static func chargeChoices(
         _ plan: SubscriptionPlan, book: LedgerBook, through day: FinancialDate
     ) -> [(event: LedgerEvent, component: EventComponent)] {

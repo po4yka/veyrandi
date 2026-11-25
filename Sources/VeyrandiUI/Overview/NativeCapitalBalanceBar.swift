@@ -3,19 +3,8 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The capital balance bar (DESIGN.md section 5, track and strip language): the whole
-    /// bar is the assets of today, 12 pt high with a 6 pt radius and a 2 pt gap. The net worth is the ink segment
-    /// and the liabilities are an outlined segment at the end (a 1.5 pt inset stroke in the secondary label color)
-    /// on the neutral track. A negative net worth draws the liabilities only. A segment shorter than its cap stays
-    /// out of the bar, and the other takes the width; the key still names each part that has a share. A missing
-    /// total draws a dashed empty track and no key; a valid zero and hidden amounts draw the plain track and no
-    /// key. The bar and its key are decorative: the figures of Assets, Liabilities, and Net worth carry the
-    /// values, and the Net worth figure row carries the identifier `native.chart.balanceBar`. The design also
-    /// stripes the part converted from another currency; the native projection has no converted share, so the
-    /// estimate flag of the figure marks it with the ≈ sign instead.
     struct NativeCapitalBalanceBar: View {
         let shares: NativeCapitalBalanceShares?
-        /// A total is unavailable, so the empty track is dashed.
         var isIncomplete = false
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
@@ -29,8 +18,6 @@
         private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
 
-        /// The widths of the two segments on a bar of this width; both zero when amounts are hidden or a total is
-        /// missing.
         private func widths(in width: CGFloat) -> (net: Double, liabilities: Double) {
             guard !hidden, let shares else { return (0, 0) }
             return NativeBalanceBarGeometry.widths(
@@ -38,7 +25,6 @@
                 gap: Double(NativeChartStyle.segmentGap), cap: Double(Self.radius))
         }
 
-        /// The parts that the key names: each part that has a share, unless amounts are hidden or a total is missing.
         private var keyed: (net: Bool, liabilities: Bool) {
             guard !hidden, let shares else { return (false, false) }
             return (shares.netWorthWeight > 0, shares.liabilitiesWeight > 0)
@@ -53,8 +39,6 @@
             .accessibilityHidden(true)
         }
 
-        /// The segments are laid out from the width that the container gives the bar, so the first frame already
-        /// has the right proportions on every width.
         private var bar: some View {
             GeometryReader { geometry in
                 let parts = widths(in: geometry.size.width)
@@ -88,7 +72,6 @@
             rounded.shape(radius: Self.radius).strokeBorder(OverviewColors.secondaryLabel, lineWidth: 1.5)
         }
 
-        /// The key names the parts that have a share. The swatches repeat the fill and the outline.
         @ViewBuilder private var key: some View {
             let parts = keyed
             if parts.net || parts.liabilities {
@@ -120,7 +103,6 @@
         }
     }
 
-    /// Which ends of a segment are round: the outer end of the bar only, or both when the segment stands alone.
     private enum Corners {
         case leading, trailing, both
 

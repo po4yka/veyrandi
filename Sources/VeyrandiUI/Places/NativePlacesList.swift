@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The list holds the content of the map. A row opens its place on the map with the place card, as a pin does.
     struct NativePlacesList: View {
         let report: NativePlacesReport
         let access: NativeLocationAccess
@@ -50,7 +49,6 @@
         }
     }
 
-    /// The records outside the map, by reason. Each reason names its fix.
     struct NativePlacesNotOnMapPage: View {
         let report: NativePlacesReport
 
@@ -95,7 +93,6 @@
         }
     }
 
-    /// The period of Analytics, one account, and one category. It lists only what has expense in the scope.
     struct NativePlacesFilterSheet: View {
         let analytics: NativeAnalyticsSession
         @Bindable var session: NativePlacesSession
@@ -176,7 +173,6 @@
         }
     }
 
-    /// The Places row of the Analytics root. It names the scope and the part of the expense spent at places.
     struct NativePlacesRootRow: View {
         let session: NativeAnalyticsSession
         @Environment(\.locale) private var locale

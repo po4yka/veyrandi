@@ -3,9 +3,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The range control of the net worth history: the recent months and All. The history offers the recent
-    /// range only when it is covered, so this control never shows an uncovered range. At an accessibility text
-    /// size the choices stack vertically, as the Cash flow mode control does.
     struct NativeNetWorthRangeControl: View {
         @Binding var range: NativeNetWorthHistory.Range
         @Environment(\.dynamicTypeSize) private var textSize
@@ -53,9 +50,6 @@
         }
     }
 
-    /// The two-point comparison of the net worth history below three complete snapshots: the dated figures in two
-    /// columns (one column at an accessibility text size) and a caption that says when the chart starts. No
-    /// snapshot at all says so. Hidden amounts keep the dates and hide the figures.
     struct NativeNetWorthComparison: View {
         let history: NativeNetWorthHistory
         @Environment(\.locale) private var locale

@@ -80,7 +80,6 @@ struct NativeAutomaticBackupSessionTests {
         await store.setUnavailable(true)
         await session.load()
         #expect(session.failed)
-        // A store that cannot be read is not a failed backup.
         #expect(!session.backupFailed)
         await store.setUnavailable(false)
         await session.load()

@@ -8,7 +8,6 @@
     struct NativeBudgetDetail: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let budgetID: EntityID<Budget>
-        /// The root of the stack that holds the page, which the pages it pushes inherit.
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeCurrencySession) private var currency
@@ -17,7 +16,6 @@
         @State private var editor: BudgetEditorRoute?
         @State private var cover: NativeBudgetCoverRoute?
 
-        /// A removed budget is archived; a route or link that still names it shows Unavailable.
         private var plan: BudgetPlan? {
             ledger.book?.planning.budgets.first { $0.budget.id == budgetID && $0.budget.metadata.state.isActive }
         }
@@ -209,8 +207,6 @@
 
     private struct NativeBudgetContentViewport<Content: View>: UIViewControllerRepresentable {
         let content: Content
-        /// The hosted content gets a copy of the environment only in an update. These two values make an update
-        /// when the person changes Increase Contrast or Reduce Transparency, so the veil follows the page.
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -257,7 +253,6 @@
 
         override func loadView() {
             view = UIView()
-            // The page draws the light behind the viewport, so the viewport and its host have no fill.
             view.backgroundColor = .clear
             host.view.backgroundColor = .clear
             view.clipsToBounds = true

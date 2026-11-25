@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Native privacy preferences. Authentication changes require a fresh device-owner check.
     struct SettingsSheet: View {
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
@@ -197,7 +196,6 @@
             }
         }
 
-        /// A setter that toggled would flip the state when SwiftUI sets the current value again.
         private var hidden: Binding<Bool> {
             Binding(
                 get: { amountsHidden },

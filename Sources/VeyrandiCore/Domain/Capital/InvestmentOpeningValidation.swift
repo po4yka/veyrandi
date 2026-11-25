@@ -26,8 +26,6 @@ enum InvestmentOpeningValidation {
             }
         }
     }
-    /// Reversed trades and reversed corporate actions stay as removed history, so only effective records block an
-    /// opening change. A lot that a reversed correction added is removed history too.
     private static func requireOpeningOnly(_ history: InvestmentHoldingRecords) throws {
         let removed: (RecordMetadata) -> Bool = { !$0.state.hasFinancialEffect }
         guard history.lots.filter({ history.acquisitionTrades[$0.id] == nil && !removed($0.metadata) }).count <= 1,

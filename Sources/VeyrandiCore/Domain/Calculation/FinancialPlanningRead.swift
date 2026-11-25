@@ -29,7 +29,6 @@ public struct FinancialPlanningEvaluation: Hashable, Sendable {
 }
 
 extension FinancialEngineRead {
-    /// Validate linked records against a proposed ledger before an adapter commits it.
     public func validatePlanning(
         read: FinancialPlanningRead, cutoff: FinancialDate, reportingCurrency: Currency,
         currentReadBasis: CalculationReadBasis

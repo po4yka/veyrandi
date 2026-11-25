@@ -1,13 +1,11 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Stated warranty dates and terms. They are information, not legal coverage or a submitted claim.
 public struct NativeWarranty: Hashable, Sendable, Identifiable {
     public let id: EntityID<WarrantyTerms>
     public var starts: FinancialDate
     public var expires: FinancialDate?
     public var conditions: String
-    /// Remind this many days before the last covered day. Nil asks for no reminder.
     public var reminderDaysBefore: Int?
 
     public init(
@@ -22,17 +20,13 @@ public struct NativeWarranty: Hashable, Sendable, Identifiable {
     }
 }
 
-/// A thing the person owns, with its proof of purchase, a job for the hours basis, and warranty terms.
 public struct NativeOwnedItem: Hashable, Sendable, Identifiable {
     public let id: EntityID<OwnedItem>
     public var name: String
     public var quantity: ExactDecimal
     public var acquired: FinancialDate?
-    /// The confirmed purchase. Its attachments are the proof of the item.
     public var purchase: NativeLifeRecordLink?
-    /// The job whose pay gives the hours of the purchase.
     public var hoursJob: EntityID<Job>?
-    /// Nil means the terms stay unresolved.
     public var warranty: NativeWarranty?
     public var archived: Bool
     public let createdAt: Date
@@ -54,25 +48,19 @@ public struct NativeOwnedItem: Hashable, Sendable, Identifiable {
     }
 }
 
-/// A system reminder of a warranty end. The text is generic, so a locked device shows no item name.
 public struct NativeWarrantyReminderRequest: Hashable, Sendable {
-    /// Letters, digits, ".", and "-" only, unique for each warranty.
     public let id: String
     public let day: FinancialDate
     public let daysLeft: Int
 }
 
-/// Delivers warranty reminders: it replaces every reminder it owns. Without permission it schedules nothing.
 public protocol NativeWarrantyReminderScheduler: Sendable {
-    /// Returns false when nothing was scheduled, so a later call tries again.
     @discardableResult
     func replace(_ requests: [NativeWarrantyReminderRequest]) async -> Bool
-    /// Asks for notification permission when the person asks for a reminder. Returns true when it is granted.
     func requestPermission() async -> Bool
 }
 
 public enum NativeOwnedItems {
-    /// The dates of a warranty from Core. Nil when the item has no terms.
     public static func warrantySummary(
         _ item: NativeOwnedItem, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> WarrantyDateSummary? {
@@ -92,14 +80,12 @@ public enum NativeOwnedItems {
         ).value
     }
 
-    /// The amount of the linked purchase. Nil when the item has no purchase or its record has no effect now.
     public static func purchaseAmount(_ item: NativeOwnedItem, ledger: LedgerBook) -> Money? {
         guard let link = item.purchase else { return nil }
         return ledger.events.first { $0.id == link.event && $0.metadata.state.isActive }?
             .components.first { $0.id == link.component && $0.metadata.state.isActive }?.amount
     }
 
-    /// Purchase components up to `today` in any currency, latest first.
     public static func purchaseSources(
         in book: LedgerBook, today: FinancialDate, limit: Int = 50
     ) -> [NativeSourceRecords.Source] {
@@ -113,7 +99,6 @@ public enum NativeOwnedItems {
         return Array(sources.prefix(limit))
     }
 
-    /// Reminders from today on, for items that are not archived. A reminder day that has passed is not planned.
     public static func reminderRequests(
         _ book: NativeLifeBook, today: FinancialDate
     ) throws -> [NativeWarrantyReminderRequest] {

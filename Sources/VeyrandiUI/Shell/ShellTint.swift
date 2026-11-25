@@ -3,9 +3,6 @@ import VeyrandiApplication
     import SwiftUI
 #endif
 
-/// Palette tint colors from docs/design/color-tokens.json, written by tools/color_tokens.py. The default
-/// palette uses ShellTint and ShellTintInk; another palette adds its name. Each set has light, dark, and
-/// high-contrast light and dark values.
 enum ShellTint {
     static func assetName(for palette: NativePalette) -> String {
         switch palette {

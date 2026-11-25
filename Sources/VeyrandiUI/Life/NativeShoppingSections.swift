@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The basket estimate. When an item in the basket has no price, the known subtotal and the gaps show instead.
     struct NativeShoppingEstimateSection: View {
         let list: NativeShoppingList
 
@@ -34,11 +33,8 @@
         }
     }
 
-    /// One item: a tap puts it in the basket or takes it out. Edit and Remove are swipe, menu, and VoiceOver
-    /// actions.
     struct NativeShoppingItemRow: View {
         let item: NativeShoppingItem
-        /// True while a save runs, so a second tap is not lost.
         var disabled = false
         let toggle: () -> Void
         let edit: () -> Void
@@ -93,7 +89,6 @@
         }
     }
 
-    /// Recorded and reversed checkouts, newest first, each with its source record, retained estimate, and state.
     struct NativeShoppingHistorySection: View {
         let list: NativeShoppingList
         let root: RootDestination

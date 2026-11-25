@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// A synthetic ledger for cash retention tests. Days count from 2026-01-01.
 struct CashRetentionBook {
     let space = SpaceID()
     let basis: CalculationReadBasis
@@ -11,7 +10,6 @@ struct CashRetentionBook {
     var units: [AccountUnit] = []
     var openings: [AccountOpening] = []
     var events: [LedgerEvent] = []
-    /// Events moved to trash through a real command when the ledger is built, so the trash records stay consistent.
     var trashedEvents: [EntityID<LedgerEvent>] = []
 
     init() throws {
@@ -27,7 +25,6 @@ struct CashRetentionBook {
 
     func date(_ offset: Int) throws -> FinancialDate { try day.adding(days: offset) }
 
-    /// Adds an account with one unit and, when `opening` is set, an opening on `openingDay`.
     @discardableResult
     mutating func addUnit(
         type: AccountType = .bank, currency: Currency = .usd, opening: String? = "0", openingDay: Int = 0,
@@ -49,7 +46,6 @@ struct CashRetentionBook {
         return unit
     }
 
-    /// One component with one movement. `amount` is signed: positive receives, negative spends.
     func event(
         _ purpose: ComponentPurpose, _ amount: String, unit: AccountUnit, day offset: Int,
         recorded seconds: TimeInterval = 0, id: UUID = UUID(), movementID: UUID = UUID(),
@@ -68,7 +64,6 @@ struct CashRetentionBook {
             content: LedgerEventContent(components: [component], movements: [movement]))
     }
 
-    /// A principal transfer in one currency. Legs are signed amounts per unit and must sum to zero.
     func transfer(
         _ legs: [(unit: AccountUnit, amount: String, id: UUID)], day offset: Int, recorded seconds: TimeInterval = 0,
         id: UUID = UUID(), state: LifecycleState = .active

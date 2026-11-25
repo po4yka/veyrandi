@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct CurrencyTests {
-    // Literal expectations; none of them reads the operating system locale data.
     @Test(
         "Precision that differs from the pinned catalog is rejected", arguments: [("EUR", 3), ("JPY", 2), ("KWD", 2)])
     func precisionMismatch(code: String, minorUnits: Int) {

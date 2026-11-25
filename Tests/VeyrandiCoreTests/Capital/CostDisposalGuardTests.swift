@@ -90,7 +90,6 @@ struct CostDisposalGuardTests {
             fixture.sell(quantity: "3", gross: "90"), inventory: fixture.inventory([high, low]), policy: .fifo)
         #expect(result.allocations.map(\.lot.id) == [low.id, high.id])
         #expect(result.allocations.map(\.quantity) == [try ExactDecimal("2"), try ExactDecimal("1")])
-        // The low lot gives 20 and half of the high lot gives 30.
         #expect(result.disposedBasis == (try CostDisposalFixture.money("50")))
         #expect(
             result.inventory.lots.map(\.cost) == [
@@ -103,7 +102,6 @@ struct CostDisposalGuardTests {
         let result = try CostBasisEngine.dispose(
             fixture.sell(quantity: "2", gross: "50"), inventory: fixture.inventory([first, second]),
             policy: .average)
-        // The average cost is 70 / 5 = 14. First lot is valued at 42 and gives up two thirds of 14 * 3.
         #expect(result.disposedBasis == (try CostDisposalFixture.money("28")))
         #expect(result.realizedGain == (try CostDisposalFixture.money("22")))
         #expect(

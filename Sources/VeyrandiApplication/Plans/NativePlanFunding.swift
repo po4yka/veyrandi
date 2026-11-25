@@ -11,7 +11,6 @@ public struct NativePlanFundingPrepared: Hashable, Sendable {
     }
 }
 
-/// The read day, time zone, device and instant that one plan funding command is prepared for.
 public struct NativePlanFundingContext: Hashable, Sendable {
     public let cutoff: FinancialDate
     public let timeZoneIdentifier: String
@@ -26,9 +25,7 @@ public struct NativePlanFundingContext: Hashable, Sendable {
     }
 }
 
-/// Assigning money to a plan reserves received cash through the ledger. Nothing here moves money.
 public enum NativePlanFundingPreparation {
-    /// The command that creates the funding owner of the plan, or nil when the ledger already has it.
     public static func owner(
         _ plan: NativePlan, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> LedgerCommand? {
@@ -75,7 +72,6 @@ public enum NativePlanFundingPreparation {
         return .init(command: command, expectedBasis: read.basis)
     }
 
-    /// Returns held money to the pool, newest assignment first, in the currency of the assignments.
     public static func release(
         _ plan: NativePlan, amount: Money, read: FinancialEngineRead, context: NativePlanFundingContext
     ) throws -> NativePlanFundingPrepared {
@@ -83,7 +79,6 @@ public enum NativePlanFundingPreparation {
             plan, amount: amount, kind: .released(confirmedProtectedRelease: true), read: read, context: context)
     }
 
-    /// Consumes held money for one linked record, up to what the plan holds. Nil when the plan holds no money.
     static func consume(
         _ plan: NativePlan, amount: Money, component: EntityID<EventComponent>, read: FinancialEngineRead,
         context: NativePlanFundingContext
@@ -97,7 +92,6 @@ public enum NativePlanFundingPreparation {
         ).command
     }
 
-    /// The money the plan holds now in one currency.
     public static func held(
         _ plan: NativePlan, currency: Currency, read: FinancialEngineRead
     ) throws -> Money {
@@ -164,16 +158,12 @@ public enum NativePlanFundingPreparation {
     }
 }
 
-/// Links confirmed records to a plan. The link states a share; the record stays the only owner of the money.
 public enum NativePlanRecords {
     public struct Link: Hashable, Sendable {
         public let plan: NativePlan
-        /// The ledger command that consumes held money for a payment, when the plan holds any.
         public let command: LedgerCommand?
     }
 
-    /// The records that a plan can link: for a payment, the confirmed expenses with an unlinked share; for a
-    /// deposit outcome, the confirmed records of the space.
     public static func candidates(
         plan: NativePlan, book: NativeLifeBook, read: LedgerBook, role: NativePlanPaymentRole, today: FinancialDate
     ) -> [NativeWaitCandidate] {
@@ -192,7 +182,6 @@ public enum NativePlanRecords {
             .prefix(50))
     }
 
-    /// The record and the share that one plan link names.
     public struct Request: Hashable, Sendable {
         public let event: LedgerEvent
         public let amount: Money
@@ -223,13 +212,11 @@ public enum NativePlanRecords {
         return .init(plan: next, command: command)
     }
 
-    /// Checks one link against the record and the other links, and returns the plan with that link.
     static func planWithLink(
         _ request: Request, plan: NativePlan, plans: [NativePlan], read: FinancialEngineRead, instant: Date
     ) throws -> NativePlan {
         let (event, amount, stage, role) = (request.event, request.amount, request.stage, request.role)
         guard read.ledger.events.contains(event), event.metadata.state.isActive,
-            // The share is of the expense that the candidate list shows, also when a fee comes first.
             let active = Optional(event.components.filter { $0.metadata.state.isActive }),
             let part = active.first(where: { $0.purpose == .expense && $0.amount.isPositive }) ?? active.first
         else { throw DomainValidationError.conflict }
@@ -243,7 +230,6 @@ public enum NativePlanRecords {
                 throw DomainValidationError.outOfRange("plan actual allocation")
             }
         } else if let stage {
-            // A deposit outcome names the same deposit stage, and the exposure must keep fitting what was paid.
             guard plan.stages.first(where: { $0.id == stage })?.refundable == true else {
                 throw DomainValidationError.invalidValue("deposit outcome stage")
             }

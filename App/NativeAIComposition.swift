@@ -4,8 +4,6 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// The person's own AI providers: keys in the Keychain, one client, and one router that reads the choice of
-/// Settings > AI analysis for Ask AI and AI-assisted entry.
 enum NativeAIComposition {
     struct Stack {
         let service: any NativeAIService
@@ -15,7 +13,6 @@ enum NativeAIComposition {
         let analysis: NativeAnalysisSession
     }
 
-    /// One router for Ask AI and AI-assisted entry, with the settings session that changes its choice.
     @MainActor
     static func stack(
         preferences: SwiftDataAIPreferencesStore, ledger repository: NativeLocalServices
@@ -31,7 +28,6 @@ enum NativeAIComposition {
         #else
             service = try NativeAIClient.live()
         #endif
-        // Each answer is priced and added to the total of its month before it reaches Ask AI or capture.
         let metered = NativeAIMeteredService(service, store: preferences)
         let router = NativeAIRouter(preferences: preferences, service: metered, onDevice: onDevice)
         return Stack(
@@ -44,10 +40,7 @@ enum NativeAIComposition {
 }
 
 #if DEBUG
-    /// A provider double for an isolated UI test: `-native-test-ai <mode>` with `-native-test-store`, where the mode
-    /// is ready, keyRejected, credit, lostCharge or slowStream. Keys stay in memory, and no request leaves the device.
     enum NativeAITestComposition {
-        /// `lostCharge` times out every generation; the OpenRouter key's usage grows by 0.0375 USD at each read.
         enum Mode: String { case ready, keyRejected, credit, lostCharge, slowStream }
 
         static func service(_ arguments: [String]) -> (any NativeAIService)? {
@@ -60,11 +53,9 @@ enum NativeAIComposition {
         }
     }
 
-    /// The usage of a test key: 1.25 USD, then 0.0375 USD more at each read.
     private final class NativeAITestUsage: @unchecked Sendable {
         private let lock = NSLock()
         private var reads = 0
-        /// An exact decimal, so the JSON text holds no binary rounding.
         func next() -> NSDecimalNumber {
             lock.lock()
             defer { lock.unlock() }
@@ -83,8 +74,6 @@ enum NativeAIComposition {
         func remove(for provider: NativeAIProvider) { keys[provider] = nil }
     }
 
-    /// Answers like each provider. Generation selects every fact by kind, and capture proposes nothing, so the
-    /// exact parser result stays.
     private struct NativeAITestTransport: SecureHTTPTransport {
         let mode: NativeAITestComposition.Mode
         let usageReads = NativeAITestUsage()
@@ -116,8 +105,6 @@ enum NativeAIComposition {
                 headers: ["content-type": "text/event-stream"])
         }
 
-        /// A streamed generation arrives event by event; `slowStream` waits after the first complete sentence,
-        /// so a test can see the provisional text.
         func send(
             _ request: SecureHTTPRequest, received: @escaping @Sendable (Data) -> Void
         ) async throws -> SecureHTTPResponse {
@@ -139,7 +126,6 @@ enum NativeAIComposition {
             return response
         }
 
-        /// The events of each provider: the answer in two text deltas, then the final event with the usage.
         private static func events(host: String, model: String, answer: String) -> [String] {
             let split = answer.range(of: "]}").map(\.upperBound) ?? answer.endIndex
             let parts = [String(answer[..<split]), String(answer[split...])]
@@ -210,13 +196,11 @@ enum NativeAIComposition {
             }
         }
 
-        /// Ask AI gets every allowed fact grouped by kind; capture gets no proposal.
         private static func answer(_ body: [String: Any]) -> String {
             let messages = body["messages"] as? [[String: Any]] ?? []
             let input = body["input"] as? String ?? messages.last?["content"] as? String ?? "{}"
             let prompt = (try? JSONSerialization.jsonObject(with: Data(input.utf8))) as? [String: Any] ?? [:]
             if prompt["question"] as? String == "spending" { return spendingAnswer(prompt) }
-            // A free question names the first value and proposes nothing.
             if let values = prompt["values"] as? [[String: Any]], let first = values.first?["id"] as? String {
                 let reply: [String: Any] = [
                     "sentences": [["text": "The first value is {\(first)}.", "evidence": [first]]], "changes": [],
@@ -244,7 +228,6 @@ enum NativeAIComposition {
             return String(data: data, encoding: .utf8) ?? "{}"
         }
 
-        /// The five largest increases are drivers and the five largest decreases are offsets.
         private static func spendingAnswer(_ prompt: [String: Any]) -> String {
             let facts = (prompt["facts"] as? [[String: Any]] ?? []).sorted {
                 ($0["rank"] as? Int ?? 0) < ($1["rank"] as? Int ?? 0)

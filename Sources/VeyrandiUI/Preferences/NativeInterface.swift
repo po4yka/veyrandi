@@ -25,7 +25,6 @@
     }
 
     public extension View {
-        /// Applies accepted display choices while preserving the root, routes, drafts and privacy anchor identity.
         @MainActor
         func nativeInterface(_ session: NativeInterfaceSession?) -> some View {
             modifier(NativeInterfaceModifier(session: session))

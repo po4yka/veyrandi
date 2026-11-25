@@ -1,7 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// Filters in the list of Transactions while Search is on. The other commands are in the More menu.
     struct NativeTransactionsFiltersButton: View {
         let action: () -> Void
 
@@ -18,11 +17,9 @@
         }
     }
 
-    /// The accessibility value of a record row in Select mode, or its selected trait beside the detail pane.
     struct NativeTransactionSelectionValue: ViewModifier {
         let selecting: Bool
         let selected: Bool
-        /// The record that the detail pane shows. The row is a button, so it states the list selection itself.
         let open: Bool
         @ViewBuilder func body(content: Content) -> some View {
             if selecting {

@@ -1,14 +1,10 @@
 public import SwiftUI
 
 public enum DifferenceCardSurface: Hashable, Sendable {
-    /// The lead sheet: a 48 pt hero and a Title 2 sentence. The screen owns the sheet, the title, and the period
-    /// control.
     case lead
-    /// A card in the page: a block header, a 34 pt hero, and a Title 3 sentence.
     case page
 }
 
-/// The Overview Difference card. It returns each request to its owner through `onIntent`, once.
 public struct DifferenceCard: View {
     let summary: DifferenceSummary
     let surface: DifferenceCardSurface
@@ -42,7 +38,6 @@ public struct DifferenceCard: View {
                 .buttonStyle(.plain)
             }
             region(content)
-            // A Viewer cannot add a record, so the empty card offers no Add.
             if let action = content.action, writable || action.intent != .addTransaction {
                 Button {
                     onIntent(action.intent)
@@ -64,7 +59,6 @@ public struct DifferenceCard: View {
                 RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.background.secondary)
             }
         }
-        // Hide replaces the values at once; show fades them in. Reduce Motion shows every change at once.
         .transaction(value: summary.isHidden) { transaction in
             transaction.animation = summary.isHidden || reduceMotion ? nil : Motion.fade
         }
@@ -91,8 +85,6 @@ public struct DifferenceCard: View {
         }
         .buttonStyle(PressedRegionStyle())
         .accessibilityIdentifier("summary.difference")
-        // A Button is already one element. `.accessibilityElement(children: .ignore)` would wrap it in a second
-        // element without the button trait.
         .accessibilityLabel(Text(verbatim: content.accessibilityLabel))
         .accessibilityActions {
             ForEach(content.menu, id: \.self) { item in
@@ -119,7 +111,6 @@ public struct DifferenceCard: View {
     }
 }
 
-/// A quiet darkening of the whole region while pressed; no scale and no glow.
 private struct PressedRegionStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

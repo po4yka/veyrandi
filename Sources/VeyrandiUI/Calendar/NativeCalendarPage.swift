@@ -4,17 +4,12 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The week start of the person. The stored interface choice sets it in the locale of the environment; with no
-    /// choice the region of the locale sets it.
     enum NativeCalendarWeekStart {
         static func firstWeekday(_ locale: Locale) -> Int { locale.calendar.firstWeekday }
     }
 
     enum NativeCalendarMode: Hashable { case planned, recorded }
 
-    /// The month calendar of the current space, with one grid and two views. Recorded shows the spending of a day and
-    /// lists its records; Planned shows what the schedules plan. `leave` closes the sheet that holds the page before a
-    /// route or the shell sheet opens; a pushed page runs the step at once.
     struct NativeCalendarPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -178,7 +173,6 @@
             }
         }
 
-        /// The hero is the month total of the view; currencies stay apart. A missing price keeps its word.
         private func plannedLead(_ data: NativePlannedCalendarData, text: NativePlannedText) -> some View {
             VStack(alignment: .leading, spacing: 10) {
                 if let total = monthTotal(data, text: text) {
@@ -221,7 +215,6 @@
             }
         }
 
-        /// The picker closes first; the form opens after it, with the chosen start. A later selected day is its date.
         private func openChosenSubscription() {
             guard let start = subscriptionStart, let today else { return }
             subscriptionStart = nil
@@ -268,7 +261,6 @@
         }
     }
 
-    /// The Planned grid: the same seven columns with one tile for each day.
     private struct NativePlannedGrid: View {
         let month: NativePlannedMonth
         let today: FinancialDate
@@ -290,7 +282,6 @@
         }
     }
 
-    /// The month name with the previous and next controls.
     private struct NativeCalendarHeader: View {
         let month: NativeStoryMonth
         let move: (Int) -> Void

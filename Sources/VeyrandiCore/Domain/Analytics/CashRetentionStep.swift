@@ -1,8 +1,5 @@
 import Foundation
 
-/// One replay step. Within a financial day, receipts come first, then principal transfers, then
-/// spending, so an entry order of the same facts never changes the result. Each class is ordered
-/// by the event recorded time, then event ID bytes, then movement ID bytes.
 struct CashRetentionStep {
     enum Kind {
         case receipt(AccountMovement, EventComponent)
@@ -36,7 +33,6 @@ struct CashRetentionStep {
             let principalIDs = Set(event.components.filter { $0.purpose == .transferPrincipal }.map(\.id))
             let principal = event.movements.filter { principalIDs.contains($0.component.id) }
             if !principal.isEmpty { steps.append(.init(event: event, kind: .transfer(principal), movementID: nil)) }
-            // A zero movement, such as the neutral movement of a retained deposit, moves no cash.
             for movement in event.movements
             where !principalIDs.contains(movement.component.id) && !movement.amount.isZero {
                 guard let component = event.components.first(where: { $0.id == movement.component.id }) else {
@@ -61,7 +57,6 @@ struct CashRetentionStep {
 
     static func bytes(_ uuid: UUID) -> [UInt8] { withUnsafeBytes(of: uuid.uuid) { Array($0) } }
 
-    /// Orders movements by their identifier bytes, the same key as the replay steps.
     static func precedes(_ left: AccountMovement, _ right: AccountMovement) -> Bool {
         bytes(left.id.rawValue).lexicographicallyPrecedes(bytes(right.id.rawValue))
     }

@@ -34,7 +34,6 @@ public struct FXProviderClient: FXRateProvider {
     }
 }
 
-/// The single source of the response size limits that the transport, the status check and the parsers share.
 enum FXResponseLimit {
     static let standard = SecureTransportLimits.standardMaximumBytes
     static let ecb = SecureTransportLimits.largestMaximumBytes
@@ -42,7 +41,6 @@ enum FXResponseLimit {
 }
 
 extension FXError {
-    /// A rate read reports every network failure as a transport failure.
     init(_ error: SecureHTTPError) {
         switch error {
         case .invalidRequest: self = .invalidRequest

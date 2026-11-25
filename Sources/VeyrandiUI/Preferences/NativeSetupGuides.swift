@@ -1,7 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// Short guides for the setup steps that happen outside the app: widgets, Shortcuts, Wallet, and sharing.
     enum NativeSetupGuide: String, CaseIterable, Identifiable {
         case widgets, shortcuts, wallet, messages, sharing
 

@@ -8,7 +8,6 @@ public enum ServiceRoute: Hashable, Sendable {
     case local, direct, providerHosted
 }
 
-/// A local secure-storage identifier, not the credential value.
 public struct CredentialReference: Hashable, Sendable {
     public let handle: UUID
     public let serviceID: String
@@ -86,8 +85,6 @@ public struct SourceEligibility: Hashable, Sendable {
         self.requiresOperatorBackend = requiresOperatorBackend
     }
 
-    /// Returns the trimmed, upper-cased two-letter ASCII code, or nil for any other text.
-    /// No code expands to others: "EU" does not include "DE".
     static func normalizedRegion(_ code: String) -> String? {
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
         let letters = CharacterSet(charactersIn: "A"..."Z").union(CharacterSet(charactersIn: "a"..."z"))
@@ -150,8 +147,6 @@ public struct FeedScope: Hashable, Sendable {
         self.connectionGeneration = connectionGeneration
     }
 
-    /// The connector, connection profile, dataset and region must all agree with the source capability.
-    /// By convention the connector identifier is the service identifier of the connection.
     public func validate(capability: SourceCapability, profile: ProviderProfile, region: String) throws {
         guard source.connectorID == capability.connectorID, source.connection == profile.id,
             profile.serviceID == capability.connectorID,

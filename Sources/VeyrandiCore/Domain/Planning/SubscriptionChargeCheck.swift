@@ -1,6 +1,5 @@
 import Foundation
 
-/// A recorded expense that can be the payment of an expected charge. It is a candidate, never evidence of payment.
 public struct SubscriptionChargeCandidate: Hashable, Sendable {
     public let event: EntityID<LedgerEvent>
     public let component: EntityID<EventComponent>
@@ -10,10 +9,8 @@ public struct SubscriptionChargeCandidate: Hashable, Sendable {
 
 public enum SubscriptionChargeCheckResult: Hashable, Sendable {
     case matched(SubscriptionChargeCandidate)
-    /// One candidate with another amount; `difference` is the candidate minus the planned amount.
     case amountDiffers(SubscriptionChargeCandidate, difference: Money)
     case multiple([SubscriptionChargeCandidate])
-    /// No candidate yet, and the match window is still open.
     case waiting
     case notFound
 }
@@ -26,17 +23,13 @@ public struct SubscriptionChargeCheck: Hashable, Sendable {
     public let result: SubscriptionChargeCheckResult
 }
 
-/// Compares the expected charges of the month to today with recorded expenses (planning-models: Subscription
-/// charge check). It creates no link, changes no state, and counts nothing as paid.
 public enum SubscriptionChargeChecks {
-    /// A candidate is at most this many days from the nominal charge date.
     public static let windowDays = 3
 
     public static func evaluate(
         _ plans: [SubscriptionPlan], ledger: LedgerBook, links: [SubscriptionActualLink] = [], today: FinancialDate
     ) throws -> [SubscriptionChargeCheck] {
         let monthStart = try FinancialDate(year: today.year, month: today.month, day: 1)
-        // A record with an active subscription link is already matched, so it is not a candidate.
         var used = Set(links.filter { $0.metadata.state.hasFinancialEffect }.map(\.actual.id))
         var checks: [SubscriptionChargeCheck] = []
         for plan in plans.sorted(by: { $0.subscription.name < $1.subscription.name }) {
@@ -73,8 +66,6 @@ public enum SubscriptionChargeChecks {
         }
     }
 
-    /// Active expense components of the subscription's counterparty, or, without one, of a payee with the
-    /// subscription name.
     public static func candidates(
         for plan: SubscriptionPlan, ledger: LedgerBook, today: FinancialDate
     ) -> [SubscriptionChargeCandidate] {

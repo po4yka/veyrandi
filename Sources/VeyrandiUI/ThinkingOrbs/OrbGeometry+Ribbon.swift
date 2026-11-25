@@ -37,7 +37,6 @@ extension OrbGeometry {
         var dots: [OrbDot] = []
         for lane in 0..<lanes {
             let centeredLane = Double(lane) - Double(lanes - 1) / 2
-            // Half-step staggering retains a visible gap between neighboring lanes.
             let stagger = Double(lane % 2) * .pi / Double(angles.count)
             for sample in angles {
                 let angle = sample + stagger

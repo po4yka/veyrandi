@@ -1,8 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Worked example: income 1000 and expense 400 in USD give savings 600 and a savings rate of 0.60.
-/// A gap that does not touch income, expense or refund rows must not hide that rate.
 @Suite struct FinancialReportFlowCompletenessTests {
     struct Scenario {
         let base: FinancialEngineFixture
@@ -34,7 +32,6 @@ import VeyrandiCore
                 content: .init(components: [component], movements: [movement]))
         }
 
-        /// A 10 EUR component with no reporting rate, held by the euro account only.
         func euro(_ purpose: ComponentPurpose, day: Int) throws -> LedgerEvent {
             let money = try Money("10", currency: .eur)
             let component = try EventComponent(metadata: base.metadata, purpose: purpose, amount: money)
@@ -46,7 +43,6 @@ import VeyrandiCore
                 content: .init(components: [component], movements: [movement]))
         }
 
-        /// A 10 EUR transfer between two euro accounts: no flow flag, and no reporting rate for its rows.
         func euroTransfer(day: Int) throws -> LedgerEvent {
             let money = try Money("10", currency: .eur)
             let component = try EventComponent(metadata: base.metadata, purpose: .transferPrincipal, amount: money)
@@ -60,8 +56,6 @@ import VeyrandiCore
                 content: .init(components: [component], movements: [outgoing, incoming]))
         }
 
-        /// A 10 USD transfer from the USD account into the euro account: the reporting value is known and
-        /// only the cash side of the euro leg has no rate.
         func usdTransferIntoEuro(day: Int) throws -> LedgerEvent {
             let component = try EventComponent(
                 metadata: base.metadata, purpose: .transferPrincipal, amount: Money("10", currency: .usd))

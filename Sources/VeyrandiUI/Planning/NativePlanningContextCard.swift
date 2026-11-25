@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The context card of the current or next trip, below Upcoming (DESIGN.md section 8). Planning shows it only
-    /// when an open trip exists; Overview keeps the route to start one.
     struct NativePlanningContextCard: View {
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeTripZoom) private var zoom

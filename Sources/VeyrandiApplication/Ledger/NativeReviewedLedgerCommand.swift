@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Retained review data is not execution authority. The host must check the current trusted basis before dispatch.
 public struct NativeReviewedLedgerCommand: Hashable, Sendable {
     public let command: LedgerCommand
     public let basis: CalculationReadBasis
@@ -18,7 +17,6 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         try self.init(command: command, basis: source.basis, units: Array(units.values), preparedAt: preparedAt)
     }
 
-    /// The current-format codec uses this structural initializer; importing the value never dispatches it.
     public init(command: LedgerCommand, basis: CalculationReadBasis, units: [AccountUnit], preparedAt: Date) throws {
         guard preparedAt.timeIntervalSinceReferenceDate.isFinite else {
             throw DomainValidationError.invalidValue("review instant")
@@ -47,7 +45,6 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         guard actual == expected else { throw DomainValidationError.conflict }
     }
 
-    // The closed review representation checks each command operation without granting write permission.
     // swiftlint:disable:next cyclomatic_complexity
     private static func requireScope(_ operation: LedgerCommandOperation, basis: CalculationReadBasis) throws {
         switch operation {

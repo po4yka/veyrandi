@@ -1,8 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// A group total skips rows whose value or cash side is unknown. The group counts those rows, so a
-/// caller can tell a complete total from a partial one.
 @Suite struct FinancialReportGroupCoverageTests {
     private typealias Scenario = FinancialReportFlowCompletenessTests.Scenario
 

@@ -68,7 +68,6 @@ struct StatisticsRecordsTests {
             formula: "saved-fact-fixture", instructions: [],
             output: .literal(.quantity(MoneyCalculations.quantity(Money("1", currency: .eur)))))
         let evaluation = try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
-        // A published snapshot starts at the initial revision; a later revision is built directly.
         return CalculationSnapshot(
             id: id, metadata: try RecordMetadata(spaceID: space, revision: revision), evaluation: evaluation)
     }

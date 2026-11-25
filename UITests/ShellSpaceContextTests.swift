@@ -1,8 +1,6 @@
 import UIKit
 import XCTest
 
-/// Exercises the real example ledger through the native root scroll containers: the period row below the large
-/// title, the collapsed subtitle, and the avatar that leaves the bar and returns.
 @MainActor
 final class ShellSpaceContextTests: XCTestCase {
     func testOverviewCollapsedSubtitleIsThePeriodAndTheAvatarReturns() async {
@@ -45,7 +43,6 @@ final class ShellSpaceContextTests: XCTestCase {
         }
     }
 
-    /// The collapsed bar of Transactions keeps its title, subtitle, context item, More, and Add, and drops the avatar.
     private func assertCollapsedTransactionsBarFits(_ bar: XCUIElement, in app: XCUIApplication) {
         XCTAssertTrue(bar.staticTexts["Transactions"].exists, "The collapsed bar must keep the title.")
         XCTAssertTrue(bar.staticTexts["September 2026"].exists, "The collapsed bar must show the period subtitle.")

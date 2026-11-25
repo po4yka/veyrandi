@@ -42,7 +42,6 @@ final class ThinkingOrbSnapshotTests: XCTestCase {
 
     @MainActor
     private func assertStatus(locale: String, dark: Bool, testName: String = #function, line: UInt = #line) {
-        // The caller supplies the status text. This synthetic text lives in the test bundle catalog.
         let label = LocalizedStringResource(
             "Processing the selected records. You can cancel this operation.",
             bundle: .forClass(ThinkingOrbSnapshotTests.self))

@@ -1,16 +1,12 @@
 #if os(iOS)
     import SwiftUI
 
-    /// One part of a tile share bar. `share` is a geometry hint from 0 to 1; the legend carries the exact percent.
     struct LumenTileShare: Hashable, Identifiable {
         let id: String
         let share: Double
         let color: Color
     }
 
-    /// A gapped share bar: one rounded segment for each part, a surface gap between them (DESIGN.md section 5, the
-    /// share strip). The segments open from the leading edge when the tile first shows. With `parts` empty, for
-    /// hidden amounts or an unavailable share, the bar draws its track only.
     struct LumenTileShareBar: View {
         let parts: [LumenTileShare]
         @Environment(\.nativePalette) private var palette
@@ -36,7 +32,6 @@
                                     .frame(width: max(2, usable * part.share))
                             }
                         }
-                        // Many small parts at their minimum width stay inside the bar.
                         .frame(width: geometry.size.width, alignment: .leading)
                         .clipShape(.rect(cornerRadius: Self.radius, style: .continuous))
                         .scaleEffect(x: growth, anchor: .leading)
@@ -49,8 +44,6 @@
         }
     }
 
-    /// A legend row of a share chart: the color key, the name, and the whole percent at the trailing edge with
-    /// tabular digits. At an accessibility text size the percent moves under the name, so no name truncates.
     struct LumenTileLegendRow: View {
         let color: Color
         let name: String
@@ -83,8 +76,6 @@
         }
     }
 
-    /// One row of a tile rank list. `share` is a geometry hint (zero or more; nil when the share is not known);
-    /// `percent` is the exact shown text.
     struct LumenTileRank: Hashable, Identifiable {
         let id: Int
         let name: String
@@ -93,12 +84,6 @@
         let color: Color
     }
 
-    /// A ranked list where each row is its own legend: the name, the percent at the trailing edge, and under them a
-    /// thin bar in the color of the row. The bars share one scale, with the largest row at the full width, so the
-    /// list reads as an order before a number is read. The first row is the subject of the tile and takes the
-    /// emphasis. The bars open from the leading edge one after another when the tile first shows. With `ranks` empty,
-    /// for hidden amounts or no data, the list draws three tracks only. At an accessibility text size the percent
-    /// moves under the name, so no name truncates.
     struct LumenTileRanks: View {
         let ranks: [LumenTileRank]
         @Environment(\.nativePalette) private var palette
@@ -166,12 +151,10 @@
                 ZStack(alignment: .leading) {
                     let width = geometry.size.width * (rank.share ?? 0) / top
                     if rank.share == nil {
-                        // A share that is not known is not a zero: the track is dashed.
                         Capsule().strokeBorder(track, style: .init(lineWidth: 1, dash: NativeChartStyle.dash))
                     } else {
                         Capsule().fill(track)
                     }
-                    // A part shorter than its round cap does not show; the percent text has the value.
                     if width >= Self.barHeight {
                         Capsule().fill(rank.color)
                             .frame(width: width)

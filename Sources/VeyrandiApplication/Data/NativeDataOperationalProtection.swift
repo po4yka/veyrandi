@@ -5,7 +5,6 @@ public enum NativeDataOperationalProtectionError: Error, Equatable, Sendable {
     case unavailable, invalidEnvelope, authenticationFailed, tooLarge
 }
 
-/// Device-only operational storage is separate from a user's portable backup recovery code.
 public protocol NativeDataOperationalKeyStore: Sendable {
     func key(registryStoreID: UUID, artifactID: UUID, createIfMissing: Bool) async throws -> Data
     func remove(registryStoreID: UUID, artifactID: UUID) async throws

@@ -1,7 +1,6 @@
 public struct FinancialLedgerRead: Hashable, Sendable {
     public let context: FinancialCalculationContext
     public let ledger: LedgerBook
-    /// Index in `ledger.events` of the first event with financial effect that holds each component.
     private let eventIndexByComponent: [EntityID<EventComponent>: Int]
 
     public init(context: FinancialCalculationContext, ledger: LedgerBook) throws {

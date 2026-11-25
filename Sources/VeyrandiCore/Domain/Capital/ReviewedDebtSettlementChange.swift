@@ -1,24 +1,17 @@
 public import Foundation
 
 public enum DebtSettlementChange: Hashable, Sendable {
-    /// A noncash reduction with a reason. It creates no event and moves no cash.
     case waiver(DatedDebtSettlement)
-    /// Removes one effective settlement. A payment also moves its cash event to Trash.
     case reversal(EntityID<DebtSettlement>)
 }
 
 extension DomainValidationError {
-    /// The settlement is missing or already reversed.
     public static let debtSettlementUnavailable = invalidState("debt settlement unavailable")
-    /// A waiver is above the principal, interest or fees outstanding on its date.
     public static let debtWaiverExceedsOutstanding = invalidState("debt waiver exceeds outstanding")
-    /// A waiver before a later settlement would turn that settlement into overpayment credit with no review.
     public static let debtWaiverBeforeSettlement = invalidState("debt waiver before settlement")
-    /// An effective settlement was reviewed against this value. Reverse it first.
     public static let debtBasisSettled = invalidState("settled debt basis")
 }
 
-/// A local correction of debt history. It carries no lender or provider authority.
 public struct ReviewedDebtSettlementChange: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let source: DebtPlan
@@ -27,7 +20,6 @@ public struct ReviewedDebtSettlementChange: Hashable, Sendable {
     public let cutoff: FinancialDate
     public let timeZoneIdentifier: String
 
-    /// The reason is trimmed and keeps 1 to 200 characters.
     public init(
         basis: CalculationReadBasis, source: DebtPlan, change: DebtSettlementChange, reason: String,
         cutoff: FinancialDate, timeZoneIdentifier: String
@@ -64,7 +56,6 @@ public struct ReviewedDebtSettlementChange: Hashable, Sendable {
         }
     }
 
-    /// The cash event of a reversed payment.
     func cashEvent(in book: LedgerBook) throws -> LedgerEvent? {
         guard case .reversal(let id) = change else { return nil }
         guard let dated = source.settlements.first(where: { $0.settlement.id == id }) else {
@@ -78,7 +69,6 @@ public struct ReviewedDebtSettlementChange: Hashable, Sendable {
     }
 }
 
-/// The debt and the cash read after the change. The preview applies the same command that the save keeps.
 public struct DebtSettlementChangeProjection: Hashable, Sendable {
     public let before: DebtPosition
     public let after: DebtPosition
@@ -145,7 +135,6 @@ extension ReviewedDebtSettlementChange {
 }
 
 extension LedgerBook {
-    /// A change keeps its reviewed reason in the detailed history of its own command.
     func requireDebtSettlementChangeAlone(_ command: LedgerCommand) throws {
         for case .reviewedDebtSettlementChange(let review) in command.operations {
             guard command.operations.count == 1, command.detailedHistory, command.reason == review.reason else {

@@ -1,19 +1,13 @@
 public import Foundation
 public import VeyrandiCore
 
-/// One item of a shopping list. A nil price is unknown; a zero price is known. Check and edit change only the
-/// estimate, never a record.
 public struct NativeShoppingItem: Hashable, Sendable, Identifiable {
     public let id: UUID
     public var name: String
-    /// More than zero.
     public var quantity: ExactDecimal
     public var unit: String
-    /// The price of one unit in the list currency. Nil means unknown.
     public var unitPrice: Money?
-    /// The discount of the whole line in the list currency.
     public var discount: Money?
-    /// The tax the person states, from 0 through 100 percent.
     public var taxPercent: ExactDecimal?
     public var inBasket: Bool
     public var category: EntityID<VeyrandiCore.Category>?
@@ -35,24 +29,19 @@ public struct NativeShoppingItem: Hashable, Sendable, Identifiable {
     }
 }
 
-/// One checkout of a shopping list: the reviewed expense and the estimate it kept. The list saves a pending checkout
-/// with its operation and event identities before the ledger write, so a retry finds the same event.
 public struct NativeShoppingCheckout: Hashable, Sendable, Identifiable {
     public enum State: Hashable, Sendable {
         case pending
         case recorded
-        /// The expense went to Trash with the person's reason. The list is open again.
         case reversed(reason: String, at: Date)  // swiftlint:disable:this identifier_name
     }
 
     public let id: UUID
     public let operationID: UUID
     public let eventID: EntityID<LedgerEvent>
-    /// The explicit actual amount, in the currency of the account unit.
     public var amount: Money
     public var unit: EntityID<AccountUnit>
     public var date: FinancialDate
-    /// The list estimate at checkout. Nil when the estimate was incomplete.
     public var estimate: Money?
     public var state: State
     public let createdAt: Date
@@ -76,15 +65,11 @@ public struct NativeShoppingCheckout: Hashable, Sendable, Identifiable {
 
 public struct NativeShoppingList: Hashable, Sendable, Identifiable {
     public let id: UUID
-    /// From 1 through 80 characters.
     public var name: String
     public var note: String?
-    /// The currency of item prices, discounts, and the estimate.
     public var currency: Currency
     public var items: [NativeShoppingItem]
-    /// A checkout whose expense may not be recorded yet.
     public var pendingCheckout: NativeShoppingCheckout?
-    /// Recorded and reversed checkouts, oldest first. At most one is recorded.
     public var checkouts: [NativeShoppingCheckout]
     public var archived: Bool
     public let createdAt: Date
@@ -105,12 +90,9 @@ public struct NativeShoppingList: Hashable, Sendable, Identifiable {
         self.createdAt = createdAt
     }
 
-    /// The checkout that is recorded and not reversed.
     public var recordedCheckout: NativeShoppingCheckout? { checkouts.last { $0.state == .recorded } }
 }
 
-/// A weekend budget window. Spending is the recorded expense between its dates in its category. The window can
-/// name the savings goal that it protects and the habit that it follows; neither link moves money.
 public struct NativeWeekendWindow: Hashable, Sendable, Identifiable {
     public let id: UUID
     public var name: String
@@ -118,7 +100,6 @@ public struct NativeWeekendWindow: Hashable, Sendable, Identifiable {
     public var budget: Money?
     public var category: EntityID<VeyrandiCore.Category>?
     public var goal: EntityID<SavingsGoal>?
-    /// A habit of the same life book.
     public var habit: EntityID<HabitRule>?
     public var archived: Bool
 
@@ -142,7 +123,6 @@ public enum NativePlanStatus: String, Hashable, Sendable, CaseIterable {
     case draft, active, onHold, completed, cancelled
 }
 
-/// The wishlist state of a purchase plan. Bought always names a confirmed record.
 public enum NativeWishlistState: Hashable, Sendable {
     case wanted
     case postponed
@@ -150,7 +130,6 @@ public enum NativeWishlistState: Hashable, Sendable {
     case bought(event: EntityID<LedgerEvent>)
 }
 
-/// A plan for a purchase or an expense. It moves no money; a later estimate edit never changes a linked record.
 public struct NativePlan: Hashable, Sendable, Identifiable {
     public let id: UUID
     public var name: String
@@ -161,25 +140,19 @@ public struct NativePlan: Hashable, Sendable, Identifiable {
     public var estimate: Money?
     public var category: EntityID<VeyrandiCore.Category>?
     public var note: String?
-    /// Only a purchase plan has a wishlist state.
     public var wishlist: NativeWishlistState?
     public var costs: [NativePlanCost]
     public var stages: [NativePlanStage]
     public var options: [NativePlanOption]
     public var selectedOption: EntityID<PlanVariant>?
-    /// The months that a monthly or yearly cost counts over, 1 to 120. Options compare over this one horizon.
     public var horizonMonths: Int
     public var payments: [NativePlanPayment]
-    /// The ledger funding owner of this plan. The ledger creates it with the first assignment.
     public var fundingTarget: EntityID<FundingTarget>
     public var history: [NativePlanLifecycleEntry]
-    /// The costs the user confirmed as delivered or done. A payment never proves this.
     public var fulfilledCosts: Set<EntityID<CostComponent>>
-    /// The stages the user waived. Completion needs each required stage paid or waived.
     public var waivedStages: Set<EntityID<PaymentStage>>
     public var scenarios: [NativePlanScenario]
     public var quote: NativePlanQuote
-    /// Saved estimate changes, oldest first.
     public var revisions: [NativePlanEstimateRevision]
     public var priority: NativePlanPriority
     public let createdAt: Date
@@ -225,9 +198,6 @@ public struct NativePlan: Hashable, Sendable, Identifiable {
     }
 }
 
-/// The life tools of one book: shopping lists, weekend windows, plans, jobs, habits, and owned items.
-/// A save replaces the whole book with an expected revision. Only a shopping checkout moves money, through a reviewed
-/// ledger command.
 public struct NativeLifeBook: Hashable, Sendable {
     public var shoppingLists: [NativeShoppingList]
     public var weekendWindows: [NativeWeekendWindow]
@@ -255,14 +225,12 @@ public struct NativeLifeBook: Hashable, Sendable {
         self.revision = revision
     }
 
-    /// The same contents with another revision, for a store that accepts a save.
     public func with(revision: Int) -> Self {
         var copy = self
         copy.revision = revision
         return copy
     }
 
-    /// Checks names, amounts, currencies, unique identities, and the rules of items, checkouts, and plans.
     public func validate() throws {
         guard revision >= 0 else { throw DomainValidationError.invalidValue("life book revision") }
         try NativeLifeRules.unique(shoppingLists.map(\.id))
@@ -300,7 +268,6 @@ public struct NativeLifeBook: Hashable, Sendable {
     }
 }
 
-/// Reads and saves the life book of one space. A save with a stale revision fails with a conflict.
 public protocol NativeLifeBookStore: Sendable {
     func read() async throws -> NativeLifeBook
     func save(_ book: NativeLifeBook, expectedRevision: Int) async throws -> NativeLifeBook

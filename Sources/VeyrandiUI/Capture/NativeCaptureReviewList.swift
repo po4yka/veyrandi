@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Review drafts: the summary sentence, one card per item, and Save selected. Nothing saves before Save selected.
     struct NativeCaptureReviewList: View {
         @Bindable var session: NativeCaptureSession
         let today: FinancialDate
@@ -18,7 +17,6 @@
             List {
                 header
                 account
-                // The image shows every amount, so hidden mode does not show it.
                 if let image, !hidden {
                     Section {
                         Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 220)
@@ -34,7 +32,6 @@
                 }
                 if !session.notUnderstood.isEmpty { notUnderstood }
                 Section {
-                    // Text sources keep an editor; an image or a file is chosen again from the input step.
                     if session.source == .text || session.source == .voice {
                         Button {
                             session.editInput()
@@ -171,7 +168,6 @@
         }
     }
 
-    /// One draft card: the check, the values, the category, the From quote, and what needs a decision.
     struct NativeCaptureCardView: View {
         @Bindable var session: NativeCaptureSession
         let card: NativeCaptureCard
@@ -263,7 +259,6 @@
             .disabled(session.busy || session.isLocked(card))
         }
 
-        /// The Planned and Recorded answers of an invoice, and the Planned answer of a clear repeat.
         private var answers: some View {
             HStack {
                 if NativeCaptureReview.canPlan(card) {
@@ -331,7 +326,6 @@
             } else if let money {
                 Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
             } else if let value = card.item.amount {
-                // The exact extracted value with its currency: this card says that the amount cannot be saved as it is.
                 Text(
                     verbatim: value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...38)))
                         + (card.item.currencyCode.map { "\u{00A0}" + $0 } ?? "")
@@ -347,7 +341,6 @@
             return NativeFinancialDay.display(date)?.formatted(style) ?? ""
         }
 
-        /// The source passage in the tint fill of a selected card ring, with the label color for the text.
         private var quote: AttributedString {
             var value = AttributedString(Localizer(locale: locale)("From:") + " ")
             value.foregroundColor = .secondary
@@ -358,7 +351,6 @@
             return value
         }
 
-        /// A repeat makes a plan, so this review saves no record for it. The form records one payment on request.
         private var repeatMessage: LocalizedStringKey {
             switch card.item.repeatRule {
             case .weekly: "Repeats every week. Edit it in the form to record one payment."
@@ -384,7 +376,6 @@
         }
     }
 
-    /// The existing record of a duplicate question. Hidden mode masks the name and leaves the amount out.
     enum NativeCaptureDuplicateText {
         static func record(
             _ name: String, _ date: FinancialDate, _ amount: Money, hidden: Bool, locale: Locale

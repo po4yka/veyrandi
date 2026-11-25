@@ -5,8 +5,6 @@
     import VeyrandiCore
 
     extension NativeShoppingCheckoutSheet {
-        /// Saves the pending checkout, retains the reviewed expense, commits it, and saves the recorded checkout. A
-        /// retry repeats only the steps that did not complete, with the same command.
         func record() async {
             guard let prepared, !busy else { return }
             busy = true
@@ -30,7 +28,6 @@
                 return failed()
             }
             unknown = false
-            // A failed list save leaves the pending checkout; the list page finishes it from the recorded event.
             _ = await session.update { try $0.completeCheckout(listID: list.id) }
             saved = true
         }
@@ -44,7 +41,6 @@
             }
         }
 
-        /// Abandons the retained review and the pending checkout, so the person can review the checkout again.
         func reviewAgain() async {
             guard let prepared, !busy else { return }
             busy = true

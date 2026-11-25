@@ -197,8 +197,6 @@ struct FXTransportTests {
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
         let transport = try transport(limit: 32_000_000)
-        // Machine load only adds time, so the fastest attempt measures the transport.
-        // A byte-at-a-time read of this body stays over the limit on every attempt.
         let limit = Duration.seconds(1)
         let clock = ContinuousClock()
         var fastest = Duration.seconds(3_600)
@@ -257,7 +255,6 @@ struct FXTransportTests {
     }
 }
 
-/// The chunks that a transport reported, in order.
 private final class ChunkLog: @unchecked Sendable {
     private let lock = NSLock()
     private var chunks: [Data] = []

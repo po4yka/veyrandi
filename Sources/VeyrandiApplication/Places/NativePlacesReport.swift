@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// One place on the map. `total` is `nil` when a record of the place has no accepted value.
 public struct NativePlaceRow: Hashable, Sendable, Identifiable {
     public struct LeadingCategory: Hashable, Sendable {
         public let id: EntityID<VeyrandiCore.Category>
@@ -17,14 +16,11 @@ public struct NativePlaceRow: Hashable, Sendable, Identifiable {
     public let isEstimated: Bool
     public let recordCount: Int
     public let latestRecord: FinancialDate
-    /// The largest category of the place. `nil` when no record of it has one.
     public let category: LeadingCategory?
-    /// Records of the place also have another category, so the card says "Mostly".
     public let hasOtherCategories: Bool
     public let events: [EntityID<LedgerEvent>]
 }
 
-/// The expense of one reason why records are not on the map.
 public struct NativePlacesUnmapped: Hashable, Sendable {
     public var isEmpty: Bool { count < 1 }
 
@@ -39,20 +35,16 @@ public struct NativePlacesFilterOption<Value: Hashable & Sendable>: Hashable, Se
     public let name: String
 }
 
-/// The places report of one Analytics scope. The places and Not on the map add up to the expense of the scope.
 public struct NativePlacesReport: Hashable, Sendable {
     public let covered: FinancialDateRange
     public let places: [NativePlaceRow]
-    /// The part of the expense spent at the places on the map.
     public let total: ExactQuantity?
     public let isEstimated: Bool
     public let noPlace: NativePlacesUnmapped
     public let noMapPosition: NativePlacesUnmapped
-    /// The expense of the scope: the places and both reasons of Not on the map.
     public let expense: ExactQuantity?
     public let usesConversion: Bool
     public let status: NativeAnalyticsStatus
-    /// The accounts and categories with expense in the scope, and the selected filter when another period has none.
     public let filterAccounts: [NativePlacesFilterOption<Account>]
     public let filterCategories: [NativePlacesFilterOption<VeyrandiCore.Category>]
     public let gaps: [String]
@@ -62,8 +54,6 @@ public struct NativePlacesReport: Hashable, Sendable {
 }
 
 extension NativePlacesReport {
-    /// The report for hidden mode: every place has one neutral name and no address or category, and the newest record
-    /// comes first, because the usual order ranks the places by spending. The positions stay on the map.
     public func hidingPlaces(named name: String) -> NativePlacesReport {
         let neutral = places.map {
             NativePlaceRow(
@@ -82,7 +72,6 @@ extension NativePlacesReport {
 }
 
 public enum NativePlacesProjection {
-    /// `places` is the place store of the space. A record of a place that it does not hold counts as No map position.
     public static func calculate(_ input: NativeAnalyticsInput, places: [Place]) throws -> NativePlacesReport {
         let covered = try input.scope.covered(today: input.today)
         let book = input.read.ledger
@@ -162,7 +151,6 @@ public enum NativePlacesProjection {
             category: leading, hasOtherCategories: Set(spending.map(\.category?.id)).count > 1, events: events)
     }
 
-    /// The categories of a place, largest net expense first, then by identity for a stable order.
     private static func categories(
         _ rows: [FinancialReportRow], unit: NumericUnit
     ) throws -> [(id: EntityID<VeyrandiCore.Category>, total: ExactQuantity)] {
@@ -180,7 +168,6 @@ public enum NativePlacesProjection {
     }
 
     private static func order(_ first: NativePlaceRow, _ second: NativePlaceRow) throws -> Bool {
-        // A place with an unknown total sorts after the places with a known one; identity keeps the order stable.
         switch (first.total, second.total) {
         case (let left?, let right?):
             let order = try left.value.compared(to: right.value)
@@ -192,7 +179,6 @@ public enum NativePlacesProjection {
         return first.id.rawValue.uuidString < second.id.rawValue.uuidString
     }
 
-    /// The net expense of rows whose values are known. Rows with no accepted value add nothing here.
     private static func knownNet(_ rows: [FinancialReportRow], unit: NumericUnit) throws -> ExactQuantity {
         try rows.reduce(ExactQuantity(value: .zero, unit: unit)) { sum, row in
             guard let value = row.value else { return sum }

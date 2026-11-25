@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// Builds an expense-limit budget with day-offset periods for budget engine tests.
 struct BudgetScenario {
     let fixture: FinancialEngineFixture
     let budget: Budget
@@ -22,7 +21,6 @@ struct BudgetScenario {
         reference = .init(spaceID: fixture.metadata.spaceID, id: budget.id)
     }
 
-    /// Adds a period from `start` to `end` days after the fixture day.
     @discardableResult
     mutating func addPeriod(
         _ start: Int, _ end: Int, limit: String? = nil, rollover: BudgetRollover? = nil,
@@ -38,7 +36,6 @@ struct BudgetScenario {
         return period
     }
 
-    /// Adds an account with one unit and an opening balance.
     mutating func addUnit(currency: Currency = .usd) throws -> AccountUnit {
         let account = try Account(metadata: fixture.metadata, name: "Extra \(extraUnits.count)", type: .bank)
         let unit = try AccountUnit(
@@ -52,7 +49,6 @@ struct BudgetScenario {
         return unit
     }
 
-    /// Builds one event with one component and one movement on `unit`, `day` days after the fixture day.
     func event(
         _ purpose: ComponentPurpose, _ amount: String, unit: AccountUnit? = nil, outgoing: Bool = true, day: Int = 0
     ) throws -> LedgerEvent {
@@ -68,7 +64,6 @@ struct BudgetScenario {
             content: LedgerEventContent(components: [component], movements: [movement]))
     }
 
-    /// Returns `event` with `splits` as its classifications.
     func classified(_ event: LedgerEvent, _ splits: [ClassificationSplit]) throws -> LedgerEvent {
         try LedgerEvent(
             id: event.id, metadata: event.metadata, dates: event.dates,
@@ -81,7 +76,6 @@ struct BudgetScenario {
         try BudgetRule(metadata: metadata(state), budget: reference, rank: rank, selection: selection)
     }
 
-    /// Returns fixture metadata in `state`.
     func metadata(_ state: LifecycleState) throws -> RecordMetadata {
         try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt, state: state)

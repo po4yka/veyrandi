@@ -3,8 +3,6 @@ extension AssetPositionInput {
         ScopedReference(spaceID: position.metadata.spaceID, id: position.id)
     }
 
-    /// Every supplied cost and treatment must belong to an effective record of the right kind in this input.
-    /// A mis-keyed value would otherwise be dropped silently and the holding would report a wrong basis.
     func requireSideInputKeys() throws {
         let movementIDs = Set(movements.filter { $0.metadata.state.hasFinancialEffect }.map(\.id))
         guard movementCosts.keys.allSatisfy(movementIDs.contains) else {
@@ -37,8 +35,6 @@ extension AssetPositionInput {
         }
     }
 
-    /// The records a calculation captures for this input, including every supplied cost and treatment,
-    /// so a change of a side value changes the captured evidence.
     func capturedRecords() throws -> [CalculationInputRevision] {
         try CapitalArithmetic.inputs([position]) + CapitalArithmetic.inputs([asset]) + CapitalArithmetic.inputs(events)
             + CapitalArithmetic.inputs(accountUnits)

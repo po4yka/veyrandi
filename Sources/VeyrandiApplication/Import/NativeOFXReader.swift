@@ -1,9 +1,6 @@
 public import Foundation
 import VeyrandiCore
 
-/// Reads OFX and QFX statements in SGML (version 1) or XML (version 2) form: one row per `STMTTRN`, with its
-/// `FITID` as the row identity. The account number is never read. A file with two or more statements gets Account
-/// and Account type columns with synthetic names, such as `Checking 1` and `Card 2`.
 public enum NativeOFXReader {
     static let headers = ["Date", "Amount", "Currency", "Payee", "Memo", "Type", "Account", "Account type"]
 
@@ -14,7 +11,6 @@ public enum NativeOFXReader {
         var transactions: [[String: String]] = []
     }
 
-    /// `encoding` is the person's choice for a file whose header states no character set.
     public static func read(
         _ data: Data, name: String, encoding: NativeTextEncoding? = nil
     ) throws -> NativeBankFileTable {
@@ -50,9 +46,6 @@ public enum NativeOFXReader {
             encoding: encoding)
     }
 
-    /// Text that is not UTF-8 is read in the character set of the header: `CHARSET:1252` or an ISO-8859-1 XML
-    /// declaration is Western text, so `Café` does not become Cyrillic, and ISO-8859-15 has the euro sign at 0xA4.
-    /// Such a file leaves no choice, so its encoding is nil. Other files use the shared table decoding.
     static func decode(
         _ data: Data, encoding: NativeTextEncoding? = nil
     ) throws -> (text: String, encoding: NativeTextEncoding?) {
@@ -72,7 +65,6 @@ public enum NativeOFXReader {
         return (decoded.text, decoded.encoding)
     }
 
-    /// Tokens are `<TAG>value`, `<TAG>`, and `</TAG>`; SGML leaf elements have no end tag.
     static func parse(_ text: String) -> [Statement] {
         var parser = Parser()
         let body = text.range(of: "<OFX", options: .caseInsensitive).map { String(text[$0.lowerBound...]) } ?? text
@@ -89,8 +81,6 @@ public enum NativeOFXReader {
         var statements: [Statement] = []
         var current: Statement?
         var transaction: [String: String]?
-        /// The open currency aggregate of a transaction. `CURRENCY` states the currency of TRNAMT;
-        /// `ORIGCURRENCY` states a source currency while TRNAMT stays in CURDEF.
         var aggregate: String?
 
         mutating func read(tag: String, value: String) {
@@ -113,8 +103,6 @@ public enum NativeOFXReader {
             }
         }
 
-        /// Reads the statement currency, the account type, and the currency aggregates.
-        /// Returns true when the tag is one of them.
         private mutating func readStatementFields(tag: String, value: String) -> Bool {
             switch tag {
             case "CURDEF": current?.currency = value.uppercased()
@@ -137,7 +125,6 @@ public enum NativeOFXReader {
         }
     }
 
-    /// `20261005120000.000[+4:GET]` becomes `2026-10-05`. A value without eight digits stays as read.
     static func date(_ value: String) -> String {
         let digits = value.prefix(8)
         guard digits.count == 8, digits.allSatisfy(\.isNumber) else { return value }

@@ -3,7 +3,6 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Account and record-context editors own one immutable review until its outcome is resolved.
 @MainActor @Observable
 public final class NativeCorrectionSubmission {
     public let ledger: NativeLedgerSession
@@ -39,15 +38,12 @@ public final class NativeCorrectionSubmission {
         return isRetained
     }
     public func submit(at instant: Date) async {
-        // The ledger waits for a load in progress. A save that it refuses is shown, not dropped.
         guard !isSubmitting, !saved, isRetained, let pending else { return }
         isSubmitting = true
         defer { isSubmitting = false }
         saved = await ledger.commit(pending.command, expectedBasis: pending.basis, at: instant, origin: origin)
         failure = saved ? nil : ledger.failure ?? .save
     }
-    /// The form closes. A review that was not saved does not stay in Unfinished changes; an unknown outcome keeps
-    /// it, because only the exact command can settle it.
     public func close() async {
         guard !saved, !isSubmitting, let review = pending, failure != .unknownOutcome else { return }
         if await ledger.releaseUnsaved(review.command, expectedBasis: review.basis) == .saved { saved = true }

@@ -1,7 +1,6 @@
 import Foundation
 
 extension LedgerCommandWorkingRead {
-    /// Removes the trade records from the holding and moves the cash event to a trash group of this command.
     mutating func acceptInvestmentReversal(
         _ value: ReviewedInvestmentReversal, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
@@ -27,8 +26,6 @@ extension LedgerCommandWorkingRead {
         trash.append(try LedgerTrashEntry(group: group, priorEvents: [projection.event]))
     }
 
-    /// The cash of a reversed trade or distribution returns only through a reviewed command, so Trash cannot
-    /// restore it alone.
     func requireRestorableOutsideInvestments(_ entry: LedgerTrashEntry) throws {
         let ids = Set(entry.priorEvents.map(\.id))
         let tradeCash = holdings.contains { plan in plan.records.trades.contains { ids.contains($0.cashEvent.id) } }
@@ -43,7 +40,6 @@ extension LedgerCommandWorkingRead {
         }
     }
 
-    /// Marks the action, its added lot and the cash of a distribution removed, and keeps them in history.
     mutating func acceptInvestmentActionReversal(
         _ value: ReviewedInvestmentActionReversal, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
@@ -117,7 +113,6 @@ extension LedgerCommandWorkingRead {
 }
 
 extension LedgerBook {
-    /// One action keeps one review and its reason in the detailed history.
     func requireInvestmentActionAlone(_ command: LedgerCommand) throws {
         for case .reviewedInvestmentAction(let review) in command.operations {
             guard command.operations.count == 1, command.detailedHistory, command.reason == review.reason else {

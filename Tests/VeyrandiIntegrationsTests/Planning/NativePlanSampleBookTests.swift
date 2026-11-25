@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A plan against the stored example book: its subscriptions in a scenario, and a release after a reopened store.
 struct NativePlanSampleBookTests {
     private struct Store {
         let root: URL
@@ -40,7 +39,6 @@ struct NativePlanSampleBookTests {
         }
     }
 
-    /// Music 9.99 on 28 September, storage 2.99 on 3 October and the domain 23.91 on 7 October fall in one month.
     @Test func aScenarioCountsEachSubscriptionPaymentOnce() async throws {
         let store = try await Store()
         defer { try? FileManager.default.removeItem(at: store.root) }

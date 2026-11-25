@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiApplication
 
-/// The last version whose notes the person saw. The namespace separates isolated test stores.
 struct NativeWhatsNewStore {
     private let defaults: UserDefaults
     private let key: String
@@ -17,7 +16,6 @@ struct NativeWhatsNewStore {
 }
 
 extension NativeReleaseNotes {
-    /// The version of the running app.
     static var currentVersion: String? {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
     }

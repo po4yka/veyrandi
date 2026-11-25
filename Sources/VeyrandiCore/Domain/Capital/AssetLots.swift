@@ -72,13 +72,11 @@ public enum CorporateActionKind: Hashable, Sendable {
     case distribution(perUnit: Money)
     case conversion(target: ScopedReference<Asset>, ratio: ExactDecimal)
     case quantityAdjustment(position: ScopedReference<AssetPosition>, increase: Bool, quantity: ExactDecimal)
-    /// The exact cash one position received. The amount is what the owner received, so ownership does not scale it.
     case positionDistribution(
         position: ScopedReference<AssetPosition>, amount: Money, cashEvent: ScopedReference<LedgerEvent>)
 }
 
 extension CorporateActionKind {
-    /// Actions that change the held quantity do not commute, so two of them on one date have no defined order.
     var changesQuantity: Bool {
         switch self {
         case .distribution, .positionDistribution: false
@@ -125,8 +123,6 @@ public struct CorporateAction: DomainEntity, Hashable, Sendable {
 }
 
 extension CorporateAction {
-    /// A quantity adjustment and a received distribution name one position. Every other action applies to all
-    /// positions of its asset.
     public func applies(to position: ScopedReference<AssetPosition>) -> Bool {
         switch kind {
         case .quantityAdjustment(let named, _, _), .positionDistribution(let named, _, _): named == position

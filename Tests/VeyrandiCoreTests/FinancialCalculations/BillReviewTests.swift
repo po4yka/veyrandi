@@ -3,7 +3,6 @@ import Testing
 import VeyrandiCore
 
 @Suite struct BillReviewTests {
-    // F490
     @Test func billActualAfterCutoffReturnsGapNotThrow() throws {
         let fixture = try LifeReviewFixture()
         let future = try FinancialDate(year: 2026, month: 10, day: 10)
@@ -23,7 +22,6 @@ import VeyrandiCore
         #expect(result.gaps.isEmpty)
     }
 
-    // G-life-2
     @Test func twoBillsCannotOverClaimOneReceivableDebt() throws {
         let fixture = try LifeReviewFixture()
         let debt = try fixture.debt(principal: "100")
@@ -56,7 +54,6 @@ import VeyrandiCore
         }
     }
 
-    // F818
     @Test func receivedAndForgivenSettlementsCannotExceedTheShare() throws {
         let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
@@ -177,7 +174,6 @@ import VeyrandiCore
         }
     }
 
-    // F470
     @Test func removedShareOfAnotherBillIsRejected() throws {
         let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
@@ -218,7 +214,6 @@ import VeyrandiCore
         #expect(result.value?.receivable.value == (try ExactRational(ExactDecimal("40"))))
     }
 
-    // F469
     @Test(arguments: [("60", "60", false), ("40", "60", true)])
     func twoBillsCannotOverClaimOneRepaymentComponent(_ first: String, _ second: String, _ valid: Bool) throws {
         let fixture = try LifeReviewFixture()
@@ -242,7 +237,6 @@ import VeyrandiCore
         }
     }
 
-    // G-life-1
     @Test(arguments: [("40", true), ("41", false)])
     func balancedLinkedReceiptIsAValidRepaymentActual(_ claim: String, _ valid: Bool) throws {
         let fixture = try LifeReviewFixture()
@@ -280,7 +274,6 @@ import VeyrandiCore
         }
     }
 
-    // G-life-4
     @Test func missingAcceptedRateIsNotACurrencyMismatch() throws {
         let fixture = try LifeReviewFixture()
         let (euroAccount, euro) = try fixture.eurUnit()
@@ -297,7 +290,6 @@ import VeyrandiCore
         }
     }
 
-    // F482
     @Test(arguments: [(["40.09"], true), (["40.10"], false), (["20.05", "20.04"], true)])
     func foreignClaimIsQuantizedToTheComponentMinorUnits(_ claims: [String], _ valid: Bool) throws {
         let fixture = try LifeReviewFixture()
@@ -318,7 +310,6 @@ import VeyrandiCore
         }
     }
 
-    // F477
     @Test func participantRowsDoNotDependOnShareInputOrder() throws {
         let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
@@ -335,7 +326,6 @@ import VeyrandiCore
         #expect(order == order.sorted())
     }
 
-    // F468
     @Test func receivedAndForgivenTotalsCloseTheCostIdentity() throws {
         let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
@@ -385,7 +375,6 @@ import VeyrandiCore
         #expect(value.forgivenTotal.value == (try ExactRational(ExactDecimal("5"))))
     }
 
-    // F481
     private func dispute(
         _ share: BillShare, _ amount: String, fixture: LifeReviewFixture, on date: FinancialDate? = nil
     ) throws -> BillSettlement {

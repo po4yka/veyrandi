@@ -109,7 +109,6 @@ struct NativeSharingInterruptionTests {
         var pending = NativeSpaceAccessRecord(spaceID: records.space, role: .owner, issuedAt: now)
         pending.rotationPending = true
         try other.access.save(pending)
-        // The other owner device rotates between the read and the save of the invitation.
         let otherEngine = other.engine, moment = now
         await cloud.beforeNextSave { _ = try? await otherEngine.sync(at: moment) }
         let link = try await owner.service.invite(

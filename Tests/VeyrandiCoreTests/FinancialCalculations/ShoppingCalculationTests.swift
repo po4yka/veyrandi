@@ -24,7 +24,6 @@ import VeyrandiCore
         #expect(result.coverage == .complete)
     }
 
-    // F808
     private struct Basket {
         let base: FinancialEngineFixture
         let checked: ShoppingItem
@@ -101,7 +100,6 @@ import VeyrandiCore
         let basket = try Basket()
         let result = try basket.calculate([basket.checked, basket.unchecked, basket.trashed, basket.priceless])
         let estimate = try #require(result.value)
-        // Checked: (2 * 10 - 2) * 1.1 = 19.8. Unchecked: 3 * 5 = 15. The trashed item has no effect.
         #expect(estimate.total.value == (try ExactRational(ExactDecimal("34.8"))))
         #expect(estimate.checkedTotal.value == (try ExactRational(ExactDecimal("19.8"))))
         #expect(Set(estimate.estimatedItems) == basket.reference(basket.checked, basket.unchecked))
@@ -114,7 +112,6 @@ import VeyrandiCore
         let result = try basket.calculate(
             [basket.checked, basket.unchecked, basket.trashed, basket.foreign], rates: [basket.rate()])
         let estimate = try #require(result.value)
-        // 10 EUR at 1.1 is 11 USD, and it is checked.
         #expect(estimate.total.value == (try ExactRational(ExactDecimal("45.8"))))
         #expect(estimate.checkedTotal.value == (try ExactRational(ExactDecimal("30.8"))))
         #expect(Set(estimate.estimatedItems) == basket.reference(basket.checked, basket.unchecked, basket.foreign))

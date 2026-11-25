@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Type, category, paying account, website, and reminder of a subscription. None of them changes a charge.
     struct NativeSubscriptionProfileFields: View {
         @Binding var fields: NativeSubscriptionFields
         @Environment(NativeLedgerSession.self) private var ledger
@@ -56,7 +55,6 @@
             }
         }
 
-        /// Active categories that an expense can take, so a charge of this subscription could use them.
         private var categories: [VeyrandiCore.Category] {
             (ledger.book?.catalog.categories ?? [])
                 .filter { $0.metadata.state.isActive && $0.applicability != .income }
@@ -71,7 +69,6 @@
     extension SubscriptionKind {
         var label: LocalizedStringKey { LocalizedStringKey(englishName) }
 
-        /// The type name in the locale, for a chart legend.
         func name(locale: Locale) -> String { Localizer(locale: locale)(String.LocalizationValue(englishName)) }
 
         private var englishName: String {

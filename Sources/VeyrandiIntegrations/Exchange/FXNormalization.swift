@@ -22,8 +22,6 @@ struct FXNormalization {
                 provider: provider ?? source.rawValue, referenceDate: date,
                 kind: kind, publication: publication))
     }
-    /// Checks the registry before it reads the value, so a null, object or bad number for a code that is dropped
-    /// anyway never fails the table. A bad value for a registered code still fails it.
     func quote(
         base: String, code: String, value: @autoclosure () throws -> String,
         nominal: @autoclosure () throws -> String = "1"
@@ -37,8 +35,6 @@ struct FXNormalization {
             value: FXNumeric.decimal(try value(), decimalComma: source == .cbr),
             nominal: FXNumeric.decimal(try nominal(), decimalComma: source == .cbr))
     }
-    /// A dated read may get an earlier publication, because the provider returns its latest one before the day. A
-    /// publication from after the day is a wrong answer and is never filtered into an empty table.
     func requireNotAfterRequestedDay(_ date: FinancialDate) throws {
         if let requestedDate, date > requestedDate { throw FXError.invalidResponse }
     }
@@ -47,7 +43,6 @@ struct FXNormalization {
             source: source, observations: Array(Set(rows)).sorted(by: Self.precedes), retrievedAt: retrievedAt,
             nextUpdateAt: next, unmapped: unmapped.sorted(by: Self.precedes))
     }
-    /// A total order over everything an observation holds, so the table does not depend on set or input order.
     private static func precedes(_ lhs: FXObservation, _ rhs: FXObservation) -> Bool {
         let (left, right) = (lhs.evidence, rhs.evidence)
         return firstDifference([
@@ -81,7 +76,6 @@ struct FXNormalization {
         }
         .joined(separator: ";")
     }
-    /// Orders two values, with nil first. Returns nil when they are equal.
     private static func ordered<T: Comparable>(_ lhs: T?, _ rhs: T?) -> Bool? {
         switch (lhs, rhs) {
         case (nil, nil): return nil
@@ -94,7 +88,6 @@ struct FXNormalization {
         for comparison in comparisons { if let result = comparison() { return result } }
         return false
     }
-    /// 1990-01-01T00:00:00Z. An earlier provider instant is a missing value, not a rate from 1970.
     private static let earliestInstant: Double = 631_152_000
     func stamp(_ value: FXJSON) throws -> Date {
         let text = try value.text

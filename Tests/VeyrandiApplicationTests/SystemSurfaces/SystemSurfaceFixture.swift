@@ -2,11 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Synthetic data for system surface tests. A EUR account "Bank" (EUR 5000.00) and a USD account "Dollars"
-/// (USD 1000.00) open on 1 August 2026. September 2026 has expenses of EUR 40.00 on the 5th, EUR 10.50 on the
-/// 8th, EUR 20.00 on the 9th, and EUR 30.00 on the 22nd, and income of EUR 1000.00 on the 10th. Today is
-/// Thursday 24 September 2026. The plan order of the budgets is a trashed expense-limit budget,
-/// "Food" with a EUR 500.00 limit, and a second expense-limit budget.
 struct SystemSurfaceFixture {
     let pace: NativeBudgetPaceFixture
     let principal = EntityID<LocalIdentity>()
@@ -25,7 +20,6 @@ struct SystemSurfaceFixture {
 
     func day(_ month: Int, _ day: Int) throws -> FinancialDate { try pace.day(month, day) }
 
-    /// A September event of EUR `amount` on the account "Bank".
     func event(
         _ amount: String, _ month: Int, _ day: Int, purpose: ComponentPurpose = .expense, note: String? = nil,
         dollars: Bool = false
@@ -66,7 +60,6 @@ struct SystemSurfaceFixture {
                 accessRevision: .init(spaceID: space, generation: .initial)))
     }
 
-    /// A manual USD to EUR rate of 0.9 that is dated 20 September 2026.
     func dollarRate() throws -> NativeManualRateFact {
         try NativeManualRateFact(
             basis: ExchangeRateBasis(

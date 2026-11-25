@@ -7,7 +7,6 @@ enum CardFundingCapture {
         let context = try FinancialCalculationContext(
             basis: read.funding.basis, cutoff: read.funding.cutoff,
             reportingCurrency: read.funding.reportingCurrency, rates: records.rates)
-        // One capture: each `capturing` call checks and sorts every input captured so far again.
         var inputs = try records.accounts.map {
             try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
         }

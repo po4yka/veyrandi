@@ -1,6 +1,5 @@
 import XCTest
 
-/// Each sheet of the purchase decisions page stays open until the person closes it. An example book.
 @MainActor
 final class NativePurchaseSheetTests: XCTestCase {
     func testAddChallengeStaysOpen() async {
@@ -41,7 +40,6 @@ final class NativePurchaseSheetTests: XCTestCase {
         stays(app.shellElement("native.goal.assignment.form"))
     }
 
-    /// A store with its own account and goal: the example book has a fixed day, and an assignment needs the real day.
     func testFundingFromASkippedWaitCountsAsMoved() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(in: app)
@@ -72,7 +70,6 @@ final class NativePurchaseSheetTests: XCTestCase {
         retain("Decide sheet after the funding", in: app)
     }
 
-    /// Starts a wait, opens it, and takes the actions that change the rows behind the Decide sheet.
     private func skipWait(in app: XCUIApplication) async {
         tap(app.buttons["native.purchases.wait.add"], in: app)
         let name = app.textFields["native.purchases.wait.name"]
@@ -168,7 +165,6 @@ final class NativePurchaseSheetTests: XCTestCase {
         }
     }
 
-    /// The purchase decisions page of a new example book.
     private func purchases(extra: [String] = []) async -> XCUIApplication {
         let app = launchShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"] + extra)
@@ -185,13 +181,11 @@ final class NativePurchaseSheetTests: XCTestCase {
         element.tap()
     }
 
-    /// The element appears and is still there two seconds later: a sheet that closes itself does so at once.
     private func stays(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), file: file, line: line)
         XCTAssertFalse(element.waitForNonExistence(timeout: 2), "The sheet closed itself.", file: file, line: line)
     }
 
-    /// Short drags, because a swipe can carry a row past the visible part of a short list or sheet.
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         let lower = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.6))
         let upper = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.35))

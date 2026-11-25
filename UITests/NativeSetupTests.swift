@@ -1,6 +1,5 @@
 import XCTest
 
-/// The first persistent account journey, on an isolated fresh test store.
 @MainActor
 final class NativeSetupTests: XCTestCase {
     func testFirstLaunchRequiresCurrencyAndAccountBeforeDashboard() {

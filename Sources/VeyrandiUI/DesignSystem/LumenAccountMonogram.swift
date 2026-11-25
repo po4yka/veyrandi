@@ -1,11 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The first letter of an account name in the palette tint on a soft wash. The mark has no color of its own:
-    /// the identity colors belong to the categories, and a category color on an account would read as a link
-    /// between them. An empty name (hidden mode, where each name starts with the same word) shows the wallet symbol.
-    /// The mark is decorative to VoiceOver: the row reads the name. A caller applies
-    /// `.dynamicTypeSize(...LumenAccountMonogram.largest)`, so that the name keeps the width at accessibility sizes.
     struct LumenAccountMonogram: View {
         let name: String
         @Environment(\.nativePalette) private var palette
@@ -13,7 +8,6 @@
         @Environment(\.locale) private var locale
         @ScaledMetric(relativeTo: .body) private var side: CGFloat = 40
 
-        /// The first letter or digit of the name; a name with neither shows the wallet symbol.
         private var letter: String? {
             name.first(where: { $0.isLetter || $0.isNumber }).map { String($0).uppercased(with: locale) }
         }
@@ -34,7 +28,6 @@
             .accessibilityHidden(true)
         }
 
-        /// The largest text size of the mark and of a mark that stands in its place.
         static let largest = DynamicTypeSize.xxxLarge
     }
 

@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiApplication
 
-/// A model that implements only readiness and one conversation turn, so it takes the defaults of the protocol.
 private struct MinimalAnalysisModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness { .unavailable(.disabled) }
 

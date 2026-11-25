@@ -10,7 +10,6 @@ extension LedgerRestoreMapper {
         }
     }
 
-    /// A retained snapshot keeps its date and figures in the restored book.
     func capitalSnapshotRecord(_ value: CapitalSnapshot) throws -> CapitalSnapshot {
         try .init(
             id: id(value.id), metadata: metadata(value.metadata), date: value.date, origin: value.origin,

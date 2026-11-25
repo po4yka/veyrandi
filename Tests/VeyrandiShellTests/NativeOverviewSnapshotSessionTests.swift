@@ -44,7 +44,6 @@ struct NativeOverviewSnapshotSessionTests {
 }
 
 enum OverviewRouteFixture {
-    /// A calculated Overview result of an empty ledger for October 2026.
     static func emptySnapshot() throws -> NativeOverviewSnapshot {
         let space = SpaceID()
         let basis = try CalculationReadBasis(

@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A resumed draft whose account is archived says so and offers the account choice; nothing switches silently.
     struct NativeEntryArchivedAccountBanner: View {
         let entry: NativeEntrySession
         @Environment(\.amountsHidden) private var hidden
@@ -41,7 +40,6 @@
         }
     }
 
-    /// A saved record on the same day with the same account, type and amount. The hint never blocks Save.
     struct NativeEntryDuplicateHint: View {
         let entry: NativeEntrySession
         @Environment(\.locale) private var locale
@@ -64,8 +62,6 @@
         }
     }
 
-    /// The six categories of the kind that the records of the last 90 days use most, as chips. The picker below
-    /// holds All.
     struct NativeEntryCategoryChipRow: View {
         let entry: NativeEntrySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -104,7 +100,6 @@
         }
     }
 
-    /// The Saved level: the payee once, then the signed amount as one unit on its own line.
     struct NativeEntrySavedSummary: View {
         let entry: NativeEntrySession
         @Environment(\.locale) private var locale

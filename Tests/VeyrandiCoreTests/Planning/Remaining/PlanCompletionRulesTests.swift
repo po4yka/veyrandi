@@ -4,7 +4,6 @@ import VeyrandiCore
 struct PlanCompletionRulesTests {
     private let due = "100"
 
-    /// A required cost with one payment stage whose obligation has the given calendar status.
     private struct Scenario {
         let fixture: RemainingPlanFixture
         let cost: CostComponent
@@ -40,7 +39,6 @@ struct PlanCompletionRulesTests {
             case .paid: covered = try coverage("100")
             case .waived: settlement = try .init(waived: money("100"))
             case .cancelled: settlement = try .init(cancelled: money("100"))
-            // Covered 60 and waived 40: nothing remains and nothing is cancelled.
             case .settled:
                 covered = try coverage("60")
                 settlement = cancelled ? try .init(cancelled: money("40")) : try .init(waived: money("40"))
@@ -84,7 +82,6 @@ struct PlanCompletionRulesTests {
         }
     }
 
-    // F831: a required stage completes only when it is paid, waived or settled without cancelled or remaining amounts.
     @Test(arguments: [
         ObligationCalendarStatus.unpaid, .partial, .paid, .waived, .cancelled, .settled, .inactive,
     ])
@@ -96,7 +93,6 @@ struct PlanCompletionRulesTests {
         #expect(result.value?.unsettledStages == (passes.contains(status) ? [] : [scenario.stage.id]))
     }
 
-    // F442: a trashed obligation cannot settle a stage, even when its stale calendar item reads as paid.
     @Test func trashedStageObligationDoesNotSettleItsStage() throws {
         let scenario = try Scenario(status: .paid)
         var records = try scenario.records()
@@ -117,7 +113,6 @@ struct PlanCompletionRulesTests {
         #expect(result.value?.unsettledStages == [scenario.stage.id])
     }
 
-    // F460: the stage obligation is a captured read input and the decision sets are part of the result.
     @Test func resultCapturesTheStageObligationAndListsTheDecisionSets() throws {
         let scenario = try Scenario(status: .paid)
         var records = try scenario.records()
@@ -154,7 +149,6 @@ struct PlanCompletionRulesTests {
         }
     }
 
-    // F441: a trashed required milestone has no financial effect and does not block.
     @Test func trashedRequiredMilestoneDoesNotBlockCompletion() throws {
         let scenario = try Scenario(status: .paid)
         var records = try scenario.records()
@@ -214,7 +208,6 @@ struct PlanCompletionRulesTests {
         #expect(result.value?.missingFulfilment == [])
     }
 
-    // F425: only costs of selected variants with financial effect can block completion.
     @Test func costOfAnUnselectedVariantDoesNotBlockCompletion() throws {
         let scenario = try Scenario(status: .paid)
         let alternative = try PlanVariant(

@@ -38,7 +38,6 @@
             #expect(descriptor.series[0].dataPoints[1].label == "September 2, 2026, Expense, −12.34 euros")
             #expect(descriptor.series[1].dataPoints[0].label == "September 1, 2026, Income, 3,410.00 euros")
             #expect(descriptor.yAxis?.range == -12.34...3410)
-            // Interpolated audio coordinates cannot borrow another day's financial label.
             #expect(descriptor.yAxis?.valueDescriptionProvider(750) == "EUR")
         }
 

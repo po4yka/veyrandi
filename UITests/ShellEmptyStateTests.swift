@@ -1,18 +1,14 @@
 import XCTest
 
-/// Reaches and reads the current native empty-month and no-budget phrases at the largest accessibility text size.
 @MainActor
 final class ShellEmptyStateTests: XCTestCase {
     func testEnglishNoMatchingRecordsIsFullyRendered() async throws {
-        // A book with no record shows the empty month, with no image, since the month stepper (`663b39b3`).
         let month = Date.now.formatted(.dateTime.year().month(.abbreviated).locale(Locale(identifier: "en_US_POSIX")))
         try await assertRootTitle(
             .transactions, arguments: ShellLaunch.english, title: "No records in \(month)", language: "en-US")
     }
 
     func testRussianNoBudgetIsFullyRendered() async throws {
-        // An empty book has no Budgets block (`44c16e24`), so "No budget yet" is not on the page. The empty phrase
-        // of Planning is the one of the Upcoming block.
         try await assertRootTitle(
             .planning, arguments: ShellLaunch.russian, title: "Предстоящих платежей нет", language: "ru-RU")
     }
@@ -42,8 +38,6 @@ final class ShellEmptyStateTests: XCTestCase {
                 let message = app.staticTexts[title].firstMatch
                 let nativeScroll = app.collectionViews.matching(identifier: root.acceptedContentIdentifier).firstMatch
                 let scroll = nativeScroll.exists ? nativeScroll : nil
-                // A rotation returns the list to its top, and the lazy list builds a row only near the window.
-                // Slow drags stop where they end, so the row stays in the tree.
                 for _ in 0..<12 where !message.waitForExistence(timeout: 1) { dragTowardEnd(in: app) }
                 XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
                 XCTAssertEqual(message.label, title)
@@ -59,13 +53,11 @@ final class ShellEmptyStateTests: XCTestCase {
         }
     }
 
-    /// Reaches the native text and returns the unobscured viewport for the complete rendered-phrase check.
     private func revealRootText(_ text: XCUIElement, in scroll: XCUIElement?, app: XCUIApplication) throws -> CGRect {
         var frames: [String] = []
         var previous: CGRect?
         for _ in 0..<6 {
             let viewport = rootViewport(in: scroll, app: app)
-            // A row that left the lazy list has no frame; it is further down.
             guard text.exists else {
                 frames.append("text: not in the list; unobscured viewport: \(viewport)")
                 dragTowardEnd(in: app)
@@ -83,8 +75,6 @@ final class ShellEmptyStateTests: XCTestCase {
             guard scroll != nil, !viewport.isEmpty else { break }
             let moveUp = frame.maxY > viewport.maxY
             let overflow = moveUp ? frame.maxY - viewport.maxY : viewport.minY - frame.minY
-            // The search field in the navigation bar returns after a drag that hides less than half of it. In a
-            // short landscape viewport a short drag then moves nothing, so the next drag has the full length.
             let stuck = frame == previous
             previous = frame
             let distance =

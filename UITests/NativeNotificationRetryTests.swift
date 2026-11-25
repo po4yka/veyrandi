@@ -1,6 +1,5 @@
 import XCTest
 
-/// The isolated App test composition fails its initial Settings preference read, then uses the real store.
 @MainActor
 final class NativeNotificationRetryTests: XCTestCase {
     func testInitialLoadFailureRetryInitializesAcceptedEditorAndAllowsExplicitSave() async {
@@ -37,7 +36,6 @@ final class NativeNotificationRetryTests: XCTestCase {
         XCTAssertEqual(daily.value as? String, "0")
         let zone = app.shellElement("native.settings.dailyLoggingZone")
         XCTAssertTrue(zone.isEnabled)
-        // A new book takes the zone of the device, and a field without an edit follows the accepted settings.
         let zoneText = zone.label + " " + (zone.value as? String ?? "")
         XCTAssertTrue(zoneText.contains(TimeZone.current.identifier), zoneText)
         let time = app.shellElement("native.settings.dailyLoggingTime")

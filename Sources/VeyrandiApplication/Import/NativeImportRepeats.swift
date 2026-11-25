@@ -1,11 +1,9 @@
 import Foundation
 import VeyrandiCore
 
-/// How often a Repeat word of a bank file says that a payment comes back.
 public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
     case daily, weekly, monthly, quarterly, yearly
 
-    /// English and Russian Repeat words. They are compared as folded keys.
     private static let words: [Self: [String]] = [
         .daily: ["daily", "every day", "each day", "ежедневно", "каждый день"],
         .weekly: ["weekly", "every week", "each week", "еженедельно", "каждую неделю"],
@@ -14,7 +12,6 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
         .yearly: ["yearly", "annual", "annually", "every year", "each year", "ежегодно", "каждый год"],
     ]
 
-    /// The cadence of a Repeat word, or nil for a word that names none.
     public init?(word: String) {
         let key = NativeImportValues.key(word).trimmingCharacters(in: .whitespaces)
         let match = Self.allCases.first { cadence in
@@ -25,25 +22,20 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
     }
 }
 
-/// A Repeat word of a ready expense row. Only a ticked proposal creates a repeating payment at commit.
 public struct NativeImportRepeatPlan: Hashable, Sendable, Identifiable {
-    /// The row identity of the file.
     public let row: String
     public let name: String
     public let cadence: NativeImportRepeat
-    /// True when the person ticked the proposal. A proposal is off by default.
     public let isOn: Bool
     public var id: String { row }
 }
 
 extension NativeImportEvaluation {
-    /// True when the row has a Repeat word that names no cadence. The row imports as an ordinary record.
     func repeatNotRecognized(_ index: Int) -> Bool {
         let word = cell(.repeat, index)
         return !word.isEmpty && NativeImportRepeat(word: word) == nil
     }
 
-    /// The proposals of the ready expense rows with a known Repeat word and a name for the payment.
     func repeatPlans(_ rows: [NativeImportRow]) -> [NativeImportRepeatPlan] {
         zip(sheet.rows.indices, rows).compactMap { index, row in
             guard row.state == .ready, !row.isIncome, let cadence = NativeImportRepeat(word: cell(.repeat, index))
@@ -57,8 +49,6 @@ extension NativeImportEvaluation {
 }
 
 extension NativeImportRepeat {
-    /// The first payment date: the next date of the cadence after the row date that is on or after today. A row
-    /// dated today therefore does not repeat itself.
     func firstDate(after row: FinancialDate, onOrAfter today: FinancialDate) throws -> FinancialDate {
         switch self {
         case .daily:
@@ -77,7 +67,6 @@ extension NativeImportRepeat {
         }
     }
 
-    /// The schedule that keeps the day of the row. A missing day moves to the last day of the month.
     func schedule(row: FinancialDate) throws -> RecurrenceSchedule {
         switch self {
         case .daily: .daily(every: 1)
@@ -88,7 +77,6 @@ extension NativeImportRepeat {
         }
     }
 
-    /// The same day some months later, or the last day of a shorter month.
     private static func adding(months: Int, to date: FinancialDate) throws -> FinancialDate {
         let total = date.year * 12 + date.month - 1 + months
         let year = total / 12, month = total % 12 + 1
@@ -99,8 +87,6 @@ extension NativeImportRepeat {
 }
 
 extension NativeImportCommand {
-    /// One repeating payment for each ticked proposal, in the same command as the records, so a failed save
-    /// creates no payment.
     func repeatOperations(
         units: [String: AccountUnit], categories: [String: ScopedReference<VeyrandiCore.Category>]
     ) throws -> [LedgerCommandOperation] {

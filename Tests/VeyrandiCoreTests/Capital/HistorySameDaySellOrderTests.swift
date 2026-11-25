@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Two sells on one date. Acceptance allocates the later sell against what the earlier sell left, so the
-/// replay must apply them in the order they were recorded, whatever their IDs.
 struct HistorySameDaySellOrderTests {
     @Test(arguments: [(1, 2), (2, 1)])
     func sameDaySellsReplayInRecordedOrderWhateverTheIDs(earlierRank: Int, laterRank: Int) throws {

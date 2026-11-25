@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The tracking details of a subscription page: type, category, paying account, reminder, the last usage
-    /// answer, and the merchant website. Opening the website asks first; nothing is sent to the merchant.
     struct NativeSubscriptionDetailsSection: View {
         let plan: SubscriptionPlan
         @Environment(NativeLedgerSession.self) private var ledger
@@ -24,7 +22,6 @@
                 } label: {
                     Text.shell("Subscription type")
                 }
-                // Hidden mode shows no category, as the marks do.
                 if !hidden {
                     LabeledContent {
                         if let name = categoryName { Text(verbatim: name) } else { Text.shell("None") }

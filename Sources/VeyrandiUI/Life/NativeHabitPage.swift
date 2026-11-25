@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One habit: its streak and avoided-cost estimate, the slots with their stated results, and pauses.
     struct NativeHabitPage: View {
         let habitID: EntityID<HabitRule>
         @Environment(NativeLedgerSession.self) private var ledger

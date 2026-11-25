@@ -27,7 +27,6 @@ struct NativeConnectorRetentionTests {
             callback: .init(attemptID: pending.connection.attemptID, callbackURL: pending.connection.manifest.callback),
             operationID: UUID())
 
-        // A command of another device sorts before the local command, so the book is rebuilt.
         let other = try SwiftDataLedgerRepository(
             storeURL: fixture.folder.appending(path: "other-device.sqlite"), spaceID: base.space,
             localOwner: base.owner)
@@ -53,7 +52,6 @@ struct NativeConnectorRetentionTests {
                     == authorized)
         }
 
-        // The grant was reviewed under the earlier access revision: the host and the store both refuse it.
         await #expect(throws: DomainValidationError.conflict) {
             try await host.bind(
                 authorized: authorized,
@@ -75,7 +73,6 @@ struct NativeConnectorRetentionTests {
                     connection: bound))
         }
 
-        // A new connection starts under the current access revision, next to the earlier evidence.
         _ = try await host.prepareAuthorization(
             selection: Self.selection, source: current,
             identity: .init(operationID: UUID(), connectionID: UUID(), attemptID: UUID()))
@@ -107,17 +104,14 @@ struct NativeConnectorRetentionTests {
                         attemptID: pending.connection.attemptID, callbackURL: pending.connection.manifest.callback),
                     operationID: UUID()))
         }
-        // Six mutations were accepted with a limit of three: the three receipts of the current states stay.
         let receipts = try await store.receipts(expectedBasis: fixture.source.basis)
         #expect(Set(receipts) == Set(authorizations))
         let started = try #require(first)
         #expect(
             try await store.lookup(operationID: started.original.operationID, expectedBasis: fixture.source.basis)
                 == nil)
-        // The retry of an operation whose receipt left the store changes nothing.
         await #expect(throws: DomainValidationError.conflict) { try await store.accept(started.original) }
         #expect(try await store.connections(expectedBasis: fixture.source.basis).count == 3)
-        // The evidence of each connection starts at its retained receipt and stays valid, also after a reopen.
         let evidence = try await store.provenance(expectedBasis: fixture.source.basis)
         #expect(evidence.receipts.count == 3)
         #expect(evidence.connections.count == 3)

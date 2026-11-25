@@ -5,7 +5,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The active lock gate shows no destination, record, book or draft content.
     @MainActor
     public struct NativeLockView: View {
         @Environment(\.nativePalette) private var palette
@@ -51,8 +50,6 @@
                             reason: Localizer(locale: locale)("Unlock Veyrandi"))
                     }
                 } label: {
-                    // An accessibility size wraps the name to several lines: the icon takes no width,
-                    // and no capsule clips it.
                     Group {
                         if dynamicTypeSize.isAccessibilitySize {
                             unlockTitle

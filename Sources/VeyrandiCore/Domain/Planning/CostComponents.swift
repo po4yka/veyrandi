@@ -13,7 +13,6 @@ public struct CostPricing: Hashable, Sendable {
     ) throws {
         if let quantity, quantity.isNegative { throw DomainValidationError.outOfRange("cost quantity") }
         if let unitPrice { try PlanningValidation.nonnegative(unitPrice) }
-        // The engine prices a component from quantity times unit price, or from the estimate range, never both.
         if quantity != nil, unitPrice == nil {
             throw DomainValidationError.invalidValue("cost quantity without unit price")
         }
@@ -67,8 +66,6 @@ public struct CostComponent: DomainEntity, Hashable, Sendable {
         self.definition = definition
     }
 
-    /// Checks every chain once: a component whose ancestors were verified by an earlier chain stops the walk, and the
-    /// current path detects a cycle. Space and variant are compared per edge, which is transitive along a chain.
     public static func validateHierarchy(_ components: [Self]) throws {
         try PlanningValidation.unique(components.map(\.id))
         let byID = Dictionary(uniqueKeysWithValues: components.map { ($0.id, $0) })

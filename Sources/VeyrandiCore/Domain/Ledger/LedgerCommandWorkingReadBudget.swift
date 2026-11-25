@@ -58,7 +58,6 @@ extension LedgerCommandWorkingRead {
         }
     }
 
-    /// A closed period keeps its definition and its limit moves.
     private static func requireClosedPeriodsKept(_ old: BudgetPlan?, in value: BudgetPlan) throws {
         for closed in old?.periods ?? [] where closed.definition.closedSnapshot != nil {
             guard value.periods.contains(where: { $0.id == closed.id && $0.definition == closed.definition }) else {
@@ -74,7 +73,6 @@ extension LedgerCommandWorkingRead {
 }
 
 extension BudgetLimitMove {
-    /// The financial content of a move, without its revision metadata.
     fileprivate struct Movement: Hashable {
         let id: EntityID<BudgetLimitMove>
         let period: EntityID<BudgetPeriod>

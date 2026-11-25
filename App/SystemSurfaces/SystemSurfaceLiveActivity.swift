@@ -2,8 +2,6 @@ import ActivityKit
 import Foundation
 import VeyrandiApplication
 
-/// Starts, updates, and ends the trip Live Activity from the foreground app. It submits only projected content and
-/// requests no push token. It runs off the main actor, because an activity handle is not sendable.
 enum SystemSurfaceLiveActivity {
     struct Trip: Sendable {
         let tripID: UUID
@@ -11,7 +9,6 @@ enum SystemSurfaceLiveActivity {
         let content: SystemSurfaceTripActivityContent
     }
 
-    /// A new activity starts only while `foreground` is true; a running one is updated or ended in any state.
     @concurrent
     static func apply(_ trip: Trip?, now: Date, timeZone: TimeZone, foreground: Bool) async {
         let running = Activity<TripActivityAttributes>.activities
@@ -35,7 +32,6 @@ enum SystemSurfaceLiveActivity {
         }
     }
 
-    /// The day count changes at midnight, so the content is stale after it.
     private static func nextMidnight(after now: Date, timeZone: TimeZone) -> Date? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone

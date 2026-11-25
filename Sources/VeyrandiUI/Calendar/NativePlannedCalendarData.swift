@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// What the Planned view shows for one read. It is made once, off the main actor, so a body never calculates.
     struct NativePlannedCalendarData: Sendable {
         let today: FinancialDate
         let items: [NativePlannedItem]
@@ -16,7 +15,6 @@
         var stillToCome: [NativePlannedItem] { items.filter { !$0.isHandled(asOf: today) } }
     }
 
-    /// The inputs of one Planned view and the key that decides when it is stale.
     struct NativePlannedCalendarRequest: Sendable {
         struct Key: Hashable {
             let basis: CalculationReadBasis

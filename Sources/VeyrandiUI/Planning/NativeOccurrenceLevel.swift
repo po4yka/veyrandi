@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One level of the occurrence sheet: Postpone, Record, Link or Change this payment.
     struct NativeOccurrenceLevel: View {
         let level: NativeOccurrenceSheet.Level
         let occurrence: NativeOccurrence
@@ -178,7 +177,6 @@
             .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
         }
 
-        /// Counts from the later of today and the due date, so the new date is always after the due date.
         private func moveBy(days: Int) async {
             let base = max(today ?? occurrence.dueDate, occurrence.dueDate)
             guard let target = try? base.adding(days: days) else { return }
@@ -190,7 +188,6 @@
             await move(to: target)
         }
 
-        /// A new command replaces one that failed. Returns false when the sheet has nothing more to do.
         private func clearFailedCommand() async -> Bool {
             savedEarlier = false
             switch await submission.clear() {

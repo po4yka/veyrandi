@@ -58,7 +58,6 @@ struct AnalysisWireRequest: Codable {
     let providerID: UUID
     let providerService: String
     let providerLabel: String
-    /// The route, recipients, payer, and key reference of the reviewed request. The key itself is not stored here.
     let providerRoute: String
     let recipients: [String]
     let userFunded: Bool
@@ -70,9 +69,7 @@ struct AnalysisWireRequest: Codable {
     let cutoff: LedgerWireDay
     let language: String
     let spending: AnalysisWireSpendingRequest
-    /// The free question of the turn.
     let conversation: String
-    /// The periodic review and the first day of its period, for a run that a review generated.
     let reviewPolicy: UUID?
     let reviewPeriod: LedgerWireDay?
 
@@ -179,7 +176,6 @@ struct AnalysisWireRequest: Codable {
     }
 }
 
-/// The period, the reporting currency, and the rates of a reviewed spending question.
 struct AnalysisWireSpendingRequest: Codable {
     let period: String
     let days: Int?

@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// Review the data to send: one sentence, what is sent and what stays, the share bar, and the exact text.
-    /// Send uses the same payload that this sheet shows. Nothing is sent before Send.
     struct NativeCaptureSendReview: View {
         let session: NativeCaptureSession
         let envelope: NativeCaptureEnvelope
@@ -108,7 +106,6 @@
             return nil
         }
 
-        /// The count sends the text to the recipient, so it runs only when the person asks.
         @ViewBuilder private var countButton: some View {
             Button {
                 session.countTokens()
@@ -157,7 +154,6 @@
             }
         }
 
-        /// A quantity is an ink fill on a neutral track. Hidden mode keeps it: it shows kinds of data, not money.
         private var shareBar: some View {
             let sent = envelope.sent.count, total = envelope.sent.count + envelope.kept.count
             return VStack(alignment: .leading, spacing: 6) {

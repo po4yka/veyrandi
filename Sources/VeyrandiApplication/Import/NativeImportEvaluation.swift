@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// Evaluates a mapped file against the current book. It is pure: it creates no account, category, or record.
 public struct NativeImportEvaluation {
     let file: NativeImportFile
     let settings: NativeImportSettings
@@ -10,7 +9,6 @@ public struct NativeImportEvaluation {
     let openAccounts: [String: [Account]]
     let accountTypes: [String: String]
     let dateFormatter: DateFormatter
-    /// Lookups built once, so each row costs a constant number of reads of the book.
     let events: [EntityID<LedgerEvent>: Bool]
     private let undoGroups: [Set<EntityID<LedgerEvent>>]
     let importedRows: Set<UUID>
@@ -23,8 +21,6 @@ public struct NativeImportEvaluation {
         evaluate(file, settings: settings, book: book, check: {})
     }
 
-    /// `check` runs before each row. A caller in a task passes `Task.checkCancellation`, so a file with many rows
-    /// stops when a newer map choice replaces the evaluation.
     public static func evaluate(
         _ file: NativeImportFile, settings: NativeImportSettings, book: LedgerBook, check: () throws -> Void
     ) rethrows -> NativeImportPreview {
@@ -81,11 +77,6 @@ public struct NativeImportEvaluation {
         return sheet.rows[row][column].trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// The import of this file that the rows belong to. When one Trash group holds every record of an import, as
-    /// Undo import makes it, the rows start a new generation with new identities. A record that the person moved to
-    /// Trash alone keeps its generation, so another import of the file does not bring it back. The same rule holds
-    /// when the person moved every record to Trash one by one: each move was a decision about that record, so the
-    /// rows stay imported. Restore from Trash, or Keep both for a row, brings such a record back.
     private func generation(of rows: [String]) -> Int {
         var generation = 0
         while true {

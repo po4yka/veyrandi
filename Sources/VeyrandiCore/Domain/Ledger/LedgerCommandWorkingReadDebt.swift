@@ -35,7 +35,6 @@ extension LedgerCommandWorkingRead {
 
     mutating func updateDebt(_ value: DebtPlan, at instant: Date) throws {
         let old = debts.first { $0.debt.id == value.debt.id }
-        // Financial settlement links are accepted only through their separate reviewed command.
         guard value.settlements == (old?.settlements ?? []) else {
             throw DomainValidationError.invalidState("debt settlements require reviewed acceptance")
         }
@@ -144,7 +143,6 @@ extension LedgerCommandWorkingRead {
         }
     }
 
-    /// The cash of a reversed repayment returns only through a new reviewed repayment.
     func requireRestorableOutsideDebts(_ entry: LedgerTrashEntry) throws {
         let components = Set(entry.priorEvents.flatMap { $0.components.map(\.id) })
         let linked = debts.contains { plan in

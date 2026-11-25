@@ -2,9 +2,6 @@ import AppIntents
 import Foundation
 import VeyrandiApplication
 
-/// "Capture a bank message" for a Shortcuts Message automation (bank notifications, F-226). The text waits in a
-/// protected file until the book opens; the app turns it into unsaved drafts that the person reviews. The reply is
-/// generic, so a locked device shows no amount.
 struct CaptureMessageIntent: AppIntent {
     static let title = LocalizedStringResource("Capture a bank message", table: "AppIntents")
     static let description = IntentDescription(
@@ -38,6 +35,5 @@ struct CaptureMessageIntent: AppIntent {
 }
 
 enum NativeMessageCaptureLocation {
-    /// The share extension writes to the same inbox, so the app reads one place.
     static var store: NativeMessageCaptureStore? { NativeMessageCaptureStore.shared }
 }

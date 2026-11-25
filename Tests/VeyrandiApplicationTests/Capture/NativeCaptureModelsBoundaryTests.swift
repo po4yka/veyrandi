@@ -6,7 +6,6 @@ private struct EmptyExtractor: NativeCaptureExtractor {
     func extract(_ input: NativeCaptureInput) async throws -> NativeCaptureResult { .init(items: []) }
 }
 
-/// Issue order, the input sent outside the device, provider failure translation, routes, and crop limits.
 struct NativeCaptureModelsBoundaryTests {
     private let today: FinancialDate
 

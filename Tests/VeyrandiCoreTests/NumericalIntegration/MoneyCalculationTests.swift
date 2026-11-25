@@ -71,7 +71,6 @@ struct MoneyCalculationTests {
         let rate = try ExchangeRateBasis(
             pair: .init(source: .eur, destination: kuwaiti), rate: ExactDecimal("0.0005"),
             provenance: RateProvenance(source: "User", date: FinancialDate(year: 2026, month: 10, day: 4)))
-        // Amount x 0.0005 is a tie at the third digit for odd amounts; half-even keeps an even last digit.
         let cases = [("1", "0"), ("3", "0.002"), ("5", "0.002"), ("7", "0.004"), ("-5", "-0.002"), ("2000", "1")]
         for (amount, expected) in cases {
             let result = try MoneyCalculations.converted(Money(amount, currency: .eur), using: rate)

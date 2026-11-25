@@ -22,14 +22,11 @@
     }
 
     extension NativeStatisticalSource {
-        /// The name of the office in the interface language.
         @MainActor var localizedPublisher: String {
             String(localized: String.LocalizationValue(publisher), bundle: VeyrandiTypography.localizationBundle)
         }
     }
 
-    /// Settings › Privacy › Personal facts › Sources. Each office is off until the person accepts its disclosure;
-    /// a request then goes only to that office.
     struct NativeStatisticalSourcesPage: View {
         @Environment(\.nativeStatisticsSession) private var session
         @State private var pending: (source: NativeStatisticalSource, geography: String)?
@@ -137,7 +134,6 @@
             .disabled(session.isSaving || session.reading.contains(source))
         }
 
-        /// The name of an area in the current language; the EU aggregate has its own name.
         private func area(_ code: String) -> String {
             if code == "EU27_2020" {
                 return String(localized: "European Union", bundle: VeyrandiTypography.localizationBundle)
@@ -147,13 +143,11 @@
         }
     }
 
-    /// Settings › Privacy › Personal facts › Income comparison. The inputs stay on this device.
     struct NativeIncomeComparisonPage: View {
         @Environment(\.nativeStatisticsSession) private var session
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @FocusState private var focused: Bool
-        /// In hidden mode the stored income is not shown; a value that the person types now is.
         @State private var typedWhileFocused = false
         @State private var income = ""
         @State private var currency: Currency = .eur
@@ -252,7 +246,6 @@
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("A comparison with published tables, not a score.")
-                    // Eurostat reuse terms: a computed figure says so and carries the disclaimer.
                     if facts.contains(where: { $0.table.source == .eurostat }) {
                         eurostatDisclaimer
                     }
@@ -290,8 +283,6 @@
         }
     }
 
-    /// Settings › Privacy › Personal facts › Saved facts: dated snapshots, each with its source and year. A newer
-    /// release, another area, or a source that is off marks a fact as old.
     struct NativeRetainedFactsPage: View {
         @Environment(\.nativeStatisticsSession) private var session
 
@@ -328,7 +319,6 @@
         }
     }
 
-    /// The sentence of one income fact: a share band or a ratio to the average.
     struct NativeIncomeFactText: View {
         let fact: NativeIncomeFact
         let source: NativeStatisticalSource

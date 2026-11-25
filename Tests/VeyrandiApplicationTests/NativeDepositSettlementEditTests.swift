@@ -3,8 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A new amount of a settlement is a correction of that record, so its tags, its report exclusion and its own note
-/// stay.
 struct NativeDepositSettlementEditTests {
     @Test func editingASettlementKeepsItsTagsItsExclusionAndItsClearedNote() throws {
         let fixture = try NativeRecordFixture()

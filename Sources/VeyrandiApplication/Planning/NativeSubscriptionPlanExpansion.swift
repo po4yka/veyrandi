@@ -1,20 +1,12 @@
 import VeyrandiCore
 
-/// The planned charges, the gaps, and the price changes of one subscription inside the window. The nominal slot
-/// date selects the price terms and is the reported date, as `SubscriptionCostEngine` does; a moved due date
-/// changes neither. A paused or skipped slot costs nothing.
 struct NativeSubscriptionExpansion {
     let subscriptionID: EntityID<Subscription>
     let name: String
-    /// The distinct currencies of the price terms that price a day of the scope (the window inside the horizon and
-    /// the end), in order of appearance. A term that ended before the window or starts after the end of the plan
-    /// does not decide the currency of the charges.
     let currencies: [Currency]
     let charges: [NativeSubscriptionCharge]
     let gaps: [NativeSubscriptionPlanGap]
     let priceChanges: [NativeSubscriptionPriceChange]
-    /// The last day on which the subscription can charge: the earliest end of the horizon, the schedule, and the
-    /// price terms. It can lie after the window.
     let end: FinancialDate
 
     init(plan: SubscriptionPlan, window: FinancialDateRange) throws {
@@ -32,13 +24,10 @@ struct NativeSubscriptionExpansion {
         self.end = end
     }
 
-    /// The total of the charges in `currency`.
     func total(in currency: Currency) throws -> Money {
         try charges.reduce(Money(.zero, currency: currency)) { try $0.adding($1.amount) }
     }
 
-    /// The row of a subscription in another currency: the original 12-month amount when one currency applies and
-    /// every charge date has a price.
     func otherCurrencyRow() throws -> NativeSubscriptionOtherCurrencyRow {
         let single = currencies.count == 1 && gaps.isEmpty ? currencies.first : nil
         return .init(
@@ -46,8 +35,6 @@ struct NativeSubscriptionExpansion {
             chargeCount: charges.count)
     }
 
-    /// No charge falls after the earliest end of the horizon, the schedule, and the price terms: terms that all
-    /// ended mean the subscription costs nothing afterwards.
     private static func end(of plan: SubscriptionPlan, prices: [SubscriptionTerms]) -> FinancialDate {
         let schedules = plan.recurrences.filter { $0.terms.metadata.state.hasFinancialEffect }
         let ends = [schedules.map(\.terms.effective.end).max(), prices.map(\.effective.end).max()].compactMap { $0 }
@@ -62,15 +49,12 @@ struct NativeSubscriptionExpansion {
         return lower <= upper ? try FinancialDateRange(start: lower, end: upper) : nil
     }
 
-    /// The currencies of the terms that overlap the scope; a plan with no scope has none.
     private static func currencies(of prices: [SubscriptionTerms], within scope: FinancialDateRange?) -> [Currency] {
         guard let scope else { return [] }
         let overlapping = prices.filter { $0.effective.start <= scope.end && scope.start <= $0.effective.end }
         return overlapping.reduce(into: [Currency]()) { if !$0.contains($1.currency) { $0.append($1.currency) } }
     }
 
-    /// The engine calculates no cost for an inactive rule or inactive recurrence terms and records a gap; the plan
-    /// reports every date of such a schedule as a gap, so its total is never a known zero.
     private static func hasReliableSchedule(_ plan: SubscriptionPlan) -> Bool {
         let inactive = plan.recurrences.map(\.terms.metadata.state).filter { $0.hasFinancialEffect && !$0.isActive }
         return plan.rule.metadata.state.isActive && inactive.isEmpty
@@ -106,7 +90,6 @@ struct NativeSubscriptionExpansion {
         }
     }
 
-    /// A change is a step to a different price that starts inside the window and before the plan ends.
     private static func changes(
         _ prices: [SubscriptionTerms], within scope: FinancialDateRange?
     ) -> [NativeSubscriptionPriceChange] {

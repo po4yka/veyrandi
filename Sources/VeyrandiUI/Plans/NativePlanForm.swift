@@ -3,27 +3,20 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Which plan the form creates or edits.
     struct NativePlanFormRoute: Identifiable {
         let id = UUID()
-        /// The plan to edit; nil creates one.
         let original: NativePlan?
-        /// For a new plan: a purchase, or an expense or event.
         let purchase: Bool
-        /// A prepared copy of another plan. The form saves it as a new plan.
         var copy: NativePlan?
-        /// Called after a save, so the page can offer Undo.
         var saved: ((NativePlanUndo) -> Void)?
     }
 
-    /// The plan before a save: Undo puts it back, or removes a plan that the save created.
     struct NativePlanUndo: Identifiable {
         let id = UUID()
         let planID: UUID
         let before: NativePlan?
     }
 
-    /// The notice after a plan save, with Undo. Undo goes through the same life book save.
     struct NativePlanUndoRow: View {
         @Binding var undo: NativePlanUndo?
         @Environment(\.nativeLifeSession) private var life
@@ -61,8 +54,6 @@
         }
     }
 
-    /// Creates or edits a plan. A plan moves no money; the save replaces the life book with its revision, and a
-    /// failed save keeps the input. A purchase reads quantity, price each and fees, and shows the live total.
     struct NativePlanForm: View {
         let route: NativePlanFormRoute
         @Environment(\.nativeLifeSession) private var life
@@ -111,7 +102,6 @@
 
         private var editable: NativePlan? { route.copy ?? route.original }
 
-        /// A purchase reads costs only when it has none or the form can read them back.
         private var purchaseForm: Bool {
             kind == .purchase && (editable.map { $0.costs.isEmpty || NativePlanPurchase(reading: $0) != nil } ?? true)
         }
@@ -330,7 +320,6 @@
                 set: { target = NativeFinancialDay.from($0) })
         }
 
-        /// Fills the empty form from a template. The template keeps its name, costs, priority and note.
         private func apply(_ template: NativePlanTemplate?) {
             guard let template else { return }
             name = template.name
@@ -354,7 +343,6 @@
             }
         }
 
-        /// Nil text is no amount; text that does not parse fails the save.
         private func money(_ text: String) throws -> Money? {
             let text = text.trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty else { return nil }
@@ -364,7 +352,6 @@
 
         private static let couldNotSave: LocalizedStringKey = "Could not save"
 
-        /// The plan with the typed fields on top of its earlier state, or of the copy or a new plan.
         private func edited(_ base: NativePlan, name: String, at now: Date) throws -> NativePlan {
             var plan = base
             plan.name = name
@@ -390,7 +377,6 @@
             return plan
         }
 
-        /// Input errors name the field; a failed save keeps the input and says that nothing changed.
         private func save() async {
             guard let life else { return }
             guard let trimmedName = NativeLifeFormat.name(name) else {
@@ -418,7 +404,6 @@
                         throw DomainValidationError.missingReference("plan")
                     }
                     before = book.plans[index]
-                    // The current stored plan keeps links and payments that changed while the form was open.
                     book.plans[index] = try edited(book.plans[index], name: trimmedName, at: now)
                 } else {
                     book.plans.append(plan)

@@ -18,7 +18,6 @@ public struct NativeNoncashInput: Hashable, Sendable {
     public var note: String
     public var date: FinancialDate
     public var valuationSource: String
-    /// The current valuation that a correction replaces. Its date stays, and the original stays in history.
     public var corrects: NoncashValuation? {
         didSet {
             guard let corrects else { return }
@@ -38,7 +37,6 @@ public struct NativeNoncashInput: Hashable, Sendable {
 
 public struct NativeNoncashPrepared: Hashable, Sendable {
     public let original: NoncashPosition?
-    /// The valuation that a correction replaces.
     public let corrected: NoncashValuation?
     public let owner: NoncashPosition
     public let command: LedgerCommand
@@ -46,7 +44,6 @@ public struct NativeNoncashPrepared: Hashable, Sendable {
     public let preparedAt: Date
 }
 
-/// Prepares one change of a noncash position. A new value adds a valuation, and the earlier ones stay as entered.
 public enum NativeNoncashPreparation {
     public static func prepare(
         _ input: NativeNoncashInput, value: Money?, read: FinancialEngineRead, deviceID: UUID, at instant: Date
@@ -93,7 +90,6 @@ public enum NativeNoncashPreparation {
             expectedBasis: read.basis, preparedAt: instant)
     }
 
-    /// A correction names the current record of its date, keeps that date, and states another value later.
     private static func requireCorrection(
         _ corrects: NoncashValuation, of input: NativeNoncashInput, value: Money?, at instant: Date
     ) throws {

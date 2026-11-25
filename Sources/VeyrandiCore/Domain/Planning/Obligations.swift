@@ -113,8 +113,6 @@ public struct PaidCoverage: DomainEntity, Hashable, Sendable {
 }
 
 public enum CoverageValidation {
-    /// The effective coverage that does not count on a read: coverage of a removed record, and every coverage of
-    /// a record whose amount is below their total. Acceptance uses `validateActualCoverage`, which refuses both.
     static func inactiveCoverage(
         _ coverage: [PaidCoverage], actuals: CalendarActuals
     ) throws -> Set<EntityID<PaidCoverage>> {
@@ -133,7 +131,6 @@ public enum CoverageValidation {
         return inactive
     }
 
-    /// Coverage without financial effect is ignored. Components are checked in identifier order for a stable error.
     public static func validateActualCoverage(
         _ coverage: [PaidCoverage], available: [ScopedReference<EventComponent>: Money]
     ) throws {

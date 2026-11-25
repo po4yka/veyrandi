@@ -56,7 +56,6 @@ public enum GoalProgress {
                 overfunded: overfunded, ratio: ratio), gaps: gaps)
     }
 
-    /// Sums the outstanding assignments of one target in `currency`. A missing rate adds a gap.
     private static func fundedAmount(
         for target: ScopedReference<FundingTarget>, in funding: FundingRun, currency: Currency,
         context: FinancialCalculationContext, gaps: inout [String]

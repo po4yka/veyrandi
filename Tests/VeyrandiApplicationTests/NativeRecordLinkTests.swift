@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A refund and its purchase, and a settlement and its deposit, move through Trash together.
 struct NativeRecordLinkTests {
     private func refund(
         _ fixture: NativeRecordFixture, _ purchase: LedgerEvent, _ book: LedgerBook, _ amount: String,
@@ -53,8 +52,6 @@ struct NativeRecordLinkTests {
         try edit("80")
     }
 
-    /// Owner decision 2026-11-08: a refund of a foreign purchase moves the amount that the bank credited. The rate
-    /// difference stays on the purchase as a gain or loss.
     @Test func aForeignPurchaseRefundMovesTheCreditedAmount() throws {
         let fixture = try NativeRecordFixture()
         let metadata = try fixture.metadata
@@ -95,7 +92,6 @@ struct NativeRecordLinkTests {
         #expect(throws: DomainValidationError.self) { try prepare("40", credited: fixture.eur("0")) }
     }
 
-    /// Owner decision 2026-11-08: a refund of a split purchase has the same category shares as the purchase.
     @Test func aRefundOfASplitPurchaseTakesTheSameShares() throws {
         let fixture = try NativeRecordFixture()
         let metadata = try fixture.metadata
@@ -131,7 +127,6 @@ struct NativeRecordLinkTests {
         #expect(edited.content.classifications.map(\.category) == [fixture.reference(fixture.home)])
     }
 
-    /// A rate with twelve digits cannot give back this credited amount; the rate keeps more digits.
     @Test func aLargeForeignRefundKeepsTheCreditedAmountExactly() throws {
         let fixture = try NativeRecordFixture()
         let metadata = try fixture.metadata
@@ -159,7 +154,6 @@ struct NativeRecordLinkTests {
         _ = try book.applying(command, at: fixture.later)
     }
 
-    /// One-cent refunds of an even split return one cent to each part in turn, so the total keeps the shares.
     @Test func smallRefundsKeepThePurchaseSharesInTotal() throws {
         let fixture = try NativeRecordFixture()
         let metadata = try fixture.metadata
@@ -210,14 +204,12 @@ struct NativeRecordLinkTests {
         let purchase = try fixture.event(.expense, "60")
         let book = try refund(fixture, purchase, fixture.book([purchase]), "20", at: fixture.later)
         let child = try #require(book.linkedRecords(of: purchase.id).first)
-        // The refund goes first, on its own. The purchase stays and stays whole.
         let first = try trash(fixture, [child], book, at: fixture.later.addingTimeInterval(1))
         #expect(try fixture.balance(fixture.base.sourceUnit, in: first) == fixture.eur("440"))
         #expect(first.trash.count == 1)
         let refundGroup = try #require(first.trash.first).group
         let second = try trash(fixture, [purchase], first, at: fixture.later.addingTimeInterval(2))
         #expect(second.trash.count == 2)
-        // The earlier refund stays in its own group when the purchase moves.
         #expect(second.trash.allSatisfy { $0.priorEvents.count == 1 })
         #expect(throws: DomainValidationError.invalidState("linked record source")) {
             try NativeRecordActions.restore(

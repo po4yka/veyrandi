@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Reviews and records one checkout: an explicit amount, a cash account, and a purchase date. The list saves the
-    /// pending checkout first, then one reviewed expense is committed, then the list saves the recorded checkout.
     struct NativeShoppingCheckoutSheet: View {
         let session: NativeLifeSession
         let list: NativeShoppingList
@@ -148,7 +146,6 @@
         private func load() {
             guard !loaded else { return }
             loaded = true
-            // The example store has a past reference day; the purchase date starts on that day, not after it.
             if let day = today.flatMap(NativeFinancialDay.display) { date = day }
             let preferred = units.first { $0.unit.currency == list.currency } ?? units.first
             unitID = preferred?.unit.id
@@ -202,7 +199,6 @@
         }
     }
 
-    /// The reviewed checkout that the sheet keeps across a retry.
     struct NativeShoppingCheckoutPrepared {
         let checkout: NativeShoppingCheckout
         let command: LedgerCommand

@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// One model of the list: what it can do, where a request goes, and Use this model. A listed model can still be
-    /// unavailable to the account, so the page does not claim permission.
     struct NativeAIModelDetail: View {
         let session: NativeAISettingsSession
         let provider: NativeAIProvider
@@ -93,7 +91,6 @@
         }
     }
 
-    /// Who receives a request of this route, who pays, and what the provider keeps.
     struct NativeAIRecipientSection: View {
         let provider: NativeAIProvider
         var model: String?

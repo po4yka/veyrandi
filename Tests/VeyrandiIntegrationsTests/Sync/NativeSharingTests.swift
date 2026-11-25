@@ -7,7 +7,6 @@ import VeyrandiUI
 
 @testable import VeyrandiIntegrations
 
-/// One person's device on a shared book: its own ledger, keys, state and access record.
 struct SharingDevice {
     let ledger: SwiftDataLedgerRepository
     let engine: NativeSyncEngine
@@ -63,7 +62,6 @@ struct NativeSharingTests {
     private let cloud: NativeSharingTestCloud
     private let owner: SharingDevice
     private var now: Date { records.start }
-    /// After the setup in the fixed order of every device.
     private var later: Date { records.start.addingTimeInterval(60) }
     private static let person = "person@example.com"
 
@@ -94,8 +92,6 @@ struct NativeSharingTests {
         _ = try await device.engine.sync(at: now)
         return device
     }
-
-    // MARK: The write boundary
 
     @Test("A viewer cannot commit to the ledger, and the book does not change")
     func viewerCommitDenied() async throws {
@@ -168,8 +164,6 @@ struct NativeSharingTests {
         removed.standing = .removed
         #expect(!removed.allows(.read, at: moment))
     }
-
-    // MARK: Invitations
 
     @Test("An invitation needs sync, because the book must be in iCloud")
     func inviteNeedsSync() async throws {
@@ -304,8 +298,6 @@ struct NativeSharingTests {
         owner.remove(); device.remove()
     }
 
-    // MARK: Changed access
-
     @Test("Work from before a downgrade stays waiting, then uploads once when write access returns")
     func downgradeKeepsWork() async throws {
         try await ownerBook()
@@ -373,7 +365,6 @@ struct NativeSharingTests {
         try await ownerBook()
         let member = try await joined(.editor)
         let person = try #require(await cloud.people.first?.key)
-        // A book without a record is private to its local person, so this device may still remove a person.
         try owner.access.remove(spaceID: records.space)
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         #expect(await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
@@ -504,7 +495,6 @@ extension NativeSharingTests {
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         try await other.commit([.event(try records.expense("10"))], at: later)
         _ = try await other.engine.sync(at: now)
-        // Device records are rewritten under the newest key at each sync; the check is about book records.
         let latest = try await zone.fetch(spaceID: records.space, after: nil).envelopes
             .filter { $0.header.format == NativeSyncHeader.format }
         #expect(latest.contains { $0.header.epoch == 2 })
@@ -567,7 +557,6 @@ extension NativeSharingTests {
         var pending = NativeSpaceAccessRecord(spaceID: records.space, role: .owner, issuedAt: now)
         pending.rotationPending = true
         try other.access.save(pending)
-        // The other device rotates between this device's read and its save.
         let otherEngine = other.engine, moment = now, cloud = cloud
         await cloud.beforeNextSave { _ = try? await otherEngine.sync(at: moment) }
         let person = try #require(await cloud.people.first?.key)
@@ -595,7 +584,6 @@ extension NativeSharingTests {
         try await leaver.service.join(link, at: now)
         var directory = try #require(await cloud.storedDirectory())
         let staysID = try #require(directory.grants.keys.first { $0 != link.invitationID })
-        // The leaver points their own grant at the other member, then is removed.
         directory.grants[link.invitationID] = .init(
             sealedOwner: try #require(directory.grants[staysID]).sealedOwner,
             sealedTerms: try #require(directory.grants[link.invitationID]).sealedTerms,
@@ -674,7 +662,6 @@ extension NativeSharingTests {
     }
 }
 
-/// The Members page drives the same service; its state shows each result and stays usable after a failure.
 @MainActor
 @Suite("Members page session")
 struct NativeSharingSessionTests {
@@ -787,9 +774,6 @@ struct NativeSharingSessionTests {
 }
 
 extension NativeSharingTests {
-    // MARK: Shared records
-
-    /// After the shared record, so that a replay keeps the order of the two commands.
     private var afterRecord: Date { later.addingTimeInterval(60) }
 
     private func sharedRecord(_ amount: String) async throws -> LedgerEvent {

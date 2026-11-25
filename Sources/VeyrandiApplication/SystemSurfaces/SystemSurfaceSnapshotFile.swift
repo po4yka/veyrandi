@@ -1,10 +1,8 @@
 public import Foundation
 
-/// The location and encoding of the snapshot file in the shared App Group container.
 public enum SystemSurfaceSnapshotFile {
     public static let appGroup = "group.dev.po4yka.veyrandi"
 
-    /// The snapshot file inside a container. The host app is the only writer.
     public static func url(in container: URL) -> URL {
         container.appendingPathComponent("SystemSurfaces", isDirectory: true)
             .appendingPathComponent("snapshot.json", isDirectory: false)
@@ -24,7 +22,6 @@ public enum SystemSurfaceSnapshotFile {
     }
 }
 
-/// ActivityKit can retain this payload. It holds only a day count and presentation data.
 public struct SystemSurfaceTripActivityContent: Hashable, Sendable, Codable {
     public let day: Int
     public let dayCount: Int

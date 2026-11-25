@@ -7,7 +7,6 @@ import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
 
-/// A space that one fresh test device deleted. Nothing here touches CloudKit or real data.
 private struct CopyDeletionHarness {
     let cloud = NativeSyncTestCloud()
     let keys = NativeSyncTestKeys()
@@ -89,7 +88,6 @@ struct NativeSyncCopyDeletionTests {
         let refused = try #require(try await harness.service.deleteCloudCopy(harness.receipt))
         #expect(refused.iCloud == expected)
         #expect(await harness.cloud.hasZone)
-        // A new launch reads the same scope and outcome from disk.
         let relaunched = try await NativeSyncCopyDeletionDisk(root: harness.directory).all()
         #expect(relaunched == [refused])
         let retried = try #require(try await harness.service.deleteCloudCopy(harness.receipt))
@@ -126,7 +124,6 @@ struct NativeSyncCopyDeletionTests {
         try await harness.begin()
         let unknown = try #require(try await harness.service.deleteCloudCopy(harness.receipt))
         #expect(unknown.iCloud == .unknown)
-        // A second delete waits for the check; it does not send another request.
         let repeated = try #require(try await harness.service.deleteCloudCopy(harness.receipt))
         #expect(repeated.iCloud == .unknown)
         #expect(await harness.cloud.deleteRequests == 1)
@@ -247,7 +244,6 @@ struct NativeSyncCopyDeletionTests {
         try await cloud.deleteCloudCopy(spaceID: records.space)
         try await first.commit([.event(try records.expense("9"))], at: records.start.addingTimeInterval(1))
         await #expect(throws: NativeSyncError.cloudCopyRemoved) { _ = try await first.engine.sync() }
-        // The records stay and iCloud stays empty until the person turns sync on again.
         #expect(try await first.book().accounts == before.accounts)
         #expect(try await first.engine.status().waitingCommands == 1)
         #expect(await cloud.key == nil)

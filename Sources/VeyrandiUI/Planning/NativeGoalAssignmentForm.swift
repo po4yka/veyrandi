@@ -29,7 +29,6 @@
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
         private var currency: Currency? { input.goal.target.definition.target?.currency }
 
-        /// `amount` fills the amount field, as Move to goal does with the price of a skipped purchase.
         init(input: NativeGoalAssignmentInput, locale: Locale, draft: NativePlanningDraft?, amount: String? = nil) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
             if let amount { _amountText = State(initialValue: amount) }
@@ -132,13 +131,11 @@
             .accessibilityIdentifier("native.goal.assignment.source")
         }
 
-        /// The linked savings account of the goal, when it is the chosen funding source.
         private var linkedAccount: EntityID<AccountUnit>? {
             guard let account = input.goal.goal.account, input.source == .accountUnit(account) else { return nil }
             return account.id
         }
 
-        /// Another account that first moves the amount into the savings account, in the same save.
         private func transferPicker(_ linked: EntityID<AccountUnit>) -> some View {
             Picker(selection: $input.transferFrom) {
                 Text.shell("Already in the savings account").tag(EntityID<AccountUnit>?.none)
@@ -341,7 +338,6 @@
 
     struct GoalAssignmentRoute: Identifiable {
         let input: NativeGoalAssignmentInput
-        /// The amount text that the form starts with, for example a monthly suggestion.
         var amount: String?
         var id: UUID { input.operationID }
     }

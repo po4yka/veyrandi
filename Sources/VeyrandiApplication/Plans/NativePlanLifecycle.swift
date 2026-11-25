@@ -7,12 +7,10 @@ public struct NativePlanCompletion: Hashable, Sendable {
     public let unsettledStages: Set<EntityID<PaymentStage>>
 }
 
-/// Status changes keep records: a hold or a cancel changes intentions, never payments, funding, or links.
 public enum NativePlanLifecycle {
     public static func transition(
         _ plan: NativePlan, to status: NativePlanStatus, reason: String?, at instant: Date
     ) throws -> NativePlan {
-        // A completed or cancelled plan can only be reopened, as a draft or an active plan.
         let closed = plan.status == .completed || plan.status == .cancelled
         guard status != .completed, status != plan.status, !closed || status == .active || status == .draft else {
             throw DomainValidationError.invalidState("plan transition")
@@ -23,7 +21,6 @@ public enum NativePlanLifecycle {
     public static func complete(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate, at instant: Date
     ) throws -> NativePlan {
-        // A closed plan is reopened first; a second completion would add a second history entry.
         guard plan.status != .completed, plan.status != .cancelled else {
             throw DomainValidationError.invalidState("plan transition")
         }
@@ -44,7 +41,6 @@ public enum NativePlanLifecycle {
         return next
     }
 
-    /// Asks the Core completion engine: each required cost fulfilled and each required stage paid or waived.
     public static func completion(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> NativePlanCompletion {
@@ -56,8 +52,6 @@ public enum NativePlanLifecycle {
         guard let value = result.value else {
             throw DomainValidationError.invalidState("plan completion")
         }
-        // Core counts a stage through a required cost. A plan with only optional costs has none, so its stages
-        // that are not deposits are checked here.
         let seen = Set(input.records.stages.map(\.id))
         let loose = try plan.stages.filter { stage in
             let paid = try plan.payments.filter { $0.stage == stage.id && $0.role == .payment }
@@ -112,7 +106,6 @@ extension NativePlanProjection {
             let links = plan.payments.filter { $0.stage == stage.id && $0.role == .payment }
             var available: [ScopedReference<EventComponent>: Money] = [:]
             var dates: [ScopedReference<EventComponent>: FinancialDate] = [:]
-            // A link to a record without financial effect pays nothing; Core reports it as inactive coverage.
             var removed: Set<ScopedReference<EventComponent>> = []
             for (part, event) in parts where links.contains(where: { $0.component == part.id }) {
                 let actual = ScopedReference<EventComponent>(spaceID: spaceID, id: part.id)

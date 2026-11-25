@@ -3,10 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic snapshots in EUR; today is 24 September 2026. The month ends of June to August hold net worth
-    /// 8420.00, 8760.00, and 8983.22 and today holds 11059.00 (assets 12979.00, liabilities 1920.00, change
-    /// 2075.78 since August). July is a second history with no June value, so June says Unavailable. The
-    /// August snapshot is the selected one in the first preview.
     private typealias Row = NativeNetWorthHistory.Row
 
     private enum SnapshotsPreviewFixture {

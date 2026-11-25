@@ -2,8 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// One command with the account units that it may reference, so another device can decode it before it has applied
-/// the commands that created those units. Units already in the receiving book take precedence.
 struct NativeSyncPayloadWire: Codable {
     static let currentFormat = "veyrandi-sync-payload-1"
     let format: String

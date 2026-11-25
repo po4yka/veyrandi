@@ -11,7 +11,6 @@ struct OrbCurveChoreographyTests {
         #expect(first.dots.contains { $0.opacity < 0.2 })
         #expect(first.dots.contains { $0.point.vertical < -0.8 })
         #expect(first.dots.contains { $0.point.vertical > 0.8 })
-        // A spherical helix stays on, or just above/below, the sphere at every latitude.
         #expect(first.dots.allSatisfy { length($0.point) > 0.9 && length($0.point) < 1.1 })
         #expect(first != later)
         #expect(later.dots.contains { length($0.point) > 1.02 })
@@ -81,7 +80,6 @@ struct OrbCurveChoreographyTests {
                     dots[index].point.horizontal - next.point.horizontal,
                     dots[index].point.vertical - next.point.vertical)
             }
-            // A chord that crosses a corner is shorter than its arc, especially with the sparse inline profile.
             #expect((chords.max() ?? 1) / (chords.min() ?? 1) < (size == .inline ? 1.15 : 1.08))
         }
     }

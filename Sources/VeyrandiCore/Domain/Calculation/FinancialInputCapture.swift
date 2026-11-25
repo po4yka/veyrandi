@@ -10,7 +10,6 @@ public enum FinancialInputCapture {
 }
 
 extension FinancialInputCapture {
-    /// Captures a record in the space of its own metadata, so the reference cannot disagree with it.
     public static func record<Record: DomainEntity>(
         _ id: EntityID<Record>, metadata: RecordMetadata, values: [CalculationInputValue] = []
     ) -> CalculationInputRevision {

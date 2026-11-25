@@ -13,11 +13,9 @@ public enum NativeEntryKind: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// Income and a refund bring money into the account.
     public var isIncoming: Bool { self == .income || self == .refund }
 }
 
-/// The plan stage that a new record pays. The link waits in the draft until the record is accepted.
 public struct NativeEntryPlanPayment: Hashable, Sendable {
     public let plan: UUID
     public let stage: EntityID<PaymentStage>
@@ -28,7 +26,6 @@ public struct NativeEntryPlanPayment: Hashable, Sendable {
     }
 }
 
-/// Recoverable raw input. A prepared command freezes both the reviewed inputs and their original account basis.
 public struct NativeEntryDraft: Hashable, Sendable {
     public let id: UUID
     public let spaceID: SpaceID
@@ -47,10 +44,8 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public var ruleChoiceConfirmed = false
     public var date: FinancialDate
     public var note: String
-    /// The Location choice. `nil` keeps the place of the earlier record. A new place stays here until save.
     public var place: NativeRecordPlaceChoice?
     public var overviewTripID: UUID?
-    /// The capture method that made the draft; nil for a form draft.
     public var captureSource: NativeCaptureSource?
     public var planPayment: NativeEntryPlanPayment?
     public let operationID: UUID
@@ -63,7 +58,6 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public let feeMovementID: EntityID<AccountMovement>
     public var originalUnits: [AccountUnit] = []
     public var amountCurrency: Currency?
-    /// The chosen currency of the amount when it differs from the account currency. A transfer never has one.
     public var foreignCurrency: Currency?
     public var namedTemplate: EntryTemplate?
     public var repeatedEvent: LedgerEvent?

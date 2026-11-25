@@ -125,8 +125,6 @@
         var showsChevron = true
         @Environment(\.dynamicTypeSize) private var textSize
 
-        /// The Lumen badge of a known Overview section. At an accessibility text size the title needs the width,
-        /// so the decorative badge does not show.
         private var symbol: String? {
             switch key {
             case "Accounts": "wallet.bifold"
@@ -181,8 +179,6 @@
             self.category(category.color)
         }
 
-        /// The stored identity color of a category; `nil` is Uncategorized or the Other group. One mapping serves the
-        /// rows, the charts, the marks, and the budget bars, so one category keeps one color on every surface.
         static func category(_ color: CategoryColor?) -> Color {
             let role: String
             switch color {

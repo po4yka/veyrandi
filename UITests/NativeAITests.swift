@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// Settings > AI analysis with a provider double: no request leaves the device and keys stay in memory.
 extension NativeEntryTests {
     private func openAIPage(_ provider: String, in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -53,7 +52,6 @@ extension NativeEntryTests {
         let retention = app.shellElement("native.capture.send.retention")
         for _ in 0..<3 where !retention.exists { app.swipeUp() }
         XCTAssertTrue(retention.exists)
-        // The count runs only on request; the provider double counts 321 input tokens.
         app.buttons["native.capture.send.count"].tap()
         let counted = app.shellElement("native.ai.counted")
         XCTAssertTrue(counted.waitForExistence(timeout: shellTimeout))
@@ -61,7 +59,6 @@ extension NativeEntryTests {
         capture(app, name: "Native AI OpenAI data review EN")
         app.buttons["native.capture.send"].tap()
         XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
-        // OpenAI reports no charge, so the charge of the reported tokens is calculated at table prices.
         let usage = app.shellElement("native.ai.usage")
         XCTAssertTrue(usage.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(usage.label.contains("Calculated charge"), "Usage: \(usage.label)")
@@ -74,7 +71,6 @@ extension NativeEntryTests {
         openAIPage("openai", in: app)
         enterKey("sk-test-key-1234", in: app)
         XCTAssertTrue(app.shellElement("native.ai.key.checked").waitForExistence(timeout: shellTimeout))
-        // The list row opens the capability detail, and only Use this model changes the model.
         app.buttons["native.ai.model"].tap()
         let row = app.buttons["native.ai.model.gpt-6-astra"]
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
@@ -113,7 +109,6 @@ extension NativeEntryTests {
         XCTAssertTrue(off.waitForExistence(timeout: shellTimeout))
         off.tap()
         app.buttons["shell.sheet.close"].firstMatch.tap()
-        // The off route keeps no request form and opens the route choice.
         let chooseRoute = app.buttons["native.analysis.recovery.chooseRoute"]
         XCTAssertTrue(app.shellElement("native.analysis.readiness").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(chooseRoute.waitForExistence(timeout: shellTimeout))

@@ -1,6 +1,5 @@
 import XCTest
 
-/// Task 5.1 scope: person choices follow the person into every space; the default account stays in its space.
 extension NativeBackupTests {
     func testPersonChoicesFollowEverySpaceAndDefaultAccountStaysInItsSpace() async throws {
         let identity = UUID().uuidString
@@ -24,7 +23,6 @@ extension NativeBackupTests {
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(avatar.label.contains(secondName), "The restored space must be open: \(avatar.label)")
 
-        // Change one choice of each person-wide group and the default account in the second space.
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("appearance", in: app)
         scopeChoose("Sage", in: "native.settings.palette", app: app)
@@ -42,9 +40,7 @@ extension NativeBackupTests {
         returnToSettingsRoot(in: app)
         closeShellSheet(in: app)
 
-        // Open the first space; its space identifier is the test store identity.
         app.open(try SurfaceLink.url("overview", space: identity))
-        // With more than one space, the avatar is the space menu and its label names the space.
         let first = NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "Space:", secondName)
         let switched = await XCTWaiter.fulfillment(
             of: [XCTNSPredicateExpectation(predicate: first, object: avatar)], timeout: shellTimeout)
@@ -57,7 +53,6 @@ extension NativeBackupTests {
         assertScope(in: app, phase: "first space after a restart")
     }
 
-    /// The person choices show in this space, and the default account of the other space does not.
     private func assertScope(in app: XCUIApplication, phase: String) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let checks = [
@@ -100,7 +95,6 @@ extension NativeBackupTests {
         XCTAssertTrue(shows(app.shellElement(identifier), option), option)
     }
 
-    /// A menu picker states its choice in its value, or after its title in its label.
     private func shows(_ element: XCUIElement, _ option: String) -> Bool {
         let predicate = NSPredicate(format: "value == %@ OR label ENDSWITH %@", option, ", " + option)
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)

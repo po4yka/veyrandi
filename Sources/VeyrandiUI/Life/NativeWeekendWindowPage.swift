@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One weekend budget: its dates and category, the goal and the habit that it names, the recorded spending through
-    /// today, and the remaining budget.
     struct NativeWeekendWindowPage: View {
         let windowID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
@@ -131,8 +129,6 @@
         }
     }
 
-    /// Creates or edits a weekend budget: name, from and through dates, an optional budget, an optional category, and
-    /// an optional goal and habit.
     struct NativeWeekendWindowForm: View {
         let session: NativeLifeSession
         let existing: NativeWeekendWindow?

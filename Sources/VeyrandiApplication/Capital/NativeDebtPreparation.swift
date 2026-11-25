@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// Incomplete debt input retains explicit original currency and policy; it never creates cash.
 public struct NativeDebtInput: Hashable, Sendable {
     public let debtID: EntityID<Debt>
     public let operationID: UUID
@@ -13,7 +12,6 @@ public struct NativeDebtInput: Hashable, Sendable {
     public var currency: Currency?
     public var opened: FinancialDate
     public var policy: DebtCalculationPolicy?
-    /// The annual fraction of a debt with one rate. A later rate change uses its own dated review.
     public var annualRate: ExactDecimal?
     public var repayment: DebtRepaymentTerms = .none
     public var linkedUnit: ScopedReference<AccountUnit>?
@@ -34,7 +32,6 @@ public struct NativeDebtInput: Hashable, Sendable {
         annualRate = terms.count == 1 ? terms[0].annualRate : nil
         firstTermID = terms.first?.id ?? .init()
     }
-    /// A debt with a rate history changes its rate through the dated review only.
     public var hasRateHistory: Bool {
         (original?.terms.filter { $0.metadata.state.hasFinancialEffect }.count ?? 0) > 1
     }
@@ -58,7 +55,6 @@ public struct NativeDebtPrepared: Hashable, Sendable {
 }
 
 public enum NativeDebtPreparation {
-    /// An effective settlement was reviewed against these values, so they change only after its reversal.
     private static func requireUnchangedSettledBasis(
         of original: DebtPlan, input: NativeDebtInput, principal: Money, direction: DebtDirection,
         policy: DebtCalculationPolicy
@@ -121,7 +117,6 @@ public enum NativeDebtPreparation {
         }
         return .init(command: command, expectedBasis: read.basis, source: accepted)
     }
-    /// The core accepts only a credit account as the balanced side of a linked repayment.
     private static func requireLinkedUnit(
         _ input: NativeDebtInput, currency: Currency, read: FinancialEngineRead
     ) throws {
@@ -157,7 +152,6 @@ public enum NativeDebtPreparation {
 
 }
 
-/// A person enters a percent. The core keeps the exact annual fraction.
 public enum NativeDebtRateInput {
     public static func parse(_ text: String, localeIdentifier: String) throws -> ExactDecimal {
         let percent = try NativeLocalizedDecimalInput.parse(

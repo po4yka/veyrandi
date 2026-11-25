@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import WidgetKit
 
-/// The Budget accessories on the Lock Screen. Hidden mode shows the days left only.
 struct BudgetAccessoryView: View {
     let facts: BudgetFacts
 
@@ -23,7 +22,6 @@ struct BudgetAccessoryView: View {
         .accessibilityLabel(Text(verbatim: page.spoken(label)))
     }
 
-    /// "{v} left · 6 days" or "{v} over · 6 days".
     private var amountLine: String? {
         guard showsAmounts else { return nil }
         let daysPhrase = text("\(facts.days) days")

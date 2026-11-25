@@ -4,8 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The subscription list groups, the page facts, the cancel flow, Keep, Delete, and Apply from the next charge.
-/// Today is 24 September 2026; a monthly subscription charges on the 22nd through 31 August 2027.
 @Suite("Native subscription state")
 struct NativeSubscriptionStatusTests {
     let engine: SubscriptionReviewEngineTests

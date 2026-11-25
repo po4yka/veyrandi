@@ -5,7 +5,6 @@
         let showDone: Bool
         let retrying: Bool
         let saveUnavailable: Bool
-        /// Why Save is not available, read as the hint of Save.
         var reason: String?
         let done: () -> Void
         let save: () -> Void

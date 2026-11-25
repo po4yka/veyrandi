@@ -1,7 +1,5 @@
 import XCTest
 
-/// "Ask about this" on insight and fact cards opens Ask AI with the card's period and every account, and an empty
-/// composer. Nothing is sent until the person asks.
 @MainActor
 final class NativeAskFromCardsTests: XCTestCase {
     private func launch() -> XCUIApplication {

@@ -16,7 +16,6 @@ struct NativeTripBalanceTests {
         let reference = ScopedReference<EventComponent>(spaceID: fixture.space, id: component.id)
         let move = try AccountMovement(
             metadata: metadata, component: reference, unit: fixture.sourceUnit,
-            // A retained deposit moves no cash: the deposit was paid before.
             amount: Money(purpose == .retainedDeposit ? "0" : "-" + amount, currency: .eur))
         return try LedgerEvent(
             metadata: metadata,
@@ -25,7 +24,6 @@ struct NativeTripBalanceTests {
                 components: [component], movements: [move], annotations: .init(excludedFromReports: excluded)))
     }
 
-    /// The balance counts the records that the trip "spent" figure counts (the report rule).
     @Test func balanceCountsTheRecordsOfTheSpentFigure() throws {
         let events = [
             try expense("90"), try expense("30", purpose: .retainedDeposit), try expense("60", daysLater: 1),
@@ -40,7 +38,6 @@ struct NativeTripBalanceTests {
         #expect(spent?.money == (try Money("120", currency: .eur)))
     }
 
-    /// A record cannot hold more decimals than its currency, so each split is in whole minor units.
     @Test func aRecordAmountBelowTheMinorUnitIsRefusedBeforeASplit() throws {
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         #expect(throws: DomainValidationError.self) {
@@ -76,7 +73,6 @@ struct NativeTripBalanceTests {
         let eur = try #require(balances.first)
         #expect(balances.count == 1)
         #expect(eur.paid.map(\.amount) == [try ExactDecimal("100"), try ExactDecimal("20.01"), .zero])
-        // 100 → 33.34 + 33.33 + 33.33; 20.01 → 6.67 × 3. The shares add up to the total.
         #expect(eur.share.map(\.amount) == [try ExactDecimal("40.01"), try ExactDecimal("40"), try ExactDecimal("40")])
         let net = [try ExactDecimal("59.99"), try ExactDecimal("-19.99"), try ExactDecimal("-40")]
         #expect(eur.net.map(\.amount) == net)
@@ -97,7 +93,6 @@ struct NativeTripBalanceTests {
         #expect(ledger.events.count == 1)
     }
 
-    /// The Settled row: the settled part of what the members owe in one currency (DESIGN.md section 8).
     @Test func settledRowCountsSettledAgainstEverythingOwed() throws {
         let events = [try expense("90")]
         let ledger = try book(events)

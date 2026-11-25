@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Add chooser's way into a purchase check: a section that opens the check over the chooser.
     struct NativePurchaseCheckEntry: View {
         @Environment(\.nativePurchases) private var purchases
         @Environment(ShellState.self) private var shell
@@ -35,12 +34,9 @@
         }
     }
 
-    /// Check a purchase (F-260, F-269). The check is read-only; only Buy now, Wait, Skip, or Save installment plan
-    /// writes a decision and its purchase plan. Checking from a plan page decides for that plan.
     struct NativePurchaseCheckForm: View {
         let session: NativePurchaseSession
         var plan: NativePlan?
-        /// The item and price that Shortcuts or Siri passed in; the check writes nothing until a decision.
         var prefill: NativePurchaseCheckPrefill?
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.amountsHidden) private var hidden
@@ -50,7 +46,6 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
         @State private var name = ""
-        /// A product link or a note; it is kept on the wait and fetches nothing.
         @State private var note = ""
         @State private var amount = ""
         @State private var currency: Currency?
@@ -60,7 +55,6 @@
         @State private var parts = NativePartsFields()
         @State private var failed = false
         @State private var rateEditor: NativeManualRateEditorSelection?
-        /// One decision for each open form, so a retry after a failed save writes the same plan and wait.
         @State private var waitID = UUID()
         @State private var newPlan = UUID()
         @State private var buying: NativePurchaseWait?
@@ -205,13 +199,11 @@
             return money
         }
 
-        /// The chosen job of the pay basis, when it is still in the life book and not archived.
         private var payJob: NativeJob? {
             guard let id = session.book.settings.payJob else { return nil }
             return life?.book?.jobs.first { $0.id == id && !$0.archived }
         }
 
-        /// The records that the similar purchases line counts.
         private var similarRecords: [EntityID<LedgerEvent>] {
             guard let price, let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
                 return []
@@ -241,14 +233,12 @@
         }
     }
 
-    /// A new budget opened from the "Set a budget" fix of a check.
     struct NativeBudgetInputItem: Identifiable {
         let id = UUID()
         let value: NativeBudgetInput
     }
 
     extension NativePurchaseCheckForm {
-        /// A budget of one year from today, as Planning starts one.
         fileprivate func newBudget() -> NativeBudgetInputItem? {
             guard let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) else {
                 return nil
@@ -258,7 +248,6 @@
 
         private var planID: UUID { plan?.id ?? newPlan }
 
-        /// A plan with its own costs or stages keeps them; its payments are edited on the plan page.
         private var canSaveParts: Bool { plan.map { $0.costs.isEmpty && $0.stages.isEmpty } ?? true }
 
         private func fill() {
@@ -297,7 +286,6 @@
                 failed = true
                 return
             }
-            // Buy now shows the matching records before anything else; the sheet closes this form with it.
             if outcome == .bought(event: nil) { buying = wait } else { dismiss() }
         }
 

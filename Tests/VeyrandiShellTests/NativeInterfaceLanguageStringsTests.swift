@@ -3,8 +3,6 @@ import Testing
 
 @testable import VeyrandiUI
 
-/// The in-app language sets only the environment locale. These strings were resolved against the process language
-/// and now go through `Localizer` with that locale, so a Russian interface on an English system shows Russian.
 @Suite("Interface language strings")
 struct NativeInterfaceLanguageStringsTests {
     @Test(

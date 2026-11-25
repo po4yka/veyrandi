@@ -5,7 +5,6 @@ public enum ContributionPolicy: Hashable, Sendable {
     case topUp
     case amountByDate(FinancialDate)
     case recurring(ScopedReference<RecurrenceRule>)
-    /// One contribution for each budget cycle count. The caller passes only the due slots.
     case recurringContribution(Money, everyCycles: Int)
 }
 
@@ -13,7 +12,6 @@ public struct FundingDefinition: Hashable, Sendable {
     public let purpose: FundingPurpose
     public let target: Money?
     public let policy: ContributionPolicy
-    /// Higher priority is funded first. Classification and budget `rank` fields order the other way: lower wins.
     public let priority: Int
     public let minimumReserve: Money?
 
@@ -163,7 +161,6 @@ public struct FundingUse: DomainEntity, Hashable, Sendable {
     public let allocation: ScopedReference<FundingAllocation>
     public let money: Money
     public let kind: FundingUseKind
-    /// Why the person released or reversed the money, up to 200 characters.
     public let reason: String?
 
     public init(

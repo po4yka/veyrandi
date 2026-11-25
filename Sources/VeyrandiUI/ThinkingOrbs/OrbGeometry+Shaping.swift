@@ -22,8 +22,6 @@ extension OrbGeometry {
     }
 }
 
-/// Corresponding cached paths start at top-center and move clockwise.
-/// Intermediate paths need a new length measurement because blending changes their local speed.
 enum OrbShapeSamples {
     static let paths: [[OrbPoint]] = {
         let circle = (0..<192).map { index in

@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Received interest links of a deposit agreement, checked through `DepositEngine.evaluate`.
 struct DepositReceivedInterestTests {
     private struct Fixture {
         let metadata: RecordMetadata
@@ -15,7 +14,6 @@ struct DepositReceivedInterestTests {
                 metadata: metadata, account: ScopedReference(spaceID: metadata.spaceID, id: account.id), currency: .usd)
         }
 
-        /// A trashed record needs an update time at or after its removal time.
         static func removalTime(of state: LifecycleState) -> Date? {
             if case .trashed(let removedAt) = state { return removedAt }
             return nil
@@ -37,7 +35,6 @@ struct DepositReceivedInterestTests {
             return (event, ScopedReference(spaceID: metadata.spaceID, id: component.id))
         }
 
-        /// A deposit open from 2026-01-01 to 2026-01-20, evaluated at 2026-01-10.
         func evaluate(
             links: [ScopedReference<EventComponent>], events: [LedgerEvent]
         ) throws -> FinancialCalculationResult<DepositScenario> {
