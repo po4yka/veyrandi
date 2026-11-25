@@ -86,6 +86,7 @@ Load only the sources relevant to that boundary:
 | CI; dependency or security changes | `docs/ci.md`; `docs/dependency-security.md` |
 | Agent setup, skills, hooks | `docs/agent-workflow.md`, `docs/skills.md` |
 | Swift symbol navigation and LSP setup | `docs/swift-lsp.md`; verify source and index freshness |
+| Why code is the way it is; comments in Swift | `docs/adr/`; Swift code has no comments (`docs/adr/0001-no-code-comments.md`) |
 | Read, operate, or capture the running app on the Simulator | `.agents/skills/axe/SKILL.md`; `docs/testing.md` owns its limits; never run `axe agent` |
 
 ## Specifications and tests
