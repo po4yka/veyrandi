@@ -52,3 +52,8 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: VoiceOver
 
 - The selected period is a new view after each change. Without an accessibility focus, a second VoiceOver adjustment does nothing. (`Sources/VeyrandiUI/Chrome/RootPeriodRow.swift`)
+
+### VeyrandiUI: VoiceOver periods
+
+- While another period is selected, the spoken label of a month includes its year. The caption shows the year only for December. (`Sources/VeyrandiUI/Chrome/RootPeriodRow.swift`)
+- RootPeriodRow makes the selected period a new view after each change, so it moves VoiceOver focus to it after an adjustment. Without the focus, a second adjustment does nothing. When the root refuses the adjustment, a later change from another input moves no focus. (`Sources/VeyrandiUI/Chrome/RootPeriodRow.swift`)

@@ -40,6 +40,47 @@ extension NativeEntryTests {
         app.buttons["native.entry.done"].tap()
     }
 
+    func testTransactionsSummaryNamesEachCurrencyOfTheMonth() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        for (amount, foreign) in [("20.00", false), ("12.34", true)] {
+            openShellSheet(from: "shell.toolbar.add", in: app)
+            app.shellElement("native.entry.manual").tap()
+            chooseAccount(app)
+            app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText(amount)
+            await finishAmountInput(in: app)
+            if foreign {
+                app.shellElement("native.entry.currency").tap()
+                let usd = app.shellElement("native.entry.currency.USD")
+                XCTAssertTrue(usd.waitForExistence(timeout: shellTimeout))
+                usd.tap()
+                app.shellElement("native.entry.rateLevel").tap()
+                let rate = app.textFields["native.entry.rate"]
+                XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+                rate.tap(); rate.typeText("0.9")
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                XCTAssertTrue(app.shellElement("native.entry.accountAmount").waitForExistence(timeout: shellTimeout))
+            }
+            let save = app.shellElement("native.entry.save")
+            let ready = await waitForNativeAction(save, in: app)
+            XCTAssertTrue(ready, "Save must be ready for \(amount).")
+            save.tap()
+            XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+            app.buttons["native.entry.done"].tap()
+            XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        }
+        selectShellRoot(.transactions, in: app)
+        let summary = app.shellElement("native.transactions.summary")
+        XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout))
+        let spoken = "\(summary.label) \(summary.value as? String ?? "")"
+        XCTAssertTrue(spoken.contains("2 records"), spoken)
+        let parts = spoken.components(separatedBy: "Difference").count - 1
+        XCTAssertEqual(parts, 2, "One part for each currency: \(spoken)")
+        for figure in ["20.00", "12.34"] {
+            XCTAssertTrue(spoken.contains(figure), "The summary must keep the original amount \(figure): \(spoken)")
+        }
+    }
+
     func testPlannedPaymentTypeKeepsItsValuesAfterAFailedSave() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args + ["-native-test-review-save-failure"])

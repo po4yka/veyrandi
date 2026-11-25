@@ -165,7 +165,8 @@ extension XCTestCase {
         raw.lifetime = .keepAlways
         add(raw)
         XCTAssertEqual(
-            text, title.lowercased(), "The actual title pixels must contain the complete phrase without truncation.")
+            ShellTextReading.commaSpacing(text), ShellTextReading.commaSpacing(title.lowercased()),
+            "The actual title pixels must contain the complete phrase without truncation.")
     }
 
     private func renderedTitlePixelCrop(

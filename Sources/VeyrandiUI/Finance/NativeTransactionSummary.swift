@@ -122,6 +122,13 @@
                 NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
             }
         }
+
+        #Preview("Three currencies, AX 3") {
+            if let totals = try? NativeTransactionTotals.threeCurrencies() {
+                NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
+                    .dynamicTypeSize(.accessibility3)
+            }
+        }
     #endif
 
     struct NativeTransactionDayHeader: View {

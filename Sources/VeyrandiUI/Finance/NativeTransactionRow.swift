@@ -79,7 +79,7 @@
                 }
             }
             if let detail = detail(names) {
-                Text(verbatim: detail).font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: detail).font(.caption).foregroundStyle(Lumen.secondaryInk)
             }
         }
 

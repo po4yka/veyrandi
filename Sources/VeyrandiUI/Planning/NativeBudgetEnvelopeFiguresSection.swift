@@ -65,7 +65,7 @@
                         }
                     }
                 } header: {
-                    Text.shell("Envelopes")
+                    Text.shell("Envelopes").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

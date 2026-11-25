@@ -571,3 +571,8 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: VoiceOver
 
 - Every new notice text, also an equal one, changes token. VoiceOver then hears each post. (`Sources/VeyrandiUI/Planning/NativeBudgetUndoNotice.swift`)
+
+### VeyrandiUI: Surface layers
+
+- The hosted content of NativeBudgetDetail gets a copy of the environment only in an update. It reads Increase Contrast and Reduce Transparency so that a change of either one causes an update and the veil follows the page. (`Sources/VeyrandiUI/Planning/NativeBudgetDetail.swift`)
+- The page draws the light behind the viewport, so the viewport and its host have a clear background. (`Sources/VeyrandiUI/Planning/NativeBudgetDetail.swift`)

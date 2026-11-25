@@ -68,7 +68,7 @@
                     }
                 }
             } header: {
-                Text.shell("Records")
+                Text.shell("Records").foregroundStyle(Lumen.secondaryInk)
             }
         }
     }

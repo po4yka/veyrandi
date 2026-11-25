@@ -23,22 +23,25 @@
         var body: some View {
             NativeBudgetContentViewport {
                 List {
-                    if let plan {
-                        terms(plan)
-                        if plan.budget.definition.mode == .expenseLimit {
-                            NativeBudgetEnvelopeFiguresSection(plan: plan, cover: $cover)
-                            NativeBudgetPaceSection(plan: plan, root: root)
+                    Group {
+                        if let plan {
+                            terms(plan)
+                            if plan.budget.definition.mode == .expenseLimit {
+                                NativeBudgetEnvelopeFiguresSection(plan: plan, cover: $cover)
+                                NativeBudgetPaceSection(plan: plan, root: root)
+                            }
+                            periodRows(plan)
+                            NativeBudgetRemoveSection(budgetID: budgetID)
+                        } else {
+                            Text.shell("Unavailable").foregroundStyle(Color.primary)
                         }
-                        periodRows(plan)
-                        NativeBudgetRemoveSection(budgetID: budgetID)
-                    } else {
-                        Text.shell("Unavailable").foregroundStyle(Color.primary)
                     }
+                    .lumenListRows()
                 }
                 .scrollEdgeEffectStyle(.hard, for: .bottom)
                 .accessibilityIdentifier("native.budget.detail")
             }
-            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+            .lumenPage()
             .navigationTitle(
                 Text(
                     verbatim: NativePlanningOwnerLabel.text(
@@ -204,6 +207,8 @@
 
     private struct NativeBudgetContentViewport<Content: View>: UIViewControllerRepresentable {
         let content: Content
+        @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
         init(@ViewBuilder content: () -> Content) {
             self.content = content()
@@ -248,7 +253,8 @@
 
         override func loadView() {
             view = UIView()
-            view.backgroundColor = .systemGroupedBackground
+            view.backgroundColor = .clear
+            host.view.backgroundColor = .clear
             view.clipsToBounds = true
             addChild(host)
             host.view.clipsToBounds = true

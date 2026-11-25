@@ -20,7 +20,10 @@
                     open = true
                 } label: {
                     LabeledContent {
-                        if let name { Text(verbatim: name) } else { Text.shell("Add location") }
+                        Group {
+                            if let name { Text(verbatim: name) } else { Text.shell("Add location") }
+                        }
+                        .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Location")
                     }
@@ -31,7 +34,7 @@
                 .sheet(isPresented: $open) { NativeRecordLocationSheet(event: event, currentName: name ?? "") }
             } else if let name {
                 LabeledContent {
-                    Text(verbatim: name)
+                    Text(verbatim: name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Location")
                 }

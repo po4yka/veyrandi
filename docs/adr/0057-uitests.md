@@ -200,3 +200,8 @@ the decisions here. Each entry names the file that holds the code.
 ### UI test timing
 
 - The Overview stays in the tree behind the setup sheet. A tab tap while the sheet closes is lost, so the test waits for the sheet to disappear. (`UITests/NativeAskAIProposalTests.swift`)
+
+### Contrast on the veil
+
+- Before OCR, the title canvas of a pushed page must be light, not white: the neutral light behind it measures about 227, and a dark canvas is below 50. (`UITests/NativeExactValuePixels.swift`)
+- The system contrast audit gives wrong reports on a translucent surface. assertVeilTextContrast measures each visible text from its own pixels, one line at a time, with a floor of 4.5:1. A text with no readable line fails. A symbol-only button and a disabled control are not measured. (`UITests/NativeExactValuePixels.swift`)

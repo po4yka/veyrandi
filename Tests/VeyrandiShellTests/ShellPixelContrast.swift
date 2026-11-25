@@ -19,6 +19,18 @@ enum ShellPixelContrast {
 
     private typealias TextCanvas = (rgb: Int, value: Double)
 
+    static func inkRatio(rgba: [UInt8]) -> Double? {
+        let values = stride(from: 0, to: rgba.count - 3, by: 4).map {
+            luminance(Int(rgba[$0]) << 16 | Int(rgba[$0 + 1]) << 8 | Int(rgba[$0 + 2]))
+        }
+        .sorted()
+        guard values.count >= 200 else { return nil }
+        let ground = values[values.count / 2]
+        let dark = values[values.count / 100], light = values[values.count - 1 - values.count / 100]
+        let ink = ground - dark >= light - ground ? dark : light
+        return (max(ink, ground) + 0.05) / (min(ink, ground) + 0.05)
+    }
+
     static func read(rgba: [UInt8], width: Int, height: Int) -> Reading? {
         guard width > 0, height > 0, width <= Int.max / height,
             width * height <= Int.max / 4, rgba.count == width * height * 4

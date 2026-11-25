@@ -127,32 +127,43 @@
         var body: some View {
             if let name = author {
                 LabeledContent {
-                    Text(verbatim: name)
+                    Text(verbatim: name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Added by")
                 }
                 .accessibilityIdentifier("native.transaction.author")
             }
-            if participant != nil, author == nil {
-                Color.clear.frame(height: 0).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden).accessibilityHidden(true)
-                    .task(id: participant) {
-                        if sharing?.overview.members.isEmpty == true { await sharing?.load() }
-                    }
-            }
-        }
-
-        private var participant: String? {
-            guard let sync, let book = ledger.book, let device = NativeRecordAuthor.deviceID(of: event, in: book)
-            else { return nil }
-            return sync.status.authors[device]
         }
 
         private var author: String? {
-            guard let sharing, let participant,
+            guard let sharing, let participant = NativeRecordAuthor.participant(of: event, sync: sync, ledger: ledger),
                 let member = sharing.overview.members.first(where: { $0.id == participant }), !member.isCurrentUser
             else { return nil }
             return member.name
+        }
+    }
+
+    extension NativeRecordAuthor {
+        @MainActor
+        static func participant(
+            of event: EntityID<LedgerEvent>, sync: NativeSyncSession?, ledger: NativeLedgerSession
+        ) -> String? {
+            guard let sync, let book = ledger.book, let device = deviceID(of: event, in: book) else { return nil }
+            return sync.status.authors[device]
+        }
+    }
+
+    struct NativeRecordAuthorLoad: ViewModifier {
+        let event: EntityID<LedgerEvent>
+        @Environment(\.nativeSharingSession) private var sharing
+        @Environment(\.nativeSyncSession) private var sync
+        @Environment(NativeLedgerSession.self) private var ledger
+
+        func body(content: Content) -> some View {
+            let participant = NativeRecordAuthor.participant(of: event, sync: sync, ledger: ledger)
+            content.task(id: participant) {
+                if participant != nil, sharing?.overview.members.isEmpty == true { await sharing?.load() }
+            }
         }
     }
 

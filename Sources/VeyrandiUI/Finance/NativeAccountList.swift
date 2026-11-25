@@ -269,6 +269,7 @@
                     }
                 }
             }
+            .lumenPage()
             .navigationTitle(Text(verbatim: title)).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.account.detail")
             .toolbar {
@@ -313,22 +314,25 @@
                 basis: ledger.financialRead?.basis, unit: unitID, today: cutoff, locale: locale,
                 isWide: isWideEnoughForHistory)
             return List {
-                NativeTitleChip(chip: .init(kind: .account, name: accountName(book: book, unit: unit)))
-                Section {
-                    NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
-                } footer: {
-                    NativeBalanceDate(cutoff: cutoff)
+                Group {
+                    NativeTitleChip(chip: .init(kind: .account, name: accountName(book: book, unit: unit)))
+                    Section {
+                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
+                    } footer: {
+                        NativeBalanceDate(cutoff: cutoff)
+                    }
+                    if let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) {
+                        openingSection(opening, unit: unit)
+                    }
+                    if book.accounts.first(where: { $0.id == unit.account.id })?.metadata.state.isActive == true {
+                        NativeAccountRecordsSection(
+                            book: book, unit: unit, deficit: deficit(book: book, unit: unit), add: $add)
+                    }
+                    if isWideEnoughForHistory, let balanceHistory {
+                        NativeBalanceHistorySection(load: balanceHistory)
+                    }
                 }
-                if let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) {
-                    openingSection(opening, unit: unit)
-                }
-                if book.accounts.first(where: { $0.id == unit.account.id })?.metadata.state.isActive == true {
-                    NativeAccountRecordsSection(
-                        book: book, unit: unit, deficit: deficit(book: book, unit: unit), add: $add)
-                }
-                if isWideEnoughForHistory, let balanceHistory {
-                    NativeBalanceHistorySection(load: balanceHistory)
-                }
+                .lumenListRows()
             }
             .task(id: historyKey) {
                 await loadBalanceHistory(historyKey)

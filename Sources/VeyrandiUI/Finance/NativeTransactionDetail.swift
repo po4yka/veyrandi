@@ -46,30 +46,29 @@
                     }
                 }
             }
+            .lumenPage()
             .navigationTitle(Text.shell("Record"))
             .toolbarTitleDisplayMode(.inline)
         }
 
         private func content(_ event: LedgerEvent) -> some View {
             List {
-                Section {
-                    NativeTransactionRow(event: event, markForm: .lead)
-                        .accessibilityIdentifier("native.transaction.summary")
-                    NativeRecordAuthorRow(event: event.id)
-                }
-                recordContext(event)
-                NativeRecordPurchaseSection(event: event, reviewing: $reviewing)
-                NativeRecordOccurrencesSection(event: event.id)
-                NativeRecordLinksSection(event: event) { depositOpen = $0 }
-                NativeTransactionAttachments(event: event.id) { removal = $0 }
-                Section {
-                    ForEach(event.movements, id: \.id) { movement in
-                        NativeTransactionMovement(movement: movement)
+                Group {
+                    Section {
+                        NativeTransactionRow(event: event, markForm: .lead)
+                            .accessibilityIdentifier("native.transaction.summary")
+                            .modifier(NativeRecordAuthorLoad(event: event.id))
+                        NativeRecordAuthorRow(event: event.id)
                     }
-                } header: {
-                    Text.shell("Account movements")
+                    recordContext(event)
+                    NativeRecordPurchaseSection(event: event, reviewing: $reviewing)
+                    NativeRecordOccurrencesSection(event: event.id)
+                    NativeRecordLinksSection(event: event) { depositOpen = $0 }
+                    NativeTransactionAttachments(event: event.id) { removal = $0 }
+                    movementsSection(event)
+                    trashSection
                 }
-                trashSection
+                .lumenListRows()
             }
             .accessibilityIdentifier("native.transaction.detail")
             .sheet(item: $reviewing) { purchase in
@@ -100,6 +99,16 @@
             .sheet(isPresented: $settlementEditing) { settlementSheet(event) }
             .sheet(isPresented: $metadataEditing) { metadataSheet(event) }
             .nativeAttachmentRemovalQuestion($removal)
+        }
+
+        private func movementsSection(_ event: LedgerEvent) -> some View {
+            Section {
+                ForEach(event.movements, id: \.id) { movement in
+                    NativeTransactionMovement(movement: movement)
+                }
+            } header: {
+                Text.shell("Account movements").foregroundStyle(Lumen.secondaryInk)
+            }
         }
 
         private var trashSection: some View {
@@ -138,7 +147,10 @@
                     field = .category
                 } label: {
                     LabeledContent {
-                        if let category { Text(verbatim: category) } else { Text.shell("Uncategorized") }
+                        Group {
+                            if let category { Text(verbatim: category) } else { Text.shell("Uncategorized") }
+                        }
+                        .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Category")
                     }
@@ -148,7 +160,7 @@
                 .accessibilityIdentifier("native.transaction.category")
             } else if let category {
                 LabeledContent {
-                    Text(verbatim: category)
+                    Text(verbatim: category).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Category")
                 }
@@ -165,7 +177,7 @@
                     ForEach(event.components, id: \.id) { component in
                         if let payee = counterparty(component) {
                             LabeledContent {
-                                Text(verbatim: payee.name)
+                                Text(verbatim: payee.name).foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Payee")
                             }
@@ -177,7 +189,9 @@
                     LabeledContent {
                         Text.shell(
                             event.content.annotations.excludedFromReports
-                                ? "Excluded from reports" : "Included in reports")
+                                ? "Excluded from reports" : "Included in reports"
+                        )
+                        .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Reports")
                     }
@@ -351,7 +365,7 @@
         @ViewBuilder private func tagsRow(_ tags: String?, catalogHasTags: Bool) -> some View {
             if !writable, let tags {
                 LabeledContent {
-                    Text(verbatim: tags)
+                    Text(verbatim: tags).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Tags")
                 }
@@ -362,7 +376,10 @@
                     field = .tags
                 } label: {
                     LabeledContent {
-                        if let tags { Text(verbatim: tags) } else { Text.shell("None") }
+                        Group {
+                            if let tags { Text(verbatim: tags) } else { Text.shell("None") }
+                        }
+                        .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Tags")
                     }
@@ -392,9 +409,11 @@
             LabeledContent {
                 if hidden {
                     Text(HeroFigure.parts(for: .hidden(movement.amount.currency), locale: locale))
+                        .foregroundStyle(Lumen.secondaryInk)
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
                 } else {
                     Text(verbatim: Localizer(locale: locale).money(movement.amount, signed: true)).monospacedDigit()
+                        .foregroundStyle(Lumen.secondaryInk)
                 }
             } label: {
                 Text(verbatim: accountName)

@@ -18,7 +18,7 @@ enum NativeExactValuePixels {
         brightness.sort()
         let median = try XCTUnwrap(brightness.isEmpty ? nil : brightness[brightness.count / 2])
         XCTAssertEqual(nonopaque, 0, "The actual rendered title canvas must be opaque.")
-        XCTAssertGreaterThan(median, 230, "The actual title canvas must be light before OCR.")
+        XCTAssertGreaterThan(median, 200, "The actual title canvas must be light before OCR.")
         retainInterval(
             XCTAttachment(string: "Median opaque sRGB channel mean: \(median); nonopaque pixels: \(nonopaque)"),
             name: "Budget title actual canvas appearance")
@@ -94,7 +94,8 @@ enum NativeExactValuePixels {
         ]
         for (index, box) in (boxes + [observation.boundingBox]).enumerated() {
             let pixels = try glyphs(in: image, box: box)
-            let ratio = try contrast(pixels)
+            let ratio = try XCTUnwrap(
+                ShellPixelContrast.inkRatio(rgba: try rgba(pixels)), "Each component needs pixels to measure.")
             retainInterval(XCTAttachment(image: UIImage(cgImage: pixels)), name: components[index] + " actual glyphs")
             let source = index < ranges.count ? String(candidate.string[ranges[index]]) : candidate.string
             retainInterval(
@@ -137,11 +138,14 @@ enum NativeExactValuePixels {
             in: image, orientation: .up, source: UIImage(cgImage: image), request: request)
         var boxes: [CGRect] = []
         for observation in recognized.observations {
-            guard let candidate = observation.topCandidates(1).first,
-                let range = ShellTextReading.exactAmountRange(expected, in: candidate.string),
+            guard let candidate = observation.topCandidates(1).first else { continue }
+            if let range = ShellTextReading.exactAmountRange(expected, in: candidate.string),
                 let rectangle = try candidate.boundingBox(for: range)
-            else { continue }
-            boxes.append(rectangle.boundingBox)
+            {
+                boxes.append(rectangle.boundingBox)
+            } else if ShellTextReading.commaSpacing(candidate.string) == ShellTextReading.commaSpacing(expected) {
+                boxes.append(observation.boundingBox)
+            }
         }
         if boxes.count != 1 {
             let candidates = recognized.observations.flatMap { $0.topCandidates(3) }.map {
@@ -213,6 +217,50 @@ enum NativeExactValuePixels {
 }
 
 extension NativeExactValuePixels {
+    @MainActor static func assertVeilTextContrast(
+        in content: XCUIElement, app: XCUIApplication, name: String, file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let window = app.windows.firstMatch.frame
+        let top = app.navigationBars.firstMatch.exists ? app.navigationBars.firstMatch.frame.maxY : window.minY
+        let bottom = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : window.maxY
+        let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
+        let texts = content.descendants(matching: .staticText).allElementsBoundByIndex.map { ($0, true) }
+        let buttons = content.descendants(matching: .button).allElementsBoundByIndex.map { ($0, false) }
+        var readings: [String] = []
+        for (element, isText) in texts + buttons {
+            guard element.exists, element.isEnabled, !element.label.isEmpty, !element.frame.isEmpty,
+                viewport.contains(element.frame), let pixels = element.screenshot().image.cgImage
+            else { continue }
+            let lines = textLines(in: pixels)
+            if lines.isEmpty, isText {
+                XCTFail("The text \"\(element.label)\" has no line that Vision can read.", file: file, line: line)
+            }
+            for glyphs in lines {
+                guard let bytes = try? rgba(glyphs), let ratio = ShellPixelContrast.inkRatio(rgba: bytes) else {
+                    XCTFail("The text \"\(element.label)\" cannot be measured.", file: file, line: line)
+                    continue
+                }
+                let value = (ratio * 100).rounded() / 100
+                readings.append("\(value):1 \(element.label)")
+                XCTAssertGreaterThanOrEqual(
+                    ratio, 4.5, "The text \"\(element.label)\" has \(value):1 on the veil; the floor is 4.5:1.",
+                    file: file, line: line)
+            }
+        }
+        XCTAssertFalse(readings.isEmpty, "The page must show text to measure.", file: file, line: line)
+        retainInterval(
+            XCTAttachment(string: readings.joined(separator: "\n")), name: name + " pixel contrast of each text")
+    }
+
+    private static func textLines(in image: CGImage) -> [CGImage] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
+        request.recognitionLanguages = ["en-US"]
+        try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        return (request.results ?? []).compactMap { try? glyphs(in: image, box: $0.boundingBox) }
+    }
+
     @MainActor static func observedText(
         in image: CGImage, orientation: CGImagePropertyOrientation, source: UIImage, request: VNRecognizeTextRequest
     ) throws -> (image: CGImage, observations: [VNRecognizedTextObservation]) {

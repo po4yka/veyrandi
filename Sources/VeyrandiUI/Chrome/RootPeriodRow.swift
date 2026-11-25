@@ -6,6 +6,7 @@
         let name: String
         var caption: String?
         var selectedCaption: String?
+        var spokenLabel: String?
     }
 
     struct RootPeriodRow<Choices: View>: View {
@@ -19,7 +20,7 @@
         var inset: CGFloat = 16
         @ViewBuilder let choices: () -> Choices
         @State private var position = ScrollPosition(idType: Int.self)
-        @State private var adjusted = false
+        @State private var adjusted: Int?
         @AccessibilityFocusState private var selectedFocused: Bool
         @ScaledMetric(relativeTo: .title2) private var height: CGFloat = 52
         @ScaledMetric(relativeTo: .title2) private var plainHeight: CGFloat = 44
@@ -59,10 +60,8 @@
                 if stopped != selection { select(stopped) }
             }
             .onChange(of: selection) { _, new in
-                if adjusted {
-                    adjusted = false
-                    selectedFocused = true
-                }
+                if adjusted == new { selectedFocused = true }
+                adjusted = nil
                 withAnimation(reduceMotion ? nil : Motion.settle()) { position.scrollTo(id: new, anchor: .leading) }
             }
         }
@@ -80,7 +79,7 @@
                 .accessibilityAdjustableAction { direction in
                     let next = selection + (direction == .increment ? -1 : 1)
                     if items.contains(where: { $0.id == next }) {
-                        adjusted = true
+                        adjusted = next
                         select(next)
                     }
                 }
@@ -94,7 +93,9 @@
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(
-                    Text(verbatim: [item.name, item.caption].compactMap { $0 }.joined(separator: ", "))
+                    Text(
+                        verbatim: item.spokenLabel
+                            ?? [item.name, item.caption].compactMap { $0 }.joined(separator: ", "))
                 )
                 .accessibilityIdentifier("\(identifier).\(item.id)")
             }

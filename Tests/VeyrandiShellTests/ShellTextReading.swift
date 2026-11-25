@@ -8,6 +8,10 @@ enum ShellTextReading {
         let bounds: CGRect
     }
 
+    static func commaSpacing(_ text: String) -> String {
+        text.replacingOccurrences(of: ", ", with: ",")
+    }
+
     static func exactAmountRange(_ expected: String, in actual: String) -> Range<String.Index>? {
         guard !expected.isEmpty, let range = actual.range(of: expected),
             actual.range(of: expected, range: range.upperBound..<actual.endIndex) == nil

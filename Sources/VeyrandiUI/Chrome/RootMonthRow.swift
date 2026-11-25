@@ -56,7 +56,9 @@
                 items: months.enumerated().map { offset, month in
                     RootPeriodItem(
                         id: offset, name: name(month), caption: caption(month, selected: false),
-                        selectedCaption: caption(month, selected: true))
+                        selectedCaption: caption(month, selected: true),
+                        spokenLabel: ["\(name(month)) \(month.year)", hidden ? nil : results[month]]
+                            .compactMap { $0 }.joined(separator: ", "))
                 },
                 selection: index,
                 select: { select(months[$0]) },

@@ -91,3 +91,11 @@ the decisions here. Each entry names the file that holds the code.
 ### Undo notice
 
 - A save whose receipt cannot be read clears an older notice. Undo then never reverses an older write. (`Tests/VeyrandiShellTests/NativeBudgetEnvelopeStringsTests.swift`)
+
+### Contrast on the veil
+
+- ShellPixelContrast.inkRatio measures text on a surface that is not one flat color. The ground is the median luminance of the crop. The ink is the luminance of the one percent of pixels farthest from the ground. A crop with fewer than 200 pixels gives no reading. (`Tests/VeyrandiShellTests/ShellPixelContrast.swift`)
+
+### Text reading
+
+- ShellTextReading.commaSpacing removes the space after a comma, because Vision can drop that space on a translucent surface. All other characters and spaces stay in the comparison. (`Tests/VeyrandiShellTests/ShellTextReading.swift`)

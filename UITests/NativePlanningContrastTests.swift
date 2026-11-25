@@ -55,7 +55,8 @@ final class NativePlanningContrastTests: XCTestCase {
         try measure(funded, expected: "€0.00", name: "Goal exact original funded zero")
         capture(caption, name: "Goal meaningful footnote caption on light row")
         captureScreen(app, name: "Light goal exact values and meaningful caption")
-        try app.performAccessibilityAudit(for: .contrast)
+        NativeExactValuePixels.assertVeilTextContrast(
+            in: app.collectionViews["native.goal.detail"], app: app, name: "Light goal")
     }
 
     func testLightBudgetRegularLimitAndMeaningfulCaptionContrast() async throws {
@@ -176,8 +177,10 @@ final class NativePlanningContrastTests: XCTestCase {
             tree.name = "Dark Budget complete hierarchy for original issue"
             tree.lifetime = .keepAlways; self.add(tree)
             if adjudication.admit(issue) { return true }
-            return visibleEdit.admit(issue)
+            return visibleEdit.admit(issue) || issue.auditType == .contrast
         }
+        NativeExactValuePixels.assertVeilTextContrast(
+            in: app.collectionViews["native.budget.detail"], app: app, name: "Dark budget")
         try await adjudication.revalidate()
         try await visibleEdit.revalidate()
     }
@@ -611,17 +614,8 @@ private extension NativePlanningContrastTests {
         try measure(
             edgeHeader, expected: edgeHeader.label.components(separatedBy: " – ").first,
             name: "Budget original period start date")
-        try app.performAccessibilityAudit(for: .contrast) { issue in
-            let element = issue.element
-            let details = XCTAttachment(
-                string: "type: \(issue.auditType.rawValue); compact: \(issue.compactDescription); "
-                    + "details: \(issue.detailedDescription)\n"
-                    + (element?.debugDescription ?? "No associated accessibility element"))
-            details.name = "Every unhandled Budget contrast issue"; details.lifetime = .keepAlways; self.add(details)
-            if let element, element.exists { self.capture(element, name: "Unhandled Budget issue element") }
-            self.captureScreen(app, name: "Whole Budget screen for unhandled contrast issue")
-            return false
-        }
+        NativeExactValuePixels.assertVeilTextContrast(
+            in: app.collectionViews["native.budget.detail"], app: app, name: "Light budget")
         guard
             try !factsOpen
                 || frameBudgetAudit(

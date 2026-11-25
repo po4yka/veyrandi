@@ -166,7 +166,9 @@ the full analysis finds it. For bounded local analysis, use this scope when the
 changed inputs permit it. Shared inputs select all files automatically; broad
 acceptance and the full CI runs retain full analysis.
 
-In CI, only the nightly and manual runs analyze, and they analyze all files.
+In CI, only the nightly and manual runs analyze. The Sunday run and each manual
+run analyze all files; the other nights analyze the files changed since the last
+analysis that passed ([CI](ci.md#validation-and-candidates)).
 Pull requests and pushes to `main` do not run semantic analysis.
 
 Xcode settings apply warnings-as-errors to first-party targets. Do not pass the

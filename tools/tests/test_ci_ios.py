@@ -1720,6 +1720,13 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("timeout-minutes: 670", jobs["prepare"])
         self.assertIn("timeout-minutes: 305", jobs["prepare"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
+        # Only the Sunday and manual runs force the full scope; the marker moves only after a pass.
+        header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
+        self.assertIn('    - cron: "37 1 * * 1-6"\n    - cron: "37 1 * * 0"\n', header)
+        self.assertIn("FULL_SCOPE: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '37 1 * * 0' }}",
+                      jobs["prepare"])
+        self.assertIn('./tools/analyze.sh "${scope[@]}"\n          git rev-parse HEAD > "$marker"\n', jobs["prepare"])
+        self.assertIn("fetch-depth: 0\n", jobs["prepare"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py prepare", jobs["prepare"])
 
     def test_ready_pr_events_keep_main_checks_without_path_skips(self):

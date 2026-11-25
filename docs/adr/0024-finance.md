@@ -164,3 +164,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Undo notice
 
 - The notice has no timer (DESIGN.md section 2). It stays until the next write or a dismiss. A retry sends the same command, so it cannot apply twice, and an unknown outcome keeps the notice until the retry settles it. (`Sources/VeyrandiUI/Finance/NativeRecordUndoNotice.swift`)
+
+### VeyrandiUI: Surface layers
+
+- NativeAccountList puts its rows on the veil only on the Capital root, which has the aurora. The pushed account list keeps the system rows. (`Sources/VeyrandiUI/Finance/NativeAccountList.swift`)

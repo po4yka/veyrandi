@@ -28,7 +28,7 @@
                     Text.shell("Attachments could not be opened on this device. The record is not affected.")
                         .accessibilityIdentifier("native.attachments.unavailable")
                 } header: {
-                    Text.shell("Attachments")
+                    Text.shell("Attachments").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
@@ -38,12 +38,13 @@
                 list(store)
                 addButtons
             } header: {
-                Text.shell("Attachments")
+                Text.shell("Attachments").foregroundStyle(Lumen.secondaryInk)
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Photos and PDF documents up to 10 MB stay on this device with the record.")
                     if let failure { Text.shell(Self.message(failure)) }
                 }
+                .foregroundStyle(Lumen.secondaryInk)
             }
             .onChange(of: photo) { _, item in add(item, to: store) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .image]) { result in
@@ -53,7 +54,7 @@
 
         @ViewBuilder private func list(_ store: any NativeAttachmentStore) -> some View {
             if hidden, !items.isEmpty {
-                Text.shell("Attachments are hidden while amounts are hidden.").foregroundStyle(.secondary)
+                Text.shell("Attachments are hidden while amounts are hidden.").foregroundStyle(Lumen.secondaryInk)
             } else {
                 ForEach(items) { item in
                     NativeAttachmentEntry(store: store, item: item) {
@@ -204,7 +205,7 @@
                     if let preview {
                         Image(uiImage: preview).resizable().scaledToFill()
                     } else {
-                        Image(systemName: item.isImage ? "photo" : "doc.richtext").foregroundStyle(.secondary)
+                        Image(systemName: item.isImage ? "photo" : "doc.richtext").foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 .frame(width: 44, height: 44).clipShape(RoundedRectangle(cornerRadius: 6))
@@ -215,7 +216,7 @@
                         verbatim: ByteCountFormatter.string(
                             fromByteCount: Int64(item.attachment.descriptor.byteCount), countStyle: .file)
                     )
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .task(id: item.id) {
