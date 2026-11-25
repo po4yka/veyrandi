@@ -115,18 +115,23 @@ Every string that the shell shows SHALL have English and Russian entries in the 
 
 ### Requirement: Accessible names and stable identifiers
 
-Every control in the toolbar, the menus, and the sheets SHALL have a localized accessibility label that states its purpose. The avatar label SHALL name Settings and the active space. Elements SHALL have identifiers that do not depend on the language, in the form `shell.<area>.<element>`. Tab identifiers SHALL be `shell.tab.` followed by the lowercase English destination name.
+Every control in the toolbar, the menus, and the sheets SHALL have a localized accessibility label that states its purpose. With one space, the avatar opens Settings and its label SHALL name Settings and the active space. With more than one space, the avatar is the space menu and its label SHALL name the active space as "Space: <name>". The header of the iPad sidebar SHALL keep the label "Space: <name>". Elements SHALL have identifiers that do not depend on the language, in the form `shell.<area>.<element>`. Tab identifiers SHALL be `shell.tab.` followed by the lowercase English destination name.
 
 #### Scenario: Avatar label
 
-- **WHEN** the active space is "Personal" and the language is English
+- **WHEN** the book has one space, the active space is "Personal", and the language is English
 - **THEN** the avatar label is "Settings · Personal"
 
 #### Scenario: Space menu label
 
-- **WHEN** the active space is "Personal" and the language is English
-- **THEN** no control has the label "Space: Personal"
-- **AND** the avatar is the one control whose label names the space
+- **WHEN** the book has two spaces, the active space is "Personal", and the language is English
+- **THEN** the avatar label is "Space: Personal"
+- **AND** in compact width the avatar is the one control whose label names the space
+
+#### Scenario: iPad sidebar header
+
+- **WHEN** the app shows the iPad sidebar and the active space is "Personal"
+- **THEN** the header of the sidebar has the label "Space: Personal"
 
 #### Scenario: Period row label
 
@@ -504,7 +509,7 @@ While the period row is completely out of the visible content of Overview, Trans
 
 ### Requirement: Transactions summary tiles
 
-While Search is off, Transactions SHALL show the count of the records of the selected period and one summary tile for each currency that has a record in it, directly below the period row. Each tile SHALL show the currency, the net result with its sign as its largest figure, and the income and the expense of that currency. While amounts are hidden, the tiles SHALL be absent.
+While Search is off, Transactions SHALL show the count of the records of the selected period and one summary tile for each currency that has a record in it, directly below the period row. A transfer is a record. Each tile SHALL show the currency, the net result with its sign as its largest figure, and the income and the expense of that currency. While amounts are hidden, the tiles SHALL be absent.
 
 #### Scenario: Zero income
 
@@ -521,6 +526,12 @@ While Search is off, Transactions SHALL show the count of the records of the sel
 - **WHEN** the selected month has records in EUR and in GEL
 - **THEN** Transactions shows one EUR tile and one GEL tile
 - **AND** each tile shows its net result, its income, and its expense
+
+#### Scenario: Currency with only transfers
+
+- **WHEN** the selected month has an expense in EUR and one transfer between two GEL accounts
+- **THEN** Transactions shows one EUR tile and one GEL tile
+- **AND** the GEL tile shows a net result of zero, an income of zero, and an expense of zero
 
 #### Scenario: Accessibility text size
 

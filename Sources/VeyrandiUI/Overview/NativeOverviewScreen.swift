@@ -28,10 +28,8 @@
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.horizontalSizeClass) private var widthClass
-        @Environment(\.scenePhase) private var scenePhase
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
-        @State private var now = Date()
         @State private var appliedReference: Date?
         @State private var snapshot: NativeOverviewSnapshot?
         @State private var failed = false
@@ -46,12 +44,12 @@
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: shell.overviewMonth),
-                let today = NativeFinancialDay.from(referenceDate ?? now),
+                let today = NativeFinancialDay.from(referenceDate ?? shell.now),
                 let query = try? NativeOverviewQuery(
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
-                    valuationInstant: valuationInstant ?? now, timeZone: .current
+                    valuationInstant: valuationInstant ?? shell.now, timeZone: .current
                 )
             else { return nil }
             return .init(read: read, query: query)
@@ -92,14 +90,9 @@
                 // The example month opens once per reference; a later appearance keeps the chosen month.
                 if let referenceDate, appliedReference != referenceDate {
                     appliedReference = referenceDate
-                    shell.overviewMonth = referenceDate; now = referenceDate
+                    shell.overviewMonth = referenceDate
                 }
                 await content?.load()
-            }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active {
-                    now = Date()
-                }
             }
             // The screen leaves: a month hold in progress ends, so no old month stays.
             .onDisappear { outgoing = nil }
@@ -109,7 +102,7 @@
         @ViewBuilder private var calculatedContent: some View {
             if let snapshot = current {
                 dashboard(snapshot)
-                    .environment(\.nativeOverviewReferenceDate, referenceDate ?? now)
+                    .environment(\.nativeOverviewReferenceDate, referenceDate ?? shell.now)
                 if !snapshot.gaps.isEmpty {
                     NavigationLink(value: ledger.spaceID.overviewRoute(.unavailableValues)) {
                         Label {
@@ -204,7 +197,7 @@
                 }
                 if let snapshot = current, let lead = leadBlock {
                     blockCell(lead.kind, snapshot: snapshot, lead: true)
-                        .environment(\.nativeOverviewReferenceDate, referenceDate ?? now)
+                        .environment(\.nativeOverviewReferenceDate, referenceDate ?? shell.now)
                 }
             }
             .padding(.horizontal, Lumen.pageMargin).padding(.bottom, 8)
@@ -348,7 +341,7 @@
 
         /// The month row. Its bounds are the data bounds of DESIGN.md section 5.
         @ViewBuilder var monthPicker: some View {
-            if let today = NativeFinancialDay.from(referenceDate ?? now),
+            if let today = NativeFinancialDay.from(referenceDate ?? shell.now),
                 let day = NativeFinancialDay.from(shell.overviewMonth)
             {
                 let earliest = min(

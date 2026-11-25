@@ -53,7 +53,7 @@
 
         private var yearly: NativeSubscriptionPlan? {
             guard let read = ledger.financialRead, let reporting = currency?.value?.reportingCurrency,
-                let today = NativeFinancialDay.from(referenceDate ?? Date())
+                let today = NativeFinancialDay.from(referenceDate ?? shell.now)
             else { return nil }
             return try? .make(plans: read.ledger.planning.subscriptions, today: today, reportingCurrency: reporting)
         }

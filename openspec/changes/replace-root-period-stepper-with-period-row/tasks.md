@@ -124,3 +124,40 @@ Open reviewer questions:
 Known defect: after a rotation or a text size change while the bar is collapsed, Add keeps its last form until the root returns to the top.
 
 Not checked: iPad compact width, iPhone landscape, and other iPhone widths for the Add rule; the `ipad` lane after the row width change; contrast ratios.
+
+## Review record (2026-11-25, second pass)
+
+Owner decisions, recorded in `docs/design/decision-log.md` and the `app-shell` delta:
+
+- With more than one space the avatar keeps the label "Space: <name>"; the spec scenarios now state the two cases. No code change.
+- The header of the iPad sidebar keeps "Space: <name>" as an exception. No code change.
+- One clock: `ShellState.now`. The shell sets it when the scene becomes active and when the calendar day changes. Overview, Transactions, and Analytics read it.
+- A currency with only transfers has a summary tile of zeros on Transactions (`NativeTransactionTotals`, option `everyCurrency`). The total of a day does not change.
+- Add in a collapsed bar gets its form again after a text size or width class change (`RootChrome`, `RootToolbar`).
+- The collapsed bar shows the period as the system navigation subtitle. The comparison of five variants is in `.local-output/collapsed-title/sheet.png`; the prototype file is removed.
+
+Findings:
+
+- Digit grouping in the summary: not a defect of the app. The system currency format of the locale `en_GE` writes "1.234.567,89 €" and "1 234 567,89 US$". The locales `en_US`, `ru_RU`, and `ka_GE` each use one grouping. The app uses one system format call for each currency.
+- Stale collapsed subtitle: not reproduced. Three UI test attempts did not reach a collapsed bar with the range control of Analytics on the screen, so the test is not in the tree. From the code, a period that changes while a lazy list holds no period row keeps the earlier name in the bar: a Story link that moves the Analytics scope, or a day change at the end of a month on Transactions. The question stays open.
+- Lost evidence: `.local-output/check-e7cb3725.log` and `.local-output/root-title-fit/` no longer exist. The evidence of tasks 6.4 and 6.5 names them.
+
+Independent review of the second pass, with each finding fixed or recorded:
+
+- Fixed: the width of Add stayed unknown when Add showed its word and the width did not change. The root now removes the width only while Add shows its symbol.
+- Fixed: Overview kept its month at a month boundary. `ShellState.setClock` moves the Overview month when Overview showed the month of the earlier clock; a selected month stays. Unit test `clockMovesTheFollowedMonth`.
+- Fixed: three copies of the shell environment each set the clock. `ShellClockModifier` sets it one time, from `UIApplication.significantTimeChangeNotification` and from scene activation.
+- Recorded: `NativeAnalyticsPurchaseRows`, `NativeAnalyticsCategoriesPage`, and the filter views of Transactions read the device clock. They differ from the shell clock only between midnight and the notification.
+- Recorded: no test changes the text size while the app runs, so the removal of the Add width has no test. The rotation test checks the bar width path and that the bar stays collapsed.
+- Recorded: no test checks that only the summary of the root asks for the line of zeros.
+
+Checks on the final text of the second pass (2026-11-25, iPhone 17 Simulator, `a1e77869` plus the working tree of this commit):
+
+- `./tools/lint.sh` exits 0.
+- `./tools/test-ios.sh unit VeyrandiShellTests/ShellStateNavigationTests VeyrandiShellTests/NativeTransactionQueryTests` exits 0 (33/33).
+- `./tools/test-ios.sh ui` with `ShellCollapsedTitleFitTests`, `ShellSpaceContextTests`, `LaunchTests`, `NativeTransactionsTests`, `ShellToolbarTests` exits 0 (20/20); with `NativeAnalyticsRootTests`, `NativeTypedRouteTests`, `ShellSearchTests` exits 0 (17/17). `ShellAccessibilityTests` passed 10/10 before the review fixes.
+- `./tools/test-ios.sh snapshot` exits 0 (34/34): the empty navigation subtitle does not move the top of a root.
+- The comments that this pass added were removed after these runs; lint ran again and exits 0. No test ran after that removal.
+- `./tools/openspec.sh validate replace-root-period-stepper-with-period-row --strict --no-interactive` exits 0.
+- The project gate did not run on this pass.
+

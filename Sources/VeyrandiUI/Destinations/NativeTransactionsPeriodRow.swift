@@ -12,8 +12,9 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
-            if let today = NativeFinancialDay.current(referenceDate),
-                let day = NativeFinancialDay.from(shell.transactions.monthDate(referenceDate: referenceDate))
+            let now = referenceDate ?? shell.now
+            if let today = NativeFinancialDay.current(now),
+                let day = NativeFinancialDay.from(shell.transactions.monthDate(referenceDate: now))
             {
                 let earliest = min(
                     ledger.book?.events.map(\.dates.financialDate).min() ?? today,
