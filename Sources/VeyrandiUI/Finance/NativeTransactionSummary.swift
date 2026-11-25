@@ -132,6 +132,13 @@
                 NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
             }
         }
+
+        #Preview("Three currencies, AX 3") {
+            if let totals = try? NativeTransactionTotals.threeCurrencies() {
+                NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
+                    .dynamicTypeSize(.accessibility3)
+            }
+        }
     #endif
 
     /// `Today · Thu 24 Sep` and the income and expense of the day. A year shows only outside the current year.

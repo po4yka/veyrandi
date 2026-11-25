@@ -43,6 +43,8 @@ final class ShellSearchTests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "The field must be active.")
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout), "The no-transactions message must show.")
         XCTAssertEqual(message.label, "No matching records")
+        let period = app.buttons["native.transactions.month"]
+        XCTAssertFalse(period.exists, "Active Search must hide the period row.")
 
         dismissKeyboardTip(in: app)
         field.typeText("abc")
@@ -56,6 +58,7 @@ final class ShellSearchTests: XCTestCase {
         let root = app.shellElement("native.transactions.results")
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
         XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout), "The empty month returns after closing search.")
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout), "The period row returns after closing search.")
 
         app.shellElement("shell.toolbar.search").tap()
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))

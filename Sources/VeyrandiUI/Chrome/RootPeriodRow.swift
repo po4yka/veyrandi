@@ -10,6 +10,9 @@
         var caption: String?
         /// The caption while this period is selected: its year.
         var selectedCaption: String?
+        /// The spoken label while another period is selected. Nil speaks the name and the caption. A month gives
+        /// its year here, because the caption has the year for December only.
+        var spokenLabel: String?
     }
 
     /// The period control of Overview, Transactions, and Analytics: a row of period names below the large title.
@@ -33,8 +36,8 @@
         var inset: CGFloat = 16
         @ViewBuilder let choices: () -> Choices
         @State private var position = ScrollPosition(idType: Int.self)
-        /// True after a VoiceOver adjustment, until the new selected period has the focus.
-        @State private var adjusted = false
+        /// The period that a VoiceOver adjustment asked for, until the selection changes.
+        @State private var adjusted: Int?
         @AccessibilityFocusState private var selectedFocused: Bool
         @ScaledMetric(relativeTo: .title2) private var height: CGFloat = 52
         @ScaledMetric(relativeTo: .title2) private var plainHeight: CGFloat = 44
@@ -79,10 +82,9 @@
             .onChange(of: selection) { _, new in
                 // The selected period is a new view after each change. Without the focus, a second VoiceOver
                 // adjustment does nothing.
-                if adjusted {
-                    adjusted = false
-                    selectedFocused = true
-                }
+                // A root can refuse the adjustment; a later change by another input then moves no focus.
+                if adjusted == new { selectedFocused = true }
+                adjusted = nil
                 // The period that a drag selected changes its width, so the row goes to the title edge again.
                 withAnimation(reduceMotion ? nil : Motion.settle()) { position.scrollTo(id: new, anchor: .leading) }
             }
@@ -102,7 +104,7 @@
                     // A later period has a smaller id.
                     let next = selection + (direction == .increment ? -1 : 1)
                     if items.contains(where: { $0.id == next }) {
-                        adjusted = true
+                        adjusted = next
                         select(next)
                     }
                 }
@@ -117,7 +119,9 @@
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(
-                    Text(verbatim: [item.name, item.caption].compactMap { $0 }.joined(separator: ", "))
+                    Text(
+                        verbatim: item.spokenLabel
+                            ?? [item.name, item.caption].compactMap { $0 }.joined(separator: ", "))
                 )
                 .accessibilityIdentifier("\(identifier).\(item.id)")
             }
