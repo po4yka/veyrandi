@@ -34,7 +34,7 @@ final class NativeBudgetInputTests: XCTestCase {
         let appearance = try ShellSystemAppearance()
         defer { appearance.restore() }
         try appearance.set(.light)
-        let app = launchBudgetExample(ShellLaunch.english)
+        let app = await launchAcceptedShell(ShellLaunch.english)
         shellTabButton(.planning, in: app).tap()
         let create = revealRootMoreItem("native.budget.new", in: app)
         create.tap()
@@ -99,7 +99,7 @@ final class NativeBudgetInputTests: XCTestCase {
         let appearance = try ShellSystemAppearance()
         defer { appearance.restore() }
         try appearance.set(.light)
-        let app = launchBudgetExample(arguments)
+        let app = await launchAcceptedShell(arguments)
         shellTabButton(.planning, in: app).tap()
         let create = revealRootMoreItem("native.budget.new", in: app)
         create.tap()
@@ -139,7 +139,7 @@ final class NativeBudgetInputTests: XCTestCase {
         let appearance = try ShellSystemAppearance()
         defer { appearance.restore() }
         try appearance.set(.light)
-        let app = launchBudgetExample(arguments)
+        let app = await launchAcceptedShell(arguments)
         shellTabButton(.planning, in: app).tap()
         let create = revealRootMoreItem("native.budget.new", in: app)
         create.tap()
@@ -180,12 +180,6 @@ final class NativeBudgetInputTests: XCTestCase {
             XCTAssertFalse(app.shellElement("native.budget.saved").exists)
             XCTAssertFalse(app.buttons["native.budget.save"].isEnabled, "Done must not complete missing Budget fields.")
         }
-    }
-
-    private func launchBudgetExample(_ arguments: [String]) -> XCUIApplication {
-        let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
-        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
-        return app
     }
 
     private func revealLimit(_ limit: XCUIElement, form: XCUIElement, app: XCUIApplication) {
@@ -271,7 +265,7 @@ final class NativeBudgetInputTests: XCTestCase {
         let appearance = try ShellSystemAppearance()
         defer { appearance.restore() }
         try appearance.set(.light)
-        let app = launchBudgetExample(arguments)
+        let app = await launchAcceptedShell(arguments)
         shellTabButton(.planning, in: app).tap()
         let create = revealRootMoreItem("native.budget.new", in: app)
         create.tap()

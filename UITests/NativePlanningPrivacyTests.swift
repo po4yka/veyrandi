@@ -92,6 +92,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let control = app.switches["shell.settings.amounts"]
         XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([control]))
         setShellSwitch(control, to: value ? "1" : "0")
         XCTAssertEqual(control.value as? String, value ? "1" : "0")
         app.buttons["shell.sheet.close"].tap()

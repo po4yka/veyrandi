@@ -17,7 +17,8 @@ final class NativeDebtPrivacyTests: XCTestCase {
         shellTabButton(.overview, in: app).tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let hidden = app.switches["shell.settings.amounts"]
-        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout)); setShellSwitch(hidden, to: "1")
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(waitForSettled([hidden]))
+        setShellSwitch(hidden, to: "1")
         XCTAssertEqual(hidden.value as? String, "1"); app.buttons["shell.sheet.close"].tap()
         shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch

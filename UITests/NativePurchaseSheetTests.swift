@@ -119,7 +119,9 @@ final class NativePurchaseSheetTests: XCTestCase {
 
         app.navigationBars.buttons["BackButton"].tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")
+        let amounts = app.shellElement("shell.settings.amounts")
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(waitForSettled([amounts]))
+        setShellSwitch(amounts, to: "1")
         app.shellElement("shell.sheet.close").tap()
         tap(app.buttons["native.purchases.open"], in: app)
         for predicate in [wait, cap] {
