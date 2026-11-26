@@ -320,3 +320,174 @@ One static review of the patch found one defect and one risk; both are corrected
 - **Task 1.4 stays open.** These pages and their sections have no `.secondary` text style left, except the
   system styles above. Other screens keep it until their slice.
 
+
+## Slice 5: other pages, sheets, and the Settings cover (2026-11-26)
+
+Simulators: `Veyrandi surface-5` for the test lanes and `Veyrandi surface-5 capture` for the captures; both
+iPhone 17, iOS 27.0, dedicated devices, deleted at the end. Revision: the work tree of branch
+`claude/intelligent-noyce-be1eb7` on `main` at `7753dfd3`. Logs and captures are in the ignored folder
+`.local-output/surface5/` of the work tree.
+
+### Design system
+
+| Change | Where | Reason |
+| --- | --- | --- |
+| `lumenPage()` finds the presentation of its view controller. In a sheet it draws no page color and no light, and its loop does not run | `LumenLight.swift` (`LumenCoverProbe`) | 43 views show as a pushed page and also in a sheet (the Purchases pages, the AI settings pages, the Preferences pages). One modifier is now correct in the two places, and a link in such a view needs no second modifier |
+| The probe gives no accessibility identifier, and the backdrop is hidden from accessibility | `LumenLight.swift` | An identifier after `lumenPage()` went to the probe view, and a UI test found the probe as the identified element. The lesson of slice 4 (identifier before `lumenPage()`) is no longer necessary |
+| `LumenForm` and `LumenList`: a form or a list with its sections on the veil and `lumenPage()` | `LumenListSurface.swift` | One word replaces four lines in each form and list. With the wrapper lines, 46 SwiftLint length findings came up; with the containers, none |
+| `lumenListRows()` gives a section header and a section footer the secondary ink | `LumenListSurface.swift` | The system header and footer style is the system secondary label |
+
+### 5.1 Pushed pages and the Settings cover
+
+231 forms and lists use `LumenForm` or `LumenList`. The route pages that moved: Ask AI, an analysis run and the
+run list, the month story, the calendar, Trash, an account list outside Capital, the cash budget page, the days
+of a budget period, Subscription costs, Purchase decisions, the subscription pages, the debt, investment, and
+other-asset pages, Portfolio review, the Life pages, the Plans pages, and each page that these pages open
+(`NativeWaitTiersPage`, a challenge, commitments). The Settings cover and each page that it opens show the
+neutral light. The month story cover and the debt story cover use `lumenCard`. A license text and a diagnostics
+report are on the open page.
+
+`NativeOverviewSourceRecords` and `NativePurchasePatternsPage` now apply the page surface themselves, so a record
+list that a page opens with a link of its own has the light, and the purchase check sheet shows Purchase
+patterns with no light and no system list background. The two limits of slice 4 on these lists are closed.
+
+A scroll target that was on a whole section is lost when `lumenListRows()` builds the section again. Five ids
+moved to a row or to the header of their section: the turn of Ask AI, the day header of the planned calendar,
+and the feedback section of the three investment forms.
+
+### 5.2 Sheets, forms, and docked actions
+
+Each sheet form and list has veil sections and no light. The Add sheet has no opaque background: the SwiftUI
+background and the background of its UIKit host are removed.
+
+24 docked strips had `.background(.background)`. Each strip has no background now, its host uses
+`safeAreaBar(edge: .bottom)`, and its primary action uses the system glass style (`.glassProminent`): the debt,
+debt repayment, debt review, investment (holding, action, asset details, opening, reversal, trade), other asset,
+portfolio targets, category and template, rule, record entry, setup (two steps), budget, cash budget (five
+forms), goal, goal assignment, subscription, and subscription tracking forms. The Review action of the category
+editor and of the rule editor was an action capsule; it is now the one glass action with the ink and the weight
+of the other docked actions. No sheet has a second glass element (static review of each sheet with a glass
+button; the undo banner of the occurrence sheet is the one glass element of that sheet).
+
+### 5.3 Whole-screen states
+
+| State | Where | Now |
+| --- | --- | --- |
+| No records in a month, no matching records, no records on a day, no drafts, no planned payments, an invalid filter | Transactions root | On the open page, outside the veil. The drafts block keeps its veil |
+| The records could not be opened, and the startup progress | App shell | Fills the screen on the page color with the neutral light |
+| Loading, unavailable, invalid records | Subscription costs, the days of a budget period | One backdrop for each state; the message is on the open page |
+| A single message in place of the content ("Unavailable", "The report could not be calculated…", "Analysis could not be opened.", "This record is no longer available.", "No matching records") | 14 pages | `lumenOpenRows()` on the message |
+| The load failure with Retry of Life tools and of Plans, "AI settings could not be opened." | 3 pages | `lumenOpenRows()` on the message and on Retry |
+
+### `.secondary`
+
+Each `.foregroundStyle(.secondary)`, `Color.secondary` text color, `AnyShapeStyle(.secondary)` text style, and
+attributed `.secondary` text color in `Sources/VeyrandiUI` uses `Lumen.secondaryInk` (203 places). 184 plain
+text values of a labeled row got the ink. Search after the change:
+`grep -rnE "\.secondary\b" Sources/VeyrandiUI` gives four lines, none of them a text style: the border of the
+Ask AI scope capsule (`AskAIPageParts.swift:17`), and three fills (`.background.secondary`, `.fill.secondary`).
+
+**Task 1.4 stays open.** No explicit `.secondary` text style is left, but the system still draws its own
+secondary label in these places: a labeled row whose value is not one plain text (205 rows: text fields,
+pickers, and values in a condition), the value of a menu picker, a text field placeholder, and two labeled
+values that keep the system style because the ink puts their file over a SwiftLint length limit
+(`NativeWaitDecisionSheet.swift`, the price; `NativeCaptureImageInput.swift`, the crop amount). The known issue
+of `LumenAuroraContrastTests` (the system secondary label is below 4.5:1 in light appearance) is still true for
+these places, so the test keeps it.
+
+### Captures
+
+`axe screenshot` after `axe settings set`, five states for each screen (light, dark, Reduce Transparency,
+Increase Contrast, Increase Contrast in dark appearance), with one contact sheet for each screen
+(`cap/sheet-<screen>.png`). Each contact sheet was inspected.
+
+| Screen | Result |
+| --- | --- |
+| Settings cover (`settings`), Categories and tags (`settings-categories`), About (`settings-about`) | The neutral light, one veil for each section. Reduce Transparency gives opaque sections; Increase Contrast gives a weaker light and outlined sections. The reorder handles of the category list show in edit mode |
+| Ask AI (`ask-ai`) | The light and veil sections. The composer keeps the system bar material (group 6) |
+| Subscription costs (`subscription-costs`), the subscription list (`subscriptions-list`), a debt (`debt-detail`) | The light; the totals of Subscription costs are on the open page |
+| Add sheet (`sheet-add`), record form (`sheet-entry`, `entry-focused.png`) | No light, the system sheet background, veil sections, one glass Save. With the keyboard open, the content under the Done and Save actions is blurred by the system edge effect of the bar |
+| Empty Transactions root (`empty-transactions`) | "No records in Jun 2026" is on the open page; the drafts block keeps its veil |
+| Overview with no records in the month (`empty-overview-blocks`) | "No records this week" and "No spending yet" are inside the veil of their blocks |
+
+### Contrast UI tests on the veil
+
+Under the owner rule of 2026-11-25, two flat-color readings moved to the veil reading
+(`NativeExactValuePixels.veilContrast`, the lowest `ShellPixelContrast.inkRatio` of the text lines of one crop,
+floor 4.5:1): the failure text of the record form (`NativeCatalogTestSupport.swift`; the flat reader gave
+1.12:1, the difference of two veil colors) and the read-only analysis text of Ask AI
+(`NativeAnalysisContrastTests.swift`; the flat reader found no flat glyph core). The private flat reader of the
+analysis test is removed. No test runs the system contrast audit on a page of this slice.
+
+### Checks
+
+| Command | Exit code | Result |
+| --- | --- | --- |
+| `./tools/lint.sh` (final revision) | 0 | No finding |
+| `./tools/build.sh` (two runs, before the containers) | 0 | The Simulator build passed; `safeAreaBar` and `.glassProminent` compile for iOS 26.0 |
+| `./tools/analyze.sh --changed-since refs/heads/main` (final revision, third run) | 0 | 255 changed files in 4 groups, no finding. The first two runs had exit code 1; see below |
+| `swift build` (host, final revision) | 0 | Build complete |
+| `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | The change is valid |
+| `npm run spec:check` | 0 | 61 items and 284 archived items, no blocking issue |
+
+UI test runs (`./tools/test-ios.sh ui`, each in the build slot with its 45-minute limit):
+
+| Run | Classes or tests | Exit code | Result |
+| --- | --- | --- | --- |
+| 1, first revision | `NativeEntryTests`, `NativeBudgetInputTests`, `NativeCatalogTests` and five more classes | 137 | Stopped by the limit: 37 passed, 7 failed. Two budget input tests did not find text under the form identifier (the probe had the identifier); two Ask AI proposal tests did not find the Apply action (a lost scroll target, and the change preview list); three record form tests read 1.12:1 with the flat-color reader |
+| 2, after the corrections | The 7 failed tests | 1 | 6 of 7 passed. The tag proposal test failed again (the scroll target of the turn) |
+| 3 | The tag proposal test, `NativeInvestmentMetadataTests`, `NativePlannedCalendarTests`, `NativeGoalTests`, `NativeSettingsScopeTests`, `NativeSetupTests`, `NativeCurrencyTests`, `NativeDebtTests`, `NativeCapitalAccessibilityTests`, `NativeSettingsGapsTests`, `ShellEmptyStateTests`, `ShellSheetTests`, `NativeAnalysisContrastTests` | 137 | Stopped by the limit: 30 passed, 1 failed (the Russian analysis contrast test with the flat-color reader) |
+| 4 | `NativeBudgetInputTests`, `NativePlanningContrastTests`, `NativePurchaseSheetTests`, `NativeTransactionsTests`, `NativeAnalysisContrastTests` | 137 | Stopped by the limit: 21 passed, 2 failed. The two analysis contrast tests failed in the setup step ("The complete setup control must be visible and hittable"), while captures ran on the second Simulator; both passed in run 5 with no other load |
+| 5, final revision of the screens | `NativeAnalysisContrastTests`, `NativeCatalogTests`, `NativeWaitCommitmentTests`, `NativeTransactionsTests`, `ShellSheetTests` | 0 | 18 of 18 passed |
+| 6 | `NativeOverviewTests/testCustomizationMenuAndNativeDragPersistOrder`, `NativePayeeRuleTests`, `NativeTemplateTests` | 0 | 12 of 12 passed; the drag to reorder keeps its order in a rebuilt section |
+
+The open rows of the single messages came after run 4. Runs 5 and 6 were built with the first 14, and run 6 with
+the last three; no test opens one of these states.
+
+The first two runs of the analysis lane had exit code 1 in the host build: `HeroFigure.swift`,
+`SummarySentence.swift`, `NativeCaptureSummaryText.swift`, and `ThinkingOrbGallery.swift` also compile for the
+host, where `Lumen` does not exist. They now use the color asset of the secondary ink (`ShellSecondaryLabel`)
+directly, as the other cross-platform files do. The UI test runs were before this correction; it changes no
+color value.
+
+### Independent reviews
+
+One static review for each task; no blocker.
+
+- 5.1: the review asked for runtime proof of reorder and delete (the rebuild of a section), of the scroll
+  targets, and of the tint of a control in a header or a footer. Proof: `NativeOverviewCustomizationTests`
+  (drag to reorder), `NativeBudgetInputTests` and `NativeEntryTests` (scroll to the focused field),
+  `NativePlannedCalendarTests`, and the Ask AI proposal test after the id correction above. Not proved: the
+  tint of the three controls in a header or a footer (see the limits).
+- 5.2: one defect, corrected: the UIKit host of the Add sheet kept an opaque background. Two risks are in the
+  limits (text in a docked strip, the disabled Review action).
+- 5.3: one defect and one risk, corrected: the invalid-filter message of the Transactions root and the two
+  messages of the budget days list were on a veil.
+
+### Limits of this slice
+
+- A docked strip can show text or a Done capsule next to the glass action: the feedback of the three investment
+  forms, the template hint, the reason of the setup steps, the failure text of the two subscription forms, and
+  the Done capsule of the record, goal, budget, and investment forms. The strip has no surface; the system edge
+  effect of `safeAreaBar` is behind it. One capture shows Done and Save above the keyboard
+  (`cap/entry-focused.png`); the contrast of the other texts over scrolled content is not measured. With
+  Increase Contrast the Done capsule has a border and no fill.
+- These docked actions had no opaque background and keep the bordered style: the space name sheet, the two
+  budget cover forms, the two investment price forms, the found-subscription review, and the Ask by voice dock.
+  The footer of the AI change preview keeps the bar material (group 6).
+- The disabled Review action of the category editor and of the rule editor has no capture.
+- "AI history Trash" (a link in a footer) and "Record again" (a button in a header, two views) are in a header
+  or a footer that now has the secondary ink. No capture shows that they keep the tint.
+- A progress row of a loading page is still a row on a veil. "Local spaces could not be opened." shows with
+  other rows and keeps its veil. The Overview failure and the missing-currency state are in a scroll view and
+  were not checked. The messages that moved to the open page in the last correction (Life tools, Plans, AI
+  settings, and the 14 pages) have no capture, and no UI test opens them; the analysis lane compiles them.
+- `lumenListRows()` builds each row of a section on each update. The time zone list, the currency list, and the
+  AI history are long lists in `LumenList`; their speed is not measured.
+- In a sheet, `lumenPage()` draws the page color for the first frame, before the probe reports. No capture shows
+  the first frame.
+- No capture shows: an analysis run, the month story, the calendar, the Life pages, the Plans pages, the
+  purchase check sheet, a goal or budget form, the startup error, and the iPad. They use the same containers as
+  the captured screens. The captures of Settings, Ask AI, and the subscription pages are from the build before
+  the last three corrections, which do not touch those pages.
+- The UI test classes were selected; 137 classes exist and the complete lane was not run.
