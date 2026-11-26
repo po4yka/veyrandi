@@ -39,7 +39,14 @@ struct NativeSyncPayloadWire: Codable {
         guard wire.format == currentFormat else { throw NativeSyncError.damaged }
         var lookup: [UUID: AccountUnit] = [:]
         for unit in try wire.units.map({ try $0.value() }) { lookup[unit.id.rawValue] = unit }
+        return try resolve(wire.command, fallback: lookup, known: known)
+    }
+
+    static func resolve(_ command: LedgerWireCommand, fallback: [UUID: AccountUnit], known: [AccountUnit]) throws
+        -> LedgerCommand
+    {
+        var lookup = fallback
         for unit in known { lookup[unit.id.rawValue] = unit }
-        return try wire.command.value(units: lookup)
+        return try command.value(units: lookup)
     }
 }

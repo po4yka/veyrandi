@@ -460,6 +460,97 @@ private func savedConflict(
 }
 
 struct NativeExpenseReplayTests {
+    @Test func aLateExpenseNearTheTailMatchesSerialHistoryAfterReopen() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let store = try folder.repository("late", fixture)
+        let setup = try fixture.setup()
+        var serial = try LedgerBook(spaceID: fixture.space).applying(setup, at: fixture.instant).book
+        var read = try await store.commit(
+            setup, expectedBasis: store.read(spaceID: fixture.space).basis, at: fixture.instant
+        ).read
+        let expenses = try (0..<48).map { _ in
+            try fixture.command("purchase", [.event(expense(fixture))], detailed: true)
+        }
+        let late = try fixture.command("late purchase", [.event(expense(fixture, amount: "0.03"))], detailed: true)
+        let insertion = expenses.count - 3
+        let time = fixture.instant.addingTimeInterval(Double(insertion + 1))
+        for (index, command) in expenses.enumerated() {
+            let instant = fixture.instant.addingTimeInterval(Double(index + 2))
+            read = try await store.commit(command, expectedBasis: read.basis, at: instant).read
+            if index == insertion { serial = try serial.applying(late, at: time, validateCompleteBook: true).book }
+            serial = try serial.applying(command, at: instant, validateCompleteBook: true).book
+        }
+        let wire = try NativeSyncCommand(
+            operationID: late.identity.operationID, order: UInt64(insertion + 2), committedAt: time,
+            payload: NativeSyncPayloadWire.encode(late, units: serial.units))
+        let result = try await store.merge([wire], held: [], spaceID: fixture.space)
+        #expect(result.replayed && result.held.isEmpty)
+        let reopened = try folder.repository("late", fixture)
+        let accepted = try await reopened.read(spaceID: fixture.space)
+        #expect(accepted.ledger == serial)
+        #expect(accepted.basis.accessRevision.generation > read.basis.accessRevision.generation)
+        let repeated = try await reopened.merge([wire], held: [], spaceID: fixture.space)
+        #expect(!repeated.replayed && repeated.held.isEmpty)
+        #expect(try await reopened.read(spaceID: fixture.space) == accepted)
+    }
+
+    @Test func lateReplayUsesTheReceiversUnitsForCompoundLocalCommands() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let store = try folder.repository("currency", fixture)
+        let setup = try fixture.command("empty account", [.account(fixture.source), .unit(fixture.sourceUnit)])
+        let first = try await store.commit(
+            setup, expectedBasis: store.read(spaceID: fixture.space).basis, at: fixture.instant)
+        let unit = try AccountUnit(
+            id: fixture.sourceUnit.id, metadata: fixture.sourceUnit.metadata, account: fixture.sourceUnit.account,
+            currency: .usd)
+        let expense = try expense(fixture, unit: unit)
+        let compound = try fixture.command(
+            "change currency and spend", [.unit(unit), .event(expense)],
+            identity: .init(
+                payloadDigest: "change and spend",
+                expectedRevisions: [
+                    .init(target: .unit(.init(spaceID: fixture.space, id: unit.id)), revision: .initial)
+                ]
+            ))
+        let accepted = try await store.commit(compound, expectedBasis: first.read.basis, at: fixture.instant)
+        let late = try fixture.command("late account", [.account(fixture.destination)])
+        let wire = try NativeSyncCommand(
+            operationID: late.identity.operationID, order: 2, committedAt: fixture.instant.addingTimeInterval(-1),
+            payload: NativeSyncPayloadWire.encode(late, units: [unit]))
+        await #expect(throws: NativeSyncError.notRebuildable) {
+            try await store.merge([wire], held: [], spaceID: fixture.space)
+        }
+        #expect(try await store.read(spaceID: fixture.space) == accepted.read)
+    }
+
+    @Test func anExpenseCheckpointRequiresEveryStoredEffectToMatchItsReceipt() throws {
+        let fixture = try NativeLedgerFixture()
+        let base = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        var serial = base
+        var prefix = base
+        for index in 0..<4 {
+            let command = try fixture.command("purchase", [.event(expense(fixture))], detailed: true)
+            serial = try serial.applying(
+                command, at: fixture.instant.addingTimeInterval(Double(index)), validateCompleteBook: true
+            ).book
+            if index == 1 { prefix = serial }
+        }
+        #expect(serial.expenseReplayCheckpoint(after: base, retaining: prefix.journal.count) == prefix)
+        let last = try #require(serial.events.last)
+        let changed = try LedgerEvent(
+            id: last.id, metadata: last.metadata,
+            dates: .init(financialDate: fixture.day, recordedAt: fixture.instant.addingTimeInterval(60)),
+            content: last.content)
+        let divergent = try LedgerBook(
+            spaceID: serial.spaceID, generation: serial.generation, accounts: serial.accounts, units: serial.units,
+            openings: serial.openings, events: serial.events.dropLast() + [changed], execution: serial.execution)
+        #expect(divergent.expenseReplayCheckpoint(after: base, retaining: prefix.journal.count) == nil)
+    }
+
     @Test func expenseRunsMatchSerialReplayAcrossEditsTrashDuplicatesAndConflicts() throws {
         let fixture = try NativeLedgerFixture()
         let account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
@@ -591,12 +682,16 @@ struct NativeExpenseReplayTests {
         #expect(replayed.book == expected)
     }
 
-    private func expense(_ fixture: NativeLedgerFixture, amount: String = "1.25") throws -> LedgerEvent {
+    private func expense(_ fixture: NativeLedgerFixture, amount: String = "1.25", unit: AccountUnit? = nil) throws
+        -> LedgerEvent
+    {
+        let unit = unit ?? fixture.sourceUnit
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let part = try EventComponent(metadata: metadata, purpose: .expense, amount: Money(amount, currency: .eur))
+        let part = try EventComponent(
+            metadata: metadata, purpose: .expense, amount: Money(amount, currency: unit.currency))
         let movement = try AccountMovement(
             metadata: metadata, component: .init(spaceID: fixture.space, id: part.id),
-            unit: fixture.sourceUnit, amount: part.amount.negated())
+            unit: unit, amount: part.amount.negated())
         return try .init(
             metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
             content: .init(components: [part], movements: [movement]))

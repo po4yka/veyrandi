@@ -142,10 +142,27 @@ public struct NativeSyncCommand: Codable, Hashable, Sendable {
         self.payload = payload
     }
 
-    public static func precedes(_ lhs: Self, _ rhs: Self) -> Bool {
-        (lhs.order, lhs.committedAt, lhs.operationID.uuidString)
-            < (rhs.order, rhs.committedAt, rhs.operationID.uuidString)
+    public struct Position: Comparable, Sendable {
+        public let order: UInt64
+        public let committedAt: Date
+        public let operationID: UUID
+
+        public init(order: UInt64, committedAt: Date, operationID: UUID) {
+            self.order = order
+            self.committedAt = committedAt
+            self.operationID = operationID
+        }
+
+        public static func < (lhs: Self, rhs: Self) -> Bool {
+            if lhs.order != rhs.order { return lhs.order < rhs.order }
+            if lhs.committedAt != rhs.committedAt { return lhs.committedAt < rhs.committedAt }
+            return lhs.operationID.uuidString < rhs.operationID.uuidString
+        }
     }
+
+    public var position: Position { .init(order: order, committedAt: committedAt, operationID: operationID) }
+
+    public static func precedes(_ lhs: Self, _ rhs: Self) -> Bool { lhs.position < rhs.position }
 }
 
 extension NativeSyncCommand: CustomDebugStringConvertible, CustomReflectable {
