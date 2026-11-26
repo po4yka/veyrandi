@@ -101,13 +101,17 @@ private struct AnsweringService: NativeAIService {
     ) -> NativeAIStructuredResponse {
         .init(json: Data("{}".utf8), returnedModel: request.model, usage: .init(inputTokens: 321, outputTokens: 40))
     }
-    func connect(key: String, provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) -> NativeAIAccountFacts {
+        .init(suffix: "1234")
+    }
     func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
     func removeKey(_ provider: NativeAIProvider) {}
     func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
         .init(provider: provider, models: [], fetchedAt: instant)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts { .init(suffix: "1234") }
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
+        .init(suffix: "1234")
+    }
 }
 
 struct NativeAIMeteredServiceTests {

@@ -35,7 +35,8 @@ public actor NativeAnalysisService {
         case .unavailable(let reason): throw reason
         }
         guard info.modelID == request.authorization.profile.modelID,
-            info.serviceID == request.authorization.provider.serviceID
+            info.serviceID == request.authorization.provider.serviceID,
+            info.keyHandle == request.authorization.provider.credential?.handle
         else { throw NativeAnalysisFailure.routeChanged }
         guard info.contextSize.map({ $0 > 0 }) ?? true else { throw NativeAnalysisFailure.invalidScope }
         let facts = try NativeAnalysisValidation.facts(request, read: read)

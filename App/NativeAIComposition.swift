@@ -69,8 +69,14 @@ enum NativeAIComposition {
 
     private actor NativeAITestKeys: NativeAIKeyStore {
         private var keys: [NativeAIProvider: String] = [:]
-        func key(for provider: NativeAIProvider) -> String? { keys[provider] }
-        func save(_ key: String, for provider: NativeAIProvider) { keys[provider] = key }
+        private var handles: [NativeAIProvider: UUID] = [:]
+        func key(for provider: NativeAIProvider, matching handle: UUID? = nil) -> String? {
+            guard handle == nil || handles[provider] == handle else { return nil }
+            return keys[provider]
+        }
+        func save(_ key: String, for provider: NativeAIProvider, handle: UUID) {
+            keys[provider] = key; handles[provider] = handle
+        }
         func remove(for provider: NativeAIProvider) { keys[provider] = nil }
     }
 

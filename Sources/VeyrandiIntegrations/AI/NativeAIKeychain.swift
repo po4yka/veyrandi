@@ -1,11 +1,11 @@
-import Foundation
+public import Foundation
 import Security
 public import VeyrandiApplication
 import VeyrandiCore
 
 public protocol NativeAIKeyStore: Sendable {
-    func key(for provider: NativeAIProvider) async throws -> String?
-    func save(_ key: String, for provider: NativeAIProvider) async throws
+    func key(for provider: NativeAIProvider, matching handle: UUID?) async throws -> String?
+    func save(_ key: String, for provider: NativeAIProvider, handle: UUID) async throws
     func remove(for provider: NativeAIProvider) async throws
 }
 
@@ -25,8 +25,9 @@ public actor NativeAIKeychain: NativeAIKeyStore {
         }
     #endif
 
-    public func key(for provider: NativeAIProvider) throws -> String? {
+    public func key(for provider: NativeAIProvider, matching handle: UUID?) throws -> String? {
         var query = identity(provider)
+        if let handle { query[kSecAttrGeneric] = Data(handle.uuidString.utf8) }
         query[kSecReturnData] = true
         query[kSecMatchLimit] = kSecMatchLimitOne
         var result: CFTypeRef?
@@ -37,9 +38,10 @@ public actor NativeAIKeychain: NativeAIKeyStore {
         }
     }
 
-    public func save(_ key: String, for provider: NativeAIProvider) throws {
+    public func save(_ key: String, for provider: NativeAIProvider, handle: UUID) throws {
         guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
-        let attributes = FXKeychainCredentials.attributes(for: key)
+        var attributes = FXKeychainCredentials.attributes(for: key)
+        attributes[kSecAttrGeneric] = Data(handle.uuidString.utf8)
         try mapped {
             let status = SecItemUpdate(identity(provider) as CFDictionary, attributes as CFDictionary)
             if !(try FXKeychainCredentials.found(status)) {

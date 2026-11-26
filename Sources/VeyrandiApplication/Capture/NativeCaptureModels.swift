@@ -87,7 +87,7 @@ public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
     case microphoneDenied, speechUnsupported, speechModelMissing, audio
     case camera, tooManyPages
     case cloudKeyRejected, cloudCredit, cloudRateLimited, cloudTimedOut, cloudOffline, cloudRefused, cloudUnavailable
-    case cloudOverLimit, cloudLimitUnchecked
+    case cloudOverLimit, cloudLimitUnchecked, cloudCredentialChanged
 
     public init(_ failure: NativeAIFailure) {
         switch failure {
@@ -115,14 +115,16 @@ public struct NativeCaptureRecipient: Hashable, Sendable {
     public let payer: String
     public let provider: NativeAIProvider?
     public let model: String?
+    public let credential: NativeAICredentialStatus?
     public let retainsData: Bool?
     public let pricing: NativeAIPricing?
     public init(
         name: String, payer: String, provider: NativeAIProvider? = nil, model: String? = nil,
-        retainsData: Bool? = false,
+        credential: NativeAICredentialStatus? = nil, retainsData: Bool? = false,
         pricing: NativeAIPricing? = nil
     ) {
         self.name = name; self.payer = payer; self.provider = provider; self.model = model
+        self.credential = credential
         self.retainsData = retainsData; self.pricing = pricing
     }
 }

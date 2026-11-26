@@ -37,7 +37,7 @@ public actor NativeAIClient: NativeAIService {
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) async throws -> NativeAIStructuredResponse {
         let adapter = Self.adapter(provider, model: request.model)
-        let key = try await storedKey(provider)
+        let key = try await storedKey(provider, matching: request.credentialHandle)
         let http = try adapter.generation(request, key: key)
         return try await adapter.parseGeneration(send(http, adapter: adapter, retry: true))
     }
@@ -47,7 +47,7 @@ public actor NativeAIClient: NativeAIService {
         partial: @escaping @Sendable (String) async -> Void
     ) async throws -> NativeAIStructuredResponse {
         let adapter = Self.adapter(provider, model: request.model)
-        let key = try await storedKey(provider)
+        let key = try await storedKey(provider, matching: request.credentialHandle)
         let http = try adapter.streamGeneration(request, key: key)
         let (chunks, feed) = AsyncStream<Data>.makeStream()
         let reader = Task {
@@ -82,18 +82,20 @@ public actor NativeAIClient: NativeAIService {
     ) async throws -> Int? {
         guard provider.countsTokens else { return nil }
         let adapter = Self.adapter(provider, model: request.model)
-        let key = try await storedKey(provider)
+        let key = try await storedKey(provider, matching: request.credentialHandle)
         guard let http = try adapter.countRequest(request, key: key) else { return nil }
         return try adapter.parseCount(await send(http, adapter: adapter, retry: true))
     }
 
-    public func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
+    public func connect(key: String, provider: NativeAIProvider, handle: UUID) async throws
+        -> NativeAIAccountFacts
+    {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
         let adapter = Self.adapter(provider)
         let facts = try adapter.parseAccount(
             await send(adapter.accountRequest(key: key), adapter: adapter, retry: false), key: key)
-        try await keys.save(key, for: provider)
+        try await keys.save(key, for: provider, handle: handle)
         return facts
     }
 
@@ -122,20 +124,24 @@ public actor NativeAIClient: NativeAIService {
         return .init(provider: provider, models: Array(unique.values), fetchedAt: instant)
     }
 
-    public func exchangeOpenRouterCode(_ code: String, verifier: String) async throws -> NativeAIAccountFacts {
+    public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws
+        -> NativeAIAccountFacts
+    {
         let adapter = OpenRouterChatAdapter()
         let response = try await send(
             adapter.exchangeRequest(code: code, verifier: verifier), adapter: adapter, retry: false, checked: false)
         let key = try adapter.parseExchange(response)
-        try await keys.save(key, for: .openRouter)
+        try await keys.save(key, for: .openRouter, handle: handle)
         let account = try? await send(adapter.accountRequest(key: key), adapter: adapter, retry: false)
         return account.flatMap { try? adapter.parseAccount($0, key: key) }
             ?? .init(suffix: OpenRouterChatAdapter.suffix(key))
     }
 
-    private func storedKey(_ provider: NativeAIProvider) async throws -> String {
+    private func storedKey(_ provider: NativeAIProvider, matching handle: UUID? = nil) async throws -> String {
         let stored: String?
-        do { stored = try await keys.key(for: provider) } catch let error as NativeAIFailure { throw error } catch {
+        do { stored = try await keys.key(for: provider, matching: handle) } catch let error as NativeAIFailure {
+            throw error
+        } catch {
             throw NativeAIFailure.keyStoreUnavailable
         }
         guard let stored else { throw NativeAIFailure.missingKey }

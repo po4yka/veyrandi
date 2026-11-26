@@ -54,12 +54,14 @@ public struct NativeAIStructuredRequest: Hashable, Sendable {
     public let input: String
     public let schemaName: String
     public let schema: NativeJSONSchema
+    public let credentialHandle: UUID?
     public let maxOutputTokens: Int
     public init(
         model: String, instructions: String, input: String, schemaName: String, schema: NativeJSONSchema,
-        maxOutputTokens: Int = NativeAIStructuredRequest.outputTokens
+        maxOutputTokens: Int = NativeAIStructuredRequest.outputTokens, credentialHandle: UUID? = nil
     ) {
         self.model = model; self.instructions = instructions; self.input = input
+        self.credentialHandle = credentialHandle
         self.schemaName = schemaName; self.schema = schema; self.maxOutputTokens = maxOutputTokens
     }
 }
@@ -146,11 +148,11 @@ public protocol NativeAIService: Sendable {
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
         partial: @escaping @Sendable (String) async -> Void
     ) async throws -> NativeAIStructuredResponse
-    func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) async throws -> NativeAIAccountFacts
     func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts
     func removeKey(_ provider: NativeAIProvider) async throws
     func catalog(_ provider: NativeAIProvider, at instant: Date) async throws -> NativeAIModelCatalog
-    func exchangeOpenRouterCode(_ code: String, verifier: String) async throws -> NativeAIAccountFacts
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws -> NativeAIAccountFacts
     func countInputTokens(_ request: NativeAIStructuredRequest, provider: NativeAIProvider) async throws -> Int?
 }
 

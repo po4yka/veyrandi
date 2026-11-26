@@ -54,13 +54,17 @@ private actor ScriptedService: NativeAIService {
         return .init(json: Data("{}".utf8), returnedModel: request.model, usage: usage)
     }
     func countInputTokens(_ request: NativeAIStructuredRequest, provider: NativeAIProvider) -> Int? { nil }
-    func connect(key: String, provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) -> NativeAIAccountFacts {
+        .init(suffix: "1234")
+    }
     func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
     func removeKey(_ provider: NativeAIProvider) {}
     func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
         .init(provider: provider, models: [], fetchedAt: instant)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts { .init(suffix: "oaut") }
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
+        .init(suffix: "oaut")
+    }
 }
 
 private let request = NativeAIStructuredRequest(

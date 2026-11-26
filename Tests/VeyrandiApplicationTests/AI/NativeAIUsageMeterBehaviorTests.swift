@@ -49,7 +49,7 @@ private actor BaseService: NativeAIService {
         calls.append("count \(provider.rawValue)")
         return 77
     }
-    func connect(key: String, provider: NativeAIProvider) throws -> NativeAIAccountFacts {
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) throws -> NativeAIAccountFacts {
         calls.append("connect \(provider.rawValue)")
         guard key == "sk-good-1234" else { throw NativeAIFailure.keyRejected }
         return .init(suffix: "1234")
@@ -63,7 +63,7 @@ private actor BaseService: NativeAIService {
         calls.append("catalog \(provider.rawValue)")
         return .init(provider: provider, models: [.init(id: "gpt-6.1-terra", displayName: "Terra")], fetchedAt: instant)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts {
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
         calls.append("exchange \(code)")
         return .init(suffix: "oaut")
     }
@@ -147,14 +147,14 @@ struct NativeAIMeteredServiceBehaviorTests {
         let store = MeterStore()
         let service = NativeAIMeteredService(base, store: store) { november15 }
         _ = try await service.countInputTokens(request, provider: .anthropic)
-        _ = try await service.connect(key: "sk-good-1234", provider: .openAI)
+        _ = try await service.connect(key: "sk-good-1234", provider: .openAI, handle: UUID())
         await #expect(throws: NativeAIFailure.keyRejected) {
-            try await service.connect(key: "sk-bad", provider: .openAI)
+            try await service.connect(key: "sk-bad", provider: .openAI, handle: UUID())
         }
         _ = try await service.account(.openRouter)
         try await service.removeKey(.anthropic)
         _ = try await service.catalog(.openAI, at: november15)
-        _ = try await service.exchangeOpenRouterCode("code-1", verifier: "verifier-1")
+        _ = try await service.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(await base.calls.count == 7)
         #expect(await store.recorded.isEmpty)
     }

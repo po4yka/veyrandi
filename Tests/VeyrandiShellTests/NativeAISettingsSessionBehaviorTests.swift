@@ -82,7 +82,7 @@ private actor SessionService: NativeAIService {
     ) throws -> NativeAIStructuredResponse {
         throw NativeAIFailure.serverError
     }
-    func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) async throws -> NativeAIAccountFacts {
         connected.append(provider)
         if holdsConnect {
             holdsConnect = false
@@ -106,7 +106,7 @@ private actor SessionService: NativeAIService {
             provider: provider, models: (models[provider] ?? []).map { .init(id: $0, displayName: $0) },
             fetchedAt: instant)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts {
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
         exchanged.append(code)
         return .init(suffix: "oaut")
     }

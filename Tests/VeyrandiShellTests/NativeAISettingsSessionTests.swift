@@ -35,7 +35,7 @@ private actor ScriptedService: NativeAIService {
     ) throws -> NativeAIStructuredResponse {
         throw NativeAIFailure.serverError
     }
-    func connect(key: String, provider: NativeAIProvider) throws -> NativeAIAccountFacts {
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) throws -> NativeAIAccountFacts {
         guard accepts.contains(key) else { throw NativeAIFailure.keyRejected }
         return .init(suffix: String(key.suffix(4)))
     }
@@ -47,7 +47,7 @@ private actor ScriptedService: NativeAIService {
             models: ["gpt-6.1-terra", "gpt-6-astra"].map { .init(id: $0, displayName: $0) },
             fetchedAt: instant)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts {
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
         exchanged.append(code)
         return .init(suffix: "oaut")
     }
