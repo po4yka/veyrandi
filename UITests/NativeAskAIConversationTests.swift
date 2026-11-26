@@ -154,7 +154,7 @@ extension NativeEntryTests {
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.review.")
         )
         .firstMatch
-        XCTAssertTrue(review.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([review]))
         review.tap()
         let apply = app.buttons["native.analysis.preview.apply"]
         XCTAssertTrue(apply.waitForExistence(timeout: shellTimeout))

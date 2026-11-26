@@ -64,7 +64,7 @@ final class ThinkingOrbReduceMotionTests: XCTestCase {
 
     @MainActor
     private func setMotion(_ enabled: Bool, control: XCUIElement) -> Bool {
-        guard control.waitForExistence(timeout: 5) else {
+        guard waitForSettled([control], timeout: 5) else {
             XCTFail("Settings must expose the Reduce Motion switch.")
             return false
         }

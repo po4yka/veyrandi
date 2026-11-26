@@ -14,7 +14,7 @@ final class NativeDataDeletionTests: XCTestCase {
         confirm.tap()
         XCTAssertTrue(app.shellElement("native.data.delete.saved").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("shell.toolbar.avatar").exists)
-        XCTAssertTrue(app.shellElement("native.data.delete.cleanupComplete").exists)
+        XCTAssertTrue(app.shellElement("native.data.delete.cleanupComplete").waitForExistence(timeout: shellTimeout))
         let result = XCTAttachment(screenshot: app.screenshot())
         result.name = "Actual synthetic local deletion receipt"
         result.lifetime = .keepAlways

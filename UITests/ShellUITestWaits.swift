@@ -16,6 +16,21 @@ extension XCUIElement {
 
 @MainActor
 extension XCTestCase {
+    func waitForSettled(_ elements: [XCUIElement], timeout: TimeInterval = shellTimeout) -> Bool {
+        let deadline = Date(timeIntervalSinceNow: timeout)
+        var previous: [CGRect] = []
+        var unchanged = 0
+        while Date() < deadline {
+            let frames = elements.map { $0.exists ? $0.frame : .null }
+            let present = !frames.contains { $0.isNull || $0.isEmpty }
+            unchanged = present && frames == previous ? unchanged + 1 : 0
+            if unchanged >= 3 { return true }
+            previous = frames
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+        }
+        return false
+    }
+
     func revealLazyRow(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let window = app.windows.firstMatch
         func clear() -> Bool {
