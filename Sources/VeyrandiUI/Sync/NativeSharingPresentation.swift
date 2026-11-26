@@ -88,7 +88,7 @@
                 }
         }
 
-        private struct Trigger: Hashable {
+        private struct Trigger: Equatable {
             let session: ObjectIdentifier?
             let syncedAt: Date?
             let syncFailure: NativeSyncError?
