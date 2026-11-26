@@ -55,8 +55,10 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     func failRoleChanges(_ failures: [any Error]) { roleFailures = failures }
     func failRemovals(_ failures: [any Error]) { removalFailures = failures }
 
-    func directory(spaceID: SpaceID, zoneOwner: String?) throws -> NativeShareDirectory? {
-        if zoneOwner != nil { guard current()?.person.accepted == true else { throw NativeSyncError.cloudCopyRemoved } }
+    func directory(spaceID: SpaceID, sharedZone: NativeSharedZone?) throws -> NativeShareDirectory? {
+        if sharedZone != nil {
+            guard current()?.person.accepted == true else { throw NativeSyncError.cloudCopyRemoved }
+        }
         guard var value = stored else { return nil }
         value.serverVersion = Data(String(version).utf8)
         return value
@@ -84,16 +86,16 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         }
         return .init(role: person.role, accepted: person.accepted, ownerName: "Synthetic owner")
     }
-    func accept(shareURL: URL) throws -> String {
+    func accept(shareURL: URL) throws -> NativeSharedZone {
         guard people[shareURL.lastPathComponent]?.contact == currentContact else { throw NativeSharingError.revoked }
         people[shareURL.lastPathComponent]?.accepted = true
-        return ownerAccount
+        return .init(owner: ownerAccount, name: "synthetic-book")
     }
-    func currentRole(spaceID: SpaceID, zoneOwner: String) -> NativeSpaceRole? {
+    func currentRole(spaceID: SpaceID, sharedZone: NativeSharedZone) -> NativeSpaceRole? {
         guard let person = current()?.person, person.accepted else { return nil }
         return person.role
     }
-    func leave(spaceID: SpaceID, zoneOwner: String) {
+    func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) {
         if let id = current()?.id { people[id] = nil }
     }
     func replaceDirectory(_ directory: NativeShareDirectory) {
@@ -127,6 +129,10 @@ struct NativeSharedZoneTransport: NativeSyncTransport {
         guard await cloud.hasAccess(contact: contact) else { throw NativeSyncError.cloudCopyRemoved }
         return try await cloud.zone.fetch(spaceID: spaceID, after: token)
     }
-    func deleteCloudCopy(spaceID: SpaceID) async throws { throw NativeSyncCopyFailure.denied }
-    func holdsCloudCopy(spaceID: SpaceID) async throws -> Bool { await cloud.hasAccess(contact: contact) }
+    func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
+        throw NativeSyncCopyFailure.denied
+    }
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool {
+        await cloud.hasAccess(contact: contact)
+    }
 }

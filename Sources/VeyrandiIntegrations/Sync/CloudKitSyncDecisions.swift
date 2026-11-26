@@ -32,11 +32,15 @@
             return .transport
         }
 
-        static func keyCreation(_ result: Result<CKRecord, any Error>?) throws {
+        @discardableResult
+        static func keyCreation(_ result: Result<CKRecord, any Error>?) throws -> CKRecord {
             guard let result else { throw NativeSyncError.transport }
-            guard case .failure(let error) = result else { return }
-            if (error as? CKError)?.code == .serverRecordChanged { throw NativeSyncError.alreadyEnabled }
-            throw NativeSyncError.transport
+            switch result {
+            case .success(let record): return record
+            case .failure(let error):
+                if (error as? CKError)?.code == .serverRecordChanged { throw NativeSyncError.alreadyEnabled }
+                throw NativeSyncError.transport
+            }
         }
 
         static func restarting<Token, Value>(

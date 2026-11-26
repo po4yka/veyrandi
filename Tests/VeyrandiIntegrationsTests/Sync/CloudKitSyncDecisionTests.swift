@@ -104,6 +104,25 @@
             #expect(throws: Never.self) { try Transport.keyCreation(.success(record("book-key", type: "SyncKey"))) }
         }
 
+        @Test func deletingAnOldGenerationKeepsTheReplacementZoneAndKey() throws {
+            let entry = CKRecord(recordType: "SyncKey", recordID: Transport.entryID(space))
+            entry["phase"] = "active"
+            entry["salt"] = Data(repeating: 3, count: 32)
+            entry["sealed"] = Data(repeating: 7, count: 60)
+            let storedKey = try Transport.key(in: entry)
+            let current = try #require(storedKey)
+            let old = NativeSyncKeyRecord(salt: Data(repeating: 2, count: 32), sealed: Data())
+            #expect(
+                Transport.zone(space, generation: old.generation)
+                    != Transport.zone(space, generation: current.generation))
+            #expect(Transport.zone(space, generation: current.generation, owner: "account-a").ownerName == "account-a")
+            #expect(try !Transport.retire(entry, generation: old.generation))
+            #expect(try Transport.key(in: entry) == current)
+            #expect(try Transport.retire(entry, generation: current.generation))
+            #expect(try Transport.key(in: entry) == nil)
+            #expect(entry["sealed"] == nil && entry["salt"] == nil)
+        }
+
         @Test func aKeySaveWithNoResultIsNotConfirmed() {
             #expect(throws: NativeSyncError.transport) { try Transport.keyCreation(nil) }
         }

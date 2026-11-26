@@ -263,7 +263,7 @@
             switch deletion.iCloud {
             case .kept: EmptyView()
             case .confirmed:
-                Text.shell("No copy of this space remains in iCloud.")
+                Text.shell("The selected iCloud copy was deleted.")
                     .accessibilityIdentifier("native.data.delete.icloud.confirmed")
             case .unknown:
                 Text.shell("The iCloud deletion outcome is unknown.")

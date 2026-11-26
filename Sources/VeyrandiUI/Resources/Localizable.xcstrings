@@ -31311,22 +31311,6 @@
         }
       }
     },
-    "No copy of this space remains in iCloud." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No copy of this space remains in iCloud."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В iCloud не осталось копии этого пространства."
-          }
-        }
-      }
-    },
     "No date found. The yearly payment starts on 31 December. Check the date." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -54125,6 +54109,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранённые операции останутся. Остальные черновики удаляются."
+          }
+        }
+      }
+    },
+    "The selected iCloud copy was deleted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected iCloud copy was deleted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранная копия в iCloud удалена."
           }
         }
       }

@@ -9,6 +9,27 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
         directory = root.appending(path: "sync", directoryHint: .isDirectory)
     }
 
+    public func copyTarget(spaceID: SpaceID) throws -> NativeCloudCopyTarget? {
+        let url = binding(spaceID)
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return try JSONDecoder().decode(NativeCloudCopyTarget.self, from: Data(contentsOf: url))
+    }
+
+    public func setCopyTarget(_ target: NativeCloudCopyTarget?, spaceID: SpaceID) throws {
+        let url = binding(spaceID)
+        if let target {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try JSONEncoder().encode(target).write(
+                to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        } else if FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+
+    private func binding(_ spaceID: SpaceID) -> URL {
+        directory.appending(path: spaceID.rawValue.uuidString + ".copy")
+    }
+
     public func read(spaceID: SpaceID) throws -> NativeSyncState? {
         let url = file(spaceID)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }

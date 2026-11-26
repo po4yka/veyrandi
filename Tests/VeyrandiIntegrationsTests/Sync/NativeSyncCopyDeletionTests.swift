@@ -18,7 +18,7 @@ private struct CopyDeletionHarness {
     let service: NativeSyncCopyDeletionService
     let receipt: NativeLocalBookDeletionReceipt
 
-    init() throws {
+    init() async throws {
         state = NativeSyncStateDisk(root: directory)
         store = NativeSyncCopyDeletionDisk(root: directory)
         service = NativeSyncCopyDeletionService(
@@ -27,6 +27,10 @@ private struct CopyDeletionHarness {
             operationID: operation, canonicalDigest: Data(repeating: 1, count: 32), deletedSpaceID: space,
             deletedStoreID: UUID(), deletedDirectoryID: nil, replacementSpaceID: nil,
             acceptedAt: Date(timeIntervalSince1970: 1_790_208_000))
+        let crypto = CryptoKitSyncCrypto()
+        let key = try crypto.seal(crypto.newKey(), with: crypto.newRecoveryKit(spaceID: space))
+        try await cloud.createKeyRecord(key, spaceID: space)
+        try await state.setCopyTarget(.init(account: "account-a", generation: key.generation), spaceID: space)
     }
 
     func syncOn() async throws {
@@ -45,7 +49,7 @@ private struct CopyDeletionHarness {
 
 struct NativeSyncCopyDeletionTests {
     @Test func deletionRemovesTheZoneAndEveryLocalSyncSecret() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         try await harness.syncOn()
         #expect(await harness.service.syncIsOn(spaceID: harness.space))
@@ -61,7 +65,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func keptCopySendsNothingToICloud() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         try await harness.syncOn()
         try await harness.begin(deleteCloudCopy: false)
@@ -81,7 +85,7 @@ struct NativeSyncCopyDeletionTests {
     func refusedRequestStaysDurableAndRetrySettlesIt(
         failure: NativeSyncCopyFailure, expected: NativeSyncCopyOutcome
     ) async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         await harness.cloud.failDeletes([failure])
         try await harness.begin()
@@ -97,7 +101,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func unavailableAccountIsDeniedWithoutARequest() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         await harness.cloud.setAvailable(false)
         try await harness.begin()
@@ -107,7 +111,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func interruptedRequestReadsAsUnknownAfterRelaunch() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         let store = harness.store
         let seen = NativeSyncObservedOutcomes()
@@ -118,7 +122,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func unknownThatLandedIsConfirmedByACheckWithoutANewRequest() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         await harness.cloud.failDeletes([.unknown], landing: true)
         try await harness.begin()
@@ -134,7 +138,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func unknownThatDidNotLandBecomesWaitingAndCanRetry() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         await harness.cloud.failDeletes([.unknown])
         try await harness.begin()
@@ -147,7 +151,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func failedCheckKeepsTheUnknownOutcome() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         await harness.cloud.failDeletes([.unknown])
         await harness.cloud.failHolds(.unknown)
@@ -161,7 +165,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func anotherAccountNeverConfirmsTheCopy() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         await harness.cloud.failDeletes([.waiting])
         try await harness.begin()
@@ -177,7 +181,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func anotherAccountCannotAnswerACheck() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         await harness.cloud.failDeletes([.unknown], landing: true)
         try await harness.begin()
@@ -189,27 +193,82 @@ struct NativeSyncCopyDeletionTests {
         #expect(try await harness.service.pending().map(\.iCloud) == [.unknown])
     }
 
-    @Test func accountReadOfflineTakesTheFirstAccountThatARequestSees() async throws {
-        let harness = try CopyDeletionHarness()
+    @Test func offlineRequestKeepsTheEnrolledAccountAcrossSignInChanges() async throws {
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         await harness.cloud.setAvailable(false)
         try await harness.begin()
         _ = try await harness.service.deleteCloudCopy(harness.receipt)
+        await harness.cloud.signIn("account-b")
         await harness.cloud.setAvailable(true)
+        let other = try #require(try await harness.service.deleteCloudCopy(harness.receipt))
+        #expect(other.iCloud == .otherAccount)
+        #expect(await harness.cloud.deleteRequests == 0)
+        await harness.cloud.signIn("account-a")
         let result = try #require(try await harness.service.deleteCloudCopy(harness.receipt))
         #expect(result.iCloud == .confirmed)
     }
 
+    @Test func enrollmentAndJoinRetainTheSameDeletionTargetAfterTurningOff() async throws {
+        let records = try NativeSyncRecords()
+        let cloud = NativeSyncTestCloud()
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { first.remove(); second.remove() }
+        let kit = try await first.engine.enable()
+        try await second.engine.join(kit)
+        let keyRecord = try #require(await cloud.key)
+        let expected = NativeCloudCopyTarget(account: "account-a", generation: keyRecord.generation)
+        for device in [first, second] {
+            try await device.engine.disable()
+            #expect(try await device.state.copyTarget(spaceID: records.space) == expected)
+            #expect(try await device.state.read(spaceID: records.space) == nil)
+        }
+    }
+
+    @Test func deletionWithoutAnAccountOrBindingCannotStart() async throws {
+        let harness = try await CopyDeletionHarness()
+        defer { harness.remove() }
+        try await harness.state.setCopyTarget(nil, spaceID: harness.space)
+        await harness.cloud.setAvailable(false)
+        await #expect(throws: NativeSyncCopyFailure.denied) { try await harness.begin() }
+        #expect(try await harness.store.all().isEmpty)
+        #expect(await harness.cloud.deleteRequests == 0)
+    }
+
+    @Test func aCheckAndARetryAddressOnlyTheOriginalGeneration() async throws {
+        for lostReply in [true, false] {
+            let harness = try await CopyDeletionHarness()
+            defer { harness.remove() }
+            await harness.cloud.failDeletes([lostReply ? .unknown : .waiting], landing: lostReply)
+            try await harness.begin()
+            _ = try await harness.service.deleteCloudCopy(harness.receipt)
+            if !lostReply { try await harness.cloud.removeCurrentCopy(spaceID: harness.space) }
+            let crypto = CryptoKitSyncCrypto()
+            let replacement = try crypto.seal(crypto.newKey(), with: crypto.newRecoveryKit(spaceID: harness.space))
+            try await harness.cloud.createKeyRecord(replacement, spaceID: harness.space)
+            let result =
+                lostReply
+                ? try await harness.service.checkCloudCopy(harness.receipt)
+                : try await harness.service.deleteCloudCopy(harness.receipt)
+            #expect(result?.iCloud == .confirmed)
+            #expect(await harness.cloud.key == replacement)
+            #expect(await harness.cloud.hasZone)
+        }
+    }
+
     @Test func diskKeepsTheExactScope() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         try await harness.begin()
         let saved = try #require(try await NativeSyncCopyDeletionDisk(root: harness.directory).all().first)
-        #expect(saved.spaceName == "Synthetic space" && saved.account == "account-a" && saved.spaceID == harness.space)
+        #expect(
+            saved.spaceName == "Synthetic space" && saved.target?.account == "account-a"
+                && saved.spaceID == harness.space)
     }
 
     @Test func receiptOfAnotherSpaceReachesNothing() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         try await harness.syncOn()
         _ = try await harness.service.begin(
@@ -222,7 +281,7 @@ struct NativeSyncCopyDeletionTests {
     }
 
     @Test func localCleanupRetiresSecretsWithoutReachingICloud() async throws {
-        let harness = try CopyDeletionHarness()
+        let harness = try await CopyDeletionHarness()
         defer { harness.remove() }
         try await harness.syncOn()
         try await harness.begin()
@@ -241,7 +300,7 @@ struct NativeSyncCopyDeletionTests {
         _ = try await first.engine.enable()
         _ = try await first.engine.sync()
         let before = try await first.book()
-        try await cloud.deleteCloudCopy(spaceID: records.space)
+        try await cloud.removeCurrentCopy(spaceID: records.space)
         try await first.commit([.event(try records.expense("9"))], at: records.start.addingTimeInterval(1))
         await #expect(throws: NativeSyncError.cloudCopyRemoved) { _ = try await first.engine.sync() }
         #expect(try await first.book().accounts == before.accounts)

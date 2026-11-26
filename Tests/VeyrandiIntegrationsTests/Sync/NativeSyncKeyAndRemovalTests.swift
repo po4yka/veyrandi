@@ -33,7 +33,7 @@ struct NativeSyncKeyAndRemovalTests {
         try await third.commit([.event(try records.expense("12.50"))], at: records.start.addingTimeInterval(200))
 
         try await second.engine.disable()
-        try await cloud.deleteCloudCopy(spaceID: records.space)
+        try await cloud.removeCurrentCopy(spaceID: records.space)
         _ = try await second.engine.enable()
         _ = try await second.engine.sync(at: records.start.addingTimeInterval(240))
         let held = await cloud.count
@@ -133,8 +133,12 @@ private actor CancelAfterFirstBatch: NativeSyncTransport {
         try Task.checkCancellation()
         return try await cloud.fetch(spaceID: spaceID, after: token)
     }
-    func deleteCloudCopy(spaceID: SpaceID) async throws { try await cloud.deleteCloudCopy(spaceID: spaceID) }
-    func holdsCloudCopy(spaceID: SpaceID) async throws -> Bool { try await cloud.holdsCloudCopy(spaceID: spaceID) }
+    func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
+        try await cloud.deleteCloudCopy(spaceID: spaceID, target: target)
+    }
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool {
+        try await cloud.holdsCloudCopy(spaceID: spaceID, target: target)
+    }
 }
 
 struct NativeSyncUploadCancellationTests {

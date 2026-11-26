@@ -11,7 +11,10 @@ struct NativeDataCaptureRoleTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let access = NativeSpaceAccessDisk(root: root)
         if let role {
-            try access.save(.init(spaceID: fixture.space, role: role, issuedAt: fixture.instant, zoneOwner: "owner"))
+            try access.save(
+                .init(
+                    spaceID: fixture.space, role: role, issuedAt: fixture.instant,
+                    sharedZone: .init(owner: "owner", name: "synthetic-book")))
         }
         let book = NativeDataSnapshotBookSource(
             spaceID: fixture.space, repository: fixture.disk.repository, connectors: fixture.connectors,

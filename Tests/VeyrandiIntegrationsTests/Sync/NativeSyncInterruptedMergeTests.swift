@@ -25,8 +25,12 @@ private actor DeviceRecordFailingCloud: NativeSyncTransport {
     func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
         try await cloud.fetch(spaceID: spaceID, after: token)
     }
-    func deleteCloudCopy(spaceID: SpaceID) async throws { try await cloud.deleteCloudCopy(spaceID: spaceID) }
-    func holdsCloudCopy(spaceID: SpaceID) async throws -> Bool { try await cloud.holdsCloudCopy(spaceID: spaceID) }
+    func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
+        try await cloud.deleteCloudCopy(spaceID: spaceID, target: target)
+    }
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool {
+        try await cloud.holdsCloudCopy(spaceID: spaceID, target: target)
+    }
 }
 
 struct NativeSyncInterruptedMergeTests {
@@ -95,6 +99,12 @@ struct NativeSyncCommitTimeTests {
 }
 
 private actor RefuseConflictState: NativeSyncStateStore {
+    func copyTarget(spaceID: SpaceID) async throws -> NativeCloudCopyTarget? {
+        try await disk.copyTarget(spaceID: spaceID)
+    }
+    func setCopyTarget(_ target: NativeCloudCopyTarget?, spaceID: SpaceID) async throws {
+        try await disk.setCopyTarget(target, spaceID: spaceID)
+    }
     let disk: NativeSyncStateDisk
     init(_ disk: NativeSyncStateDisk) { self.disk = disk }
     func read(spaceID: SpaceID) async throws -> NativeSyncState? { try await disk.read(spaceID: spaceID) }

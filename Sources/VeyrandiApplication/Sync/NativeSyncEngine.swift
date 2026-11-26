@@ -43,13 +43,14 @@ public actor NativeSyncEngine {
     public func enable() async throws -> NativeSyncRecoveryKit { try await queue.run { try await self.enabled() } }
 
     private func enabled() async throws -> NativeSyncRecoveryKit {
-        try await requireAccount()
+        let account = try await ownerAccount()
         try await ledger().requireRebuildable(spaceID: spaceID)
         if let existing = try await services.transport.keyRecord(spaceID: spaceID) {
             guard let kit = try await services.keys.kit(spaceID: spaceID),
                 let key = try? services.crypto.open(existing, with: kit),
                 try await services.keys.key(spaceID: spaceID) == key
             else { throw NativeSyncError.alreadyEnabled }
+            try await remember(existing, account: account)
             let state = try await services.state.read(spaceID: spaceID) ?? freshState()
             try await services.state.save(state, spaceID: spaceID)
             await announceNow()
@@ -58,12 +59,14 @@ public actor NativeSyncEngine {
         let key = try services.crypto.newKey()
         let kit = try services.crypto.newRecoveryKit(spaceID: spaceID)
         try await services.keys.save(key, kit: kit)
+        let record = try services.crypto.seal(key, with: kit)
         do {
-            try await services.transport.createKeyRecord(try services.crypto.seal(key, with: kit), spaceID: spaceID)
+            try await services.transport.createKeyRecord(record, spaceID: spaceID)
         } catch NativeSyncError.alreadyEnabled {
             try? await services.keys.remove(spaceID: spaceID)
             throw NativeSyncError.alreadyEnabled
         }
+        try await remember(record, account: account)
         try await services.state.save(freshState(), spaceID: spaceID)
         await announceNow()
         return kit
@@ -75,13 +78,14 @@ public actor NativeSyncEngine {
 
     private func joined(_ kit: NativeSyncRecoveryKit, newBook: Bool) async throws {
         guard kit.spaceID == spaceID else { throw NativeSyncError.otherBook }
-        try await requireAccount()
+        let account = try await ownerAccount()
         if !newBook { try await ledger().requireRebuildable(spaceID: spaceID) }
         guard let record = try await services.transport.keyRecord(spaceID: spaceID) else {
             throw NativeSyncError.notEnabled
         }
         let key = try services.crypto.open(record, with: kit)
         try await services.keys.save(key, kit: kit)
+        try await remember(record, account: account)
         try await services.state.save(freshState(), spaceID: spaceID)
         await announceNow()
     }
@@ -173,6 +177,24 @@ public actor NativeSyncEngine {
         return try await services.keys.epochKeys(spaceID: spaceID).merging([1: key]) { current, _ in current }
     }
 
+}
+
+extension NativeSyncEngine {
+    private func ownerAccount() async throws -> String {
+        try await requireAccount()
+        guard let account = try await services.transport.accountIdentity() else {
+            throw NativeSyncError.accountUnavailable
+        }
+        return account
+    }
+
+    private func remember(_ record: NativeSyncKeyRecord, account: String) async throws {
+        guard try await services.transport.accountIdentity() == account else {
+            throw NativeSyncError.accountUnavailable
+        }
+        try await services.state.setCopyTarget(.init(account: account, generation: record.generation), spaceID: spaceID)
+    }
+
     private func requireAccount() async throws {
         guard try await services.transport.accountAvailable() else { throw NativeSyncError.accountUnavailable }
     }
@@ -180,7 +202,9 @@ public actor NativeSyncEngine {
     private func requireCurrentKey() async throws {
         guard let key = try await services.keys.key(spaceID: spaceID) else { throw NativeSyncError.missingKey }
         if try await services.access?.isMember(spaceID: spaceID) == true { return }
-        guard let record = try await services.transport.keyRecord(spaceID: spaceID) else { return }
+        guard let record = try await services.transport.keyRecord(spaceID: spaceID) else {
+            throw NativeSyncError.cloudCopyRemoved
+        }
         guard let kit = try await services.keys.kit(spaceID: spaceID),
             let current = try? services.crypto.open(record, with: kit), current == key
         else { throw NativeSyncError.keyReplaced }

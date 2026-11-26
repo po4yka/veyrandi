@@ -139,6 +139,9 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         }
     }
 
+}
+
+extension SwiftDataLedgerRepository {
     static func syncCommands(_ book: LedgerBook, orders stored: Data?) throws -> [NativeSyncCommand] {
         let known = try orders(stored, journal: book.journal)
         return try book.journal.map { record in

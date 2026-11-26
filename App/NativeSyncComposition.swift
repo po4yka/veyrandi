@@ -33,13 +33,13 @@ enum NativeSyncComposition {
     static func engine(
         spaceID: SpaceID, repository: SwiftDataLedgerRepository?, configuration: NativeStoreConfiguration
     ) -> NativeSyncEngine {
-        let zoneOwner = try? NativeSpaceAccessDisk(root: configuration.rootURL).read(spaceID: spaceID)?.zoneOwner
+        let sharedZone = try? NativeSpaceAccessDisk(root: configuration.rootURL).read(spaceID: spaceID)?.sharedZone
         let sharing = sharing(configuration)
         let participant = NativeSyncParticipantCache(spaceID: spaceID, sharing: sharing)
         return NativeSyncEngine(
             spaceID: spaceID,
             services: .init(
-                ledger: repository, transport: CloudKitSyncTransport(zoneOwner: zoneOwner),
+                ledger: repository, transport: CloudKitSyncTransport(sharedZone: sharedZone),
                 crypto: CryptoKitSyncCrypto(), keys: NativeSyncKeychain(),
                 state: NativeSyncStateDisk(root: configuration.rootURL), access: sharing,
                 device: .init(
@@ -171,7 +171,8 @@ enum NativeSyncComposition {
             if (try? access.read(spaceID: configuration.activeSpaceID)) == nil {
                 try? access.save(
                     .init(
-                        spaceID: configuration.activeSpaceID, role: .viewer, issuedAt: Date(), zoneOwner: "synthetic",
+                        spaceID: configuration.activeSpaceID, role: .viewer, issuedAt: Date(),
+                        sharedZone: .init(owner: "synthetic", name: "synthetic-book"),
                         invitationID: UUID()))
             }
             return NativeSharingService(
@@ -192,12 +193,12 @@ enum NativeSyncComposition {
         ) throws -> (participantID: String, shareURL: URL) { throw NativeSharingError.notAllowed }
         func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) {}
         func removeParticipant(_ participantID: String, spaceID: SpaceID) {}
-        func directory(spaceID: SpaceID, zoneOwner: String?) -> NativeShareDirectory? { nil }
+        func directory(spaceID: SpaceID, sharedZone: NativeSharedZone?) -> NativeShareDirectory? { nil }
         func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) {}
         func preview(shareURL: URL) throws -> NativeSharePreview { throw NativeSharingError.revoked }
-        func accept(shareURL: URL) throws -> String { throw NativeSharingError.revoked }
-        func currentRole(spaceID: SpaceID, zoneOwner: String) -> NativeSpaceRole? { role }
-        func leave(spaceID: SpaceID, zoneOwner: String) {}
+        func accept(shareURL: URL) throws -> NativeSharedZone { throw NativeSharingError.revoked }
+        func currentRole(spaceID: SpaceID, sharedZone: NativeSharedZone) -> NativeSpaceRole? { role }
+        func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) {}
     }
 
     private actor NativeSyncSyntheticCloud: NativeSyncTransport {
@@ -205,17 +206,19 @@ enum NativeSyncComposition {
         private var holdsCopy = true
         func accountAvailable() -> Bool { true }
         func accountIdentity() -> String? { "synthetic" }
-        func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? { nil }
+        func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? {
+            .init(salt: Data(repeating: 1, count: 32), sealed: Data([1]))
+        }
         func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) throws { throw NativeSyncError.transport }
         func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) -> Set<UUID> { [] }
         func fetch(spaceID: SpaceID, after token: Data?) throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
             throw NativeSyncError.transport
         }
-        func deleteCloudCopy(spaceID: SpaceID) throws {
+        func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) throws {
             holdsCopy = false
             throw NativeSyncCopyFailure.unknown
         }
-        func holdsCloudCopy(spaceID: SpaceID) -> Bool { holdsCopy }
+        func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) -> Bool { holdsCopy }
     }
 #endif
 
