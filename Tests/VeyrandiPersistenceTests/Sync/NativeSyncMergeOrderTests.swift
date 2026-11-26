@@ -5,6 +5,35 @@ import VeyrandiCore
 @testable import VeyrandiPersistence
 
 struct NativeSyncMergeOrderTests {
+    @Test("Reopening sync state retains ordered conflicts, command payloads and receipt sets")
+    func receiptRowsRoundTrip() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let space = SpaceID()
+        let commands = (0..<12).map { index in
+            NativeSyncCommand(
+                operationID: UUID(), order: UInt64(index), committedAt: Date(timeIntervalSinceReferenceDate: 2),
+                payload: Data([UInt8(index)]))
+        }
+        let ids = Set(commands.map(\.operationID))
+        var state = NativeSyncState(
+            uploaded: ids, received: ids, held: commands,
+            conflicts: commands.map {
+                .init(operationID: $0.operationID, origin: .otherDevice, committedAt: $0.committedAt)
+            })
+        let store = NativeSyncStateDisk(root: folder)
+        try await store.save(state, spaceID: space)
+        let reopened = NativeSyncStateDisk(root: folder)
+        #expect(try await reopened.read(spaceID: space) == state)
+        state.dismissed.insert(commands[2].operationID)
+        state.held.remove(at: 2)
+        state.conflicts.remove(at: 2)
+        try await reopened.save(state, spaceID: space)
+        #expect(try await store.read(spaceID: space) == state)
+        try await store.remove(spaceID: space, deletingBook: true)
+        #expect(try await reopened.read(spaceID: space) == nil)
+    }
+
     @Test("A local commit after a command from a device with a later clock stays after it in the fixed order")
     func localCommitNeverSortsBeforeTheJournalTail() async throws {
         let base = try NativeLedgerFixture()

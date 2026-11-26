@@ -33,29 +33,37 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
     public func read(spaceID: SpaceID) throws -> NativeSyncState? {
         let url = file(spaceID)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try JSONDecoder().decode(SyncFile.self, from: Data(contentsOf: url)).state?.value()
+        return try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+            try NativeSyncRows(url: url).load().state?.value()
+        }
     }
 
     public func save(_ state: NativeSyncState, spaceID: SpaceID) throws {
         try prepareDirectory()
-        try update(file(spaceID)) { url in
-            let retired = try Self.markers(at: url)
-            try Self.write(state, retired: retired, spaceID: spaceID, at: url)
+        let url = file(spaceID)
+        try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+            let rows = try NativeSyncRows(url: url)
+            let retired = try rows.markers()
+            try rows.save(.init(retired: retired, state: NativeSyncStateWire(retired.filter(state, spaceID: spaceID))))
         }
     }
 
     func retirePayloads(in book: LedgerBook) throws {
         guard !book.execution.purgedEventIDs.isEmpty else { return }
         try prepareDirectory()
-        try update(file(book.spaceID)) { path in
-            let stored =
-                FileManager.default.fileExists(atPath: path.path)
-                ? try JSONDecoder().decode(SyncFile.self, from: Data(contentsOf: path)) : SyncFile()
+        let url = file(book.spaceID)
+        try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+            let rows = try NativeSyncRows(url: url)
+            var stored = try rows.load()
             let retired = Retired(
                 events: stored.retired.events.union(book.execution.purgedEventIDs.map(\.rawValue)),
                 operations: stored.retired.operations.union(book.execution.purgedOperationIDs))
             guard retired != stored.retired else { return }
-            try Self.write(stored.state?.value(), retired: retired, spaceID: book.spaceID, at: path)
+            stored.retired = retired
+            stored.state = try stored.state.map {
+                try NativeSyncStateWire(retired.filter($0.value(), spaceID: book.spaceID))
+            }
+            try rows.save(stored)
         }
     }
 
@@ -65,58 +73,35 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
     }
 
-    private static func markers(at url: URL) throws -> Retired {
-        struct Header: Decodable { let retired: Retired }
-        guard FileManager.default.fileExists(atPath: url.path) else { return .init() }
-        return try JSONDecoder().decode(Header.self, from: Data(contentsOf: url)).retired
-    }
-
-    private static func write(_ state: NativeSyncState?, retired: Retired, spaceID: SpaceID, at url: URL) throws {
-        let cleaned = try state.map { try NativeSyncStateWire(retired.filter($0, spaceID: spaceID)) }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        try encoder.encode(SyncFile(retired: retired, state: cleaned)).write(
-            to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    }
-
     public func remove(spaceID: SpaceID, deletingBook: Bool) throws {
         let url = file(spaceID)
         guard FileManager.default.fileExists(atPath: url.path) else { return }
-        try update(url) { path in
-            guard FileManager.default.fileExists(atPath: path.path) else { return }
+        try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
             if !deletingBook {
-                let retired = try Self.markers(at: path)
+                let rows = try NativeSyncRows(url: url)
+                let retired = try rows.markers()
                 if !retired.events.isEmpty {
-                    try Self.write(nil, retired: retired, spaceID: spaceID, at: path)
+                    try rows.save(.init(retired: retired, state: nil))
                     return
                 }
             }
-            try FileManager.default.removeItem(at: path)
+            for file in NativeLocalBookStore.files(of: url) where FileManager.default.fileExists(atPath: file.path) {
+                try FileManager.default.removeItem(at: file)
+            }
         }
-    }
-
-    private func update(_ url: URL, _ body: (URL) throws -> Void) throws {
-        var error: NSError?
-        var result: Result<Void, any Error>?
-        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &error) { path in
-            result = Result { try body(path) }
-        }
-        if let error { throw error }
-        guard let result else { throw LedgerPersistenceError.invalidArchive }
-        try result.get()
     }
 
     private func file(_ spaceID: SpaceID) -> URL {
-        directory.appending(path: spaceID.rawValue.uuidString + ".json")
+        directory.appending(path: spaceID.rawValue.uuidString + ".sqlite")
     }
 }
 
-private struct SyncFile: Codable {
+struct SyncFile: Codable {
     var retired = Retired()
     var state: NativeSyncStateWire?
 }
 
-private struct Retired: Codable, Equatable {
+struct Retired: Codable, Equatable {
     var events: Set<UUID> = []
     var operations: Set<UUID> = []
 
@@ -136,7 +121,7 @@ private struct Retired: Codable, Equatable {
     }
 }
 
-private struct NativeSyncStateWire: Codable {
+struct NativeSyncStateWire: Codable {
     struct Command: Codable {
         let operation: UUID
         let order: UInt64
@@ -149,13 +134,13 @@ private struct NativeSyncStateWire: Codable {
         let committed: Date
     }
     let format: String
-    let uploaded: [UUID]
-    let received: [UUID]
-    let unreadable: [UUID]
+    var uploaded: [UUID]
+    var received: [UUID]
+    var unreadable: [UUID]
     let token: Data?
-    let held: [Command]
-    let conflicts: [Conflict]
-    let dismissed: [UUID]
+    var held: [Command]
+    var conflicts: [Conflict]
+    var dismissed: [UUID]
     let lastSync: Date?
     let deviceID: UUID
     let devices: [NativeSyncDevice]
