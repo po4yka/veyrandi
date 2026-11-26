@@ -103,6 +103,8 @@
     struct NativeRootAccessBanner: View {
         @Environment(\.nativeSharingSession) private var session
         @Environment(\.nativeSyncSession) private var sync
+        @Environment(\.nativeRecordUndoBannerHeight) private var undoHeight
+        @State private var height: CGFloat = 0
 
         var body: some View {
             LumenFloatingGroup {
@@ -116,7 +118,9 @@
                     }
                     if let sync { NativeSyncRootBanner(session: sync) }
                 }
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
             }
+            .padding(.bottom, height > 0 ? undoHeight : 0)
         }
     }
 
@@ -172,11 +176,18 @@
     struct NativeSyncRootBanner: View {
         let session: NativeSyncSession
         @State private var details = false
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             if let banner = NativeSyncBanner(status: session.status, failure: session.failure) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Image(systemName: symbol(banner)).foregroundStyle(Lumen.secondaryInk)
+                let layout =
+                    textSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+                layout {
+                    if !textSize.isAccessibilitySize {
+                        Image(systemName: symbol(banner)).foregroundStyle(Lumen.secondaryInk)
+                    }
                     message(banner).frame(maxWidth: .infinity, alignment: .leading)
                     Button {
                         details = true
