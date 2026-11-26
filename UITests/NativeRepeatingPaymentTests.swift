@@ -116,7 +116,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
     func testUndoAfterApproveReturnsThePendingPayment() async {
         let book = NativeTestBook(currency: "EUR").account("Source", opening: "1000")
         let app = launchPreparedShell(book, ShellLaunch.english)
-        let args = app.launchArguments
         shellTabButton(.planning, in: app).tap()
         let new = revealRootMoreItem("native.repeating.new", in: app)
         new.tap()
