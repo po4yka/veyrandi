@@ -23,6 +23,7 @@
 
     struct NativeAIUsageText: View {
         let usage: NativeAIUsage
+        var usesPlan = false
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -32,7 +33,9 @@
                 if let input = usage.inputTokens, let output = usage.outputTokens {
                     Text.shell("Reported use: \(input) input and \(output) output tokens")
                 }
-                if let cost = usage.reportedChargeUSD {
+                if usesPlan {
+                    Text.shell("Your ChatGPT plan")
+                } else if let cost = usage.reportedChargeUSD {
                     Text.shell("Reported charge: \(dollars(cost))")
                 } else if let cost = usage.calculatedCostUSD, let pricing = usage.calculatedFrom {
                     Text.shell("Calculated charge: about \(dollars(cost))")
@@ -58,7 +61,9 @@
         var body: some View {
             let dollars = NativeAIDollars(hidden: hidden, locale: locale)
             Group {
-                if let estimate {
+                if record.prepared.model.provider == .chatGPTPlan {
+                    if record.usage == nil { Text.shell("Your ChatGPT plan") }
+                } else if let estimate {
                     Text.shell("Estimate before sending: at most \(dollars(estimate))")
                 } else {
                     Text.shell("No estimate: this model has no dated price.")
@@ -67,8 +72,8 @@
             .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
             .accessibilityIdentifier("native.analysis.turn.estimate")
             if let usage = record.usage {
-                NativeAIUsageText(usage: usage)
-            } else {
+                NativeAIUsageText(usage: usage, usesPlan: record.prepared.model.provider == .chatGPTPlan)
+            } else if record.prepared.model.provider != .chatGPTPlan {
                 Text.shell("Use not reported. The charge is unknown; see your provider account.")
                     .font(.footnote).foregroundStyle(.secondary)
                     .accessibilityIdentifier("native.ai.usage")

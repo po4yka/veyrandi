@@ -30,7 +30,7 @@ public struct NativeAIModelCatalog: Hashable, Sendable, Codable {
     ) {
         self.credentialHandle = credentialHandle
         self.provider = provider
-        self.models = models.sorted { $0.id < $1.id }
+        self.models = provider == .chatGPTPlan ? models : models.sorted { $0.id < $1.id }
         self.fetchedAt = fetchedAt
     }
 

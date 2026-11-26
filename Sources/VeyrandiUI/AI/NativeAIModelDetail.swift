@@ -32,7 +32,7 @@
                     }
                 }
                 LabeledContent {
-                    Text.shell("Supported")
+                    Text.shell(provider == .chatGPTPlan ? "Checked when you send" : "Supported")
                 } label: {
                     Text.shell("Structured output")
                 }
@@ -46,7 +46,7 @@
                     Text.shell("Context capacity")
                 }
                 .accessibilityIdentifier("native.ai.modelDetail.context")
-                price
+                if provider != .chatGPTPlan { price }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if let catalog {
@@ -99,7 +99,7 @@
         var body: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: provider.name)
+                    Text(verbatim: provider.recipientName)
                 } label: {
                     Text.shell("Recipient")
                 }
@@ -112,7 +112,11 @@
                     .accessibilityIdentifier("native.ai.upstream")
                 }
                 LabeledContent {
-                    Text.shell(provider == .openRouter ? "Your OpenRouter account" : "Your API account")
+                    if provider == .chatGPTPlan {
+                        Text.shell("Your ChatGPT plan")
+                    } else {
+                        Text.shell(provider == .openRouter ? "Your OpenRouter account" : "Your API account")
+                    }
                 } label: {
                     Text.shell("Paid by")
                 }

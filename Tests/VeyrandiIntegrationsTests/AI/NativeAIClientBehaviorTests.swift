@@ -151,7 +151,8 @@ struct NativeAIClientKeyTests {
     func knownForeignKeyNeverLeavesTheDevice(owner: NativeAIProvider, key: String) async {
         for provider in NativeAIProvider.allCases where provider != owner {
             let (client, transport, keys) = scripted([], keys: [:])
-            await #expect(throws: NativeAIFailure.keyProviderMismatch) {
+            let rejection: NativeAIFailure = provider == .chatGPTPlan ? .permissionDenied : .keyProviderMismatch
+            await #expect(throws: rejection) {
                 try await client.connect(key: " " + key + " ", provider: provider, handle: UUID())
             }
             #expect(await transport.recorded().isEmpty)
@@ -159,7 +160,7 @@ struct NativeAIClientKeyTests {
         }
     }
 
-    @Test(arguments: NativeAIProvider.allCases)
+    @Test(arguments: [NativeAIProvider.openAI, .anthropic, .openRouter])
     func unrecognizedFormatIsVerifiedOnlyAtTheDisplayedHost(provider: NativeAIProvider) async throws {
         let (client, transport, _) = scripted([json([:], status: 401)], keys: [:])
         await #expect(throws: NativeAIFailure.keyRejected) {
@@ -214,7 +215,7 @@ struct NativeAIClientKeyTests {
         for page in invalidPages {
             let (client, _, keys) = scripted([page, page], keys: [provider: "sk-original-1234"])
             await #expect(throws: NativeAIFailure.invalidOutput) {
-                try await client.connect(key: "sk-replacement-0042", provider: provider, handle: UUID())
+                try await client.connect(key: "test-key-2", provider: provider, handle: UUID())
             }
             #expect(await keys.key(for: provider) == "sk-original-1234")
             await #expect(throws: NativeAIFailure.invalidOutput) {

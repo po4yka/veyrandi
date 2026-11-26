@@ -1,6 +1,278 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "ChatGPT account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт ChatGPT"
+          }
+        }
+      }
+    },
+    "Continue with ChatGPT" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with ChatGPT"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить с ChatGPT"
+          }
+        }
+      }
+    },
+    "Switch ChatGPT account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch ChatGPT account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить аккаунт ChatGPT"
+          }
+        }
+      }
+    },
+    "Disconnect ChatGPT" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect ChatGPT"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить ChatGPT"
+          }
+        }
+      }
+    },
+    "Use ChatGPT for Ask AI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use ChatGPT for Ask AI"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать ChatGPT в Ask AI"
+          }
+        }
+      }
+    },
+    "Manage usage in ChatGPT" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage usage in ChatGPT"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управлять лимитами в ChatGPT"
+          }
+        }
+      }
+    },
+    "Your ChatGPT plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ChatGPT plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша подписка ChatGPT"
+          }
+        }
+      }
+    },
+    "Allow access to your ChatGPT plan to send a question." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to your ChatGPT plan to send a question."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите использовать подписку ChatGPT, чтобы отправить вопрос."
+          }
+        }
+      }
+    },
+    "Ask AI uses your ChatGPT plan or the credits you allow in ChatGPT." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI uses your ChatGPT plan or the credits you allow in ChatGPT."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI использует лимит подписки или кредиты, которые вы разрешили расходовать в ChatGPT."
+          }
+        }
+      }
+    },
+    "Disconnected on this device. Check access in ChatGPT settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnected on this device. Check access in ChatGPT settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт отключён на этом устройстве. Проверьте доступ в настройках ChatGPT."
+          }
+        }
+      }
+    },
+    "ChatGPT did not authorize this connection. Connect again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT did not authorize this connection. Connect again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT не подтвердил подключение. Подключитесь ещё раз."
+          }
+        }
+      }
+    },
+    "Checked when you send" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked when you send"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяется при отправке"
+          }
+        }
+      }
+    },
+    "Recipient: OpenAI · Paid by: your ChatGPT plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipient: OpenAI · Paid by: your ChatGPT plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получатель: OpenAI · Оплата: ваша подписка ChatGPT"
+          }
+        }
+      }
+    },
+    "Veyrandi sends the selected data to OpenAI using your ChatGPT plan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi sends the selected data to OpenAI using your ChatGPT plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi отправляет выбранные данные в OpenAI по вашей подписке ChatGPT."
+          }
+        }
+      }
+    },
+    "Your ChatGPT usage limit was reached. Manage usage in ChatGPT." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ChatGPT usage limit was reached. Manage usage in ChatGPT."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит ChatGPT исчерпан. Проверьте лимиты в ChatGPT."
+          }
+        }
+      }
+    },
+    "ChatGPT plan access is unavailable. Check the connection in AI settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT plan access is unavailable. Check the connection in AI settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка ChatGPT недоступна. Проверьте подключение в настройках ИИ."
+          }
+        }
+      }
+    },
     "Bottom edge" : {
       "extractionState" : "manual",
       "localizations" : {

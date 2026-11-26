@@ -13,6 +13,7 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case mixedCurrencies
     case unverifiedAmount
     case threadChanged
+    case planUsageUnavailable, planLimitReached
     case overLimit, limitUnchecked
 }
 

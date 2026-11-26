@@ -2,7 +2,7 @@ import Foundation
 import VeyrandiApplication
 
 struct OpenAIResponsesAdapter: NativeAIAdapter {
-    let provider = NativeAIProvider.openAI
+    var provider: NativeAIProvider = .openAI
     private enum Reasoning: String {
         case omitted, low, high
 
@@ -32,7 +32,13 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
 
     func generation(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest {
         var body = try content(request)
-        body["store"] = false; body["max_output_tokens"] = request.maxOutputTokens
+        body["store"] = false
+        if provider == .chatGPTPlan {
+            body["input"] = [["role": "user", "content": request.input]]
+            body["stream"] = true
+        } else {
+            body["max_output_tokens"] = request.maxOutputTokens
+        }
         return .init(
             method: .post, url: try Self.url("https://api.openai.com/v1/responses"), headers: headers(key),
             body: try Self.body(body))
@@ -45,7 +51,6 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     }
 
     private func content(_ request: NativeAIStructuredRequest) throws -> [String: Any] {
-        guard let reasoning = Reasoning.supported(by: request.model) else { throw NativeAIFailure.modelUnavailable }
         let format: [String: Any] = [
             "type": "json_schema", "name": request.schemaName, "strict": true,
             "schema": try Self.schemaObject(request.schema),
@@ -54,9 +59,9 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
             "model": request.model, "instructions": request.instructions, "input": request.input,
             "text": ["format": format],
         ]
-        if reasoning != .omitted {
-            body["reasoning"] = ["effort": reasoning.rawValue]
-        }
+        let reasoning = Reasoning.supported(by: request.model)
+        if provider == .openAI && reasoning == nil { throw NativeAIFailure.modelUnavailable }
+        if let reasoning, reasoning != .omitted { body["reasoning"] = ["effort": reasoning.rawValue] }
         return body
     }
 
@@ -85,6 +90,18 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     }
 
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {
+        if provider == .chatGPTPlan {
+            let body = try requireSuccess(response)
+            guard let entries = body["models"] as? [[String: Any]] else { throw NativeAIFailure.invalidOutput }
+            return (
+                entries.compactMap { entry in
+                    guard entry["visibility"] as? String == "list", let id = entry["slug"] as? String,
+                        !id.isEmpty, let name = entry["display_name"] as? String
+                    else { return nil }
+                    return .init(id: id, displayName: name)
+                }, nil
+            )
+        }
         struct Page: Decodable {
             let object: String
             let data: [Model]
@@ -113,6 +130,7 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     func failure(status: Int, body: [String: Any]) -> NativeAIFailure {
         let error = body["error"] as? [String: Any]
         let code = [error?["code"], error?["type"]].compactMap { $0 as? String }.joined(separator: " ")
+        if provider == .chatGPTPlan, let failure = Self.planErrors[error?["code"] as? String ?? ""] { return failure }
         switch status {
         case 401: return .keyRejected
         case 403: return .permissionDenied
@@ -124,6 +142,14 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
         default: return .serverError
         }
     }
+
+    private static let planErrors: [String: NativeAIFailure] = [
+        "subscription_sharing_usage_limit_exceeded": .spendLimit,
+        "subscription_sharing_usage_unavailable": .overloaded,
+        "subscription_sharing_user_unavailable": .overloaded,
+        "subscription_sharing_user_not_eligible": .permissionDenied,
+        "subscription_sharing_unsupported_capability": .requestRejected,
+    ]
 
     private static func limit(_ code: String) -> NativeAIFailure {
         if code.contains("insufficient_quota") || code.contains("credit_balance") { return .creditExhausted }

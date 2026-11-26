@@ -93,6 +93,12 @@ extension CloudAnalysisModel {
                     }),
                 usage: response.usage)
         } catch let failure as NativeAIFailure {
+            if provider == .chatGPTPlan {
+                if failure == .spendLimit { throw NativeAnalysisFailure.planLimitReached }
+                if [.keyRejected, .permissionDenied, .missingKey].contains(failure) {
+                    throw NativeAnalysisFailure.planUsageUnavailable
+                }
+            }
             throw failure == .missingKey ? NativeAnalysisFailure.routeChanged : NativeAnalysisFailure(failure)
         }
     }
@@ -144,7 +150,8 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             do { listed = try await checkedModel(cloud).model } catch { return .unavailable(error) }
             return .available(
                 .init(
-                    modelID: cloud.model, contextSize: listed.contextTokens, runtime: provider.name + " API",
+                    modelID: cloud.model, contextSize: listed.contextTokens,
+                    runtime: provider == .chatGPTPlan ? "ChatGPT plan" : provider.name + " API",
                     provider: provider, keyHandle: cloud.credential.handle, keyOrigin: cloud.credential.origin))
         }
     }
@@ -169,7 +176,8 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             return fresh
         } catch let failure as NativeAIFailure {
             switch failure {
-            case .keyRejected, .keyProviderMismatch, .permissionDenied, .missingKey: throw .keyRejected
+            case .keyRejected, .keyProviderMismatch, .permissionDenied, .missingKey:
+                throw provider == .chatGPTPlan ? .planUsageUnavailable : .keyRejected
             case .keyStoreUnavailable: throw .cloudNotConfigured
             case .cancelled: throw .cancelled
             default: throw .modelListOutdated
@@ -218,7 +226,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         let value = await read()
         guard value.route != .off else { return nil }
         let candidates = value.route.provider.map { [$0] } ?? NativeAIProvider.allCases
-        for provider in candidates {
+        for provider in candidates where provider != .chatGPTPlan {
             guard let model = value.models[provider], let credential = value.credentials[provider],
                 let checked = try? await checkedModel(.init(provider: provider, model: model, credential: credential))
             else { continue }

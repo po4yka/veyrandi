@@ -50,7 +50,7 @@ public enum NativeAIPriceList {
         switch provider {
         case .openAI: table = openAI
         case .anthropic: table = anthropic
-        case .openRouter: return nil
+        case .openRouter, .chatGPTPlan: return nil
         }
         guard let row = table[model] ?? table[undated(model)] else { return nil }
         return pricing(row)

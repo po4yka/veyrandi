@@ -30,7 +30,11 @@
                 routeRow(session, .onDevice, title: "On this iPhone", detail: "Nothing leaves this iPhone.")
                 ForEach(NativeAIProvider.allCases, id: \.self) { provider in
                     NavigationLink {
-                        NativeAIRoutePage(session: session, provider: provider)
+                        if provider == .chatGPTPlan {
+                            ChatGPTPlanPage(session: session)
+                        } else {
+                            NativeAIRoutePage(session: session, provider: provider)
+                        }
                     } label: {
                         NativeAIRouteLabel(provider: provider, active: session.preferences.route == .cloud(provider))
                     }
@@ -62,12 +66,8 @@
                     """)
             }
             Section {
-                NavigationLink {
-                    NativeAnalysisRunsPage()
-                } label: {
-                    Text.shell("Analysis runs")
-                }
-                .accessibilityIdentifier("native.ai.runs")
+                NavigationLink(destination: NativeAnalysisRunsPage()) { Text.shell("Analysis runs") }
+                    .accessibilityIdentifier("native.ai.runs")
             } header: {
                 Text.shell("History")
             }
@@ -134,7 +134,6 @@
     struct NativeAIUnavailableRoutes: View {
         var body: some View {
             Section {
-                row("ChatGPT plan", "Needs an approved Sign in with ChatGPT registration for this app.", id: "chatgpt")
                 row("Apple Private Cloud Compute", "Needs an Apple entitlement for this app and iOS 27.", id: "pcc")
                 row(
                     "Anthropic, paid by Veyrandi", "Needs a registered App Attest workspace that Veyrandi pays for.",
@@ -176,6 +175,7 @@
 
         private var facts: LocalizedStringKey {
             switch provider {
+            case .chatGPTPlan: "Recipient: OpenAI · Paid by: your ChatGPT plan"
             case .openAI: "Recipient: OpenAI · Paid by: your API account"
             case .anthropic: "Recipient: Anthropic · Paid by: your API account"
             case .openRouter: "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account"
