@@ -3,7 +3,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
-import VeyrandiPersistence
+@testable import VeyrandiPersistence
 
 struct PersonalBookRoundTripTests {
     @Test(arguments: [true, false])
@@ -134,5 +134,60 @@ struct PersonalBookRoundTripTests {
         let selection = try await reopened.prepareSelection(spaceID: local, source: copy.basis)
         #expect(try await reopened.select(selection, at: Date()).registry.selectedSpaceID == local)
         #expect(try await original.read(spaceID: local).ledger == saved.read.ledger)
+    }
+}
+
+extension PersonalBookRoundTripTests {
+    @Test func lifeRecordLinksKeepComponentsWithTheirEventThroughStorageSyncAndRestore() async throws {
+        let records = try NativeSyncRecords(), cloud = NativeSyncTestCloud()
+        let transport = NativeRelatedTestTransport(storage: .init(), account: "owner")
+        let owner = try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: transport)
+        let peer = try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: transport)
+        defer { owner.remove(); peer.remove() }
+        let first = try records.expense("7"), second = try records.expense("12")
+        try await owner.commit(records.setup + [.event(first), .event(second)], at: records.start)
+        let read = try await owner.ledger.read(spaceID: owner.space)
+        let stores = try NativeRelatedDocuments(ledger: owner.ledger, read: read)
+        let part = try #require(first.components.first), otherPart = try #require(second.components.first)
+        let good = NativeLifeRecordLink(event: first.id, component: part.id)
+        let bad = NativeLifeRecordLink(event: first.id, component: otherPart.id)
+        let paid = NativePlanPayment(event: good.event, component: good.component, amount: part.amount)
+        let mistaken = NativePlanPayment(event: bad.event, component: bad.component, amount: otherPart.amount)
+        let job = NativeJob(name: "Job", currency: .eur, receipts: [good, bad], createdAt: records.start)
+        let plan = NativePlan(
+            name: "Plan", kind: .purchase, payments: [paid, mistaken], createdAt: records.start,
+            updatedAt: records.start)
+        let invalid = NativeLifeBook(plans: [plan], jobs: [job])
+        await #expect(throws: DomainValidationError.missingReference("related ledger record")) {
+            try await stores.life.save(invalid, expectedRevision: 0)
+        }
+        let unbound = try SwiftDataLifeBookStore(
+            storeURL: owner.directory.appending(path: NativeLocalBookStore.life.rawValue), spaceID: owner.space)
+        _ = try await unbound.save(invalid, expectedRevision: 0)
+        let filtered = try await stores.life.read()
+        #expect(filtered.jobs.first?.receipts == [good])
+        #expect(filtered.plans.first?.payments == [paid])
+        #expect(filtered.plans.first?.fundingTarget == plan.fundingTarget)
+        let wire = try NativeRelatedDocuments.Value.life(invalid).bytes
+        #expect(try stores.decode(wire, object: .life) == .life(filtered.with(revision: 0)))
+
+        let kit = try await owner.engine.enable()
+        _ = try await owner.engine.sync()
+        try await peer.engine.join(kit)
+        _ = try await peer.engine.sync()
+        let replica = try await NativeRelatedDocuments(ledger: peer.ledger, read: peer.ledger.read(spaceID: peer.space))
+        #expect(try await replica.life.read() == filtered)
+
+        let restored = try LedgerRestore.rebuild(read.ledger, destination: SpaceID())
+        let copied = try invalid.restoring(from: owner.space, using: restored)
+        let receipt = try NativeLifeRecordLink(
+            event: restored.reference(for: .init(spaceID: owner.space, id: good.event)).id,
+            component: restored.reference(for: .init(spaceID: owner.space, id: good.component)).id)
+        #expect(copied.jobs.first?.receipts == [receipt])
+        #expect(
+            copied.plans.first?.payments == [
+                NativePlanPayment(id: paid.id, event: receipt.event, component: receipt.component, amount: paid.amount)
+            ])
+        #expect(copied.plans.first?.fundingTarget == plan.fundingTarget)
     }
 }

@@ -64,9 +64,10 @@ extension NativeRelatedLinks {
         }
         copy.fundingTarget = id(value.fundingTarget) ?? value.fundingTarget
         copy.payments = value.payments.compactMap { payment in
-            guard let event = id(payment.event), let component = id(payment.component) else { return nil }
+            guard let link = link(.init(event: payment.event, component: payment.component)) else { return nil }
             return .init(
-                id: payment.id, event: event, component: component, amount: payment.amount, stage: payment.stage,
+                id: payment.id, event: link.event, component: link.component, amount: payment.amount,
+                stage: payment.stage,
                 role: payment.role)
         }
         return copy
@@ -76,11 +77,6 @@ extension NativeRelatedLinks {
         var copy = value
         copy.category = value.category.flatMap { id($0) }
         return copy
-    }
-
-    func link(_ value: NativeLifeRecordLink) -> NativeLifeRecordLink? {
-        guard let event = id(value.event), let component = id(value.component) else { return nil }
-        return .init(event: event, component: component)
     }
 
     func job(_ value: NativeJob) -> NativeJob {
