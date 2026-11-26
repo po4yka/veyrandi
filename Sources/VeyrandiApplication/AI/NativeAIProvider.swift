@@ -3,17 +3,20 @@ public import VeyrandiCore
 
 public enum NativeAIProvider: String, CaseIterable, Hashable, Sendable, Codable {
     case openAI = "openai"
+    case chatGPTPlan = "chatgpt-plan"
     case anthropic
     case openRouter = "openrouter"
 
-    public var serviceID: String { rawValue }
+    public var serviceID: String { self == .chatGPTPlan ? Self.openAI.rawValue : rawValue }
+    public var recipientName: String { self == .chatGPTPlan ? "OpenAI" : name }
 
     public var route: ServiceRoute { self == .openRouter ? .providerHosted : .direct }
 
-    public var countsTokens: Bool { self != .openRouter }
+    public var countsTokens: Bool { self != .openRouter && self != .chatGPTPlan }
 
     public var name: String {
         switch self {
+        case .chatGPTPlan: "ChatGPT"
         case .openAI: "OpenAI"
         case .anthropic: "Anthropic"
         case .openRouter: "OpenRouter"
@@ -24,7 +27,7 @@ public enum NativeAIProvider: String, CaseIterable, Hashable, Sendable, Codable 
         switch self {
         case .openAI: "gpt-6.1-terra"
         case .anthropic: "claude-haiku-5-5"
-        case .openRouter: nil
+        case .openRouter, .chatGPTPlan: nil
         }
     }
 

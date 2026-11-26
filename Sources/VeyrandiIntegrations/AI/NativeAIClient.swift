@@ -5,6 +5,10 @@ public actor NativeAIClient: NativeAIService {
     static let longestRetryWait: Duration = .seconds(10)
     static let catalogPageLimit = 10
 
+    private static let livePlan = Result {
+        ChatGPTPlanSession(transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)))
+    }
+    let plan: ChatGPTPlanSession
     private let transport: any SecureHTTPTransport
     private let keys: any NativeAIKeyStore
     private let sleep: @Sendable (Duration) async throws -> Void
@@ -15,18 +19,22 @@ public actor NativeAIClient: NativeAIService {
 
     init(
         transport: any SecureHTTPTransport, keys: any NativeAIKeyStore,
-        sleep: @escaping @Sendable (Duration) async throws -> Void
+        plan: ChatGPTPlanSession? = nil, sleep: @escaping @Sendable (Duration) async throws -> Void
     ) {
+        self.plan = plan ?? ChatGPTPlanSession(transport: transport)
         self.transport = transport; self.keys = keys; self.sleep = sleep
     }
 
     public static func live(keys: any NativeAIKeyStore = NativeAIKeychain()) throws -> NativeAIClient {
         NativeAIClient(
-            transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys)
+            transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys,
+            plan: try livePlan.get()
+        ) { try await Task.sleep(for: $0) }
     }
 
     static func adapter(_ provider: NativeAIProvider, model: String? = nil) -> any NativeAIAdapter {
         switch provider {
+        case .chatGPTPlan: OpenAIResponsesAdapter(provider: .chatGPTPlan)
         case .openAI: OpenAIResponsesAdapter()
         case .anthropic: AnthropicMessagesAdapter()
         case .openRouter: OpenRouterChatAdapter(requested: model)
@@ -36,6 +44,7 @@ public actor NativeAIClient: NativeAIService {
     public func generate(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) async throws -> NativeAIStructuredResponse {
+        if provider == .chatGPTPlan { return try await generate(request, provider: provider) { _ in } }
         let adapter = Self.adapter(provider, model: request.model)
         let key = try await storedKey(provider)
         let http = try adapter.generation(request, key: key)
@@ -47,7 +56,13 @@ public actor NativeAIClient: NativeAIService {
         partial: @escaping @Sendable (String) async -> Void
     ) async throws -> NativeAIStructuredResponse {
         let adapter = Self.adapter(provider, model: request.model)
-        let key = try await storedKey(provider)
+        let key: String
+        if provider == .chatGPTPlan {
+            guard let handle = request.credentialHandle else { throw NativeAIFailure.routeChanged }
+            key = try await plan.token(expected: handle)
+        } else {
+            key = try await storedKey(provider)
+        }
         let http = try adapter.streamGeneration(request, key: key)
         let (chunks, feed) = AsyncStream<Data>.makeStream()
         let reader = Task {
@@ -63,7 +78,7 @@ public actor NativeAIClient: NativeAIService {
         }
         let response: SecureHTTPResponse
         do {
-            response = try await send(http, adapter: adapter, retry: true) { feed.yield($0) }
+            response = try await send(http, adapter: adapter, retry: provider != .chatGPTPlan) { feed.yield($0) }
         } catch {
             feed.finish(); reader.cancel()
             throw error
@@ -88,6 +103,7 @@ public actor NativeAIClient: NativeAIService {
     }
 
     public func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
+        guard provider != .chatGPTPlan else { throw NativeAIFailure.permissionDenied }
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
         let adapter = Self.adapter(provider)
@@ -118,8 +134,8 @@ public actor NativeAIClient: NativeAIService {
             guard let next = page.next, next != cursor else { break }
             cursor = next
         }
-        let unique = Dictionary(models.map { ($0.id, $0) }) { first, _ in first }
-        return .init(provider: provider, models: Array(unique.values), fetchedAt: instant)
+        var seen = Set<String>()
+        return .init(provider: provider, models: models.filter { seen.insert($0.id).inserted }, fetchedAt: instant)
     }
 
     public func exchangeOpenRouterCode(_ code: String, verifier: String) async throws -> NativeAIAccountFacts {
@@ -134,6 +150,7 @@ public actor NativeAIClient: NativeAIService {
     }
 
     private func storedKey(_ provider: NativeAIProvider) async throws -> String {
+        if provider == .chatGPTPlan { return try await plan.token(expected: nil) }
         let stored: String?
         do { stored = try await keys.key(for: provider) } catch let error as NativeAIFailure { throw error } catch {
             throw NativeAIFailure.keyStoreUnavailable

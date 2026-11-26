@@ -26,7 +26,7 @@ public struct NativeAIModelCatalog: Hashable, Sendable, Codable {
 
     public init(provider: NativeAIProvider, models: [NativeAIModelDescriptor], fetchedAt: Date) {
         self.provider = provider
-        self.models = models.sorted { $0.id < $1.id }
+        self.models = provider == .chatGPTPlan ? models : models.sorted { $0.id < $1.id }
         self.fetchedAt = fetchedAt
     }
 

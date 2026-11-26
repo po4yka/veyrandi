@@ -28,14 +28,7 @@
             Section {
                 routeRow(session, .off, title: "Off", detail: "Ask AI and cloud analysis are off.")
                 routeRow(session, .onDevice, title: "On this iPhone", detail: "Nothing leaves this iPhone.")
-                ForEach(NativeAIProvider.allCases, id: \.self) { provider in
-                    NavigationLink {
-                        NativeAIRoutePage(session: session, provider: provider)
-                    } label: {
-                        NativeAIRouteLabel(provider: provider, active: session.preferences.route == .cloud(provider))
-                    }
-                    .accessibilityIdentifier("native.ai.route.\(provider.rawValue)")
-                }
+                providerRows(session)
             } header: {
                 Text.shell("Analysis route")
             } footer: {
@@ -73,6 +66,21 @@
             }
             if session.storeUnavailable {
                 Text.shell("AI settings could not be saved. Try again.").foregroundStyle(.secondary)
+            }
+        }
+
+        private func providerRows(_ session: NativeAISettingsSession) -> some View {
+            ForEach(NativeAIProvider.allCases, id: \.self) { provider in
+                NavigationLink {
+                    if provider == .chatGPTPlan {
+                        ChatGPTPlanPage(session: session)
+                    } else {
+                        NativeAIRoutePage(session: session, provider: provider)
+                    }
+                } label: {
+                    NativeAIRouteLabel(provider: provider, active: session.preferences.route == .cloud(provider))
+                }
+                .accessibilityIdentifier("native.ai.route.\(provider.rawValue)")
             }
         }
 
@@ -134,7 +142,6 @@
     struct NativeAIUnavailableRoutes: View {
         var body: some View {
             Section {
-                row("ChatGPT plan", "Needs an approved Sign in with ChatGPT registration for this app.", id: "chatgpt")
                 row("Apple Private Cloud Compute", "Needs an Apple entitlement for this app and iOS 27.", id: "pcc")
                 row(
                     "Anthropic, paid by Veyrandi", "Needs a registered App Attest workspace that Veyrandi pays for.",
@@ -176,6 +183,7 @@
 
         private var facts: LocalizedStringKey {
             switch provider {
+            case .chatGPTPlan: "Recipient: OpenAI · Paid by: your ChatGPT plan"
             case .openAI: "Recipient: OpenAI · Paid by: your API account"
             case .anthropic: "Recipient: Anthropic · Paid by: your API account"
             case .openRouter: "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account"

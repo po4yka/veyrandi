@@ -54,6 +54,7 @@ public struct NativeAIStructuredRequest: Hashable, Sendable {
     public let input: String
     public let schemaName: String
     public let schema: NativeJSONSchema
+    public var credentialHandle: UUID?
     public let maxOutputTokens: Int
     public init(
         model: String, instructions: String, input: String, schemaName: String, schema: NativeJSONSchema,

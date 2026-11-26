@@ -61,6 +61,10 @@ public struct NativeAIMeteredService: NativeAIService {
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
         partial: (@Sendable (String) async -> Void)?
     ) async throws -> NativeAIStructuredResponse {
+        if provider == .chatGPTPlan {
+            if let partial { return try await base.generate(request, provider: provider, partial: partial) }
+            return try await base.generate(request, provider: provider)
+        }
         let month = NativeAIUsageMonth(now())
         let catalog = try? await store.catalog(for: provider)
         let pricing = NativeAIPriceList.pricing(provider: provider, model: request.model, catalog: catalog)

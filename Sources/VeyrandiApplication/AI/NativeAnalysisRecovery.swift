@@ -10,7 +10,8 @@ extension NativeAnalysisFailure {
     public func recovery(attempt: Int) -> NativeAnalysisRecovery? {
         switch self {
         case .rateLimited: attempt < 2 ? .tryAgain : .chooseRoute
-        case .creditExhausted, .modelUnavailable, .cloudNotConfigured, .analysisOff, .ineligible, .overLimit,
+        case .planLimitReached, .planUsageUnavailable, .creditExhausted, .modelUnavailable, .cloudNotConfigured,
+            .analysisOff, .ineligible, .overLimit,
             .limitUnchecked:
             .chooseRoute
         case .keyRejected: .replaceKey

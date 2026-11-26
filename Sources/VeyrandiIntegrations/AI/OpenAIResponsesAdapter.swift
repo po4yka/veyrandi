@@ -2,7 +2,7 @@ import Foundation
 import VeyrandiApplication
 
 struct OpenAIResponsesAdapter: NativeAIAdapter {
-    let provider = NativeAIProvider.openAI
+    var provider: NativeAIProvider = .openAI
     static let allowedPrefixes = ["gpt-6", "gpt-5", "gpt-4.1", "gpt-4o"]
     static let reasoningPrefixes = ["gpt-6", "gpt-5"]
     static let excludedParts = [
@@ -15,7 +15,13 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
 
     func generation(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest {
         var body = try content(request)
-        body["store"] = false; body["max_output_tokens"] = request.maxOutputTokens
+        body["store"] = false
+        if provider == .chatGPTPlan {
+            body["input"] = [["role": "user", "content": request.input]]
+            body["stream"] = true
+        } else {
+            body["max_output_tokens"] = request.maxOutputTokens
+        }
         return .init(
             method: .post, url: try Self.url("https://api.openai.com/v1/responses"), headers: headers(key),
             body: try Self.body(body))
@@ -68,6 +74,17 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
 
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {
         let body = try requireSuccess(response)
+        if provider == .chatGPTPlan {
+            guard let entries = body["models"] as? [[String: Any]] else { throw NativeAIFailure.invalidOutput }
+            return (
+                entries.compactMap { entry in
+                    guard entry["visibility"] as? String == "list", let id = entry["slug"] as? String,
+                        !id.isEmpty, let name = entry["display_name"] as? String
+                    else { return nil }
+                    return .init(id: id, displayName: name)
+                }, nil
+            )
+        }
         let models = (body["data"] as? [[String: Any]] ?? []).compactMap { item -> NativeAIModelDescriptor? in
             guard let id = item["id"] as? String, Self.allowedPrefixes.contains(where: { id.hasPrefix($0) }),
                 !Self.excludedParts.contains(where: { id.contains($0) }),
@@ -88,6 +105,7 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     func failure(status: Int, body: [String: Any]) -> NativeAIFailure {
         let error = body["error"] as? [String: Any]
         let code = [error?["code"], error?["type"]].compactMap { $0 as? String }.joined(separator: " ")
+        if provider == .chatGPTPlan, let failure = Self.planErrors[error?["code"] as? String ?? ""] { return failure }
         switch status {
         case 401: return .keyRejected
         case 403: return .permissionDenied
@@ -99,6 +117,14 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
         default: return .serverError
         }
     }
+
+    private static let planErrors: [String: NativeAIFailure] = [
+        "subscription_sharing_usage_limit_exceeded": .spendLimit,
+        "subscription_sharing_usage_unavailable": .overloaded,
+        "subscription_sharing_user_unavailable": .overloaded,
+        "subscription_sharing_user_not_eligible": .permissionDenied,
+        "subscription_sharing_unsupported_capability": .requestRejected,
+    ]
 
     private static func limit(_ code: String) -> NativeAIFailure {
         if code.contains("insufficient_quota") || code.contains("credit_balance") { return .creditExhausted }

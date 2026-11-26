@@ -1,0 +1,216 @@
+public import Foundation
+public import VeyrandiApplication
+
+actor ChatGPTPlanSession: ChatGPTPlanConnecting {
+    private let transport: any SecureHTTPTransport
+    private let vault = ChatGPTPlanVault()
+    private var refreshTask: Task<ChatGPTPlanRecord, any Error>?
+    private var pending: UUID?
+    private static let issuer = "https://auth.openai.com"
+    private static let resource = "https://api.openai.com/v1"
+    private static let scope = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"
+
+    init(transport: any SecureHTTPTransport) { self.transport = transport }
+
+    private func record() throws -> ChatGPTPlanRecord? {
+        try vault.read("session").map { try JSONDecoder().decode(ChatGPTPlanRecord.self, from: $0) }
+    }
+
+    func account() throws -> ChatGPTPlanAccount? {
+        guard let saved = try record(), !saved.idToken.isEmpty else { return nil }
+        return saved.account
+    }
+
+    private func hostID() throws -> String {
+        if let data = try vault.read("host"), let host = String(data: data, encoding: .utf8) { return host }
+        let host = "urn:uuid:" + UUID().uuidString.lowercased()
+        try vault.save(Data(host.utf8), as: "host")
+        return host
+    }
+
+    func authorize(switchAccount: Bool, open: @escaping @MainActor @Sendable (URL) -> Void) async throws
+        -> ChatGPTPlanAccount
+    {
+        let attempt = UUID()
+        pending = attempt
+        defer { if pending == attempt { pending = nil } }
+        let state = ChatGPTPlanIdentity.random()
+        let nonce = ChatGPTPlanIdentity.random()
+        let verifier = ChatGPTPlanIdentity.random()
+        let saved = switchAccount ? nil : try record()
+        let host = try hostID()
+        let loopback = try ChatGPTLoopback()
+        let callback = try await loopback.receive(state: state) { redirect in
+            var form = [
+                "response_type": "code", "client_id": saved?.client ?? "dynamic_agent_client",
+                "ext_agent_host_id": host, "scope": Self.scope, "resource": Self.resource,
+                "state": state, "nonce": nonce, "code_challenge_method": "S256",
+                "code_challenge": ChatGPTPlanIdentity.challenge(verifier), "redirect_uri": redirect.absoluteString,
+            ]
+            if let saved {
+                if !saved.idToken.isEmpty { form["id_token_hint"] = saved.idToken }
+                if !saved.idToken.isEmpty && !saved.account.permitsUsage { form["prompt"] = "consent" }
+            } else {
+                form["agent_name_hint"] = "Veyrandi"
+            }
+            var url = URLComponents()
+            url.scheme = "https"; url.host = "auth.openai.com"; url.path = "/api/accounts/authorize"
+            url.queryItems = form.map { URLQueryItem(name: $0.key, value: $0.value) }
+            if let url = url.url { await open(url) }
+        }
+        return try await finish(callback, attempt: attempt, saved: saved, nonce: nonce, verifier: verifier)
+    }
+
+    private func finish(
+        _ callback: URL, attempt: UUID, saved: ChatGPTPlanRecord?, nonce: String,
+        verifier: String
+    ) async throws -> ChatGPTPlanAccount {
+        try Task.checkCancellation()
+        guard var redirect = URLComponents(url: callback, resolvingAgainstBaseURL: false),
+            let items = redirect.queryItems, Set(items.map(\.name)).count == items.count,
+            !items.contains(where: { $0.name == "error" }),
+            let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty
+        else {
+            throw NativeAIFailure.signInFailed
+        }
+        let returned = items.first(where: { $0.name == "client_id" })?.value
+        guard let client = returned ?? saved?.client, !client.isEmpty, client != "dynamic_agent_client",
+            saved == nil || client == saved?.client
+        else { throw NativeAIFailure.signInFailed }
+        redirect.query = nil
+        guard let uri = redirect.url else { throw NativeAIFailure.signInFailed }
+        let reply = try await tokens([
+            "grant_type": "authorization_code", "client_id": client,
+            "code": code, "redirect_uri": uri.absoluteString, "code_verifier": verifier,
+        ])
+        guard let id = reply.idToken, let scopes = reply.scope
+        else { throw NativeAIFailure.signInFailed }
+        guard let keysURL = URL(string: Self.issuer + "/.well-known/jwks.json") else {
+            throw NativeAIFailure.signInFailed
+        }
+        let jwks = try await transport.send(.init(url: keysURL))
+        guard jwks.status == 200 else { throw NativeAIFailure.signInFailed }
+        let claims = try ChatGPTPlanIdentity.verify(id, client: client, nonce: nonce, keys: jwks.data, now: Date())
+        guard saved == nil || saved?.subject == claims.sub, attempt == pending else {
+            throw NativeAIFailure.routeChanged
+        }
+        try Task.checkCancellation()
+        let value = ChatGPTPlanRecord(
+            handle: UUID(), client: client, subject: claims.sub,
+            label: claims.email ?? "ChatGPT", access: reply.accessToken,
+            refresh: reply.refreshToken ?? "", idToken: id, scopes: scopes.components(separatedBy: " "),
+            expiry: Date().addingTimeInterval(reply.expiresIn))
+        try vault.save(try JSONEncoder().encode(value), as: "session")
+        return value.account
+    }
+
+    func token(expected: UUID?) async throws -> String {
+        guard let current = try record(), current.account.permitsUsage else { throw NativeAIFailure.permissionDenied }
+        guard expected == nil || expected == current.handle else { throw NativeAIFailure.routeChanged }
+        if current.expiry.timeIntervalSinceNow > 90 { return current.access }
+        let task: Task<ChatGPTPlanRecord, any Error>
+        if let refreshTask {
+            task = refreshTask
+        } else {
+            task = Task { try await self.renew(current) }
+            refreshTask = task
+        }
+        let renewed = try await task.value
+        guard try record()?.handle == current.handle, renewed.handle == current.handle,
+            renewed.account.permitsUsage
+        else { throw NativeAIFailure.routeChanged }
+        return renewed.access
+    }
+
+    private func renew(_ current: ChatGPTPlanRecord) async throws -> ChatGPTPlanRecord {
+        defer { refreshTask = nil }
+        guard !current.refresh.isEmpty else { throw NativeAIFailure.keyRejected }
+        let reply: TokenReply
+        do {
+            reply = try await tokens([
+                "grant_type": "refresh_token", "refresh_token": current.refresh, "client_id": current.client,
+            ])
+        } catch NativeAIFailure.keyRejected {
+            if try record()?.handle == current.handle { try clearTokens(current) }
+            throw NativeAIFailure.keyRejected
+        }
+        try Task.checkCancellation()
+        guard try record()?.handle == current.handle else { throw NativeAIFailure.routeChanged }
+        var value = current
+        value.access = reply.accessToken; value.refresh = reply.refreshToken ?? current.refresh
+        value.expiry = Date().addingTimeInterval(reply.expiresIn)
+        if let scopes = reply.scope { value.scopes = scopes.components(separatedBy: " ") }
+        try vault.save(try JSONEncoder().encode(value), as: "session")
+        return value
+    }
+
+    func disconnect() async throws -> Bool {
+        pending = nil
+        if let refreshTask { _ = try? await refreshTask.value }
+        guard let value = try record() else { return true }
+        try clearTokens(value)
+        guard !value.refresh.isEmpty else { return false }
+        let form = ["client_id": value.client, "token": value.refresh, "token_type_hint": "refresh_token"]
+        let response = try? await post("revoke", form)
+        return response?.status == 200
+    }
+
+    private func clearTokens(_ record: ChatGPTPlanRecord) throws {
+        var saved = record
+        saved.access = ""; saved.refresh = ""; saved.idToken = ""; saved.scopes = []
+        try vault.save(try JSONEncoder().encode(saved), as: "session")
+    }
+
+    private struct TokenReply: Decodable {
+        let tokenType: String
+        let accessToken: String
+        let refreshToken: String?
+        let idToken: String?
+        let expiresIn: Double
+        let scope: String?
+    }
+
+    private func tokens(_ form: [String: String]) async throws -> TokenReply {
+        let response = try await post("token", form.merging(["resource": Self.resource]) { _, rhs in rhs })
+        guard response.status == 200 else {
+            let body = NativeAIJSON.object(response.data)
+            let code = body?["error"] as? String ?? (body?["error"] as? [String: Any])?["code"] as? String
+            let expired = [
+                "invalid_grant", "invalid_refresh_token", "token_expired", "refresh_token_expired",
+                "refresh_token_invalidated", "refresh_token_reused",
+            ]
+            if let code, expired.contains(code) { throw NativeAIFailure.keyRejected }
+            throw NativeAIFailure.signInFailed
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let reply = try decoder.decode(TokenReply.self, from: response.data)
+        guard reply.tokenType.lowercased() == "bearer", !reply.accessToken.isEmpty, reply.expiresIn > 0
+        else { throw NativeAIFailure.signInFailed }
+        return reply
+    }
+
+    private func post(_ endpoint: String, _ form: [String: String]) async throws -> SecureHTTPResponse {
+        var components = URLComponents()
+        components.queryItems = form.map { URLQueryItem(name: $0.key, value: $0.value) }
+        let body = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        guard let body, let url = URL(string: Self.issuer + "/api/accounts/oauth/" + endpoint) else {
+            throw NativeAIFailure.signInFailed
+        }
+        return try await transport.send(
+            .init(
+                method: .post, url: url, headers: ["Content-Type": "application/x-www-form-urlencoded"],
+                body: Data(body.utf8)))
+    }
+}
+
+extension NativeAIClient: ChatGPTPlanConnecting {
+    public func authorize(switchAccount: Bool, open: @escaping @MainActor @Sendable (URL) -> Void) async throws
+        -> ChatGPTPlanAccount
+    {
+        try await plan.authorize(switchAccount: switchAccount, open: open)
+    }
+
+    public func account() async throws -> ChatGPTPlanAccount? { try await plan.account() }
+    public func disconnect() async throws -> Bool { try await plan.disconnect() }
+}

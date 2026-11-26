@@ -90,6 +90,12 @@ extension CloudAnalysisModel {
                     }),
                 usage: response.usage)
         } catch let failure as NativeAIFailure {
+            if provider == .chatGPTPlan {
+                if failure == .spendLimit { throw NativeAnalysisFailure.planLimitReached }
+                if [.keyRejected, .permissionDenied, .missingKey].contains(failure) {
+                    throw NativeAnalysisFailure.planUsageUnavailable
+                }
+            }
             throw NativeAnalysisFailure(failure)
         }
     }
@@ -145,7 +151,8 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             }
             return .available(
                 .init(
-                    modelID: cloud.model, contextSize: listed.contextTokens, runtime: provider.name + " API",
+                    modelID: cloud.model, contextSize: listed.contextTokens,
+                    runtime: provider == .chatGPTPlan ? "ChatGPT plan" : provider.name + " API",
                     provider: provider, keyHandle: cloud.credential.handle, keyOrigin: cloud.credential.origin))
         }
     }
@@ -204,8 +211,10 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
 
     public func current() async -> NativeCaptureCloudRoute? {
         let value = await read()
-        guard value.route != .off else { return nil }
-        let ready = NativeAIProvider.allCases.filter { value.credentials[$0] != nil && value.models[$0] != nil }
+        guard value.route != .off, value.route.provider != .chatGPTPlan else { return nil }
+        let ready = NativeAIProvider.allCases.filter {
+            $0 != .chatGPTPlan && value.credentials[$0] != nil && value.models[$0] != nil
+        }
         guard let provider = value.route.provider.flatMap({ ready.contains($0) ? $0 : nil }) ?? ready.first,
             let model = value.models[provider]
         else { return nil }

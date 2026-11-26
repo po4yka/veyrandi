@@ -1,7 +1,11 @@
 # ChatGPT plan access for planned AI analysis
 
-Status: Planned. Research checked on 2026-10-03. No application registration,
-authorization, inference, or native integration was performed.
+The integration uses a Safari browser sheet and an HTTP listener bound to the
+device loopback address. It supports one connected account for text in Ask AI.
+OpenAI receives the selected context and associates usage with that account.
+The device stores rotating credentials in Keychain. Financial history uses a
+local credential handle. See the [implementation checks](../../openspec/changes/connect-chatgpt-plan/evidence.md)
+for native and account acceptance.
 
 ## Confirmed provider capability
 
