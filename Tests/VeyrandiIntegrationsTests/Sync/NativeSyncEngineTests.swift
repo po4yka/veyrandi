@@ -311,7 +311,13 @@ struct NativeSyncRelatedTests {
             storeURL: member.directory.appending(path: NativeLocalBookStore.attachments.rawValue),
             spaceID: member.space,
             downloader: NativeRelatedAttachmentSource(transport: transport("member"), keys: member.keys))
-        #expect(try await reader.content(of: attachment.id) == bytes)
+        let ownerRef = NativeAttachmentOwner.event(event.id)
+        let metadata = try await reader.archivedAttachments(of: [ownerRef], includingContent: false)
+        #expect(metadata.map(\.attachment) == [attachment] && metadata.first?.content == nil)
+        #expect(try await reader.archivedAttachments(of: [.event(.init())], includingContent: true).isEmpty)
+        #expect(await storage.downloadCount(object) == 0)
+        let backup = try await reader.archivedAttachments(of: [ownerRef], includingContent: true)
+        #expect(backup.map(\.attachment) == [attachment] && backup.first?.content == bytes)
         #expect(try await reader.content(of: attachment.id) == bytes)
         #expect(await storage.downloadCount(object) == 1)
         try await reader.remove(attachment.id)
