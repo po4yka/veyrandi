@@ -351,9 +351,15 @@ report are on the open page.
 list that a page opens with a link of its own has the light, and the purchase check sheet shows Purchase
 patterns with no light and no system list background. The two limits of slice 4 on these lists are closed.
 
-A scroll target that was on a whole section is lost when `lumenListRows()` builds the section again. Five ids
-moved to a row or to the header of their section: the turn of Ask AI, the day header of the planned calendar,
-and the feedback section of the three investment forms.
+A scroll target that was on a whole section is lost when `lumenListRows()` builds the section again. The first
+correction moved five ids to a row. That was not sufficient for Ask AI: two rows of one turn got the same id,
+and the list did not scroll the new turn to the top, so the Review action stayed under the composer (found on
+the merged tree, see "Merged tree" below). The design system now keeps the target: `lumenSectionID(_:)` states
+the id of a section, and `lumenListRows()` gives it to the section that it builds. The turn of Ask AI and the
+feedback section of the three investment forms use it; the day header of the planned calendar keeps its id on
+the header. The rebuild also gives each row a key that stays unique when two rows have one id, and a row with
+`lumenOpenRows()` has no place in the veil, so the row after an open row gets the top corners of the veil (the
+answer of a turn after its question).
 
 ### 5.2 Sheets, forms, and docked actions
 
@@ -449,6 +455,30 @@ The first two runs of the analysis lane had exit code 1 in the host build: `Hero
 host, where `Lumen` does not exist. They now use the color asset of the secondary ink (`ShellSecondaryLabel`)
 directly, as the other cross-platform files do. The UI test runs were before this correction; it changes no
 color value.
+
+### Merged tree
+
+`main` moved from `7753dfd3` to `404996f7` during the slice (UI test files of other sessions only; no file of
+this slice). After the merge of `refs/heads/main` into the branch:
+
+| Run | Tests | Exit code | Result |
+| --- | --- | --- | --- |
+| 7, merged tree | `ShellEmptyStateTests`, the two Ask AI proposal tests, `NativeLifeToolsTests`, `NativePlansTests` | 1 | 11 passed, 2 failed: the tag proposal test (the Apply action did not show) and `ShellEmptyStateTests/testEnglishNoMatchingRecordsIsFullyRendered` ("The real foreground root canvas must reach the requested appearance.") |
+| Baseline, `main` at `404996f7` in a detached work tree | The two failed tests | 0 | 2 of 2 passed, so the two failures came from this slice |
+| 8, after the corrections | The two Ask AI proposal tests, `ShellEmptyStateTests`, `NativePlannedCalendarTests`, `NativeInvestmentMetadataTests` | 0 | 12 of 12 passed |
+| After the corrections | `./tools/analyze.sh --changed-since HEAD` for the 7 files of the corrections | 0 | No finding |
+| After the corrections | `./tools/lint.sh` | 0 | No finding |
+
+Cause and correction of the first failure: the scroll target of the turn, above.
+
+Cause of the second failure, with the measured values: `waitForShellCanvas` is a check of the appearance before
+a text reading; it wants a median canvas value above 230 in light appearance and below 50 in dark appearance.
+The empty state of the Transactions root is now on the open page and not on a veil card, and the canvas of
+`native.transactions.results` gave a median of 230 in light appearance (32 to 34 in dark appearance), one
+unit below the limit. On `main`, the Planning root gives 231 to 232 in the same check. The floor for light
+appearance is now 200, the same value and the same reason as `completeLightText` in slice 3 (the neutral light
+is behind the content; a dark canvas is below 50). It is not a contrast floor. **This is a changed test value;
+the owner must confirm it or ask for another solution.**
 
 ### Independent reviews
 
