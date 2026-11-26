@@ -27,9 +27,12 @@
                 read: try await ledger.read(spaceID: configuration.spaceID))
             for account in accounts { try await writer.add(account) }
             for category in categories { try await writer.add(category: category) }
+            for tag in tags { try await writer.add(tag: tag) }
             for record in records { try await writer.add(record) }
             for goal in goals { try await writer.add(goal) }
             for debt in debts { try await writer.add(debt) }
+            for holding in holdings { try await writer.add(holding) }
+            for budget in cashBudgets { try await writer.add(budget) }
         }
 
         private struct Writer {
@@ -64,14 +67,26 @@
                 categories[name] = category
             }
 
+            mutating func add(tag name: String) async throws {
+                let tag = try Tag(metadata: try RecordMetadata(spaceID: spaceID, createdAt: instant), name: name)
+                try await commit(
+                    NativeCatalogPreparation.prepare(
+                        .tag(tag), read: read, deviceID: deviceID, at: instant, operationID: UUID()))
+            }
+
             mutating func add(_ record: Record) async throws {
                 guard let kind = NativeEntryKind(rawValue: record.kind), let unit = units[record.account] else {
                     throw DomainValidationError.invalidValue("test book record")
                 }
-                var draft = NativeEntryDraft(
+                let locale = Locale(identifier: "en_US_POSIX")
+                var draft = try NativeEntryDraft(
                     spaceID: spaceID, date: try day(record.daysAgo), kind: kind,
-                    inputLocaleIdentifier: "en_US_POSIX")
-                draft.source = .init(spaceID: spaceID, id: unit.id)
+                    inputLocaleIdentifier: locale.identifier
+                ).selectingSource(.init(spaceID: spaceID, id: unit.id), in: read.ledger)
+                let currency = try record.currency.map { try Currency(code: $0) } ?? unit.currency
+                if currency != unit.currency { draft = try draft.selectingCurrency(currency, in: read.ledger) }
+                draft.amountText = record.amount
+                draft.rateText = record.rate ?? ""
                 draft.note = record.note
                 if let name = record.category {
                     guard let category = categories[name] else {
@@ -79,9 +94,14 @@
                     }
                     draft.category = .init(spaceID: spaceID, id: category.id)
                 }
+                let amount = try Money(record.amount, currency: currency)
+                let rate =
+                    currency == unit.currency
+                    ? nil
+                    : try NativeEntryRate.basis(
+                        for: draft, source: currency, destination: unit.currency, rates: [], locale: locale)
                 let prepared = try NativeEntryPreparation.prepare(
-                    draft, amounts: .init(amount: try Money(record.amount, currency: unit.currency)), read: read,
-                    deviceID: deviceID, instant: instant)
+                    draft, amounts: .init(amount: amount, rate: rate), read: read, deviceID: deviceID, instant: instant)
                 try await commit(prepared.command)
             }
 
@@ -108,6 +128,38 @@
                 let prepared = try NativeDebtPreparation.prepare(
                     input, principal: try Money(debt.principal, currency: currency), read: read, deviceID: deviceID,
                     at: instant)
+                try await commit(prepared.command)
+            }
+
+            mutating func add(_ holding: Holding) async throws {
+                let currency = try Currency(code: holding.currency)
+                var input = NativeInvestmentInput(spaceID: spaceID, cutoff: try day(0))
+                input.name = holding.name
+                input.unitName = holding.unit
+                input.currency = currency
+                input.date = try day(holding.daysAgo)
+                if let name = holding.account {
+                    guard let unit = units[name] else { throw DomainValidationError.invalidValue("test book holding") }
+                    input.account = unit.account
+                }
+                let opening = try NativeInvestmentOpening(
+                    quantity: try ExactDecimal(holding.quantity), ownershipPercent: try ExactDecimal(holding.ownership),
+                    cost: try holding.cost.map { try Money($0, currency: currency) })
+                let prepared = try NativeInvestmentPreparation.prepare(
+                    input, opening: opening, read: read, deviceID: deviceID, at: instant)
+                try await commit(prepared.command)
+            }
+
+            mutating func add(_ budget: CashBudget) async throws {
+                let today = try day(0)
+                var input = NativeCashBudgetInput(
+                    spaceID: spaceID, anchor: today, horizonEnd: try today.adding(days: 13))
+                input.cycle = .weeks(1)
+                input.name = budget.name
+                input.currency = try Currency(code: budget.currency)
+                input.category = categories[budget.category].map { .existing($0) } ?? .named(budget.category)
+                let prepared = try NativeCashBudgetPreparation.prepare(
+                    input, read: read, deviceID: deviceID, at: instant)
                 try await commit(prepared.command)
             }
 

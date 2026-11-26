@@ -159,13 +159,10 @@ extension XCTestCase {
     func waitForNativeKeyboard(in app: XCUIApplication) -> Bool {
         let keyboard = app.keyboards.firstMatch
         let window = app.windows.firstMatch
-        let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
+        let ready =
+            pollUntil(holding: 3) {
                 keyboard.exists && ShellFrameContainment.contains(keyboard.frame, in: window.frame)
-            }
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        let ready = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+            } == .completed
         XCTAssertTrue(
             ready,
             "The visible native keyboard must fit inside the application window before financial input; "
@@ -179,13 +176,9 @@ extension XCTestCase {
         _ action: XCUIElement, in app: XCUIApplication, requiresVisibleKeyboard: Bool = false
     ) async -> Bool {
         let observation = NativeActionReadinessObservation()
-        let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                observation.evaluate(action, in: app, requiresVisibleKeyboard: requiresVisibleKeyboard)
-            }
+        let result = pollUntil(holding: 3) {
+            observation.evaluate(action, in: app, requiresVisibleKeyboard: requiresVisibleKeyboard)
         }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
         let returned = observation.elapsed
         let geometry = XCTAttachment(
             string:
@@ -238,6 +231,11 @@ enum ShellRoot: Int, CaseIterable {
 }
 
 let shellTimeout: TimeInterval = 10
+
+@MainActor
+enum ShellMenuControls {
+    static var beforeMenu: [CGRect] = []
+}
 
 nonisolated func restoreShellPortrait() {
     precondition(Thread.isMainThread, "XCTest orientation cleanup must run on its documented main thread.")
@@ -358,13 +356,9 @@ extension XCTestCase {
     func waitForFullScreenWindow(of app: XCUIApplication) {
         let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").windows.firstMatch
         let window = app.windows.firstMatch
-        let full = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                window.exists && screen.exists && !window.frame.isEmpty && window.frame == screen.frame
-            }
+        let result = pollUntil(timeout: 60) {
+            window.exists && screen.exists && !window.frame.isEmpty && window.frame == screen.frame
         }
-        let result = XCTWaiter.wait(
-            for: [XCTNSPredicateExpectation(predicate: full, object: nil)], timeout: 60)
         XCTAssertEqual(
             result, .completed,
             "The launch animation must end before geometry checks; window: "
@@ -374,6 +368,7 @@ extension XCTestCase {
 
     func launchShell(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
+        ShellMenuControls.beforeMenu = []
         let bundleIdentifier = "dev.po4yka.veyrandi"
         let app = XCUIApplication(bundleIdentifier: bundleIdentifier)
         app.launchArguments = arguments + ["-native-test-no-animation"]
@@ -458,8 +453,7 @@ extension XCTestCase {
     }
 
     func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        let shown = NSPredicate { _, _ in MainActor.assumeIsolated { app.shellRootControl(root).exists } }
-        _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: shown, object: nil)], timeout: shellTimeout)
+        _ = pollUntil { app.shellRootControl(root).exists }
         return app.shellRootControl(root)
     }
 
@@ -541,6 +535,7 @@ extension XCTestCase {
     func openShellMoreMenu(root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
         let more = app.shellElement("shell.toolbar.more")
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on \(root).")
+        ShellMenuControls.beforeMenu = tappableFrames(outside: .null, in: app)
         more.tap()
         let item = app.shellElement("shell.more.amounts")
         XCTAssertTrue(item.waitForExistence(timeout: shellTimeout), "The More menu must open on \(root).")
@@ -551,13 +546,20 @@ extension XCTestCase {
         guard let popup = nativeMenuPopup(containing: item, root: root, in: app) else { return }
         let window = app.windows.firstMatch
         let bars = window.navigationBars.matching(NSPredicate(format: "identifier IN %@", root.titles))
+        let controls = (tappableFrames(outside: popup.viewport, in: app) + ShellMenuControls.beforeMenu)
+            .filter { !popup.viewport.contains($0) }
+        ShellMenuControls.beforeMenu = []
+        let bar = bars.firstMatch.frame
         guard bars.count == 1,
             let target = ShellMenuGeometry.outsideTarget(
-                window: window.frame, navigation: bars.firstMatch.frame, popup: popup.viewport)
+                window: bar, navigation: bar, popup: popup.viewport, avoiding: controls)
+                ?? ShellMenuGeometry.outsideTarget(
+                    window: window.frame, navigation: bar, popup: popup.viewport, avoiding: controls)
         else {
             XCTFail(
-                "One native root bar in the window and an outside dismissal region below its top must exist. "
-                    + "window: \(window.frame); viewport: \(popup.viewport); bars: \(app.navigationBarFacts)")
+                "One native root bar in the window and an outside dismissal region without a control below its top "
+                    + "must exist. window: \(window.frame); viewport: \(popup.viewport); "
+                    + "bars: \(app.navigationBarFacts); controls: \(controls)")
             return
         }
         let sheetIDs = ["shell.sheet.close", "native.settings.form"]
@@ -567,7 +569,8 @@ extension XCTestCase {
                 "root: \(root); window: \(window.frame); root bar: \(bars.firstMatch.frame); "
                 + "popup content: \(popup.element.frame); "
                 + "viewport: \(popup.viewport); item: \(item.frame); "
-                + "outside target: \(target); sheet IDs: \(sheetIDs); original counts: \(before)\n"
+                + "outside target: \(target); avoided controls: \(controls); "
+                + "sheet IDs: \(sheetIDs); original counts: \(before)\n"
                 + popup.element.debugDescription)
         geometry.name = "Measured native menu outside dismissal geometry"
         geometry.lifetime = .keepAlways; add(geometry)
@@ -599,6 +602,16 @@ extension XCTestCase {
         XCTAssertEqual(after, before, "Outside dismissal must not choose Settings or open another sheet.")
         XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Dismissal must keep the selected root.")
         XCTAssertTrue(app.shellElement(root.containerIdentifier).exists)
+    }
+
+    func tappableFrames(outside popup: CGRect, in app: XCUIApplication) -> [CGRect] {
+        let types: Set<XCUIElement.ElementType> = [
+            .button, .cell, .link, .textField, .secureTextField, .searchField, .textView, .switch, .toggle, .slider,
+            .stepper, .segmentedControl, .picker, .menuItem, .tab,
+        ]
+        guard let tree = try? app.snapshot() else { return [] }
+        return tree.allDescendants.filter { types.contains($0.elementType) }.map(\.frame)
+            .filter { !$0.isEmpty && (popup.isNull || !popup.contains($0)) }
     }
 
     private func nativeMenuPopup(
@@ -680,15 +693,12 @@ extension XCTestCase {
 
     func waitForShell(_ element: XCUIElement, property: String, equals text: String) -> Bool {
         let predicate = NSPredicate(format: "%K == %@", property, text)
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
-        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        return pollUntil { predicate.evaluate(with: element) } == .completed
     }
 
     func waitForShellWindow(in app: XCUIApplication, landscape: Bool) -> Bool {
         let window = app.windows.firstMatch
-        let predicate = NSPredicate { _, _ in (window.frame.width > window.frame.height) == landscape }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        return pollUntil { (window.frame.width > window.frame.height) == landscape } == .completed
     }
 
     func setShellSwitch(_ toggle: XCUIElement, to value: String) {
