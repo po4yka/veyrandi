@@ -3,13 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic net worth history in EUR; today is 24 September 2026. The main series is the month ends of March
-    /// to August and today: 6950.00, 7480.00, 7990.00, 8420.00, 8760.00, 8983.22, and 11059.00. The change of
-    /// each snapshot is unavailable for March, which has no earlier snapshot in the list, and 530.00, 510.00,
-    /// 430.00, 340.00, 223.22, and 2075.78 after it, so the change over All is 4109.00 and over the recent range
-    /// (June to today) 2639.00. The missing-June series has no June value, so July has no change and the change
-    /// over All is unavailable. The negative series is 1200.00, 640.00, 90.00, -420.00, -150.00, -790.00, and
-    /// 300.00, so the plot crosses zero. Two snapshots keep only August and today; one keeps only today.
     private enum NetWorthHistoryPreviewFixture {
         static let dates: [FinancialDate] = [(3, 31), (4, 30), (5, 31), (6, 30), (7, 31), (8, 31), (9, 24)]
             .compactMap { day($0.0, $0.1) }
@@ -22,7 +15,6 @@
             amount.flatMap { try? Money($0, currency: .eur) }
         }
 
-        /// Rows from the amounts and the changes, in date order. A `nil` amount is an incomplete snapshot.
         static func history(amounts: [String?], changes: [String?]) -> NativeNetWorthHistory {
             NativeNetWorthHistory(
                 rows: dates.indices.map { index in
@@ -67,7 +59,6 @@
         }
     }
 
-    /// The chart in a list row, as the Net worth detail shows it.
     private struct NetWorthHistoryPreviewHost: View {
         let history: NativeNetWorthHistory
         let initialRange: NativeNetWorthHistory.Range

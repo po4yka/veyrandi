@@ -6,7 +6,6 @@ import VeyrandiPersistence
 @testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
 
-/// Each syncing device announces itself in the zone, encrypted like a record. Remove device ends its sync.
 struct NativeSyncDevicesTests {
     private let records: NativeSyncRecords
     private let cloud = NativeSyncTestCloud()
@@ -84,7 +83,6 @@ struct NativeSyncDevicesTests {
         #expect(try await first.engine.status().devices.map(\.name).contains("Synthetic iPad"))
     }
 
-    /// The removal lands while the removed device syncs, after its download and before its own device record.
     @Test func aRemovalDuringASyncOfTheRemovedDeviceStillStopsIt() async throws {
         let (first, second) = try await pair()
         defer { first.remove(); second.remove() }
@@ -102,7 +100,6 @@ struct NativeSyncDevicesTests {
         #expect(try await second.book().accounts.count == 1)
     }
 
-    /// In a shared book another person holds the book key, but iCloud reports that a different account wrote it.
     @Test func aRemovalFromAnotherAccountChangesNothing() async throws {
         let first = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPhone")
         try await first.commit(records.setup, at: records.start)
@@ -115,7 +112,6 @@ struct NativeSyncDevicesTests {
         _ = try await second.engine.sync(at: records.start.addingTimeInterval(60))
         await cloud.signIn("account-a")
         _ = try await first.engine.sync(at: records.start.addingTimeInterval(120))
-        // Remove device refuses a device of another account, so a changed client writes the removal record itself.
         await #expect(throws: DomainValidationError.invalidValue("sync device")) {
             try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(150))
         }
@@ -126,7 +122,6 @@ struct NativeSyncDevicesTests {
         #expect(status.damaged == 1)
     }
 
-    /// Another account first writes over the device record of the victim, so that it is the last writer of both.
     @Test func writingOverADeviceRecordDoesNotLetAnotherAccountRemoveIt() async throws {
         let (first, second) = try await pair()
         let third = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Other person")
@@ -147,8 +142,6 @@ struct NativeSyncDevicesTests {
         #expect(status.damaged == 1)
     }
 
-    /// Another account of a shared book holds the book key and writes a device record with the identifier of the
-    /// iPad. The list of the person keeps the iPad as its own account announced it.
     @Test func aDeviceRecordThatAnotherAccountWroteOverDoesNotReplaceTheDevice() async throws {
         let (first, second) = try await pair()
         let other = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Other person")
@@ -174,7 +167,6 @@ struct NativeSyncDevicesTests {
         await #expect(throws: NativeSyncError.deviceRemoved) {
             _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
         }
-        // As the share-link join does: the key arrives and a fresh state is saved, with no other write.
         let kit = try #require(try await first.engine.recoveryKit())
         let key = try CryptoKitSyncCrypto().open(try #require(await cloud.key), with: kit)
         await second.keys.save(key, kit: kit)
@@ -205,7 +197,6 @@ extension NativeSyncDevicesTests {
     }
 }
 
-/// Runs a test hook one time: the hook itself uploads, and the cloud calls it on every upload.
 actor NativeSyncOnce {
     private(set) var used = false
     func first() -> Bool {

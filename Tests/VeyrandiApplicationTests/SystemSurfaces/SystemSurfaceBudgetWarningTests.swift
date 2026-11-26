@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A budget warning names one over envelope and its overspend, once for each envelope and period (DESIGN.md §12).
 struct SystemSurfaceBudgetWarningTests {
     private let space = UUID()
     private let budgetID = UUID()

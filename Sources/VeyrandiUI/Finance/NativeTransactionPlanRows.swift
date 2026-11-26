@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The payments that still need a record. A row opens the payment, where Record and the other actions are.
     struct NativeTransactionPlanRows: View {
         let plans: [NativeOccurrence]
 
@@ -16,7 +15,6 @@
         }
     }
 
-    /// The row owns its sheet: a List does not present a sheet that is attached to a Section.
     private struct NativeTransactionPlanRow: View {
         let plan: NativeOccurrence
         @Environment(\.locale) private var locale
@@ -64,7 +62,6 @@
         }
     }
 
-    /// The last searches of this space, to run again or remove. They last until the app closes.
     struct NativeTransactionRecentSearches: View {
         let searches: [String]
         let run: (String) -> Void

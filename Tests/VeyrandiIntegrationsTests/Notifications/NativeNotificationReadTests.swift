@@ -113,7 +113,6 @@ struct NativeNotificationReadTests {
             let value: Int = try await NativeNotificationRead.value(deadline: deadline, start: callback.start)
             return value
         }
-        // The callback arrives only after the read returned, so only the deadline can end the read.
         callback.complete(7)
     }
     @Test(arguments: [true, false])

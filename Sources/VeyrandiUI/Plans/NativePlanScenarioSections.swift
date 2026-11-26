@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The balance path of a scenario. It is an estimate from the inputs and no statement that a purchase is safe.
     struct NativePlanScenarioResultSection: View {
         let result: NativePlanScenarioResult
         let locale: Locale
@@ -48,7 +47,6 @@
         }
     }
 
-    /// Applies a saved scenario to the plan or removes it, each after a confirmation.
     struct NativePlanScenarioActions: View {
         @Binding var applying: Bool
         @Binding var removing: Bool

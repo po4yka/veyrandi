@@ -2,15 +2,11 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The Metal library of the VeyrandiUI package bundle. `Bundle.module` stops the process when the bundle is
-    /// missing, so the library loads from the bundle that `VeyrandiTypography` finds.
     @MainActor
     enum NativeShaderLibrary {
         static var library: ShaderLibrary { .bundle(VeyrandiTypography.localizationBundle) }
     }
 
-    /// The frost reveal: a layer effect with a progress argument. It is disabled at progress 0, so the view
-    /// keeps its identity and layout.
     private struct FrostRevealModifier: ViewModifier {
         let progress: Double
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -22,8 +18,6 @@
         }
     }
 
-    /// The frost reveal over a page. A layer effect cannot sample UIKit views (lists, forms, bars) and draws a
-    /// placeholder instead, so the page uses the system blur under the grain mask of the frost.
     private struct PageFrostModifier: ViewModifier {
         let progress: Double
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -43,7 +37,6 @@
         }
     }
 
-    /// The ink bleed: a color effect with a progress argument. It is disabled at progress 1.
     private struct InkBleedModifier: ViewModifier {
         let progress: Double
         let size: CGSize
@@ -56,11 +49,6 @@
         }
     }
 
-    /// The scrub lens of a column chart (Over time): a distortion effect centered on the touch, with a hairline
-    /// rim. It exists only while a finger is down. A line chart shows the glass marker of the selected value
-    /// instead (`NativeChartValueMarker`): a column has no line for the marker to sit on.
-    /// The scrub lens appears and leaves over the fast duration (DESIGN.md section 10); it keeps its last point
-    /// while it leaves. Reduce Motion shows no lens.
     private struct ScrubLensModifier: ViewModifier {
         let center: CGPoint?
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -79,7 +67,6 @@
         }
     }
 
-    /// One frame of the lens: the magnification and the rim grow with `strength`.
     private struct ScrubLensLayer: ViewModifier, Animatable {
         let point: CGPoint
         var strength: Double
@@ -110,7 +97,6 @@
         }
     }
 
-    /// The scan sweep: one hard-edged band in the label color over the view while a document run is active.
     private struct ScanSweepModifier: ViewModifier {
         let active: Bool
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -135,10 +121,6 @@
         }
     }
 
-    /// Runs a timed effect. It owns the start of the run, ends it after `duration`, and passes the share of the
-    /// run that has passed to `effect`. A new trigger starts a run; a trigger that plays nothing stops it.
-    /// The effect closure takes and returns `AnyView`: a closure over `Content` would make the modifier type
-    /// depend on itself.
     private struct TimedRunModifier<Trigger: Equatable>: ViewModifier {
         let trigger: Trigger
         let duration: Double
@@ -163,30 +145,22 @@
     }
 
     extension View {
-        /// Returns the view through the frost: a 6 pt blur under a grain that clears as `progress` falls to 0.
-        /// The effect is off at 0 and with Reduce Motion, and it does not change the layout.
         func frostReveal(progress: Double) -> some View {
             modifier(FrostRevealModifier(progress: progress))
         }
 
-        /// Grows the colored part from its left edge as `progress` rises to 1, with an irregular leading edge.
-        /// `size` is the size of the view. The effect is off at 1 and with Reduce Motion.
         func inkBleed(progress: Double, size: CGSize) -> some View {
             modifier(InkBleedModifier(progress: progress, size: size))
         }
 
-        /// Magnifies the content under a 36 pt lens at `center` (nil: no lens) and draws a hairline rim.
         func scrubLens(at center: CGPoint?) -> some View {
             modifier(ScrubLensModifier(center: center))
         }
 
-        /// Draws one sweeping band in the label color while `active`. Reduce Motion draws it still at 40 %.
         func scanSweep(active: Bool) -> some View {
             modifier(ScanSweepModifier(active: active))
         }
 
-        /// Plays the frost reveal for about 0.2 s when amounts change from hidden to shown. Hiding is immediate
-        /// and stops a running reveal.
         func frostOnShow(hidden: Bool) -> some View {
             modifier(
                 TimedRunModifier(
@@ -195,7 +169,6 @@
                     effect: { AnyView($0.frostReveal(progress: 1 - $1)) }))
         }
 
-        /// Plays the frost reveal for about 0.2 s when the app lock lifts.
         func frostOnUnlock(locked: Bool) -> some View {
             modifier(
                 TimedRunModifier(
@@ -204,8 +177,6 @@
                     effect: { AnyView($0.modifier(PageFrostModifier(progress: 1 - $1))) }))
         }
 
-        /// Plays the ink bleed once when a person's save or a Cover flips the status from within to over. A first
-        /// view, a sync, an import, or a rate change shows the static bar (DESIGN.md section 10).
         func inkBleedOnFlip(status: NativeBudgetBarShares.Status, size: CGSize, afterSave: Bool) -> some View {
             modifier(
                 TimedRunModifier(
@@ -218,7 +189,6 @@
     import SwiftUI
 
     extension View {
-        /// The frost reveal plays on iOS only; other platforms show the final state.
         func frostOnShow(hidden: Bool) -> some View { self }
     }
 #endif

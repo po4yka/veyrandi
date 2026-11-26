@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// A warning of the budget editor. Warnings never block Save.
 public struct NativeBudgetWarning: Hashable, Sendable {
     public enum Kind: Hashable, Sendable {
         case noIncome(limits: Money)
@@ -18,8 +17,6 @@ public struct NativeBudgetWarning: Hashable, Sendable {
     public init(kind: Kind) { self.kind = kind }
 }
 
-/// Calculates the Check group from the draft and the accepted read. Comparisons use exact values; displayed amounts
-/// are quantized half-even once. A missing rate or an incomplete calculation skips the warning that needs it.
 public enum NativeBudgetCheck {
     public static func warnings(
         input: NativeBudgetInput, amounts: NativeBudgetAmounts?, read: FinancialEngineRead,
@@ -70,14 +67,11 @@ public enum NativeBudgetCheck {
         try NativeBudgetAnalysis.displayAmount(amount).money
     }
 
-    /// The income and the spending per category of the draft period through today.
     private struct PeriodSpending {
         let income: ExactQuantity?
         let categories: [EntityID<VeyrandiCore.Category>: ExactQuantity]
     }
 
-    /// The period of the draft schedule with the rule of `NativeBudgetPace.currentPeriod`: the one that contains
-    /// today, else the first one before it starts, else the last one. Nil before the first period starts.
     private static func periodSpending(
         _ input: NativeBudgetInput, read: FinancialEngineRead, rates: [ExchangeRateBasis], currency: Currency,
         today: FinancialDate
@@ -98,12 +92,10 @@ public enum NativeBudgetCheck {
         return .init(income: report.totals.income, categories: categories)
     }
 
-    /// The sum of the eligible liquid balances in the budget currency, clamped at zero. Nil without a full basis.
     private static func eligibleCash(
         read: FinancialEngineRead, rates: [ExchangeRateBasis], currency: Currency, today: FinancialDate
     ) throws -> ExactQuantity? {
         var records = FundingRecords()
-        // Funding accepts one rate for each pair; the rate history holds one for each day.
         records.rates = try NativeGoalAnalysis.selectedRates(rates, cutoff: today)
         let run = try FundingEngine.evaluate(
             read: read.fundingRead(cutoff: today, reportingCurrency: currency, records: records),
@@ -116,13 +108,11 @@ public enum NativeBudgetCheck {
         return run.netCash.value.isNegative ? ExactQuantity(value: .zero, unit: run.netCash.unit) : run.netCash
     }
 
-    /// Below-spent warnings in envelope order, then the unbudgeted information row.
     private static func envelopeWarnings(
         _ input: NativeBudgetInput, amounts: NativeBudgetAmounts?, spending: PeriodSpending, read: FinancialEngineRead
     ) throws -> [NativeBudgetWarning] {
         let categories = Dictionary(read.ledger.catalog.categories.map { ($0.id, $0) }) { first, _ in first }
         let covered = Set(input.envelopes.map(\.categoryID))
-        // A report row names the leaf category; an envelope of a parent category also counts its descendants.
         func envelope(of category: EntityID<VeyrandiCore.Category>) -> EntityID<VeyrandiCore.Category>? {
             var current: EntityID<VeyrandiCore.Category>? = category
             var seen: Set<EntityID<VeyrandiCore.Category>> = []

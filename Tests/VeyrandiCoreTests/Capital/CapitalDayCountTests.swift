@@ -11,7 +11,6 @@ struct CapitalDayCountTests {
         var testDescription: String { "\(convention) \(start) to \(end)" }
     }
 
-    /// Expected values are worked by hand from the day-count rules, not from the implementation.
     static let cases: [Case] = [
         Case(convention: .actual365, start: [2024, 1, 1], end: [2025, 1, 1], numerator: "366", denominator: "365"),
         Case(convention: .actual360, start: [2026, 1, 1], end: [2026, 4, 1], numerator: "90", denominator: "360"),

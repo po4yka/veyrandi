@@ -3,16 +3,12 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// The one notice of the last Trash or in-place edit of a record, or of the last Approve of a planned payment. It has
-/// no timer: it stays until the next such write or a dismiss (DESIGN.md section 2). A retry sends the same command,
-/// so it cannot apply twice, and an unknown outcome keeps the notice until that retry settles it.
 @MainActor @Observable
 public final class NativeRecordUndoNotice {
     public enum Message: Hashable, Sendable {
         case movedToTrash, recordUpdated, restored, reviewChanged, couldNotSave, unknownOutcome
         case paymentApproved, paymentChanged
 
-        /// The English catalog key of the notice text.
         public var key: String {
             switch self {
             case .movedToTrash: "Moved to Trash"
@@ -40,7 +36,6 @@ public final class NativeRecordUndoNotice {
         let ledger: NativeLedgerSession
     }
 
-    /// Every new notice text, also an equal one, changes `token`, so that VoiceOver hears each post.
     public private(set) var message: Message? { didSet { token &+= 1 } }
     public private(set) var token = 0
     public private(set) var isUndoing = false
@@ -71,13 +66,11 @@ public final class NativeRecordUndoNotice {
         dropSubmission(); reversal = .edit(prior: prior, edited: edited); message = .recordUpdated
     }
 
-    /// The notice of a saved Approve. Undo trashes its record and returns the payment to pending.
     public func postApproval(_ approval: NativeOccurrenceApproval) {
         guard message != .unknownOutcome else { return }
         dropSubmission(); reversal = .approval(approval); message = .paymentApproved
     }
 
-    /// True one time for each notice text. The stack under a sheet shows the same banner, and only one speaks.
     public func claimAnnouncement() -> Bool {
         guard announced != token else { return false }
         announced = token
@@ -89,8 +82,6 @@ public final class NativeRecordUndoNotice {
         dropSubmission(); reversal = nil; message = nil
     }
 
-    /// A failed Undo is still kept as a reviewed command, which Unfinished changes can save later. A notice that
-    /// goes away takes that command back, so an Undo that the person no longer sees cannot apply.
     private func dropSubmission() {
         if let current = submission, message == .couldNotSave {
             Task { await current.ledger.releaseUnsaved(current.command, expectedBasis: current.basis) }
@@ -102,7 +93,6 @@ public final class NativeRecordUndoNotice {
         guard !isUndoing, canUndo || canRetry else { return }
         isUndoing = true
         defer { isUndoing = false }
-        // An approval has its own texts: the payment is pending again in place, and a refusal names the payment.
         let approval = if case .approval = reversal { true } else { false }
         guard let current = submission ?? prepare(ledger: ledger, at: instant) else {
             reversal = nil; message = approval ? .paymentChanged : .reviewChanged
@@ -115,7 +105,6 @@ public final class NativeRecordUndoNotice {
         } else if ledger.failure == .unknownOutcome {
             message = .unknownOutcome
         } else if ledger.failure == .conflict {
-            // This undo is dropped, so its command leaves no kept review.
             await ledger.releaseUnsaved(current.command, expectedBasis: current.basis)
             submission = nil; reversal = nil; message = approval ? .paymentChanged : .reviewChanged
         } else {
@@ -123,7 +112,6 @@ public final class NativeRecordUndoNotice {
         }
     }
 
-    /// Nil when a newer change of the records leaves nothing that this notice can reverse.
     private func prepare(ledger: NativeLedgerSession, at instant: Date) -> Submission? {
         guard let read = ledger.financialRead, let reversal else { return nil }
         let book = read.ledger

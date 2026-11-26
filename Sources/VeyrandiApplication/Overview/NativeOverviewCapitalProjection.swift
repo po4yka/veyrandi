@@ -36,7 +36,6 @@ enum NativeOverviewCapitalProjection {
                 || [change, cash, valuation].compactMap { $0 }.contains(where: NativeOverviewQualification.wasRounded))
     }
 
-    /// A report exclusion changes presentation only. Every economic cash movement still needs a bridge.
     private static func cashBridgeIsComplete(
         read: FinancialEngineRead, query: NativeOverviewQuery, report: FinancialReport,
         selected: NativeOverviewCapitalRead, baseline: NativeOverviewCapitalRead
@@ -75,8 +74,6 @@ enum NativeOverviewCapitalProjection {
         read: FinancialEngineRead, query: NativeOverviewQuery
     ) throws -> [NativeOverviewCapitalPoint] {
         let selected = query.period.end.year * 12 + query.period.end.month - 1
-        // The points are the six months before the selected month and the selected month, which ends today when
-        // it is the current month. The month before the first point is read as the basis of its change only.
         let firstShown = selected - 6
         var previous: ExactQuantity?
         var previousEstimated = false

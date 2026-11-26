@@ -140,7 +140,6 @@ struct DataDeliveryFixture {
     func dispose() { try? FileManager.default.removeItem(at: root) }
 }
 
-/// Controlled cancellation only; the actual current encoder still produces the original bytes.
 private struct CancellationBoundaryEncoder: NativeDataArchiveEncoding {
     func encode(_ archive: NativeDataArchive) throws -> Data {
         let bytes = try NativeDataArchiveEncoder().encode(archive)
@@ -150,7 +149,6 @@ private struct CancellationBoundaryEncoder: NativeDataArchiveEncoding {
     func decode(_ bytes: Data) throws -> NativeDataArchive { try NativeDataArchiveEncoder().decode(bytes) }
 }
 
-/// A controlled key lifetime for lifecycle tests; device Keychain evidence uses a separate temporary Keychain.
 private actor DeliveryLifecycleKeyStore: NativeDataOperationalKeyStore {
     var keys: [UUID: Data] = [:]
     func key(registryStoreID: UUID, artifactID: UUID, createIfMissing: Bool) throws -> Data {

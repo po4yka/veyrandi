@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// One position with synthetic movements and actions, evaluated through `AssetPositionRun`.
 struct HoldingScenario {
     let metadata: RecordMetadata
     let asset: ScopedReference<Asset>
@@ -25,7 +24,6 @@ struct HoldingScenario {
                 costPolicy: policy))
     }
 
-    /// A second position of the same asset in the same space.
     func sibling(quantity: String, cost: String? = nil) throws -> AssetPosition {
         try AssetPosition(
             metadata: metadata, asset: asset,

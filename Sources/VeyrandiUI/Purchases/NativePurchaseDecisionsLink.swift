@@ -3,9 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Planning block of Purchase decisions: up to three open waits, the Not spent and Moved to goals figures
-    /// (two estimates that are never added to each other or to Remaining), and the row that opens the hub with the
-    /// count of Wallet payments to review.
     struct NativePurchaseDecisionsLink: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativePurchases) private var purchases

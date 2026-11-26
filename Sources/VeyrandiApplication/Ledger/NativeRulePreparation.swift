@@ -2,7 +2,6 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativeRulePreparation {
-    /// These purposes can match the current native manual entry.
     public static let supportedPurposes: [ComponentPurpose] = [.expense, .income, .transferPrincipal]
 
     public static func prepare(
@@ -15,7 +14,6 @@ public enum NativeRulePreparation {
             }
         }
         let old = read.ledger.catalog.rules.first { $0.id == value.id }
-        // An archived category is not offered for new records, so a rule can keep one but not take one.
         if let reference = value.action.category, old?.action.category != reference,
             read.ledger.catalog.categories.first(where: { $0.id == reference.id })?.metadata.state.isActive == false
         {

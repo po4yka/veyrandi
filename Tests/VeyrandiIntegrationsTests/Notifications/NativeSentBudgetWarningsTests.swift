@@ -3,7 +3,6 @@ import Testing
 
 @testable import VeyrandiIntegrations
 
-/// Each budget warning is sent only once, and the record of sent warnings is kept apart for each namespace.
 @Suite("Sent budget warnings")
 struct NativeSentBudgetWarningsTests {
     private let suite = "dev.po4yka.veyrandi.tests.sent-budget-warnings.\(UUID().uuidString)"

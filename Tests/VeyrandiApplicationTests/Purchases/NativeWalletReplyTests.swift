@@ -20,7 +20,6 @@ struct NativeWalletReplyTests {
         #expect(
             try NativeWalletReply.left(after: payment, in: budget(.init(Money("120.00", currency: .eur))))
                 == (try Money("115.50", currency: .eur)))
-        // Another currency or an estimated remaining amount names no budget.
         #expect(try NativeWalletReply.left(after: payment, in: budget(.init(Money("120.00", currency: .usd)))) == nil)
         #expect(
             try NativeWalletReply.left(
@@ -31,7 +30,6 @@ struct NativeWalletReplyTests {
 
     @Test("The allowance preview divides what the budget has left: (620.00 − 42.80) ÷ 10 days is 57.72 a day")
     func allowance() throws {
-        // Today is 22 Oct in a period of 1–31 Oct: 10 days remain, today included.
         let period = try FinancialDateRange(
             start: FinancialDate(year: 2026, month: 10, day: 1), end: FinancialDate(year: 2026, month: 10, day: 31))
         func budget(_ remaining: String) throws -> SystemSurfaceBudget {
@@ -44,17 +42,14 @@ struct NativeWalletReplyTests {
         #expect(
             try NativeWalletReply.allowance(after: payment, in: budget("620.00"), today: today)
                 == (try Money("57.72", currency: .eur)))
-        // 100.00 − 42.80 = 57.20 left, and 57.20 ÷ 10 = 5.72 a day.
         #expect(
             try NativeWalletReply.left(after: payment, in: budget("100.00")) == (try Money("57.20", currency: .eur)))
         #expect(
             try NativeWalletReply.allowance(after: payment, in: budget("100.00"), today: today)
                 == (try Money("5.72", currency: .eur)))
-        // A payment over the budget leaves nothing for a day; it is never a negative allowance.
         #expect(
             try NativeWalletReply.allowance(after: payment, in: budget("40.00"), today: today)
                 == (try Money("0.00", currency: .eur)))
-        // After the period there is no allowance, and a budget in another currency names none.
         let later = try FinancialDate(year: 2026, month: 11, day: 1)
         #expect(try NativeWalletReply.allowance(after: payment, in: budget("620.00"), today: later) == nil)
         #expect(

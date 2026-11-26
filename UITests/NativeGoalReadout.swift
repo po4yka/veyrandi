@@ -4,7 +4,6 @@ import XCTest
 
 @MainActor
 extension XCTestCase {
-    /// Spoken currency names and visible currency symbols are independent exact native boundaries.
     func assertNativeGoalReadout(
         _ identifier: String, spoken: String, spokenValue: String, visible: String, in app: XCUIApplication
     ) throws {

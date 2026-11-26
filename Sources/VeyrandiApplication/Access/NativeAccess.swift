@@ -1,8 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The product IDs that the app offers. No product has an approved ID, price or capability, so a release build offers
-/// nothing and gates nothing until the owner decides them and App Store Connect holds them.
 public struct NativeAccessCatalog: Hashable, Sendable {
     public let productIDs: [String]
 
@@ -11,8 +9,6 @@ public struct NativeAccessCatalog: Hashable, Sendable {
     public static let release = NativeAccessCatalog(productIDs: [])
 }
 
-/// One product in the words of the App Store. The Store formats the price and the periods for the storefront of the
-/// buyer, so this type holds its text and no amount.
 public struct NativeAccessOffer: Hashable, Identifiable, Sendable {
     public let id: String
     public let name: String
@@ -36,8 +32,6 @@ public struct NativeAccessOffer: Hashable, Identifiable, Sendable {
     }
 }
 
-/// What the App Store reported about one transaction. The verification result stays on the value so that only the
-/// evaluation can turn it into a right.
 public struct NativeAccessTransaction: Hashable, Sendable {
     public enum Verification: Hashable, Sendable { case verified, unverified }
     public enum Ownership: Hashable, Sendable { case purchased, familyShared }
@@ -51,7 +45,6 @@ public struct NativeAccessTransaction: Hashable, Sendable {
     public let purchasedAt: Date
     public let expiresAt: Date?
     public let revokedAt: Date?
-    /// Empty for a product that is not an auto-renewable subscription.
     public let renewal: Renewal?
 
     public init(
@@ -74,13 +67,10 @@ public enum NativeAccessStatus: Hashable, Sendable {
     case billingRetry
     case expired(date: Date?)
     case refunded(date: Date)
-    /// A family organizer stopped sharing, or left the family.
     case familyEnded(date: Date)
     case unverified
 }
 
-/// The access that one product gives now. Book membership, balances and local data are not part of it: losing access
-/// removes nothing and a restored purchase returns no book.
 public struct NativeProductAccess: Hashable, Identifiable, Sendable {
     public var id: String { evidence.productID }
     public let status: NativeAccessStatus
@@ -94,9 +84,6 @@ public struct NativeProductAccess: Hashable, Identifiable, Sendable {
 }
 
 public enum NativeAccessEvaluation {
-    /// One result for each product, the strongest first: a transaction that grants access, then a verified one, then
-    /// the latest. An unverified or refunded transaction therefore cannot hide a separate current right. A transaction
-    /// that Core rejects, such as one that ends before it starts, grants nothing and hides nothing.
     public static func access(
         _ transactions: [NativeAccessTransaction], owner: EntityID<LocalIdentity>, at instant: Date
     ) -> [NativeProductAccess] {
@@ -126,8 +113,6 @@ public enum NativeAccessEvaluation {
         _ transaction: NativeAccessTransaction, owner: EntityID<LocalIdentity>, at instant: Date
     ) throws -> NativeProductAccess {
         let (status, state, validUntil) = classify(transaction, at: instant)
-        // The App Store sets the purchase date. A device clock that is behind it must not hold back a verified
-        // purchase, so the right starts no later than the check.
         _ = try GrantValidity(issuedAt: transaction.purchasedAt, expiresAt: validUntil)
         let validity = try GrantValidity(issuedAt: min(transaction.purchasedAt, instant), expiresAt: validUntil)
         return NativeProductAccess(

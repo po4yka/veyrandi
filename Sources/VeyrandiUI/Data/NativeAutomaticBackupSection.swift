@@ -12,7 +12,6 @@
         }
     }
 
-    /// The Backup group of Sync and backup: the last backup, the nightly switch, Back up now, and Restore.
     struct NativeAutomaticBackupSection: View {
         let session: NativeAutomaticBackupSession
         @Environment(\.nativeFileSyncSession) private var fileSync

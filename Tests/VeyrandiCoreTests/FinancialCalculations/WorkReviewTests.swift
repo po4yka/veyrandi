@@ -57,7 +57,6 @@ import VeyrandiCore
         }
     }
 
-    // G-life-7
     @Test func overlappingShiftsOfOneJobAreRejected() throws {
         let parts = try Parts()
         let morning = try parts.entry(parts.shift(28800, 43200))
@@ -105,12 +104,10 @@ import VeyrandiCore
         #expect(totals.paidHours == (try ExactRational(ExactDecimal("4"))))
     }
 
-    // F483
     @Test func fractionalSecondTimestampsPayExactMilliseconds() throws {
         let parts = try Parts()
         let entry = try parts.entry(parts.shift(800_000_000.1, 800_028_800.3))
         let totals = try #require(try parts.calculate([entry]).value)
-        // 28800.2 seconds is 288002/36000 hours, paid at 10 per hour.
         #expect(
             totals.paidHours
                 == (try ExactRational(ExactDecimal("288002")).divided(by: ExactRational(ExactDecimal("36000")))))
@@ -139,7 +136,6 @@ import VeyrandiCore
 
     @Test func unpaidBreakNoiseDoesNotLeakIntoPaidTime() throws {
         let parts = try Parts()
-        // 0.1 + 0.2 is not exactly 0.3 in binary; one hour minus that break is 3599.7 seconds.
         let entry = try parts.entry(parts.shift(0, 3600, breakSeconds: 0.1 + 0.2))
         let totals = try #require(try parts.calculate([entry]).value)
         #expect(
@@ -151,7 +147,6 @@ import VeyrandiCore
         let parts = try Parts(overtime: "2")
         let entry = try parts.entry(parts.shift(800_000_000.1, 800_028_800.3), overtime: "28800.2")
         let totals = try #require(try parts.calculate([entry]).value)
-        // All paid time is overtime at multiplier 2: 28800.2 / 3600 * 2 * 10.
         #expect(
             totals.gross.value
                 == (try ExactRational(ExactDecimal("576004")).divided(by: ExactRational(ExactDecimal("3600")))))
@@ -163,7 +158,6 @@ import VeyrandiCore
         #expect(throws: DomainValidationError.outOfRange("overtime seconds")) { try parts.calculate([entry]) }
     }
 
-    // F807
     @Test func twoEntriesAggregateHoursGrossAndNet() throws {
         let parts = try Parts(deduction: "0.2")
         let first = try parts.entry(parts.shift(28800, 32400))
@@ -183,13 +177,11 @@ import VeyrandiCore
         let entry = try parts.entry(parts.shift(0, 10800))
         let result = try parts.calculate([entry], rates: [rate])
         let totals = try #require(result.value)
-        // 3 hours at 10 EUR is 30 EUR, which is 33 USD at 1.1, and 29.7 USD after a deduction of 0.1.
         #expect(totals.gross.value == (try ExactRational(ExactDecimal("33"))))
         #expect(totals.net.value == (try ExactRational(ExactDecimal("29.7"))))
         #expect(result.gaps.isEmpty)
     }
 
-    // F488
     private struct QuantityCase: Sendable, CustomTestStringConvertible {
         let name: String
         let piece: Bool

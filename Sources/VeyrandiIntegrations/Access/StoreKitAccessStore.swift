@@ -1,7 +1,6 @@
 import StoreKit
 public import VeyrandiApplication
 
-/// StoreKit 2 behind the access boundary. It finishes only a verified transaction and sends no purchase data anywhere.
 public struct StoreKitAccessStore: NativeAccessStore {
     public init() {}
 
@@ -62,8 +61,6 @@ public struct StoreKitAccessStore: NativeAccessStore {
         }
     }
 
-    /// The Store gives no end date for a non-renewing product and a consumable is not a right. Neither may look like a
-    /// lifetime right, so they stay out until the product decisions state their terms.
     private static func mayGrant(_ type: Product.ProductType) -> Bool {
         type == .autoRenewable || type == .nonConsumable
     }
@@ -76,7 +73,6 @@ public struct StoreKitAccessStore: NativeAccessStore {
             renews: product.type == .autoRenewable, trial: trial, isFamilyShareable: product.isFamilyShareable)
     }
 
-    /// A returning subscriber is not eligible and pays at once, so the Store's offer alone does not promise a trial.
     private static func trial(of product: Product) async -> String? {
         guard let subscription = product.subscription, let offer = subscription.introductoryOffer,
             offer.paymentMode == .freeTrial, await subscription.isEligibleForIntroOffer
@@ -88,8 +84,6 @@ public struct StoreKitAccessStore: NativeAccessStore {
         period.formatted(product.subscriptionPeriodFormatStyle)
     }
 
-    /// The unsafe payload only names the product and dates of an unverified transaction. The verification result stays
-    /// on the value, and the evaluation grants nothing from it.
     private static func transaction(_ result: VerificationResult<Transaction>) async -> NativeAccessTransaction {
         let transaction = result.unsafePayloadValue
         let verification: NativeAccessTransaction.Verification
@@ -107,13 +101,10 @@ public struct StoreKitAccessStore: NativeAccessStore {
     private static func renewal(of transaction: Transaction) async -> NativeAccessTransaction.Renewal? {
         guard transaction.productType == .autoRenewable else { return nil }
         guard let status = await transaction.subscriptionStatus else { return .subscribed }
-        // The status belongs to the subscription group. For another product of the group it says nothing about this
-        // one, so the dates of this transaction decide.
         guard status.transaction.unsafePayloadValue.productID == transaction.productID else { return .subscribed }
         switch status.state {
         case .subscribed: return .subscribed
         case .inGracePeriod:
-            // An unverified renewal record gives no end, so the evaluation grants nothing past the paid period.
             if case .verified(let info) = status.renewalInfo {
                 return .gracePeriod(until: info.gracePeriodExpirationDate)
             }

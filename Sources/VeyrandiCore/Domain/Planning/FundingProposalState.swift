@@ -10,7 +10,6 @@ struct FundingProposalState {
         let reserve = reserve ?? Money(.zero, currency: run.read.reportingCurrency)
         try reserve.require(currency: run.read.reportingCurrency)
         try PlanningValidation.nonnegative(reserve)
-        // Acceptance rejects a new allocation while a shortage exists, so a proposal offers no money then.
         available =
             run.exactShortage.value.isZero
             ? FundingArithmetic.positive(try run.exactUnassigned.subtracting(ExactRational(reserve.amount))) : .zero

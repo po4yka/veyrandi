@@ -1,0 +1,49 @@
+# 0052. Decisions in Subscriptions
+
+Status: Accepted
+
+## Context
+
+These decisions were code comments. ADR 0001 removed the comments and moved
+the decisions here. Each entry names the file that holds the code.
+
+## Decisions
+
+### VeyrandiApplication: Subscriptions
+
+- A price edit that applies from the next charge starts on the first charge after today. With no charge left it starts today. The day is never before the edit start that Core allows. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionCancellation.swift`)
+- Undo restores the earlier plan on top of the revision that the change saved. Recorded payments are not part of a plan, so they stay. Undo is possible only when the saved change retired no term that the earlier plan still uses. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionCancellation.swift`)
+- Cancel ends the terms after its day and keeps the day. Keep runs the terms to the end of the horizon again. Delete removes an archived subscription. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionCancellation.swift`)
+- Keep restores only ends. A later term or a pause after the day would be lost, so such a cancel cannot be kept. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionCancellation.swift`)
+- Finding repeating charges creates nothing. Only the picked candidates become plans, and no payment is added. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionDiscoveryReview.swift`)
+- A discovered subscription uses the latest charge date as the start and the schedule anchor, so the anchor and the charge day agree. It runs for one year, like a new manual subscription. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionDiscoveryReview.swift`)
+- Reactivation keeps the same identity. Earlier terms, payments, and history stay, and the plan horizon grows to the end of the new terms. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionProfileEditing.swift`)
+- A reminder is a plan for a notification, not evidence that one was delivered. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionReminders.swift`)
+- A service template never suggests a price, so the person enters the amount. Template names are generic, not brands. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionServices.swift`)
+- chargeChoices lists components that no subscription already claims. Names and merchant hints never create a link. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionStatus.swift`)
+- NativeSubscriptionYearComparison counts recorded payments in another currency separately and leaves them out of last, because no rate is assumed. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionTypeCosts.swift`)
+- NativeSubscriptionYearComparison counts recorded payments in another currency separately and leaves them out of last, because no rate is assumed. (`Sources/VeyrandiApplication/Subscriptions/NativeSubscriptionTypeCosts.swift`)
+
+### VeyrandiUI: Localization
+
+- The percent text has a whole percent with its sign. Russian puts a narrow space before the percent sign. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionReviewSections.swift`)
+
+### VeyrandiUI: Money formatting
+
+- plotted converts Money to a Double for chart geometry only. The shown amounts come from the formatter. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionTypeSection.swift`)
+
+### VeyrandiUI: Subscription charts
+
+- RefreshKey lists every input of refresh. The plan arrives after the book, so the generation alone would leave an old plan. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionTypeSection.swift`)
+
+### VeyrandiUI: Subscription discovery
+
+- Discovery reads the whole ledger. It runs once for each accepted book and dismissal, not on each draw. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionFoundReview.swift`)
+
+### VeyrandiUI: Subscriptions
+
+- A quick save uses the same reviewed command as the form, with one plan for each command. The caller gives the instant of the day of the book, so the example book saves on its fixed day. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionQuickSave.swift`)
+
+### VeyrandiUI: SwiftUI buttons
+
+- A borderless button keeps its own tap target. A tap then does not also flip the toggle of the row. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionFoundReview.swift`)

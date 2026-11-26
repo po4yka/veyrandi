@@ -4,9 +4,7 @@ struct BudgetCalculationState {
     let index: BudgetSpendingIndex
     var carry: ExactQuantity
     var carryKnown = true
-    /// True while the carry flowing into the next period came from a period that ends after the cutoff.
     var carryProvisional = false
-    /// The period whose rollover produced the carry that flows into the next period.
     var carrySource: EntityID<BudgetPeriod>?
     var results: [BudgetPeriodCalculation] = []
     var gaps: [String] = []
@@ -44,7 +42,6 @@ struct BudgetCalculationState {
         var periodGaps = BudgetEngine.tagged(found, period: period)
         if effective == nil { periodGaps.append("\(BudgetPeriodCalculation.capacityGap)\(period.id.rawValue)") }
         gaps.append(contentsOf: periodGaps.filter { !gaps.contains($0) })
-        // A threshold needs a positive stated capacity, so carry alone gives no ratio.
         let stated = capacity?.value.isPositive ?? false
         let ratio =
             try spendingKnown && stated
@@ -60,14 +57,11 @@ struct BudgetCalculationState {
                 gaps: periodGaps))
     }
 
-    /// The gap for provisional carry that flows into a period with a known capacity.
     private func provisionalGap(effective: ExactQuantity?) -> String? {
         guard carryProvisional, carryKnown, effective != nil, let source = carrySource else { return nil }
         return "budget carry provisional from \(source.rawValue)"
     }
 
-    /// Carries the rollover of `period` into the next period. It is provisional when the period ends after the
-    /// cutoff or when the carry it received was provisional.
     private mutating func advanceCarry(after period: BudgetPeriod, next: ExactQuantity?) {
         if next != nil {
             carrySource = period.id

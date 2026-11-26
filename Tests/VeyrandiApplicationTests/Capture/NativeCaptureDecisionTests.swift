@@ -19,7 +19,6 @@ private struct DecisionFixture {
         return NativeCaptureReview.cards(NativeCaptureParser.parse(input), book: book)
     }
 
-    /// Saves the first card of the text through the entry path, as Save selected does.
     @discardableResult
     mutating func save(_ text: String) throws -> EntityID<LedgerEvent> {
         let card = try #require(try cards(text).first)

@@ -69,7 +69,6 @@ struct LedgerCommandWorkingRead {
         }
     }
 
-    // The closed command enum is applied exhaustively.
     // swiftlint:disable:next cyclomatic_complexity
     mutating func apply(
         _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
@@ -143,7 +142,6 @@ struct LedgerCommandWorkingRead {
         events.upsert(updated, id: \.id)
     }
 
-    /// A distribution states its received cash, so a plain edit may not change the money of that event.
     private func isDistributionCash(_ event: EntityID<LedgerEvent>) -> Bool {
         assets.contains { asset in
             asset.actions.contains { action in
@@ -260,7 +258,6 @@ extension LedgerCommandWorkingRead {
 }
 
 extension Array {
-    /// Replaces the element with the same ID in place, so list order does not depend on edit history, or appends it.
     mutating func upsert<ID: Equatable>(_ value: Element, id: KeyPath<Element, ID>) {
         if let index = firstIndex(where: { $0[keyPath: id] == value[keyPath: id] }) {
             self[index] = value
@@ -271,8 +268,6 @@ extension Array {
 }
 
 extension LedgerCommandWorkingRead {
-    /// Pre-command history protects a unit currency whatever the order of the operations, so an earlier
-    /// operation that rewrites an opening or event cannot hide the cause behind a currency mismatch.
     func requireStableHistoricalCurrencies(in operations: [LedgerCommandOperation]) throws {
         for case .unit(let value) in operations {
             guard let old = units.first(where: { $0.id == value.id }), old.currency != value.currency else { continue }

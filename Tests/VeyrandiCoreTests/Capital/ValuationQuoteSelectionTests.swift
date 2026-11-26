@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Quote selection with several quotes for one holding of quantity 2. Values are worked by hand: owned value is
-/// 2 times the chosen unit price. The cutoff is January 5, 2026 and the policy instant is second 100.
 struct ValuationQuoteSelectionTests {
     let scenario: HoldingScenario
     let context: FinancialCalculationContext

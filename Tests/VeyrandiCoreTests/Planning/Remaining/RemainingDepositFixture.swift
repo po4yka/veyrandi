@@ -14,7 +14,6 @@ struct RemainingDepositFixture {
             metadata: plan.finance.metadata, dates: .init(financialDate: day ?? plan.finance.day),
             content: .init(components: [part], movements: [movement]))
     }
-    /// A retained deposit is cash-neutral: the exposure already took the money, so its movement is zero.
     private static func movementAmount(_ purpose: ComponentPurpose, _ money: Money) throws -> Money {
         switch purpose {
         case .depositReturn: money

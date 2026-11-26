@@ -35,8 +35,6 @@ struct FXRequestShapeTests {
     }
 }
 
-/// What each source asks for on a dated read. The request is built before the response is decoded, so these tests
-/// read the recorded request and do not depend on the response shape.
 struct FXDatedRequestTests {
     private func request(_ source: FXSource, on date: FinancialDate) async throws -> SecureHTTPRequest {
         let transport = FXScriptedTransport { _ in
@@ -86,8 +84,6 @@ struct FXDatedRequestTests {
     }
 }
 
-/// The first request that a read of one query sends. The request is built before the response is decoded, so the
-/// helper ignores a decode failure.
 private func firstRequest(
     _ source: FXSource, period: FXPeriod = .latest, variant: FXVariant = .standard,
     currencies: Set<String> = ["USD", "EUR", "RUB", "GEL"], credential: String = "synthetic-token"

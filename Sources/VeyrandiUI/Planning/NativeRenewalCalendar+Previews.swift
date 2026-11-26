@@ -2,10 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// Synthetic plan of `NativeSubscriptionCostPreviewFixture`: October is EUR 49.88 with four charges, every other
-    /// month EUR 28.97 with three, and the average month is EUR 30.7125, so only October is bold. The largest charge
-    /// is EUR 23.91, so a charge of at least EUR 14.346 has a large dot: the 23.91 charge and the 15.99 charges of
-    /// Video streaming, while 12.99, 9.99, and 2.99 do not.
     private struct RenewalCalendarPreviewHost: View {
         let plan: NativeSubscriptionPlan?
         @State var selected: String?

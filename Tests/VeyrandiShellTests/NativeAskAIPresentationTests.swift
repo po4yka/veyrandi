@@ -51,7 +51,6 @@ struct NativeAskAIPresentationTests {
         #expect(
             NativeAskAISuggestionText.question(subscriptions, hidden: true, say: english)
                 == "What do my subscriptions cost in the next 30 days?")
-        // The sent question has no figure, so a later hidden-mode Ask again or export shows no amount.
         #expect(NativeAskAISuggestionText.sent(rose, say: english) == "Why did Groceries rise?")
         #expect(!NativeAskAISuggestionText.sent(subscriptions, say: english).contains("9.99"))
     }

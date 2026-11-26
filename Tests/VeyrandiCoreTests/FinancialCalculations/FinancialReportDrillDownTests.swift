@@ -1,8 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// A drill-down source says which part of a component a report used: the split, its original amount,
-/// and the selected fraction (`selected amount = original * share`).
 @Suite struct FinancialReportDrillDownTests {
     private let base: FinancialEngineFixture
 

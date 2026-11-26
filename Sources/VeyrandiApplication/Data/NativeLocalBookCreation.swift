@@ -1,13 +1,10 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Creating a replacement for an empty local registry cannot revive a retired space or execution history.
 public struct NativeReviewedLocalBookCreation: Hashable, Sendable {
     public let operationID: UUID
     public let registry: NativeLocalRegistryRead
     public let book: NativeLocalBook
-    /// A new book is added next to the existing books with fresh identities. A book that joins iCloud sync
-    /// takes the identity of the book in iCloud instead.
     public init(operationID: UUID = UUID(), registry: NativeLocalRegistryRead, book: NativeLocalBook) throws {
         guard !registry.books.contains(where: { $0.spaceID == book.spaceID || $0.storeID == book.storeID }),
             case .restored = book.location

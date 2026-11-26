@@ -5,7 +5,6 @@ import VeyrandiCore
 
 private typealias PlanFixture = NativeSubscriptionPlanFixture
 
-/// The price history of one subscription: its steps, and the solid and the dashed runs of the line.
 struct NativeSubscriptionPriceStepsTests {
     @Test func thePriceHistoryHasOneStepForEachTermAndPlansTheLaterOnes() throws {
         let fixture = try PlanFixture()
@@ -25,8 +24,6 @@ struct NativeSubscriptionPriceStepsTests {
         #expect(history.steps.map(\.isPlanned) == [false, true])
     }
 
-    // Today is 24 September 2026. The 12.99 term runs from 1 March to 21 November, the 15.99 term from 22 November
-    // 2026 to 30 September 2027. The solid run stops at today and the dashed run starts there.
     @Test func thePriceLineEndsWithTheLastTermAndSplitsAtToday() throws {
         let fixture = try PlanFixture()
         let end = try fixture.day(2027, 9, 30)
@@ -49,8 +46,6 @@ struct NativeSubscriptionPriceStepsTests {
             ])
     }
 
-    // A price line whose terms ended has no planned part: the dashed line would show a price that no longer applies.
-    // The solid run ends on the last day of the last term, and a line that ends today is solid as well.
     @Test(arguments: [(8, 31), (9, 24)])
     func aPriceLineThatEndedByTodayHasNoPlannedRun(month: Int, day: Int) throws {
         let fixture = try PlanFixture()
@@ -87,9 +82,6 @@ struct NativeSubscriptionPriceStepsTests {
         #expect(history.planned.map { $0.map(\.day) } == [[november, try fixture.day(2027, 4, 1), end]])
     }
 
-    // A 12.99 term covers January, no term covers February, and a 15.99 term runs from 1 March to the end of the
-    // year. The line breaks for February: the first run ends on 31 January, the second starts on 1 March, and a
-    // February day has no step. Today is 24 September, so the second run splits at today.
     @Test func anUncoveredDayBetweenTermsBreaksTheLine() throws {
         let fixture = try PlanFixture()
         let january = try fixture.day(2026, 1, 1)

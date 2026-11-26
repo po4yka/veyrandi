@@ -1,10 +1,8 @@
 import SwiftUI
 import VeyrandiUI
 
-/// Shown when the financial mount cannot open a book. The example offers a reset; a personal book offers Retry.
 struct NativeOpenFailure: View {
     let isExample: Bool
-    /// Nil outside the example.
     let reset: (() -> Void)?
     let retry: () -> Void
     let opening: Bool

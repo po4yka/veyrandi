@@ -1,7 +1,6 @@
 import Foundation
 
 extension NativeEntryDraft {
-    /// Use only after the original review is abandoned through the authoritative receipt boundary.
     public func startingFreshReview() throws -> Self {
         var fresh = try Self(
             id: id, spaceID: spaceID, kind: kind, inputLocaleIdentifier: inputLocaleIdentifier,

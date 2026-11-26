@@ -2,7 +2,6 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Publishes only accepted entry preferences. Financial account validity is checked before saving.
 @MainActor @Observable
 public final class NativeEntrySettingsSession {
     public private(set) var value: NativeEntryDefaults?
@@ -24,7 +23,6 @@ public final class NativeEntrySettingsSession {
         await save { try $0.with(mode: mode) }
     }
 
-    /// Saves one other entry preference, such as the date or the keypad.
     @discardableResult
     public func apply(_ change: (NativeEntryDefaults) throws -> NativeEntryDefaults) async -> Bool {
         await save(change)
@@ -35,11 +33,8 @@ public final class NativeEntrySettingsSession {
         await save { try $0.selecting(unit, in: book) }
     }
 
-    /// Each change sets its own fields on the newest stored preferences. The settings page holds more than one
-    /// session over the same row, so a change through one session must not make the next save of another fail.
     private func save(_ proposal: (NativeEntryDefaults) throws -> NativeEntryDefaults) async -> Bool {
         guard !busy, value != nil else {
-            // A change that cannot start is a failed change, not a silent one.
             failed = true
             return false
         }

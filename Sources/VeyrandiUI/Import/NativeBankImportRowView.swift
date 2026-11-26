@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One evaluated row: the date, the account, the note, the signed amount, and the state or failure reasons.
     struct NativeBankImportRowView: View {
         let row: NativeImportRow
         let accountName: String

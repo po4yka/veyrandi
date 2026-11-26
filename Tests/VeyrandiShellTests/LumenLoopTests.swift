@@ -3,7 +3,6 @@
     import Testing
     @testable import VeyrandiUI
 
-    /// The state of the aurora loop of a page (DESIGN.md section 10, Light in a transition).
     struct LumenLoopTests {
         private let start = Date(timeIntervalSinceReferenceDate: 1000)
 
@@ -11,7 +10,6 @@
             var loop = LumenLoop()
             loop.set(running: true, at: start)
             #expect(loop.time(at: start + 4) == 4)
-            // A sheet opens above the page.
             loop.set(running: false, at: start + 4)
             #expect(!loop.isRunning)
             #expect(loop.time(at: start + 4) == 4)
@@ -22,7 +20,6 @@
             var loop = LumenLoop()
             loop.set(running: true, at: start)
             loop.set(running: false, at: start + 4)
-            // The sheet closes one minute later: the first frame is the frame at which the loop stopped.
             loop.set(running: true, at: start + 64)
             #expect(loop.time(at: start + 64) == 4)
             #expect(loop.time(at: start + 66) == 6)
@@ -44,7 +41,6 @@
             #expect(loop.time(at: start) == 0)
         }
 
-        /// A pushed page and a root have the same conditions; a sheet above the page stops the loop.
         @Test(arguments: [true, false], [true, false])
         func theLoopRunsOnlyOnAVisibleUncoveredPage(covered: Bool, onScreen: Bool) {
             let runs = LumenLoop.runs(
@@ -52,7 +48,6 @@
             #expect(runs == (onScreen && !covered))
         }
 
-        /// The scene, Reduce Motion, and Low Power Mode each stop the loop.
         @Test(arguments: [[false, false, false], [true, true, false], [true, false, true]])
         func theLoopStopsForTheSceneAndTheSystemSettings(state: [Bool]) {
             let runs = LumenLoop.runs(

@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// A two-period expense-limit budget with three envelope categories.
 struct BudgetEnvelopeFixture {
     let space = SpaceID()
     let instant = Date(timeIntervalSince1970: 1_790_208_000)
@@ -42,7 +41,6 @@ struct BudgetEnvelopeFixture {
             limit: limit.map { try money($0) })
     }
 
-    /// Groceries 250.00, Eating out 120.00, Transport 30.00.
     func envelopes() throws -> [BudgetRule] {
         [try envelope(groceries, "250"), try envelope(eatingOut, "120"), try envelope(transport, "30")]
     }

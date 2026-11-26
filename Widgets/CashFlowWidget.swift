@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import WidgetKit
 
-/// Recorded flow of the month: the difference, income, expense, weekly expense, and the largest categories.
 struct CashFlowWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
@@ -58,7 +57,6 @@ struct CashFlowView: View {
     }
 }
 
-/// The parts of the ready Cash flow layout.
 @MainActor
 struct CashFlowLines {
     let page: SurfacePage
@@ -95,7 +93,6 @@ struct CashFlowLines {
     func weeks(labels: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if !labels {
-                // The legend does not fit one line of the 140 pt column, so the income key takes its own line.
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: text("Weekly expense totals")).lineLimit(1).minimumScaleFactor(0.85)
                     if !page.isHidden {

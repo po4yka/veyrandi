@@ -5,8 +5,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The words of the budget envelopes, the Check group, Cover, Remove, and the Undo notice. The views are iOS only,
-/// so these tests read the same catalog entries through `Localizer` in both languages.
 @Suite("Budget envelope strings")
 @MainActor
 struct NativeBudgetEnvelopeStringsTests {
@@ -223,7 +221,6 @@ struct NativeBudgetEnvelopeStringsTests {
         #expect(notice.message == .allocationChanged && !notice.canUndo)
         notice.clear()
         #expect(notice.message == nil && notice.undo == nil)
-        // A save whose receipt cannot be read clears an older notice, so Undo never reverses an older write.
         notice.post(.allocationChanged)
         notice.postSave(original: nil, budgetID: .init(), read: nil)
         #expect(notice.message == nil && !notice.canUndo)

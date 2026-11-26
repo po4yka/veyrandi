@@ -52,7 +52,6 @@
         }
     }
 
-    /// Owns only this mount's Add host. Desired state remains in the caller's binding.
     @MainActor
     private final class NativeAddSheetController: UIViewController, UIAdaptivePresentationControllerDelegate {
         private var binding: Binding<Bool>?
@@ -100,7 +99,6 @@
                 desired = isPresented.wrappedValue
                 generation &+= 1
             }
-            // Replacing the same root view value preserves its navigation, draft and confirmation state.
             if let host { host.rootView = content(environment) }
             schedule()
         }
@@ -237,7 +235,6 @@
         }
     }
 
-    /// Pass product context across the hosting boundary; the modal owns its system environment.
     @MainActor
     private struct NativeAddSheetEnvironment {
         let ledger: NativeLedgerSession
@@ -253,7 +250,6 @@
         let referenceDate: Date?
         let capture: NativeCaptureServices?
         let attachments: (any NativeAttachmentStore)?
-        /// The attachments section of the form reads both: without them a missing store shows no explanation.
         let attachmentsUnavailable: Bool
         let writable: Bool
 

@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct CapturedAccountMovementTests {
-    /// One 10 USD asset principal paid out of one account unit in two movements with fixed IDs.
     private struct CashFixture {
         let metadata: RecordMetadata
         let unit: AccountUnit

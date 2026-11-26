@@ -1,10 +1,3 @@
-/// Pinned fiat currency catalog. Acceptance and minor-unit precision never depend on the operating system.
-///
-/// Provenance: the code set is a one-time snapshot of the CLDR ISO list shipped with the macOS 27 SDK (308 codes).
-/// Metal, fund, unit-of-account, composite and test codes are removed. The rest are circulating fiat codes
-/// and withdrawn fiat codes that dated records can still use. Minor-unit exponents follow ISO 4217: 0 for the
-/// zero-exponent codes below, 3 for the three-exponent codes below and 2 for every other code. The SIX ISO 4217
-/// XML lists were not fetched while writing this file; replace this snapshot with them when they are available.
 enum CurrencyCatalog {
     static func minorUnits(for code: String) -> Int? { exponents[code] }
     static var supportedCodes: [String] { exponents.keys.sorted() }

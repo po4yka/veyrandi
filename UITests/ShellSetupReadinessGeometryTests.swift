@@ -1,7 +1,6 @@
 import CoreGraphics
 import XCTest
 
-/// Pure geometry checks do not qualify installed-app readiness or its deadline.
 @MainActor
 final class ShellSetupReadinessGeometryTests: XCTestCase {
     func testObservedM5EmptyBottomKeyboardCannotOccludeEitherSetupActionSize() {

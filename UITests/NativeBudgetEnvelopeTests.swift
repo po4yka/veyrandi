@@ -1,7 +1,5 @@
 import XCTest
 
-/// A budget with two category envelopes shows the Check group, saves through the real local ledger of the example
-/// store, and returns with Undo after a creation and after a removal.
 @MainActor
 final class NativeBudgetEnvelopeTests: XCTestCase {
     func testEnvelopeBudgetShowsCheckAndUndoesCreationAndRemoval() async {
@@ -65,7 +63,6 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         let edit = app.buttons["native.budget.edit"]
         XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout)); edit.tap()
         XCTAssertTrue(app.textFields["native.budget.name"].waitForExistence(timeout: shellTimeout))
-        // The editor list loads rows lazily: the envelope rows sit below the first screen.
         let envelopeField = app.textFields["native.budget.envelope.\(eatingOut).limit"]
         let remove = app.buttons["native.budget.envelope.\(eatingOut).remove"]
         reveal(remove, in: app)
@@ -109,8 +106,6 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         XCTAssertEqual(envelopeRows.count, 2, "Undo of the save restores both envelopes.")
     }
 
-    /// The example store spends €30.80 on Groceries on its reference day, so a €1 Groceries envelope is over in the
-    /// current period. Cover moves the prefilled overspend from Eating out and leaves the total unchanged.
     func testCoverMovesOverspendFromAnotherEnvelope() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
@@ -183,8 +178,6 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.budget.undo"].exists, "Cover offers no Undo.")
     }
 
-    /// Creates a monthly EUR budget with the given envelopes (by default Groceries 250 and Eating out 120), checks
-    /// the read-only total and the Check group, saves, and closes the completion.
     private func createEnvelopeBudget(
         named name: String, envelopes: [(String, String)] = [("Groceries", "250"), ("Eating out", "120")],
         total expectedTotal: String = "€370.00", in app: XCUIApplication
@@ -245,7 +238,6 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         return rootMoreItemExists("native.budget.new", root: .planning, in: app)
     }
 
-    /// Ends text input with the editor Done action. Keyboard geometry has its own tests in NativeBudgetInputTests.
     private func finishInput(in app: XCUIApplication) {
         let done = app.buttons["native.budget.inputDone"]
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout)); done.tap()
@@ -263,7 +255,6 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
             NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.envelope.row."))
     }
 
-    /// The category UUID of the detail envelope row whose label starts with the category name.
     private func categoryID(of name: String, in app: XCUIApplication) -> String? {
         let prefix = "native.budget.envelope.row."
         let row = envelopeFigureRows(in: app).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
@@ -274,7 +265,6 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         return String(row.identifier.dropFirst(prefix.count))
     }
 
-    /// The destructive button of the envelope confirmation, not the row button that opened it.
     private func envelopeRemovalConfirmation(in app: XCUIApplication) -> XCUIElement {
         let identified = app.buttons.matching(identifier: "native.budget.envelope.remove.confirm").firstMatch
         if identified.waitForExistence(timeout: 2) { return identified }
@@ -289,7 +279,6 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
     }
 
-    /// The destructive button of the confirmation, not the Remove budget row that opened it.
     private func removalConfirmation(in app: XCUIApplication) -> XCUIElement {
         let identified = app.buttons.matching(identifier: "native.budget.remove.confirm").firstMatch
         if identified.waitForExistence(timeout: 2) { return identified }
@@ -298,11 +287,9 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         ).firstMatch
     }
 
-    /// Scrolls the visible list until the element is hittable, within a bounded number of swipes.
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for step in 0..<16 {
             if element.exists, element.isHittable { return }
-            // Down the list first, then back up: the element can sit above or below the visible rows.
             if step < 6 { app.swipeUp() } else { app.swipeDown() }
         }
     }

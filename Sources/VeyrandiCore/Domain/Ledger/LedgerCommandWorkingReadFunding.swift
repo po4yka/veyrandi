@@ -11,7 +11,6 @@ extension LedgerCommandWorkingRead {
         let allocation = try FundingAllocation(
             id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant),
             target: value.target, assignment: value.assignment, period: value.period)
-        // A linked goal transfer earlier in this command adds its cash to the read; nothing else can.
         let cashBook = events == sourceBook.events ? sourceBook : try provisionalCashBook()
         var records = FundingRecords()
         records.targets = sourceBook.planning.targets; records.allocations = sourceBook.planning.allocations
@@ -28,13 +27,11 @@ extension LedgerCommandWorkingRead {
 }
 
 extension LedgerBook {
-    /// A reviewed received-cash assignment reads the accepted cash snapshot, not new effects in its command.
     func requireReviewedFundingAlone(_ command: LedgerCommand) throws {
         let planUses = command.operations.filter {
             if case .reviewedPlanFundingUse = $0 { return true }
             return false
         }
-        // One plan use can draw on several allocations, so plan uses travel together and with nothing else.
         guard planUses.isEmpty || planUses.count == command.operations.count else {
             throw DomainValidationError.invalidValue("funding mutation requires separate review")
         }
@@ -55,8 +52,6 @@ extension LedgerBook {
 }
 
 extension LedgerCommandWorkingRead {
-    /// The source book with the events of this command, at the same generation, for the cash read of a linked goal
-    /// transfer.
     func provisionalCashBook() throws -> LedgerBook {
         try LedgerBook(
             spaceID: spaceID, generation: sourceBook.generation, accounts: sourceBook.accounts,
@@ -67,8 +62,6 @@ extension LedgerCommandWorkingRead {
 }
 
 extension LedgerBook {
-    /// Exactly one transfer event and one received-cash assignment: the event moves the assigned amount from another
-    /// unit of the same currency into the unit that backs the assignment, with no other component or movement.
     func isLinkedGoalTransfer(_ command: LedgerCommand) -> Bool {
         guard command.operations.count == 2, case .event(let event) = command.operations[0],
             case .receivedCashAssignment(let review) = command.operations[1],

@@ -1,7 +1,5 @@
 import XCTest
 
-/// Debt and investment reviews on the example book, which has a fixed day. Each reviewed command must save on that
-/// day, not on the day of the device clock.
 @MainActor
 final class NativeExampleCapitalTests: XCTestCase {
     func testDebtRepaymentSavesOnTheFixedDay() async {
@@ -69,7 +67,6 @@ final class NativeExampleCapitalTests: XCTestCase {
         await review("native.investment.action", save: "save", saved: "saved", in: app)
     }
 
-    /// A split is reversed with a reason; the action stays in history, marked Reversed, and the quantity returns.
     func testInvestmentSplitReversalKeepsTheActionInHistory() async {
         let app = launchLifeExample()
         openRow("native.investment.row.", in: app)
@@ -133,7 +130,6 @@ final class NativeExampleCapitalTests: XCTestCase {
         lifeTap(app.buttons[title].firstMatch, in: app)
     }
 
-    /// Pays 10 of the personal loan from Everyday and closes the sheet.
     @discardableResult private func repay(in app: XCUIApplication) async -> Bool {
         let open = app.buttons["native.debt.repay"]
         lifeReveal(open, in: app)
@@ -147,7 +143,6 @@ final class NativeExampleCapitalTests: XCTestCase {
         return true
     }
 
-    /// Buys 1 unit for €1,000 with a €2 fee from Savings and closes the sheet.
     @discardableResult private func buy(in app: XCUIApplication) async -> Bool {
         let open = app.buttons["native.investment.trade.buy"]
         lifeReveal(open, in: app)
@@ -169,8 +164,6 @@ final class NativeExampleCapitalTests: XCTestCase {
         return true
     }
 
-    /// Taps Review, then the save action of the review. The two steps fail apart: the first one prepares the command
-    /// with its clock, and the second one commits it.
     @discardableResult private func review(
         _ form: String, save: String, saved: String, in app: XCUIApplication
     ) async -> Bool {

@@ -5,8 +5,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Location level: a typed name, the current place, saved places first, then Apple Maps results. Done gives
-    /// the choice to `save`. Search and saved places work when location access is off.
     struct NativeLocationLevel<Status: View>: View {
         let removable: Bool
         let locked: Bool
@@ -123,7 +121,6 @@
                             identifier: "saved.\(place.id.rawValue.uuidString)"
                         ) {
                             resolving?.cancel()
-                            // A cancelled task does not clear its own progress, and Done must not wait for it.
                             resolving = nil
                             locating = false
                             inputChanged()
@@ -194,7 +191,6 @@
                 })
         }
 
-        /// A failed or slow search keeps the typed name, which saves without a map position.
         private func choose(_ completion: MKLocalSearchCompletion, key: String) {
             resolving?.cancel()
             locating = false
@@ -213,7 +209,6 @@
             }
         }
 
-        /// A failure keeps the typed name. Done waits at most for the time limit of the current place.
         private func useCurrentPlace() {
             resolving?.cancel()
             inputChanged()
@@ -235,7 +230,6 @@
             }
         }
 
-        /// Done waits for a chosen result, so the person gets the choice that the row shows.
         private func saveChoice() {
             saving?.cancel()
             saving = Task {
@@ -252,7 +246,6 @@
         }
     }
 
-    /// Access is asked only when the person chooses this action. Denied access removes the action.
     private struct NativeLocationCurrentRow: View {
         let off: Bool
         let locating: Bool
@@ -295,7 +288,6 @@
         }
     }
 
-    /// `shared`: the access record loads with the book and exists only after the space is shared.
     private struct NativeLocationDisclosure: View {
         let shared: Bool
 
@@ -312,7 +304,6 @@
         }
     }
 
-    /// One saved place or one Apple Maps result of the Location level.
     private struct NativeRecordLocationChoice: View {
         let title: String
         let detail: String?
@@ -348,7 +339,6 @@
         }
     }
 
-    /// Apple Maps completions for the typed text. Nothing is sent until the person types.
     @MainActor @Observable
     final class NativePlaceSearch: NSObject, MKLocalSearchCompleterDelegate {
         private(set) var completions: [MKLocalSearchCompletion] = []

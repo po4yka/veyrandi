@@ -1,11 +1,8 @@
 import Foundation
 import VeyrandiApplication
 
-/// OpenAI Responses API. Storage of the response is off; OpenAI still keeps abuse-monitoring logs up to 30 days.
 struct OpenAIResponsesAdapter: NativeAIAdapter {
     let provider = NativeAIProvider.openAI
-    /// The models list reports no capabilities, so the catalog keeps known text model families with structured
-    /// output and drops the special-purpose models.
     static let allowedPrefixes = ["gpt-6", "gpt-5", "gpt-4.1", "gpt-4o"]
     static let reasoningPrefixes = ["gpt-6", "gpt-5"]
     static let excludedParts = [
@@ -24,7 +21,6 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
             body: try Self.body(body))
     }
 
-    /// The same input, instructions, and schema as the generation, so the count includes their tokens.
     func countRequest(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest? {
         .init(
             method: .post, url: try Self.url("https://api.openai.com/v1/responses/input_tokens"),
@@ -40,7 +36,6 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
             "model": request.model, "instructions": request.instructions, "input": request.input,
             "text": ["format": format],
         ]
-        // The task selects and copies values, so reasoning models use a low effort; older models take no effort.
         if Self.reasoningPrefixes.contains(where: { request.model.hasPrefix($0) }) {
             body["reasoning"] = ["effort": "low"]
         }
@@ -105,7 +100,6 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
         }
     }
 
-    /// A 429 is a billing stop or a short rate limit; only the rate limit can retry.
     private static func limit(_ code: String) -> NativeAIFailure {
         if code.contains("insufficient_quota") || code.contains("credit_balance") { return .creditExhausted }
         if code.contains("spend_limit") || code.contains("usage_limit") { return .spendLimit }

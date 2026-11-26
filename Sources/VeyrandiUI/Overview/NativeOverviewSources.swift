@@ -8,7 +8,6 @@
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let eventIDs: Set<EntityID<LedgerEvent>>
         let title: String
-        /// The category of a category page, for its title chip. The Other group has none.
         var category: OverviewRoute.CategorySelector?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -37,7 +36,6 @@
                 if events.isEmpty {
                     Text.shell("No matching records").lumenListRow(.only)
                 }
-                // The record rows state their place, so the list stays lazy.
                 ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
                     NavigationLink(
                         value: ShellRoute.transactionEvent(
@@ -79,7 +77,6 @@
                                 dayLabel(day)
                             }
                         } else {
-                            // The month list selects the day on the daily chart, which offers the records of the day.
                             Button {
                                 snapshots?.selectedDay = day.date
                                 dismiss()
@@ -106,9 +103,6 @@
             }
         }
     }
-    /// The Overview Accounts card: a wallet list of the active accounts, grouped by account type. Each account has
-    /// its own color on its monogram; the balances align in one column at the trailing edge. A pressed row shows a
-    /// raised cell.
     struct NativeOverviewAccounts: View {
         let snapshot: NativeOverviewSnapshot
         let onAddAccount: () -> Void
@@ -116,10 +110,8 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @ScaledMetric(relativeTo: .body) private var scaledMarkSide: CGFloat = 40
-        /// The monogram side; it stops growing with the monogram (`LumenAccountMonogram.largest`).
         private var markSide: CGFloat { min(scaledMarkSide, 54) }
 
-        /// One account type and its active accounts, in the stored order. Units without an account come last.
         private struct AccountGroup: Identifiable {
             let type: AccountType?
             let units: [AccountUnit]
@@ -128,7 +120,6 @@
 
         private func groups(_ book: LedgerBook) -> [AccountGroup] {
             let units = book.units.filter { $0.metadata.state.isActive }
-            // Hidden mode numbers the accounts in the stored order, so it keeps that order and shows no type.
             if hidden { return [AccountGroup(type: nil, units: units)] }
             let types = Dictionary(book.accounts.map { ($0.id, $0.type) }, uniquingKeysWith: { first, _ in first })
             let order: [AccountType?] = AccountType.allCases.map(Optional.some) + [nil]
@@ -158,7 +149,6 @@
             }
         }
 
-        /// The name of an account type and a hairline to the trailing edge, so that a group reads as one shelf.
         private func groupHeader(_ type: AccountType) -> some View {
             HStack(spacing: 10) {
                 Text.shell(LocalizedStringKey(type.rawValue.capitalized))
@@ -180,7 +170,6 @@
             .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
         }
 
-        /// The last wallet slot: a dashed mark with a plus, in the place of the next account.
         private var addAccount: some View {
             Button(action: onAddAccount) {
                 HStack(spacing: 12) {
@@ -210,7 +199,6 @@
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        /// The runway day whose rows the card shows; `nil` shows the next three rows.
         @State private var selectedDay: FinancialDate?
 
         private var rows: [NativeOverviewUpcoming] {
@@ -330,7 +318,6 @@
             return .subscription(plan.subscription, in: book)
         }
 
-        /// A scheduled charge shows the ring; a future-dated record keeps the filled tile (DESIGN.md section 5).
         @ViewBuilder private var mark: some View {
             if let id = item.eventID, let book = ledger.book, let event = book.events.first(where: { $0.id == id }) {
                 NativeEntityMark(identity: .record(event, in: book))
@@ -383,8 +370,6 @@
                 .font(.footnote).foregroundStyle(Lumen.secondaryInk)
         }
 
-        /// The due cue: "Today", "Tomorrow", "In 3 days", or the date of a day a week or more away. Today and
-        /// tomorrow take the tint.
         @ViewBuilder private var when: some View {
             let today = NativeFinancialDay.current(referenceDate)
             if let relative = NativeUpcomingDay.relative(item.date, today: today, locale: locale) {

@@ -3,9 +3,6 @@ import Testing
 import VeyrandiCore
 
 struct DepositCompoundingScaleTests {
-    /// 1000 USD at 5 percent a year, ACT/365, credited every day for three years (1095 capitalizations).
-    /// Compounding every day gives about 1161.82. The `.timeLimit` trait is the only time guard: it is far above the
-    /// cost of crediting interest in minor units and far below the cost of an unrounded exact balance.
     @Test(.timeLimit(.minutes(1))) func threeYearsOfDailyCapitalizationStayBounded() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let agreement = try DepositAgreement(

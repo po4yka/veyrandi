@@ -1,8 +1,5 @@
 import VeyrandiCore
 
-/// Maps category and group cells. A category is `Group:Category` in one cell, or a Category cell with a Group
-/// column. An existing category is used as it is; a group applies to new categories only. A group is a parent
-/// category: an existing one by name, or a new one that the commit creates.
 struct NativeImportCatalogPlanner {
     struct Entry {
         let group: String?
@@ -50,7 +47,6 @@ struct NativeImportCatalogPlanner {
         var directions: [String: Set<Bool>] = [:]
         var first: [String: Entry] = [:]
         var groups: [String: [String]] = [:]
-        // Ready rows come first, so a failed or excluded row never decides the name or the group.
         let ordered =
             rows.indices.filter { rows[$0].state == .ready } + rows.indices.filter { rows[$0].state != .ready }
         for index in ordered {
@@ -89,7 +85,6 @@ struct NativeImportCatalogPlanner {
         }
     }
 
-    /// Existing categories that a row named under another group; their group does not change.
     func keptCategories(_ rows: [NativeImportRow]) -> [String] {
         var names: [String] = []
         for (index, row) in rows.enumerated() {

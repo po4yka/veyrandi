@@ -6,7 +6,6 @@ import Vision
 import XCTest
 
 enum NativeExactValuePixels {
-    /// Reads the entire measured title crop, then returns only its actual observed glyph pixels.
     @MainActor static func completeLightText(
         _ expected: String, in image: CGImage, orientation: CGImagePropertyOrientation
     ) throws -> CGImage {
@@ -19,8 +18,6 @@ enum NativeExactValuePixels {
         brightness.sort()
         let median = try XCTUnwrap(brightness.isEmpty ? nil : brightness[brightness.count / 2])
         XCTAssertEqual(nonopaque, 0, "The actual rendered title canvas must be opaque.")
-        // This is a check of the appearance before OCR, not of contrast. The neutral light of a pushed page is
-        // behind the title (measured 227), so the canvas is light, not white; a dark canvas is below 50.
         XCTAssertGreaterThan(median, 200, "The actual title canvas must be light before OCR.")
         retainInterval(
             XCTAttachment(string: "Median opaque sRGB channel mean: \(median); nonopaque pixels: \(nonopaque)"),
@@ -62,7 +59,6 @@ enum NativeExactValuePixels {
         return try XCTUnwrap(image.cropping(to: crop), "The complete observed native title needs actual pixels.")
     }
 
-    /// Dates remain exact; only the single interval delimiter has two possible OCR spellings.
     @MainActor static func dateInterval(_ expected: String, in image: CGImage) throws {
         retainInterval(XCTAttachment(image: UIImage(cgImage: image)), name: "Original complete date interval pixels")
         let request = VNRecognizeTextRequest()
@@ -98,7 +94,6 @@ enum NativeExactValuePixels {
         ]
         for (index, box) in (boxes + [observation.boundingBox]).enumerated() {
             let pixels = try glyphs(in: image, box: box)
-            // The interval is on the veil, which is not one flat color: the reading is the ink of the line.
             let ratio = try XCTUnwrap(
                 ShellPixelContrast.inkRatio(rgba: try rgba(pixels)), "Each component needs pixels to measure.")
             retainInterval(XCTAttachment(image: UIImage(cgImage: pixels)), name: components[index] + " actual glyphs")
@@ -149,7 +144,6 @@ enum NativeExactValuePixels {
             {
                 boxes.append(rectangle.boundingBox)
             } else if ShellTextReading.commaSpacing(candidate.string) == ShellTextReading.commaSpacing(expected) {
-                // Vision can leave out the space after a comma on the veil; the observation is the whole value.
                 boxes.append(observation.boundingBox)
             }
         }
@@ -168,7 +162,6 @@ enum NativeExactValuePixels {
         return try glyphs(in: recognized.image, box: box)
     }
 
-    /// The exact native label identifies a complete caption; this observation excludes row decorations.
     static func textLeaf(in image: CGImage) throws -> CGImage {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
@@ -180,7 +173,6 @@ enum NativeExactValuePixels {
         return try glyphs(in: image, box: observation.boundingBox)
     }
 
-    /// Actual coverage supplies membership; all measured colors remain from the whole original native screenshot.
     static func glyphContrast(in image: CGImage, coverage: CGImage) throws -> ShellPixelContrast.GlyphReading {
         _ = try XCTUnwrap(
             image.width == coverage.width && image.height == coverage.height ? true : nil,
@@ -225,10 +217,6 @@ enum NativeExactValuePixels {
 }
 
 extension NativeExactValuePixels {
-    /// The contrast check of a page on the veil (docs/testing.md, "Contrast on the veil"). The system contrast
-    /// audit gives wrong reports on a translucent surface, so each visible text of the content is measured from
-    /// its own pixels, one line at a time, with the floor of 4.5:1. A text with no readable line fails. A button
-    /// with a symbol and no text has no line and is not measured; a disabled control is not measured.
     @MainActor static func assertVeilTextContrast(
         in content: XCUIElement, app: XCUIApplication, name: String, file: StaticString = #filePath,
         line: UInt = #line
@@ -265,7 +253,6 @@ extension NativeExactValuePixels {
             XCTAttachment(string: readings.joined(separator: "\n")), name: name + " pixel contrast of each text")
     }
 
-    /// The crop of each line of text that Vision reads in the image.
     private static func textLines(in image: CGImage) -> [CGImage] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
@@ -274,7 +261,6 @@ extension NativeExactValuePixels {
         return (request.results ?? []).compactMap { try? glyphs(in: image, box: $0.boundingBox) }
     }
 
-    /// Detects all text without expected words and returns final boxes on the matching original-pixel crop.
     @MainActor static func observedText(
         in image: CGImage, orientation: CGImagePropertyOrientation, source: UIImage, request: VNRecognizeTextRequest
     ) throws -> (image: CGImage, observations: [VNRecognizedTextObservation]) {

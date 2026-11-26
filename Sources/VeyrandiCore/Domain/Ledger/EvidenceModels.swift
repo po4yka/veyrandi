@@ -99,7 +99,6 @@ public struct EvidenceLink: Hashable, Sendable {
         self.relation = relation
     }
 
-    /// Checks that each evidence, target and relation triple is linked once.
     public static func validateUnique(_ links: [EvidenceLink]) throws {
         guard Set(links).count == links.count else {
             throw DomainValidationError.invalidValue("duplicate evidence link")
@@ -129,8 +128,6 @@ public struct AttachmentDescriptor: Hashable, Sendable {
         self.retention = retention
     }
 
-    /// Opaque reference of 1 to 128 ASCII letters, digits, hyphens and underscores; lowercase `type/subtype`
-    /// media type; SHA-256 checksum as 64 lowercase hex digits.
     private static func isValid(blobReference: String, contentType: String, checksum: String) -> Bool {
         let lower = Set("abcdefghijklmnopqrstuvwxyz0123456789")
         let referenceCharacters = lower.union("ABCDEFGHIJKLMNOPQRSTUVWXYZ-_")
@@ -169,7 +166,6 @@ public struct AttachmentLink: Hashable, Sendable {
         self.target = target
     }
 
-    /// Checks that each attachment and target pair is linked once.
     public static func validateUnique(_ links: [AttachmentLink]) throws {
         guard Set(links).count == links.count else {
             throw DomainValidationError.invalidValue("duplicate attachment link")

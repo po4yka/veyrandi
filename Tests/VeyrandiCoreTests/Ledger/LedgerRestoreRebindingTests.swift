@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import VeyrandiCore
 
-/// A restore gives every record and reference a new identity in the destination space and keeps all values.
 @Suite("Ledger restore rebinding of templates and investments")
 struct LedgerRestoreRebindingTests {
     private let source = SpaceID()
@@ -70,7 +69,6 @@ struct LedgerRestoreRebindingTests {
         #expect(associations.place?.spaceID == destination)
     }
 
-    /// An asset with a quote and one corporate action of each kind, and a holding with every record kind.
     private struct Investment {
         let asset: InvestmentAsset
         let holding: InvestmentHoldingPlan
@@ -201,7 +199,6 @@ struct LedgerRestoreRebindingTests {
         #expect(restored.position.account == scoped(mapper.id(value.account.id)))
         #expect(restored.position.basis == value.holding.position.basis)
         #expect(restored.costCurrency == .eur)
-        // The quantity adjustment of the asset names the restored position.
         #expect(
             asset.actions[2].kind
                 == .quantityAdjustment(

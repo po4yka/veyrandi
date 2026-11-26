@@ -89,14 +89,12 @@ struct NativeBudgetCoverTests {
             input, source: groceries, amount: fixture.eur("5"), read: read, deviceID: fixture.device,
             at: fixture.instant, cutoff: fixture.today)
         let moved = try fixture.applying(first.prepared, to: read, at: fixture.instant)
-        // The read of the first Cover has 1.90 left in Groceries.
         let again = NativeBudgetCoverInput(plan: first.prepared.plan, period: period, destination: eatingOut)
         #expect(throws: DomainValidationError.outOfRange("budget envelope remaining")) {
             try NativeBudgetCoverPreparation.prepare(
                 again, source: groceries, amount: fixture.eur("5"), read: moved, deviceID: fixture.device,
                 at: fixture.instant, cutoff: fixture.today)
         }
-        // The prepared command names the earlier revision, so it cannot apply on the newer book.
         #expect(throws: DomainValidationError.conflict) {
             try moved.ledger.applying(
                 NativeBudgetCoverPreparation.prepare(

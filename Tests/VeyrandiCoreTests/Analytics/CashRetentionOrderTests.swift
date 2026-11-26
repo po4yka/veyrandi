@@ -9,7 +9,6 @@ struct CashRetentionOrderTests {
     @Test func aSpendEnteredBeforeTheSameDayReceiptIsStillFundedByIt() throws {
         var book = try CashRetentionBook()
         let unit = try book.addUnit()
-        // The spend was recorded first and its identifiers sort first.
         let spend = try book.event(.expense, "-60", unit: unit, day: 5, recorded: 1, id: low, movementID: low)
         let income = try book.event(.income, "100", unit: unit, day: 5, recorded: 2, id: high, movementID: high)
         for events in [[spend, income], [income, spend]] {

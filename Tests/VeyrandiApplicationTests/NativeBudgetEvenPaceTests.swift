@@ -2,10 +2,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The budget projection reads the even pace from the planned payments of the period. Each expected value is
-/// calculated by hand from the amounts of the test.
 struct NativeBudgetEvenPaceTests {
-    /// A 400 EUR September budget for every expense, rent of 100 EUR planned on the 5th, and `spent` on the 2nd.
     private func pace(spent: String, rentDay: Int = 5) throws -> NativeBudgetPace {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.plan(limit: "400")
@@ -35,7 +32,6 @@ struct NativeBudgetEvenPaceTests {
     }
 
     @Test func theRentCountsOnItsDayAndTheRestSpreadsByDay() throws {
-        // 100 by the 10th and 300 × 10 / 30 spread: 200.00, half of the limit.
         let even = try #require(try pace(spent: "200").even)
         #expect(even.amount?.money == (try Money("200.00", currency: .eur)))
         #expect(even.share == 0.5)

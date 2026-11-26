@@ -1,8 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The status banner of the last budget write on Planning: the text, one 44 pt action, and a dismiss. It has no
-    /// timer. VoiceOver hears the text and then lands on the action.
     struct NativeBudgetUndoBanner: View {
         let notice: NativeBudgetUndoNotice
         @Environment(NativeLedgerSession.self) private var ledger

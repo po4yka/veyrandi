@@ -8,7 +8,6 @@ public struct NativeBudgetEvaluation: Hashable, Sendable {
     }
 }
 
-/// A displayed budget and its financial inputs must belong to one accepted read.
 public enum NativeBudgetAnalysis {
     public static func displayAmount(_ quantity: ExactQuantity) throws -> QuantizedMoney {
         guard case .money(let currency) = quantity.unit else {

@@ -1,6 +1,5 @@
 import XCTest
 
-/// The installed page with synthetic Store states. A release build has no fixture.
 @MainActor
 final class NativeAccessUITests: XCTestCase {
     func testSettingsReachesEachPurchaseStateAndRestore() async {

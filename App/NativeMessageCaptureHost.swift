@@ -3,8 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// Turns waiting bank messages and shared text of the open book into unsaved drafts and opens the last one for
-/// review. A message whose drafts cannot be saved waits for the next launch. Isolated test stores read no message.
 struct NativeMessageCaptureHost: ViewModifier {
     let ledger: NativeLedgerSession?
     let shell: ShellState
@@ -16,8 +14,6 @@ struct NativeMessageCaptureHost: ViewModifier {
     func body(content: Content) -> some View {
         content.task(id: Trigger(basis: ledger?.financialRead?.basis, active: phase == .active)) {
             guard enabled, phase == .active else { return }
-            // One run at a time, and each run ends: a restarted task must not read a message that the earlier run
-            // has saved as drafts and not yet removed from the inbox.
             let earlier = work
             let run = Task {
                 await earlier?.value
@@ -42,7 +38,6 @@ struct NativeMessageCaptureHost: ViewModifier {
         let units = book.units.filter { $0.metadata.state.isActive }
         let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current)
         guard let today else { return }
-        // The day a message came is a Gregorian day, also when the device shows another calendar.
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         var last: UUID?
@@ -50,7 +45,6 @@ struct NativeMessageCaptureHost: ViewModifier {
         for pending in mine {
             do {
                 guard let request = try store.claim(pending.id, for: book.spaceID.rawValue) else { continue }
-                // A message without an amount has nothing to review, so it leaves the inbox.
                 guard
                     let accepted = try? request.drafts(
                         in: book, unit: units.count == 1 ? units.first : nil, today: today, locale: locale,

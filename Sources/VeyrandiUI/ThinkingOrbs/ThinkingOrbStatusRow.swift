@@ -1,6 +1,5 @@
 public import SwiftUI
 
-/// Readable status for caller-owned work. Removing this row never waits for motion.
 public struct ThinkingOrbStatusRow: View {
     private let state: ThinkingOrbState
     private let label: LocalizedStringResource
@@ -8,7 +7,6 @@ public struct ThinkingOrbStatusRow: View {
     private let onCancel: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
-    /// Distance from the first baseline to the orb center. It follows the body text size.
     @ScaledMetric(relativeTo: .body) private var orbBaselineOffset = 5.0
 
     public init(
@@ -22,7 +20,6 @@ public struct ThinkingOrbStatusRow: View {
     }
 
     public var body: some View {
-        // One layout keeps one orb identity, so a layout change does not reset its phase.
         OrbStatusLayout(accessibilitySize: dynamicTypeSize.isAccessibilitySize) {
             status
             cancel
@@ -51,14 +48,12 @@ public struct ThinkingOrbStatusRow: View {
                 Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
             }
             .buttonStyle(.bordered)
-            // The large native size is at least 44 points tall at every text size.
             .controlSize(.large)
             .accessibilityIdentifier("orb.cancel")
         }
     }
 }
 
-/// Places Cancel after the status when both fit on one line, and below it otherwise.
 struct OrbStatusLayout: Layout {
     static let horizontalSpacing: CGFloat = 12
     static let verticalSpacing: CGFloat = 8

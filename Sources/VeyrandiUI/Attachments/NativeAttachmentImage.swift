@@ -3,11 +3,8 @@ import ImageIO
 import UniformTypeIdentifiers
 import VeyrandiApplication
 
-/// Prepares a photo for an attachment: the orientation applied, an optional crop, at most 2,400 pixels on the long
-/// side, and JPEG, so every photo fits the size limit and no location or camera metadata is kept.
 enum NativeAttachmentImage {
     static let maximumPixels = 2_400
-    /// A picked image file is read only up to this size before it is converted.
     static let readLimit = 64 * 1024 * 1024
 
     static func jpeg(_ data: Data, crop: NativeCaptureCrop = .full) -> Data? {
@@ -33,14 +30,11 @@ enum NativeAttachmentImage {
         return CGImageDestinationFinalize(destination) ? output as Data : nil
     }
 
-    /// The content and type of a picked file: a photo becomes JPEG, a PDF stays as it is.
     static func prepared(_ data: Data, type: UTType?) -> (Data, String)? {
         if type?.conforms(to: .pdf) == true { return (data, NativeAttachmentContent.pdf) }
         return jpeg(data).map { ($0, NativeAttachmentContent.jpeg) }
     }
 
-    /// Reads and prepares a picked file away from the main actor. A PDF must fit the attachment limit as it is;
-    /// a photo only needs to fit after conversion.
     @concurrent
     static func file(_ url: URL) async throws -> (Data, String) {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -59,11 +53,9 @@ enum NativeAttachmentImage {
         return prepared
     }
 
-    /// Converts picked photo data away from the main actor.
     @concurrent
     static func photo(_ data: Data, crop: NativeCaptureCrop = .full) async -> Data? { jpeg(data, crop: crop) }
 
-    /// A small preview, made away from the main actor without decoding the whole image.
     @concurrent
     static func thumbnail(_ data: Data, pixels: Int) async -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }

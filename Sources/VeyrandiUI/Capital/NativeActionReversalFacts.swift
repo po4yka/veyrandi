@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The reviewed effect of one corporate action reversal: the reason, the quantity after, and the account
-    /// balances after the cash of a distribution leaves.
     struct NativeActionReversalFacts: View {
         let value: NativeActionReversalPrepared
         let locale: Locale

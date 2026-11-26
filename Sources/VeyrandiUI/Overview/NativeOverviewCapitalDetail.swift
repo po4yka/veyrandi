@@ -61,10 +61,6 @@
         }
     }
 
-    /// The Net worth detail: the figures of today with the balance bar, the change rows of the selected month, the
-    /// history chart with its readout and range control, and the Snapshots list. A chart mark and a list row
-    /// select the same snapshot and open the same detail, a route that names the day and that the page resolves
-    /// from the published result; Show as list moves to the Snapshots list.
     struct NativeOverviewCapitalHistory: View {
         let snapshot: NativeOverviewSnapshot
         @Environment(NativeLedgerSession.self) private var ledger
@@ -92,7 +88,6 @@
                         }
                     }
                     .lumenListRows()
-                    // This section states the place of each row, so its identifier stays the target of the scroll.
                     NativeNetWorthSnapshotsSection(
                         history: history, selection: $selection, open: showSnapshot, focus: $snapshotsFocused
                     )
@@ -153,13 +148,10 @@
             }
         }
 
-        /// Pushes the detail of the snapshot of `day`.
         private func showSnapshot(_ day: FinancialDate) {
             shell.open(ledger.spaceID.overviewRoute(.capitalSnapshot(day)))
         }
 
-        /// The Snapshots list is the list equivalent of the chart, so this moves the view and the VoiceOver focus
-        /// to it. Reduce Motion scrolls at once.
         private func showList(_ proxy: ScrollViewProxy) {
             withAnimation(reduceMotion ? nil : Motion.settle()) {
                 proxy.scrollTo(Self.snapshotsID, anchor: .top)

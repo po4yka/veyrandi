@@ -47,7 +47,6 @@ import VeyrandiCore
     }
 }
 
-// F809: the warranty boundary cases are in WarrantyReviewTests.
 extension HabitWarrantyTests {
     private func avoided(_ fixture: HabitReviewFixture, _ offsets: [Int]) throws -> [HabitOccurrence] {
         try offsets.map { try fixture.occurrence($0, .avoided(estimatedCost: nil)) }
@@ -61,7 +60,6 @@ extension HabitWarrantyTests {
         let rest = try avoided(fixture, [2])
         let withLink = try fixture.calculate(fixture.read(occurrences: [linked] + rest, events: [event]))
         #expect(withLink.value?.consumed == 1)
-        // Slot 1 has no record, so its unrecorded outcome is the only gap.
         #expect(withLink.gaps == ["habit-unrecorded-outcome"])
         let withoutLink = try fixture.calculate(fixture.read(occurrences: [unlinked, linked] + rest, events: [event]))
         #expect(withoutLink.value?.consumed == 2)

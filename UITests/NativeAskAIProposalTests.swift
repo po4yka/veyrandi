@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// Tag and account proposals over the controlled model, and the names that a cloud request sends.
 extension NativeEntryTests {
     private func openAskAIPage(_ app: XCUIApplication) {
         app.shellRootControl(.analytics).tap()
@@ -9,7 +8,6 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
     }
 
-    /// One record from the capture example and a "Trip" tag in the catalog.
     private func launchWithRecordAndTag(_ extra: [String] = ["-native-test-analysis", "ready"]) async
         -> XCUIApplication
     {
@@ -64,7 +62,6 @@ extension NativeEntryTests {
 
     func testAnAccountMoveShowsBothBalanceChangesBeforeApply() async {
         let app = await launchWithRecordAndTag()
-        // A second euro account to move the record to.
         let addAccount = app.buttons["native.accounts.add"]
         revealNativeOverview(addAccount, in: app)
         addAccount.tap()
@@ -80,8 +77,6 @@ extension NativeEntryTests {
         let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         app.buttons["native.setup.save"].tap()
-        // The Overview is in the tree behind the setup sheet, so its existence does not show that the sheet closed.
-        // A tab tap while the sheet closes is lost.
         XCTAssertTrue(
             app.buttons["native.setup.save"].waitForNonExistence(timeout: shellTimeout),
             "The account setup must close after Save.")

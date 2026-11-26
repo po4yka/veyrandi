@@ -2,8 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// Current and target weights of the held assets. An adjustment estimate exists only when every price is known, the
-/// total is positive, and the targets total 100 percent.
 public struct NativePortfolioReview: Hashable, Sendable {
     public enum State: Hashable, Sendable { case ready, missingPrices, zeroTotal, incompleteTargets }
     public struct Line: Hashable, Sendable {
@@ -137,7 +135,6 @@ public struct NativePortfolioTargetsPrepared: Hashable, Sendable {
     public let preparedAt: Date
 }
 
-/// Saves all changed allocation targets as one command, so a retry cannot apply a part of them.
 public enum NativePortfolioTargetsPreparation {
     public struct Request: Sendable {
         public let targets: [EntityID<Asset>: ExactDecimal?]

@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @Suite("Cash budget funding commands")
 struct CashBudgetFundingCommandTests {
-    /// A two-period cash budget funded from envelope target `funded`, with a second envelope target `other`.
     private struct Scenario {
         let fixture: BudgetEnvelopeFixture
         let funded: FundingTarget
@@ -12,7 +11,6 @@ struct CashBudgetFundingCommandTests {
         let plan: BudgetPlan
         let book: LedgerBook
 
-        /// `period` selects the budget period that the allocation of 100.00 funds.
         init(fundedPeriod period: Int) throws {
             fixture = try BudgetEnvelopeFixture(mode: .cashAssignment)
             funded = try FundingTarget(
@@ -34,7 +32,6 @@ struct CashBudgetFundingCommandTests {
             .init(spaceID: fixture.space, id: target.id)
         }
 
-        /// Applies the same budget with a schedule of `days` and the given funding target.
         func apply(days: Int = 27, target: FundingTarget? = nil, digest: String) throws -> LedgerBook {
             let next = try BudgetPlan.make(
                 budget: plan.budget, schedule: fixture.schedule(limit: nil, days: days), retaining: plan,

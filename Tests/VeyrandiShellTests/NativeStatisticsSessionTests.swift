@@ -16,7 +16,6 @@ private actor MemoryStatisticsStore: NativeStatisticsStore {
     }
 }
 
-/// Counts the reads of each source; `failing` sources throw.
 private actor CountingReader: NativeStatisticalSourceReader {
     var reads: [NativeStatisticalSource] = []
     var failing: Set<NativeStatisticalSource> = []
@@ -30,7 +29,6 @@ private actor CountingReader: NativeStatisticalSourceReader {
     }
 }
 
-/// Runs `during` inside the read, before it answers.
 private final class HookReader: NativeStatisticalSourceReader, @unchecked Sendable {
     var during: (@MainActor () async -> Void)?
     func latest(_ source: NativeStatisticalSource, geography: String) async throws -> NativeStatisticalTable {
@@ -54,7 +52,6 @@ struct NativeStatisticsSessionTests {
         #expect(await session.turnOn(.geostat, geography: "GE"))
         #expect(await reader.reads == [.geostat])
         #expect(session.value?.state(.geostat)?.table?.year == 2025)
-        // Read today already: no second request.
         await session.refreshIfOld()
         #expect(await reader.reads == [.geostat])
         #expect(await session.turnOff(.geostat))

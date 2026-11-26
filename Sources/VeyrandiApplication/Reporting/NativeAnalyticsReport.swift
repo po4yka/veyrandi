@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// The filters of the Categories report. A custom range lives here, not in the Week, Month, and Year control.
 public struct NativeAnalyticsFilter: Hashable, Sendable {
     public var period: FinancialDateRange?
     public var account: EntityID<Account>?
@@ -50,7 +49,6 @@ public struct NativeAnalyticsInput: Hashable, Sendable {
     }
 }
 
-/// Which figures of a report or a row are not exact: each one reads only the records that make that figure.
 public struct NativeAnalyticsEstimate: Hashable, Sendable {
     public let income: Bool
     public let expense: Bool
@@ -75,7 +73,6 @@ public struct NativeAnalyticsEstimate: Hashable, Sendable {
     }
 }
 
-/// One By week or By day row. A figure is `nil` when a source of that row has no accepted value.
 public struct NativeAnalyticsPeriodRow: Hashable, Sendable {
     public let period: FinancialDateRange
     public let income: ExactQuantity?
@@ -85,7 +82,6 @@ public struct NativeAnalyticsPeriodRow: Hashable, Sendable {
     public let events: [EntityID<LedgerEvent>]
 }
 
-/// `expense` is `nil` when a record of the account has no accepted value.
 public struct NativeAnalyticsAccountRow: Hashable, Sendable {
     public let accountID: EntityID<Account>
     public let name: String
@@ -94,7 +90,6 @@ public struct NativeAnalyticsAccountRow: Hashable, Sendable {
     public let events: [EntityID<LedgerEvent>]
 }
 
-/// The change of one category between the two compared weeks.
 public struct NativeAnalyticsContribution: Hashable, Sendable {
     public let categoryID: EntityID<VeyrandiCore.Category>?
     public let name: String?
@@ -105,7 +100,6 @@ public struct NativeAnalyticsContribution: Hashable, Sendable {
     public let events: [EntityID<LedgerEvent>]
 }
 
-/// The last two complete weeks of a Month or Year scope. It exists only when both weeks have exact expense.
 public struct NativeAnalyticsWeekComparison: Hashable, Sendable {
     public let first: FinancialDateRange
     public let second: FinancialDateRange
@@ -159,7 +153,6 @@ public enum NativeAnalyticsProjection {
     private static func report(
         _ input: NativeAnalyticsInput, period: FinancialDateRange, selection: FinancialReportSelection = .init()
     ) throws -> FinancialCalculationResult<FinancialReport> {
-        // A period that ends after today keeps its future-dated records, so the stepper never reaches an empty report.
         try NativeFinancialReport.calculate(
             read: input.read, query: .init(period: period, selection: selection), cutoff: max(input.today, period.end),
             reportingCurrency: input.reportingCurrency, rates: input.rates)
@@ -187,7 +180,6 @@ public enum NativeAnalyticsProjection {
         }.map(\.row)
     }
 
-    /// Newest first. Every covered day or week has a row, so an empty period reads as empty, not as missing.
     private static func rows(
         report: FinancialReport, input: NativeAnalyticsInput, covered: FinancialDateRange, days: Bool
     ) throws -> [NativeAnalyticsPeriodRow] {
@@ -226,11 +218,9 @@ public enum NativeAnalyticsProjection {
 
     private static func comparison(_ input: NativeAnalyticsInput) throws -> NativeAnalyticsWeekComparison? {
         let status = input.scope.status(today: input.today)
-        // The weeks belong to the scope; a custom period can lie outside them.
         guard input.scope.range != .week, status != .upcoming, input.filter.period == nil else { return nil }
         let selection = input.filter.selection(in: input.read.ledger.spaceID)
         let covered = input.scope.period
-        // Today has not ended, so the last whole week ends before it in a period in progress.
         let last = status == .inProgress ? try input.today.adding(days: -1) : covered.end
         var start = try NativeAnalyticsScope.weekStart(of: last, firstWeekday: input.scope.firstWeekday)
         if try start.adding(days: 6) > last { start = try start.adding(days: -7) }
@@ -259,7 +249,6 @@ public enum NativeAnalyticsProjection {
         )
     }
 
-    /// Largest change first. A category that did not change adds nothing to the explanation and has no row.
     private static func contributions(
         first: [NativeOverviewCategory], second: [NativeOverviewCategory], zero: ExactQuantity
     ) throws -> [NativeAnalyticsContribution] {

@@ -3,7 +3,6 @@ public import Foundation
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Keychain-bound local operational storage. It is not a portable backup or a recovery authority.
 public struct CryptoKitDataOperationalProtection: NativeDataOperationalProtection {
     let keys: any NativeDataOperationalKeyStore
     private static let maximum = NativeBackupLimits.retainedBytes

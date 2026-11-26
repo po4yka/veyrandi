@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// A US dollar amount of the AI cost views. It keeps up to six decimals, because one request can cost less
-    /// than a cent. Hidden mode masks it.
     struct NativeAIDollars {
         let hidden: Bool
         let locale: Locale
@@ -12,9 +10,7 @@
             hidden ? "••••" : "$" + value.formatted(.number.precision(.fractionLength(0...6)).locale(locale))
         }
 
-        /// The date and the source of dated prices.
         func source(_ pricing: NativeAIPricing) -> LocalizedStringKey {
-            // The table date is a calendar day in UTC; a model list is dated in the device time zone.
             var style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
             if pricing.source == .priceTable, let utc = TimeZone(identifier: "UTC") { style.timeZone = utc }
             let date = pricing.listedAt.formatted(style)
@@ -25,8 +21,6 @@
         }
     }
 
-    /// What the provider reported for a request: tokens and its charge. Without a reported charge, the charge is
-    /// calculated from the reported tokens and labeled as calculated, never as the provider's charge.
     struct NativeAIUsageText: View {
         let usage: NativeAIUsage
         @Environment(\.amountsHidden) private var hidden
@@ -54,13 +48,11 @@
         }
     }
 
-    /// The use of one cloud run: the app's estimate before the send and what the provider reported, kept apart.
     struct NativeAIRunUsage: View {
         let record: NativeAnalysisRecord
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
-        /// The estimate that the run kept at its review, at the prices of that time.
         private var estimate: Decimal? { record.prepared.estimateUSD }
 
         var body: some View {
@@ -84,8 +76,6 @@
         }
     }
 
-    /// The highest likely charge before a request. After the provider counts the input, the input part is exact
-    /// and only the output stays an upper bound.
     struct NativeAIEstimateText: View {
         let pricing: NativeAIPricing?
         let inputBytes: Int
@@ -96,7 +86,6 @@
         var body: some View {
             let dollars = NativeAIDollars(hidden: hidden, locale: locale)
             let output = NativeAIStructuredRequest.outputTokens
-            // Outside the group, so the group identifier does not replace this one.
             if let inputTokens {
                 Text.shell("Counted input tokens: \(inputTokens)")
                     .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
@@ -124,7 +113,6 @@
         }
     }
 
-    /// The use of one provider this month, as this device recorded it.
     struct NativeAIUsageTotalText: View {
         let total: NativeAIUsageTotal
         @Environment(\.amountsHidden) private var hidden

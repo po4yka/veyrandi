@@ -15,7 +15,6 @@
                 authorDeviceID: ledger.deviceID)
         }
 
-        /// After an unknown outcome only the original operation can go on, and it writes one record.
         @Test func unknownOutcomeRetriesTheSamePreparedCommandOnce() async throws {
             let (entry, repository, _) = try await NativeEntrySessionTests().harness()
             let ledger = entry.ledger
@@ -30,7 +29,6 @@
             #expect(commit.failure == .unknownOutcome)
             #expect(commit.locked)
 
-            // A second Done goes to the original operation and prepares nothing new.
             await repository.setFailures(acknowledgement: false, read: false)
             let second = await commit.submit(ledger: ledger) { _, instant, _ in
                 prepared += 1
@@ -46,7 +44,6 @@
             #expect(Set(commands.map(\.identity.operationID)).count == 1)
         }
 
-        /// Nothing was saved, so Retry sends the prepared command and the record appears.
         @Test func aFailedSaveKeepsTheCommandForRetry() async throws {
             let (entry, repository, _) = try await NativeEntrySessionTests().harness()
             let ledger = entry.ledger
@@ -63,7 +60,6 @@
             #expect(await repository.book.catalog.tags.count == 1)
         }
 
-        /// A later edit replaces the failed input, so Retry cannot save the older value.
         @Test func anEditAfterAFailedSaveDropsTheOlderCommand() async throws {
             let (entry, repository, _) = try await NativeEntrySessionTests().harness()
             let ledger = entry.ledger
@@ -78,7 +74,6 @@
             #expect(await repository.book.catalog.tags.isEmpty)
         }
 
-        /// While the outcome is unknown, the original operation stays.
         @Test func anEditCannotDropAnUnknownOutcome() async throws {
             let (entry, repository, _) = try await NativeEntrySessionTests().harness()
             let ledger = entry.ledger

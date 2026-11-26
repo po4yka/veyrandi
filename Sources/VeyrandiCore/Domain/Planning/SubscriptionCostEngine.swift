@@ -59,7 +59,6 @@ public enum SubscriptionCostEngine {
                 gaps: ["inactive subscription"])
         }
         var state = SubscriptionCostState(context: context)
-        // The calendar expands only an active rule and active terms; anything else would read as a known zero.
         if input.rule.metadata.state.isActive {
             try scheduleSlots(input, state: &state)
         } else {
@@ -79,7 +78,6 @@ public enum SubscriptionCostEngine {
             context: context, formula: "subscription-cost-v1",
             value: state.result(days: days), gaps: state.gaps)
     }
-    /// The nominal slot date selects the price term and is the reported date; a moved due date changes neither.
     static func scheduleSlots(_ input: SubscriptionCostInput, state: inout SubscriptionCostState) throws {
         let slots = try ObligationCalendar.expand(
             rule: input.rule, terms: input.records.recurrenceTerms,

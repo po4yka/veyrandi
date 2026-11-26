@@ -1,18 +1,13 @@
 import UIKit
 import XCTest
 
-/// A move of the selected period of a root: Overview, Transactions, or Analytics.
 enum ShellPeriodMove {
-    /// Taps the earlier period next to the selected one. `fromIndex` counts from the newest period (the newest is 0).
     case earlier(fromIndex: Int)
-    /// Opens the menu of the selected period and chooses "Current month" ("Current period" on Analytics).
     case current(label: String = "Current month")
-    /// Opens the menu of the selected period, opens the year submenu, and chooses the month.
     case month(year: String, name: String)
 }
 
 extension ShellRoot {
-    /// The identifier of the selected period of the root. Planning and Capital have no period row.
     var periodIdentifier: String? {
         switch self {
         case .overview: "native.overview.period"
@@ -25,8 +20,6 @@ extension ShellRoot {
 
 @MainActor
 extension XCTestCase {
-    /// Moves the selected period and waits until its accessibility value changes (or equals `value`). The one helper
-    /// for every period step of the UI tests: back = tap the earlier period; forward = choose it in the menu.
     @discardableResult
     func movePeriod(
         _ identifier: String, _ move: ShellPeriodMove, expecting value: String? = nil, in app: XCUIApplication
@@ -60,10 +53,6 @@ extension XCTestCase {
         return changed
     }
 
-    /// The entry of an open menu with the label. A menu entry is a button. The period row can show the same text:
-    /// the year is a caption (a static text) and an earlier period is a button with a numbered identifier. On
-    /// Transactions the row is in the list, which is a collection view as the menu popup is, so the query
-    /// excludes the periods of the row by their identifiers.
     func menuEntry(_ label: String, in app: XCUIApplication) -> XCUIElement? {
         let entry = app.buttons.matching(
             NSPredicate(
@@ -82,8 +71,6 @@ extension XCTestCase {
         return true
     }
 
-    /// With one space, the avatar of the navigation bar shows the active space and opens Settings. The root shows no
-    /// space name below its large title.
     func assertNativeAvatarOpensSettings(_ root: ShellRoot, russian: Bool, in app: XCUIApplication) -> Bool {
         let avatars = app.buttons.matching(identifier: "shell.toolbar.avatar")
         let avatar = revealRootTop(in: app)
@@ -126,9 +113,6 @@ extension XCTestCase {
             if positioned { return true }
             guard movement < 12, viewport.height > 88 else { break }
             let maximumDistance = viewport.height - 22 - 1 / scale
-            // The period row is the first row of Overview, Transactions, and Analytics. When it is in the viewport
-            // the list is at its start, so a control that the lazy list did not build is toward the end. Planning
-            // and Capital have no period row: their callers pass `towardEndWhenAbsent`.
             let periodRow = root.periodIdentifier.map { app.buttons[$0].firstMatch }
             let atStart =
                 periodRow.map {
@@ -277,7 +261,6 @@ final class ShellDemoHeaderTests: XCTestCase {
     }
 
     func testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit() async {
-        // The two orientations at the largest text size need more than the default ten minutes on a loaded host.
         executionTimeAllowance = 1200
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
@@ -483,8 +466,6 @@ private extension XCTestCase {
         let summary = app.shellElement("native.transaction.summary")
         for _ in 0..<8 where !summary.exists { detail.swipeUp() }
         XCTAssertTrue(summary.exists)
-        // A list with a day header leaves the date out of its rows; the record page adds it to the detail line
-        // (`270bd2bb`).
         let opened = summary.staticTexts.allElementsBoundByIndex.map(\.label)
         XCTAssertEqual(opened.count, original.count, "Opening the matching record must retain all three facts.")
         XCTAssertEqual(Array(opened.prefix(2)), Array(original.prefix(2)), "The purpose and the amount must stay.")
@@ -536,7 +517,6 @@ private extension XCTestCase {
                 details, root: .transactions, in: app, name: "Native disclosure immediately after Search expansion")
             guard assertDemoSearchContext(app, query: query) else { return false }
         }
-        // The context check leaves the list at the result below the example banner.
         guard positionNativeRootControl(exit, root: .transactions, in: app) else { return false }
         XCTAssertTrue(exit.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(exit.isEnabled)
@@ -600,8 +580,6 @@ private extension XCTestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "native.transactions.month").count, 1)
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
         captureNativeHeader(period, root: .transactions, in: app, name: "Period row restored beside example banner")
-        // The lazy list builds the banner only near the viewport, and the period row fills a short landscape
-        // viewport. The banner must be reachable, not only in the tree.
         guard positionNativeRootControl(banner, root: .transactions, in: app) else { return false }
         let closedValue = field.exists ? field.value as? String : nil
         XCTAssertNotEqual(closedValue, query)
@@ -671,8 +649,6 @@ extension XCTestCase {
 
 @MainActor
 extension XCTestCase {
-    /// Opens the More menu of the selected root, unless the item is already shown, and returns the
-    /// element for `identifier`. It does not fail when the item is absent, so a test can assert absence.
     func revealRootMoreItem(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let item = app.buttons[identifier].firstMatch
         if item.exists { return item }
@@ -686,9 +662,6 @@ extension XCTestCase {
         return item
     }
 
-    /// At a large text size the More menu is higher than its popup. The menu builds a row only near the popup, and
-    /// a row below the popup edge is in the tree but takes no tap. A short drag inside the popup scrolls the menu
-    /// and chooses no item; each drag starts on the first row, which is always inside the popup.
     private func scrollRootMoreMenu(to item: XCUIElement, from first: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch
         let start = first.frame
@@ -701,8 +674,6 @@ extension XCTestCase {
         }
     }
 
-    /// The row is inside the popup of the open More period. `isHittable` records a failure for a row outside the
-    /// popup, so the frames decide.
     private func isInRootMoreMenu(_ row: XCUIElement, in app: XCUIApplication) -> Bool {
         guard row.exists else { return false }
         let popup = app.collectionViews.containing(ShellMoreMenu.rows).firstMatch
@@ -711,8 +682,6 @@ extension XCTestCase {
         return !row.frame.isEmpty && visible.contains(row.frame.insetBy(dx: 0, dy: 4))
     }
 
-    /// Scrolls the open More menu back to its first row, which the measured close needs. The open menu covers the
-    /// page, so only a menu row takes a touch.
     private func scrollRootMoreMenuToTop(in app: XCUIApplication) {
         let first = app.shellElement("shell.more.amounts")
         let rows = app.buttons.matching(ShellMoreMenu.rows)
@@ -728,7 +697,6 @@ extension XCTestCase {
         }
     }
 
-    /// Opens the More menu and taps the item. It fails when the menu has no such item.
     func chooseRootMoreItem(
         _ identifier: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
@@ -739,7 +707,6 @@ extension XCTestCase {
         ShellMoreMenu.isScrolled = false
     }
 
-    /// Opens the More menu, reports whether it has the item, and closes the menu again.
     func rootMoreItemExists(
         _ identifier: String, root: ShellRoot, in app: XCUIApplication
     ) -> Bool {
@@ -748,7 +715,6 @@ extension XCTestCase {
         return exists
     }
 
-    /// Closes the open root More menu without choosing an item.
     func closeRootMoreMenu(root: ShellRoot, in app: XCUIApplication) {
         if ShellMoreMenu.isScrolled { scrollRootMoreMenuToTop(in: app) }
         let amounts = app.shellElement("shell.more.amounts")
@@ -757,7 +723,6 @@ extension XCTestCase {
     }
 }
 
-/// The helpers scrolled the open More menu away from its first row, so a close must scroll back first.
 @MainActor
 private enum ShellMoreMenu {
     static var isScrolled = false

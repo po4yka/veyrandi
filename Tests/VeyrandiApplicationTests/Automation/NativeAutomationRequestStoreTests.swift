@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A Record request waits in a file until its draft is saved, so it survives the end of the app.
 struct NativeAutomationRequestStoreTests {
     private let url = FileManager.default.temporaryDirectory
         .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -20,7 +19,6 @@ struct NativeAutomationRequestStoreTests {
     @Test func aRequestSurvivesARelaunchUntilItsDraftIsSaved() throws {
         let first = NativeAutomationRequestStore(url: url), sent = try request()
         try first.add(sent)
-        // A new process opens the same file.
         let again = NativeAutomationRequestStore(url: url)
         #expect(again.pending() == [sent])
         try again.remove([sent])

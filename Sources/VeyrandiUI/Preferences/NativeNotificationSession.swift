@@ -48,7 +48,6 @@ public final class NativeNotificationSession {
         do { status = try await service.reconcile(); failed = false } catch { failed = true }
     }
 
-    /// Returns false when the change was not applied, so the caller keeps the previous device zone for a retry.
     public func followDeviceTimeZone(_ current: String, previous: String) async -> Bool {
         guard status != nil, !busy, !retiring else { return false }
         busy = true

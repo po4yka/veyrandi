@@ -5,9 +5,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// The Personal data API (F-094): Shortcuts actions that a personal tool calls with a token from Settings ›
-/// Connections › Personal data API. The token names its rights and its expiry; a revoked or expired token reads and
-/// changes nothing. There is no network endpoint: the actions run on this device only.
 enum NativePersonalAPILocation {
     static var store: NativePersonalAPIStore? { NativePersonalAPIStore.standard }
 
@@ -20,8 +17,6 @@ enum NativePersonalAPILocation {
         }
     }
 
-    /// While the app lock is on, no action returns records outside the app: a token or the device passcode does
-    /// not stand in for the lock of the app (F-094).
     @MainActor static var appLocked: Bool { NativeLockComposition.storedAuthenticationEnabled(namespace: nil) }
 
     static var lockedDialog: IntentDialog {
@@ -72,7 +67,6 @@ struct ReadRecordsAPIIntent: AppIntent {
             dialog: IntentDialog(LocalizedStringResource("\(rows.count) records", table: "AppIntents")))
     }
 
-    /// The book that is open in the app, read from its store. Isolated test stores are not reachable.
     static func openBook() async throws -> LedgerBook {
         let base = try NativeStoreConfiguration.current()
         guard base.isolatedNamespace == nil else { throw DomainValidationError.scopeMismatch }
@@ -122,8 +116,6 @@ struct AddExpenseAPIIntent: AppIntent {
     }
 }
 
-/// "Export records" for the person's own shortcut: a CSV file of the open book in a period, after device
-/// authentication. The same cells as a spreadsheet destination.
 struct ExportRecordsIntent: AppIntent {
     static let title = LocalizedStringResource("Export records", table: "AppIntents")
     static let description = IntentDescription(

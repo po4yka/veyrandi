@@ -11,7 +11,6 @@ final class StoredEntryDefaults {
     init(contents: Data) { id = "entry-defaults"; self.contents = contents }
 }
 
-/// A separate current-format local preference store. It contains no inferred monetary currency.
 public actor SwiftDataEntryDefaultsStore: NativeEntryDefaultsStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate

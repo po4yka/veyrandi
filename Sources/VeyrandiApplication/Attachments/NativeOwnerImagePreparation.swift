@@ -7,10 +7,7 @@ public struct NativeOwnerImagePrepared: Hashable, Sendable {
     public let expectedBasis: CalculationReadBasis
 }
 
-/// Prepares the image of a holding or a goal, or its removal. The file stays in the attachment store; the owner
-/// names it. Records, values and cash stay as entered.
 public enum NativeOwnerImagePreparation {
-    // The reviewed intent, its read, and its retry identity stay explicit at this boundary.
     // swiftlint:disable:next function_parameter_count
     public static func prepare(
         owner: NativeAttachmentOwner, image: EntityID<Attachment>?, read: FinancialEngineRead, deviceID: UUID,

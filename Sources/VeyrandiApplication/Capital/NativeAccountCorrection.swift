@@ -55,8 +55,6 @@ public struct NativeAccountCorrection: Hashable, Sendable {
         return command
     }
 
-    /// The Use for plan funding choice; a changed type starts from the standard choice of that type. Credit and
-    /// investment accounts never fund.
     private func fundingChoice(source: Account, terms: NativeAccountTerms) -> Bool {
         guard terms.type != .credit, terms.type != .investment else { return false }
         if terms.type != source.type {

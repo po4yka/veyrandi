@@ -30,7 +30,6 @@ struct PlanActualCommitmentTests {
             context: fixture.context, current: fixture.finance.basis)
     }
 
-    // F442: the obligation record is a captured read input.
     @Test func resultCapturesTheObligationRecordOfACommitment() throws {
         let fixture = try RemainingPlanFixture()
         let cost = try fixture.cost("Need", price: "100")
@@ -52,7 +51,6 @@ struct PlanActualCommitmentTests {
         }
     }
 
-    // G-planning-plans-subs-16: the owner names the plan; there is no default to the root plan.
     @Test func commitmentWithoutPlanOwnerThrows() throws {
         let fixture = try RemainingPlanFixture()
         let cost = try fixture.cost("Need", price: "100")
@@ -94,12 +92,10 @@ struct PlanActualCommitmentTests {
         let estimate = try PlanCostEngine.evaluate(costInput, context: fixture.context, current: fixture.finance.basis)
         let item = try commitment(fixture, owner: .plan(.init(spaceID: space, id: child.id)), due: "40")
         let result = try evaluate(fixture, estimate: estimate, costs: [parentCost, childCost], commitments: [item])
-        // Cash need 50 for the active plan plus the surviving 40 of the cancelled child.
         #expect(result.value?.unpaidCash?.value == ExactRational(try ExactDecimal("90")))
         #expect(result.value?.survivingCommitments.value == ExactRational(try ExactDecimal("40")))
     }
 
-    // F442: a trashed obligation has no financial effect, so its remaining amount is not a payable commitment.
     @Test func trashedObligationAddsNoPayableCommitment() throws {
         let fixture = try RemainingPlanFixture()
         let cost = try fixture.cost("Need", price: "100")
@@ -114,7 +110,6 @@ struct PlanActualCommitmentTests {
         #expect(result.value?.unpaidCash?.value == ExactRational(try ExactDecimal("100")))
     }
 
-    // F449: a trashed plan has no estimate value; its payable commitments must not make evaluation throw.
     @Test func trashedPlanWithPayableCommitmentReturnsNoValue() throws {
         let fixture = try RemainingPlanFixture()
         let removed = try RecordMetadata.fixture(

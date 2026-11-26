@@ -55,7 +55,6 @@ final class ShellPrivacyTests: XCTestCase {
         XCTAssertTrue(["Hide amounts", "Show amounts"].contains(privacy))
         var expected = [("shell.more.amounts", privacy)]
         if root == .overview { expected.append(("native.overview.customize", "Customize Overview")) }
-        // The accepted shell has one account and no record, so Export these records and Reorder accounts are absent.
         if root == .transactions {
             expected.append(("native.transactions.select", "Select"))
             expected.append(("native.transactions.filters", "Filters"))
@@ -108,8 +107,6 @@ final class ShellPrivacyTests: XCTestCase {
     func testChoosingHideAmountsInMoreClosesTheMenuAndFlipsTheItemOnEveryRoot() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
-        // The roots alternate between hiding and showing. So each choice is read on the next root, the symbol shows
-        // the state, and every choice closes the menu. The last choice (Analytics) hides amounts.
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
             let hiding = root.rawValue.isMultiple(of: 2)
@@ -134,8 +131,6 @@ final class ShellPrivacyTests: XCTestCase {
     func testContextItemShowsTheNextActionWithAnotherSymbol() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
-        // Overview, Planning, and Capital hold the Hide amounts item. Each root flips it, and the label on the next
-        // root shows that the state is shared.
         selectShellRoot(.overview, in: app)
         flipAmountsItem(root: .overview, from: "Hide amounts", to: "Show amounts", in: app)
         selectShellRoot(.planning, in: app)
@@ -226,9 +221,6 @@ final class ShellPrivacyTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(ratio, 4.5, "Meaningful Settings captions must meet DESIGN.md.")
     }
 
-    /// Taps the Hide amounts item of the selected root. It asserts the label before and after, and that the pixels of
-    /// the item change. A toolbar button exposes no child image, so a changed symbol is a changed image; the exact
-    /// symbol names are proved by `RootDestinationTests`.
     private func flipAmountsItem(root: ShellRoot, from before: String, to after: String, in app: XCUIApplication) {
         let item = shellContextItem(root, in: app)
         XCTAssertTrue(item.waitForExistence(timeout: shellTimeout), "The context item must exist on \(root).")

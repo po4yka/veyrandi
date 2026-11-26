@@ -1,8 +1,6 @@
 import Foundation
 import XCTest
 
-/// A timed-out OpenRouter request: the run says the charge is unknown, and the provider page shows the approximate
-/// charge from the key's usage.
 extension NativeEntryTests {
     func testALostOpenRouterChargeShowsTheKeyUsageChangeAsApproximate() async {
         let app = launchShell(
@@ -16,7 +14,6 @@ extension NativeEntryTests {
         key.tap(); key.typeText("sk-or-test-key-1234")
         app.buttons["native.ai.key.save"].tap()
         XCTAssertTrue(app.shellElement("native.ai.key.stored").waitForExistence(timeout: shellTimeout))
-        // OpenRouter has no default model, so the person chooses one.
         app.buttons["native.ai.model"].tap()
         let model = app.buttons["native.ai.model.anthropic/claude-haiku-5-5"]
         XCTAssertTrue(model.waitForExistence(timeout: shellTimeout))

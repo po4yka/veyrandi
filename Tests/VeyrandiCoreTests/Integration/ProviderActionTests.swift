@@ -75,12 +75,10 @@ struct ProviderActionTests {
         let source = ScopedReference<Account>(spaceID: spaceID, id: .init())
         let amount = try Money("100.00", currency: .usd)
         let quote = Date(timeIntervalSince1970: 1_600)
-        // Entry precision: USD has two minor digits.
         #expect(throws: DomainValidationError.precisionLoss) {
             try ProviderActionTerms(
                 kind: .payment, provider: provider, sourceAccount: source, amount: Money("10.005", currency: .usd))
         }
-        // Payment, transfer and exchange need an amount and a source account.
         for kind in [ProviderActionKind.payment, .transfer, .exchange] {
             #expect(throws: DomainValidationError.missingReference("provider action amount")) {
                 try ProviderActionTerms(kind: kind, provider: provider, sourceAccount: source)
@@ -90,7 +88,6 @@ struct ProviderActionTests {
             }
             _ = try ProviderActionTerms(kind: kind, provider: provider, sourceAccount: source, amount: amount)
         }
-        // Only an exchange carries a quote.
         for kind in [ProviderActionKind.payment, .transfer, .mandate, .cardControl, .dispute, .cancellation] {
             #expect(throws: DomainValidationError.invalidValue("provider quote expiry")) {
                 try ProviderActionTerms(
@@ -100,14 +97,12 @@ struct ProviderActionTests {
         }
         _ = try ProviderActionTerms(
             kind: .exchange, provider: provider, sourceAccount: source, amount: amount, quoteExpiresAt: quote)
-        // A card control and a cancellation carry no amount.
         for kind in [ProviderActionKind.cardControl, .cancellation] {
             #expect(throws: DomainValidationError.invalidValue("provider action amount")) {
                 try ProviderActionTerms(kind: kind, provider: provider, sourceAccount: source, amount: amount)
             }
             _ = try ProviderActionTerms(kind: kind, provider: provider, sourceAccount: source)
         }
-        // A dispute and a mandate accept an optional amount.
         for kind in [ProviderActionKind.dispute, .mandate] {
             _ = try ProviderActionTerms(kind: kind, provider: provider, amount: amount)
             _ = try ProviderActionTerms(kind: kind, provider: provider)
@@ -158,7 +153,6 @@ struct ProviderActionTests {
             metadata: metadata, authorization: authorization, evidence: .init(spaceID: spaceID, id: .init()),
             acceptedEvent: .init(spaceID: spaceID, id: .init()))
         try outcome.validate(authorization: result)
-        // Evidence without an accepted event stays valid.
         _ = try ActionOutcomeEvidence(
             metadata: metadata, authorization: authorization, evidence: .init(spaceID: spaceID, id: .init()))
         let trashed = try AuthorizationResult(

@@ -1,7 +1,5 @@
 public import SwiftUI
 
-/// Decorative processing artwork. Always provide a separate readable status.
-/// Owners must deactivate work covered by another presentation or workflow.
 public struct ThinkingOrb: View {
     private let state: ThinkingOrbState
     private let size: ThinkingOrbSize
@@ -14,7 +12,6 @@ public struct ThinkingOrb: View {
     @State private var playback = OrbPlayback()
     @State private var origin = ContinuousClock.now
 
-    /// `voice` moves the listening state with the words that arrive; Reduce Motion keeps one rest frame.
     public init(
         state: ThinkingOrbState, size: ThinkingOrbSize = .regular, isActive: Bool = true, voice: OrbVoiceLevel? = nil
     ) {
@@ -62,8 +59,6 @@ public struct ThinkingOrb: View {
     }
 }
 
-/// The AI mark: one static frame of the working orb at 20 pt, in the ink of its surface. It is decorative next to a
-/// visible name.
 public struct ThinkingOrbMark: View {
     public init() {}
 

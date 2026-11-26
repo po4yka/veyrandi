@@ -1,25 +1,20 @@
 import Foundation
 public import VeyrandiCore
 
-/// One day of the month calendar.
 public struct NativeCalendarDay: Hashable, Sendable {
     public let date: FinancialDate
-    /// Net spending of the day. Nil for a day after today, and when a missing rate leaves the sum incomplete.
     public let spending: ExactQuantity?
     public let isFuture: Bool
     public let eventIDs: [EntityID<LedgerEvent>]
 }
 
-/// A month grid of the records of one space.
 public struct NativeCalendarMonth: Hashable, Sendable {
     public let month: NativeStoryMonth
-    /// Empty cells before the first day, for the first weekday of the locale.
     public let leadingBlanks: Int
     public let days: [NativeCalendarDay]
 }
 
 public enum NativeCalendarCalculation {
-    /// `report` must cover the whole month. `firstWeekday` counts as `Calendar` does (1 for Sunday).
     public static func make(
         report: FinancialReport, month: NativeStoryMonth, today: FinancialDate, firstWeekday: Int
     ) throws -> NativeCalendarMonth {

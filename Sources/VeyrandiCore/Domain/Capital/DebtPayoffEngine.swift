@@ -34,7 +34,6 @@ public enum DebtPayoffEngine {
             value: state.outcome(), gaps: state.gaps)
     }
 
-    /// A loan that cannot be simulated, or a fee or budget outside the request, must fail instead of dropping out.
     private static func validateRequest(_ request: DebtPayoffRequest, cutoff: FinancialDate) throws {
         let last = request.dates.last ?? cutoff
         for loan in request.loans {

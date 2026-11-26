@@ -1,7 +1,5 @@
 import XCTest
 
-/// Overview drill-downs are typed routes: a recalculation of the same month refreshes a pushed page instead of
-/// popping it or changing its subject.
 @MainActor
 final class NativeOverviewRouteTests: XCTestCase {
     func testDayRecordsPageSurvivesBackgroundAndForeground() {
@@ -83,7 +81,6 @@ final class NativeOverviewRouteTests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        // The composer and the tab bar float over the list, and XCTest still reports a row under them as hittable.
         let composer = app.textFields["native.analysis.composer"]
         for _ in 0..<16 {
             let isClear = !composer.exists || element.frame.maxY <= composer.frame.minY

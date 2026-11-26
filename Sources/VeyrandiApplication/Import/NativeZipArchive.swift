@@ -1,9 +1,6 @@
 import Compression
 import Foundation
 
-/// Reads the stored and deflated entries of a ZIP archive through its central directory. A workbook needs no other
-/// ZIP feature; an encrypted entry or a ZIP64 archive is unreadable. The archive holds the bytes of the file once and
-/// never an inflated entry: `stream` inflates an entry into the buffer of its reader.
 struct NativeZipArchive {
     private struct Entry {
         let method: UInt16
@@ -13,7 +10,6 @@ struct NativeZipArchive {
         let localOffset: Int
     }
 
-    /// The largest inflated size of one entry. The stream of a larger entry is not opened.
     static let maximumEntrySize = 64 * 1_024 * 1_024
 
     private let bytes: Data
@@ -26,7 +22,6 @@ struct NativeZipArchive {
 
     var names: [String] { Array(entries.keys) }
 
-    /// The bytes of an entry as a stream that is not open yet, or nil when the archive has no such entry.
     func stream(_ name: String) throws -> InputStream? {
         guard let entry = entries[name] else { return nil }
         guard entry.flags & 1 == 0 else { throw NativeBankFileError.lockedWorkbook }
@@ -42,11 +37,8 @@ struct NativeZipArchive {
         return NativeZipEntryStream(packed: packed, size: entry.size, deflated: entry.method == 8)
     }
 
-    /// The end record and the central directory stand at the end of the file. A directory that starts before this
-    /// reach has more entries than a workbook has.
     private static let directoryReach = 4 * 1_024 * 1_024
 
-    /// `tail` is the end of the file, at most `directoryReach` bytes; `total` is the size of the file.
     private static func directory(_ tail: [UInt8], total: Int) throws -> [String: Entry] {
         let bytes = tail
         let shift = total - tail.count
@@ -88,15 +80,11 @@ struct NativeZipArchive {
     }
 }
 
-/// One archive entry as an input stream. A deflated entry inflates through the Compression framework into the
-/// buffer that the reader gives, so the memory of a read is that buffer and not the size of the entry. The declared
-/// size bounds the output: the read ends there, and a stream that ends with fewer bytes is an error.
 final class NativeZipEntryStream: InputStream {
     static let bufferSize = 64 * 1_024
 
     private let packed: Data
     private let deflated: Bool
-    /// The declared bytes that the reader did not get yet.
     private var remaining: Int
     private var consumed = 0
     private var decoder: UnsafeMutablePointer<compression_stream>?
@@ -172,7 +160,6 @@ final class NativeZipEntryStream: InputStream {
         return count
     }
 
-    /// The next inflated bytes, 0 at the end of an entry that gave its declared size, or nil for a broken entry.
     private func inflate(into buffer: UnsafeMutablePointer<UInt8>, length: Int) -> Int? {
         guard let decoder else { return nil }
         guard remaining > 0 else { return 0 }
@@ -188,7 +175,6 @@ final class NativeZipEntryStream: InputStream {
             let written = min(length, remaining) - decoder.pointee.dst_size
             switch result {
             case COMPRESSION_STATUS_OK where written > 0: return written
-            // The end of the stream with fewer bytes than the entry declares is a broken entry.
             case COMPRESSION_STATUS_END where written == remaining: return written
             default: return nil
             }

@@ -1,9 +1,6 @@
 public import Foundation
 public import VeyrandiApplication
 
-/// AI-assisted entry on the person's cloud provider. The exact parser still finds the items, amounts, and dates;
-/// the model only proposes names, kinds, and categories for those passages. After a send, a failure is reported,
-/// never hidden behind the parser result, because the data already left the device.
 public struct CloudCaptureExtractor: NativeCaptureExtractor {
     let service: any NativeAIService
     let provider: NativeAIProvider
@@ -38,8 +35,6 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
         }
     }
 
-    /// The input tokens of the request that `extract` sends, as the provider counts them.
-    /// Without parser items, `extract` sends nothing, so the count sends nothing and is zero.
     public func countInputTokens(_ input: NativeCaptureInput) async throws -> Int? {
         guard !NativeCaptureParser.parse(input).items.isEmpty else { return 0 }
         do {
@@ -56,7 +51,6 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
     }
 }
 
-/// Ask AI on the person's cloud provider. The service checks each reply like the on-device answer.
 public struct CloudAnalysisModel: Sendable {
     let service: any NativeAIService
 
@@ -113,12 +107,9 @@ extension NativeAnalysisFailure {
         .routeChanged: .answeredByAnotherModel, .overLimit: .overLimit, .limitUnchecked: .limitUnchecked,
     ]
 
-    /// The Ask AI failure of a provider failure. Other failures are a provider failure.
     init(_ failure: NativeAIFailure) { self = Self.cloud[failure] ?? .providerFailed }
 }
 
-/// Reads the person's AI choice on every request, so a change in Settings applies to the next review. A request
-/// reviewed for one route never runs on another.
 public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     private let preferences: any NativeAIPreferencesStore
     private let service: any NativeAIService
@@ -136,7 +127,6 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
 
     public func analysisIsOff() async -> Bool { await read().route == .off }
 
-    /// An unreadable choice keeps the review on.
     public func reviewsBeforeSending() async -> Bool { await read().reviewsBeforeSending }
 
     public func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
@@ -160,8 +150,6 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         }
     }
 
-    /// The model list that confirms the chosen model. A list that is missing or more than a week old is read again;
-    /// that read costs nothing and sends no financial data. Without a current list, no request can be reviewed.
     private func currentCatalog(
         _ provider: NativeAIProvider
     ) async throws(NativeAnalysisFailure) -> NativeAIModelCatalog {
@@ -216,9 +204,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
 
     public func current() async -> NativeCaptureCloudRoute? {
         let value = await read()
-        // Off means no AI route at all, so capture keeps only its device parser.
         guard value.route != .off else { return nil }
-        // The active cloud route, or else the first provider with a key and a model, offered but not chosen.
         let ready = NativeAIProvider.allCases.filter { value.credentials[$0] != nil && value.models[$0] != nil }
         guard let provider = value.route.provider.flatMap({ ready.contains($0) ? $0 : nil }) ?? ready.first,
             let model = value.models[provider]
@@ -227,7 +213,6 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         let listed = catalog?.models.first { $0.id == model }
         let recipient = NativeCaptureRecipient(
             name: provider.name, payer: provider.name, provider: provider, model: model,
-            // An unknown model gives no answer, so the review shows every retention line of the provider.
             retainsData: listed?.requiresRetention,
             pricing: NativeAIPriceList.pricing(provider: provider, model: model, catalog: catalog))
         let extractor = CloudCaptureExtractor(service: service, provider: provider, model: model)

@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Starts a wait. The tier comes from the price and the commitments, and it is fixed at the start.
     struct NativeWaitForm: View {
         let session: NativePurchaseSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -22,7 +21,6 @@
         @State private var reasons: Set<NativeWaitReason> = []
         @State private var failed = false
         @State private var rateEditor: NativeManualRateEditorSelection?
-        /// One wait for each open form, so a retry after a failed save writes the same plan and wait.
         @State private var id = UUID()
         @State private var plan = UUID()
 
@@ -132,7 +130,6 @@
                 at: Date())
         }
 
-        /// The days of the wait; zero offers no wait.
         private var days: Int {
             guard case .value(let days) = tier else { return 0 }
             return days

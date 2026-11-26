@@ -1,6 +1,5 @@
 import XCTest
 
-/// Task 4.4a: each unopened insight carries one New mark; opening its page marks it opened in this space.
 @MainActor
 final class NativeAnalyticsInsightMarkTests: XCTestCase {
     func testUnopenedInsightsCarryANewMarkUntilTheirPageOpens() {
@@ -9,7 +8,6 @@ final class NativeAnalyticsInsightMarkTests: XCTestCase {
         let work = app.shellElement("native.overview.insight.open")
         let yearly = app.shellElement("native.analytics.subscriptions")
 
-        // Both insights are new; hidden mode keeps the mark, which carries no amount.
         assertMark(on: work, true, "the unopened work insight", in: app)
         assertMark(on: yearly, true, "the unopened subscription insight", in: app)
         attach("Analytics with two new insights", app: app)
@@ -21,7 +19,6 @@ final class NativeAnalyticsInsightMarkTests: XCTestCase {
         attach("Hidden Analytics with new insights", app: app)
         openShellMoreMenu(root: .analytics, in: app).tap()
 
-        // Opening one page marks only that insight opened.
         open(yearly, in: app)
         XCTAssertTrue(app.navigationBars["Subscription costs"].waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -32,7 +29,6 @@ final class NativeAnalyticsInsightMarkTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         assertMark(on: work, false, "the opened work insight", in: app)
 
-        // The opened state survives a restart.
         app.terminate()
         app.launch()
         selectShellRoot(.analytics, in: app)
@@ -54,7 +50,6 @@ final class NativeAnalyticsInsightMarkTests: XCTestCase {
         element.tap()
     }
 
-    /// A `List` loads a row only near the visible area; the list scrolls in both directions to find it.
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<8 where !(element.exists && element.isHittable) {
             app.swipeUp()

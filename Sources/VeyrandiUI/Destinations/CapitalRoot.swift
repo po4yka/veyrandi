@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Capital owners use the same accepted ledger and command recovery boundary as accounts.
     struct CapitalRoot: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
@@ -30,7 +29,6 @@
             let input: NativeInvestmentInput
         }
 
-        /// The month of today, with the same query as Overview, so both pages state the same figures.
         private var input: NativeOverviewInput? {
             let day = referenceDate ?? now
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
@@ -60,7 +58,6 @@
                 NativeCapitalSnapshotSaving(snapshot: snapshot, saveRequest: snapshotRequest, failed: $snapshotFailed)
             )
             .rootChrome(for: .capital)
-            // After rootChrome, so the toolbar's More menu reads the Capital items.
             .environment(\.capitalMenu, menu)
             .sheet(isPresented: $growth) {
                 if let reporting = currency?.value?.reportingCurrency {
@@ -72,11 +69,9 @@
             }
             .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
             .task(id: input) { await reload() }
-            // As Overview does: an app that stays open past midnight must not keep the figures of the old day.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { now = Date() }
             }
-            // A price counts from the instant of its observation, so a new record needs a new valuation instant.
             .onChange(of: ledger.financialRead?.basis) { _, _ in now = Date() }
             .sheet(item: $investmentRoute) { route in NativeInvestmentForm(input: route.input, locale: locale) }
             .sheet(item: $noncashRoute) { route in NativeNoncashForm(route: route, locale: locale) }
@@ -112,7 +107,6 @@
             return (capital.assets + capital.liabilities).first(where: matching)
         }
 
-        /// A block is absent while it has no row; More holds the commands that add one.
         @ViewBuilder private func noncashSection(_ direction: NoncashDirection) -> some View {
             let items = (ledger.book?.capital.noncash ?? []).filter { $0.definition.direction == direction }
             if !items.isEmpty { noncashBlock(direction, items: items) }
@@ -165,7 +159,6 @@
             .task(id: debtTimelineKey) { debtTimelines = currentDebtTimelines }
         }
 
-        /// The schedules run once per accepted read and day, not once per render.
         private var debtTimelineKey: String {
             let day = NativeFinancialDay.current(referenceDate)
             return "\(String(describing: ledger.financialRead?.basis)) \(String(describing: day))"
@@ -181,8 +174,6 @@
             return result
         }
 
-        /// "Next €250.00 on 9 Nov · 5 payments left". Hidden mode drops the amount; the count shows only when the
-        /// minimum payments clear the debt.
         private func nextPayment(_ timeline: NativeDebtPaymentTimeline) -> String? {
             guard let step = timeline.steps.first, let day = NativeFinancialDay.display(step.date) else { return nil }
             let date = day.formatted(.dateTime.day().month(.abbreviated).locale(locale))
@@ -234,7 +225,6 @@
         }
     }
     extension CapitalRoot {
-        /// The Capital items of More. Each opens its form on Capital.
         fileprivate var menu: NativeCapitalMenu {
             NativeCapitalMenu(
                 canCreate: ledger.financialRead != nil,

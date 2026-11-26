@@ -14,7 +14,6 @@ extension LedgerRestoreMapper {
             allocationTarget: value.allocationTarget,
             manualFreshnessDays: value.manualFreshnessDays)
     }
-    /// A same-position identity names a row of this space, so it moves with the record it names.
     func noncash(_ value: NoncashPosition) throws -> NoncashPosition {
         let old = value.definition
         let definition = try NoncashDefinition(

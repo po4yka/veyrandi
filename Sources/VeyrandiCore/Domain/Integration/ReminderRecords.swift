@@ -1,7 +1,5 @@
 public import Foundation
 
-/// A local wall-clock time. The instant is computed later from the date, this time and the schedule time zone,
-/// so daylight-saving rules stay in one place.
 public struct ReminderTimeOfDay: Hashable, Comparable, Sendable {
     public let hour: Int
     public let minute: Int
@@ -17,7 +15,6 @@ public struct ReminderTimeOfDay: Hashable, Comparable, Sendable {
     public static func < (lhs: Self, rhs: Self) -> Bool { (lhs.hour, lhs.minute) < (rhs.hour, rhs.minute) }
 }
 
-/// One scheduled firing of a reminder, as a local date and time.
 public struct ReminderOccurrence: Hashable, Sendable {
     public let date: FinancialDate
     public let time: ReminderTimeOfDay
@@ -28,7 +25,6 @@ public struct ReminderOccurrence: Hashable, Sendable {
     }
 }
 
-/// Identifies the occurrence a delivery answers. Callers use it to find duplicate deliveries.
 public struct ReminderOccurrenceKey: Hashable, Sendable {
     public let reminder: ScopedReference<ReminderDefinition>
     public let occurrence: ReminderOccurrence
@@ -47,11 +43,9 @@ public enum ReminderSchedule: Hashable, Sendable {
     }
 }
 
-/// The closed set of things a reminder can be about. The per-topic opt-in belongs to the settings feature.
 public enum ReminderTopic: Hashable, Sendable, CaseIterable {
     case obligation, subscription, plan, warranty
 
-    /// Pairing table: the record types a reminder of this topic may point at.
     internal func allows(_ target: EntityPointer) -> Bool {
         switch self {
         case .obligation: return target.isTarget(Obligation.self) || target.isTarget(Occurrence.self)
@@ -92,8 +86,6 @@ public struct ReminderDefinition: Hashable, DomainEntity {
 public enum ReminderDeliveryState: Hashable, Sendable {
     case scheduled, generated, notified, missed, blocked, unknown
 
-    /// Allowed moves: scheduled to generated, notified, missed or blocked; generated to notified, missed or
-    /// blocked; blocked back to scheduled; unknown to any state. Notified and missed are final.
     public func canTransition(to next: Self) -> Bool {
         switch self {
         case .scheduled: return [.generated, .notified, .missed, .blocked].contains(next)
@@ -135,9 +127,6 @@ public struct ReminderDelivery: Hashable, DomainEntity {
 
     public var occurrenceKey: ReminderOccurrenceKey { .init(reminder: reminder, occurrence: occurrence) }
 
-    /// Checks the delivery against the definition it answers: same definition and space, an enabled definition
-    /// unless the delivery is blocked, and for a day schedule the scheduled day and time. A recurrence schedule needs
-    /// the rule expanded first, so only the definition and space are checked for it.
     public func validate(definition: ReminderDefinition) throws {
         try reminder.require(spaceID: definition.metadata.spaceID)
         guard reminder.id == definition.id else {
@@ -153,7 +142,6 @@ public struct ReminderDelivery: Hashable, DomainEntity {
         }
     }
 
-    /// Returns the delivery in the next state with an advanced revision, or throws when the move is not allowed.
     public func advancing(to next: ReminderDeliveryState, deliveredAt: Date? = nil) throws -> Self {
         guard state.canTransition(to: next) else {
             throw DomainValidationError.invalidState("reminder delivery transition")

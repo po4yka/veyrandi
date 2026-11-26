@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One sheet of a plan page.
     enum NativePlanSheet: Identifiable {
         case cost(NativePlanCost?, option: EntityID<PlanVariant>?)
         case stage(NativePlanStage?, deposit: Bool)
@@ -31,10 +30,6 @@
         }
     }
 
-    /// The sections that show what a plan costs, when it is paid, how it is funded, and where it stands. Every
-    /// figure comes from one evaluation of the Core plan engines. Nothing here moves money. The List of the page
-    /// hosts the sheet and the alert: on a Section a modifier applies to its header, rows, and footer, and the sheet
-    /// closes itself.
     struct NativePlanStructureSections: View {
         let plan: NativePlan
         let figures: NativePlanFigures?
@@ -56,8 +51,6 @@
             NativePlanOptionSections(plan: plan, sheet: $sheet)
             NativePlanLifecycleSection(plan: plan, sheet: $sheet, retry: $retry)
         }
-
-        // MARK: Next action
 
         @ViewBuilder private func nextAction(_ figures: NativePlanFigures) -> some View {
             if let action = figures.nextAction {
@@ -82,8 +75,6 @@
                 }
             }
         }
-
-        // MARK: Payment stages
 
         private func stages(_ figures: NativePlanFigures?) -> some View {
             Section {
@@ -154,7 +145,6 @@
             return parts.joined(separator: " · ")
         }
 
-        /// Live notes never block a save. A stage total above or below the estimate only informs.
         @ViewBuilder private func stageNotes(_ figures: NativePlanFigures) -> some View {
             if let total = try? plan.stages.dropFirst().reduce(
                 plan.stages.first?.amount, { try $0?.adding($1.amount) }),
@@ -175,8 +165,6 @@
                     .accessibilityIdentifier("native.plan.stage.late")
             }
         }
-
-        // MARK: Money
 
         private func money(_ figures: NativePlanFigures) -> some View {
             Section {
@@ -209,7 +197,6 @@
             }
         }
 
-        /// The capsule opens the entry form for the first unpaid stage. Without one it links an existing record.
         @ViewBuilder private var recordActions: some View {
             let seed = NativePlanEntrySeed(plan, book: ledger.book, hidden: hidden)
             Button {

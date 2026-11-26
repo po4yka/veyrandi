@@ -3,18 +3,12 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Transactions at a regular width and a text size below the accessibility sizes: the list and the Record details
-    /// pane. The Transactions stack in the shell
-    /// state holds the open record, so a width change turns the pane into the pushed page of the same record and back.
     struct TransactionsPanesView: View {
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
-            // The tab sidebar has its own control, and the list always stays beside the pane.
             NavigationSplitView(columnVisibility: .constant(.all)) {
-                // The list column of a split view has a compact width class. The list keeps the regular chrome of
-                // the Transactions root, such as the Close of search.
                 TransactionsRoot(besideRecordPane: true)
                     .environment(\.horizontalSizeClass, .regular)
                     .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
@@ -48,7 +42,6 @@
             case .amountsHidden:
                 message("Amounts are hidden", symbol: "eye.slash", identifier: "native.transactions.pane.hidden")
             case .noRecord:
-                // The list beside the pane says what there is to open, so an empty pane needs no words.
                 Color.clear
             }
         }

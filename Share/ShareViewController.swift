@@ -3,8 +3,6 @@ import UIKit
 import UniformTypeIdentifiers
 import VeyrandiApplication
 
-/// The Veyrandi share extension. It saves shared text, such as a bank notification or receipt text, for review in
-/// the app. It reads no book and makes no record: the app turns the text into unsaved drafts.
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -28,7 +26,6 @@ final class ShareViewController: UIViewController {
         let text = texts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         let saved: Bool
         let request = NativeMessageCaptureRequest(spaceID: nil, text: text, receivedAt: Date())
-        // The app removes a message without an amount, so such a text is not kept and not called saved.
         if !text.isEmpty, request.holdsAmount, let store = NativeMessageCaptureStore.shared {
             saved = (try? store.add(request)) != nil
         } else {

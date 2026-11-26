@@ -9,52 +9,38 @@ public enum NativePlanNextAction: Hashable, Sendable {
     case allPaid
 }
 
-/// The estimate of one plan in one currency. A known amount stays visible when some part is unknown.
 public struct NativePlanCostFigures: Hashable, Sendable {
     public let currency: Currency
-    /// The known cash need; nil when no price is known.
     public let cash: Money?
     public let consumed: Money?
     public let refundable: Money?
     public let required: Money?
     public let optional: Money?
-    /// The amount of each priced line, quantity and frequency included.
     public let lines: [EntityID<CostComponent>: Money]
-    /// False while a price or a rate is missing.
     public let complete: Bool
 }
 
-/// A payment link or a funding use that Core leaves out: its record was removed, or was corrected below the
-/// linked total. The link stays and shows as a gap (owner decision 1).
 public struct NativeInactiveLink: Hashable, Sendable, Identifiable {
     public enum Reason: Hashable, Sendable { case removedRecord, aboveRecord }
     public let id: UUID
     public let amount: Money
     public let reason: Reason
-    /// The financial date of the record, to name it without an identifier.
     public let recordDate: FinancialDate?
 }
 
-/// What a plan page, the Plans summary, and a funding sheet read. One function computes it.
 public struct NativePlanFigures: Hashable, Sendable {
     public let cost: NativePlanCostFigures
     public let paid: Money
-    /// Target minus paid, floored at zero. Nil while no price is known or a payment is inactive.
     public let stillToPay: Money?
-    /// Money assigned and not used, never above what is still to pay.
     public let assigned: Money
-    /// Money held above what is still to pay. It stays reserved until the user releases it.
     public let extra: Money
     public let shortage: Money?
-    /// Paid refundable deposits that have not returned and were not retained.
     public let exposure: Money
     public let paidByStage: [EntityID<PaymentStage>: Money]
     public let nextAction: NativePlanNextAction?
-    /// The payments that count for nothing, each with its reason. Empty in the usual case.
     public let inactivePayments: [NativeInactiveLink]
 }
 
-/// The active and on-hold plans of one view in the reporting currency. Each figure is the sum of plan figures.
 public struct NativePlanPortfolio: Hashable, Sendable {
     public let count: Int
     public let estimated: Money
@@ -63,9 +49,7 @@ public struct NativePlanPortfolio: Hashable, Sendable {
     public let assigned: Money
     public let shortage: Money
     public let exposure: Money
-    /// True when a counted plan has no price, or a price or a rate is missing.
     public let partial: Bool
-    /// The figures of every plan of the view, for its list row.
     public let plans: [UUID: NativePlanFigures]
 }
 
@@ -90,7 +74,6 @@ public enum NativePlanAnalysis {
             partial: counted.contains { !$0.cost.complete || !$0.inactivePayments.isEmpty }, plans: figures)
     }
 
-    /// Evaluates a plan through the Core plan engines. The figures report in `reporting`.
     public static func evaluate(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis],
         reporting: Currency
@@ -127,12 +110,10 @@ public enum NativePlanAnalysis {
             inactivePayments: inactive)
     }
 
-    /// The payments that Core left out: by its link gaps, and by the funding consumption that does not count.
     private static func inactivePayments(
         _ plan: NativePlan, gaps: [String], consumption: Set<EntityID<EventComponent>>, ledger: LedgerBook
     ) -> [NativeInactiveLink] {
         var reasons: [UUID: NativeInactiveLink.Reason] = [:]
-        // Core reports a gap as text that ends with the link identity.
         let kinds: [(String, NativeInactiveLink.Reason)] = [
             ("plan link to a removed record ", .removedRecord), ("plan link above the record amount ", .aboveRecord),
         ]
@@ -172,7 +153,6 @@ public enum NativePlanAnalysis {
             if let line = try money(range.target, currency: currency) { lines[id] = line }
         }
         let optionalIDs = Set(plan.selectedCosts.filter { !$0.required }.map(\.id))
-        // The exact lines are summed and the sum is rounded once, as the option comparison does.
         func sum(_ include: (EntityID<CostComponent>) -> Bool) throws -> Money? {
             let parts = value.components.filter { value.additive.contains($0.key) && include($0.key) }
                 .compactMap(\.value.target)
@@ -187,8 +167,6 @@ public enum NativePlanAnalysis {
             optional: try sum { optionalIDs.contains($0) }, lines: lines, complete: estimate.gaps.isEmpty)
     }
 
-    /// Exact outstanding funding of the plan owner, converted to the reporting currency at the selected rates,
-    /// and the records of its uses that do not count as consumption.
     private static func outstanding(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate, selected: [ExchangeRateBasis],
         context: FinancialCalculationContext

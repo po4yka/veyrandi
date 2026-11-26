@@ -4,14 +4,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A labeled exact amount. Hidden mode shows "Amounts are hidden" with no value or sign; a nil value shows
-    /// `missing`.
     struct NativeLifeMoneyRow: View {
         let title: LocalizedStringKey
         let value: Money?
         var missing: LocalizedStringKey = "Unavailable"
         var identifier = ""
-        /// Marks an estimate with the ≈ sign.
         var estimated = false
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -37,7 +34,6 @@
         }
     }
 
-    /// The Planning and Capital row that opens Life tools. It shows only when the life book is mounted.
     struct NativeLifeToolsLink: View {
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
@@ -55,7 +51,6 @@
         }
     }
 
-    /// Days, amount text, and the account and category choices of the life tools.
     @MainActor
     enum NativeLifeFormat {
         static func day(_ value: FinancialDate) -> String {
@@ -66,13 +61,11 @@
             day(value.start) + "\u{2009}\u{2013}\u{2009}" + day(value.end)
         }
 
-        /// An exact amount as editable text in the locale, without group separators.
         static func input(_ money: Money, locale: Locale) -> String {
             money.amount.decimalValue.formatted(
                 .number.locale(locale).grouping(.never).precision(.fractionLength(money.currency.minorUnits)))
         }
 
-        /// Active account units, by account name and then currency.
         static func units(_ book: LedgerBook?) -> [(unit: AccountUnit, name: String)] {
             guard let book else { return [] }
             let accounts = Dictionary(book.accounts.map { ($0.id, $0) }) { first, _ in first }
@@ -85,19 +78,16 @@
             .sorted { $0.name < $1.name }
         }
 
-        /// The currencies of active account units, then `fallback` when no unit has it.
         static func currencies(_ book: LedgerBook?, fallback: Currency?) -> [Currency] {
             var seen: Set<String> = []
             let found = units(book).map(\.unit.currency) + (fallback.map { [$0] } ?? [])
             return found.filter { seen.insert($0.code).inserted }
         }
 
-        /// The trimmed name, or nil when it is empty or longer than 80 characters.
         static func name(_ text: String) -> String? {
             DomainText.label(text, maximumLength: 80)
         }
 
-        /// Hours with up to two decimal digits in the locale.
         static func hours(_ value: ExactRational, locale: Locale) -> String {
             guard let policy = try? DecimalQuantization(scale: 2),
                 let rounded = try? value.quantized(using: policy).value
@@ -105,25 +95,21 @@
             return rounded.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
         }
 
-        /// An exact decimal as editable text in the locale, without group separators.
         static func decimal(_ value: ExactDecimal, locale: Locale) -> String {
             value.decimalValue.formatted(.number.locale(locale).grouping(.never))
         }
 
-        /// `value` times `factor`, divided by `divisor`. Six decimal digits of input stay exact for the factors in use.
         static func scaled(_ value: ExactDecimal, times factor: Int64 = 1, over divisor: Int64 = 1) -> ExactDecimal? {
             guard let policy = try? DecimalQuantization(scale: 10) else { return nil }
             return try? ExactRational(value).multiplied(by: ExactRational(ExactDecimal(integer: factor)))
                 .divided(by: ExactRational(ExactDecimal(integer: divisor))).quantized(using: policy).value
         }
 
-        /// A decimal of zero or more. Empty text gives `empty`; invalid text gives nil.
         static func parseDecimal(_ text: String, locale: Locale, empty: ExactDecimal) -> ExactDecimal? {
             guard let parsed = parseOptionalDecimal(text, locale: locale) else { return nil }
             return parsed ?? empty
         }
 
-        /// The outer nil is invalid text; an inner nil is empty text.
         static func parseOptionalDecimal(_ text: String, locale: Locale) -> ExactDecimal?? {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return .some(nil) }
@@ -141,7 +127,6 @@
         }
     }
 
-    /// The bottom actions of a life form: one primary button with a 44 point target.
     struct NativeLifePrimaryButton: View {
         let title: LocalizedStringKey
         var role: ButtonRole?
@@ -157,23 +142,18 @@
         }
     }
 
-    /// A direct life-book write that did not save: the same edit runs again on Retry.
     struct NativeLifeRetry: Identifiable {
         let id = UUID()
         let edit: (inout NativeLifeBook) throws -> Void
     }
 
     extension NativeLifeSession {
-        /// Runs a direct write that is not reviewed. A failed save, or a tap while another save runs, returns a retry
-        /// of the same edit for the "Could not save" alert.
         func write(_ edit: @escaping (inout NativeLifeBook) throws -> Void) async -> NativeLifeRetry? {
             await update(edit) ? nil : NativeLifeRetry(edit: edit)
         }
     }
 
     extension View {
-        /// The failure alert of a direct life-book write: "Could not save", "Nothing was changed. Try again.", and
-        /// Retry. VoiceOver reads the alert when it opens.
         func nativeLifeWriteFailure(_ retry: Binding<NativeLifeRetry?>, session: NativeLifeSession?) -> some View {
             alert(
                 Text.shell("Could not save"),
@@ -195,8 +175,6 @@
         }
     }
 
-    /// An amount text field that follows hidden mode: while amounts are hidden, a prefilled value is not shown, and
-    /// typed digits show only in the focused field. An untouched field keeps its stored text.
     struct NativeLifeAmountField: View {
         let title: LocalizedStringKey
         @Binding var text: String

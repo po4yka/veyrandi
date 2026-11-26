@@ -1,8 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// F642: user-entered money in obligation, debt, split-bill and manual tax records is at entry precision.
-/// This includes coverage, settlement, payoff and opening fee amounts.
 @Suite struct ResidualEntryPrecisionTests {
     private func records(_ amount: Money) throws -> [(name: String, make: @Sendable () throws -> Void)] {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)

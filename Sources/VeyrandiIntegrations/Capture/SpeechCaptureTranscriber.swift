@@ -4,7 +4,6 @@
     import Speech
     public import VeyrandiApplication
 
-    /// On-device speech to text with `SpeechAnalyzer`. Audio stays in memory and is never stored or sent.
     public actor SpeechCaptureTranscriber: NativeCaptureTranscriber {
         private enum Module {
             case transcriber(SpeechTranscriber)
@@ -25,7 +24,6 @@
         private var interrupted = false
         private var inputs: AsyncStream<AnalyzerInput>.Continuation?
         private var analyzer: SpeechAnalyzer?
-        /// The actor is reentrant across the setup awaits, so these flags guard one recording at a time.
         private var running = false
         private var stopRequested = false
 
@@ -137,7 +135,6 @@
             }
         }
 
-        /// The permission, the module for the language, its installed model, and the analyzer format.
         private func requirements(localeIdentifier: String) async throws -> (Module, AVAudioFormat) {
             guard await Self.microphoneAllowed() else { throw NativeCaptureFailure.microphoneDenied }
             guard let module = await Self.module(for: Locale(identifier: localeIdentifier)) else {
@@ -152,7 +149,6 @@
             return (module, format)
         }
 
-        /// Stops the input and turns the last provisional text into final text.
         public func finish() async {
             guard running else { return }
             stopRequested = true
@@ -211,7 +207,6 @@
         }
     }
     extension SpeechCaptureTranscriber {
-        /// Nonisolated, so the tap block runs on the audio thread without an actor hop.
         private nonisolated static func installTap(
             on node: AVAudioInputNode, format: AVAudioFormat, continuation: AsyncStream<AnalyzerInput>.Continuation
         ) throws {
@@ -220,7 +215,6 @@
             guard hardware.sampleRate > 0, hardware.channelCount > 0,
                 input.sampleRate > 0, input.channelCount > 0
             else { throw NativeCaptureFailure.audio }
-            // One converter for the recording keeps its filter state across buffers. Only the audio thread uses it.
             let converter = input == format ? nil : AVAudioConverter(from: input, to: format)
             guard input == format || converter != nil else { throw NativeCaptureFailure.audio }
             node.installTap(onBus: 0, bufferSize: 4096, format: input) { buffer, _ in
@@ -235,7 +229,6 @@
         ) throws -> AVAudioPCMBuffer {
             if buffer.format == format { return buffer }
             guard let converter else { throw NativeCaptureFailure.audio }
-            // An audio frame ratio, not money.
             let ratio = format.sampleRate / buffer.format.sampleRate
             let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
             guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else {

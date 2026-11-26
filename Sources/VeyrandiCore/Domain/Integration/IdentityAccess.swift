@@ -90,7 +90,6 @@ public struct AccessPolicy: Hashable, Sendable {
     }
 }
 
-/// Product rights only. This record does not prove enforcement by a remote service.
 public struct RoleGrant: Hashable, DomainEntity {
     public static let stableTag = "RoleGrant"
     public let id: EntityID<Self>
@@ -170,8 +169,6 @@ public struct SpaceInvitation: Hashable, DomainEntity {
         try terms.validity.requireValid(at: instant)
     }
 
-    /// Check that the inviter may still invite these permissions and that this identity may accept.
-    /// This method does not prove remote enforcement. It also does not change the invitation state.
     public func validate(
         inviter: SpaceMember, inviterGrant: RoleGrant, accepting identity: EntityID<LocalIdentity>,
         accessRevision: AccessRevision, at instant: Date

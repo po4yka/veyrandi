@@ -3,7 +3,6 @@ import Testing
 import VeyrandiCore
 
 struct LifeBoundaryTests {
-    /// A settlement is an entered amount, like a bill share and a debt settlement.
     @Test func billSettlementAmountNeedsEntryPrecision() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let share = ScopedReference<BillShare>(spaceID: metadata.spaceID, id: EntityID())

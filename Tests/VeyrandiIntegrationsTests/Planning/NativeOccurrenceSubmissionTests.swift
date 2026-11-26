@@ -57,7 +57,6 @@ struct NativeOccurrenceSubmissionTests {
         #expect(model.pending == nil)
         #expect(fixture.session.book?.events.count == 1)
         #expect(try current(fixture)?.status == .approved)
-        // A second tap after the save has nothing to do and adds no record.
         #expect(await model.retry(at: instant(fixture, 3)) == false)
         let stored = try await fixture.repository.read(spaceID: fixture.session.spaceID)
         #expect(stored.ledger.events.count == 1)

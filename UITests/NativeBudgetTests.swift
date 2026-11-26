@@ -1,6 +1,5 @@
 import XCTest
 
-/// Saved budget commands use the real local ledger and retain their typed schedule after relaunch.
 @MainActor
 final class NativeBudgetTests: XCTestCase {
     func testCustomBudgetCanBeCreatedCorrectedAndReopened() async {

@@ -7,8 +7,6 @@
     import VeyrandiCore
     import VeyrandiIntegrations
 
-    /// Runs the real StoreKit 2 calls against the local configuration file. SKTestSession state is process-wide, so the
-    /// suite is serialized. No App Store account, network or real purchase takes part.
     @MainActor
     @Suite("StoreKit access store", .serialized)
     final class StoreKitAccessStoreTests {
@@ -37,7 +35,6 @@
             ).first
         }
 
-        /// StoreKit applies a local session change asynchronously, so a state check polls with a bound.
         private func eventually(
             _ description: String, sourceLocation: SourceLocation = #_sourceLocation,
             _ condition: () async throws -> Bool
@@ -213,7 +210,6 @@
         func failedPurchase() async throws {
             try await session.setSimulatedError(
                 .generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .purchase)
-            // StoreKit may never answer a simulated purchase error, and that must fail the test and not stop the run.
             let (ended, report) = AsyncStream<Bool>.makeStream()
             let store = store
             Task {

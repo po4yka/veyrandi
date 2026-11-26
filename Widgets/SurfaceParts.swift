@@ -3,12 +3,9 @@ import VeyrandiApplication
 import VeyrandiUI
 import WidgetKit
 
-/// The header: the block symbol in the secondary label color, the name in Footnote semibold, and the space or a
-/// total at the trailing edge.
 struct SurfaceHeader: View {
     let block: SurfaceBlock
     let text: SystemSurfaceText
-    /// The name of the object that the widget shows, such as the budget. Nil shows the block name.
     var title: String?
     let trailing: String?
     var trailingIsFigure = false
@@ -31,11 +28,8 @@ struct SurfaceHeader: View {
     }
 }
 
-/// A caption of facts. A separator never starts or ends a line: when the facts do not fit on one line, they move
-/// to two lines at a fact boundary, and then the last facts drop.
 struct SurfaceCaption: View {
     struct Updated: Hashable {
-        /// "Updated 08:12".
         let word: String
         let time: String
     }
@@ -43,7 +37,6 @@ struct SurfaceCaption: View {
     let text: SystemSurfaceText
     let facts: [String]
     var updated: Updated?
-    /// Small widgets show the clock symbol and the time in place of the word.
     var isCompact = false
 
     private var all: [String] { facts + (!isCompact ? updated.map { [$0.word] } ?? [] : []) }
@@ -58,7 +51,6 @@ struct SurfaceCaption: View {
                         line(Array(all.prefix(split)))
                         line(Array(all.dropFirst(split)))
                     }
-                    // At larger text each part takes its own line before any part is left out.
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(all.enumerated()), id: \.offset) { line([$0.element]) }
                     }
@@ -85,7 +77,6 @@ struct SurfaceCaption: View {
     }
 }
 
-/// A secondary figure: a Caption 2 label over a Subheadline semibold value.
 struct SurfaceFigurePair: View {
     let label: String
     let value: String?
@@ -106,10 +97,8 @@ struct SurfaceFigurePair: View {
     }
 }
 
-/// A list row: a glyph on a neutral circle, a name, a secondary line, and a trailing amount. No hairline.
 struct SurfaceRow: View {
     let symbol: String
-    /// A Lucide glyph from the app symbols, such as the stored glyph of a category. It replaces `symbol`.
     var asset: String?
     var glyphColor: Color = .secondary
     var isPlanned = false
@@ -153,7 +142,6 @@ struct SurfaceRow: View {
     }
 }
 
-/// A status line with its symbol, such as "Over €108".
 struct SurfaceStatus: View {
     let symbol: String
     let text: String
@@ -171,13 +159,10 @@ struct SurfaceStatus: View {
     }
 }
 
-/// A bar of spent over limit. Over draws the full bar in the negative color. Hidden mode draws the track only.
 struct SurfaceBar: View {
-    /// Nil draws the empty track.
     let fraction: Double?
     var isOver = false
     var height: CGFloat = 6
-    /// The even-pace share of the limit; a thin tick in the label color. Nil draws no tick.
     var paceShare: Double?
     @Environment(\.surfacePalette) private var palette
 
@@ -211,7 +196,6 @@ struct SurfaceBar: View {
     }
 }
 
-/// The hero figure of a widget: the amount, its mask in hidden mode, or "Not available" when the value is missing.
 struct SurfaceHero: View {
     let page: SurfacePage
     let amount: SystemSurfaceAmount?

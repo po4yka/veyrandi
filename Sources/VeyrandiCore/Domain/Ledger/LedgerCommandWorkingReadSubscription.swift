@@ -18,7 +18,6 @@ extension LedgerCommandWorkingRead {
         }
         return try rebasedMetadata(value, previous: previous, at: instant, state: value.state)
     }
-    /// Delete permanently: only an archived subscription moves to the trash, and a deleted one never changes.
     private func subscriptionRemoval(_ value: SubscriptionPlan, previous old: SubscriptionPlan?) throws
         -> LifecycleState?
     {

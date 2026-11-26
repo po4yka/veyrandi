@@ -4,9 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The trend of the net worth history as the chart reads it: where a missing snapshot splits the line, and the
-/// spoken text of a snapshot. The amounts are the synthetic March to August month ends and today of the history
-/// tests: 6950.00, 7480.00, 7990.00, 8420.00, 8760.00, 8983.22, and 11059.00, with June missing in the first test.
 struct NativeNetWorthHistoryTrendTests {
     private typealias Row = NativeNetWorthHistory.Row
 

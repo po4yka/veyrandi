@@ -1,7 +1,3 @@
-/// `CoverageSides` decides which obligation direction a covering component can back. A balanced debt or transfer
-/// principal component moves value between two sides, and its movements on credit accounts are the counter side.
-/// The rule ignores those movements. Every other component keeps all its movements. Planning validation and the
-/// forecast run use this one rule.
 struct CoverageSides {
     private let creditUnits: Set<ScopedReference<AccountUnit>>
     private let purposes: [ScopedReference<EventComponent>: ComponentPurpose]
@@ -16,7 +12,6 @@ struct CoverageSides {
             uniquingKeysWith: { first, _ in first })
     }
 
-    /// The direction of the payer-side movements, or nil when they are empty or do not all have one nonzero sign.
     func direction(
         of movements: [AccountMovement], component: ScopedReference<EventComponent>
     ) throws -> ObligationDirection? {

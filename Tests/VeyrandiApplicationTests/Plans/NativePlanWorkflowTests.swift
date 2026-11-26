@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Funding, lifecycle, comparison and scenarios of one plan, against a ledger with 600 EUR of cash.
 struct NativePlanWorkflowTests {
     let fixture: NativeEntryFixture
 
@@ -75,8 +74,6 @@ struct NativePlanWorkflowTests {
         return (try apply([fixture.command("expense \(amount)", [.event(event)])], to: book), event)
     }
 
-    // MARK: Funding
-
     @Test func assignmentHoldsPoolMoneyOnceAndShowsTheShortage() throws {
         let plan = plan(estimate: try eur("500"))
         let funded = try assign(plan, "300", on: book)
@@ -130,7 +127,6 @@ struct NativePlanWorkflowTests {
         #expect(try result.shortage == eur("500"))
     }
 
-    /// Owner decision 1: a link to a removed record stays, pays nothing, and shows as a gap.
     @Test func aPaymentWhoseRecordWasRemovedIsInactiveAndNamed() throws {
         let stage = NativePlanStage(name: "Deposit", amount: try eur("300"))
         var plan = plan(stages: [stage], estimate: try eur("900"))
@@ -176,7 +172,6 @@ struct NativePlanWorkflowTests {
         #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == first.id)
         #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("20.25"))
 
-        // A deposit outcome does not pay a stage.
         plan.payments.append(
             .init(
                 event: event.id, component: part.id, amount: try eur("20.25"), stage: first.id,
@@ -211,14 +206,12 @@ struct NativePlanWorkflowTests {
         #expect(try figures(link.plan, consumed).paid == eur("300"))
         #expect(try figures(link.plan, consumed).assigned == eur("100"))
 
-        // The plan store failed after the ledger accepted the use: a retry saves only the link.
         let retry = try NativePlanRecords.linkNewRecord(
             event.id, payment: .init(plan: plan.id, stage: stage.id), plans: [plan], read: fixture.read(consumed),
             context: linkContext)
         #expect(retry.command == nil)
         #expect(retry.plan.payments.map(\.amount) == [try eur("300")])
 
-        // The link is already saved: nothing changes.
         let again = try NativePlanRecords.linkNewRecord(
             event.id, payment: .init(plan: plan.id, stage: stage.id), plans: [link.plan], read: fixture.read(consumed),
             context: linkContext)
@@ -329,8 +322,6 @@ struct NativePlanWorkflowTests {
         #expect(try figures(plan, ledger).exposure == eur("400"))
     }
 
-    // MARK: Lifecycle
-
     @Test func completionNeedsFulfilmentAndSettledStages() throws {
         let cost = NativePlanCost(name: "Item", price: try eur("100"))
         let stage = NativePlanStage(name: "Payment", amount: try eur("100"))
@@ -386,8 +377,6 @@ struct NativePlanWorkflowTests {
         #expect(reopened.history.count == 3)
     }
 
-    // MARK: Comparison
-
     @Test func optionsCompareOverOneHorizonAndChoosingRevisesTheEstimate() throws {
         let repair = NativePlanOption(
             name: "Repair",
@@ -424,8 +413,6 @@ struct NativePlanWorkflowTests {
         #expect(result.difference == nil)
         #expect(try result.rows.map(\.total) == [eur("100"), nil])
     }
-
-    // MARK: Scenarios
 
     private func day(_ offset: Int) throws -> FinancialDate { try fixture.day.adding(days: offset) }
 

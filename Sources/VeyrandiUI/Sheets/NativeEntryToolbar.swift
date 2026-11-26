@@ -1,11 +1,9 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The entry form actions. Cancel and Choose method ask before they leave the draft.
     struct NativeEntryToolbar: ToolbarContent {
         let entry: NativeEntrySession
         let close: () -> Void
-        /// True returns to the method chooser; false closes the sheet.
         let askToLeave: (_ returningToChooser: Bool) -> Void
 
         @Environment(\.nativePalette) private var palette

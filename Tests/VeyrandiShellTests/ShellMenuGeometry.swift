@@ -1,10 +1,6 @@
 import CoreGraphics
 
-/// Test-only geometry for one native menu cancellation; the caller establishes the actual popup owner.
 enum ShellMenuGeometry {
-    /// The tap surface is the window below the top of the native root navigation bar; the system status area
-    /// above it is never a dismissal target. A complete 44-point target is preferred. When no band has one, the
-    /// largest band inset by one point from each edge supplies a narrower target.
     static func outsideTarget(window: CGRect, navigation: CGRect, popup: CGRect) -> CGRect? {
         guard valid(window), valid(navigation), valid(popup), window.contains(navigation),
             (window.width * window.height).isFinite
@@ -30,7 +26,6 @@ enum ShellMenuGeometry {
         return target
     }
 
-    /// The first band with the largest area, so equal areas resolve in the fixed band order.
     private static func largest(_ bands: [CGRect]) -> CGRect? {
         bands.reduce(nil) { chosen, band in
             guard let chosen, chosen.width * chosen.height >= band.width * band.height else { return band }

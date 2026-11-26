@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One payment of a rule. It reads the current book each time, so it shows the result of each command.
     struct NativeOccurrenceSheet: View {
         let plan: EntityID<RepeatingPayment>
         let slot: FinancialDate
@@ -14,7 +13,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(NativeRecordUndoNotice.self) private var undoNotice: NativeRecordUndoNotice?
         @State private var submission: NativeOccurrenceSubmission?
-        /// The Approve that this sheet sent last, with the book it was prepared on, until its Undo banner shows.
         @State private var approving: (prepared: NativeOccurrencePrepared, before: LedgerBook)?
         @State private var level: Level?
         @State private var confirmsApprove = false
@@ -45,13 +43,11 @@
                     NativeOccurrenceFailure(failure: failure) {
                         Task { if await submission?.retry(at: Date()) == true { postApproval() } }
                     } discard: {
-                        // A discard can find that the command was saved after all.
                         Task { if await submission?.clear() == .saved { postApproval() } }
                     }
                 }
             }
             .accessibilityIdentifier("native.occurrence.sheet")
-            // The stack under this sheet shows the same notice, so Undo stays after the sheet closes.
             .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
             .navigationTitle(Text.shell("Planned payment"))
             .toolbarTitleDisplayMode(.inline)
@@ -199,7 +195,6 @@
     }
 
     extension NativeOccurrenceSheet {
-        /// The way back stays here after the sheet closes: `Restore`, `Back to`, and Undo right after a change.
         @ViewBuilder private func restore(_ occurrence: NativeOccurrence) -> some View {
             Section {
                 if occurrence.status == .skipped {
@@ -229,18 +224,15 @@
             .disabled(isBusy)
         }
 
-        /// Right after a skip, its Undo also brings back an earlier change to this payment.
         private var restoreValue: NativeOccurrenceUndo {
             if let last = submission?.undo, case .override = last { return last }
             return .override(plan: plan, slot: slot, previous: nil)
         }
 
-        /// Restore and Back already undo a skip and a new date, so a second button adds nothing.
         private func isDirectRestore(_ occurrence: NativeOccurrence) -> Bool {
             occurrence.status == .skipped || (occurrence.dueDate != slot && occurrence.payments.isEmpty)
         }
 
-        /// A changed amount stays when the date goes back.
         private func amountOnly(_ occurrence: NativeOccurrence) -> CalendarOverride? {
             guard
                 let override = ledger.book?.planning.repeatingPayments.first(where: { $0.payment.id == plan })?
@@ -271,8 +263,6 @@
             if await submission.submit(prepared, at: Date()) { postApproval() }
         }
 
-        /// Shows the Undo banner of the Approve that the ledger now holds. A retry of a failed Approve reaches it
-        /// too. The receipt refuses any other saved command, so no other change gets this banner.
         private func postApproval() {
             guard let sent = approving, let after = ledger.financialRead,
                 let receipt = try? NativeOccurrenceApproval.receipt(

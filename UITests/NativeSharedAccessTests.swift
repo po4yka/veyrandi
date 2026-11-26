@@ -2,8 +2,6 @@ import XCTest
 
 @MainActor
 final class NativeSharedAccessTests: XCTestCase {
-    /// The store relaunches as a Viewer of a shared book. iCloud is synthetic: this test observes the local states
-    /// only.
     func testViewerSeesViewOnlyAccessAndCanLeave() async {
         let store = ["-native-test-store", UUID().uuidString]
         let first = launchShell(ShellLaunch.english + store)
@@ -30,7 +28,6 @@ final class NativeSharedAccessTests: XCTestCase {
         XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["View only. Ask the owner for edit access."].exists)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").isHittable)
-        // The banner covers neither the toolbar nor the tab bar.
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).isHittable)
         let root = XCTAttachment(screenshot: app.screenshot())
         root.name = "Viewer banner above the root"
@@ -59,7 +56,6 @@ final class NativeSharedAccessTests: XCTestCase {
                 .firstMatch.waitForExistence(timeout: shellTimeout))
     }
 
-    /// A Viewer reads every root and a record, and no control that starts a change shows.
     func testViewerSeesNoControlThatChangesTheBook() async {
         let store = ["-native-test-store", UUID().uuidString]
         let first = launchShell(ShellLaunch.english + store)
@@ -97,8 +93,6 @@ final class NativeSharedAccessTests: XCTestCase {
         add(record)
     }
 
-    /// The synthetic iCloud reports a new role, then a removal. The real sync check records each change, the banner
-    /// states it until OK, and the change controls follow the role.
     func testAccessChangesShowTheirStatesAndControls() async {
         let store = ["-native-test-store", UUID().uuidString]
         let first = launchShell(ShellLaunch.english + store)
@@ -135,12 +129,9 @@ final class NativeSharedAccessTests: XCTestCase {
         XCTAssertFalse(removed.shellElement("shell.toolbar.add").exists)
         attach(removed, "Access removed")
         removed.buttons["native.access.acknowledge"].tap()
-        // The removal stays stated after OK, because this copy no longer updates.
         XCTAssertTrue(ended.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(removed.buttons["native.access.acknowledge"].exists)
     }
-
-    // MARK: - Steps
 
     private func attach(_ app: XCUIApplication, _ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())

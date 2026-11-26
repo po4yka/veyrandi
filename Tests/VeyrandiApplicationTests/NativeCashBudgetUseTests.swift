@@ -50,7 +50,6 @@ struct NativeCashBudgetUseTests {
         #expect(accepted.events == current.ledger.events)
         #expect(accepted.openings == current.ledger.openings)
 
-        // Owner decision 1: after the record is removed, the use stays, counts for nothing, and is named as a gap.
         let period = saved.source.plan.periods[0]
         func inactive(_ book: LedgerBook) throws -> [NativeInactiveLink] {
             let run = try NativeCashBudgetFunding.run(

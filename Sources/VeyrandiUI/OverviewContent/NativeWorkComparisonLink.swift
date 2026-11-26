@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Planning entry of the work-time comparison of this space (owner decision 2026-10-16). It opens the same
-    /// page as the Overview insight; the comparison uses the viewer's own jobs and pay.
     struct NativeWorkComparisonLink: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var content

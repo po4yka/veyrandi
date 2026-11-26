@@ -1,8 +1,6 @@
 import Foundation
 
 extension LedgerCommandWorkingRead {
-    /// Accepts one released use of a goal assignment through the funding engine, so a protected or minimum-reserve
-    /// release still needs its confirmation.
     mutating func acceptGoalRelease(_ review: ReviewedGoalRelease, at instant: Date) throws {
         try review.requireCurrentDay(at: instant)
         guard review.basis.storeGeneration == sourceBook.generation else { throw DomainValidationError.conflict }
@@ -21,7 +19,6 @@ extension LedgerCommandWorkingRead {
             cutoff: review.cutoff, reportingCurrency: review.currency, records: records)
         let run = try FundingEngine.evaluate(read: captured, currentReadBasis: review.basis)
         var mutation = FundingMutation(); mutation.uses = [use]
-        // One confirmation covers a protected assignment and a reduction below the goal minimum reserve.
         if case .released(confirmedProtectedRelease: true) = use.kind,
             let goal = sourceBook.planning.goals.first(where: { $0.id == review.goal.id })
         {

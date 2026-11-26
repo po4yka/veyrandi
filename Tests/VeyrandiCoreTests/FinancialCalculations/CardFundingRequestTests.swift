@@ -14,20 +14,16 @@ import VeyrandiCore
         let fixture = try CardFundingFixture()
         let part = try request(fixture, amount: "20")
         let first = try CardFundingEngine.accept(part, read: fixture.read, currentReadBasis: fixture.base.basis)
-        // A retry against the stale read is rejected by the basis check.
         #expect(throws: DomainValidationError.conflict) {
             try CardFundingEngine.accept(part, read: fixture.read, currentReadBasis: first.funding.basis)
         }
-        // An identical request on the fresh read is a second partial reserve while the actual has capacity.
         let second = try CardFundingEngine.accept(part, read: first, currentReadBasis: first.funding.basis)
         #expect(second.links.count == 2)
-        // The actual is 40, so a third identical request would exceed it.
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
             try CardFundingEngine.accept(part, read: second, currentReadBasis: second.funding.basis)
         }
     }
 
-    /// A second card with its own repayment reserve that already holds 40 USD.
     private func withSecondCardReserve(_ fixture: CardFundingFixture) throws -> (
         records: FundingRecords, bindings: [CardReserveBinding], reserve: FundingAllocation
     ) {
@@ -138,7 +134,6 @@ import VeyrandiCore
         let result = try CardFundingEngine.summary(
             binding: fixture.request.binding, read: read, currentReadBasis: read.funding.basis)
         #expect(result.value != nil)
-        // The actual (40) is already fully reserved by the active link, so one more request still fails.
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
             try CardFundingEngine.accept(fixture.request, read: read, currentReadBasis: read.funding.basis)
         }
@@ -148,7 +143,6 @@ import VeyrandiCore
         let fixture = try CardFundingFixture()
         let accepted = try CardFundingEngine.accept(
             fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis)
-        // Reading the same records as of the day before the purchase keeps the link and its use.
         let earlier = try CardFundingRead(
             funding: .init(
                 basis: accepted.funding.basis, cutoff: fixture.base.day.adding(days: -1),
@@ -157,7 +151,6 @@ import VeyrandiCore
         let result = try CardFundingEngine.summary(
             binding: fixture.request.binding, read: earlier, currentReadBasis: earlier.funding.basis)
         #expect(result.value != nil)
-        // A new request for an actual dated after the cutoff is still rejected.
         #expect(throws: DomainValidationError.missingReference("card actual")) {
             try CardFundingEngine.accept(fixture.request, read: earlier, currentReadBasis: earlier.funding.basis)
         }
@@ -165,7 +158,6 @@ import VeyrandiCore
 
     @Test func reserveAndDirectConsumptionOfOnePurchaseShareOneCap() throws {
         let fixture = try CardFundingFixture()
-        // The 40 USD card purchase is already backed by 30 USD consumed directly from the envelope.
         let consumption = try FundingUse(
             metadata: fixture.base.metadata, allocation: fixture.request.allocation,
             money: Money("30", currency: .usd), kind: .consumed(fixture.request.actual))
@@ -182,7 +174,6 @@ import VeyrandiCore
         let accepted = try CardFundingEngine.accept(
             request(fixture, amount: "10"), read: read, currentReadBasis: fixture.base.basis)
         #expect(accepted.links.count == 1)
-        // The remaining 0 USD of the actual cannot take another cent.
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
             try CardFundingEngine.accept(
                 request(fixture, amount: "0.01"), read: accepted, currentReadBasis: accepted.funding.basis)
@@ -245,7 +236,6 @@ import VeyrandiCore
         try expectCanonicalCapture(result.context.inputs, read: accepted, fixture: fixture, count: count)
     }
 
-    /// Each record of the read is one input, in the canonical order of the context.
     private func expectCanonicalCapture(
         _ inputs: [CalculationInputRevision], read: CardFundingRead, fixture: CardFundingFixture, count: Int
     ) throws {
@@ -300,7 +290,6 @@ import VeyrandiCore
         let actual = ScopedReference(spaceID: space, id: component.id)
         let eventID = EntityID<LedgerEvent>()
         let movementIDs = (EntityID<AccountMovement>(), EntityID<AccountMovement>())
-        // The same purchase with the card parts given; the IDs stay, so existing links still name it.
         func purchase(first: String, second: String) throws -> LedgerEvent {
             try LedgerEvent(
                 id: eventID, metadata: metadata, dates: .init(financialDate: fixture.base.day),
@@ -350,7 +339,6 @@ import VeyrandiCore
             try CardFundingEngine.summary(
                 binding: fixture.request.binding, read: even, currentReadBasis: even.funding.basis)
         }
-        // A direct consumption of 30 shares the cap of the purchase with the reserves of both cards.
         records = second.records
         records.events = [try purchase(first: "-60", second: "-40")]
         let consumption = try FundingUse(
@@ -365,7 +353,6 @@ import VeyrandiCore
             read = try CardFundingEngine.accept(
                 request(binding, amount), read: read, currentReadBasis: read.funding.basis)
         }
-        // The first card holds 30 of its 60, but the purchase is full: 30 and 40 reserved and 30 consumed.
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
             try CardFundingEngine.accept(
                 request(firstCard, "0.01"), read: read, currentReadBasis: read.funding.basis)

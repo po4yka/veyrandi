@@ -18,7 +18,6 @@ public struct ComponentFulfilment: DomainEntity, Hashable, Sendable {
 public struct PlanCompletionRecords: Hashable, Sendable {
     public var descendants: [PlannedSpending] = []
     public var variants: [PlanVariant] = []
-    /// The variants that count for completion. The costs of other variants never block it.
     public var selectedVariants: Set<EntityID<PlanVariant>> = []
     public var costs: [CostComponent] = []
     public var fulfilment: [ComponentFulfilment] = []
@@ -70,7 +69,6 @@ public enum PlanCompletionEngine {
                 ),
                 formula: "plan-completion-v1", value: nil, gaps: ["trashed plan"])
         }
-        // The same rule as the plan cost engine: an effective plan cannot select a variant without effect.
         guard
             input.records.variants.allSatisfy({
                 !input.records.selectedVariants.contains($0.id) || $0.metadata.state.hasFinancialEffect
@@ -112,8 +110,6 @@ extension PlanCompletionEngine {
                 + input.records.milestones.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) })
     }
 
-    /// The required costs that count for completion: active costs of active selected variants of an active,
-    /// not cancelled plan.
     static func countedCosts(_ input: PlanCompletionInput) -> Set<EntityID<CostComponent>> {
         let plans = Dictionary(uniqueKeysWithValues: ([input.plan] + input.records.descendants).map { ($0.id, $0) })
         let owners = Dictionary(
@@ -251,7 +247,6 @@ public enum PlanComparisonEngine {
             gaps: gaps(first, left.gaps, included: basis.includedCosts)
                 + gaps(second, right.gaps, included: basis.includedCosts))
     }
-    /// The gaps of included cost kinds and the gaps that name no cost.
     static func gaps(_ value: PlanCostCalculation, _ gaps: [String], included: Set<CostKind>) -> [String] {
         gaps.filter { gap in value.gapKinds[gap].map { included.contains($0) } ?? true }
     }

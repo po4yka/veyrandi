@@ -2,7 +2,6 @@ import SwiftUI
 import VeyrandiApplication
 import WidgetKit
 
-/// Planned payments and renewals in the next 14 days.
 struct UpcomingWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
@@ -49,7 +48,6 @@ struct UpcomingLines {
     private var isLarge: Bool { page.family == .systemLarge }
     private var rows: [SystemSurfaceUpcoming.Item] { Array(items.prefix(isLarge ? 6 : 3)) }
 
-    /// The snapshot total covers the items of the snapshot day. A later entry lists fewer items, so it has no total.
     private var currentTotal: SystemSurfaceAmount? { page.isStale ? nil : upcoming.total }
 
     private var facts: [String] {
@@ -118,12 +116,10 @@ struct UpcomingLines {
     }
 }
 
-/// The Upcoming accessories. Hidden mode shows counts and dates only.
 struct UpcomingAccessoryView: View {
     let page: SurfacePage
 
     private var text: SystemSurfaceText { page.text }
-    /// The week starts on Monday, as the design asks.
     private var week: [SystemSurfaceUpcoming.Item] {
         SystemSurfaceDisplay.itemsThisWeek(page.content.upcoming, on: page.day, firstWeekday: 2)
     }

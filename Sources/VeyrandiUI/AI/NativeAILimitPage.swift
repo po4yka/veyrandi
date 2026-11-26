@@ -2,8 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// Settings > AI analysis > Monthly limit. Before each cloud send, the app adds the request's upper estimate to
-    /// this month's charges and refuses the send when the sum is over the limit.
     struct NativeAILimitPage: View {
         let session: NativeAISettingsSession
         @Environment(\.amountsHidden) private var hidden
@@ -16,7 +14,6 @@
 
         private var separator: String { locale.decimalSeparator ?? "." }
 
-        /// Dollars and cents with the separator of the person's region; nil for any other text.
         private var value: Decimal? { NativeAILimit.parse(text) }
 
         var body: some View {

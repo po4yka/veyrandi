@@ -1,15 +1,12 @@
 import Foundation
 public import VeyrandiCore
 
-/// A service template of the picker. It suggests a name, a type, a symbol, and a repeat; it never suggests a
-/// price, so the person enters the amount (F-063). The names are generic, not brands.
 public struct NativeSubscriptionService: Hashable, Sendable, Identifiable {
     public enum Cycle: Hashable, Sendable { case monthly, yearly }
 
     public let id: String
     public let name: String
     public let kind: SubscriptionKind
-    /// An SF Symbol name for the service tile.
     public let symbol: String
     public let cycle: Cycle
 
@@ -32,14 +29,12 @@ public struct NativeSubscriptionService: Hashable, Sendable, Identifiable {
         .init(id: "insurance", name: "Insurance", kind: .insurance, symbol: "shield", cycle: .yearly),
     ]
 
-    /// Templates whose name contains the query, ignoring case and diacritics. An empty query lists all.
     public static func search(_ query: String) -> [Self] {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return all }
         return all.filter { $0.name.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
     }
 
-    /// The schedule of the template for a first charge day.
     public func schedule(firstCharge day: FinancialDate) -> RecurrenceSchedule {
         switch cycle {
         case .monthly: .monthly(every: 1, day: day.day)

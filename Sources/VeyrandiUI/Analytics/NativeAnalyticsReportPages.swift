@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The page of an Analytics report. It reads the session of the stack and resolves its subject from the current
-    /// result, so a recalculation refreshes the page. A missing result or subject shows the recovery page.
     struct NativeAnalyticsRouteView: View {
         let route: AnalyticsRoute
         @Environment(\.nativeAnalytics) private var analytics
@@ -70,7 +68,6 @@
         }
     }
 
-    /// The Cash flow report: the scope, its figures, the Over time and Flow component of Overview, and its periods.
     struct NativeAnalyticsCashFlowPage: View {
         let session: NativeAnalyticsSession
         @Environment(\.locale) private var locale
@@ -156,7 +153,6 @@
         }
     }
 
-    /// The comparison of two complete weeks. A scope with no complete comparison says so and shows no figure.
     struct NativeAnalyticsComparisonPage: View {
         let comparison: NativeAnalyticsWeekComparison?
         @Environment(\.amountsHidden) private var hidden

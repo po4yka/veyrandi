@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// Two explicitly created EUR accounts: 500 and 100. A 100 transfer with a 2 fee yields 398 and 200.
 struct NativeLedgerFixture {
     let space = SpaceID()
     let instant = Date(timeIntervalSince1970: 1_790_208_000)
@@ -31,7 +30,6 @@ struct NativeLedgerFixture {
             metadata: metadata, unit: destinationUnit, amount: Money("100", currency: .eur), date: day)
     }
 
-    // A stable synthetic adapter assertion for pure draft serialization tests only.
     func read(_ book: LedgerBook) throws -> FinancialEngineRead {
         try .init(
             ledger: book,

@@ -109,8 +109,6 @@ struct LedgerWireCapitalArchiveTests {
         #expect(throws: DomainValidationError.outOfRange("debt rate")) { try damaged.value() }
     }
 
-    /// A 1200 EUR loan: two rate periods, one later fee, a split cash payment of 100 EUR, a 125 USD payment at
-    /// 0.8 that settles 100 EUR, a 2.50 waiver, and a 20 write-off.
     private static func plan(_ fixture: NativeLedgerFixture) throws -> DebtPlan {
         let space = fixture.space
         let metadata = try RecordMetadata(spaceID: space, createdAt: fixture.instant)

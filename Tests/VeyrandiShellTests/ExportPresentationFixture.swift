@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// Controlled native presentation/permission boundary only; actual capture/cipher proof lives in adapter tests.
 struct ExportPresentationFixture {
     let book: NativeLocalBook
     let registry: ExportPresentationRegistry
@@ -132,7 +131,6 @@ struct ExportControlledCSV: NativeRecordCSVEncoding {
     func encode(_ archive: NativeDataArchive) -> Data { Data("Controlled record CSV projection".utf8) }
 }
 
-/// A controlled empty family for the isolated presentation boundary.
 struct ExportEmptyConnectorProvenance: NativeConnectorProvenanceReading {
     let repository: ExportPresentationRepository
     func provenance(expectedBasis: CalculationReadBasis) async throws -> NativeConnectorProvenance {

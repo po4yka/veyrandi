@@ -74,7 +74,6 @@ struct NativeAnalysisHistoryTests {
         let until = now.addingTimeInterval(30 * 24 * 3600)
         try await history.trash(runID: runID, until: until)
         #expect(try await rows().isEmpty)
-        // The Trash survives a reopen of the store.
         let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
         #expect(
             try await reopened.trashed(
@@ -84,7 +83,6 @@ struct NativeAnalysisHistoryTests {
         #expect(try await rows() == [completed])
         #expect(try await trash().isEmpty)
 
-        // A run whose thirty days ended is gone for good and cannot be restored.
         try await history.trash(runID: runID, until: now.addingTimeInterval(-1))
         #expect(try await trash().isEmpty)
         #expect(try await rows().isEmpty)

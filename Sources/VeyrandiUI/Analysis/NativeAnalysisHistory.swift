@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Analysis runs: every run that the person can open, from the Ask AI lead or Settings > AI analysis.
     struct NativeAnalysisRunsPage: View {
         @Environment(\.nativeAnalysisSession) private var session
         @Environment(NativeLedgerSession.self) private var ledger
@@ -105,7 +104,6 @@
             }
         }
 
-        /// Ask again leaves the run as it is and sends its question as a new request in Ask AI.
         private func ask(_ record: NativeAnalysisRecord) {
             shell.askAgain(record.prepared.request.conversation.question)
         }
@@ -131,7 +129,6 @@
         }
     }
 
-    /// Runs in Trash: each returns until its thirty days end, then it is gone.
     struct NativeAnalysisTrashPage: View {
         @Environment(\.nativeAnalysisSession) private var session
         @Environment(\.locale) private var locale
@@ -172,7 +169,6 @@
         }
     }
 
-    /// States what an export holds before the share sheet opens. Hidden mode exports no amount and no account name.
     struct NativeAnalysisExportSheet: View {
         let record: NativeAnalysisRecord
         @Environment(\.dismiss) private var dismiss
@@ -223,7 +219,6 @@
         }
     }
 
-    /// The plain text of an exported run. It holds only the checked answer, never the raw reply of the model.
     enum NativeAnalysisExport {
         static func text(_ record: NativeAnalysisRecord, hidden: Bool, locale: Locale) -> String? {
             guard let answer = record.answer else { return nil }
@@ -238,7 +233,6 @@
             }
             var lines = [
                 say("Veyrandi analysis run"),
-                // A typed question can hold an amount or an account name, so hidden mode exports neither.
                 say("Question") + ": " + (hidden ? say("Question hidden") : prepared.request.conversation.question),
                 say("Accounts") + ": " + accounts.joined(separator: ", "),
                 say("Period") + ": " + day(window.start) + " – " + day(window.end),

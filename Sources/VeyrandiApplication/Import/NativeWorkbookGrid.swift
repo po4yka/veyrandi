@@ -1,14 +1,11 @@
 import Foundation
 
-/// A typed workbook cell. A number with a date format becomes a date; other numbers keep their typed value.
 enum NativeWorkbookCell: Hashable, Sendable {
     case text(String)
     case number(Double)
     case date(Double)
     case bool(Bool)
 
-    /// The text that the map step reads: an ISO date for a date cell, and a plain decimal with a full stop for a
-    /// number, so `-25` stays `-25` whatever the cell format shows.
     func text(dateBase1904: Bool) -> String {
         switch self {
         case .text(let value): value
@@ -21,15 +18,11 @@ enum NativeWorkbookCell: Hashable, Sendable {
     static func decimal(_ value: Double) -> String {
         guard value.isFinite else { return "" }
         if value == value.rounded(), abs(value) < 1e15 { return String(Int64(value)) }
-        // A workbook stores binary doubles; 15 significant digits is their exact decimal reach. `%g` writes small
-        // values in exponent form, which the amount parser refuses, so the text is expanded to plain digits.
         let text = String(format: "%.15g", value)
         guard text.contains("e") else { return text }
         return NSDecimalNumber(string: text, locale: Locale(identifier: "en_US_POSIX")).stringValue
     }
 
-    /// Excel serial days count from 1899-12-30 (which absorbs the 1900 leap-year error after February 1900) or from
-    /// 1904-01-01. The time of day is dropped.
     static func isoDate(serial: Double, base1904: Bool) -> String? {
         guard serial.isFinite, serial >= 1, serial < 2_958_466 else { return nil }
         var calendar = Calendar(identifier: .gregorian)
@@ -44,8 +37,6 @@ enum NativeWorkbookCell: Hashable, Sendable {
         return String(format: "%04d-%02d-%02d", year, month, day)
     }
 
-    /// Built-in date formats of both workbook families, and a custom format code with a day, month, or year part
-    /// outside quoted text and brackets.
     static func isDateFormat(id: Int, code: String?) -> Bool {
         if (14...22).contains(id) || (45...47).contains(id) || (27...36).contains(id) || (50...58).contains(id) {
             return true
@@ -56,7 +47,6 @@ enum NativeWorkbookCell: Hashable, Sendable {
         var inBracket = false
         var literal = false
         for character in code {
-            // `\d` and `_d` are a literal and a padding character, not a day part.
             if literal { literal = false; continue }
             switch character {
             case "\\" where !inQuote, "_" where !inQuote, "*" where !inQuote: literal = true
@@ -73,17 +63,10 @@ enum NativeWorkbookCell: Hashable, Sendable {
     }
 }
 
-/// Builds a sheet from positioned cells. Title rows above the table are skipped: the header is the first row that
-/// has the highest count of filled cells among the first twenty rows.
 enum NativeWorkbookGrid {
-    /// A bank export is far below these limits. The readers apply them while they read: the read of a sheet with
-    /// more rows stops at the limit and gives no sheet, and a cell past the column limit is not kept.
     static let maximumRows = 100_000
     static let maximumColumns = 256
-    /// A workbook with more sheets is unreadable. A sheet that the list names again is read once.
     static let maximumSheets = 64
-    /// The cells of all sheets of one workbook, where each row counts as wide as the widest row of its sheet,
-    /// because each row is kept at that width. A sheet that does not fit gives no sheet.
     static let maximumCells = 4_000_000
 
     static func sheet(

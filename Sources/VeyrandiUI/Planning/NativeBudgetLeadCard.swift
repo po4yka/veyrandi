@@ -3,10 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The main budget card of Planning (DESIGN.md sections 4 and 5, Planning): one row on the veil of the
-    /// Budgets section. From the top: the budget name with the action of the card, Remaining (after overspend) as
-    /// the figure, the summary sentence, the 14 pt spent-versus-limit bar, the compact pace chart, and the even-pace
-    /// line. `extra` comes last; Planning gives it nothing. VoiceOver reads the parts in this order.
     struct NativeBudgetLeadCard<Action: View, Extra: View>: View {
         let lead: NativePlanningLead
         let name: String
@@ -28,7 +24,6 @@
         }
     }
 
-    /// The first line of the card: the budget name, and the action of the card at the trailing edge.
     struct NativeBudgetLeadHeader<Action: View>: View {
         let name: String
         @ViewBuilder let action: Action
@@ -43,9 +38,6 @@
         }
     }
 
-    /// The figure of the card: Remaining and the amount left, or Over with the negative symbol and the amount over
-    /// the limit. The label stands above the amount, so a large text size keeps both on their own lines. The label
-    /// tells whether the budget is over, so hidden amounts hide it with the amount (DESIGN.md section 12).
     struct NativeBudgetLeadFigure: View {
         let lead: NativePlanningLead
         @Environment(\.nativePalette) private var palette
@@ -75,9 +67,6 @@
         }
     }
 
-    /// The even-pace amount at today, stated once in the block, and the warning symbol with the amount when the
-    /// spending is ahead of the even pace (DESIGN.md section 5, even-pace rule). On pace shows the amount only. An
-    /// over budget, an unknown pace (a planned payment with no rate), and hidden amounts show nothing.
     struct NativeBudgetEvenPaceLine: View {
         let pace: NativeBudgetPace
         @Environment(\.amountsHidden) private var hidden
@@ -132,8 +121,6 @@
         }
     }
 
-    /// The card while the first calculation of the main budget runs: the name and a progress indicator in the
-    /// place of the figures.
     struct NativeBudgetLeadLoading: View {
         let name: String
 

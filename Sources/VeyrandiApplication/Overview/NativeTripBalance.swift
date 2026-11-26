@@ -1,25 +1,18 @@
 import Foundation
 public import VeyrandiCore
 
-/// What each member paid and owes in one currency, after the confirmed settlements.
 public struct NativeTripCurrencyBalance: Hashable, Sendable {
     public let currency: Currency
     public let paid: [Money]
     public let share: [Money]
-    /// Paid minus share plus settlements made minus settlements received: positive is owed to the member.
     public let net: [Money]
-    /// Payments that bring every net to zero: the largest debt pays the largest credit first, so there are at most
-    /// one fewer payments than people. This is not always the smallest possible number.
     public let transfers: [NativeTripTransfer]
-    /// The confirmed settlements in this currency.
     public let settled: Money
 
     public var isSettled: Bool { transfers.isEmpty }
 
-    /// Everything the members owe in this currency: the settled part and the payments still open.
     public let owed: Money
 
-    /// The settled part of `owed`, from 0 to 1, for the 4 pt track. Nil when nothing is owed.
     public var settledShare: Double? {
         let total = (owed.amount.decimalValue as NSDecimalNumber).doubleValue
         guard total > 0 else { return nil }
@@ -27,10 +20,6 @@ public struct NativeTripCurrencyBalance: Hashable, Sendable {
     }
 }
 
-/// The balance of a shared trip (the Balance card and Settle up). It counts the records that the trip "spent"
-/// figure counts. Each linked expense is split equally among the members; the remainder in minor units goes to
-/// the first members, so the shares add up to the expense. Amounts stay in their own currency; nothing is
-/// converted.
 public enum NativeTripBalance {
     public static func balances(
         _ trip: NativeOverviewTrip, ledger: LedgerBook, today: FinancialDate
@@ -43,7 +32,6 @@ public enum NativeTripBalance {
         var currencies: [String: Currency] = [:]
         for event in ledger.events
         where event.metadata.state.hasFinancialEffect && trip.linkedEventIDs.contains(event.id.rawValue)
-            // The report rule of the trip "spent" figure: no record after today or excluded from reports.
             && !event.content.annotations.excludedFromReports && event.dates.financialDate <= today
         {
             for (currency, amount) in try spending(event) where !amount.isZero {
@@ -60,7 +48,6 @@ public enum NativeTripBalance {
                 share[code] = shareRow
             }
         }
-        // A settled currency stays visible after its last linked record is unlinked.
         for amount in sharing.settlements.flatMap(\.transfers).map(\.amount)
         where currencies[amount.currency.code] == nil {
             currencies[amount.currency.code] = amount.currency
@@ -97,7 +84,6 @@ public enum NativeTripBalance {
             .reduce(ExactDecimal.zero) { try $0.adding($1.amount.amount) }
     }
 
-    /// Expense minus refund of one record, for each currency.
     static func spending(_ event: LedgerEvent) throws -> [(Currency, ExactDecimal)] {
         var totals: [String: (Currency, ExactDecimal)] = [:]
         for component in event.components {
@@ -115,8 +101,6 @@ public enum NativeTripBalance {
         return totals.keys.sorted().compactMap { totals[$0] }
     }
 
-    /// Equal parts in whole minor units; the first members take the remainder, one minor unit each. A negative
-    /// amount (more refund than expense) splits by its size and keeps its sign, so the parts always add up.
     static func split(_ money: Money, count: Int) throws -> [Money] {
         let scale = money.currency.minorUnits
         let units = try money.amount.scaledByPowerOfTen(scale)
@@ -133,7 +117,6 @@ public enum NativeTripBalance {
         }
     }
 
-    /// Greedy: the largest debtor pays the largest creditor until every net is zero.
     static func transfers(_ net: [ExactDecimal], currency: Currency) throws -> [NativeTripTransfer] {
         var values = net
         var result: [NativeTripTransfer] = []

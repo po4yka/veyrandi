@@ -5,10 +5,6 @@
     import VeyrandiCore
     @testable import VeyrandiUI
 
-    /// The main budget card of Planning states the even-pace amount once and warns when the spending is ahead of
-    /// it (DESIGN.md section 5, even-pace rule). Each expected value is calculated by hand from the fixture: a
-    /// EUR 400.00 September budget read on 24 September, so the even pace without planned payments is
-    /// 400 × 24 / 30 = EUR 320.00.
     @MainActor struct NativeBudgetLeadCardTests {
         private let english = Locale(identifier: "en_US")
 
@@ -38,7 +34,6 @@
         }
 
         @Test func aPlannedPaymentCountsInFullOnItsDay() throws {
-            // 100 on the 5th and 300 × 24 / 30 spread: 340.00.
             let card = try lead(NativeBudgetPreviewFixture.underTheLimit, planned: ("100", .eur))
             let even = try #require(card.pace.even)
             #expect(even.amount?.money == (try eur("340.00")))

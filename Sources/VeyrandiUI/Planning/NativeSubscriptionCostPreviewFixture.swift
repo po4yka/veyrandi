@@ -3,12 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic subscriptions and records for the previews of the cost views. Today is 24 September 2026, so the plan
-    /// window is October 2026 to September 2027. Music streaming charges EUR 9.99 on the 28th (119.88 in 12 months),
-    /// Cloud storage EUR 2.99 on the 3rd (35.88), Domain renewal EUR 23.91 once, on 7 October, and Video streaming
-    /// EUR 12.99 on the 22nd until 21 November and EUR 15.99 from 22 November (188.88). The plan is EUR 368.55 with 37
-    /// charges: October is EUR 49.88 and every other month EUR 28.97, so the average month is EUR 30.7125. The share
-    /// rows use EUR 1378.22 of spending and EUR 3410.00 of income.
     enum NativeSubscriptionCostPreviewFixture {
         static let space = SpaceID()
         private static let created = Date(timeIntervalSince1970: 1_790_208_000)
@@ -79,8 +73,6 @@
         static var loaded: NativeSubscriptionPlan? { (try? plans()).flatMap(plan) }
         static var incomplete: NativeSubscriptionPlan? { (try? plans(missingPrice: true)).flatMap(plan) }
 
-        /// The shares of the average month in EUR 1378.22 of spending and EUR 3410.00 of income. The average month is
-        /// the exact EUR 30.7125 of `loaded`.
         static var share: NativeSubscriptionMonthShare? {
             guard let average = loaded?.averageMonth, let month = try? day(2026, 9, 1) else { return nil }
             func quantity(_ amount: String) -> ExactQuantity? {

@@ -50,7 +50,6 @@ struct LedgerWireFundingAllocation: Codable {
     }
 }
 
-/// Financial command provenance is encoded without importing another feature store's wire schema.
 struct LedgerWireCalculationBasis: Codable {
     let space: UUID
     let principal: UUID

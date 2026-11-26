@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Accepted trades of one holding, newest first. A reversed trade stays visible with its correction reason.
     struct NativeInvestmentTradeHistory: View {
         let source: InvestmentHoldingPlan
         var focused: AccessibilityFocusState<EntityID<Trade>?>.Binding
@@ -29,7 +28,6 @@
                         }
                     }
                 } header: {
-                    // On the header only: a Section identifier replaces the row and button identifiers.
                     Text.shell("Trade history").accessibilityIdentifier("native.investment.trade.history")
                 }
             }
@@ -67,7 +65,6 @@
             .accessibilityIdentifier("native.investment.trade.row." + trade.id.rawValue.uuidString)
         }
 
-        /// Hidden mode keeps the date and hides the side, as the trade review does.
         @ViewBuilder private func title(_ trade: Trade) -> some View {
             let date =
                 NativeFinancialDay.display(trade.terms.date)?.formatted(
@@ -81,7 +78,6 @@
             }
         }
 
-        /// The reason of the accepted reversal command of this trade.
         private func reason(of trade: Trade) -> String? {
             ledger.book?.journal.last { record in
                 record.command.operations.contains { operation in

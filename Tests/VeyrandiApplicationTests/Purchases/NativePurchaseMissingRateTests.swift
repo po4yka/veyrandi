@@ -3,7 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The one rate that "Add a rate" fills.
 @Suite("Native purchase check: the rate to add")
 struct NativePurchaseMissingRateTests {
     let fixture: NativePurchaseFixture

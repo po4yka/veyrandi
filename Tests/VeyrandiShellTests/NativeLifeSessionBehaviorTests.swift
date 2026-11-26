@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// The life book session: whole-book saves with a revision, and a fresh read after a conflict or a failed save.
 @MainActor
 struct NativeLifeSessionBehaviorTests {
     @Test("A change saves the whole book with its revision")

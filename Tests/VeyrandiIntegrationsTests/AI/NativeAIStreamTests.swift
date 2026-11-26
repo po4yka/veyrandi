@@ -12,7 +12,6 @@ private let keys: [NativeAIProvider: String] = [
     .openAI: "sk-test-1234", .anthropic: "sk-ant-5678", .openRouter: "sk-or-9012",
 ]
 
-/// A server-sent event body: one `data:` line for each event, then the end marker that some providers send.
 private func events(_ items: [[String: Any]], raw: [String] = [], done: Bool = false) -> SecureHTTPResponse {
     var text = ": keep-alive\n\n"
     for item in items {
@@ -42,8 +41,6 @@ private func stream(
     return (answer, await log.items, body)
 }
 
-/// Streaming changes only how the answer arrives: the final answer, its usage and its checks are the same as
-/// for a whole response.
 struct NativeAIStreamTests {
     @Test func openAIStreamsTheTextAndReadsTheCompletedResponse() async throws {
         let completed: [String: Any] = [
@@ -109,7 +106,6 @@ struct NativeAIStreamTests {
                     ["id": "gen-1", "model": "model-1", "choices": [["delta": ["content": #"{"a":"#]]]],
                     ["id": "gen-1", "model": "model-1", "choices": [["delta": ["content": #"[]}"#]]]],
                 ],
-                // The provider writes the cost as a short decimal number.
                 raw: [
                     #"{"id":"gen-1","model":"model-1","provider":"Upstream","choices":[{"delta":{"content":""},"#
                         + #""finish_reason":"stop"}],"usage":{"prompt_tokens":12,"completion_tokens":4,"cost":0.0004}}"#

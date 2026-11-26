@@ -5,7 +5,6 @@
     public import VeyrandiApplication
     public import VeyrandiCore
 
-    /// The item, price, and category of a check that a system surface asked for.
     public struct NativePurchaseCheckPrefill: Hashable, Sendable, Identifiable {
         public let id = UUID()
         public let name: String
@@ -16,24 +15,16 @@
         }
     }
 
-    /// Keeps the one check that the "Check a purchase" intent asked for until the app shows it. The request lives
-    /// in memory only; a newer one replaces it.
     @MainActor
     @Observable
     public final class NativePurchaseCheckRequests {
         public static let shared = NativePurchaseCheckRequests()
         public var pending: NativePurchaseCheckPrefill?
-        /// The preview of a request from the open book. Nil until the shell shows a book with its purchases; the
-        /// intent then answers with generic text.
         @ObservationIgnored public var preview: ((NativePurchaseCheckPrefill) -> NativePurchaseSnippet)?
-        /// The shell that set `preview`. A shell that leaves clears only its own preview, so the shell of the next
-        /// book keeps the one that it set.
         @ObservationIgnored var previewOwner: UUID?
         public func receive(_ request: NativePurchaseCheckPrefill) { pending = request }
     }
 
-    /// Sits inside the shell, below its environment, so the sheet has the ledger, the Hide amounts flag, and the
-    /// currency settings of the open book.
     private struct NativePurchaseCheckRequestSheet: ViewModifier {
         @Bindable private var requests = NativePurchaseCheckRequests.shared
         @Environment(\.nativePurchases) private var purchases
@@ -65,12 +56,10 @@
             requests.previewOwner = owner
         }
 
-        /// The check of a request with the values of now; the closure keeps the sessions, not their values.
         private var preview: ((NativePurchaseCheckPrefill) -> NativePurchaseSnippet)? {
             guard let purchases else { return nil }
             let (ledger, currency, hidden, referenceDate, lock) = (ledger, currency, hidden, referenceDate, lock)
             return { request in
-                // The app lock covers the screen, so the answer names no amount either.
                 guard lock?.isLocked != true, let price = request.price, let read = ledger.financialRead,
                     let today = NativeFinancialDay.current(referenceDate)
                 else { return .generic }
@@ -87,7 +76,6 @@
     }
 
     extension View {
-        /// Shows the check that a system surface asked for, over the current screen, once purchases have loaded.
         func nativePurchaseCheckRequests() -> some View { modifier(NativePurchaseCheckRequestSheet()) }
     }
 #endif

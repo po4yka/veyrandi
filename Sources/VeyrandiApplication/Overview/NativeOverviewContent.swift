@@ -38,7 +38,6 @@ public struct NativeOverviewTrip: Identifiable, Hashable, Sendable {
         self.extras = extras
     }
 
-    /// The same trip with other links, closed state, or extras. Payers of unlinked records are dropped.
     public func with(
         linkedEventIDs links: Set<UUID>? = nil, isClosed closed: Bool? = nil, extras newExtras: NativeTripExtras? = nil
     ) throws -> Self {
@@ -61,7 +60,6 @@ public struct NativeOverviewTrip: Identifiable, Hashable, Sendable {
     }
 }
 
-/// Explicit personal earnings and paid hours from one period. These inputs do not create paid income.
 public struct NativeOverviewWorkInsight: Hashable, Sendable {
     public let name: String
     public let cost: Money

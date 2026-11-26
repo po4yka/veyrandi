@@ -35,7 +35,6 @@ enum ReportRowSelection {
         else { return [] }
         let contextShare = try ContextReportAllocation.factor(
             event: event, component: component, read: read, index: index)
-        // A component that no selected context claims contributes nothing, so it gives no row and no rate gap.
         guard !contextShare.isZero else { return [] }
         let original = split?.amount ?? component.amount
         let converted = try read.source.context.converted(original)
@@ -70,7 +69,6 @@ enum ReportRowSelection {
             }
             let amount: ExactRational
             if movement.amount.isZero {
-                // A neutral movement moves no money, so no rate converts it.
                 amount = .zero
             } else if movement.amount.currency == component.amount.currency {
                 amount = ExactRational(movement.amount.amount)
@@ -83,7 +81,6 @@ enum ReportRowSelection {
                 amount = try ExactRational(movement.amount.amount).multiplied(by: accepted.multiplier)
             }
             let magnitude = try amount.isNegative ? ExactRational.zero.subtracting(amount) : amount
-            // The neutral movement of a retained deposit has no amount, so each unit it names weighs the same.
             let positive = magnitude.isZero ? ExactRational.one : magnitude
             total = try total.adding(positive)
             amounts[account] = try (amounts[account] ?? .zero).adding(positive)
@@ -108,7 +105,6 @@ public struct ReportFlow {
         case .refund: return .init(income: false, expense: false, refund: true)
         case .interest:
             let related = movements.filter { $0.component.id == component.id }
-            // Without a movement there is no direction, and an empty list would satisfy both tests below.
             guard !related.isEmpty else { throw DomainValidationError.missingReference("component movement") }
             let positive = related.allSatisfy { $0.amount.isPositive }
             let negative = related.allSatisfy { $0.amount.isNegative }

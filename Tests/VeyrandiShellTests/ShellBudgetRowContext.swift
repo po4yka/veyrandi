@@ -1,4 +1,3 @@
-/// Resolves complete native Budget labels without inventing a period from repeated amounts.
 enum ShellBudgetRowContext {
     private static let purposes = ["Spending", "Outgoing carry", "Remaining"]
     private typealias Header = (position: Int, row: Int)

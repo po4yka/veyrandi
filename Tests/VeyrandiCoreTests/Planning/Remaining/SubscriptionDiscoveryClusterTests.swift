@@ -1,8 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Discovery review F431, G-planning-plans-subs-9, F699, F457 and F448: amount clusters, distinct dates,
-/// month-end series and the edge cases of the cadence and the threshold.
 struct SubscriptionDiscoveryClusterTests {
     @Test func oneLargeOneOffPurchaseDoesNotHideAMonthlySubscription() throws {
         var scenario = try SubscriptionDiscoveryScenario()
@@ -16,7 +14,6 @@ struct SubscriptionDiscoveryClusterTests {
         #expect(candidate.charges == monthly)
     }
 
-    // F431: a one-off purchase of a similar size sits in the amount cluster; the cadence ignores it.
     @Test func midSizeOneOffPurchaseDoesNotHideAMonthlySubscription() throws {
         var scenario = try SubscriptionDiscoveryScenario()
         var monthly: Set<EntityID<EventComponent>> = []

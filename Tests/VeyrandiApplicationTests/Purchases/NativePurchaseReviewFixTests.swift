@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The purchase-decision defects found in the session review.
 struct NativePurchaseReviewFixTests {
     private let fixture: NativePurchaseFixture
 
@@ -16,11 +15,8 @@ struct NativePurchaseReviewFixTests {
 
     @Test("A cap change waits when it allows more in any week or any month")
     func capStrictness() throws {
-        // Monthly 1000 to weekly 300 allows up to 1800 in a month.
         #expect(try cap(.monthly, "1000").isLooser(cap(.weekly, "300")))
-        // Weekly 100 to monthly 400 allows 400 in one week.
         #expect(try cap(.weekly, "100").isLooser(cap(.monthly, "400")))
-        // Monthly 1000 to weekly 150 allows at most 900 in a month and 150 in a week.
         #expect(try !cap(.monthly, "1000").isLooser(cap(.weekly, "150")))
         #expect(try !cap(.weekly, "100").isLooser(cap(.weekly, "80")))
     }
@@ -101,8 +97,8 @@ struct NativePurchaseReviewFixTests {
         func group(_ bad: Int, of answered: Int) -> NativePatternGroup {
             .init(key: .noTime, answered: answered, notWorthIt: bad, records: [])
         }
-        #expect(group(1, of: 8).percent == 13)  // 12.5
-        #expect(group(3, of: 8).percent == 38)  // 37.5
+        #expect(group(1, of: 8).percent == 13)
+        #expect(group(3, of: 8).percent == 38)
         #expect(group(4, of: 6).percent == 67)
     }
 }

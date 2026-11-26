@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The card over the map: the summary without a selection, the place with one.
     struct NativePlacesCard: View {
         let report: NativePlacesReport
         let access: NativeLocationAccess
@@ -91,7 +90,6 @@
         }
     }
 
-    /// The summary of the scope. The list repeats it, so the list is complete without the map.
     struct NativePlacesSummary: View {
         let report: NativePlacesReport
         let access: NativeLocationAccess
@@ -145,7 +143,6 @@
         }
     }
 
-    /// Removable chips of the active account and category filters.
     struct NativePlacesChips: View {
         let report: NativePlacesReport
         let session: NativePlacesSession
@@ -186,7 +183,6 @@
         }
     }
 
-    /// `list.bullet` means a list of records here; `location.slash` means only that location access is off.
     struct NativePlacesNotOnMapRow: View {
         let report: NativePlacesReport
 

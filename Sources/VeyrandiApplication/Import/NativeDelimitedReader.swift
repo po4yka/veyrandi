@@ -1,7 +1,5 @@
 public import Foundation
 
-/// Reads CSV, TSV, TAB, and TXT tables. The delimiter is the one that gives the highest column count that the first
-/// five lines share; a quoted field can hold the delimiter, a doubled quote, and a line break.
 public enum NativeDelimitedReader {
     static let delimiters: [Character] = ["\t", ";", "|", ","]
 
@@ -19,8 +17,6 @@ public enum NativeDelimitedReader {
         return try NativeBankFileTable(format: .delimited, sheets: [sheet], encoding: encoding)
     }
 
-    /// The text in the chosen character set, or in the most likely one when the person chose none. Bytes that fit
-    /// no offered character set, or that do not fit the chosen one, are not a table.
     static func decode(
         _ data: Data, encoding: NativeTextEncoding? = nil
     ) throws -> (text: String, encoding: NativeTextEncoding) {
@@ -81,7 +77,6 @@ public enum NativeDelimitedReader {
     }
 }
 
-/// Header names that the map step can show: trimmed, never empty, and unique.
 enum NativeTableHeaders {
     static func names(_ cells: [String]) -> [String] {
         var seen: Set<String> = []

@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The Repeat column of a bank file: proposals in the review, plans in the import command, and Undo import.
 @Suite("Native bank import repeating payments")
 struct NativeImportRepeatTests {
     private struct Context {
@@ -34,7 +33,6 @@ struct NativeImportRepeatTests {
         }
     }
 
-    /// The fixture day, 24 Sep 2026, is the import day.
     private func context(_ body: String) throws -> Context {
         let fixture = try NativeEntryFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
@@ -138,7 +136,6 @@ struct NativeImportRepeatTests {
         let card = try #require(context.book.accounts.first { $0.name == "Travel card" })
         let cloud = try #require(try context.plan("Cloud").currentTerms)
         #expect(context.book.units.first { $0.id == cloud.account.id }?.account.id == card.id)
-        // The records and the plans are one command, so a failed save leaves neither.
         let kinds = command.operations.map { operation -> String in
             if case .event = operation { "event" } else if case .repeatingPayment = operation { "plan" } else { "" }
         }

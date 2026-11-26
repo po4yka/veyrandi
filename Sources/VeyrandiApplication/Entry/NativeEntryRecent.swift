@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// A recent accepted manual operation is an input source, not an automatic payment or a recurrence.
 public struct NativeEntryRecentOperation: Hashable, Sendable {
     public let event: LedgerEvent
     public let kind: NativeEntryKind
@@ -25,7 +24,6 @@ public struct NativeEntryRecentOperation: Hashable, Sendable {
         }
         self.event = event; kind = draft.kind; self.source = source; self.destination = destination
         amount = principal.amount
-        // Only a transfer has a second side. The positive movement of an income is the amount itself.
         received =
             draft.kind == .transfer
             ? event.movements.first { $0.component.id == principal.id && $0.amount.isPositive }?.amount : nil
@@ -125,7 +123,6 @@ private struct SemanticTag: Hashable {
 }
 
 extension NativeEntryDraft {
-    /// New identities and today's date; all original input context remains available for explicit review.
     public static func repeating(
         _ operation: NativeEntryRecentOperation, book: LedgerBook, date: FinancialDate,
         inputLocaleIdentifier: String

@@ -124,7 +124,6 @@ extension NativeDataRestoreSessionBoundaryTests {
         await session.prepare(atURL: fixture.url, recoveryText: fixture.code.displayText, name: "Private copy")
         #expect(await session.accept() == false)
         #expect(session.unknown)
-        // The restore was accepted, so the retained intent is gone and a second try is a conflict.
         await fixture.store.setOutcome(.reject)
         #expect(await session.accept() == false)
         #expect(session.unknown && session.failed)
@@ -214,7 +213,6 @@ extension NativeDataRestoreSessionBoundaryTests {
 }
 
 extension NativeDataRestoreSessionBoundaryTests {
-    /// The restore keeps the source book selected, so opening the restored book is a separate reviewed selection.
     private func acceptedKeepingSelection(
         _ opening: RestoreBoundaryRegistry.Opening
     ) async throws -> RestoreBoundaryOpening {
@@ -266,7 +264,6 @@ extension NativeDataRestoreSessionBoundaryTests {
     }
 }
 
-/// An accepted restore whose first opening of the restored book failed.
 @MainActor
 private struct RestoreBoundaryOpening {
     let fixture: RestoreBoundaryFixture
@@ -279,7 +276,6 @@ private struct RestoreBoundaryOpening {
 
 @MainActor private final class RestoreBoundaryCallbacks { var values: [NativeLocalRegistryRead] = [] }
 
-/// The export presentation book behind a controlled registry and restore store. Real cryptography has adapter tests.
 private struct RestoreBoundaryFixture {
     let source: ExportPresentationFixture
     let registry: RestoreBoundaryRegistry
@@ -360,7 +356,6 @@ private struct RestoreBoundaryCipher: NativeRestoreIntentProtection {
     ) -> Data { ciphertext }
 }
 
-/// The local registry with the original restore receipts that the store records and an idempotent book selection.
 private actor RestoreBoundaryRegistry: NativeLocalDataRegistry {
     enum Opening { case select, failBeforeSelecting, loseAcknowledgement }
     private var value: NativeLocalRegistryRead
@@ -434,7 +429,6 @@ private actor RestoreBoundaryRegistry: NativeLocalDataRegistry {
     func creationReceipt(operationID: UUID) -> NativeLocalBookCreationLookup? { nil }
 }
 
-/// Retains one protected original and executes it with a chosen outcome. One-shot actions model a device lock.
 private actor RestoreBoundaryStore: NativeLocalRestoreRecoveryStore {
     enum Outcome { case accept, acceptKeepingSelection, loseAcknowledgement, reject }
     private let registry: RestoreBoundaryRegistry

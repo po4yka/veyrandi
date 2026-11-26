@@ -1,7 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// Native completion for the two current Goal financial editors.
     struct NativeGoalInputActions: View {
         @Environment(\.nativePalette) private var palette
         let focused: Bool

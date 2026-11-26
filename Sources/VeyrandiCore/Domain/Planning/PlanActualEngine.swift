@@ -1,6 +1,5 @@
 import Foundation
 
-/// An obligation record together with its calendar item. The obligation owner names the plan of the commitment.
 public struct PlanCommitment: Hashable, Sendable {
     public let obligation: Obligation
     public let item: ObligationCalendarItem
@@ -78,7 +77,6 @@ public enum PlanActualEngine {
         try deposits.validate()
         for link in active where selected.contains(link.cost.id) {
             guard let part = currentActuals[link.actual.id] else { continue }
-            // The returns and retentions of a cost with an exposure are valued from its accepted settlements.
             if deposits.settles(link, purpose: part.purpose) { continue }
             try state.include(
                 link, purpose: part.purpose,
@@ -109,8 +107,6 @@ public enum PlanActualEngine {
                     FinancialInputCapture.record($0.obligation.id, metadata: $0.obligation.metadata)
                 })
     }
-    /// A removed record, or a record corrected below the total of its links, keeps its links but they pay nothing.
-    /// Returns the input without those links and one gap for each.
     static func withoutInactiveLinks(
         _ input: PlanActualInput, actuals: Components
     ) throws -> (PlanActualInput, gaps: [String]) {

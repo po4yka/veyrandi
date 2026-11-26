@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The facts of the review page, built once for each accepted book and day.
     struct NativeSubscriptionReviewModel {
         let decisions: [SubscriptionDecisionPoint]
         let checks: [SubscriptionChargeCheck]
@@ -25,8 +24,6 @@
         }
     }
 
-    /// Review subscriptions: what to decide in the next 60 days, this month's charges against the records, the
-    /// usage question, possible savings, overlaps, paying accounts, and reminders. Nothing here changes a charge.
     struct NativeSubscriptionReviewPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

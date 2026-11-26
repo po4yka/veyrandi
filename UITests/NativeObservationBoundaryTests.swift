@@ -1,6 +1,5 @@
 import XCTest
 
-/// The positive installed-app round trip qualifies transport, not native image geometry or contrast.
 @MainActor
 final class NativeObservationBoundaryTests: XCTestCase {
     func testSyntheticRequestRoundTrip() async throws {

@@ -21,7 +21,6 @@ struct OrbWorkingTests {
         if let largestPath = paths.map(\.radius).max(), let largestParticle = particles.map(\.radius).max() {
             #expect(largestParticle > largestPath * 1.5)
         }
-        // The old equal-speed, uniform rings repeat exactly at these sample intervals.
         let sampleInterval = size == .inline ? 0.5279987653092089 : 0.18479956785822313
         let next = OrbGeometry.frame(state: .working, size: size, time: 0.6 + sampleInterval)
         let movement =

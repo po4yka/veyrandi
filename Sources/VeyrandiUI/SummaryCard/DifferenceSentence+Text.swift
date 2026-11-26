@@ -1,7 +1,6 @@
 import SwiftUI
 import VeyrandiCore
 
-/// Data spans of a summary sentence: amounts, names, counts, and the period in the label color.
 struct SentenceSpans {
     let text: Localizer
 
@@ -11,8 +10,6 @@ struct SentenceSpans {
 }
 
 extension DifferenceSentence {
-    /// The sentence with styled placeholders. It uses the same catalog keys as `string(_:)`; `chip` is the chip
-    /// `Text` from `SummarySentence`.
     func text(_ spans: SentenceSpans, chip: Text) -> Text {
         switch self {
         case .flow(let income, let expense):
@@ -53,7 +50,6 @@ extension DifferenceSentence {
         case (true, nil): return Text("You earned an estimated \(earned) and recorded no expense.", bundle: .module)
         case (nil, false): return Text("You recorded no income and spent \(spent).", bundle: .module)
         case (nil, true): return Text("You recorded no income and spent an estimated \(spent).", bundle: .module)
-        // Unreachable: a period without income and expense is the Empty or Future state.
         case (nil, nil): return Text(verbatim: "")
         }
     }
@@ -63,7 +59,6 @@ extension DifferenceSentence {
         return Text("\(categories) share the largest amount, \(spans.money(amount)) each.", bundle: .module)
     }
 
-    /// A complete side of the Incomplete state.
     private func complete(_ spans: SentenceSpans, _ side: DifferenceTotals.Side) -> Text {
         let amount = spans.money(side.amount)
         if case .earned = self {

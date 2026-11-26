@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Possible future capital from the person's assumptions. The estimate changes no records.
     struct NativeCapitalGrowthView: View {
         let currency: Currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -84,7 +83,6 @@
             }
         }
 
-        /// A percent keeps four fraction digits; an amount keeps the minor units of its currency.
         private func decimal(_ text: String, digits: Int = 4) -> ExactDecimal? {
             guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return .zero }
             return try? NativeLocalizedDecimalInput.parse(
@@ -108,7 +106,6 @@
         }
     }
 
-    /// The end values of the scenario, or the month it runs out of capital.
     private struct NativeCapitalGrowthResultSection: View {
         let result: NativeCapitalGrowthResult?
         let years: Int

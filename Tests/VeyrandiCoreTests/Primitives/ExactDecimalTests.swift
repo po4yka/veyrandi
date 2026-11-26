@@ -47,7 +47,6 @@ struct ExactDecimalTests {
         let left = try ExactDecimal("12345678901234567890123")
         let right = try ExactDecimal("1234567890123456789")
         #expect(throws: DomainValidationError.precisionLoss) { try left.multiplied(by: right) }
-        // Worked example: 99999999999999999999 * 999999999999999999 = 10^38 - 10^20 - 10^18 + 1 (38 digits).
         let product = try ExactDecimal("99999999999999999999").multiplied(by: ExactDecimal("999999999999999999"))
         #expect(product.canonicalString == "99999999999999999899000000000000000001")
         #expect(try ExactDecimal("0.5").multiplied(by: ExactDecimal("0.5")) == ExactDecimal("0.25"))
@@ -79,11 +78,9 @@ struct ExactDecimalTests {
         let plain = try ExactDecimal("1.5")
         #expect(padded == plain)
         #expect(padded.hashValue == plain.hashValue)
-        // A rounded value keeps its stored scale but equals the canonical one.
         let rounded = try ExactDecimal("1.005").rounded(scale: 2)
         #expect(rounded == ExactDecimal.one)
         #expect(rounded.hashValue == ExactDecimal.one.hashValue)
-        // 5,000 distinct 38-digit values: 10^37 + 0 through 10^37 + 4999.
         let base = "1" + String(repeating: "0", count: 33)
         var members = Set<ExactDecimal>()
         for index in 0..<5_000 {
@@ -107,16 +104,14 @@ struct ExactDecimalTests {
     }
     @Test("Subtraction and multiplication accept 38 digits and reject 39")
     func digitBoundary() throws {
-        let largest = try ExactDecimal("99999999999999999999999999999999999999")  // 38 nines
+        let largest = try ExactDecimal("99999999999999999999999999999999999999")
         #expect(try largest.subtracting(.one).canonicalString == "99999999999999999999999999999999999998")
         #expect(try largest.negated().subtracting(.one).canonicalString == "-100000000000000000000000000000000000000")
         #expect(throws: DomainValidationError.precisionLoss) { try largest.subtracting(ExactDecimal("0.1")) }
         #expect(throws: DomainValidationError.precisionLoss) { try largest.negated().subtracting(ExactDecimal("0.1")) }
-        // 10^19 * (10^19 - 1) = 10^38 - 10^19 has 19 nines then 19 zeros: 19 significant digits, so it fits.
         let ten19 = try ExactDecimal("10000000000000000000")
         let below = try ten19.subtracting(.one)
         #expect(try ten19.multiplied(by: below).canonicalString == "99999999999999999990000000000000000000")
-        // (10^19 - 1)^2 = 10^38 - 2 * 10^19 + 1 has 38 digits; 3 * (10^38 - 1) has 39.
         #expect(try below.multiplied(by: below).canonicalString == "99999999999999999980000000000000000001")
         #expect(throws: DomainValidationError.precisionLoss) { try largest.multiplied(by: ExactDecimal("3")) }
         #expect(throws: DomainValidationError.precisionLoss) { try largest.negated().multiplied(by: ExactDecimal("3")) }

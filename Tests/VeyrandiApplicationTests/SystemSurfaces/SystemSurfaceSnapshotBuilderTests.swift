@@ -99,7 +99,6 @@ struct SystemSurfaceSnapshotBuilderTests {
         #expect(chosen?.spent?.money == (try fixture.eur("0")))
     }
 
-    /// The Home Screen budget scenario: the snapshot carries the name, the amount left, and the days left.
     @Test func shownSnapshotCarriesTheNameAndTheAmountLeftOfTheBudget() throws {
         let fixture = try SystemSurfaceFixture()
         let snapshot = SystemSurfaceSnapshotBuilder.snapshot(try fixture.input())
@@ -132,7 +131,6 @@ struct SystemSurfaceSnapshotBuilderTests {
         #expect(json.contains("\"trend\":[]"))
     }
 
-    /// A category exists in the snapshot only when it has spending, and its order is its rank.
     @Test func hiddenSnapshotHoldsNoSpendingCategory() throws {
         let fixture = try SystemSurfaceFixture()
         func categories(hidden: Bool) throws -> [SystemSurfaceCashFlow.Category]? {

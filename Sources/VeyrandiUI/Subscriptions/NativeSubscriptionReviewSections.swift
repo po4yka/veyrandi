@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Money and dates of the review page. Hidden mode shows no amount.
     struct NativeSubscriptionReviewText {
         let locale: Locale
         let hidden: Bool
@@ -51,7 +50,6 @@
                 return Text.shell("The paying account \(name) expires.")
             case .priceChange(let old, let new, let from):
                 if hidden { return Text.shell("The price changes on \(text.day(from)).") }
-                // The whole percent with its sign, and the narrow space that Russian puts before the percent sign.
                 let percent =
                     point.percentChange.map { value in
                         value.formatted(.number.locale(text.locale).sign(strategy: .always()))

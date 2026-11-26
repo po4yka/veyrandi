@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The page of an Overview route. A page that depends on the Overview result reads the published result and
-    /// resolves its subject from it. A missing result or subject shows the recovery page, never another subject.
     struct OverviewRouteView: View {
         let spaceID: UUID
         let route: OverviewRoute
@@ -56,15 +54,12 @@
             _ eventIDs: Set<EntityID<LedgerEvent>>?, title: String, category: OverviewRoute.CategorySelector? = nil
         ) -> some View {
             if let eventIDs {
-                // The route puts the light behind the record list. A sheet also shows the list, and a sheet has no
-                // light.
                 NativeOverviewSourceRecords(eventIDs: eventIDs, title: title, category: category).lumenPage()
             } else {
                 NativeOverviewRouteUnavailable()
             }
         }
 
-        /// The detail of one snapshot of the Net worth history, or the recovery page when the day is gone from it.
         @ViewBuilder private func snapshotDetail(_ day: FinancialDate, in result: NativeOverviewSnapshot) -> some View {
             if let found = OverviewRouteResolution.capitalSnapshot(day, in: result) {
                 NativeNetWorthSnapshotDetail(
@@ -86,7 +81,6 @@
         }
     }
 
-    /// The recovery page of an Overview route whose result or subject is gone. The system back control remains.
     struct NativeOverviewRouteUnavailable: View {
         var body: some View {
             List {
@@ -98,8 +92,6 @@
         }
     }
 
-    /// The pushed page that lists the unavailable values of the month. It owns its "Currency and rates" sheet, so
-    /// resolving a value keeps the page open.
     struct NativeOverviewUnavailableValues: View {
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot

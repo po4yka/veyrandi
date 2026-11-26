@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Plan filters are a sheet-local draft until Apply. Apply stays off while the end is before the start, and the
-    /// results do not change until Apply.
     struct NativePlanFilterSheet: View {
         @Binding private var filters: NativePlanDiscovery.Filters
         @State private var draft: NativePlanDiscovery.Filters
@@ -128,7 +126,6 @@
 
         private var invalid: Bool { (try? draft.validate()) == nil }
 
-        /// The pickers choose one value or every value; the filter keeps a set.
         private func single<Value: Hashable>(
             _ path: WritableKeyPath<NativePlanDiscovery.Filters, Set<Value>?>
         ) -> Binding<Value?> {

@@ -22,8 +22,6 @@ private func client(_ responses: [SecureHTTPResponse]) -> (NativeAIClient, FXScr
 }
 
 struct NativeAIClientRetryTests {
-    /// A streamed error body has no events, so without a status check the second failure reads as a cut answer
-    /// with an unknown charge.
     @Test func aStreamThatIsRateLimitedTwiceReportsTheRateLimit() async {
         let limited = answer(["error": ["type": "rate_limit_error"]], status: 429)
         let (client, transport) = client([limited, limited])

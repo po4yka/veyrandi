@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The free conversation. A reply shows only after the app checks it, and it changes no record until Apply.
     struct AskAIPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -14,17 +13,12 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        /// A choice made on this page; without one, the page keeps the session choice or follows the interface.
         @State private var chosenLanguage: NativeAnalysisLanguage?
         @State private var draft = ""
-        /// The question of the run in progress. It is apart from the composer, so "Ask again" or "Try again" does
-        /// not replace a text that the person typed and did not send.
         @State private var sentQuestion = ""
         @State private var period = NativeSpendingPeriodChoice.month
         @State private var periodStart = Calendar.current.date(byAdding: .day, value: -13, to: Date()) ?? Date()
-        /// Nil keeps every active account in scope.
         @State private var chosenUnits: Set<EntityID<AccountUnit>>?
-        /// The Data scope domains besides the records; each is off until the person turns it on.
         @State private var domains: Set<NativeConversationDomain> = []
         @State private var invalid = false
         @State private var scopeSheet = false
@@ -284,7 +278,6 @@
                 .accessibilityIdentifier("native.analysis.send")
             }
             .padding(.horizontal, 16).padding(.vertical, 8)
-            // An edge bar keeps the system bar material until pushed pages and sheets move to the surface layers.
             // swiftlint:disable:next native_surface_material
             .background(.bar)
         }
@@ -315,8 +308,6 @@
             }
         }
 
-        /// A question from the composer leaves it only when the run starts. A failure before the run saved returns
-        /// it. A text that is not the sent question stays in the composer.
         private func perform() {
             guard let session, let disclosure else { return }
             let sent = sentQuestion
@@ -333,11 +324,8 @@
             submit(draft.trimmingCharacters(in: .whitespacesAndNewlines), retrying: false)
         }
 
-        /// A periodic review from Settings starts its own thread over its period. The period's completed run opens
-        /// instead, so one period never sends twice.
         private func takePendingReview() {
             guard let pending = shell.pendingAIReview, let session, ready else { return }
-            // A busy page drops the review, as it drops a question, so it is never sent later without a tap.
             guard !busy else { shell.pendingAIReview = nil; return }
             shell.pendingAIReview = nil
             let mark = NativeAIReviewMark(policy: pending.policy, period: pending.period)
@@ -355,11 +343,9 @@
             submit(question, retrying: false, review: mark)
         }
 
-        /// Ask again from a run's detail: a new thread over the current scope, reviewed again on a cloud route.
         private func takePendingQuestion() {
             guard let question = shell.pendingAIQuestion else { return }
             runsOpen = false
-            // A busy page drops the question, so it is never sent later without a tap.
             guard session != nil, ready, !busy else {
                 if busy { shell.pendingAIQuestion = nil }
                 return
@@ -373,7 +359,6 @@
             submit(record.prepared.request.conversation.question, retrying: false)
         }
 
-        /// A card hands its period and every account; the composer opens empty and nothing is sent.
         private func takePendingScope() {
             guard let pending = shell.pendingAIScope, !busy else { return }
             shell.pendingAIScope = nil
@@ -388,7 +373,6 @@
             composing = true
         }
 
-        /// Each question, also a retry, is a new run: the device route runs it and a cloud route reviews it first.
         private func submit(_ text: String, retrying: Bool, review: NativeAIReviewMark? = nil) {
             guard let session, let disclosure else { return }
             Task {
@@ -397,7 +381,6 @@
                 }
                 sentQuestion = text
                 guard reviewed else {
-                    // The question returns to an empty composer for a correction; an unsent text has priority.
                     if draft.isEmpty { draft = text }
                     if session.failure == nil { invalid = true }
                     return
@@ -407,8 +390,6 @@
             }
         }
 
-        /// The chosen period, with the reporting currency and the rates of Settings for accounts in several
-        /// currencies. The reviewed request keeps these rates.
         private func request(
             question: String, thread: EntityID<AIConversation>?, review: NativeAIReviewMark?
         ) throws -> NativeAccountAnalysisRequest {
@@ -423,7 +404,6 @@
                 conversation: .init(question: question), thread: thread, review: review, domains: domains)
         }
 
-        /// The question of the failure on screen. A retry reads the current records and has its own review.
         private func retry(retrying: Bool) {
             guard
                 let text = session?.retainedRequest?.conversation.question
@@ -432,7 +412,6 @@
             submit(text, retrying: retrying, review: session?.retainedRequest?.review)
         }
 
-        /// The route can have changed, so the page reads it again first. Nothing is sent until Send.
         private func reviewAgain() {
             let text = session?.retainedRequest?.conversation.question
             Task {

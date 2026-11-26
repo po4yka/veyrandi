@@ -7,7 +7,6 @@
         let entry: NativeEntrySession
         @Environment(\.amountsHidden) private var hidden
         private var entryCategories: [VeyrandiCore.Category] {
-            // A transfer can classify its fee, which is an expense.
             let kind = entry.draft?.kind ?? .expense
             let purpose: ComponentPurpose = kind == .transfer ? .expense : kind.purpose
             return entry.ledger.book?.catalog.categories.filter {

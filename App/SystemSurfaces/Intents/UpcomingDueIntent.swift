@@ -1,11 +1,9 @@
 import AppIntents
 import Foundation
 // swiftlint:disable:next unused_import
-import SwiftUI  // result(dialog:view:); the analyzer does not see this member import.
+import SwiftUI
 import VeyrandiApplication
 
-/// An upcoming payment title of the snapshot, such as "Rent". The identifier is the title, so the same payment keeps
-/// its entity from one occurrence to the next.
 struct UpcomingPaymentEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
         name: LocalizedStringResource("Upcoming payment", table: "AppIntents"))
@@ -16,7 +14,6 @@ struct UpcomingPaymentEntity: AppEntity {
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(id)") }
 }
 
-/// Offers only the titles of an open snapshot. A locked or unavailable snapshot offers none.
 struct UpcomingPaymentQuery: EntityStringQuery {
     private func titles() -> [UpcomingPaymentEntity] {
         guard case .ready(let content) = SystemSurfaceSnapshotReader.read()?.state else { return [] }
@@ -34,7 +31,6 @@ struct UpcomingPaymentQuery: EntityStringQuery {
     func suggestedEntities() async throws -> [UpcomingPaymentEntity] { titles() }
 }
 
-/// "When is rent due?": the date of the next occurrence, with the amount and the account when they may show.
 struct UpcomingDueIntent: AppIntent {
     static let title = LocalizedStringResource("Payment due date", table: "AppIntents")
     static let description = IntentDescription(

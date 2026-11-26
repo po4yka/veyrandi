@@ -1,6 +1,5 @@
 import XCTest
 
-/// A refused unlock keeps the gate and the place of the person. The test replies come from the isolated DEBUG boundary.
 @MainActor
 extension NativeLockTests {
     func testCancelledAndFailedUnlockKeepTheUnsavedEntryBehindTheGate() async throws {

@@ -1,15 +1,9 @@
-// MemberImportVisibility needs Foundation for the String.LocalizationValue interpolation members;
-// the unused_import analyzer does not see member-only uses.
 // swiftlint:disable:next unused_import
 import Foundation
 import Testing
 
 @testable import VeyrandiUI
 
-/// The strings of the cost views of the Subscription costs page that the phrases tests do not assemble: the titles,
-/// the share row names, the legend, and the label of the rows control. The views are iOS only, so these tests read
-/// the catalog entries through `Localizer` in both languages. `NativeSubscriptionCostPhrasesTests` covers the
-/// phrases that take amounts, names, and counts.
 @Suite("Subscription cost strings")
 struct NativeSubscriptionCostStringsTests {
     private let english = Localizer(locale: englishLocale)
@@ -45,7 +39,6 @@ struct NativeSubscriptionCostStringsTests {
     func legendAndPeriodLabelResolve() {
         #expect(english("Solid: recorded. Dashed: planned.") == "Solid: recorded. Dashed: planned.")
         #expect(russian("Solid: recorded. Dashed: planned.") == "Сплошная линия: записано. Пунктир: план.")
-        // The rows control says what it switches; "Show amounts" is the action that un-hides amounts.
         #expect(english("Amounts shown for") == "Amounts shown for")
         #expect(russian("Amounts shown for") == "Суммы показаны за")
         #expect(russian("Show amounts") == "Показать суммы")

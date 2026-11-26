@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The archive of a noncash position. Net worth stops counting it from the chosen date; its valuations stay.
     struct NativeNoncashArchiveSection: View {
         let position: NoncashPosition
         let day: FinancialDate
@@ -23,7 +22,6 @@
                     let last = NativeFinancialDay.display(day)
                 {
                     DatePicker(
-                        // A valuation synced from a time zone ahead can be dated after today here.
                         selection: .init(get: { date ?? last }, set: { date = $0 }), in: min(first, last)...last,
                         displayedComponents: .date
                     ) {

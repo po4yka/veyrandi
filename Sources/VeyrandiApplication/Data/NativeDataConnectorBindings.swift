@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// A read-only correspondence. It cannot authorize source access or execute a transaction.
 public struct NativeDataConnectorBinding: Hashable, Sendable {
     public let connectionID: UUID
     public let externalAccountID: String

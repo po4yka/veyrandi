@@ -115,7 +115,6 @@ enum FundingAcceptanceValidation {
         }
     }
 
-    /// A stored use of a removed record does not count, but a new use cannot name a record that spent nothing.
     static func effectiveActuals(run: FundingRun, mutation: FundingMutation) throws {
         let effective = Set(
             run.read.records.events.filter { $0.metadata.state.hasFinancialEffect }
@@ -127,7 +126,6 @@ enum FundingAcceptanceValidation {
         }
     }
 
-    /// A stored use above a corrected record does not count, but a new use cannot exceed the record amount.
     static func countedConsumption(candidate: FundingRun, mutation: FundingMutation) throws {
         for use in mutation.uses {
             if case .consumed(let reference) = use.kind, candidate.inactiveConsumption.contains(reference) {
@@ -147,8 +145,6 @@ enum FundingAcceptanceValidation {
             guard let minimum = target.definition.minimumReserve else { continue }
             let reference = ScopedReference(spaceID: after.read.basis.spaceID, id: target.id)
             if mutation.confirmedReserveReductions.contains(reference) { continue }
-            // A target that the mutation leaves unchanged keeps its reserve, so it needs no rate. An allocation
-            // counts when it names the target in either run, so a moved or removed allocation is a change.
             let earlier = before.read.records.allocations.filter { $0.target == reference }.map(\.id)
             let later = after.read.records.allocations.filter { $0.target == reference }.map(\.id)
             if Set(earlier) == Set(later),

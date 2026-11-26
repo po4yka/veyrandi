@@ -1,6 +1,5 @@
 import XCTest
 
-/// The Record action path after iOS hands it to the app. Shortcuts and Siri themselves are not driven here.
 @MainActor
 final class NativeAutomationActionTests: XCTestCase {
     private let draftRow = NSPredicate(format: "identifier BEGINSWITH 'native.entry.draft.'")
@@ -15,7 +14,6 @@ final class NativeAutomationActionTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.value as? String, "7.25")
 
-        // The app closes before review. The next launch is behind the lock, and it shows no draft content.
         app.terminate()
         app.launchArguments.removeAll { $0 == "-native-test-record-action" }
         app.launchArguments.append("-native-test-lock-enabled")
@@ -27,11 +25,9 @@ final class NativeAutomationActionTests: XCTestCase {
         unlock.tap()
         XCTAssertTrue(unlock.waitForNonExistence(timeout: shellTimeout))
 
-        // Nothing was saved: the action is still a draft in Add.
         let add = app.shellElement("shell.toolbar.add")
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         add.tap()
-        // Add opens at a partial height, so the row can start below the visible part of the list.
         let draft = app.buttons.matching(draftRow).firstMatch
         showCoreControl(draft, in: app)
         draft.tap()
@@ -41,7 +37,6 @@ final class NativeAutomationActionTests: XCTestCase {
 
     func testARequestSurvivesTheEndOfTheAppBeforeTheBookOpens() async {
         let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-auth", "authenticated"])
-        // The first launch writes the action catalog of the open book.
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.terminate()
         app.launchArguments.append("-native-test-record-action-then-end")

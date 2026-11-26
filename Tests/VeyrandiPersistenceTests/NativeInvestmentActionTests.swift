@@ -16,7 +16,6 @@ struct NativeInvestmentActionTests {
         #expect(prepared.basisAfter?.value == (try ExactRational(ExactDecimal("100"))))
         #expect(prepared.command.reason == "Broker notice")
         #expect(prepared.projection.balances == prepared.projection.beforeBalances)
-        // The preview changes nothing.
         #expect(read.ledger.capital.assets[0].actions.isEmpty)
         let book = try read.ledger.applying(prepared.command, at: fixture.instant).book
         let holding = book.capital.holdings[0]
@@ -25,7 +24,6 @@ struct NativeInvestmentActionTests {
         #expect(value.holding.value?.quantity == (try ExactDecimal("20")))
         #expect(value.holding.value?.currentBasis?.value == (try ExactRational(ExactDecimal("100"))))
         #expect(value.cost.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("20")])
-        // The opening stays as entered.
         #expect(holding.position.basis.quantity == (try ExactDecimal("10")))
         #expect(holding.records.lots[0].basis.quantity == (try ExactDecimal("10")))
         let position = LedgerEntityReference.assetPosition(.init(spaceID: fixture.space, id: holding.position.id))
@@ -41,7 +39,6 @@ struct NativeInvestmentActionTests {
             try InvestmentActionFixture.prepare(
                 fixture, read: read, kind: .split(numerator: .init("1"), denominator: .init("3")))
         }
-        // 10 shares at a ratio of 0.125 is 1.25, which fits two decimal places, and 0.0625 gives 0.625, which does not.
         let fits = try InvestmentActionFixture.prepare(
             fixture, read: read, kind: .split(numerator: .init("1"), denominator: .init("8")))
         #expect(fits.quantityAfter == (try ExactDecimal("1.25")))
@@ -71,7 +68,6 @@ struct NativeInvestmentActionTests {
         let tomorrow = try fixture.day.adding(days: 1)
         let sale = try InvestmentActionFixture.sale(fixture, read: fixture.read(book), quantity: "11.5", on: tomorrow)
         #expect(sale.quantityAfter == (try ExactDecimal("0.5")))
-        // 10 opening shares cost 100, then 1.5 of the two added shares at 15 each cost 22.5.
         #expect(sale.basisAfter?.value == (try ExactRational(ExactDecimal("7.5"))))
     }
 
@@ -113,7 +109,6 @@ struct NativeInvestmentActionTests {
             fixture, read: traded, kind: .correction(quantity: .init("14"), addedCost: nil), on: later, cutoff: later)
         #expect(afterTrade.quantityBefore == (try ExactDecimal("15")))
         #expect(afterTrade.quantityAfter == (try ExactDecimal("14")))
-        // The buy is on the fixture day, so a correction dated before it has no defined meaning.
         #expect(throws: DomainValidationError.investmentActionBeforeLaterHistory) {
             try InvestmentActionFixture.prepare(
                 fixture, read: InvestmentActionFixture.holding(traded, openedDaysBefore: 3, fixture: fixture),
@@ -158,7 +153,6 @@ struct NativeInvestmentActionTests {
         #expect(try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space) == book)
         let restored = try LedgerRestore.rebuild(book, destination: SpaceID()).book
         #expect(restored.events.count == book.events.count)
-        // The cash of a distribution belongs to the action, so it cannot leave the ledger alone.
         let trash = try fixture.command(
             "trash", [.trashEvents([event.id])],
             identity: .init(
@@ -202,7 +196,6 @@ struct NativeInvestmentActionTests {
         #expect(throws: DomainValidationError.invalidState("distribution cash requires reviewed command")) {
             try book.applying(command(edited), at: fixture.instant)
         }
-        // A note changes no money, so it stays editable.
         let noted = try LedgerEvent(
             id: event.id, metadata: event.metadata, dates: event.dates,
             content: .init(components: event.components, movements: event.movements, annotations: .init(note: "Paid")))
@@ -223,14 +216,12 @@ struct NativeInvestmentActionTests {
                 book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant
             ).valuation?.value?.originalValue.value
         }
-        // The fixture owns half of the position.
         let half = try ExactRational(ExactDecimal("500"))
         let first = try value(priced)
         #expect(first == half)
         let split = try InvestmentActionFixture.prepare(
             fixture, read: fixture.read(priced), kind: .split(numerator: .init("2"), denominator: .init("1")))
         let book = try priced.applying(split.command, at: fixture.instant).book
-        // 20 units at the price of one old unit would double the value, so the value is unknown until a new price.
         let afterSplit = try value(book)
         #expect(afterSplit == nil)
         var next = try NativeInvestmentPriceInput(source: book.capital.assets[0], cutoff: fixture.day)
@@ -270,7 +261,6 @@ struct NativeInvestmentActionTests {
         let prepared = try InvestmentActionFixture.prepare(
             fixture, read: read, kind: .split(numerator: .init("2"), denominator: .init("1")))
         let book = try read.ledger.applying(prepared.command, at: fixture.instant).book
-        // A replay of the same operation returns the accepted result.
         #expect(try book.applying(prepared.command, at: fixture.instant).replayed)
         let opening = try fixture.day.adding(days: -1)
         #expect(throws: DomainValidationError.self) {
@@ -282,7 +272,6 @@ struct NativeInvestmentActionTests {
                 fixture, read: read, kind: .split(numerator: .init("2"), denominator: .init("1")),
                 on: fixture.day.adding(days: 1))
         }
-        // An investment owner command cannot add an action without review.
         let asset = read.ledger.capital.assets[0]
         let unreviewed = try InvestmentAsset(
             asset: asset.asset, quotes: asset.quotes, selectedQuote: asset.selectedQuote,
@@ -339,7 +328,6 @@ enum InvestmentActionFixture {
             input, kind: kind, read: read, deviceID: fixture.device, at: instant)
     }
 
-    /// A sale through the public trade preparation, read at its own day.
     static func sale(
         _ fixture: NativeLedgerFixture, read: FinancialEngineRead, quantity: String, on date: FinancialDate
     ) throws -> (quantityAfter: ExactDecimal?, basisAfter: ExactQuantity?) {
@@ -356,7 +344,6 @@ enum InvestmentActionFixture {
         return (after?.quantity, after?.currentBasis)
     }
 
-    /// The holding opened some days before the fixture day, so a date before the fixture day is inside it.
     static func holding(
         _ read: FinancialEngineRead, openedDaysBefore days: Int, fixture: NativeLedgerFixture
     ) throws -> FinancialEngineRead {

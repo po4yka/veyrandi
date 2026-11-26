@@ -1,14 +1,9 @@
-// MemberImportVisibility needs Foundation for the String.LocalizationValue interpolation members;
-// the unused_import analyzer does not see member-only uses.
 // swiftlint:disable:next unused_import
 import Foundation
 import Testing
 
 @testable import VeyrandiUI
 
-/// The strings of the net worth history, the snapshot list, and the share-of-assets text. The views are iOS only,
-/// so these tests read the same catalog entries through `Localizer` in both languages. The percent takes its
-/// place as one argument, because Russian puts the word after it.
 @Suite("Net worth history strings")
 struct NativeNetWorthHistoryStringsTests {
     private let english = Localizer(locale: englishLocale)
@@ -59,7 +54,6 @@ struct NativeNetWorthHistoryStringsTests {
     @Test("The share of assets takes the percent as one argument")
     func shareOfAssetsTakesThePercent() {
         let shown = "67%"
-        // The Russian percent sign follows a narrow no-break space (OverviewPresentation.percentage).
         let shownRussian = "67\u{202F}%"
         #expect(english("\(shown) of assets") == "67% of assets")
         #expect(russian("\(shownRussian) of assets") == "67\u{202F}% от активов")

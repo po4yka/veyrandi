@@ -1,7 +1,6 @@
 public import Observation
 public import VeyrandiApplication
 
-/// Publishes accepted local appearance choices; storage failure retains the current rendering.
 @MainActor
 @Observable
 public final class NativeAppearanceSession {
@@ -11,7 +10,6 @@ public final class NativeAppearanceSession {
     public private(set) var isSaving = false
     public private(set) var failed = false
     private let store: any NativeAppearanceStore
-    /// The choice of the last save that the store refused, until a save goes through.
     private var refused: (mode: NativeAppearanceMode, palette: NativePalette, haptics: Bool?)?
 
     public init(store: any NativeAppearanceStore) { self.store = store }
@@ -23,8 +21,6 @@ public final class NativeAppearanceSession {
         do { value = try await store.read(); hasLoaded = true; failed = false } catch { failed = true }
     }
 
-    /// Reads the stored settings, then saves the choice that the store refused, on the revision of that read.
-    /// With no refused choice it only reads.
     public func retry() async {
         await load()
         guard !failed, let refused else { return }

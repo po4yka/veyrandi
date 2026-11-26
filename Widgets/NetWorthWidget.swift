@@ -2,7 +2,6 @@ import SwiftUI
 import VeyrandiApplication
 import WidgetKit
 
-/// Net worth today, the change since the end of the previous month, and the month-end trend.
 struct NetWorthWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
@@ -41,7 +40,6 @@ struct NetWorthView: View {
                     trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
                 Spacer(minLength: 0)
                 SurfaceHero(page: page, amount: worth.value)
-                // The caption holds the change, which is an amount.
                 SurfaceCaption(
                     text: text, facts: facts(worth), updated: page.updated, isCompact: page.family == .systemSmall
                 )
@@ -60,7 +58,6 @@ struct NetWorthView: View {
         .accessibilityLabel(Text(verbatim: page.spoken(label(worth))))
     }
 
-    /// Hidden mode drops the change, which is an amount.
     private func facts(_ worth: SystemSurfaceNetWorth) -> [String] {
         var facts = [page.valuesDay]
         if !page.isHidden, let change = worth.change, let since = worth.changeSince {
@@ -82,8 +79,6 @@ struct NetWorthView: View {
     }
 }
 
-/// The month-end trend. Earlier periods use a neutral 1.5 pt line; the current period uses the tint at 2.5 pt with
-/// an end dot. No values draws the empty plot area.
 struct NetWorthTrend: View {
     let values: [Double]
 

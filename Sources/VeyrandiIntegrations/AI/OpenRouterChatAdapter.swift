@@ -1,11 +1,7 @@
 import VeyrandiApplication
 
-/// OpenRouter Chat Completions. OpenRouter receives the request and forwards it to an upstream endpoint. The
-/// routing policy is fixed: no data collection, zero-retention endpoints only, every parameter supported, and no
-/// fallback to another endpoint, so an unavailable endpoint fails closed.
 struct OpenRouterChatAdapter: NativeAIAdapter {
     let provider = NativeAIProvider.openRouter
-    /// The reviewed model of a generation, checked against the model that answers.
     var requested: String?
     static var routing: [String: Any] {
         [
@@ -37,7 +33,6 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
     }
 
     func parseGeneration(body: [String: Any], headers: [String: String]) throws -> NativeAIStructuredResponse {
-        // A success status can still carry only an error.
         if let error = body["error"] as? [String: Any] {
             throw failure(status: error["code"] as? Int ?? 500, body: body)
         }
@@ -52,7 +47,6 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
         }
         let usage = body["usage"] as? [String: Any]
         let returned = body["model"] as? String
-        // The reviewed model must answer. A dated variant of the same slug is the same model.
         if let returned, let requested, !Self.isSameModel(returned, requested: requested) {
             throw NativeAIFailure.routeChanged
         }
@@ -74,7 +68,6 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {
         let body = try requireSuccess(response)
         let models = (body["data"] as? [[String: Any]] ?? []).compactMap { item -> NativeAIModelDescriptor? in
-            // A router alias picks a model at run time, so the reviewed model would not be the one that answers.
             guard let id = item["id"] as? String, !id.hasPrefix("openrouter/"), !id.hasPrefix("~"),
                 (item["supported_parameters"] as? [String])?.contains("structured_outputs") == true
             else { return nil }
@@ -97,7 +90,6 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
             remainingUSD: Self.text(data?["limit_remaining"]), usageUSD: Self.text(data?["usage"]))
     }
 
-    /// The sign-in exchange: a single-use code and its verifier give a user-controlled key.
     func exchangeRequest(code: String, verifier: String) throws -> SecureHTTPRequest {
         .init(
             method: .post, url: try Self.url("https://openrouter.ai/api/v1/auth/keys"),
@@ -126,8 +118,6 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
         }
     }
 
-    /// The same slug, or the slug and a date such as `-20261001` or `-2026-10-01`. Another model with the same start,
-    /// such as `-mini`, is not the same model.
     static func isSameModel(_ returned: String, requested: String) -> Bool {
         guard returned != requested else { return true }
         guard returned.hasPrefix(requested + "-") else { return false }

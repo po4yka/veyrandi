@@ -3,7 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The Overview Upcoming runway: fourteen days from today, each with its own items (DESIGN.md section 5).
 struct NativePlannedRunwayTests {
     @Test func theRunwayHoldsFourteenDaysFromTodayWithTheirItems() throws {
         let fixture = try NativeSubscriptionPlanFixture()

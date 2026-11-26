@@ -5,7 +5,6 @@
     import VeyrandiCore
 
     enum NativePortfolioText {
-        /// A fraction as a percent with the digits it states.
         static func percent(_ fraction: ExactDecimal, locale: Locale) -> String {
             (fraction.decimalValue * 100).formatted(.number.locale(locale).precision(.fractionLength(0...4))) + "%"
         }
@@ -18,7 +17,6 @@
         }
     }
 
-    /// Current and target weights. Adjustment figures are estimates: this page moves no cash and places no trade.
     struct NativePortfolioReviewPage: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
@@ -34,7 +32,6 @@
                 let period = OverviewPresentation.month(containing: day), let today = NativeFinancialDay.from(day),
                 let query = try? NativeOverviewQuery(
                     period: period, today: today,
-                    // 1 is Monday in the query; `Calendar` counts from Sunday.
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency,
                     rates: self.currency?.value?.activeRates ?? [], valuationInstant: valuationInstant ?? day,
@@ -63,7 +60,6 @@
                     Section {
                         ForEach(review.lines, id: \.asset) { line in row(line, estimated: review.isEstimated) }
                     }
-                    // The targets form shows the names and the target shares.
                     if !hidden {
                         Section {
                             Button {
@@ -139,7 +135,6 @@
         }
     }
 
-    /// Edits all targets in one command. Empty means no target for that asset.
     struct NativePortfolioTargetsForm: View {
         let lines: [NativePortfolioReview.Line]
         let locale: Locale
@@ -228,7 +223,6 @@
 
         }
 
-        /// The typed targets as fractions, or nil while a field is invalid.
         private var targets: [EntityID<Asset>: ExactDecimal?]? {
             var result: [EntityID<Asset>: ExactDecimal?] = [:]
             for line in lines {
@@ -274,8 +268,6 @@
                 dismiss()
             } else {
                 failed = true; unknown = ledger.failure == .unknownOutcome
-                // A review of an older read cannot save. Once the ledger confirms that it did not apply, the fields
-                // come back with the input, so the person can review again.
                 if !unknown,
                     case .discarded = await ledger.abandonReviewedCommand(
                         operationID: pending.command.identity.operationID,

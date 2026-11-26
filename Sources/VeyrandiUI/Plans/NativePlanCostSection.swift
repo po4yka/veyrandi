@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One labeled amount of a plan figure.
     struct NativePlanFigureRow: View {
         let title: LocalizedStringKey
         let value: Money
@@ -21,7 +20,6 @@
         }
     }
 
-    /// The range, the quote and the priority of a plan. An expired quote keeps its total and is named.
     struct NativePlanQuoteRows: View {
         let plan: NativePlan
         @Environment(\.locale) private var locale
@@ -81,7 +79,6 @@
         }
     }
 
-    /// The costs of a plan, its chosen option and their totals. The List of the page hosts the sheet.
     struct NativePlanCostSection: View {
         let plan: NativePlan
         let figures: NativePlanFigures?

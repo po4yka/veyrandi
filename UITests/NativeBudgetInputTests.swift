@@ -1,6 +1,5 @@
 import XCTest
 
-/// Exercises the installed Budget form's input-completion control without saving a Budget.
 @MainActor
 final class NativeBudgetInputTests: XCTestCase {
     func testDoneDismissesLimitKeyboardAndRetainsInput() async throws {
@@ -361,8 +360,6 @@ extension XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         if !previous.isEmpty {
             XCTAssertEqual(target.value as? String, previous)
-            // A hardware shortcut such as Command-A follows the active layout and makes iOS minimize the software
-            // keyboard for every later test. A tap past the text end and software deletes do neither.
             target.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
             target.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previous.count))
         }

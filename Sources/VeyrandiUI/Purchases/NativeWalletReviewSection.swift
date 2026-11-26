@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Wallet payments that wait for review (F-019, F-022, F-268). A draft is not confirmed and is in no total; a
-    /// confirmation adds one ordinary expense, and a rejection removes the draft.
     struct NativeWalletReviewSection: View {
         let session: NativePurchaseSession
         let present: (NativePurchaseSheet) -> Void
@@ -56,7 +54,6 @@
         }
 
         private func reject(_ capture: NativeWalletCapture) async {
-            // A payment whose expense is in the ledger lost only its mark; it is confirmed, not rejected.
             let recorded = ledger.book.flatMap { NativeWalletConfirmation.recorded(capture, in: $0) }
             await session.update { book in
                 guard let index = book.captures.firstIndex(where: { $0.id == capture.id }) else { return }
@@ -65,7 +62,6 @@
         }
     }
 
-    /// Confirms a Wallet payment as an expense: the account in its currency and an optional category.
     struct NativeWalletConfirmSheet: View {
         let session: NativePurchaseSession
         let capture: NativeWalletCapture
@@ -75,7 +71,6 @@
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var failed = false
         @State private var saving = false
-        /// The expense that the ledger accepted while the payment is still listed as not confirmed.
         @State private var recorded: EntityID<LedgerEvent>?
 
         var body: some View {
@@ -97,7 +92,6 @@
                         } label: {
                             Text.shell("Cancel")
                         }
-                        // The expense exists; leaving now would keep a draft that can add it a second time.
                         .disabled(recorded != nil)
                     }
                     ToolbarItem(placement: .confirmationAction) {
@@ -158,8 +152,6 @@
             guard !saving else { return }
             saving = true
             defer { saving = false }
-            // A retry after a failed mark adds no second expense, also after the app was closed in between: the
-            // ledger names the expense of this payment.
             if recorded == nil, let book = ledger.book {
                 recorded = NativeWalletConfirmation.recorded(capture, in: book)
             }

@@ -4,36 +4,24 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// One spoke of the radial plan. `value` is geometry only; the texts come from the amount formatter of the
-    /// exact value.
     struct NativeRadialPlanItem: Identifiable, Equatable {
         enum Mark: Equatable {
-            /// The three-letter month on the label of a spoke.
             case month(String)
-            /// The first letter of the subscription, on a neutral disc.
             case initial(String)
         }
 
         let id: String
         let value: Double
         let mark: Mark
-        /// The month or the subscription name, for the audio graph.
         let name: String
-        /// The month or name, the exact amount, and the charge count, for the label button.
         let accessibilityLabel: String
-        /// The formatter text of the exact amount.
         let spoken: String
     }
 
-    /// The radial plan chart (DESIGN.md section 5, owner decision of 2026-10-11, subscription plan): a square
-    /// `Canvas` and one button label for each spoke. A tap on a label selects its spoke and a second tap clears
-    /// it. The plot is one accessibility element with a chart descriptor; the rows below the chart are the list
-    /// equivalent. At accessibility text sizes the labels stay outside the plot and the ring amounts hide.
     struct NativeRadialPlanChart: View {
         let items: [NativeRadialPlanItem]
         @Binding var selection: String?
         let smooth: Bool
-        /// The currency of the ring amounts; without one the rings have no amount labels.
         let currency: Currency?
         let title: String
         let summary: String
@@ -117,12 +105,9 @@
                 NativeRadialPlanDescriptor(title: title, summary: summary, items: items, locale: locale)
             )
             .accessibilityIdentifier("native.chart.subscriptionPlan.plot")
-            // The plot reads first, then the spoke labels clockwise from 12 o'clock.
             .accessibilitySortPriority(Double(items.count + 1))
         }
 
-        /// The amount of each ring, a small label on the ring at 12 o'clock with a halo, in the secondary label
-        /// color.
         @ViewBuilder private func ringAmounts(_ layout: NativeRadialPlanLayout) -> some View {
             if let currency {
                 let amounts = NativeRadialPlanText.ringAmounts(largest: largest)
@@ -148,12 +133,10 @@
                 )
                 .accessibilitySortPriority(Double(items.count - index))
             }
-            // The label keeps the 44 pt target; its text stops growing at the first accessibility size.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
-    /// The square frame of the plot: the labels sit on the outer ring of the frame, and the plot fills the rest.
     private struct NativeRadialPlanLayout {
         static let target: CGFloat = 44
         let side: CGFloat
@@ -163,7 +146,6 @@
         var plotRadius: CGFloat { max(0, labelRadius - Self.target / 2 - 4) }
     }
 
-    /// A spoke label: the three-letter month, or a neutral disc with the first letter of the subscription.
     private struct NativeRadialPlanLabel: View {
         let item: NativeRadialPlanItem
         let selected: Bool
@@ -206,8 +188,6 @@
         }
     }
 
-    /// The audio graph of the plan: one category for each spoke. Every spoken value is the formatter text of the
-    /// exact amount, never the `Double`.
     private struct NativeRadialPlanDescriptor: AXChartDescriptorRepresentable {
         let title: String
         let summary: String
@@ -216,7 +196,6 @@
 
         func makeChartDescriptor() -> AXChartDescriptor {
             let localizer = Localizer(locale: locale)
-            // Two subscriptions can share a name; the audio graph needs one category for each spoke.
             let categories = NativeRadialPlanText.categories(items.map(\.name))
             let xAxis = AXCategoricalDataAxisDescriptor(
                 title: localizer("Subscription plan"), categoryOrder: categories)

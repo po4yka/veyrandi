@@ -3,8 +3,6 @@ import Foundation
 import Observation
 import VeyrandiApplication
 
-/// Holds validated record requests until a ledger is mounted. Amounts never travel in a URL. Each request is also
-/// in a protected file until its draft is saved, so the end of the app before that does not lose it.
 @MainActor
 @Observable
 final class NativeAutomationEntryInbox {
@@ -23,15 +21,12 @@ final class NativeAutomationEntryInbox {
         try? store?.add(request)
     }
 
-    /// Returns the requests of the mounted book. A request of another book waits for that book. A taken request stays
-    /// in the file until `finished(_:)`.
     func take(spaceID: UUID) -> [NativeAutomationEntryRequest] {
         let taken = pending.filter { $0.spaceID == spaceID }
         pending.removeAll { $0.spaceID == spaceID }
         return taken
     }
 
-    /// These requests have a saved draft, or the book refused them and the person was told, so they leave the file.
     func finished(_ requests: [NativeAutomationEntryRequest]) {
         try? store?.remove(requests)
     }
@@ -47,8 +42,6 @@ final class NativeAutomationEntryInbox {
     }
 }
 
-/// The shared path of the three Record actions. Nothing here writes a record: the host app saves a draft and the
-/// person confirms it in the normal form.
 enum RecordEntryHandoff {
     @MainActor
     // swiftlint:disable:next function_parameter_count
@@ -80,13 +73,10 @@ enum RecordEntryHandoff {
             IntentDialog(LocalizedStringResource("Review it in Veyrandi. Not saved yet.", table: "AppIntents")))
     }
 
-    /// The end of a Record action: a dialog, or a new request for the amount.
     enum Outcome {
         case done(IntentDialog)
         case amountNeeded(IntentDialog)
 
-        /// A Shortcuts run can fill a required amount with a default in the device currency, so a wrong amount asks
-        /// again instead of ending the action.
         func dialog(asking amount: IntentParameter<IntentCurrencyAmount>) throws -> IntentDialog {
             switch self {
             case .done(let dialog): dialog
@@ -137,7 +127,6 @@ struct RecordExpenseIntent: AppIntent {
     @Parameter(title: LocalizedStringResource("Note", table: "AppIntents"))
     var note: String?
 
-    /// The Shortcuts sentence: the required values first, the optional ones under it.
     static var parameterSummary: some ParameterSummary {
         Summary("Record \(\.$amount) from \(\.$account) in \(\.$book)", table: "AppIntents") {
             \.$category

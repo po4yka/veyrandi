@@ -1,7 +1,4 @@
 extension UnsignedMagnitude {
-    /// Knuth Algorithm D in base 10^9. Division scratch values are not range checked, as the docs allow,
-    /// so a divisor at the digit limit divides without a checked intermediate. The quotient is never longer
-    /// than the dividend and the remainder is smaller than the divisor.
     func quotientAndRemainder(dividingBy divisor: Self) throws -> (quotient: Self, remainder: Self) {
         guard !divisor.isZero else { throw DomainValidationError.invalidValue("division by zero") }
         if self < divisor { return (.zero, self) }
@@ -9,7 +6,6 @@ extension UnsignedMagnitude {
             let result = divided(bySmall: divisor.limbs[0])
             return (result.quotient, Self(unchecked: [result.remainder]))
         }
-        // Normalize so the leading divisor limb is at least base / 2; the estimate is then off by at most two.
         let multiplier = UInt32(Self.base / (UInt64(divisor.limbs[divisor.limbs.count - 1]) + 1))
         let scaledDivisor = Self.limbs(of: divisor, multipliedBy: multiplier, extraLimb: false)
         var window = Self.limbs(of: self, multipliedBy: multiplier, extraLimb: true)
@@ -39,7 +35,6 @@ extension UnsignedMagnitude {
         return result
     }
 
-    /// Estimates one quotient limb from the top limbs. The result exceeds the true limb by at most one.
     private static func estimatedQuotientLimb(_ window: [UInt32], _ divisor: [UInt32], position: Int) -> UInt64 {
         let width = divisor.count
         let leading = UInt64(divisor[width - 1])
@@ -55,7 +50,6 @@ extension UnsignedMagnitude {
         return estimate
     }
 
-    /// Subtracts `factor * divisor` from the window at `position`. Returns true when the result went negative.
     private static func subtractMultiple(
         of divisor: [UInt32], by factor: UInt64, from window: inout [UInt32], position: Int
     ) -> Bool {

@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// The budget of a request date covers the accepted payments dated on it.
 struct DebtPayoffBudgetTests {
     private func evaluate(
         acceptedPrincipal: String, minimum: String, budget: String
@@ -21,9 +20,7 @@ struct DebtPayoffBudgetTests {
     @Test func acceptedPaymentLeavesLessOfTheBudgetForProposals() throws {
         let (fixture, result) = try evaluate(acceptedPrincipal: "60", minimum: "30", budget: "100")
         let outcome = try #require(result.value)
-        // 60 accepted plus 40 proposed is the whole budget of 100: the loan falls from 300 to 200.
         #expect(outcome.remaining[fixture.reference] == (try Money("200", currency: .usd)))
-        // The minimum of 30 and the extra 10 are the two proposed payments.
         let proposed = outcome.payments.filter { $0.actualSettlement == nil }.map(\.principal)
         #expect(proposed == [try Money("30", currency: .usd), try Money("10", currency: .usd)])
         #expect(result.gaps == ["payoff horizon exhausted"])

@@ -3,7 +3,6 @@
 
     @testable import VeyrandiUI
 
-    /// The month sheet opens from the week strip with a zoom, except under Reduce Motion (DESIGN.md section 10).
     struct NativePlanningCalendarTransitionTests {
         @Test func theSheetZoomsFromTheStripWhenTheStripIsTheSource() {
             #expect(NativePlanningCalendarTransition.zooms(hasSource: true, reduceMotion: false))

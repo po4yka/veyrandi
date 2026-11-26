@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// The current period of one budget, as the run read it.
 public struct NativeConversationBudget: Hashable, Sendable, Identifiable {
     public let id: String
     public let budget: ScopedReference<Budget>
@@ -18,7 +17,6 @@ public struct NativeConversationBudget: Hashable, Sendable, Identifiable {
     }
 }
 
-/// The next charge of a subscription, or the next due payment of a planned payment.
 public struct NativeConversationCharge: Hashable, Sendable, Identifiable {
     public let id: String
     public let name: String
@@ -30,7 +28,6 @@ public struct NativeConversationCharge: Hashable, Sendable, Identifiable {
 }
 
 public extension NativeConversationDomain {
-    /// The items that this domain sends from the read, for the count in the Data scope sheet.
     func count(read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis] = []) -> Int {
         switch self {
         case .budgets: NativeConversationDomainSource.budgets(read: read, cutoff: cutoff, rates: rates).count
@@ -40,9 +37,6 @@ public extension NativeConversationDomain {
     }
 }
 
-/// The Data scope domains of a run, read from the same accepted read as its records. Each list keeps a stable
-/// order, so the same source gives the same value tokens in a thread. An item without a complete exact amount is
-/// left out; no amount is estimated.
 enum NativeConversationDomainSource {
     static let limit = 20
 
@@ -58,8 +52,6 @@ enum NativeConversationDomainSource {
             planned: domains.contains(.planned) ? planned(read: read, cutoff: cutoff) : [])
     }
 
-    /// The limit and the recorded spending of the current period of each active expense-limit budget, at the
-    /// reviewed rates. A budget with a record that has no rate is incomplete and is left out.
     static func budgets(
         read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
     ) -> [NativeConversationBudget] {
@@ -86,7 +78,6 @@ enum NativeConversationDomainSource {
         return result
     }
 
-    /// The next planned charge of each active subscription within a year of the cutoff, at its exact price.
     static func subscriptions(read: FinancialEngineRead, cutoff: FinancialDate) -> [NativeConversationCharge] {
         guard let end = try? cutoff.adding(days: 366), let window = try? FinancialDateRange(start: cutoff, end: end)
         else { return [] }
@@ -100,7 +91,6 @@ enum NativeConversationDomainSource {
         }
     }
 
-    /// The next open payment of each active planned payment, with the amount still to pay.
     static func planned(read: FinancialEngineRead, cutoff: FinancialDate) -> [NativeConversationCharge] {
         let rows = (try? NativeOccurrenceAgenda.rules(in: read.ledger, asOf: cutoff)) ?? []
         let next = rows.compactMap(\.next)

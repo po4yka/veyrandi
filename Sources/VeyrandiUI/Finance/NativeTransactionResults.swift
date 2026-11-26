@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Income, expense and difference of original amounts, one line for each currency: a total never converts.
-/// `ReportFlow` decides the side, so a refund lowers the expense, and a record left out of reports does not count.
 public struct NativeTransactionTotals: Hashable, Sendable {
     public struct Line: Hashable, Sendable {
         public let income: Money
@@ -19,8 +17,6 @@ public struct NativeTransactionTotals: Hashable, Sendable {
 
     public let lines: [Line]
 
-    /// With a Category filter, a split record counts only its shares in that category, as the reports do
-    /// (`ReportRowSelection`): the total of "Food" is not the whole receipt.
     public init(
         records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>? = nil, everyCurrency: Bool = false
     ) throws {
@@ -55,7 +51,6 @@ public struct NativeTransactionTotals: Hashable, Sendable {
     }
 }
 
-/// The records of one financial day and their totals.
 public struct NativeTransactionDay: Hashable, Sendable, Identifiable {
     public let date: FinancialDate
     public let records: [LedgerEvent]
@@ -63,7 +58,6 @@ public struct NativeTransactionDay: Hashable, Sendable, Identifiable {
     public var id: FinancialDate { date }
 }
 
-/// What the Transactions root shows for one query.
 public struct NativeTransactionResults: Hashable, Sendable {
     public let days: [NativeTransactionDay]
     public let plans: [NativeOccurrence]
@@ -89,7 +83,6 @@ extension NativeTransactionQuery {
             of: results(in: book, locale: locale, amountsHidden: amountsHidden, today: today), category: category)
     }
 
-    /// The records keep their result order, which is newest first.
     private static func days(
         of records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>?
     ) throws -> [NativeTransactionDay] {
@@ -114,8 +107,6 @@ extension NativeTransactionQuery {
             totals: try .init(records: records, category: category))
     }
 
-    /// The payments that still need a record, only under the Planned state: an overdue payment at any distance
-    /// and the next three months, or the applied dates. A plan has no tag, payee or settled amount to match.
     public func plans(
         in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate
     ) throws -> [NativeOccurrence] {

@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// An explicit review assigns received cash to one retained envelope period.
 public struct NativeCashBudgetAssignmentInput: Hashable, Sendable {
     public let budget: NativeCashBudgetSource
     public let period: BudgetPeriod

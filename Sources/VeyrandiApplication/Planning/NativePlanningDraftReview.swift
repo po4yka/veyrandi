@@ -2,7 +2,6 @@ import Foundation
 public import VeyrandiCore
 
 extension NativePlanningDraftContent {
-    /// A raw intent can refer only to its closed owner and original operation, never another valid command.
     public func requireMatchingReview(  // swiftlint:disable:this cyclomatic_complexity
         _ command: LedgerCommand
     ) throws {
@@ -61,7 +60,6 @@ extension NativePlanningDraftContent {
     }
 
     private func expenseBudgetMatches(_ input: NativeBudgetInput, command: LedgerCommand) -> Bool {
-        // A category typed by name in an envelope is created before the budget, in envelope order.
         let typed = input.envelopes.filter { $0.newCategoryName != nil }.map(\.categoryID)
         let created = command.operations.dropLast().map { operation -> EntityID<VeyrandiCore.Category>? in
             if case .category(let category) = operation { category.id } else { nil }

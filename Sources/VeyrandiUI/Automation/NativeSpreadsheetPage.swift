@@ -4,15 +4,12 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Spreadsheet destinations: a folder in Files gets one CSV file per month. Forget folder ends the access; the
-    /// files that were delivered stay in the folder, under the control of its provider.
     struct NativeSpreadsheetPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var state
         @AppStorage("native.spreadsheet.folder") private var bookmark = Data()
         @AppStorage("native.spreadsheet.lastFile") private var lastFile = ""
         @AppStorage("native.spreadsheet.lastDate") private var lastDate = 0.0
-        /// The space of the last delivery. The folder belongs to the device; a delivery belongs to one space.
         @AppStorage("native.spreadsheet.lastSpace") private var lastSpace = ""
         @State private var choosing = false
         @State private var failed = false

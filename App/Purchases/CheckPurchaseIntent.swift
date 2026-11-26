@@ -4,9 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// "Check a purchase" (F-267): opens Veyrandi with the check of the item, the price, and the category, and answers
-/// with a preview of the budget and the daily allowance after the price. The check writes nothing; only Buy now, Wait,
-/// or Skip in the app writes a decision. A missing price is asked for and is never 0.
 struct CheckPurchaseIntent: AppIntent {
     static let title = LocalizedStringResource("Check a purchase", table: "AppIntents")
     static let description = IntentDescription(
@@ -31,7 +28,6 @@ struct CheckPurchaseIntent: AppIntent {
             throw $price.needsValueError(
                 IntentDialog(LocalizedStringResource("What is the price?", table: "AppIntents")))
         }
-        // The person can leave the question without an answer; the budget line then asks for a category.
         var chosen = category
         if chosen == nil {
             chosen = try? await $category.requestValue(
@@ -45,7 +41,6 @@ struct CheckPurchaseIntent: AppIntent {
         return .result(dialog: Self.dialog(snippet, locale: .current))
     }
 
-    /// The preview in words: the budget line, the allowance line, and the decisions that wait in the app.
     static func dialog(_ snippet: NativePurchaseSnippet, locale: Locale) -> IntentDialog {
         guard case .preview(let envelope, let allowance, let actions) = snippet else {
             return IntentDialog(
@@ -79,7 +74,6 @@ struct CheckPurchaseIntent: AppIntent {
         return IntentDialog(stringLiteral: lines.joined(separator: " "))
     }
 
-    /// The budget line of the preview, or the reason that it is not available.
     private static func budgetLine(
         _ envelope: NativeCheckLine<NativeEnvelopeAfter>, money: (Money) -> String, locale: Locale
     ) -> LocalizedStringResource {

@@ -2,7 +2,6 @@ public struct CorporateLotAdjustment: Hashable, Sendable {
     public let action: ScopedReference<CorporateAction>
     public let lots: [CostInventoryLot]
     public let basis: CorporateBasisTreatment
-    /// The lot that this adjustment adds. Its record lets a later disposal name it, and it does not open by itself.
     public let addedLot: EntityID<CostLot>?
     public init(
         action: ScopedReference<CorporateAction>, lots: [CostInventoryLot], basis: CorporateBasisTreatment,
@@ -53,7 +52,6 @@ extension CostBasisEngine {
         return replacement
     }
 
-    /// A reviewed lot cannot be acquired after the action, and a reused lot keeps its acquisition date.
     private static func requireAcquisitionDates(
         _ lots: [CostInventoryLot], replacing inventory: CostBasisInventory, on date: FinancialDate
     ) throws {

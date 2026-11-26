@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Options side by side over one horizon. Choosing revises estimates after a confirmation and buys nothing.
     struct NativePlanComparisonSheet: View {
         let plan: NativePlan
         @Environment(\.nativeLifeSession) private var life
@@ -128,7 +127,6 @@
             }
         }
 
-        /// Keeps the period the user compared over. It also prices the running costs of the plan.
         private func close() async {
             if months != plan.horizonMonths, let life {
                 let value = months
@@ -153,7 +151,6 @@
         }
     }
 
-    /// A what-if over the plan. Save keeps its inputs; Apply revises the plan after a confirmation.
     struct NativePlanScenarioSheet: View {
         let plan: NativePlan
         let scenario: NativePlanScenario?
@@ -171,7 +168,6 @@
         @State private var receipts: [NativePlanScenarioReceipt]
         @State private var receiptName = ""
         @State private var receiptAmount = ""
-        /// Nil until the person picks a day; the receipt day then starts on the read day, also in the example book.
         @State private var receiptDay: Date?
         @State private var message: LocalizedStringKey?
         @State private var applying = false

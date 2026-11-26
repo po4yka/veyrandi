@@ -7,7 +7,6 @@
     public import VeyrandiApplication
     import Vision
 
-    /// On-device text from a receipt image, a PDF, or a text file. Nothing leaves the device here.
     public struct VisionCaptureTextRecognizer: NativeCaptureTextRecognizer {
         public static let fileLimit = 10 * 1024 * 1024
 
@@ -21,7 +20,6 @@
             try await Self.readFile(url)
         }
 
-        /// Decoding, PDF reading, and recognition leave the caller's actor, so the interface stays responsive.
         @concurrent
         private static func recognizeImage(
             _ imageData: Data, crop: NativeCaptureCrop
@@ -78,7 +76,6 @@
             return .init(text: text, pageCount: document.pageCount)
         }
 
-        /// Lines on the same baseline join left to right, so a label and its amount stay on one line.
         @concurrent
         private static func text(in image: CGImage) async throws -> String {
             var request = RecognizeDocumentsRequest()

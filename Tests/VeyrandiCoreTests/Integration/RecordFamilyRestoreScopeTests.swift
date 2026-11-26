@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @Suite("Record family restore scope")
 struct RecordFamilyRestoreScopeTests {
-    /// One restore check for a single record of `type` from an archive that lists `families`.
     struct Sample: CustomTestStringConvertible, Sendable {
         let family: RecordFamily
         let name: String

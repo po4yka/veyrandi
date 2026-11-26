@@ -26,9 +26,7 @@ public struct PlanCostInput: Hashable, Sendable {
     public let components: [CostComponent]
     public let tax: [EntityID<CostComponent>: PlanTaxBasis]
     public var descendants: [PlannedSpending] = []
-    /// The period the estimate describes. A comparison needs both sides to name the same period.
     public var horizon: FinancialDateRange?
-    /// Quotes for estimate-priced components. The latest observation up to the cutoff day prices a component.
     public var revisions: [EstimateRevision] = []
     public init(
         plan: PlannedSpending, variants: [PlanVariant], selected: Set<EntityID<PlanVariant>>,
@@ -56,7 +54,6 @@ public struct PlanCostCalculation: Hashable, Sendable {
     public let kinds: [EntityID<CostComponent>: CostKind]
     public let additive: Set<EntityID<CostComponent>>
     public let horizon: FinancialDateRange?
-    /// The cost kind of each gap that names one cost, by gap text.
     public let gapKinds: [String: CostKind]
 }
 public enum PlanCostEngine {
@@ -76,7 +73,6 @@ public enum PlanCostEngine {
             return try FinancialCalculationResult(
                 context: context, formula: "plan-cost-v1", value: nil, gaps: ["inactive plan"])
         }
-        // Only an effective plan needs live selections; a trashed plan returns above.
         guard input.variants.allSatisfy({ !input.selected.contains($0.id) || $0.metadata.state.hasFinancialEffect })
         else { throw DomainValidationError.invalidState("selected variant") }
         guard !input.selected.isEmpty else {
@@ -102,7 +98,6 @@ public enum PlanCostEngine {
             owners: owners, statuses: statuses(input))
         return try FinancialCalculationResult(context: context, formula: "plan-cost-v1", value: value, gaps: state.gaps)
     }
-    /// The selected costs whose included-in-parent links all lead to selected costs. The hierarchy is validated.
     static func available(_ selected: [CostComponent]) -> Set<EntityID<CostComponent>> {
         let costs = Dictionary(uniqueKeysWithValues: selected.map { ($0.id, $0) })
         return Set(
@@ -124,7 +119,6 @@ public enum PlanCostEngine {
         var edges = 0
         for id in costs.keys {
             guard let tax = input.tax[id] else { throw DomainValidationError.missingReference("tax base") }
-            // A base that is not a tax of this evaluation is final: it is known, or it is unavailable.
             let dependencies = tax.components.intersection(costs.keys)
             edges += dependencies.count
             guard edges <= 100000 else { throw DomainValidationError.outOfRange("tax dependency size") }

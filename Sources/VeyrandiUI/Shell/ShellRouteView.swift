@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The page of a route. The `switch` has one branch for each page, so the compiler checks that every route has a
-    /// page.
     struct ShellRouteView: View {
         let route: ShellRoute
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
@@ -65,7 +63,6 @@
         }
     }
 
-    /// The budget page by the saved mode of the budget. The route names the budget and the root of its stack.
     private struct NativeBudgetRoutePage: View {
         let budgetID: EntityID<Budget>
         let root: RootDestination

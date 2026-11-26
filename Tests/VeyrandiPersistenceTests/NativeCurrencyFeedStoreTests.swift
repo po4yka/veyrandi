@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// The feed choice and its rates survive a new store over the same file; turning the feed off drops its rates.
 struct NativeCurrencyFeedStoreTests {
     @Test func theFeedAndItsRatesReturnFromTheFileAndOffDropsThem() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "feed-\(UUID().uuidString)")

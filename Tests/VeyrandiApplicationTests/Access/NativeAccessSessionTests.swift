@@ -193,7 +193,6 @@ struct NativeAccessSessionTests {
 actor FakeAccessStore: NativeAccessStore {
     enum Purchase: Sendable { case success(NativeAccessPurchaseOutcome), failure }
 
-    /// Keeps a stream for each subscriber and drops a signal with no subscriber, as `Transaction.updates` does.
     private final class Changes: @unchecked Sendable {
         private let lock = NSLock()
         private var continuations: [AsyncStream<Void>.Continuation] = []

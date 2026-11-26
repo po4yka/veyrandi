@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Discovery review F432: charges that a tracked subscription already owns are not proposed again.
 struct SubscriptionDiscoveryTrackingTests {
     private static func monthly() throws -> SubscriptionDiscoveryScenario {
         var scenario = try SubscriptionDiscoveryScenario()
@@ -30,7 +29,6 @@ struct SubscriptionDiscoveryTrackingTests {
         #expect(try scenario.evaluate(tracked: tracked).count == 1)
     }
 
-    // A link of another space is a scope error, not a silent exclusion of a charge by its actual id.
     @Test func aLinkOfAnotherSpaceThrows() throws {
         let scenario = try Self.monthly()
         let space = SpaceID()

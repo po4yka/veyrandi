@@ -4,11 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The result of the what-if: the saving headline, once a switch is off, and two bars (DESIGN.md section 5, owner
-    /// decision of 2026-10-11); the caption of the switches carries the prompt while every switch is on. The
-    /// current plan is a filled ink bar at full width; the what-if bar is outlined, because it is not a plan, and its
-    /// width is its share of the current plan. The bars reshape on the settle curve; Reduce Motion shows the new
-    /// widths at once. The result reads as one element; the toggles are the list equivalent.
     struct NativeSubscriptionWhatIfResult: View {
         let result: NativeSubscriptionWhatIf
         @Environment(\.locale) private var locale
@@ -40,16 +35,11 @@
             .accessibilityIdentifier("native.chart.whatIf")
         }
 
-        /// The width of the what-if bar over the width of the current plan. A plan that costs nothing, or a plan with
-        /// everything left out, is a valid zero: its bar is the track only.
         private var fraction: Double {
             result.remainingShare.flatMap { OverviewChartGeometry.value(ExactQuantity(value: $0, unit: .scalar)) } ?? 0
         }
     }
 
-    /// One bar of the what-if: the title and the amount over a track. The filled bar is the chart ink; the outlined
-    /// bar draws the ink as an outline. A bar shorter than its round cap stays hidden, and a valid zero is the track
-    /// only.
     private struct NativeWhatIfBar: View {
         let title: Text
         let money: Money
@@ -95,9 +85,6 @@
         }
     }
 
-    /// A switch for each subscription of the plan, largest first. A switch that is on keeps the subscription in the
-    /// plan; a switch that is off leaves it out of the what-if. Every switch is on at first. `excluded` holds the
-    /// subscriptions that are off. Nothing is paused or cancelled and nothing is written.
     struct NativeSubscriptionWhatIfToggles: View {
         let rows: [NativeSubscriptionPlanRow]
         @Binding var excluded: Set<EntityID<Subscription>>

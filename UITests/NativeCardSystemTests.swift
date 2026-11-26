@@ -1,7 +1,5 @@
 import XCTest
 
-/// The summary sentences and the title chips of task 4.6 on the example book, with screenshots for the design
-/// inspection in each appearance, language and text size.
 @MainActor
 final class NativeCardSystemTests: XCTestCase {
     func testEnglishLightShowsTheSentencesAndTitleChips() async throws {
@@ -14,7 +12,6 @@ final class NativeCardSystemTests: XCTestCase {
             appearance: .dark, name: "RU dark xxxL")
     }
 
-    /// Hidden mode keeps each sentence and names its subject without an amount.
     func testHiddenModeKeepsTheSentencesWithoutAmounts() async throws {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
@@ -38,7 +35,6 @@ final class NativeCardSystemTests: XCTestCase {
         attach(app, "Hidden trip")
     }
 
-    /// The main budget block of Planning states the spending, the limit, the date and the days left.
     func testPlanningLeadStatesTheFirstBudget() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
@@ -48,7 +44,6 @@ final class NativeCardSystemTests: XCTestCase {
         lifeReveal(lead, in: app)
         XCTAssertTrue(lead.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(lead.label.hasPrefix("You spent "), lead.label)
-        // The lead states the first budget of the book, which is the 400 euro budget of the example book.
         XCTAssertTrue(lead.label.contains(" of your €400.00 limit through "), lead.label)
         attach(app, "Planning lead")
     }
@@ -86,7 +81,6 @@ final class NativeCardSystemTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.done"].tap()
-        // New budget is a command of the More menu, so it exists only while the menu is open.
         XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
     }
 
@@ -101,18 +95,14 @@ final class NativeCardSystemTests: XCTestCase {
         defer { driver.restore() }
         try driver.set(appearance)
         let app = launchShell(language + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
-        // At accessibility sizes the Overview mode is not segmented, so the example book label marks the load.
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
 
-        // Overview: a category row opens its page with the category as the title chip.
-        // The example categories keep their typed English names in every language.
         let housing = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Housing")).firstMatch
         revealNativeOverview(housing, in: app)
         housing.tap()
         try expectTitleChip(in: app, name: "\(name) category page")
         app.navigationBars.buttons.firstMatch.tap()
 
-        // The trip page and the work insight state their sentence.
         let card = app.buttons["native.overview.trip.card"]
         revealNativeOverview(card, in: app)
         card.tap()
@@ -129,7 +119,6 @@ final class NativeCardSystemTests: XCTestCase {
         attach(app, "\(name) work insight")
         app.navigationBars.buttons.firstMatch.tap()
 
-        // Capital: the net worth sentence, then an account page with its title chip.
         selectShellRoot(.capital, in: app)
         let worth = app.shellElement("native.capital.sentence")
         lifeReveal(worth, in: app)
@@ -142,7 +131,6 @@ final class NativeCardSystemTests: XCTestCase {
         try expectTitleChip(in: app, name: "\(name) account page")
         app.navigationBars.buttons.firstMatch.tap()
 
-        // Planning: a subscription page with its title chip.
         selectShellRoot(.planning, in: app)
         let subscription = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.subscription.row.")

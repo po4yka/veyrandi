@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct PlanCompletionSizeTests {
-    // F456: completion input is bounded like plan cost input.
     @Test(arguments: [10_000, 10_001])
     func inputSizeIsBounded(costCount: Int) throws {
         let fixture = try RemainingPlanFixture()

@@ -4,8 +4,6 @@
     import VeyrandiCore
 
     extension NativePurchaseSession {
-        /// Saves a decision with its plan. The plan saves first, so a failed decision save leaves a plan that a retry
-        /// finds and keeps, and never a decision that names no plan. A retry links a record and uses held money once.
         func save(
             _ wait: NativePurchaseWait, installment: NativePlan? = nil, life: NativeLifeSession?,
             ledger: NativeLedgerSession, referenceDate: Date?
@@ -31,7 +29,6 @@
             }
         }
 
-        /// Applies a change to a stored wait and saves it with its plan.
         func change(
             _ id: UUID, life: NativeLifeSession?, ledger: NativeLedgerSession, referenceDate: Date?,
             _ edit: (inout NativePurchaseWait) throws -> Void

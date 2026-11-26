@@ -202,7 +202,6 @@ struct NativeDebtHistoryTests {
         }
     }
 
-    /// A fee follows the date rule of a rate change: not before the debt opens and not in the settled basis.
     @Test func aFeeBeforeTheOpeningOrInTheSettledBasisIsRefused() throws {
         var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
         let day = scenario.fixture.day
@@ -239,7 +238,6 @@ struct NativeDebtHistoryTests {
         let terms = try scenario.plan(id).terms
         #expect(terms.map(\.annualRate.canonicalString) == ["0.12", "0.03", "0.06"])
         #expect(terms[1].effective.end == (try day.adding(days: 59)))
-        // 10 + 2.5 + 5 on ACT/360 over three periods of 30 days.
         let interest = try scenario.position(id, on: day.adding(days: 90)).interest
         #expect(interest == MoneyCalculations.quantity(try scenario.eur("17.50")))
     }

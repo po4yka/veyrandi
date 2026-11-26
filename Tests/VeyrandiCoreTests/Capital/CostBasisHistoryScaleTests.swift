@@ -1,16 +1,9 @@
 import Testing
 import VeyrandiCore
 
-/// A history of 800 alternating buys and sells keeps its exact results, and its inventory holds only the open lots.
-/// The `.timeLimit` trait only catches a hang: the code before the change also finishes within it. The pinned results
-/// prove that the rewrite keeps them, the open-lot check guards the data shape that the cost depends on, and the growth
-/// for doubled input is recorded in evidence.md and not asserted.
 @Suite struct CostBasisHistoryScaleTests {
     private let tradeCount = 800
 
-    /// Even days buy two units for `100 + day / 2` plus a fee of one. Odd days sell one and a half units for
-    /// `150 + day / 2` less a fee of one. The position opens empty, so every unit comes from a buy lot, and a first-in
-    /// first-out sell closes a lot every few days.
     private func records(
         _ scenario: HistoryScenario, tradeCount: Int
     ) throws -> (records: CostBasisRecords, sells: [Trade]) {
@@ -50,7 +43,6 @@ import VeyrandiCore
         let sellGains: [Int: String]
     }
 
-    /// Results recorded from the evaluation before the near-linear rewrite, for the generated history.
     private static let pins: [CostBasisPolicy: Pin] = [
         .fifo: Pin(
             retained: "45050/1", disposed: "75150/1", gain: "64250/1",
@@ -83,7 +75,6 @@ import VeyrandiCore
             disposed = try disposed.adding(#require(value.disposedBasis).value)
             gain = try gain.adding(#require(value.realizedGain).value)
         }
-        // Every acquisition cost is either retained or disposed, whatever the lot bookkeeping.
         let acquired = try (0..<tradeCount / 2).reduce(ExactRational.zero) {
             try $0.adding(ExactRational(ExactDecimal(String(101 + $1))))
         }

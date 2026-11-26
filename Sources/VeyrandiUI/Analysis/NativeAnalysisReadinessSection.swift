@@ -30,7 +30,6 @@
                 if let readiness = session.readiness {
                     switch readiness {
                     case .available(let info):
-                        // The runtime text is a raw system build string; the person needs only the readiness.
                         if info.provider == nil {
                             Text.shell("The on-device model is ready.").foregroundStyle(Color.primary)
                                 .accessibilityIdentifier("native.analysis.modelRuntime")
@@ -56,8 +55,6 @@
             }
         }
 
-        /// The route of the next request. A cloud route opens AI settings, and a route that is not ready claims
-        /// no recipient, so an unavailable cloud route never reads as this device.
         @ViewBuilder private var route: some View {
             switch session.readiness {
             case .available(let info):
@@ -97,7 +94,6 @@
         }
     }
 
-    /// The one action of a failure. Nothing here moves a request to another route.
     struct NativeAnalysisRecoveryButton: View {
         let recovery: NativeAnalysisRecovery
         let failure: NativeAnalysisFailure
@@ -155,8 +151,6 @@
         }
     }
 
-    /// A failure with what the person can do. Veyrandi never moves the request to another route. The short route
-    /// promise appears only with an action that is a retry or a route choice, once on this surface.
     struct NativeAnalysisCloudFailureText: View {
         let failure: NativeAnalysisFailure
 

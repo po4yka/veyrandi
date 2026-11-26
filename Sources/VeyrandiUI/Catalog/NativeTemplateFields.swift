@@ -19,7 +19,6 @@
                     Text.shell("Record type")
                 }
                 .accessibilityIdentifier("native.templates.kind")
-                // A category that the new record type does not permit cannot be saved, so it leaves the template.
                 .onChange(of: input.kind) { _, kind in
                     guard let chosen = book.catalog.categories.first(where: { $0.id == input.category?.id }),
                         !chosen.applicability.permits(

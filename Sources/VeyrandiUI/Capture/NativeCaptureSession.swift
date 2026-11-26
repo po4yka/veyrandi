@@ -3,23 +3,18 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// One AI-assisted entry: input, an optional data review for a cloud route, the draft review, and Save selected.
-/// Nothing is saved before Save selected, and each checked card is committed through the ordinary entry path.
 @MainActor @Observable
 public final class NativeCaptureSession {
     public enum Phase: Hashable, Sendable { case input, reading, analyzing, review, saved }
     public enum Failure: Hashable, Sendable {
         case capture(NativeCaptureFailure), save, unsaved, noAccount
-        /// A planned payment was not saved. A plan has no draft, so nothing waits in Drafts.
         case planSave
-        /// The text of a receipt or a document is over its own limit, which is not the limit of typed text.
         case documentTooLong
     }
 
     public let source: NativeCaptureSource
     public let ledger: NativeLedgerSession
     let services: NativeCaptureServices
-    /// The Text card, the edited transcript, or the text recognized from an image or a file.
     public var text = ""
     public var route: NativeCaptureRouteKind = .onDevice
     public var unitID: EntityID<AccountUnit>?
@@ -29,42 +24,28 @@ public final class NativeCaptureSession {
     public private(set) var cards: [NativeCaptureCard] = []
     public private(set) var notUnderstood: [String] = []
     public internal(set) var savedCount = 0
-    /// The planned payments among the saved cards.
     public internal(set) var savedPlanCount = 0
     public var savedRecordCount: Int { savedCount - savedPlanCount }
-    /// Set while the cloud route waits for the person to review the data to send.
     public private(set) var envelope: NativeCaptureEnvelope?
     public private(set) var documentName: String?
     public private(set) var pageCount = 0
-    /// The receipt image that the review shows next to the extracted values. It is stored only as an attachment,
-    /// cropped, when "Keep the image with the record" is on.
     public private(set) var image: Data?
     public internal(set) var saving = false
-    /// The reviewed draft of each card that reached the acceptance boundary. A retry reuses its exact command, so an
-    /// unknown outcome cannot save the record twice.
     public internal(set) var reviewed: [UUID: NativeEntryDraft] = [:]
-    /// The prepared plan of each planned card that reached the acceptance boundary, for the same retry.
     var plans: [UUID: NativeOccurrencePrepared] = [:]
-    /// A card with a command at the acceptance boundary keeps its values: a retry sends that exact command.
     public func isLocked(_ card: NativeCaptureCard) -> Bool { reviewed[card.id] != nil || plans[card.id] != nil }
-    /// While a command waits for its retry, the account of the review cannot change.
     public var hasRetainedCommand: Bool { !reviewed.isEmpty || !plans.isEmpty }
-    /// The cards that may repeat a record or an earlier card, and the ones that the person keeps anyway.
     fileprivate var duplicates: [UUID: NativeCaptureDuplicate] = [:]
     fileprivate var keptDuplicates: Set<UUID> = []
     @ObservationIgnored private var pendingInput: NativeCaptureInput?
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var generation = 0
 
-    /// Keeps the receipt image with each saved record. Off until the person turns it on.
     public var keepsImage = false
-    /// A record was saved, but its image or its trip link was not kept. The record itself is accepted.
     public internal(set) var imageNotKept = false
     @ObservationIgnored var imageCrop = NativeCaptureCrop.full
     public internal(set) var tripLinkPending = false
-    /// The usage that a cloud provider reported for the last analysis.
     public private(set) var usage: NativeAIUsage?
-    /// The provider's count of the input tokens of the reviewed send, after the person asks for it.
     public private(set) var tokenCount: NativeCaptureTokenCount?
     @ObservationIgnored private var countTask: Task<Void, Never>?
     let attachments: (any NativeAttachmentStore)?
@@ -80,12 +61,10 @@ public final class NativeCaptureSession {
         self.attachments = attachments; self.tripID = tripID; self.linkTrip = linkTrip
     }
 
-    /// The receipt image can be kept only when the book has an attachment store.
     public var canKeepImage: Bool { image != nil && attachments != nil }
 
     public var unit: AccountUnit? { units.first { $0.id == unitID } }
 
-    /// Active units of active accounts, in book order.
     public var units: [AccountUnit] {
         guard let book = ledger.book else { return [] }
         return book.units.filter { unit in
@@ -94,7 +73,6 @@ public final class NativeCaptureSession {
         }
     }
 
-    /// The cloud route of Settings, resolved when the capture opens. A later change applies to the next capture.
     public private(set) var cloud: NativeCaptureCloudRoute?
     @ObservationIgnored private var resolvedCloud = false
     public var busy: Bool { phase == .reading || phase == .analyzing || saving || ledger.isSaving }
@@ -120,12 +98,9 @@ public final class NativeCaptureSession {
         }
     }
 
-    // MARK: Input
-
     public func readImage(_ data: Data, crop: NativeCaptureCrop, today: FinancialDate, locale: Locale) {
         start(.reading) { [services] in
             let result = try await services.recognizer.recognize(imageData: data, crop: crop)
-            // A recognizer need not stop on Cancel. A late result must not restart a cancelled or replaced capture.
             try Task.checkCancellation()
             self.image = data; self.imageCrop = crop
             self.accept(result, name: nil)
@@ -133,8 +108,6 @@ public final class NativeCaptureSession {
         }
     }
 
-    /// The pages of one scan, read in order. The first page is the image that the review shows and can keep.
-    /// A page with no text is left out; a scan with no text at all is unreadable.
     public func readImages(_ pages: [Data], today: FinancialDate, locale: Locale) {
         guard let first = pages.first else { return }
         start(.reading) { [services] in
@@ -176,7 +149,6 @@ public final class NativeCaptureSession {
         text = document.text; pageCount = document.pageCount; documentName = name
     }
 
-    /// The cloud route asks for the data review first when it requires one; the device route runs at once.
     public func analyze(today: FinancialDate, locale: Locale) {
         failure = nil
         let input: NativeCaptureInput
@@ -206,15 +178,12 @@ public final class NativeCaptureSession {
         }
     }
 
-    /// Send after the data review. The recipient receives the input that the review lists.
     public func send() {
         guard let input = envelope?.input, let cloud else { return }
         envelope = nil; pendingInput = nil; resetTokenCount()
         run(cloud.extractor, input)
     }
 
-    /// Close the data review without sending anything. The sheet also reports its close after Send, when no review
-    /// is open; that close keeps the route.
     public func keepOnDevice(run now: Bool) {
         guard envelope != nil else { return }
         let input = pendingInput
@@ -226,7 +195,6 @@ public final class NativeCaptureSession {
         start(.analyzing) { [ledger] in
             let result = try await extractor.extract(input)
             try Task.checkCancellation()
-            // The initial checks need the account, so wait for the defaults before the cards appear.
             await self.loadDefaults()
             try Task.checkCancellation()
             guard let book = ledger.book else { throw NativeCaptureFailure.failed }
@@ -255,7 +223,6 @@ extension NativeCaptureSession {
             do {
                 try await work()
             } catch {
-                // A cancelled or replaced task leaves the state to the newer one.
                 guard current == self.generation else { return }
                 let reason = error as? NativeCaptureFailure
                 if !(error is CancellationError), reason != .cancelled { self.failure = .capture(reason ?? .failed) }
@@ -264,20 +231,16 @@ extension NativeCaptureSession {
         }
     }
 
-    /// Cancel stops reading or analysis and saves nothing.
     public func cancel() {
         task?.cancel(); task = nil; generation += 1
         if phase == .reading || phase == .analyzing { phase = .input }
     }
 
-    /// Back to the input with the same text, for another try.
     public func editInput() {
         cancel(); phase = .input; cards = []; notUnderstood = []; selected = []; reviewed = [:]; plans = [:]
         duplicates = [:]; keptDuplicates = []
         imageNotKept = false; tripLinkPending = false
     }
-
-    // MARK: Review
 
     public func remove(_ card: NativeCaptureCard) {
         cards.removeAll { $0.id == card.id }; selected.remove(card.id); reviewed[card.id] = nil
@@ -285,7 +248,6 @@ extension NativeCaptureSession {
         refreshDuplicates()
     }
 
-    /// Removes one copy: the same text can be in the input twice, and each copy is its own passage.
     public func ignore(_ passage: String) {
         if let index = notUnderstood.firstIndex(of: passage) { notUnderstood.remove(at: index) }
     }
@@ -296,7 +258,6 @@ extension NativeCaptureSession {
         cards[index].categoryName = category?.name
     }
 
-    /// Changing the account checks the cards again against its currency.
     public func selectUnit(_ id: EntityID<AccountUnit>?) {
         guard !hasRetainedCommand else { return }
         unitID = id
@@ -312,12 +273,10 @@ extension NativeCaptureSession {
 }
 
 extension NativeCaptureSession {
-    /// The record or earlier card that this card may repeat, until the person keeps both.
     public func duplicate(of card: NativeCaptureCard) -> NativeCaptureDuplicate? {
         keptDuplicates.contains(card.id) ? nil : duplicates[card.id]
     }
 
-    /// A possible duplicate and an unanswered invoice stay out of Save selected until the person answers.
     public func needsDecision(_ card: NativeCaptureCard) -> Bool {
         duplicate(of: card) != nil || card.item.issues.contains(.invoice)
     }
@@ -327,12 +286,10 @@ extension NativeCaptureSession {
         if !needsDecision(card), NativeCaptureReview.money(card, unit: unit) != nil { selected.insert(card.id) }
     }
 
-    /// The Recorded answer of an invoice: it was paid today.
     public func recordInvoice(_ card: NativeCaptureCard, today: FinancialDate) {
         answer(card) { NativeCaptureReview.recorded($0, today: today) }
     }
 
-    /// The Planned answer of an invoice or a clear repeat: Save selected saves a planned payment, not a record.
     public func planCard(_ card: NativeCaptureCard, today: FinancialDate) {
         guard NativeCaptureReview.canPlan(card) else { return }
         answer(card) { NativeCaptureReview.planned($0, today: today) }
@@ -357,11 +314,8 @@ extension NativeCaptureSession {
 public enum NativeCaptureTokenCount: Hashable, Sendable { case counting, counted(Int), failed }
 
 extension NativeCaptureSession {
-    /// The reviewed send can be counted: the recipient has a count endpoint.
     public var canCountTokens: Bool { envelope != nil && cloud?.countTokens != nil }
 
-    /// Counts the input tokens of the reviewed send with its recipient. The person asks for it, because the count
-    /// sends the same data to the same recipient. A failed count does not block Send.
     public func countTokens() {
         guard let input = envelope?.input, let count = cloud?.countTokens else { return }
         countTask?.cancel()

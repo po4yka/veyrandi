@@ -88,8 +88,6 @@ import VeyrandiPersistence
             #expect(projection.state == .unknown && projection.attemptID == nil && projection.prepared == prepared)
             let pending = try #require(try await store.read(artifactID: prepared.id))
             #expect(pending.unknownAttemptID == originalAttempt && pending.revision > retained.revision)
-            // The exporter of the original attempt can still report. Its answer is about that attempt, so it
-            // replaces "unknown"; an answer for another attempt stays a conflict.
             await #expect(throws: DomainValidationError.conflict) {
                 try await resumed.record(.cancelled, operationID: prepared.id, attemptID: UUID())
             }
@@ -97,8 +95,6 @@ import VeyrandiPersistence
             #expect(try await resumed.snapshot().state == .cancelled)
         }
 
-        /// The state after the original in-flight attempt reports `outcome` late, to a job that a resume
-        /// marked unknown.
         private func stateAfterLateReport(
             _ outcome: NativeDataDeliveryOutcome
         ) async throws -> NativeDataDeliveryState {

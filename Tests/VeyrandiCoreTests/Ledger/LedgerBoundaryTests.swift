@@ -124,7 +124,6 @@ struct LedgerBoundaryTests {
         }
     }
 
-    // F50: the deposit exposure already took the money, so the retention reclassifies it and moves none.
     @Test("A retained deposit after an exposure and a partial return leaves the cash balance unchanged")
     func retentionIsCashNeutral() throws {
         let fixture = try LedgerFixture()

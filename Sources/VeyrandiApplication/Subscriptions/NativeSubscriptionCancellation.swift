@@ -1,10 +1,7 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The cancel flow, Keep, Delete permanently, Undo, and the first day of a price edit.
 extension NativeSubscriptionEditing {
-    /// The day a price edit starts. Next charge is the first charge after today; with no charge left it is today.
-    /// The day is never before the edit start that Core allows.
     public static func applyStart(
         _ original: SubscriptionPlan, from choice: NativeSubscriptionApplyFrom, chosen: FinancialDate,
         today: FinancialDate
@@ -18,7 +15,6 @@ extension NativeSubscriptionEditing {
         }
     }
 
-    /// A charge range: lowest, estimate, highest, each in the same currency and in that order.
     public static func range(low: Money, estimate: Money, high: Money) throws -> EstimateRange {
         guard low.currency == estimate.currency, high.currency == estimate.currency,
             low.amount <= estimate.amount, estimate.amount <= high.amount
@@ -26,9 +22,6 @@ extension NativeSubscriptionEditing {
         return try .init(low: low, target: estimate, high: high)
     }
 
-    /// Undo of a saved change: the earlier plan again, on top of the revision that the change saved. Recorded
-    /// payments are not part of a plan, so they stay.
-    /// Undo is possible when the saved change retired no term that the earlier plan still uses.
     public static func canUndo(_ accepted: SubscriptionPlan, restoring earlier: SubscriptionPlan) -> Bool {
         let retired =
             Set(accepted.terms.filter { !$0.metadata.state.hasFinancialEffect }.map(\.id.rawValue))
@@ -59,8 +52,6 @@ extension NativeSubscriptionEditing {
             reportingCurrency: earlier.reportingCurrency, horizon: earlier.horizon, actualLinks: earlier.actualLinks)
     }
 
-    /// Cancel ends the terms after its day and keeps the day; Keep runs the terms to the end of the horizon again;
-    /// Delete removes an archived subscription.
     static func cancellation(
         _ original: SubscriptionPlan, action: NativeSubscriptionLifecycle, at instant: Date
     ) throws -> SubscriptionPlan {
@@ -75,7 +66,6 @@ extension NativeSubscriptionEditing {
             let live = terms.filter { $0.metadata.state.hasFinancialEffect }
             let schedules = recurrences.filter { $0.terms.metadata.state.hasFinancialEffect }
             let end = (live.map(\.effective.end) + schedules.map(\.terms.effective.end)).max() ?? through
-            // Keep restores only ends: a later term or a pause after the day would be lost, so it cannot be kept.
             let reversible =
                 !live.contains { $0.effective.start > through }
                 && !schedules.contains { $0.terms.effective.start > through }
@@ -108,7 +98,6 @@ extension NativeSubscriptionEditing {
             horizon: original.horizon, actualLinks: original.actualLinks)
     }
 
-    /// A term that a cancel ended on `day` runs to `end` again. Other terms do not change.
     private static func extend(_ term: SubscriptionTerms, from day: FinancialDate, to end: FinancialDate) throws
         -> SubscriptionTerms
     {

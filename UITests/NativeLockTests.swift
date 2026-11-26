@@ -2,7 +2,6 @@ import CoreGraphics
 import UIKit
 import XCTest
 
-/// Authentication fixtures are confined to an explicitly isolated test-store namespace.
 @MainActor
 final class NativeLockTests: XCTestCase {
     func testHiddenPopulatedAccountsAndTransactionsDoNotSpeakAmountsOrDirection() async throws {
@@ -291,10 +290,7 @@ final class NativeLockTests: XCTestCase {
             for column in (width / 4)..<(width - width / 4) {
                 let index = (row * width + column) * 4
                 XCTAssertEqual(bytes[index + 3], 255, "The native content pixels must be opaque.")
-                // Native white ink measured 249/255/255 (6.82:1 on the Slate light tint); eight levels cover that
-                // vibrancy and rounding. The same bound also rejects native white ink in dark appearance.
                 if matches(bytes, at: index, rgb: [255, 255, 255], tolerance: 8) { white += 1 }
-                // The dark on-tint ink #0A1723 of the default palette in docs/design/color-tokens.json.
                 if matches(bytes, at: index, rgb: [10, 23, 35], tolerance: 2) { dark += 1 }
                 total += 1
             }

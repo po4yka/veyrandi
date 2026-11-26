@@ -1,6 +1,5 @@
 import XCTest
 
-/// Actual local record effects survive relaunch and grouped recovery without duplicate fees.
 @MainActor
 final class NativeRecordRecoveryTests: XCTestCase {
     func testReviewedTrashAndRestoreSurviveRelaunch() async {
@@ -96,8 +95,6 @@ extension NativeEntryTests {
         try await assertFailedPreparedSaveCanBeDiscarded(arguments: ShellLaunch.russian + ShellLaunch.largestText)
     }
 
-    /// A failed save keeps the prepared draft. After a relaunch the draft reopens and saves the same
-    /// record once, and the cash changes once.
     func testFailedManualSaveRecoversFromItsDraftAfterRelaunchAndSavesOnce() async throws {
         let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(base + ["-native-test-review-save-failure"])

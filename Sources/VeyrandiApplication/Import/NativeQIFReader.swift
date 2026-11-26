@@ -1,9 +1,6 @@
 public import Foundation
 import VeyrandiCore
 
-/// Reads QIF history files. Each split line is one row with the note `Split {i} of {n}`; a `[Account]` category is
-/// a transfer and becomes the note `Transfer to {account}`. A file with two or more account blocks gets Account and
-/// Account type columns.
 public enum NativeQIFReader {
     static let headers = ["Date", "Amount", "Payee", "Memo", "Category", "Account", "Account type"]
 
@@ -76,19 +73,16 @@ public enum NativeQIFReader {
                 parser.record(code, value)
             }
         }
-        // A file may end without the final `^`; its last record still counts.
         parser.finishRecord()
         return parser.blocks
     }
 
-    /// `!Account` lists give the name and type of the next `!Type:` block. An account number is not a name.
     struct Parser {
         var blocks: [Block] = []
         var pendingAccount: (name: String, type: String)?
         var inAccountList = false
         var current = Record()
         var synthetic = 0
-        /// True inside a list that holds no transactions, such as `!Type:Cat`, `!Type:Class`, or `!Type:Memorized`.
         var skipping = false
         private static let transactionTypes: Set<String> = ["bank", "cash", "ccard", "invst", "port", "oth a", "oth l"]
 
@@ -148,7 +142,6 @@ public enum NativeQIFReader {
         }
     }
 
-    /// `[Savings]` is a transfer; `Food:Groceries` stays a category text with its group.
     static func category(_ value: String) -> (category: String, note: String) {
         let trimmed = value.trimmingCharacters(in: .whitespaces)
         guard trimmed.hasPrefix("["), let end = trimmed.firstIndex(of: "]") else {

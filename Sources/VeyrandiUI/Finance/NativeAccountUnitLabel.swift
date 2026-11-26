@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// A label is resolved by scoped unit identity; it never grants financial authority.
 public enum NativeAccountUnitLabel {
     public static func text(
         for reference: ScopedReference<AccountUnit>, in book: LedgerBook, hidden: Bool, locale: Locale

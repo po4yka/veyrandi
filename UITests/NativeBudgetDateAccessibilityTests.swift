@@ -2,7 +2,6 @@ import CoreGraphics
 import Foundation
 import XCTest
 
-/// Reads the actual native date controls in a fresh example store without submitting a financial command.
 @MainActor
 final class NativeBudgetDateAccessibilityTests: XCTestCase {
     func testEnglishBudgetDatesExposeLocalizedPurposeAndCompleteSelectedDate() async throws {
@@ -60,7 +59,6 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
             let viewport = try viewport(in: app)
             if picker.exists && viewport.contains(picker.frame) { return }
             let moveDown = picker.exists && picker.frame.minY < viewport.minY
-            // Start in the list margin: a press on a text field focuses it, and the form then scrolls back to it.
             let start = app.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: viewport.minX + 6, dy: viewport.midY))
             start.press(

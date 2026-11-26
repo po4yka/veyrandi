@@ -1,7 +1,5 @@
 import XCTest
 
-/// Pages pushed inside the destination stacks are modeled routes: they survive a tab change, keep their subject
-/// through a recalculation, and stay in the root that opened them.
 @MainActor
 final class NativeTypedRouteTests: XCTestCase {
     func testCategoryRecordsPageKeepsItsRecordsAfterForegroundReturn() {
@@ -33,7 +31,6 @@ final class NativeTypedRouteTests: XCTestCase {
         let link = app.buttons["native.overview.unavailable"]
         for _ in 0..<12 where !link.exists { app.swipeUp() }
         guard link.exists else {
-            // The example month has no unavailable value, so the page cannot be reached from this data.
             XCTAssertFalse(app.shellElement("native.overview.unavailable.page").exists)
             return
         }
@@ -115,7 +112,6 @@ final class NativeTypedRouteTests: XCTestCase {
     func testTransactionsQueryAndSelectionSurviveATabChange() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         selectShellRoot(.transactions, in: app)
-        // Select is a More item, and the presented search replaces the root toolbar, so selection starts first.
         let select = revealRootMoreItem("native.transactions.select", in: app)
         XCTAssertTrue(select.waitForExistence(timeout: shellTimeout))
         select.tap()

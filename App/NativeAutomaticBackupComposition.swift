@@ -7,13 +7,9 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// The nightly encrypted backup of the books that this person owns on this device. A shared book of another person
-/// is that person's to back up. Isolated test stores use their own folder and never schedule a task.
 enum NativeAutomaticBackupComposition {
     static let taskIdentifier = "dev.po4yka.veyrandi.backup"
 
-    /// One service for each store folder. The night task and the session of Settings use the same one, so two due
-    /// runs never both make a backup.
     private static let services = OSAllocatedUnfairLock<[URL: NativeAutomaticBackupService]>(initialState: [:])
 
     static func service(_ configuration: NativeStoreConfiguration) -> NativeAutomaticBackupService {
@@ -49,10 +45,8 @@ enum NativeAutomaticBackupComposition {
         return backup
     }
 
-    /// File sync seals the same archive under the one code that the person keeps for it.
     @MainActor static func fileSync(_ configuration: NativeStoreConfiguration) -> NativeFileSyncSession {
         let vault: any NativeBackupCodeVault = NativeBackupCodeKeychain()
-        /// One fixed identity: file sync has one code on each device.
         let codeID = UUID(uuid: (0x6F, 0x1B, 0x3C, 0x2A, 0, 0, 0x40, 0, 0x80, 0, 0xF1, 0x1E, 0x5C, 0x0D, 0xE0, 0x01))
         return NativeFileSyncSession(
             services: .init(
@@ -87,10 +81,8 @@ enum NativeAutomaticBackupComposition {
             spaceIDs: books.map(\.spaceID), at: instant, format: .protectedBackup)
     }
 
-    /// Registers the nightly task. It runs only when the switch is on and the backup of the night is missing.
     static func register() {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
-            /// The system gives the task to this handler only; one work item completes it.
             nonisolated(unsafe) let task = task
             let work = Task {
                 let finished = await runIfDue()
@@ -111,7 +103,6 @@ enum NativeAutomaticBackupComposition {
         try? BGTaskScheduler.shared.submit(request)
     }
 
-    /// False when the backup failed or the system ended the task, so the system knows that the work is not done.
     static func runIfDue() async -> Bool {
         guard let configuration = try? NativeStoreConfiguration.current(), configuration.isolatedNamespace == nil else {
             return true

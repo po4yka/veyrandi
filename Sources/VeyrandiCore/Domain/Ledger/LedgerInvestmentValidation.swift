@@ -43,7 +43,6 @@ extension LedgerBook {
         try CapitalReconciliation.requireMatching(basis: holding.basis, inventory: cost.inventory)
     }
 
-    /// The cash of an effective distribution stays while the distribution does, so Trash cannot remove it alone.
     private func requireDistributionCash(_ asset: InvestmentAsset) throws {
         for action in asset.actions where action.metadata.state.hasFinancialEffect {
             guard case .positionDistribution(_, _, let reference) = action.kind else { continue }

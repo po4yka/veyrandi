@@ -1,7 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The record is saved and its trip or plan link is not. The retained draft keeps the retry safe.
     struct NativeEntryContextLinkFailure: View {
         let plan: Bool
         let retry: () async -> Void

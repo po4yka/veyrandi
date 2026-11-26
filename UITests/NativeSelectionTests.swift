@@ -53,7 +53,6 @@ final class NativeSelectionTests: XCTestCase {
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = "Selected records retained review EN"; capture.lifetime = .keepAlways; add(capture)
         confirmation.tap()
-        // The shown month has no records left.
         let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in")).firstMatch
         XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout))
         chooseRootMoreItem("shell.more.trash", in: app)

@@ -10,8 +10,6 @@ public struct NativeOccurrenceStamp: Hashable, Sendable {
     }
 }
 
-/// How to take one change back. Record has none: the user moves the record to Trash. Approve has its own receipt,
-/// `NativeOccurrenceApproval`.
 public enum NativeOccurrenceUndo: Hashable, Sendable {
     case override(plan: EntityID<RepeatingPayment>, slot: FinancialDate, previous: CalendarOverride?)
     case unlink(plan: EntityID<RepeatingPayment>, coverage: EntityID<PaidCoverage>)
@@ -36,7 +34,6 @@ public struct NativeRepeatingPaymentInput: Hashable, Sendable {
     public var missingDay: MissingDayPolicy
     public var start: FinancialDate
     public var timeZoneIdentifier: String
-    /// False for a planned payment with one date.
     public var repeats = true
 
     public init(
@@ -50,10 +47,7 @@ public struct NativeRepeatingPaymentInput: Hashable, Sendable {
     }
 }
 
-/// Builds each change of a repeating payment as one ledger command. A record and the payment that it settles are in
-/// the same command, so a failed save leaves neither of them.
 public enum NativeOccurrenceCommands {
-    /// A rule without an end date keeps this schedule length. Saving later terms starts a new length.
     static let scheduleDays = 3650
 
     public static func save(
@@ -68,7 +62,6 @@ public enum NativeOccurrenceCommands {
         return try command(plan, original: nil, action: "save", read: read, stamp: stamp)
     }
 
-    /// A new rule with one terms record. The form and the bank-file import build each new payment with it.
     static func newPlan(
         _ input: NativeRepeatingPaymentInput, metadata: RecordMetadata, rule ruleID: EntityID<RecurrenceRule> = .init(),
         terms termsID: EntityID<RecurrenceTerms> = .init()
@@ -83,7 +76,6 @@ public enum NativeOccurrenceCommands {
             rule: rule, terms: [terms])
     }
 
-    /// The current values of a rule for its edit form.
     public static func editInput(
         _ id: EntityID<RepeatingPayment>, in book: LedgerBook
     ) throws -> NativeRepeatingPaymentInput {
@@ -100,8 +92,6 @@ public enum NativeOccurrenceCommands {
         return input
     }
 
-    /// Earlier payments keep their amount. From `input.start` the rule uses the new values. A start on or before
-    /// the current terms replaces them, because no earlier slot stays on them.
     public static func saveThisAndLater(
         _ input: NativeRepeatingPaymentInput, read: FinancialEngineRead, stamp: NativeOccurrenceStamp
     ) throws -> NativeOccurrencePrepared {
@@ -130,7 +120,6 @@ public enum NativeOccurrenceCommands {
             terms = try terms.map {
                 $0.recurrence.terms.id == old.id ? try ended(current, on: end) : $0
             }
-            // A pause that reaches this date goes on. One with no end date keeps going to the end of the new terms.
             let last = try plan.payment.lastDay ?? input.start.adding(days: scheduleDays)
             let pauses = try old.pauses.compactMap { pause -> FinancialDateRange? in
                 guard pause.end >= input.start else { return nil }
@@ -177,7 +166,6 @@ public enum NativeOccurrenceCommands {
             replacing(plan, terms: terms), original: plan, action: "pause", read: read, stamp: stamp)
     }
 
-    /// Slots from `day` return. A pause that had not started goes away. Paused slots stay out: no backlog.
     public static func resume(
         _ id: EntityID<RepeatingPayment>, on day: FinancialDate, read: FinancialEngineRead,
         stamp: NativeOccurrenceStamp
@@ -187,7 +175,6 @@ public enum NativeOccurrenceCommands {
         var changed = false
         let terms = try plan.terms.map { value -> RepeatingPaymentTerms in
             let old = value.recurrence.terms
-            // Terms after the last day stay paused: they make no payment.
             if let end = plan.payment.lastDay, old.effective.start > end { return value }
             let pauses = try old.pauses.compactMap { pause -> FinancialDateRange? in
                 if pause.end < day { return pause }
@@ -203,7 +190,6 @@ public enum NativeOccurrenceCommands {
             replacing(plan, terms: terms), original: plan, action: "resume", read: read, stamp: stamp)
     }
 
-    /// `last` is the last allowed day, inclusive.
     public static func end(
         _ id: EntityID<RepeatingPayment>, after last: FinancialDate, read: FinancialEngineRead,
         stamp: NativeOccurrenceStamp
@@ -214,7 +200,6 @@ public enum NativeOccurrenceCommands {
             let final = usable.max(by: { $0.recurrence.terms.effective.start < $1.recurrence.terms.effective.start }),
             !isAfterLastDay(final, in: plan)
         else { throw DomainValidationError.invalidValue("repeating payment end") }
-        // Terms stay in the plan. Terms that a later edit added shrink to one paused day, so they make no payment.
         let terms = try plan.terms.map { value -> RepeatingPaymentTerms in
             let start = value.recurrence.terms.effective.start
             guard start <= last else {
@@ -259,7 +244,6 @@ public enum NativeOccurrenceCommands {
 }
 
 extension NativeOccurrenceCommands {
-    /// This payment only: a new amount, or a later due date. The rule and its other payments stay.
     public static func change(
         _ occurrence: NativeOccurrence, amount: Money, dueDate: FinancialDate, read: FinancialEngineRead,
         stamp: NativeOccurrenceStamp
@@ -277,7 +261,6 @@ extension NativeOccurrenceCommands {
             of: occurrence, plan: plan, action: "change", read: read, stamp: stamp)
     }
 
-    /// Saves the planned amount as one record on the due date. A due payment with a fixed amount only.
     public static func approve(
         _ occurrence: NativeOccurrence, read: FinancialEngineRead, stamp: NativeOccurrenceStamp
     ) throws -> NativeOccurrencePrepared {
@@ -297,7 +280,6 @@ extension NativeOccurrenceCommands {
         return try command(next, original: plan, event: event, action: "approve", read: read, stamp: stamp)
     }
 
-    /// Saves a record for all or part of what is still planned. Record early uses today as `day`.
     public static func record(
         _ occurrence: NativeOccurrence, amount: Money, on day: FinancialDate, read: FinancialEngineRead,
         stamp: NativeOccurrenceStamp
@@ -312,7 +294,6 @@ extension NativeOccurrenceCommands {
         return try command(next.plan, original: plan, event: event, action: "record", read: read, stamp: stamp)
     }
 
-    /// Adds no record and moves no balance.
     public static func link(
         _ occurrence: NativeOccurrence, record: EntityID<LedgerEvent>, amount: Money, read: FinancialEngineRead,
         stamp: NativeOccurrenceStamp
@@ -354,8 +335,6 @@ extension NativeOccurrenceCommands {
         case nil: throw DomainValidationError.invalidState("nothing to undo")
         }
     }
-
-    // MARK: - Parts
 
     static func retire(
         _ id: EntityID<PaidCoverage>, plan planID: EntityID<RepeatingPayment>, read: FinancialEngineRead,
@@ -401,7 +380,6 @@ extension NativeOccurrenceCommands {
         let obligationID: EntityID<Obligation>
         if case .obligation(let reference)? = existing?.outcome {
             obligationID = reference.id
-            // With nothing paid, the obligation follows a change to this payment.
             if occurrence.payments.isEmpty, let index = obligations.firstIndex(where: { $0.id == reference.id }),
                 obligations[index].terms.due != occurrence.amount
                     || obligations[index].terms.dueDate != occurrence.dueDate

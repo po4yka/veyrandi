@@ -3,7 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The records a plan can link, and the plan values and transitions that the rules refuse.
 struct NativePlanRefusalTests {
     let fixture: NativeEntryFixture
     let book: LedgerBook
@@ -38,8 +37,6 @@ struct NativePlanRefusalTests {
         return (try book.applying(command, at: fixture.instant).book, event)
     }
 
-    // MARK: Candidates
-
     @Test func aPaymentCandidateMustHaveAnUnlinkedShare() throws {
         let (first, whole) = try expense("100", on: book)
         let (ledger, partial) = try expense("50", on: first)
@@ -62,8 +59,6 @@ struct NativePlanRefusalTests {
         #expect(Set(outcomes.map(\.event)) == [whole.id, partial.id], "A deposit outcome can name any record.")
     }
 
-    // MARK: Deposit outcomes
-
     @Test func aDepositOutcomeNeedsARefundableStage() throws {
         let (ledger, event) = try expense("100", on: book)
         let stage = NativePlanStage(name: "Final payment", amount: try eur("100"))
@@ -79,8 +74,6 @@ struct NativePlanRefusalTests {
                 plans: [target], read: fixture.read(ledger), context: context)
         }
     }
-
-    // MARK: Validation
 
     @Test func aPlanMustNameOnlyItsOwnOptionsAndStages() throws {
         let unknownStage = EntityID<PaymentStage>()
@@ -123,8 +116,6 @@ struct NativePlanRefusalTests {
         target.costs = [.init(name: "Service", price: try eur("5"))]
         #expect(!target.usesStatedEstimate)
     }
-
-    // MARK: Lifecycle
 
     @Test func aPlanCannotMoveToItsOwnStatusOrCompleteWithoutChecks() throws {
         let target = plan(stages: [.init(name: "Open", amount: try eur("10"))])
@@ -171,8 +162,6 @@ struct NativePlanRefusalTests {
         #expect(!check.canComplete)
     }
 
-    // MARK: Scenarios
-
     private func run(_ scenario: NativePlanScenario, _ target: NativePlan, rates: [ExchangeRateBasis] = [])
         throws -> NativePlanScenarioResult
     {
@@ -210,8 +199,6 @@ struct NativePlanRefusalTests {
             provenance: .init(source: "Manual", date: fixture.day, manualOverride: true))
         #expect(try run(scenario, target, rates: [rate]).shortfall == eur("1"))
     }
-
-    // MARK: Reviewed use
 
     @Test func aReviewedPlanUseNeedsAKnownTimeZone() throws {
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)

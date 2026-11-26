@@ -4,7 +4,6 @@
     import OSLog
     import VeyrandiCore
 
-    /// Explicit synthetic Simulator observations. Release and physical devices have no observation service.
     @MainActor
     enum NativeSimulatorObservationTesting {
         private enum Failure: String, Error {
@@ -106,7 +105,6 @@
             to request: URL, at response: URL, store: UUID, session: UUID, sequence expected: Int
         ) throws {
             let bytes = try readRequest(request)
-            // This private wire accepts only canonical sorted JSON, including unique object keys.
             guard let object = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
                 try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]) == bytes,
                 object["store"] as? String == store.uuidString, object["session"] as? String == session.uuidString,
@@ -171,7 +169,6 @@
                 try FileManager.default.removeItem(at: temporary)
                 throw error
             }
-            // Only our exclusively created file is removed; cleanup errors remain observable failures.
             try FileManager.default.removeItem(at: temporary)
         }
 

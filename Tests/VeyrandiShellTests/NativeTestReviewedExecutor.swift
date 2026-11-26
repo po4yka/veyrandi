@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// UI-only acceptance/failure seam. Actual cross-store cancellation and races use the real Persistence executor.
 actor NativeTestReviewedExecutor: NativeReviewedCommandExecutor {
     private let repository: any LedgerRepository
     private let reviews: NativeTestReviewStore
@@ -28,7 +27,6 @@ actor NativeTestReviewedExecutor: NativeReviewedCommandExecutor {
         _ operationID: UUID, _ payloadDigest: String, _ expectedBasis: CalculationReadBasis, lostReview: Bool
     ) async throws -> NativeReviewedCommandAbandonment {
         let current = try await repository.read(spaceID: expectedBasis.spaceID)
-        // As the real executor: a review of another store or person can only be removed.
         if current.basis.spaceID == expectedBasis.spaceID,
             current.basis.storeID != expectedBasis.storeID || current.basis.principal != expectedBasis.principal
         {

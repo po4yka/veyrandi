@@ -13,17 +13,14 @@ struct SystemSurfaceDisplayTests {
     @Test func aWidgetShowsItsContentUnlessTheAppLockOrHiddenModeApplies() throws {
         #expect(SystemSurfaceDisplay.disclosure(try snapshot(.unavailable(.noSpace))) == .shown)
         #expect(SystemSurfaceDisplay.disclosure(try snapshot(.unavailable(.noSpace), hidden: true)) == .hidden)
-        // The app lock takes priority over hidden mode.
         #expect(SystemSurfaceDisplay.disclosure(try snapshot(.locked)) == .locked)
         #expect(SystemSurfaceDisplay.disclosure(try snapshot(.locked, hidden: true)) == .locked)
     }
 
-    /// The host removes the snapshot and requests a reload of the widget timelines when this rule is true.
     @Test func theSnapshotIsRevokedWhenHiddenModeComesOnOrTheAppLockIsOn() {
         #expect(SystemSurfaceDisplay.revokesSnapshot(appLocked: false, wasHidden: false, isHidden: true))
         #expect(SystemSurfaceDisplay.revokesSnapshot(appLocked: true, wasHidden: false, isHidden: false))
         #expect(SystemSurfaceDisplay.revokesSnapshot(appLocked: true, wasHidden: true, isHidden: true))
-        // Hidden mode that stays on, goes off, or stays off keeps the snapshot; the next publication replaces it.
         #expect(!SystemSurfaceDisplay.revokesSnapshot(appLocked: false, wasHidden: true, isHidden: true))
         #expect(!SystemSurfaceDisplay.revokesSnapshot(appLocked: false, wasHidden: true, isHidden: false))
         #expect(!SystemSurfaceDisplay.revokesSnapshot(appLocked: false, wasHidden: false, isHidden: false))
@@ -53,7 +50,6 @@ struct SystemSurfaceDisplayTests {
     }
 
     @Test func financialDayUsesTheGivenZone() throws {
-        // 2026-09-24 23:30 UTC is already 25 September in Tbilisi (UTC+4).
         let instant = Date(timeIntervalSince1970: 1_790_292_600)
         let gmt = try #require(TimeZone(identifier: "GMT"))
         let tbilisi = try #require(TimeZone(identifier: "Asia/Tbilisi"))
@@ -73,7 +69,6 @@ struct SystemSurfaceDisplayTests {
             horizonEnd: try .init(year: 2026, month: 9, day: 28), total: nil, items: items)
         let thursday = try FinancialDate(year: 2026, month: 9, day: 24)
         #expect(SystemSurfaceDisplay.items(upcoming, on: thursday).map(\.date.day) == [24, 27, 28])
-        // A Monday week holds 21 to 27 September; a Sunday week holds 20 to 26 September.
         #expect(
             SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 2).map(\.date.day) == [24, 27])
         #expect(SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 1).map(\.date.day) == [24])

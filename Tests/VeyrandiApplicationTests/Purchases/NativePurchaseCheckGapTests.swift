@@ -14,7 +14,6 @@ struct NativePurchaseCheckGapTests {
     func noBudget() throws {
         let (book, _) = try fixture.book([
             .init(amount: "40.00", day: fixture.day(10, 10), category: fixture.shopping),
-            // The 90 financial days that end on 31 Oct start on 3 Aug (today - 89); 2 Aug is the day before.
             .init(amount: "25.50", day: fixture.day(8, 3), category: fixture.shopping),
             .init(amount: "99.00", day: fixture.day(8, 2), category: fixture.shopping),
             .init(amount: "15.00", day: fixture.day(11, 1), category: fixture.shopping),
@@ -40,13 +39,11 @@ struct NativePurchaseCheckGapTests {
 
     @Test("Similar purchases: a refund in the category reduces the net total and does not add to the count")
     func similarRefunds() throws {
-        // The worked example of the calculation rules: 30.00 + 45.00 + 25.00 - 25.00 = 75.00, count 3.
         let (book, ids) = try fixture.book([
             .init(amount: "30.00", day: fixture.day(9, 2), category: fixture.shopping),
             .init(amount: "45.00", day: fixture.day(9, 20), category: fixture.shopping),
             .init(amount: "25.00", day: fixture.day(10, 5), category: fixture.shopping),
             .init(amount: "25.00", day: fixture.day(10, 9), category: fixture.shopping, purpose: .refund),
-            // A refund in another category changes nothing.
             .init(amount: "10.00", day: fixture.day(10, 9), category: fixture.eatingOut, purpose: .refund),
         ])
         let input = NativePurchaseCheckInput(price: try fixture.money("20.00"), category: fixture.shopping.id)
@@ -54,12 +51,10 @@ struct NativePurchaseCheckGapTests {
             input, read: try fixture.entry.read(book), rates: [], book: NativePurchaseBook(),
             today: fixture.day(10, 22), commitments: Date())
         #expect(check.similar == .value(.init(count: 3, total: .value(try fixture.money("75.00")))))
-        // The record list of the line holds the three counted expenses, newest first, and no refund.
         #expect(
             try NativePurchaseChecks.similarRecords(input, ledger: book, today: fixture.day(10, 22))
                 == [ids[2], ids[1], ids[0]])
 
-        // A refund larger than the expenses in the window floors the net total at 0.00.
         let (larger, _) = try fixture.book([
             .init(amount: "40.00", day: fixture.day(10, 10), category: fixture.shopping),
             .init(amount: "50.00", day: fixture.day(10, 12), category: fixture.shopping, purpose: .refund),
@@ -135,7 +130,6 @@ struct NativePurchaseCheckGapTests {
         let (book, _) = try fixture.book([
             .init(amount: "12.00", day: fixture.day(10, 1), category: fixture.shopping, payee: fixture.store),
             .init(amount: "18.00", day: fixture.day(10, 5), category: fixture.eatingOut, payee: fixture.store),
-            // A later expense without a category and a later income give no guess.
             .init(amount: "22.00", day: fixture.day(10, 9), payee: fixture.store),
             .init(
                 amount: "500.00", day: fixture.day(10, 12), category: fixture.salary, payee: fixture.store,
@@ -143,7 +137,6 @@ struct NativePurchaseCheckGapTests {
             .init(amount: "9.00", day: fixture.day(10, 20), category: fixture.shopping),
         ])
         #expect(NativePurchaseEnvelopes.category(forMerchant: "STORE", ledger: book) == fixture.eatingOut.id)
-        // A payee without expenses and an unknown name give no guess.
         #expect(NativePurchaseEnvelopes.category(forMerchant: "Cafe", ledger: book) == nil)
         #expect(NativePurchaseEnvelopes.category(forMerchant: "Bakery", ledger: book) == nil)
     }

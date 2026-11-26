@@ -3,8 +3,6 @@ import Observation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// One bank-file import: the picked file, the person's map choices, the evaluated rows, and the one retained review.
-/// Choosing, mapping, and reviewing create nothing; only the import button commits.
 @MainActor @Observable
 final class NativeBankImportSession {
     enum Step: Hashable { case file, map, review, done }
@@ -15,21 +13,17 @@ final class NativeBankImportSession {
     private(set) var readFailure: NativeBankFileError?
     private(set) var isReading = false
     private(set) var preview: NativeImportPreview?
-    /// True while the preview is older than the map choices. The review and the import wait for it.
     private(set) var isEvaluating = false
     private(set) var submission: NativeCorrectionSubmission?
     private(set) var imported: NativeImportPreview?
     private(set) var prepareFailed = false
-    /// The day of the balance lines. The sheet sets it from the same reference date as the rest of the app.
     var balanceDate: FinancialDate?
-    /// The balance lines that the person reviewed before the commit changed the book.
     private(set) var importedBalances: [NativeImportBalanceLine] = []
     private(set) var undoSubmission: NativeCorrectionSubmission?
     private(set) var undoPrepareFailed = false
     @ObservationIgnored private var importedCommand: LedgerCommand?
     @ObservationIgnored private var evaluation: Task<Void, Never>?
     @ObservationIgnored private var isCommitting = false
-    /// The bytes of the picked file, so another character set can read them again.
     @ObservationIgnored private var bytes: Data?
     var settings = NativeImportSettings() { didSet { if settings != oldValue { evaluate() } } }
 
@@ -37,7 +31,6 @@ final class NativeBankImportSession {
 
     var canClose: Bool { !isReading && submission?.canClose != false && undoSubmission?.canClose != false }
 
-    /// The open account units in name order, for the target account choice.
     var units: [(unit: AccountUnit, name: String)] {
         guard let book = ledger.book else { return [] }
         return book.units.compactMap { unit in
@@ -71,8 +64,6 @@ final class NativeBankImportSession {
         }
     }
 
-    /// Reads the same bytes in another character set. The columns get other names, so the map starts again with
-    /// the same target account and currency.
     func selectEncoding(_ encoding: NativeTextEncoding) async {
         guard !isReading, submission == nil, let bytes, let current = file, encoding != current.table.encoding
         else { return }
@@ -93,8 +84,6 @@ final class NativeBankImportSession {
         settings = suggested
     }
 
-    /// Evaluates the rows off the main actor. A newer map choice cancels the evaluation of the older one, so the
-    /// preview is never that of an older choice once `isEvaluating` is false.
     func evaluate() {
         evaluation?.cancel()
         guard let file, let book = ledger.book else {
@@ -111,12 +100,10 @@ final class NativeBankImportSession {
         }
     }
 
-    /// Waits until the preview is that of the latest map choices.
     func settle() async {
         while isEvaluating, let evaluation { await evaluation.value }
     }
 
-    /// Prepares one command against the current book, retains it, then commits it.
     func commit() async {
         guard submission == nil, !isCommitting, let file else { return }
         isCommitting = true
@@ -127,9 +114,7 @@ final class NativeBankImportSession {
         let instant = Date()
         let settings = settings, shown = preview
         guard let current = try? await Self.evaluated(file, settings: settings, book: read.ledger) else { return }
-        // A map choice that changed during this check has its own evaluation, and the person reviews its rows.
         guard settings == self.settings, shown == preview, submission == nil else { return }
-        // The commit writes only what the person reviewed. A changed book shows the new rows first.
         guard current == shown else {
             preview = current
             prepareFailed = true
@@ -155,7 +140,6 @@ final class NativeBankImportSession {
         await finish(submission)
     }
 
-    /// Drops the retained review, so the map can change. A review whose outcome is unknown stays.
     @discardableResult
     func reviewAgain() async -> Bool {
         if let submission {
@@ -170,7 +154,6 @@ final class NativeBankImportSession {
         return true
     }
 
-    /// The balance lines of the review, for the day that the sheet shows.
     var balanceLines: [NativeImportBalanceLine] {
         guard let preview, let book = ledger.book, let balanceDate else { return [] }
         return preview.balanceLines(book: book, asOf: balanceDate)
@@ -178,7 +161,6 @@ final class NativeBankImportSession {
 
     var undone: Bool { undoSubmission?.saved == true }
 
-    /// Prepares one Undo import against the current book, retains it, then commits it.
     func undo() async {
         guard undoSubmission == nil, submission?.saved == true, let importedCommand,
             let read = ledger.financialRead

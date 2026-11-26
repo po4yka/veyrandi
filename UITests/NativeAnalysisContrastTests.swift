@@ -132,7 +132,6 @@ final class NativeAnalysisContrastTests: XCTestCase {
         capture.name = "Read-only analysis contrast · \(text.identifier)"
         capture.lifetime = .keepAlways
         add(capture)
-        // A list row screenshot ends with its separator, which is not text.
         let image = try XCTUnwrap(screenshot.image.cgImage)
         let glyphs = try XCTUnwrap(image.cropping(to: CGRect(x: 0, y: 0, width: image.width, height: image.height - 8)))
         let ratio = try NativeAnalysisTextPixels.contrast(glyphs)

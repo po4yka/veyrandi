@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// A confirmed ledger component that a job or an owned item names as its source. The link moves no money.
 public struct NativeLifeRecordLink: Hashable, Sendable, Identifiable {
     public let event: EntityID<LedgerEvent>
     public let component: EntityID<EventComponent>
@@ -13,12 +12,10 @@ public struct NativeLifeRecordLink: Hashable, Sendable, Identifiable {
     }
 }
 
-/// Dated pay terms. They apply from `starts` until the next terms of the job start.
 public struct NativeJobTerms: Hashable, Sendable, Identifiable {
     public let id: EntityID<PayTerms>
     public var starts: FinancialDate
     public var definition: PayDefinition
-    /// The stated hours of one fixed period or one piece. Hours for a purchase need it for those bases.
     public var referenceHours: ExactDecimal?
 
     public init(
@@ -32,7 +29,6 @@ public struct NativeJobTerms: Hashable, Sendable, Identifiable {
     }
 }
 
-/// What a shift states. `day` is the financial day that selects the pay terms.
 public struct NativeShiftDetails: Hashable, Sendable {
     public var day: FinancialDate
     public var startedAt: Date
@@ -56,7 +52,6 @@ public struct NativeShiftDetails: Hashable, Sendable {
     }
 }
 
-/// The values a correction replaced.
 public struct NativeShiftCorrection: Hashable, Sendable {
     public let previous: NativeShiftDetails
     public let correctedAt: Date
@@ -70,9 +65,7 @@ public struct NativeShiftCorrection: Hashable, Sendable {
 public struct NativeShift: Hashable, Sendable, Identifiable {
     public let id: EntityID<Shift>
     public var details: NativeShiftDetails
-    /// Oldest first.
     public var corrections: [NativeShiftCorrection]
-    /// A removed shift stays in the job and has no effect on the estimate.
     public var removedAt: Date?
 
     public init(
@@ -86,13 +79,10 @@ public struct NativeShift: Hashable, Sendable, Identifiable {
     }
 }
 
-/// A job: dated pay terms, shifts, and income receipts. An estimate from shifts never changes a receipt or cash.
 public struct NativeJob: Hashable, Sendable, Identifiable {
     public let id: EntityID<Job>
     public var name: String
-    /// The currency of pay terms and estimates.
     public var currency: Currency
-    /// Ordered by start day.
     public var terms: [NativeJobTerms]
     public var shifts: [NativeShift]
     public var receipts: [NativeLifeRecordLink]
@@ -113,28 +103,19 @@ public struct NativeJob: Hashable, Sendable, Identifiable {
         self.createdAt = createdAt
     }
 
-    /// The terms that apply on a day.
     public func terms(on day: FinancialDate) -> NativeJobTerms? { terms.last { $0.starts <= day } }
 
-    /// Shifts that count, latest first.
     public var activeShifts: [NativeShift] {
         shifts.filter { $0.removedAt == nil }.sorted { $0.details.startedAt > $1.details.startedAt }
     }
 }
 
-/// Why a shift cannot be saved.
 public enum NativeShiftProblem: Hashable, Sendable {
-    /// The end is not after the start.
     case span
-    /// The unpaid break is negative or longer than the shift.
     case unpaidBreak
-    /// No pay terms apply on the shift day.
     case noTerms
-    /// The hours, pieces, or periods do not match the pay basis of the terms.
     case quantities
-    /// Overtime is more than the paid time.
     case overtime
-    /// It overlaps another shift of the job.
     case overlap
 }
 
@@ -143,21 +124,16 @@ public enum NativeWorkRecords {
         public let gross: Money
         public let net: Money
         public let paidHours: ExactRational
-        /// Income the person confirmed. It is separate from the estimate.
         public let received: Money
-        /// Receipts whose source record no longer has an effect.
         public let missingReceipts: Int
         public let shiftCount: Int
     }
 
-    /// The hours of work a purchase takes on the terms of one day.
     public enum PurchaseHours: Hashable, Sendable {
         case hours(ExactRational, netPerHour: ExactQuantity, terms: NativeJobTerms)
         case noTerms
-        /// A fixed or piece basis without stated reference hours.
         case noReferenceHours
         case otherCurrency
-        /// The terms apply, but the deduction leaves no pay for an hour.
         case noNetPay
     }
 
@@ -196,7 +172,6 @@ public enum NativeWorkRecords {
         }
     }
 
-    /// The estimate from Core work pay, up to `cutoff`, and the confirmed receipts. A rounded amount is an estimate.
     public static func summary(
         _ job: NativeJob, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> Summary {
@@ -233,7 +208,6 @@ public enum NativeWorkRecords {
             shiftCount: entries.filter { $0.financialDate <= cutoff }.count)
     }
 
-    /// `price` divided by the net pay of an hour on the terms of `day`.
     public static func purchaseHours(for price: Money, job: NativeJob, on day: FinancialDate) throws -> PurchaseHours {
         guard let terms = job.terms(on: day) else { return .noTerms }
         let rate: Money
@@ -256,7 +230,6 @@ public enum NativeWorkRecords {
             netPerHour: .init(value: netPerHour, unit: .money(rate.currency)), terms: terms)
     }
 
-    /// Income components in the job currency that no other receipt of the job names, latest first.
     public static func receiptSources(
         for job: NativeJob, in book: LedgerBook, today: FinancialDate
     ) -> [NativeSourceRecords.Source] {
@@ -310,7 +283,6 @@ extension NativeLifeBook {
         jobs[try jobIndex(jobID)].shifts.append(.init(details: details))
     }
 
-    /// Replaces the values of a shift and retains the values it replaced. Receipts do not change.
     public mutating func correctShift(
         _ shiftID: EntityID<Shift>, details: NativeShiftDetails, jobID: EntityID<Job>, at instant: Date
     ) throws {
@@ -324,7 +296,6 @@ extension NativeLifeBook {
         jobs[job].shifts[index].details = details
     }
 
-    /// Removes a shift from the estimate, or returns it when `at` is nil.
     public mutating func setShiftRemoved(_ shiftID: EntityID<Shift>, jobID: EntityID<Job>, at instant: Date?) throws {
         let job = try jobIndex(jobID)
         guard let index = jobs[job].shifts.firstIndex(where: { $0.id == shiftID }) else {
@@ -333,7 +304,6 @@ extension NativeLifeBook {
         jobs[job].shifts[index].removedAt = instant
     }
 
-    /// Adds terms or replaces the terms with the same identity, and keeps the terms ordered by start day.
     public mutating func saveTerms(_ terms: NativeJobTerms, jobID: EntityID<Job>) throws {
         let job = try jobIndex(jobID)
         jobs[job].terms.removeAll { $0.id == terms.id }

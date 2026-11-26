@@ -1,9 +1,7 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Fills the template editor from a draft or a record. Nothing is stored until the person names and saves it.
 public enum NativeTemplateSeed {
-    /// The editor asks for the name, so this one is never stored.
     private static let unsavedName = "Template"
 
     public static func template(
@@ -16,7 +14,6 @@ public enum NativeTemplateSeed {
         return try .init(
             metadata: RecordMetadata(spaceID: book.spaceID, createdAt: instant), name: unsavedName, currency: currency,
             candidate: .init(
-                // Core requires a template account in the template currency, so a foreign amount names no account.
                 purpose: draft.kind.purpose, accountUnit: draft.foreignCurrency == nil ? draft.source : nil,
                 amount: amount, category: draft.category),
             details: .init(

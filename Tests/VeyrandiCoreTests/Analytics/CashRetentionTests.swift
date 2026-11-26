@@ -331,12 +331,9 @@ struct CashRetentionTests {
         var book = try CashRetentionBook()
         let unit = try book.addUnit(opening: nil)
         let gap = "missing opening: " + unit.id.rawValue.uuidString
-        // A unit without any movement holds nothing, so an unknown opening hides nothing.
         #expect(try book.evaluate(window: 31...58).gaps.isEmpty)
-        // A unit that only receives cash retains a balance that lacks the unknown opening.
         book.events = try [book.event(.income, "100", unit: unit, day: 3)]
         #expect(try book.evaluate(window: 31...58).gaps.contains(gap))
-        // Spending in the window that uses the unit keeps the consumption-based gap.
         book.events.append(try book.event(.expense, "-40", unit: unit, day: 40))
         #expect(try book.evaluate(window: 31...58).gaps.contains(gap))
     }
@@ -345,7 +342,6 @@ struct CashRetentionTests {
         var book = try CashRetentionBook()
         let unit = try book.addUnit(opening: nil)
         book.events = try [book.event(.expense, "-40", unit: unit, day: 3)]
-        // The spend is before the window, so only the balance fact reports the missing opening.
         let result = try book.evaluate(window: 31...58)
         #expect(result.value?.deficits.count == 1)
         #expect(result.gaps.contains("missing opening: " + unit.id.rawValue.uuidString))

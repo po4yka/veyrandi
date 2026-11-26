@@ -8,8 +8,6 @@ public struct NativeAccountTerms: Hashable, Sendable {
     public let opening: Money
     public let date: FinancialDate
     public let expiry: FinancialDate?
-    /// Use for plan funding: the account backs budget, goal and plan assignments. Nil keeps the current setting.
-    /// Credit and investment accounts never fund.
     public let liquidFunding: Bool?
 
     public init(
@@ -25,7 +23,6 @@ public struct NativeAccountTerms: Hashable, Sendable {
     }
 }
 
-/// Stable setup identities survive a retry. The app supplies the instant and the parsed exact opening.
 public struct NativeAccountSetup: Hashable, Sendable {
     public let operationID: UUID
     public let accountID: EntityID<Account>

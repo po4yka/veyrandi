@@ -1,6 +1,5 @@
 import XCTest
 
-/// The Settings rows of the 2026-11-11 native gaps: spaces, Help, Connections, and the setup reason.
 @MainActor
 final class NativeSettingsGapsTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
@@ -16,7 +15,6 @@ final class NativeSettingsGapsTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.space.save"].isEnabled, "An empty name cannot create a space.")
         name.typeText("Synthetic home")
         app.buttons["native.space.save"].tap()
-        // The new space opens empty, so its setup asks for the first account.
         await setUpNewSpace(in: app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         XCTAssertTrue(app.staticTexts["Synthetic home"].waitForExistence(timeout: shellTimeout))

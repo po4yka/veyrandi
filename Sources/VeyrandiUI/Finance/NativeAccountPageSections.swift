@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The records of one account unit, newest first, with Add a record and, for a balance below zero, Cover.
     struct NativeAccountRecordsSection: View {
         let book: LedgerBook
         let unit: AccountUnit
@@ -47,7 +46,6 @@
         }
 
         var body: some View {
-            // One pass over the ledger for each render.
             let records = records
             Section {
                 addButtons
@@ -75,7 +73,6 @@
         }
     }
 
-    /// Reorder accounts: the order of the account lists, kept in the book.
     struct NativeAccountOrderSheet: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
@@ -83,7 +80,6 @@
         @State private var order: [Account] = []
         @State private var failed = false
 
-        /// Active units in the order of their accounts.
         static func orderedUnits(_ book: LedgerBook) -> [AccountUnit] {
             let rank = Dictionary(uniqueKeysWithValues: book.accounts.enumerated().map { ($1.id, $0) })
             return book.units.filter { $0.metadata.state.isActive }.enumerated()
@@ -97,7 +93,6 @@
             NavigationStack {
                 List {
                     if failed {
-                        // An unknown outcome can be a saved change, so it does not say that nothing was saved.
                         Text.shell(
                             ledger.failure == .unknownOutcome
                                 ? "The outcome is not confirmed. Check the original receipt before retrying."

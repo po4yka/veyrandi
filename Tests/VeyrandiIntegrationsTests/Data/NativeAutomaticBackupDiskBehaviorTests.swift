@@ -4,7 +4,6 @@ import VeyrandiApplication
 
 @testable import VeyrandiIntegrations
 
-/// A vault whose save always fails, to show that no backup file appears without its code.
 private actor RefusingVault: NativeBackupCodeVault {
     func save(_ code: NativeBackupRecoveryCode, id: UUID) throws {
         throw NativeBackupProtectionError.invalidRecoveryCode
@@ -13,7 +12,6 @@ private actor RefusingVault: NativeBackupCodeVault {
     func remove(id: UUID) {}
 }
 
-/// A vault that records the identities it removed.
 private actor RecordingVault: NativeBackupCodeVault {
     private(set) var removed: [UUID] = []
     private var values: [UUID: NativeBackupRecoveryCode] = [:]

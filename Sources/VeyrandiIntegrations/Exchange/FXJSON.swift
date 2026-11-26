@@ -18,7 +18,6 @@ indirect enum FXJSON {
             }
         }
     }
-    /// The text of a string or number, or nil for JSON null.
     var textOrNil: String? {
         get throws {
             if case .null = self { return nil }

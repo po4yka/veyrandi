@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One block for each Account value that matches no open account: create it, import into the target, or skip.
     struct NativeBankImportAccounts: View {
         @Bindable var session: NativeBankImportSession
         let plans: [NativeImportAccountPlan]
@@ -82,7 +81,6 @@
         }
     }
 
-    /// The groups and categories that the import creates. Existing categories keep their group.
     struct NativeBankImportCatalog: View {
         let preview: NativeImportPreview
         @Environment(\.locale) private var locale
@@ -111,7 +109,6 @@
                         if !preview.keptCategories.isEmpty {
                             Text.shell("Groups apply to new categories only.")
                         }
-                        // A category name is unique, so one name under two groups makes one category.
                         ForEach(preview.createdCategories.filter { !$0.otherGroups.isEmpty }) { plan in
                             let groups = plan.otherGroups.formatted(.list(type: .and).locale(locale))
                             Text.shell("The file also names \(plan.name) under \(groups). It becomes one category.")

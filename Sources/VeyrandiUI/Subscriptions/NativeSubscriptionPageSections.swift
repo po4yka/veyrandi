@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The words and the symbol of a subscription state.
     enum NativeSubscriptionStateText {
         static func word(_ state: NativeSubscriptionState, locale: Locale) -> String {
             let localizer = Localizer(locale: locale)
@@ -43,7 +42,6 @@
         }
     }
 
-    /// The state chip: a symbol and a word.
     struct NativeSubscriptionStateChip: View {
         let state: NativeSubscriptionState
         @Environment(\.locale) private var locale
@@ -60,7 +58,6 @@
         }
     }
 
-    /// The charge amount in its own currency as the hero, the state chip, Coming up and Paid this year.
     struct NativeSubscriptionPageSections: View {
         let plan: SubscriptionPlan
         let today: FinancialDate
@@ -161,7 +158,6 @@
         }
     }
 
-    /// Every subscription of the space by state, with search and Add subscription.
     struct NativeSubscriptionListPage: View {
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger

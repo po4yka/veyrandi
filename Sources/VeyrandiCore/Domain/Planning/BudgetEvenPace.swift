@@ -1,6 +1,5 @@
 import Foundation
 
-/// One known planned payment of a budget period: its due day and its full amount in the budget currency.
 public struct BudgetPlannedCharge: Hashable, Sendable {
     public let day: FinancialDate
     public let amount: ExactQuantity
@@ -9,14 +8,10 @@ public struct BudgetPlannedCharge: Hashable, Sendable {
 
 public enum BudgetPaceStatus: Hashable, Sendable {
     case onPace
-    /// The spending is above the even pace by this exact amount, and the limit is not reached.
     case ahead(ExactQuantity)
     case over
 }
 
-/// The even pace of one budget period (owner decision 2026-11-09). Each planned payment counts in full on its due
-/// day; the rest of the capacity, never below zero, spreads evenly over the calendar days of the period. Every
-/// value is exact; the caller rounds for display.
 public struct BudgetEvenPace: Hashable, Sendable {
     public let capacity: ExactQuantity
     public let period: FinancialDateRange
@@ -39,7 +34,6 @@ public struct BudgetEvenPace: Hashable, Sendable {
         spread = rest.value.isNegative ? zero : rest
     }
 
-    /// The even-pace amount at the end of `day`: zero before the period and the whole pace after it.
     public func amount(on day: FinancialDate) throws -> ExactQuantity {
         let length = period.start.days(to: period.end) + 1
         let passed = min(max(period.start.days(to: day) + 1, 0), length)
@@ -49,7 +43,6 @@ public struct BudgetEvenPace: Hashable, Sendable {
         return due
     }
 
-    /// The even-pace amount of each day of the period, in order.
     public func line() throws -> [ExactQuantity] {
         var values: [ExactQuantity] = []
         var day = period.start
@@ -60,7 +53,6 @@ public struct BudgetEvenPace: Hashable, Sendable {
         return values
     }
 
-    /// Over above the capacity; ahead above the even pace while the capacity is not reached; else on pace.
     public func status(spent: ExactQuantity, on day: FinancialDate) throws -> BudgetPaceStatus {
         guard spent.unit == capacity.unit else { throw DomainValidationError.invalidValue("even pace spent unit") }
         if try spent.value.compared(to: capacity.value) == .orderedDescending { return .over }
@@ -71,7 +63,6 @@ public struct BudgetEvenPace: Hashable, Sendable {
     }
 }
 
-/// A planned payment before the budget selects it: its due day, its full amount, and what the budget rules read.
 public struct BudgetPlannedPayment: Hashable, Sendable {
     public let day: FinancialDate
     public let amount: Money
@@ -85,12 +76,6 @@ public struct BudgetPlannedPayment: Hashable, Sendable {
 }
 
 extension BudgetEvenPace {
-    /// The planned payments of `period` that the budget rules select, as they select spending with descendant
-    /// categories (F-035): the lowest
-    /// rank wins and an excluding rule drops the payment. Each amount converts to the budget currency at the
-    /// rates of `context`; a payment without a rate adds a gap and no charge, and a gap leaves the pace unknown.
-    /// A planned payment has no tags or contexts, so a budget rule that selects by them adds a gap too. An
-    /// estimated planned payment counts at its planned amount.
     public static func charges(
         _ payments: [BudgetPlannedPayment], plan: BudgetPlan, period: FinancialDateRange, ledger: LedgerBook,
         context: FinancialCalculationContext

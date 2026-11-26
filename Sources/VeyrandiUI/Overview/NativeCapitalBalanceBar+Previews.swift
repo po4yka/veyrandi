@@ -3,11 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic totals in EUR. Assets 12979.00, liabilities 1920.00, and net worth 11059.00 give the net worth
-    /// 11059/12979 of the bar and the liabilities 1920/12979. The overdrawn case has assets 1000.00, liabilities
-    /// 1500.00, and net worth -500.00, so the liabilities fill the bar. The debt-free case has assets 950.00 and
-    /// no liability, so the net worth fills the bar. A liability of 40.00 against assets of 12979.00 is shorter
-    /// than its cap and stays out of the bar, but the key still names it. The missing case has no asset total.
     private enum BalanceBarPreviewFixture {
         static func shares(_ assets: String?, _ debts: String?, _ net: String?) -> NativeCapitalBalanceShares? {
             func money(_ amount: String?) -> Money? { amount.flatMap { try? Money($0, currency: .eur) } }

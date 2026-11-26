@@ -1,4 +1,3 @@
-/// Ordered finite bounds, not a statistical confidence interval.
 public struct NumericalInterval: Hashable, Sendable {
     public let lower: AnalyticScalar
     public let upper: AnalyticScalar
@@ -20,7 +19,6 @@ public struct NumericalInterval: Hashable, Sendable {
         return AnalyticScalar(validated: middle)
     }
 
-    /// A conservative radius about the representable midpoint.
     public func errorRadius() throws -> Double {
         let distance = max(midpoint.rawValue - lower.rawValue, upper.rawValue - midpoint.rawValue)
         let radius = distance == 0 ? 0 : distance.nextUp
@@ -29,7 +27,6 @@ public struct NumericalInterval: Hashable, Sendable {
     }
 }
 
-/// The caller asserts that the true evaluation is within these bounds.
 public struct NumericalEstimate: Hashable, Sendable {
     public let value: AnalyticScalar
     public let absoluteError: Double

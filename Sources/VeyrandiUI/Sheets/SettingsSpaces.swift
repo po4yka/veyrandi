@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The spaces on this device. A tap opens a space; New space adds one next to the others.
     struct SettingsSpacesSection: View {
         let session: NativeLocalBooksSession
         @Environment(\.amountsHidden) private var hidden
@@ -53,7 +52,6 @@
 
     }
 
-    /// The Rename row of the open space. Personal keeps its built-in name.
     struct SettingsRenameSpaceRow: View {
         let session: NativeLocalBooksSession
         @Environment(\.amountsHidden) private var hidden
@@ -78,7 +76,6 @@
         }
     }
 
-    /// One name field with a docked button. The button turns off at the first tap.
     struct NativeSpaceNameSheet: View {
         enum Kind {
             case create
@@ -161,7 +158,6 @@
             case .create: saved = await session.create(name: trimmed)
             case .rename(let book): saved = await session.rename(spaceID: book.spaceID, to: trimmed)
             }
-            // A space that was made under an earlier name and could not take this one stays reported here.
             if saved, !session.failed { dismiss() }
         }
     }

@@ -9,8 +9,6 @@ struct PurchaseWireMoney: Codable {
     func value() throws -> Money { try Money(amount, currency: Currency(code: currency)) }
 }
 
-/// The stored list as a set. A list that repeats an item is a damaged record: a repeat names no second item, and
-/// reading it as one would hide the damage.
 private func purchaseUnique<Item: Hashable>(_ items: [Item]) throws -> Set<Item> {
     let set = Set(items)
     guard set.count == items.count else { throw LedgerPersistenceError.invalidArchive }
@@ -31,7 +29,6 @@ struct PurchaseWireWait: Codable {
     let desireAtStart: Int?
     let desireAtDecision: Int?
     let note: String
-    /// `bought`, `skipped`, `removed`, or nil while waiting.
     let outcome: String?
     let boughtEvent: UUID?
     let decidedAt: Date?
@@ -69,8 +66,6 @@ struct PurchaseWireWait: Codable {
         }
     }
 
-    /// The stored end is read back and not calculated again, so new time zone data cannot make the book unreadable.
-    /// A field group that is stored in part, a desire outside 1 to 5, and an end before the start are damage.
     func value() throws -> NativePurchaseWait {
         let desires = [desireAtStart, desireAtDecision].compactMap { $0 }
         guard desires.allSatisfy((1...5).contains), endsAt >= startedAt else {
@@ -111,7 +106,6 @@ struct PurchaseWireWait: Codable {
             start, endsAt: endsAt, outcome: result, decidedAt: decidedAt, desireAtDecision: desireAtDecision)
     }
 
-    /// The terms of "Pay in parts": the count, the first day, and the interval together, or none of the five fields.
     private func parts() throws -> NativePayInParts? {
         guard let partsCount, let partsFirst, let every = partsEvery.flatMap(NativePartsInterval.init) else {
             guard partsCount == nil, partsFirst == nil, partsEvery == nil, partsFees == nil, partsInterest == nil
@@ -152,11 +146,9 @@ struct PurchaseWireReview: Codable {
 }
 
 struct PurchaseWireRule: Codable {
-    /// `wait` or a cap period.
     let kind: String
     let amount: PurchaseWireMoney
     let category: UUID?
-    /// The days of a wait; a cap has none.
     let days: Int?
 
     init(_ value: NativeCommitmentRule) {
@@ -186,8 +178,6 @@ struct PurchaseWireCommitment: Codable {
     let id: UUID
     let rule: PurchaseWireRule
     let paused: Bool
-    /// Nil for a pending delete. A pending change always stores `pendingPaused` and `pendingAt` together; a record
-    /// with only one of them, or a rule without them, is damaged.
     let pendingRule: PurchaseWireRule?
     let pendingPaused: Bool?
     let pendingAt: Date?
@@ -244,7 +234,6 @@ struct PurchaseWireCapture: Codable {
     let card: String
     let capturedAt: Date
     let timeZone: String
-    /// `pending`, `confirmed`, or `rejected`.
     let state: String
     let event: UUID?
 
@@ -298,8 +287,6 @@ struct PurchaseWireBook: Codable {
         revision = value.revision.rawValue
     }
 
-    /// The whole book. Each wait, review, commitment, challenge, and draft has one identity, and one record is the
-    /// purchase of one wait: two stored reviews of a record would hold two return dates, and neither is the date.
     func value() throws -> NativePurchaseBook {
         _ = try purchaseUnique(waits.map(\.id))
         _ = try purchaseUnique(waits.compactMap(\.boughtEvent))
@@ -321,7 +308,6 @@ struct PurchaseWireBook: Codable {
     }
 }
 
-/// One wait tier: the price where it starts, as an exact decimal string, and its days.
 struct PurchaseWireTier: Codable, Equatable {
     let from: String
     let days: Int

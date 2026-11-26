@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The lead of Analytics: the Week, Month, and Year control, the expense, and its scope. The period row is in
-    /// the root header.
     struct NativeAnalyticsLead: View {
         let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -97,8 +95,6 @@
             }
         }
 
-        /// The summary sentence of the comparison. It names the two weeks once, with no line break inside a figure.
-        /// A converted or rounded figure inside a sentence or a caption keeps its mark.
         static func amount(_ money: Money, estimated: Bool, signed: Bool = false, locale: Locale) -> String {
             (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money, signed: signed)
         }
@@ -122,8 +118,6 @@
         }
     }
 
-    /// The period row of Analytics below the large title. It lists every period of the selected range inside the
-    /// data bounds, from the newest to the oldest.
     struct NativeAnalyticsRootPeriodRow: View {
         let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -163,7 +157,6 @@
                         .disabled(scope.period.start <= today && today <= scope.period.end)
                     })
             } else {
-                // No row: the collapsed bar shows no period.
                 Color.clear.frame(height: 0).preference(key: NativeRootPeriodName.self, value: "")
             }
         }
@@ -175,12 +168,10 @@
     }
 
     extension NativeAnalyticsSession {
-        /// The week start of the example book is Monday; otherwise the person's calendar sets it.
         nonisolated static func firstWeekday(referenceDate: Date?, locale: Locale) -> Int {
             referenceDate == nil ? (NativeCalendarWeekStart.firstWeekday(locale) + 5) % 7 + 1 : 1
         }
 
-        /// The selected period on the day `today`.
         func scope(today: FinancialDate?, referenceDate: Date?, locale: Locale) -> NativeAnalyticsScope? {
             guard let today else { return nil }
             return try? .init(

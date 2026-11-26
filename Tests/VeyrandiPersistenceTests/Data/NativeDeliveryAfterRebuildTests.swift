@@ -24,7 +24,6 @@ struct NativeDeliveryAfterRebuildTests {
         _ = try await store.save(try .init(prepared: prepared, registry: registry.basis), expectedRevision: nil)
         #expect(try await history(store, space, registry) == [prepared.id])
 
-        // Another device saved an earlier command, so this device rebuilds its book and raises its access generation.
         let before = try await fixture.disk.repository.read(spaceID: space)
         let earlierInstant = Date(timeIntervalSince1970: 1_000_000)
         let other = try SwiftDataLedgerRepository(
@@ -53,7 +52,6 @@ private func history(
     try await store.history(spaceIDs: [space], registry: registry).map(\.identity.artifactID)
 }
 
-/// Stores the payload as it is. These tests do not claim ciphertext or Keychain behavior.
 private struct PlainDeliveryProtection: NativeDataOperationalProtection {
     func seal(_ plaintext: Data, context: NativeDataOperationalContext) async throws -> Data { plaintext }
     func open(_ ciphertext: Data, context: NativeDataOperationalContext) async throws -> Data { ciphertext }

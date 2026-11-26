@@ -6,7 +6,6 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// The purchase book of one space in memory. A save with a stale revision is a conflict, as in the real store.
 private actor MemoryPurchaseStore: NativePurchaseDecisionStore {
     private(set) var stored = NativePurchaseBook()
     private(set) var saves = 0
@@ -34,7 +33,6 @@ private actor MemoryPurchaseStore: NativePurchaseDecisionStore {
         return stored
     }
 
-    /// Another device saves first, so the revision of the open session is stale.
     func saveElsewhere(_ book: NativePurchaseBook) throws {
         stored = book.with(revision: try stored.revision.advanced())
     }
@@ -42,7 +40,6 @@ private actor MemoryPurchaseStore: NativePurchaseDecisionStore {
     func failReads(_ value: Bool) { readFails = value }
     func failReadsAfterConflict() { readFailsAfterConflict = true }
     func onSave(_ action: @escaping @Sendable () throws -> Void) { duringSave = action }
-    /// Saves wait until `resumeSaves`, so a test can act while a save runs.
     func pauseSaves() { pauses = true }
     var hasPausedSave: Bool { !paused.isEmpty }
     func resumeSaves() {
@@ -79,7 +76,6 @@ private struct PurchaseProbe: View {
     }
 }
 
-/// A Wallet inbox file in its own temporary folder.
 private struct TemporaryInbox {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     var inbox: NativeWalletInbox { .init(url: folder.appendingPathComponent("wallet-inbox.json")) }
@@ -100,7 +96,6 @@ struct NativePurchaseSessionTests {
             capturedAt: instant.addingTimeInterval(minute * 60), timeZoneIdentifier: "Europe/Berlin", spaceID: space)
     }
 
-    /// One EUR account with one 80.00 expense on 10 October 2026.
     private func ledger() throws -> (book: LedgerBook, event: EntityID<LedgerEvent>) {
         let spaceID = SpaceID()
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
@@ -164,7 +159,6 @@ struct NativePurchaseSessionTests {
         #expect(session.book.settings.smallPurchaseThreshold == (try eur("10")))
         #expect(session.book.settings.payPerHour == nil)
         #expect(session.book.revision == Revision(1))
-        // The reload was good, but the change was not kept: the failure stays until the next change saves.
         #expect(session.failed && session.loaded && !session.isSaving)
         #expect(await session.update { $0.settings.payPerHour = try eur("18.00") })
         #expect(!session.failed)
@@ -206,7 +200,6 @@ struct NativePurchaseSessionTests {
         await session.reschedule(ledger: ledger, currency: nil, today: today)
         #expect(await reminders.calls.count == 3)
 
-        // An answer removes the question, so the plan changes and the reminders are replaced.
         #expect(await session.update { $0.update(.init(event: event, answer: .worthIt)) })
         await session.reschedule(ledger: ledger, currency: nil, today: today)
         #expect(await reminders.calls.last == [])

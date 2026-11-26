@@ -1,12 +1,9 @@
 import Foundation
 import VeyrandiApplication
 
-/// Anthropic Messages API with structured output. Forced tool use is refused by current large models, so the
-/// schema goes in `output_config.format`.
 struct AnthropicMessagesAdapter: NativeAIAdapter {
     let provider = NativeAIProvider.anthropic
     static let version = "2023-06-01"
-    /// Models that Anthropic lists as Covered Models keep data for 30 days.
     static let retainingFamilies = ["fable", "mythos"]
 
     private func headers(_ key: String) -> [String: String] {
@@ -21,7 +18,6 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
             body: try Self.body(body))
     }
 
-    /// Counting is free and has its own rate limit. It takes the same system prompt, message, and schema.
     func countRequest(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest? {
         .init(
             method: .post, url: try Self.url("https://api.anthropic.com/v1/messages/count_tokens"),
@@ -63,7 +59,6 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {
         let body = try requireSuccess(response)
         let models = (body["data"] as? [[String: Any]] ?? []).compactMap { item -> NativeAIModelDescriptor? in
-            // A model without a reported structured-output capability cannot run a task that needs it.
             guard let id = item["id"] as? String,
                 (item["capabilities"] as? [String: Any])?["structured_outputs"] as? Bool == true,
                 item["lifecycle"] as? String != "retired"
@@ -92,7 +87,6 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
     func failure(status: Int, body: [String: Any]) -> NativeAIFailure {
         let error = body["error"] as? [String: Any]
         let detail = (error?["details"] as? [String: Any])?["error_code"] as? String
-        // Anthropic reports a low credit balance as an invalid request.
         let message = (error?["message"] as? String ?? "").lowercased()
         if message.contains("credit balance") { return .creditExhausted }
         switch (error?["type"] as? String, status) {

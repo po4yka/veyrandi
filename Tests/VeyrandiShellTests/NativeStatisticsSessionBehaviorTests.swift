@@ -35,7 +35,6 @@ private actor BehaviorReader: NativeStatisticalSourceReader {
     }
 }
 
-/// Starts a second read of the same source inside the first one.
 private final class ReentrantReader: NativeStatisticalSourceReader, @unchecked Sendable {
     var during: (@MainActor () async -> Void)?
     private(set) var reads = 0
@@ -48,7 +47,6 @@ private final class ReentrantReader: NativeStatisticalSourceReader, @unchecked S
     }
 }
 
-/// A Eurostat reader that runs an action inside its first read.
 private final class AreaChangeReader: NativeStatisticalSourceReader, @unchecked Sendable {
     var during: (@MainActor () async -> Void)?
     private(set) var reads = 0
@@ -127,7 +125,6 @@ struct NativeStatisticsSessionBehaviorTests {
         let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader)
         await session.load()
         await session.turnOn(.geostat, geography: "GE")
-        // The read time of the source, not the wall clock, so a run past midnight gives the same result.
         let checked = try #require(session.value?.state(.geostat)?.checkedAt)
         await session.refreshIfOld(now: checked)
         #expect(await reader.reads == 1)

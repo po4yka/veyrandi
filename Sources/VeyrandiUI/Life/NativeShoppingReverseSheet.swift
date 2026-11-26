@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Reverses a recorded checkout with a reason: the linked expense moves to Trash through one reviewed command,
-    /// then the list keeps the reason and opens again.
     struct NativeShoppingReverseSheet: View {
         let session: NativeLifeSession
         let list: NativeShoppingList
@@ -60,13 +58,9 @@
                 }
                 .onChange(of: error) { _, new in errorFocused = new != nil }
             }
-            // A kept trash command is released by Cancel, so the sheet does not close around it.
             .interactiveDismissDisabled(busy || unknown || prepared != nil)
         }
 
-        /// Releases the trash command that a failed save kept, so it does not stay in Unfinished changes with no
-        /// sheet behind it. A command that the ledger accepted after all, or whose outcome is unknown, keeps the
-        /// sheet open: Reverse checkout then finishes from the receipt.
         private func close() async {
             guard !busy else { return }
             if let prepared {
@@ -95,7 +89,6 @@
             busy = true
             defer { busy = false }
             error = nil
-            // Without a ledger read the expense cannot be checked, and the checkout must not be marked reversed.
             guard let book = ledger.book else {
                 error = "Could not save"
                 return
@@ -110,7 +103,6 @@
             if reversed { dismiss() } else { error = "Could not save" }
         }
 
-        /// Commits the retained trash command, preparing it once.
         private func trash() async -> Bool {
             if prepared == nil {
                 guard let read = ledger.financialRead,

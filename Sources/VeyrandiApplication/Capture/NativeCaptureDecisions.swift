@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The record or the earlier draft that a card may repeat.
 public struct NativeCaptureDuplicate: Hashable, Sendable {
     public let name: String
     public let date: FinancialDate
@@ -10,15 +9,12 @@ public struct NativeCaptureDuplicate: Hashable, Sendable {
 }
 
 extension NativeCaptureReview {
-    /// The cards that may repeat a record of the book or an earlier card. A card without an exact amount in the
-    /// account currency or without a name cannot be compared.
     public static func duplicates(
         _ cards: [NativeCaptureCard], unit: AccountUnit?, book: LedgerBook
     ) -> [UUID: NativeCaptureDuplicate] {
         let index = NativeRecordMatchIndex(book: book)
         var earlier = Set<NativeRecordMatchIndex.Key>()
         var result: [UUID: NativeCaptureDuplicate] = [:]
-        // A planned payment is not a record, so it cannot repeat one.
         for card in cards where !card.planned {
             guard let amount = money(card, unit: unit), let date = card.item.date,
                 let key = NativeRecordMatchIndex.Key(
@@ -34,7 +30,6 @@ extension NativeCaptureReview {
         return result
     }
 
-    /// The Recorded answer of an invoice: it was paid, so the record is dated today and not on the document date.
     public static func recorded(_ card: NativeCaptureCard, today: FinancialDate) -> NativeCaptureCard {
         var answered = card
         answered.item.date = today
@@ -42,14 +37,12 @@ extension NativeCaptureReview {
         return answered
     }
 
-    /// An expense that is an invoice or that states a clear repeat can become a planned payment.
     public static func canPlan(_ card: NativeCaptureCard) -> Bool {
         guard card.item.kind == .expense, !card.planned else { return false }
         return card.item.issues.contains(.invoice)
             || [.weekly, .monthly, .yearly].contains(card.item.repeatRule)
     }
 
-    /// The Planned answer: an invoice is one payment on its due date, and a clear repeat starts on the card date.
     public static func planned(_ card: NativeCaptureCard, today: FinancialDate) -> NativeCaptureCard {
         guard canPlan(card) else { return card }
         var answered = card
@@ -59,7 +52,6 @@ extension NativeCaptureReview {
         return answered
     }
 
-    /// The planned payment of a card with the Planned answer, in the account that saves the review.
     public static func plan(
         _ card: NativeCaptureCard, unit: AccountUnit, timeZoneIdentifier: String
     ) throws -> NativeRepeatingPaymentInput {
@@ -78,7 +70,6 @@ extension NativeCaptureReview {
         return input
     }
 
-    /// The schedule of a clear repeat from its first date. An unclear repeat has none.
     private static func repeatSchedule(
         _ rule: NativeCaptureRepeat?, start: FinancialDate
     ) throws -> RecurrenceSchedule? {
@@ -90,7 +81,6 @@ extension NativeCaptureReview {
         }
     }
 
-    /// Monday is 1 and Sunday is 7, as the weekly schedule counts them.
     static func isoWeekday(_ day: FinancialDate) throws -> Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
@@ -101,11 +91,9 @@ extension NativeCaptureReview {
     }
 }
 
-/// The one availability state of an AI entry method, read before the method opens. The form is always available.
 public enum NativeCaptureMethodState: Hashable, Sendable {
     case available, analysisOff, microphoneOff, speechUnavailable
 
-    /// A missing speech model is available, because the method offers its download.
     public static func resolve(
         _ source: NativeCaptureSource, analysisOff: Bool, microphoneDenied: Bool, voice: NativeCaptureVoiceReadiness?
     ) -> Self {

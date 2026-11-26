@@ -377,7 +377,6 @@ extension NativeInvestmentOpeningTests {
             else { break }
             previousForm = normalized[1][0]
             var direction = openingReviewFactDirection(index, facts: facts, viewport: body.frame)
-            // At accessibility sizes the failed-Save feedback is the first Form section, before every fact.
             let feedback = forms.firstMatch.staticTexts.matching(
                 NSPredicate(format: "label == %@", "Changes were not saved"))
             if facts.isEmpty, feedback.count == 1, feedback.firstMatch.frame.intersects(body.frame) {
@@ -460,7 +459,6 @@ extension NativeInvestmentOpeningTests {
             if frame.minY < viewport.minY { return (false, false) }
             return (nil, false)
         }
-        // At the largest text size no realized fact may fit completely, so every realized fact in view is an anchor.
         let directions = Set(
             facts.compactMap { index, frame -> Bool? in
                 frame.intersects(viewport) ? index < target : nil

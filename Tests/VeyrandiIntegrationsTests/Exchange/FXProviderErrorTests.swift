@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-/// Error bodies that a provider sends with a 200 status.
 struct FXProviderErrorTests {
     struct Case: Sendable, CustomTestStringConvertible {
         let body: String

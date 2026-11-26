@@ -74,7 +74,5 @@ public struct CardReserveSummary: Hashable, Sendable {
     public let credit: Money?
     public let reserve: ExactQuantity
     public let unreservedDebt: ExactQuantity?
-    /// The shortage of the whole funding read: all allocations against all liquid cash.
-    /// It is not the shortage of this card's reserve.
     public let readFundingShortage: ExactQuantity
 }

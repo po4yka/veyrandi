@@ -7,14 +7,11 @@ final class ShellSheetTests: XCTestCase {
     private static let russianFooter =
         "Скрывает суммы во всём приложении. Настройка сбрасывается при перезапуске приложения."
 
-    /// iOS 26 proves native Close and origin retention; iOS 27 also proves the actual VoiceOver speech.
     func testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable() async throws {
         let app = await launchAcceptedShell(ShellLaunch.english)
         if #available(iOS 27, *) {
             let voiceOver = XCUIDevice.shared.voiceOverService
             let wasEnabled = voiceOver.isEnabled
-            // XCTest runs this even when continueAfterFailure aborts the test method.
-            // It runs before launchShell's app termination because teardown blocks use LIFO order.
             addTeardownBlock { @MainActor in
                 do {
                     if voiceOver.isEnabled != wasEnabled {
@@ -55,7 +52,6 @@ final class ShellSheetTests: XCTestCase {
             XCTAssertTrue(closes.firstMatch.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(closes.count, 1)
             if #available(iOS 27, *) {
-                // Prove focus left the origin; this does not prescribe the modal's reading order.
                 try await assertCurrentVoiceOverSpeech(
                     label, in: app, expectingOrigin: false, checkpoint: "before Close")
             }
@@ -176,14 +172,11 @@ final class ShellSheetTests: XCTestCase {
         let focused = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in
                 MainActor.assumeIsolated {
-                    // XCTest can evaluate the predicate again after it succeeds. Keep the proved speech.
                     if matched || serviceError != nil { return true }
                     do {
                         utterance = try voiceOver.currentSpeech().utterance
                         let words = utterance.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted)
                             .filter { !$0.isEmpty }
-                        // The service returns "Add Button" without the comma used in its documentation example.
-                        // Require every label word in order, followed by the actual button role.
                         let isOrigin =
                             !expectedWords.isEmpty && words == expectedWords + ["button"]
                         matched =
@@ -191,7 +184,6 @@ final class ShellSheetTests: XCTestCase {
                             ? isOrigin : !utterance.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isOrigin
                         return matched
                     } catch let error as XCUIVoiceOverService.Error where error.code == .noSpeech {
-                        // Speech can be absent before focus settles. Absence never proves the expected focus.
                         noSpeechCount += 1
                         return false
                     } catch {
@@ -216,8 +208,6 @@ final class ShellSheetTests: XCTestCase {
                 "VoiceOver focus \(checkpoint); complete label: \(label); expect origin: \(expectingOrigin); "
                 + "waiter result: \(result); actual utterance: \(utterance.debugDescription); "
                 + "no-speech observations: \(noSpeechCount)"
-            // This fresh fixture contains synthetic labels only. Keep the actual failed speech in the local log
-            // as well as the attachment, even when the SDK cannot finalize the result bundle.
             print(failure)
             throw NSError(
                 domain: "VeyrandiUITests.VoiceOverFocus", code: 1,
@@ -225,7 +215,6 @@ final class ShellSheetTests: XCTestCase {
         }
     }
 
-    /// Checks complete actual chooser phrases, their native bounds and raster pixels in each supported pose.
     private func assertAddFits(
         _ arguments: [String], title: String, spaceName: String, language: String
     ) async throws {
@@ -288,8 +277,6 @@ final class ShellSheetTests: XCTestCase {
         add(attachment)
     }
 
-    /// The frames of the static texts with the labels, read from the open sheet. The root behind the sheet repeats the
-    /// message, so the texts come from the nearest ancestor of the Close control that holds all of them.
     private func sheetTextFrames(_ labels: [String], in app: XCUIApplication) throws -> [String: CGRect] {
         let chain = try app.snapshot().chain { $0.identifier == "shell.sheet.close" }
         for ancestor in chain.reversed() {
@@ -300,7 +287,6 @@ final class ShellSheetTests: XCTestCase {
         return [:]
     }
 
-    /// Checks the original privacy boundary inside the complete native Settings form.
     private func assertSettingsRows(
         in app: XCUIApplication, root: ShellRoot, title: String, section: String, footer: String
     ) throws {

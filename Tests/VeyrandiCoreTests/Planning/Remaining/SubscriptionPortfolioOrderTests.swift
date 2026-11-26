@@ -13,7 +13,6 @@ struct SubscriptionPortfolioOrderTests {
             charge: .init(low: money, target: money, high: money))
     }
 
-    /// The price of today wins over a later price, whatever the order of the stored terms.
     @Test func costLineUsesTheCurrentTermsWhateverTheirOrder() throws {
         let fixture = try RemainingSubscriptionFixture()
         let today = try FinancialDate(year: 2026, month: 11, day: 18)

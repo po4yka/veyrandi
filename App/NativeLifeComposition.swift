@@ -3,7 +3,6 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// Opens the life tools session of the selected book with its first read.
 enum NativeLifeComposition {
     @MainActor
     static func session(

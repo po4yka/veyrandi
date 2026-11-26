@@ -1,15 +1,7 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The segmented hours bar of the work-time fact (overview-visual-foundation.md, Insight). Ten equal
-    /// segments are the paid hours of the pay period; each segment is a tenth, and a wider gap after the fifth
-    /// marks the half, so the share reads without a count. The tint fills the segments up to the hours of the
-    /// purchase. A missing share draws dashed segments, hidden amounts draw plain segments, and neither has a
-    /// fill. The value is geometry only; the hours figure and the share line carry the values. The fill sweeps
-    /// once from the first segment when the bar appears and settles to a new value; Reduce Motion fades the fill
-    /// in and changes it without a sweep.
     struct LumenInsightSegments: View {
-        /// The hours over the paid hours, in 0...1; `nil` when the share is unavailable.
         let fraction: Double?
         nonisolated static let count = 10
         @Environment(\.amountsHidden) private var hidden
@@ -32,14 +24,12 @@
                 } else {
                     LumenSegmentsShape(progress: Double(Self.count)).fill(track)
                 }
-                // Reduce Motion gives a new value a new fill identity, so the change is a cross-fade, not a sweep.
                 LumenSegmentsShape(progress: progress)
                     .fill(Color(ShellTint.assetName(for: palette), bundle: .module))
                     .opacity(reduceMotion && !appeared ? 0 : 1)
                     .id(reduceMotion ? filled : 0)
                     .transition(.opacity)
             }
-            // The bar grows with the text, up to a height that keeps it a bar.
             .frame(height: min(height, 24))
             .animation(reduceMotion ? Motion.fade : Motion.settle(Motion.lumenDuration), value: appeared)
             .animation(reduceMotion ? Motion.fade : Motion.settle(), value: filled)
@@ -48,13 +38,10 @@
         }
     }
 
-    /// Ten rounded segments, filled up to `progress` segments. A fixed gap separates the segments and a wider
-    /// gap separates the two halves. A part of a segment fills from its leading edge.
     struct LumenSegmentsShape: Shape {
         var progress: Double
         var count = LumenInsightSegments.count
         var gap: CGFloat = 3
-        /// The gap between the two halves.
         var halfGap: CGFloat = 9
 
         var animatableData: Double {

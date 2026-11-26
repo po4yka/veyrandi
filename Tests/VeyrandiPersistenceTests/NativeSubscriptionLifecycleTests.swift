@@ -56,7 +56,6 @@ struct NativeSubscriptionLifecycleTests {
                 .value == .zero)
     }
 
-    /// Undo of a saved pause gives the earlier schedule again; Delete permanently needs an archived subscription.
     @Test func aSavedPauseCanBeUndoneAndAnArchivedSubscriptionDeleted() throws {
         let fixture = try NativeLedgerFixture()
         let original = try NativeSubscriptionOwnerTests().annual(fixture)

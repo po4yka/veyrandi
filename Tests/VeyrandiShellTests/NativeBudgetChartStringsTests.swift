@@ -1,14 +1,9 @@
-// MemberImportVisibility needs Foundation for the String.LocalizationValue interpolation members;
-// the unused_import analyzer does not see member-only uses.
 // swiftlint:disable:next unused_import
 import Foundation
 import Testing
 
 @testable import VeyrandiUI
 
-/// The strings of the budget pace chart and the budget bar. The views are iOS only, so these tests read the same
-/// catalog entries through `Localizer` in both languages. Each phrase takes its amount as one argument, because
-/// Russian puts the word before or after it.
 @Suite("Budget chart strings")
 struct NativeBudgetChartStringsTests {
     private let english = Localizer(locale: englishLocale)

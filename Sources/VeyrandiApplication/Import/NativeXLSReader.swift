@@ -1,7 +1,5 @@
 public import Foundation
 
-/// Reads a BIFF8 workbook (Excel 97 to 2003): visible worksheets, shared strings, numbers, RK values, cached formula
-/// results, and date formats. A workbook with a FILEPASS record is locked; an older BIFF5 file is unreadable.
 public enum NativeXLSReader {
     public static func read(_ data: Data) throws -> NativeBankFileTable {
         let file = try NativeCompoundFile(data)
@@ -18,7 +16,6 @@ public enum NativeXLSReader {
         var budget = NativeWorkbookGrid.maximumCells
         var read: Set<Int> = []
         for sheet in globals.sheets {
-            // A list entry that names a position again is the same sheet; it is read once.
             guard let first = index[sheet.position], read.insert(first).inserted else { continue }
             guard read.count <= NativeWorkbookGrid.maximumSheets else { throw NativeBankFileError.unreadable }
             let cells = NativeBIFFSheet.cells(records[first...], globals: globals)
@@ -41,8 +38,6 @@ struct NativeBIFFRecord {
 }
 
 enum NativeBIFFRecords {
-    /// A file inside the size limit holds fewer records with content than this. A stream of empty records would
-    /// otherwise take many times its size in memory.
     static let maximumRecords = 4_000_000
 
     static func split(_ stream: [UInt8], limit: Int = maximumRecords) throws -> [NativeBIFFRecord] {
@@ -60,8 +55,6 @@ enum NativeBIFFRecords {
     }
 }
 
-/// Reads the bytes of a record and its CONTINUE records as one sequence. Unicode character runs that cross into a
-/// CONTINUE record start again with a new option byte there.
 struct NativeBIFFReader {
     private let segments: [[UInt8]]
     private var segment = 0
@@ -93,7 +86,6 @@ struct NativeBIFFReader {
         return low | high << 16
     }
 
-    /// Moves past `count` bytes, or to the end of the record and its continuations.
     mutating func skip(_ count: Int) {
         var remaining = max(0, count)
         while remaining > 0, segment < segments.count {
@@ -108,8 +100,6 @@ struct NativeBIFFReader {
         }
     }
 
-    /// An XLUnicodeString body after its length: the option byte, the run and extension counts, the characters,
-    /// then the skipped rich-text runs and phonetic block.
     mutating func string(count: Int) -> String? {
         guard let options = byte() else { return nil }
         let runs = options & 0x08 != 0 ? (u16() ?? 0) : 0

@@ -4,10 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The readout above the net worth plot (DESIGN.md section 5, Health-style header). At rest it shows the
-    /// dates of the range and the change over the range, signed and unavailable across a gap. With a selection it
-    /// shows the date of the snapshot, its value, and its change since the previous snapshot. It updates at once,
-    /// and VoiceOver reads it before the plot. Hidden amounts hide every value and the change line.
     struct NativeNetWorthHistoryReadout: View {
         let history: NativeNetWorthHistory
         let range: NativeNetWorthHistory.Range
@@ -48,8 +44,6 @@
             }
         }
 
-        /// The change since the previous snapshot. The first snapshot has no earlier date to name, and a gap
-        /// leaves the change unavailable.
         @ViewBuilder private func changeLine(_ row: NativeNetWorthHistory.Row) -> some View {
             if !hidden {
                 let localizer = Localizer(locale: locale)

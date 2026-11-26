@@ -3,14 +3,12 @@ public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Main-actor presentation of one durable book. A view never publishes an optimistic ledger.
 @MainActor @Observable
 public final class NativeLedgerSession {
     public enum Failure: Hashable, Sendable {
         case open, save, conflict, unknownOutcome
     }
     public enum ReviewAbandonment: Hashable, Sendable { case discarded, saved, blocked }
-    /// What caused the latest change of the book. DESIGN.md plays some effects only after a person's save.
     public enum ChangeOrigin: Hashable, Sendable { case save, importFile, reload }
 
     public let spaceID: SpaceID
@@ -23,24 +21,19 @@ public final class NativeLedgerSession {
     public private(set) var isLoading = false
     public private(set) var isSaving = false
     public private(set) var failure: Failure?
-    /// The last failed save ran out of device storage. The failure stays `.save`; this names the cause.
     public private(set) var storageFull = false
     public private(set) var lastChange: ChangeOrigin = .reload
     public private(set) var lastChangeAt = Date.distantPast
-    /// True only right after a person's save, so a later rate change or sync does not count as that save.
     public var justSaved: Bool { lastChange == .save && Date().timeIntervalSince(lastChangeAt) < 5 }
     public private(set) var pendingReviews: [NativeReviewedLedgerCommand] = []
-    /// Kept reviews of another store or another person. They can never run here; the person can only discard them.
     public private(set) var foreignReviews: [NativeReviewedLedgerCommand] = []
     public private(set) var reviewStorageUnavailable = false
-    /// Accepted local records that iCloud has not acknowledged yet. Empty while sync is off.
     public private(set) var waitingToSync: Set<EntityID<LedgerEvent>> = []
     private let repository: any LedgerRepository
     private let executor: any NativeReviewedCommandExecutor
     private let reviewStore: any NativeLedgerCommandReviewStore
     @ObservationIgnored private var loadWaiters: [CheckedContinuation<Void, Never>] = []
 
-    /// Set by iCloud sync after each status read; records outside the set show no marker.
     public func setWaitingToSync(_ ids: Set<EntityID<LedgerEvent>>) { waitingToSync = ids }
 
     public init(
@@ -76,24 +69,19 @@ public final class NativeLedgerSession {
             failure = nil
             await reconcileReviews(accepted)
         } catch is CancellationError {
-            // The view that asked is gone. A cancelled read is not a failed open.
         } catch {
             if failure != .unknownOutcome { failure = .open }
         }
     }
 
-    /// A refresh in progress is not a refused save: the save waits for it, then checks its own basis.
     private func waitForLoad() async {
         while isLoading { await withCheckedContinuation { loadWaiters.append($0) } }
     }
 
-    /// `command` is retained by the draft owner, including its identity, across any retry.
     public func commit(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date, origin: ChangeOrigin = .save
     ) async -> Bool {
         await waitForLoad()
-        // A refusal while another save runs is a failed save with a visible cause. A caller that reads "no
-        // failure" as "saved" must never see a refused save with no failure.
         guard !isSaving else { failure = .save; return false }
         lastChange = origin; lastChangeAt = Date()
         isSaving = true
@@ -119,7 +107,6 @@ public final class NativeLedgerSession {
             try Task.checkCancellation()
             return await execute(review, at: instant)
         } catch {
-            // Only a failed review store call says that the saved reviews cannot be opened.
             if retaining { reviewStorageUnavailable = (error as? DomainValidationError) != .conflict }
             if (error as? DomainValidationError) == .conflict {
                 failure = .conflict
@@ -167,7 +154,6 @@ public final class NativeLedgerSession {
             await reconcileReviews(accepted.read)
             return true
         } catch {
-            // A failed acknowledgement is not proof of a failed save. Resolve the original receipt first.
             do {
                 let accepted = try await repository.read(spaceID: spaceID)
                 financialRead = accepted
@@ -211,10 +197,6 @@ public final class NativeLedgerSession {
 }
 
 extension NativeLedgerSession {
-    /// Ends the flow of a command that was not saved, when its form closes or will not send it again. The kept
-    /// review is removed, so it does not stay in Unfinished changes with no form behind it. The original receipt
-    /// is checked first: `.saved` means that the command was accepted after all. An unknown outcome keeps the
-    /// review (`.blocked`), because only the exact command can settle it. The failure of the session is kept.
     @discardableResult
     public func releaseUnsaved(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis
@@ -229,8 +211,6 @@ extension NativeLedgerSession {
         return outcome
     }
 
-    /// One attempt of a command that is never sent again: each new attempt of its caller makes a new command.
-    /// A refused command leaves no kept review; an unknown outcome keeps it for Unfinished changes.
     public func commitOnce(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) async -> Bool {
@@ -267,8 +247,6 @@ extension NativeLedgerSession {
         }
     }
 
-    /// `lostReview` is for a form that holds only the pointer of a command whose review is gone: the executor
-    /// then cancels a command with no receipt, where it otherwise refuses.
     public func abandonReviewedCommand(
         operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, lostReview: Bool = false
     ) async -> ReviewAbandonment {

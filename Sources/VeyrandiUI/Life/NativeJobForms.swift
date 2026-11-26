@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Creates or edits a job: its name and, at creation, its currency.
     struct NativeJobForm: View {
         let session: NativeLifeSession
         let existing: NativeJob?
@@ -57,7 +56,6 @@
         }
     }
 
-    /// Adds or corrects dated pay terms. Shifts of the affected days follow the new terms.
     struct NativeJobTermsForm: View {
         let session: NativeLifeSession
         let job: NativeJob
@@ -122,7 +120,6 @@
             case .fixed(let rate): kind = .fixed; money = rate
             case .piece(let rate, let name): kind = .piece; money = rate; unitName = name
             }
-            // The field masks the text while amounts are hidden; an empty text would fail an edit of another term.
             amount = NativeLifeFormat.input(money, locale: locale)
             overtime = NativeLifeFormat.decimal(existing.definition.adjustments.overtimeMultiplier, locale: locale)
             let percent = NativeLifeFormat.scaled(existing.definition.adjustments.userDeductionRate, times: 100)
@@ -185,7 +182,6 @@
         }
     }
 
-    /// Records a shift or corrects one. A correction retains the replaced values, shown under Earlier values.
     struct NativeShiftForm: View {
         let session: NativeLifeSession
         let job: NativeJob
@@ -312,7 +308,6 @@
         }
     }
 
-    /// A choice of one confirmed record, latest first.
     struct NativeLifeSourcePicker: View {
         let title: LocalizedStringKey
         let empty: LocalizedStringKey
@@ -363,7 +358,6 @@
         }
     }
 
-    /// Links a confirmed income record to a job. The estimate does not change.
     struct NativeJobReceiptPicker: View {
         let session: NativeLifeSession
         let job: NativeJob

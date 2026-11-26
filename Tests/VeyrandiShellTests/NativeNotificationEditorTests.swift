@@ -35,7 +35,6 @@ struct NativeNotificationEditorTests {
             try NativeNotificationPreferences(
                 dailyLoggingEnabled: true, time: .init(hour: 21, minute: 37), timeZoneID: "Europe/Berlin"))
         editor.time = Date(timeIntervalSinceReferenceDate: 31_320)
-        // The app moved the schedule to the new device zone while Settings stayed open.
         editor.receive(
             try NativeNotificationPreferences(
                 dailyLoggingEnabled: true, time: .init(hour: 21, minute: 37), timeZoneID: "Asia/Tbilisi"))

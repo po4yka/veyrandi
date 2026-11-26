@@ -16,7 +16,6 @@
                 if ledger.pendingReviews.isEmpty && ledger.foreignReviews.isEmpty && !ledger.reviewStorageUnavailable {
                     Text.shell("No unfinished changes")
                 }
-                // A review of another store or person is listed too, so that it can be discarded.
                 ForEach(ledger.pendingReviews + ledger.foreignReviews, id: \.operationID) { review in
                     Button {
                         selection = review
@@ -78,7 +77,6 @@
                     .accessibilityIdentifier("native.review.confirm")
                 } else {
                     Text.shell("The source changed. Open the item and review it again before saving.")
-                    // These reviewed changes can never run on the changed source, so the person can remove them.
                     Button(role: .destructive) {
                         busy = true
                         Task {

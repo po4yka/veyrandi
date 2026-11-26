@@ -40,7 +40,6 @@ public actor NativeConnectorHost {
             guard existing.request == request else { throw DomainValidationError.conflict }
             return try await joinAuthorization(existing)
         }
-        // Reserve before any await. The initiating task owns dispatch and its cancellation.
         let flight = ConnectorAuthorizationFlight(request: request, result: ConnectorAuthorizationResult())
         authorizations[operationID] = flight
         do {
@@ -178,7 +177,6 @@ extension NativeConnectorHost {
             try await store.lookup(operationID: pending.original.operationID, expectedBasis: pending.original.basis)
                 == pending
         else { throw DomainValidationError.conflict }
-        // Every joining caller passes the real current authority gate before waiting on the retained promise.
         _ = try await store.connections(expectedBasis: pending.original.basis)
         try Task.checkCancellation()
         let receipt = try await flight.result.value()
@@ -201,7 +199,6 @@ private struct ConnectorAuthorizationFlight: Sendable {
     let result: ConnectorAuthorizationResult
 }
 
-/// A duplicate retains this promise across its authority await, even after the host removes completed ownership.
 private actor ConnectorAuthorizationResult {
     private var outcome: Result<NativeConnectorReceipt, any Error>?
     private var waiters: [UUID: CheckedContinuation<NativeConnectorReceipt, any Error>] = [:]

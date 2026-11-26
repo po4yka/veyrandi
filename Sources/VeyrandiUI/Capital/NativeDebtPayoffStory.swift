@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The retained plan as a story page: a neutral cover, short paragraphs, then the schedule.
     struct NativeDebtPayoffStory: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

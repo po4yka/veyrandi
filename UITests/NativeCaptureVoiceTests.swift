@@ -1,8 +1,6 @@
 import Foundation
 import XCTest
 
-/// Voice entry with a test voice source: the Simulator has no reliable microphone or speech model, so the source
-/// gives the words. The route from the transcript to the saved records is the real one.
 extension NativeEntryTests {
     private func openVoice(_ extra: [String], state: Bool = false) async -> XCUIApplication {
         let app = launchShell(

@@ -1,8 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The navigation stack of one destination. It reads and writes its path in the shell state, so the stack
-    /// survives a rebuild of the tab content.
     struct DestinationStack: View {
         let destination: RootDestination
         @Environment(ShellState.self) private var state
@@ -33,7 +31,6 @@
             .environment(\.nativeTripZoom, tripZoom)
             .environment(\.nativeRecordUndoBannerHeight, bannerHeight)
             .safeAreaInset(edge: .bottom) {
-                // The stack always holds this container, so its height is 0 when the banner does not show.
                 VStack(spacing: 0) { NativeRecordUndoBanner() }
                     .onGeometryChange(for: CGFloat.self) {
                         $0.size.height

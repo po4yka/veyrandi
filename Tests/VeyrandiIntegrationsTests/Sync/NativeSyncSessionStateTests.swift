@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiUI
 
-/// The session shows the state that the engine has after a failure, and Turn off is not lost to a sync.
 @MainActor
 struct NativeSyncSessionStateTests {
     private let records: NativeSyncRecords
@@ -25,7 +24,6 @@ struct NativeSyncSessionStateTests {
         _ = try await first.engine.sync()
         let tablet = try await device(empty: true)
         defer { tablet.remove() }
-        // The engine of the test device has a device identity, so another device can remove it.
         let session = NativeSyncSession(engine: tablet.device.engine, ledger: tablet.books) { _ in nil }
         #expect(await session.join(text: kit.text))
         #expect(session.status.enabled)
@@ -35,7 +33,6 @@ struct NativeSyncSessionStateTests {
         #expect(session.failure == .deviceRemoved)
         #expect(session.status == .off)
         #expect(tablet.books.waitingToSync.isEmpty)
-        // The periodic sync that follows must not clear the reason.
         await session.sync()
         #expect(session.failure == .deviceRemoved)
         #expect(session.status == .off)
@@ -56,7 +53,6 @@ struct NativeSyncSessionStateTests {
         await running.value
         #expect(!phone.session.busy)
         #expect(phone.session.status == .off)
-        // The interrupted sync ends without a key; that is the result of Turn off, not a failure.
         #expect(phone.session.failure == nil)
         #expect(try await phone.engine.recoveryKit() == nil)
     }

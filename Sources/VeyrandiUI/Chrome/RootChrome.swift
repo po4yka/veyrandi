@@ -2,17 +2,13 @@
     public import SwiftUI
     import UIKit
 
-    /// The period row of a root plus optional app content, owned below each root's environment boundary. The header
-    /// reports its frame, so the chrome knows when the top of the root is out of view.
     struct NativeRootHeader: View {
         enum Placement { case list, scroll }
         var placement: Placement = .list
         var isSearchPresented = false
-        /// The period row of Overview, Transactions, or Analytics. Capital and Planning have none.
         var period: AnyView?
         @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(\.nativeRootTitleEdge) private var titleEdge
-        /// The leading edge of the header in the scene.
         @State private var leadingEdge: CGFloat?
 
         var body: some View {
@@ -24,20 +20,15 @@
                         } header: {
                             measured(period).listRowInsets(EdgeInsets())
                         }
-                        // The header is not a section of content. With this spacing the content starts as far
-                        // below the row as on Overview.
                         .listSectionSpacing(.custom(12))
                     } else {
                         measured(period)
                     }
                 }
-                // The header sits on the open page: a list gives it no row surface (DESIGN.md section 9).
                 if let rootHeader { rootHeader.listRowBackground(Color.clear) }
             }
         }
 
-        /// The period row with its frame for the chrome. A list can start its content after the edge of the large
-        /// title, as on an iPad; the row of a list then starts before the list content, on the title edge.
         private func measured(_ period: AnyView) -> some View {
             period
                 .padding(.leading, placement == .list ? min(shift, 0) : 0)
@@ -58,14 +49,12 @@
                 .textCase(nil)
         }
 
-        /// The distance from the header to the title edge: negative when the header starts after the title.
         private var shift: CGFloat {
             guard let titleEdge, let leadingEdge else { return 0 }
             return titleEdge - leadingEdge
         }
     }
 
-    /// The system large title, the root toolbar, and the aurora behind the page. Scroll content owns the period row.
     struct RootChrome: ViewModifier {
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
@@ -75,7 +64,6 @@
         @Environment(\.dismissSearch) private var dismissSearch
         @State private var isHeaderVisible = true
         @State private var periodName: String?
-        /// The content is past the height of the large title.
         @State private var isPastTitle = false
         @State private var inlineTitleWidth: CGFloat = 0
         @State private var barWidth: CGFloat = 0
@@ -96,8 +84,6 @@
                     }
                     .allowsHitTesting(false)
                 }
-                // A lazy list removes the row when it scrolls out, so the last name stays for the subtitle. An empty
-                // name comes from a root that shows no row: the bar then shows no period.
                 .onPreferenceChange(NativeRootPeriodName.self) { name in
                     if let name { periodName = name.isEmpty ? nil : name }
                 }
@@ -106,7 +92,6 @@
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { NativeRootAccessBanner() }
                 .background { inlineTitleMeasure }
-                // The bar puts its items in the safe area, as the root puts its content.
                 .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
                     barWidth = width
                 }
@@ -149,7 +134,6 @@
                     destination: destination,
                     isSearchPresented: isSearchPresented,
                     isRegularWidth: horizontalSizeClass == .regular,
-                    // A root with a period row measures the row; another root reads its scroll position.
                     isHeaderVisible: headerShown,
                     titleWidth: inlineTitleWidth,
                     barWidth: barWidth,
@@ -193,30 +177,21 @@
         }
     }
 
-    /// The two measurements of the top of a root that the scroll content cannot give: the edge of the large title
-    /// and the scroll position.
     private struct RootTopGeometry: ViewModifier {
         let isRegularWidth: Bool
         @Binding var isPastTitle: Bool
-        /// The leading edge of the large title in the scene.
         @State private var titleEdge: CGFloat?
-        /// The geometry closure is not on the main actor, so it cannot read the device idiom itself.
         private let isPad = UIDevice.current.userInterfaceIdiom == .pad
 
         func body(content: Content) -> some View {
             content
                 .environment(\.nativeRootTitleEdge, titleEdge)
-                // The system large title starts 16 points after the leading edge in a compact width and 20 in a
-                // regular one. An iPad reports the inset of its readable content as a safe area, and its title
-                // starts before that inset.
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.frame(in: .global).minX
                         - (isPad ? proxy.safeAreaInsets.leading : 0)
                 } action: { edge in
                     titleEdge = edge + (isRegularWidth ? 20 : 16)
                 }
-                // A root with no period row has no header to measure: its top is in view until the content moves
-                // by the height of the inline bar.
                 .onScrollGeometryChange(for: Bool.self) { geometry in
                     geometry.contentOffset.y + geometry.contentInsets.top > 44
                 } action: { _, past in
@@ -225,7 +200,6 @@
         }
     }
 
-    /// Global header frames cross native List hosts; only the root resolves an anchor in its own host.
     nonisolated private struct NativeRootHeaderGeometry: PreferenceKey {
         struct Value {
             var frames: [CGRect] = []
@@ -250,19 +224,14 @@
     }
 
     public extension EnvironmentValues {
-        /// Optional app-level first row inside each root's scrollable content.
         @Entry var nativeRootHeader: AnyView?
     }
 
     extension EnvironmentValues {
-        /// The leading edge of the large title of the root in the scene.
         @Entry var nativeRootTitleEdge: CGFloat?
     }
 
     extension View {
-        /// Gives a root the shared chrome of its destination. A root with a search field passes the presentation
-        /// state of the field, so that the Search item can present it. `mood` sets the colors of the aurora behind
-        /// the page.
         func rootChrome(
             for destination: RootDestination, search: Binding<Bool> = .constant(false), mood: LumenMood = .neutral
         ) -> some View {

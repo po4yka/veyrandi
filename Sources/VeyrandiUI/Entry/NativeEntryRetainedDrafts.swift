@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The saved drafts that Add and Transactions offer to continue. Add shows the first three and All drafts.
     struct NativeEntryRetainedDrafts: View {
         let entry: NativeEntrySession
         let hidden: Bool
@@ -80,7 +79,6 @@
         }
     }
 
-    /// The kind and note of a draft, with the capture method that made it. An untitled draft names its source and day.
     private struct NativeEntryDraftRow: View {
         let draft: NativeEntryDraft
         let hidden: Bool

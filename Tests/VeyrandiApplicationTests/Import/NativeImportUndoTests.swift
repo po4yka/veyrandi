@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Balance lines, possible duplicates, and Undo import on a real book.
 @Suite("Native bank import balance, duplicates, and undo")
 struct NativeImportUndoTests {
     private struct Context {
@@ -28,7 +27,6 @@ struct NativeImportUndoTests {
         }
     }
 
-    /// The fixture opens its accounts on `fixture.day`; these rows fall on that day and later.
     private func context(_ text: String? = nil, name: String = "Bank.csv") throws -> Context {
         let fixture = try NativeEntryFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book

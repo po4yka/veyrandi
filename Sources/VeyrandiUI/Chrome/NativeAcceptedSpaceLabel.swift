@@ -2,7 +2,6 @@ public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
-/// Checked presentation context. This value grants no financial access or execution authority.
 public struct NativeAcceptedSpaceLabel: Hashable, Sendable {
     public let spaceID: SpaceID
     public let storeID: UUID

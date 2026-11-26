@@ -8,7 +8,6 @@ struct NativePlacesReportTests {
         let fixture: NativeRecordFixture
         var events: [LedgerEvent] = []
         var places: [Place] = []
-        /// Each place that a record refers to. The book rejects a record whose place is not in its catalog.
         var catalog: [Place] = []
 
         init() throws { fixture = try NativeRecordFixture() }
@@ -65,7 +64,6 @@ struct NativePlacesReportTests {
 
         let report = try ledger.report()
 
-        // Largest total first; a place is told apart by its identity, and it keeps its address.
         #expect(report.places.map(\.name) == ["Central Market", "Bakery"])
         let first = try #require(report.places.first)
         #expect(first.id == market.id)
@@ -95,7 +93,6 @@ struct NativePlacesReportTests {
         #expect(hidden.filterCategories.isEmpty)
         #expect(hidden.places.map(\.name) == ["Place", "Place"])
         #expect(hidden.places.allSatisfy { $0.address == nil && $0.category == nil && !$0.hasOtherCategories })
-        // One day for both records: the order comes from the identity, not from the 70 and the 30.
         let newestFirst = [market, bakery].map(\.id.rawValue.uuidString).sorted(by: >)
         #expect(hidden.places.map(\.id.rawValue.uuidString) == newestFirst)
         #expect(Set(hidden.places.map(\.location)) == Set(report.places.map(\.location)))
@@ -180,7 +177,6 @@ struct NativePlacesReportTests {
 
         #expect(report.places.map(\.id) == [market.id])
         #expect(report.total?.value == (try amount("10")))
-        // The sheet lists the whole scope, so a filter can change to another value.
         #expect(Set(report.filterCategories.map(\.name)) == ["Food", "Home"])
         #expect(report.filterAccounts.map(\.id) == [ledger.fixture.base.source.id])
     }
@@ -194,7 +190,6 @@ struct NativePlacesReportTests {
         #expect(report.noPlace.count == 1)
     }
 
-    /// A reference to a place that the catalog does not hold keeps the amount: it never drops out of the sum.
     @Test func aPlaceOutsideTheReportStaysUnderNoMapPosition() throws {
         var ledger = try Ledger()
         let missing = try Place(metadata: ledger.fixture.metadata, name: "Gone")

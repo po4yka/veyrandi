@@ -7,10 +7,8 @@ public enum RecordFamily: Hashable, Sendable, CaseIterable {
 public struct CoverageManifest: Hashable, Sendable {
     public let spaces: Set<SpaceID>
     public let families: Set<RecordFamily>
-    /// Drafts are a subset of the source evidence family, so this flag needs that family.
     public let includesDrafts: Bool
     public let excludedReferences: Set<EntityPointer>
-    /// Attachments are covered exactly when the attachments family is listed.
     public var includesAttachments: Bool { families.contains(.attachments) }
 
     public init(
@@ -42,9 +40,6 @@ public enum ExportDestination: Hashable, Sendable {
 public enum TransferState: Hashable, Sendable {
     case preparing, ready, delivering, complete, partial, failed, cancelled, unknown
 
-    /// Allowed moves: preparing to ready, failed or cancelled; ready to delivering, failed or cancelled; delivering to
-    /// complete, partial, failed, cancelled or unknown; partial back to delivering for a reviewed retry; unknown to
-    /// complete, partial, failed or cancelled once the outcome is known. Complete, failed and cancelled are final.
     public func canTransition(to next: Self) -> Bool {
         switch self {
         case .preparing: [.ready, .failed, .cancelled].contains(next)
@@ -88,7 +83,6 @@ public struct ExportJob: Hashable, DomainEntity {
         self.state = state
     }
 
-    /// Returns the job in the next state with an advanced revision, or throws when the move is not allowed.
     public func advancing(to next: TransferState) throws -> Self {
         guard state.canTransition(to: next) else {
             throw DomainValidationError.invalidState("transfer transition")
@@ -123,7 +117,6 @@ public struct EncryptedArchiveDescriptor: Hashable, DomainEntity {
     public let manifest: CoverageManifest
     public let payload: ProtectedPayload
     public let createdAt: Date
-    /// The archive format is the format of its protected payload, so the two cannot disagree.
     public var formatID: String { payload.formatID }
 
     public init(

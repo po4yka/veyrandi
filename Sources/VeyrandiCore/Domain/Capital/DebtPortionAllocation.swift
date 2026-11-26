@@ -1,10 +1,6 @@
-/// Converts a foreign payment once and allocates the rounded total across its portions.
 enum DebtPortionAllocation {
     private static let order: [DebtSettlementPortion] = [.principal, .interest, .fees]
 
-    /// The total converts once to `target` at minor-unit precision (half-even). The rounded total is shared by
-    /// largest remainder of the exact portion conversions. Equal remainders go to principal, interest, then fees.
-    /// Per-portion half-even rounding gives the same result whenever those roundings already add up to the total.
     static func allocate(
         sources: [DebtSettlementPortion: Money], target: Currency, rate: ExchangeRateBasis?
     ) throws -> [DebtSettlementPortion: Money] {

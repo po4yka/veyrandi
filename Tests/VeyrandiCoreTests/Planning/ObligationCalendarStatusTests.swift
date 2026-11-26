@@ -42,7 +42,6 @@ struct ObligationCalendarStatusTests {
         #expect(item.paid.amount.isZero)
         #expect(item.remaining == obligation.terms.due)
         #expect(item.status == .unpaid)
-        // Owner decision 1: coverage above a corrected record pays nothing and is named.
         let lowered = try ObligationCalendar.status(
             obligation: obligation, coverage: [payment],
             actuals: CalendarActuals(available: [actual: Money("50", currency: .eur)], dates: [actual: future]),
@@ -72,7 +71,6 @@ struct ObligationCalendarStatusTests {
         #expect(after.paid == (try Money("30", currency: .eur)))
         #expect(after.status == .partial)
         #expect(after.inactiveCoverage == [second.id])
-        // Coverage of a record that does not exist is still an error.
         let keptAmount = try #require(amounts[kept])
         #expect(throws: DomainValidationError.missingReference("actual coverage basis")) {
             try ObligationCalendar.status(

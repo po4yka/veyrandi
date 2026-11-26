@@ -38,8 +38,6 @@ public enum EvidenceMatchingEngine {
                 records: records, identityGroups: groups, candidates: candidates, notFingerprintable: unlisted))
     }
 
-    /// A review key is the stable identity of an observation, else its own id.
-    /// A decision keyed this way survives a provider refresh.
     private enum ReviewKey: Hashable {
         case identity(EvidenceStableIdentity)
         case evidence(EntityID<SourceEvidence>)
@@ -49,7 +47,6 @@ public enum EvidenceMatchingEngine {
         evidence.externalIdentity.map { .identity(EvidenceStableIdentity($0)) } ?? .evidence(evidence.id)
     }
 
-    /// Unordered pairs of review keys that one decision names together.
     private static func decidedPairs(
         _ decisions: [MatchDecision], keys: [EntityID<SourceEvidence>: ReviewKey]
     ) -> Set<Set<ReviewKey>> {
@@ -69,7 +66,6 @@ public enum EvidenceMatchingEngine {
         let separated: Set<Set<ReviewKey>>
     }
 
-    /// Pairs come from the identity and fingerprint buckets, in the order of the sorted evidence.
     private static func scan(
         _ active: [SourceEvidence], records: EvidenceMatchingRecords, spaceID: SpaceID,
         review: ReviewState, maximumCandidates: Int
@@ -127,7 +123,6 @@ public enum EvidenceMatchingEngine {
         }
     }
 
-    /// Orders observations by instant, then external revision (nil first), then id, so the latest comes last.
     private static func observedBefore(_ first: SourceEvidence, _ second: SourceEvidence) -> Bool {
         let left = (first.observation.observedAt, first.externalIdentity?.externalRevision ?? "")
         let right = (second.observation.observedAt, second.externalIdentity?.externalRevision ?? "")
@@ -140,7 +135,6 @@ public enum EvidenceMatchingEngine {
         [identity.sourceID, identity.sourceAccountID, identity.externalID]
     }
 
-    /// Called only for a pair that shares a stable identity or a fingerprint.
     private static func candidateBasis(
         _ first: SourceEvidence, _ second: SourceEvidence, merchants: [EntityID<SourceEvidence>: String]
     ) -> EvidenceCandidateBasis {
@@ -199,7 +193,6 @@ public enum EvidenceMatchingEngine {
 }
 
 extension EvidenceMatchingEngine {
-    /// A separate decision names a pair; one evidence item has one event; no pair is both separated and matched.
     fileprivate static func requireConsistent(_ decisions: [MatchDecision]) throws {
         var events: [EntityID<SourceEvidence>: ScopedReference<LedgerEvent>] = [:]
         var matchedPairs: Set<Set<EntityID<SourceEvidence>>> = []

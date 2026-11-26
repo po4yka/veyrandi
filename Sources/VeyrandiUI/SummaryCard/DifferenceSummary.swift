@@ -1,14 +1,11 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The period of a Difference card. The owner computes the timing from its clock; the card reads no clock.
 public struct DifferencePeriod: Hashable, Sendable {
     public enum Timing: Hashable, Sendable { case past, inProgress, future }
 
     public let start: Date
-    /// The last day of the period, inclusive.
     public let end: Date
-    /// The calendar of the space. Its time zone places the dates.
     public let calendar: Calendar
     public let timing: Timing
 
@@ -21,11 +18,9 @@ public struct DifferencePeriod: Hashable, Sendable {
     }
 }
 
-/// Cash flow totals of one period, prepared by the owner. The card does no financial arithmetic.
 public struct DifferenceTotals: Hashable, Sendable {
     public struct Side: Hashable, Sendable {
         public let amount: Money
-        /// The side contains a record converted at an accepted older rate.
         public let isEstimated: Bool
 
         public init(amount: Money, isEstimated: Bool = false) {
@@ -59,11 +54,8 @@ public struct DifferenceTotals: Hashable, Sendable {
     }
 
     public let difference: Money
-    /// Nil when the period has no income record.
     public let income: Side?
-    /// Nil when the period has no expense record.
     public let expense: Side?
-    /// The categories with the largest expense, in name order; more than one on a tie.
     public let largest: [Share]
     public let missingRates: MissingRates?
 
@@ -78,7 +70,6 @@ public struct DifferenceTotals: Hashable, Sendable {
     }
 }
 
-/// Everything the Difference card shows, supplied by its owner.
 public struct DifferenceSummary: Hashable, Sendable {
     public enum Phase: Hashable, Sendable {
         case loading
@@ -87,7 +78,6 @@ public struct DifferenceSummary: Hashable, Sendable {
     }
 
     public let period: DifferencePeriod
-    /// The reporting currency.
     public let currency: Currency
     public let isHidden: Bool
     public let phase: Phase

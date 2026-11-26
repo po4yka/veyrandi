@@ -74,7 +74,6 @@ struct SystemSurfaceSnapshotFileTests {
             Issue.record("The fixture gives content.")
             return
         }
-        // The file stores whole seconds.
         let decoded = try SystemSurfaceSnapshotFile.decode(SystemSurfaceSnapshotFile.encode(snapshot))
         #expect(decoded == snapshot)
         let container = URL(fileURLWithPath: "/container", isDirectory: true)

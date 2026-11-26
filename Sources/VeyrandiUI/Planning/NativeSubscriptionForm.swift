@@ -176,7 +176,6 @@
             }
             do {
                 focus = nil
-                // The example book reads a fixed day, so its instant follows that day.
                 let instant = NativeFinancialDay.instant(referenceDate)
                 let plan = try fields.plan(locale: inputLocale, at: instant)
                 let review = try NativeSubscriptionPreparation.prepare(

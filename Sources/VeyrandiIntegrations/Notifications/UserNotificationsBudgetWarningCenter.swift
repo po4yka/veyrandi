@@ -2,13 +2,10 @@ public import Foundation
 import UserNotifications
 public import VeyrandiApplication
 
-/// Sends budget warnings at once, each one only once: the center remembers the identifiers that it sent. A later
-/// period has a new identifier, so the same envelope can warn again in the next period.
 public protocol NativeBudgetWarningCenter: Sendable {
     func send(_ warnings: [SystemSurfaceBudgetWarning], locale: Locale) async throws
 }
 
-/// Real local OS delivery of budget warnings. An accepted request is not delivery evidence.
 public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
     private let namespace: UUID?
     private let sent: NativeSentBudgetWarnings
@@ -26,8 +23,6 @@ public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
         self.system = system
     }
 
-    /// A warning is remembered only after the system accepted it, so a failed or refused send tries again. One call
-    /// sends no more than the share of the notification budget; the next call sends the others.
     public func send(_ warnings: [SystemSurfaceBudgetWarning], locale: Locale) async throws {
         let new = warnings.filter { !sent.contains($0.id) }
         guard !new.isEmpty else { return }
@@ -49,7 +44,6 @@ public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
     }
 }
 
-/// Removes details that the app previously handed to Notification Center.
 public enum NativeFinancialNotificationPrivacy {
     static let detailKey = "veyrandi.disclosesFinancialDetails"
 

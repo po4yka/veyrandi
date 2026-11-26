@@ -4,7 +4,6 @@ import VeyrandiApplication
 
 @testable import VeyrandiIntegrations
 
-/// Keys in memory for client tests.
 actor NativeAIMemoryKeys: NativeAIKeyStore {
     private var keys: [NativeAIProvider: String]
     init(_ keys: [NativeAIProvider: String] = [:]) { self.keys = keys }
@@ -13,7 +12,6 @@ actor NativeAIMemoryKeys: NativeAIKeyStore {
     func remove(for provider: NativeAIProvider) { keys[provider] = nil }
 }
 
-/// Hands out scripted responses in order; the last one repeats.
 final class ResponseQueue: @unchecked Sendable {
     private let lock = NSLock()
     private var responses: [SecureHTTPResponse]

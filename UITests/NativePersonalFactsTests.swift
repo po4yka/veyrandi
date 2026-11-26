@@ -1,6 +1,5 @@
 import XCTest
 
-/// Task 4.4a: Personal facts open only from Settings › Privacy, and the hub holds only parts that work today.
 @MainActor
 final class NativePersonalFactsTests: XCTestCase {
     func testPrivacyOpensTheSmallPersonalFactsHub() {
@@ -9,7 +8,6 @@ final class NativePersonalFactsTests: XCTestCase {
         let equivalents = app.shellElement("native.personalFacts.equivalents")
         XCTAssertTrue(equivalents.waitForExistence(timeout: shellTimeout), "The hub must offer the equivalents.")
         attach("Personal facts hub", app: app)
-        // The statistics session adds the income comparison, the saved facts, and the sources (85bf95a0).
         let rows = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.personalFacts.")
         ).allElementsBoundByIndex.map(\.identifier)
@@ -32,7 +30,6 @@ final class NativePersonalFactsTests: XCTestCase {
         returnToSettingsRoot(in: app)
         closeShellSheet(in: app)
 
-        // Analytics has no Personal facts row.
         selectShellRoot(.analytics, in: app)
         XCTAssertTrue(app.segmentedControls["native.analytics.range"].waitForExistence(timeout: shellTimeout))
         for _ in 0..<12 { app.swipeUp() }

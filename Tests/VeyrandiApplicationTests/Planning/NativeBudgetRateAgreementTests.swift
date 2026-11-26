@@ -2,8 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Every figure of one budget converts foreign-currency spending at the same rates, so the pace, the lead, the bar,
-/// and the envelopes agree.
 struct NativeBudgetRateAgreementTests {
     @Test func theLeadTheBarAndTheEnvelopesConvertAsThePaceDoes() throws {
         let fixture = try NativeBudgetPaceFixture()
@@ -34,7 +32,6 @@ struct NativeBudgetRateAgreementTests {
             budget, period: period, read: read, cutoff: today, rates: [rate])
         #expect(envelopes.first?.spent == (try fixture.eur("50")))
 
-        // Without a rate every figure is unavailable, never a partial amount.
         #expect(NativePlanningLead.make(read: read, today: today) == nil)
         #expect(NativeBudgetBarShares.rows(read: read, today: today)[budget.budget.id]?.spent == nil)
         #expect(

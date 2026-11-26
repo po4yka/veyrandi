@@ -172,7 +172,6 @@ struct ConnectionRecordsTests {
         }
         let before = try checkpoint(.transactions, generation: Revision(1))
         try before.requireCurrent(generation: Revision(1))
-        // A dataset was added, so the host moved the connection to generation 2.
         #expect(throws: DomainValidationError.conflict) { try before.requireCurrent(generation: Revision(2)) }
         try checkpoint(.balances, generation: Revision(2)).requireCurrent(generation: Revision(2))
     }
@@ -190,7 +189,6 @@ struct ConnectionRecordsTests {
         }
         #expect(try FeedProgress(batchStartCursor: "start", acceptance: .staged).stagedPageCursor == nil)
         #expect(try FeedProgress(stagedPageCursor: "page-1", acceptance: .staged).batchStartCursor == nil)
-        // A cursorless snapshot source has nothing to resume from, so a complete batch needs no cursor.
         #expect(try FeedProgress(acceptance: .complete).finalCursor == nil)
         #expect(
             try FeedProgress(batchStartCursor: "start", finalCursor: "done", acceptance: .complete).finalCursor

@@ -14,16 +14,13 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.colorSchemeContrast) private var contrast
         @State private var creating = false
-        /// The ink on the tint fill; a disabled button keeps the system disabled style.
         private var enabledInk: AnyShapeStyle {
             content?.value == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(ShellTint.ink(for: palette))
         }
-        /// A label on two or more lines needs a rounded rectangle; a capsule clips its corners.
         private var buttonShape: ButtonBorderShape {
             textSize.isAccessibilitySize ? .roundedRectangle(radius: Lumen.innerRadius) : .capsule
         }
         var showsTitle = true
-        /// Analytics marks the insight New until its page opens.
         var marksNew = false
 
         var body: some View {
@@ -38,7 +35,6 @@
                 if let work = content?.value?.workInsight {
                     workCard(work)
                 } else {
-                    // The dashed bar previews the fact that the setup adds; it carries no value.
                     LumenInsightSegments(fraction: nil)
                     Text.shell("Compare a purchase price with your net earnings and paid hours.")
                         .foregroundStyle(OverviewColors.secondaryLabel)
@@ -56,8 +52,6 @@
             .sheet(isPresented: $creating) { NativeOverviewWorkInsightEditor(original: nil) }
         }
 
-        /// The card body is the native link to the insight. It leads with the answer and ends with its route, a
-        /// quiet row in the tint. "Ask about this" is a separate native button in a second row below it.
         @ViewBuilder private func workCard(_ work: NativeOverviewWorkInsight) -> some View {
             VStack(alignment: .leading, spacing: 0) {
                 NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
@@ -79,7 +73,6 @@
                     .contentShape(.rect)
                 }
                 .buttonStyle(.lumenPress)
-                // The card is the link; a List would add a second chevron outside it.
                 .navigationLinkIndicatorVisibility(.hidden)
                 .accessibilityIdentifier("native.overview.insight.open")
                 Divider().padding(.top, 16)
@@ -87,12 +80,9 @@
             }
         }
 
-        /// The route of the card: the caption in the tint on a soft wash of the tint, not a solid fill. The wash
-        /// gives the caption a margin around its glyphs and a target at least 44 pt high.
         private var openRow: some View {
             Text.shell("Open the insight")
                 .font(.body.weight(.medium))
-                // Increase Contrast makes the wash stronger, so the caption takes the label ink there.
                 .foregroundStyle(contrast == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 16).padding(.vertical, 12)
@@ -104,7 +94,6 @@
                 .accessibilityElement(children: .combine)
         }
 
-        /// The shape of the wash: a capsule, or a rounded rectangle for a caption on two lines.
         private var buttonShapeFill: AnyShape {
             textSize.isAccessibilitySize
                 ? AnyShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous)) : AnyShape(Capsule())
@@ -128,7 +117,6 @@
 
     struct NativeOverviewWorkValues: View {
         let work: NativeOverviewWorkInsight
-        /// The detail states the share of the net pay as its summary sentence; the Overview card keeps the line.
         var sentence = false
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -165,7 +153,6 @@
         }
 
         private func formatted(_ shown: QuantizedDecimal, spoken: Bool = false, percent: Bool = false) -> String {
-            // The percent style places the sign for the locale; Russian keeps the narrow no-break space of DESIGN.md.
             let value =
                 percent
                 ? (shown.value.decimalValue / 100).formatted(.percent.locale(locale).precision(.fractionLength(0...2)))
@@ -192,7 +179,6 @@
                             name: work.name, cost: work.cost,
                             share: incomeEquivalent.map { formatted($0, percent: true) })
                     } else {
-                        // The answer leads: the hours, then their share of the pay; the bar shows that share.
                         VStack(alignment: .leading, spacing: 4) {
                             hoursReadout(shown)
                             if let incomeEquivalent { shareLine(incomeEquivalent) }
@@ -208,7 +194,6 @@
             }
         }
 
-        /// The share of the net pay: the percent in the ink and the words in the secondary ink.
         private func shareLine(_ incomeEquivalent: QuantizedDecimal) -> some View {
             let shown = formatted(incomeEquivalent, percent: true)
             let spoken = formatted(incomeEquivalent, spoken: true, percent: true)
@@ -249,7 +234,6 @@
         }
 
         func hoursNumber(_ shown: QuantizedDecimal) -> some View {
-            // The Double is an animation hint only; the text stays exact.
             let hint = NSDecimalNumber(decimal: shown.value.decimalValue).doubleValue
             return Text(verbatim: formatted(shown)).tracking(VeyrandiTypography.tracking(.hero, scale: heroScale))
                 .font(VeyrandiTypography.font(.hero)).monospacedDigit()

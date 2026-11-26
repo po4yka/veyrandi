@@ -1,4 +1,3 @@
-/// Product identity shared by the native app shells.
 public enum AppIdentity {
     public static let name = "Veyrandi"
     public static let developer = "po4yka"

@@ -1,6 +1,5 @@
 import VeyrandiCore
 
-/// Renderer-only numbers. Financial labels keep their own exact money formatting.
 enum OverviewChartGeometry {
     struct Flow {
         let incomeShare: Double
@@ -12,7 +11,6 @@ enum OverviewChartGeometry {
         quantity.flatMap { number($0.value) }
     }
 
-    /// The diameter describes the circle's centerline, after the view's padding.
     static func progressRingTrim(fraction: Double, diameter: Double, lineWidth: Double) -> Double {
         guard fraction.isFinite, diameter.isFinite, diameter > 0, lineWidth.isFinite, lineWidth > 0 else { return 0 }
         let circumference = Double.pi * diameter
@@ -49,8 +47,6 @@ enum OverviewChartGeometry {
         } catch { return nil }
     }
 
-    /// Components may each have 4096 digits even when their quotient is small. Convert only
-    /// bounded leading significands and their relative exponent, never infinity divided by infinity.
     private static func number(_ value: ExactRational) -> Double? {
         if value.isZero { return 0 }
         let numerator = value.canonicalNumerator

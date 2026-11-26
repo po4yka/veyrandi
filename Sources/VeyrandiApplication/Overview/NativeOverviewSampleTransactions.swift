@@ -22,7 +22,6 @@ extension NativeOverviewSampleLedger {
             (16, "39.70", 4), (18, "8.33", 4), (22, "18.13", 5),
             (15, "39.37", 6), (24, "12.47", 6),
         ]
-        // Synthetic places: two with a map position, one without. The category of a record selects its place.
         let market = try Place(
             id: .init(id(95)), metadata: metadata, name: "Central Market",
             location: GeoLocation(latitude: 41.7105, longitude: 44.7935), address: "Station Square 1")
@@ -48,7 +47,6 @@ extension NativeOverviewSampleLedger {
                         id: .init(id(103 + index * 4)), metadata: metadata, component: reference,
                         amount: amount, category: .init(spaceID: dataset.scope.spaceID, id: categories[category].id)))
             }
-            // The latest records stay without a place, so a person sees how to add one.
             let place = entry.0 < 24 ? entry.2.flatMap { places[$0] } : nil
             let event = try LedgerEvent(
                 id: .init(id(100 + index * 4)), metadata: metadata,

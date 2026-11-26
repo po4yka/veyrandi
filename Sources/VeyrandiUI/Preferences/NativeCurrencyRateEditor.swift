@@ -56,8 +56,6 @@
         var body: some View {
             NavigationStack {
                 form
-                    // A new rate starts on the day of the book: the example has its own today, and a rate dated
-                    // after it would not apply there.
                     .onAppear {
                         guard selection.day == nil, date == originalDate, let referenceDate,
                             let today = NativeFinancialDay.current(referenceDate).flatMap(NativeFinancialDay.display)

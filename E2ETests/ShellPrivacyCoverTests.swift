@@ -3,7 +3,6 @@ import UIKit
 import Vision
 import XCTest
 
-/// Drives SpringBoard to inspect the real app-switcher snapshot of the installed application.
 @MainActor
 final class ShellPrivacyCoverTests: XCTestCase {
     func testRootPrivacyCoverInTheAppSwitcher() async throws {
@@ -121,7 +120,6 @@ final class ShellPrivacyCoverTests: XCTestCase {
             try captureCard(in: app, checkpoint: "Hidden Add chooser · cycle \(cycle)").assertCover()
             restore(app)
             XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
-            // The chooser is scrolled to the draft; Manual is at its top.
             let manual = app.buttons["native.entry.manual"]
             for _ in 0..<12 where !manual.exists || !manual.isHittable { slowDrag(in: app, from: 0.4, to: 0.6) }
             XCTAssertTrue(manual.isHittable)
@@ -162,7 +160,6 @@ final class ShellPrivacyCoverTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-auth", "authenticated"])
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let privacy = app.buttons["native.settings.privacy"]
-        // The settings list creates a row only when it scrolls into view.
         for _ in 0..<8 where !(privacy.exists && privacy.isHittable) { app.swipeUp() }
         XCTAssertTrue(privacy.waitForExistence(timeout: shellTimeout))
         privacy.tap()
@@ -196,7 +193,6 @@ final class ShellPrivacyCoverTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.add", in: app)
         let visible = try captureCard(in: app, checkpoint: "Add chooser with amounts shown")
-        // Vision can include the adjacent keyboard glyph in the same observation as Manual.
         XCTAssertTrue(
             visible.phrases.contains { $0.split(whereSeparator: \.isWhitespace).contains("Manual") },
             "The positive control must read the actual Add chooser.")
@@ -249,10 +245,8 @@ final class ShellPrivacyCoverTests: XCTestCase {
 
 @MainActor
 extension ShellPrivacyCoverTests {
-    /// Drafts follow every method row, so on a half-height chooser they start below the fold and are not realized.
     private func revealDraft(_ draft: XCUIElement, in app: XCUIApplication) -> Bool {
         let chooser = app.shellElement("native.entry.chooser")
-        // Slow drags stop where they end; a swipe keeps moving and can carry the draft past the window.
         for _ in 0..<12 where !draft.exists || !draft.isHittable {
             XCTAssertTrue(chooser.exists)
             slowDrag(in: app, from: 0.65, to: 0.45)
@@ -274,7 +268,6 @@ extension ShellPrivacyCoverTests {
         finishAddInput(in: app)
         let note = app.textFields["native.entry.note"]
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
-        // The form has grown, so the note starts below the Save footer, where a tap gives it no focus.
         let save = app.buttons["native.entry.save"]
         for _ in 0..<8 where !note.isHittable || note.frame.maxY > save.frame.minY {
             slowDrag(in: app, from: 0.6, to: 0.45)
@@ -296,7 +289,6 @@ extension ShellPrivacyCoverTests {
     private func assertShownAddForm(in app: XCUIApplication) {
         XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["New record"].exists)
-        // The lazy form builds only the rows near the visible part: reveal the note, then the top rows.
         let note = app.textFields["native.entry.note"]
         for _ in 0..<8 where !note.exists { slowDrag(in: app, from: 0.6, to: 0.45) }
         XCTAssertEqual(note.value as? String, "Synthetic private note")
@@ -319,7 +311,6 @@ extension ShellPrivacyCoverTests {
         XCTAssertFalse((amount.value as? String ?? "").contains("12.50"))
         XCTAssertFalse(app.textFields["native.entry.note"].exists)
         let kind = app.shellElement("native.entry.kind")
-        // The note was scrolled into view, so the lazy form can drop the top row; slow drags bring it back.
         for _ in 0..<8 where !kind.exists { slowDrag(in: app, from: 0.4, to: 0.55) }
         let spokenKind = kind.label + " " + (kind.value as? String ?? "")
         XCTAssertTrue(spokenKind.contains("Record type"))
@@ -371,10 +362,6 @@ extension ShellPrivacyCoverTests {
         start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.5)
     }
 
-    /// The system card AX frame excludes SpringBoard's app-name label above the snapshot. Its identifier includes
-    /// the app bundle and a scene identifier, so neither another card nor the external title can satisfy the query.
-    /// The cover also applies to an inactive scene. The app switcher does not require XCTest to report the app as
-    /// background, so capture waits for the actual system container and visible card instead of an app-state enum.
     private func captureCard(
         in app: XCUIApplication, checkpoint: String, titleRegion: CGRect? = nil
     ) throws -> SwitcherImageInspection {

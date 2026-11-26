@@ -17,7 +17,6 @@
         let read: FinancialEngineRead
     }
 
-    /// A card and its detail share this bounded read-only background projection.
     struct NativeOverviewTripCostView<Content: View>: View {
         let trip: NativeOverviewTrip?
         let attempt: UInt

@@ -2,8 +2,6 @@ import Observation
 import SwiftUI
 import VeyrandiUI
 
-/// The services of this device that do not belong to one book: the nightly backup, file sync, and the inbox of
-/// bank messages and shared text. The example book has none of them.
 @MainActor @Observable
 final class NativeDeviceServices {
     private(set) var automaticBackup: NativeAutomaticBackupSession?
@@ -17,7 +15,6 @@ final class NativeDeviceServices {
         }
         automaticBackup = NativeAutomaticBackupSession(service: NativeAutomaticBackupComposition.service(configuration))
         fileSync = NativeAutomaticBackupComposition.fileSync(configuration)
-        // An isolated test store has its own folders and reads no message of the device.
         readsMessages = configuration.isolatedNamespace == nil
         if readsMessages { Task { await automaticBackup?.runIfDue() } }
     }

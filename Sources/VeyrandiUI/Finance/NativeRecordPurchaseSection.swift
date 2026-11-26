@@ -3,9 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// A purchase on its record page: a question for each matching decision, the confirmed decision with its
-    /// difference, and the "Worth it?" answer with the return date. A match is never proof, so nothing links until the
-    /// person confirms it.
     struct NativeRecordPurchaseSection: View {
         let event: LedgerEvent
         @Binding var reviewing: NativeReviewablePurchase?

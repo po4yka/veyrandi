@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiApplication
 
-/// Stores the system surface choices as JSON in the standard defaults, like the app-lock preference.
 enum SystemSurfacePreferenceStore {
     static func read(namespace: UUID?) -> SystemSurfacePreferences {
         guard let data = UserDefaults.standard.data(forKey: key(namespace: namespace)),

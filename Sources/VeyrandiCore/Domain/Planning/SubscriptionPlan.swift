@@ -1,4 +1,3 @@
-/// One accepted noncash subscription owner. Recurrence, access and actual payments remain distinct.
 public struct SubscriptionPlan: Hashable, Sendable {
     public let subscription: Subscription
     public let rule: RecurrenceRule

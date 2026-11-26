@@ -1,7 +1,6 @@
 import CoreGraphics
 import XCTest
 
-/// Arranges original Goal fields before their single native focus.
 @MainActor
 enum NativeGoalInputArrangement {
     static func prepareName(aligningName: Bool, in app: XCUIApplication, test: XCTestCase) -> Bool {
@@ -411,7 +410,6 @@ struct NativeGoalAmountDiscovery {
             "Assignment Currency/source-cell/source Button: \(currency.frame)/\(sourceCell.frame)/\(button.frame); "
                 + "source caption: \(sourceCaption.frame); "
                 + "native discovery up requested: \(viewport.height / 2); start/end: \(startPoint)/\(endPoint)")
-        // Assignment declares Currency, source, decimal separator, then amount.
         guard labels.filter({ $0.label == "Currency" }).count == 1, labels.filter({ $0.label == "EUR" }).count == 1,
             button.label == "Funding source, Unassigned pool", button.isEnabled,
             globalSource[0].frame == button.frame, button.frame.minY >= currency.frame.maxY,

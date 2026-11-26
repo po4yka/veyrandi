@@ -1,6 +1,5 @@
 public import Foundation
 
-/// Opaque protected bytes and public format identity. No cryptographic verification occurs here.
 public struct ProtectedPayload: Hashable, Sendable {
     public let formatID: String
     public let bytes: Data
@@ -14,8 +13,6 @@ public struct ProtectedPayload: Hashable, Sendable {
     }
 }
 
-/// Every textual form shows the format identifier and the byte count only, so logs and test output never carry
-/// wrapped key or recovery bytes. `Hashable` and `Equatable` still compare the bytes.
 extension ProtectedPayload: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
     public var description: String { "ProtectedPayload(formatID: \(formatID), \(bytes.count) bytes)" }
     public var debugDescription: String { description }
@@ -49,7 +46,6 @@ public struct DeviceAuthorization: Hashable, DomainEntity {
     }
 }
 
-/// `pending` stands for a rotation that started and has not finished. A pending epoch cannot back a key grant.
 public enum KeyEpochState: Hashable, Sendable {
     case current, pending, retired
 }
@@ -71,8 +67,6 @@ public struct SpaceKeyEpoch: Hashable, DomainEntity {
         self.epochState = epochState
     }
 
-    /// Checks the epochs of one space as a set: one space, unique identifiers and generations, at most one current
-    /// and one pending epoch, retired generations below the current one and a pending generation above it.
     public static func validate(epochs: [SpaceKeyEpoch]) throws {
         guard Set(epochs.map(\.metadata.spaceID)).count <= 1,
             Set(epochs.map(\.id)).count == epochs.count,
@@ -100,8 +94,6 @@ public enum KeyRecipient: Hashable, Sendable {
     }
 }
 
-/// Current local records supplied by the caller, without remote proof. A member is bound to the role grant that
-/// holds its access revision.
 public enum KeyRecipientRecord: Hashable, Sendable {
     case device(DeviceAuthorization)
     case member(SpaceMember, RoleGrant)
@@ -126,7 +118,6 @@ public struct KeyGrantTerms: Hashable, Sendable {
     }
 }
 
-/// The cause of a failed key grant or envelope epoch check. Missing references and expiry keep `DomainValidationError`.
 public enum KeyGrantValidationError: Error, Hashable, Sendable {
     case recipientRevoked, recipientSuspended, recipientInactive, staleAccessRevision
     case epochRetired, epochPending, epochInactive, grantInactive, issuedBeforeEpoch
@@ -150,13 +141,8 @@ public struct KeyGrant: Hashable, DomainEntity {
         self.wrappedMaterial = wrappedMaterial
     }
 
-    /// Allowed clock skew between the device that issues a grant and the record time of its epoch. A grant comes from
-    /// another device clock, so a strict comparison would reject honest grants. This is a conservative round bound,
-    /// not a protocol value.
     static let issueTimeTolerance: TimeInterval = 300
 
-    /// Check local references, epoch, access generation, issue time, and recipient state. Each failure cause has its
-    /// own `KeyGrantValidationError`. This method does not verify encrypted material or remote authorization.
     public func validate(
         epoch: SpaceKeyEpoch, recipient: KeyRecipientRecord, accessRevision: AccessRevision, at instant: Date
     ) throws {
@@ -246,8 +232,6 @@ public struct EnvelopeDescriptor: Hashable, Sendable {
     }
 }
 
-/// Why a caller checks an envelope against its epoch. A write needs the current epoch. A historical read may use a
-/// retired epoch, because old envelopes keep the epoch that sealed them.
 public enum EnvelopePurpose: Hashable, Sendable {
     case write, historicalRead
 }

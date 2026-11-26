@@ -2,15 +2,12 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// Builds one ledger command for the ready rows of a preview: the new accounts with a zero opening balance, the new
-/// groups and categories, then one record for each row. The selection commits as a whole or not at all.
 public struct NativeImportCommand {
     let file: NativeImportFile
     let preview: NativeImportPreview
     let book: LedgerBook
     let metadata: RecordMetadata
     let instant: Date
-    /// The zone of today, the first possible date of a repeating payment, and of the payment schedules.
     let timeZone: TimeZone
 
     // swiftlint:disable:next function_parameter_count
@@ -29,20 +26,16 @@ public struct NativeImportCommand {
             [book.spaceID.rawValue.uuidString, file.digest, deviceID.uuidString]
             + [String(instant.timeIntervalSinceReferenceDate), String(reflecting: operations)]
         let digest = SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
-        // The operation identity follows the payload, so a prepared import keeps one identity across retries.
         let operationID = NativeImportIdentity.uuid([
             book.spaceID.rawValue.uuidString, file.digest, "operation", digest,
         ])
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest), operations: operations,
             authorDeviceID: deviceID, detailedHistory: true)
-        // Exercise all Core rules before the review is kept. The repository repeats them at acceptance.
         _ = try book.applying(command, at: instant)
         return command
     }
 
-    /// Accounts, groups, categories, and parts of a record are new for each prepared command, so an earlier import
-    /// of the same file never names them. Records keep the file-derived identity that finds duplicates.
     func id<Entity>(_ role: String, _ key: String) -> EntityID<Entity> {
         let instant = String(instant.timeIntervalSinceReferenceDate)
         return .init(NativeImportIdentity.uuid([book.spaceID.rawValue.uuidString, file.digest, role, key, instant]))
@@ -78,7 +71,6 @@ public struct NativeImportCommand {
     ) {
         var operations: [LedgerCommandOperation] = []
         var groups: [String: ScopedReference<VeyrandiCore.Category>] = [:]
-        // Each new category takes the next color after the ones before it in this import.
         var colors = book.catalog.categories.filter(\.metadata.state.isActive).map(\.color)
         func nextColor() -> CategoryColor {
             let color = CategoryColor.next(after: colors)

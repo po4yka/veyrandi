@@ -3,7 +3,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// A subscription can store one expense category (owner decision 2026-11-08).
 struct NativeSubscriptionCategoryTests {
     private struct Book {
         let fixture: NativeLedgerFixture

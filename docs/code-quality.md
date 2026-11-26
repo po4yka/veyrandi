@@ -53,9 +53,9 @@ section and the token to use.
 | `native_gradient` | A SwiftUI gradient type, `Gradient(`, `.conicGradient(` or `.gradient` | A gradient directly in `.mask`: the alpha masks of the 2026-10-12 and 2026-10-17 owner decisions |
 | `native_color_literal` | `Color(red:`, `Color(.sRGB`, `Color(hex:`, `UIColor(red:`, `#colorLiteral` | `*+Previews.swift` sample data |
 | `native_shadow` | `.shadow(` | None; the sticker modifier gets an exemption when it exists |
-| `native_surface_material` | `.glassEffect(`, a system material fill such as `.regularMaterial` or `Material.thin`, or `.bar` as the first argument of a call, such as `.background(.bar)` (DESIGN.md section 9, Surfaces, glass, and light) | `Sources/VeyrandiUI/DesignSystem`, which owns the veil and the floating glass surface; four edge bars with a suppression and its reason, until pushed pages and sheets move to the surface layers |
+| `native_surface_material` | `.glassEffect(`, a system material fill such as `.regularMaterial` or `Material.thin`, or `.bar` as the first argument of a call, such as `.background(.bar)` (DESIGN.md section 9, Surfaces, glass, and light) | `Sources/VeyrandiUI/DesignSystem`, which owns the veil and the floating glass surface; four edge bars with a suppression, until pushed pages and sheets move to the surface layers |
 | `native_repeat_forever` | `.repeatForever(` | None; a loop that a workflow state starts and stops uses `phaseAnimator` or a `TimelineView` |
-| `native_spacing_scale` | `.padding(` with a value outside the scale 4, 8, 12, 16, 20, 24, 28, 32 (DESIGN.md section 9) | An inset that follows a stroke or mark size, with a `swiftlint:disable:next` reason |
+| `native_spacing_scale` | `.padding(` with a value outside the scale 4, 8, 12, 16, 20, 24, 28, 32 (DESIGN.md section 9) | An inset that follows a stroke or mark size, with a `swiftlint:disable:next` suppression |
 | `native_bare_scale_transition` | A scale transition that does not start from a `Motion` value, also in a ternary, an `AnyTransition` value or `ScaleTransition(` | None |
 | `native_ease_in` | `.easeIn` or `.curveEaseIn` as a whole token | None |
 | `native_animation_without_value` | A modifier `.animation(` with no `value:` and no `body` closure | `TimelineView(.animation(...))`; a binding (`$flag.animation(`) and a transition (`.opacity.animation(`), which take no `value:` |
@@ -65,7 +65,7 @@ Asset catalogs hold the generated colors, so no Swift file needs a color
 exemption. `SwiftUI.AnyTransition.scale` starts at a scale of 1e-5 in the iOS 27
 SDK interface, so `.scale(Motion.menuFrom)` is the start that DESIGN.md section
 10 allows. For a value that has no token yet, use one named
-`swiftlint:disable:next` with the reason in an adjacent comment.
+`swiftlint:disable:next`, and give the reason in the commit message.
 `tools/tests/test_code_quality.py` runs each rule on hits, clean code and the
 exempt paths. The rule ideas are adapted, with new patterns and text, from
 [expo/skills](https://github.com/expo/skills/blob/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-design-system/references/native-slop.md)
@@ -120,8 +120,8 @@ errors instead of force unwrap/cast/try.
 Prefer a smaller responsibility, a named view component, or a behavior helper
 when a budget is exceeded. Do not scatter code across arbitrary extensions or
 increase a global limit to hide a finding. For a real framework constraint, use
-one named `swiftlint:disable:next <rule>` with the concrete reason in an adjacent
-comment. Keep the suppression local and review it with the change's test evidence.
+one named `swiftlint:disable:next <rule>`, and give the concrete reason in the
+commit message. Keep the suppression local and review it with the change's test evidence.
 A SwiftLint suppression does not disable compiler or formatter safety checks.
 
 ## Semantic analysis

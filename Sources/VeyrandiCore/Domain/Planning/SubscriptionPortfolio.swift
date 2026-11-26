@@ -1,35 +1,26 @@
 import Foundation
 
-/// One live subscription with its normalized costs in its own currency.
 public struct SubscriptionCostLine: Hashable, Sendable {
     public let subscription: EntityID<Subscription>
     public let name: String
     public let kind: SubscriptionKind
-    /// `nil` when the current terms have no price: an unknown price is not a zero.
     public let monthly: Money?
     public let yearly: Money?
 }
 
-/// Two or more live subscriptions of one type.
 public struct SubscriptionOverlap: Hashable, Sendable {
     public let kind: SubscriptionKind
     public let lines: [SubscriptionCostLine]
 }
 
-/// The charging subscriptions of one paying account; `account` is `nil` for subscriptions without one. Totals
-/// stay per currency, so no rate is assumed between currencies.
 public struct SubscriptionExposure: Hashable, Sendable {
     public let account: EntityID<Account>?
     public let lines: [SubscriptionCostLine]
     public let monthlyTotals: [Money]
-    /// Subscriptions whose price is unknown, left out of the totals.
     public let unpriced: Int
 }
 
-/// Usage, overlap, and payment exposure of the live subscriptions of a space (planning-models: Subscription usage
-/// review, Subscription type and overlap, Subscription payment exposure).
 public enum SubscriptionPortfolio {
-    /// A yes answer is asked again after this many days.
     public static let usageIntervalDays = 90
 
     public static func lines(_ plans: [SubscriptionPlan], today: FinancialDate) throws -> [SubscriptionCostLine] {
@@ -56,7 +47,6 @@ public enum SubscriptionPortfolio {
         return try scale(charge, settings.schedule, settings.missingDay, recurrence.anchor)
     }
 
-    /// Live subscriptions without an answer, or with a yes older than the usage interval.
     public static func dueForUsageReview(_ plans: [SubscriptionPlan], today: FinancialDate) -> [SubscriptionPlan] {
         plans.filter { plan in
             guard plan.isLive(on: today) else { return false }
@@ -66,7 +56,6 @@ public enum SubscriptionPortfolio {
         .sorted { $0.subscription.name < $1.subscription.name }
     }
 
-    /// Live subscriptions that the person does not use, with their yearly cost.
     public static func couldSave(_ plans: [SubscriptionPlan], today: FinancialDate) throws -> [SubscriptionCostLine] {
         let unused = Set(plans.filter { $0.subscription.profile.usage?.inUse == false }.map(\.subscription.id))
         return try lines(plans, today: today).filter { unused.contains($0.subscription) }
@@ -93,7 +82,6 @@ public enum SubscriptionPortfolio {
             let left = lhs.flatMap { order.firstIndex(of: $0) } ?? Int.max
             let right = rhs.flatMap { order.firstIndex(of: $0) } ?? Int.max
             if left != right { return left < right }
-            // Groups outside the account list keep a stable order: by account identifier, then no account.
             return (lhs?.rawValue.uuidString ?? "~") < (rhs?.rawValue.uuidString ?? "~")
         }.map { key in
             let group = grouped[key] ?? []

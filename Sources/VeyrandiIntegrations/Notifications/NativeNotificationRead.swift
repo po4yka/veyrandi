@@ -49,7 +49,6 @@ enum NativeNotificationRead {
     }
 }
 
-/// Only state transitions hold the mutex. SDK registration, timer cancellation and resumption do not.
 private final class NativeNotificationReadWait<Value: Sendable>: Sendable {
     private enum Phase {
         case ready
@@ -90,7 +89,6 @@ private final class NativeNotificationReadWait<Value: Sendable>: Sendable {
         if !stored { cancel() }
     }
 
-    /// This claim is the registration boundary; expiration while queued cannot start a later read.
     func claimRegistration() -> Bool {
         state.withLock { state in
             guard case .waiting = state.phase, !state.registrationClaimed else { return false }

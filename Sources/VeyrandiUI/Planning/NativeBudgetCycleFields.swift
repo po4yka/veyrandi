@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The cycle of an expense budget: Repeats with its unit, interval, anchor and horizon, or one cycle of custom
-    /// financial days from the start date through the end date.
     struct NativeBudgetCycleFields: View {
         @Binding var repeats: Bool
         @Binding var unit: BudgetCycleUnit

@@ -16,7 +16,6 @@ struct NativeSourceAccountEvidenceWire: Codable {
     }
 }
 
-/// Sets have a stable array order in the canonical current-format archive.
 struct NativeConnectorEvidenceWire: Codable {
     let connectionID: UUID
     let connectorID: String

@@ -3,14 +3,10 @@ import Testing
 @testable import VeyrandiApplication
 import VeyrandiCore
 
-/// A missing event fails after this time. A wait ends as soon as its event arrives, so only a defect pays this cost,
-/// and a loaded machine does not fail a test.
 let fxEventDeadline: Duration = .seconds(30)
 
-/// Sleeps between polls. A sleep frees the worker thread for the task that the poll waits for.
 func fxPollPause() async { try? await Task.sleep(for: .milliseconds(1)) }
 
-/// A provider whose fetch waits until the test opens the gate. It counts calls and observes cancellation.
 actor GatedProvider: FXRateProvider {
     nonisolated let source: FXSource
     private let table: FXTable
@@ -52,7 +48,6 @@ actor GatedProvider: FXRateProvider {
     var callCount: Int { calls }
     var sawCancellation: Bool { cancelled }
 
-    /// Waits until the provider has `count` calls, or the deadline passes. Returns the observed count.
     func waitForCalls(_ count: Int, deadline: Duration = fxEventDeadline) async -> Int {
         let end = ContinuousClock.now.advanced(by: deadline)
         while calls < count, ContinuousClock.now < end { await fxPollPause() }
@@ -66,7 +61,6 @@ actor GatedProvider: FXRateProvider {
     }
 }
 
-/// A one-shot signal that a test polls with a deadline, so a missing event fails the test instead of hanging it.
 actor Signal {
     private var raised = false
     func raise() { raised = true }
@@ -78,7 +72,6 @@ actor Signal {
 }
 
 struct FXCoalescingTests {
-    /// Waits until `count` readers wait on the shared fetch for `query`. The deadline is only a backstop.
     func waitForWaiters(
         _ service: FXRateService, _ query: FXQuery, count: Int, deadline: Duration = fxEventDeadline
     ) async -> Int {
@@ -158,7 +151,6 @@ struct FXCoalescingTests {
             await finished.raise()
         }
         first.cancel()
-        // The gate is still closed: the cancelled reader must not wait for the shared fetch.
         #expect(await finished.wait())
         #expect(await waitForWaiters(service, query, count: 1) == 1)
         #expect(await provider.sawCancellation == false)

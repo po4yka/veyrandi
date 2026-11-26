@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The retained review and the save failure under the entry form.
     struct NativeEntryStatusSections: View {
         let entry: NativeEntrySession
 

@@ -1,6 +1,5 @@
 import Foundation
 
-/// One visible change of an app version. The keys name String Catalog entries.
 public struct NativeReleaseNote: Hashable, Sendable {
     public let titleKey: String
     public let detailKey: String
@@ -11,7 +10,6 @@ public struct NativeReleaseNote: Hashable, Sendable {
     }
 }
 
-/// The release notes, keyed by app version. A version with no entry has no visible changes.
 public enum NativeReleaseNotes {
     public static let catalog: [String: [NativeReleaseNote]] = ["0.1.0": firstVersion]
 
@@ -49,8 +47,6 @@ public enum NativeReleaseNotes {
 
     public static func notes(for version: String) -> [NativeReleaseNote] { catalog[version] ?? [] }
 
-    /// The notes of every version after `lastSeen` up to `current`, the newest version first. An update that skips
-    /// a version still shows the notes of the skipped one. Without `lastSeen` the notes are those of `current`.
     public static func notes(
         after lastSeen: String?, through current: String,
         in catalog: [String: [NativeReleaseNote]] = NativeReleaseNotes.catalog
@@ -62,7 +58,6 @@ public enum NativeReleaseNotes {
             .flatMap { catalog[$0] ?? [] }
     }
 
-    /// Version numbers compare part by part as numbers, so 0.9.0 is before 0.10.0.
     static func isBefore(_ first: String, _ second: String) -> Bool {
         first.compare(second, options: .numeric) == .orderedAscending
     }

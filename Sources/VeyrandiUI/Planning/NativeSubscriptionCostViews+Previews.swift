@@ -3,9 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The sections of the cost views on the page, from `NativeSubscriptionCostPreviewFixture`: the plan is EUR 368.55,
-    /// the average month EUR 30.7125, and the share of the month is 2 percent of EUR 1378.22 of spending and 1 percent
-    /// of EUR 3410.00 of income. The incomplete plan leaves one price out and shows none of the views.
     private struct CostViewsPreviewHost: View {
         let plan: NativeSubscriptionPlan?
         var share: NativeSubscriptionMonthShare?

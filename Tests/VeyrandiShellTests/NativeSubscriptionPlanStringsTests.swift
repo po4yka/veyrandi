@@ -3,8 +3,6 @@ import Testing
 
 @testable import VeyrandiUI
 
-/// The strings of the Subscription costs page and the price history resolve in both interface languages, and the
-/// count phrases take the plural form of the language. The views build these phrases with the same keys.
 struct NativeSubscriptionPlanStringsTests {
     @Test(
         "The charge count takes the plural form of the language",
@@ -75,7 +73,6 @@ struct NativeSubscriptionPlanStringsTests {
     @Test func theEndOfThePlanDoesNotDoubleThePeriodOfARussianDate() {
         let english = Localizer(locale: englishLocale)("The plan ends on \("24 September 2027").")
         #expect(Localizer.endingOnce(english) == "The plan ends on 24 September 2027.")
-        // A Russian full date ends with the abbreviation "г.", which already ends the sentence.
         let russian = Localizer(locale: russianLocale)("The plan ends on \("24 сентября 2027 г.").")
         #expect(russian == "План заканчивается 24 сентября 2027 г..")
         #expect(Localizer.endingOnce(russian) == "План заканчивается 24 сентября 2027 г.")

@@ -2,9 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The branches of the pace projection that the main scenarios do not reach. Every expected value is calculated by
-/// hand from the amounts of the test. Fixture: `NativeBudgetPaceFixture`, limit EUR 400.00, today 24 September 2026
-/// unless a test says otherwise.
 struct NativeBudgetPaceBranchTests {
     private func makePace(
         _ fixture: NativeBudgetPaceFixture, plan: BudgetPlan, events: [LedgerEvent], today: (Int, Int) = (9, 24)
@@ -14,8 +11,6 @@ struct NativeBudgetPaceBranchTests {
             today: try fixture.day(today.0, today.1))
     }
 
-    /// 450 on the 2nd crosses the limit (a rise from 400 to 450), 30 on the 12th lifts the line from 450 to 480 while
-    /// it stays over, and the open part ends on today. The level between the changes adds no corner.
     @Test func aRiseWhileOverAddsACornerAtTheNewLevelAndTheLastDayEndsThePart() throws {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.plan(limit: "400")
@@ -30,7 +25,6 @@ struct NativeBudgetPaceBranchTests {
         #expect(run.map(\.value) == [400, 450, 450, 480, 480])
     }
 
-    /// With no day before it, a first day over has no rise from the limit: the part starts at the level.
     @Test func aFirstDayOverStartsThePartAtTheLevel() throws {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.plan(limit: "400")
@@ -41,8 +35,6 @@ struct NativeBudgetPaceBranchTests {
         #expect(run.map(\.value) == [450, 450])
     }
 
-    /// 450 on the 2nd (over), a refund of 100 on the 5th (350, under), 100 on the 9th (450, over again), today the
-    /// 12th: the first part ends at the limit on the 5th and a second part starts at the limit on the 9th.
     @Test func aSecondCrossingAfterADropBackStartsASecondPart() throws {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.plan(limit: "400")
@@ -61,7 +53,6 @@ struct NativeBudgetPaceBranchTests {
         #expect(pace.overRuns[1].map(\.value) == [400, 450, 450])
     }
 
-    /// A USD expense has no rate on a EUR budget, so the period is incomplete: no rows and no figures.
     @Test func aForeignExpenseWithoutARateMakesThePaceAndTheBarIncomplete() throws {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.plan(limit: "400")
@@ -78,7 +69,6 @@ struct NativeBudgetPaceBranchTests {
         #expect(bar.remaining == nil)
     }
 
-    /// A budget in the trash has no calculation: the pace is unavailable and the rows list no bar for it.
     @Test func anInactiveBudgetHasNoChartAndNoBar() throws {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.inactivePlan(limit: "400")
@@ -91,8 +81,6 @@ struct NativeBudgetPaceBranchTests {
         #expect(NativeBudgetBarShares.rows(read: read, today: try fixture.day(9, 24)).isEmpty)
     }
 
-    /// An expense on 28 September is after today (24 September): the series has 24 rows, each without spending
-    /// except 3 September, and the total is the EUR 10.00 of that day.
     @Test func aRecordAfterTodayIsNotInTheRowsOrTheTotal() throws {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.plan(limit: "400")

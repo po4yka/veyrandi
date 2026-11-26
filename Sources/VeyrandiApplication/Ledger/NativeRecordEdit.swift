@@ -3,26 +3,21 @@ public import VeyrandiCore
 
 public enum NativeRecordEditChange: Hashable, Sendable {
     case category(ScopedReference<VeyrandiCore.Category>?)
-    /// The record's tags become exactly these.
     case tags(Set<ScopedReference<Tag>>)
-    /// These tags join the record's tags.
     case addTags(Set<ScopedReference<Tag>>)
     case account(ScopedReference<AccountUnit>)
 }
 
-/// Why a selected record keeps its value.
 public enum NativeRecordEditSkip: Hashable, Sendable {
     case transfer, fixedPurpose, typeMismatch, split, currency, alreadySet
 }
 
 public struct NativeRecordEditPlan: Hashable, Sendable {
-    /// `nil` when no selected record changes.
     public let command: LedgerCommand?
     public let changed: [LedgerEvent]
     public let skipped: [EntityID<LedgerEvent>: NativeRecordEditSkip]
 }
 
-/// The in-place fields of the record page and the batch Edit of Select mode share one atomic correction.
 public enum NativeRecordEdit {
     public static func prepare(  // swiftlint:disable:this function_parameter_count
         _ change: NativeRecordEditChange, records: [ScopedReference<LedgerEvent>], book: LedgerBook, deviceID: UUID,
@@ -54,7 +49,6 @@ public enum NativeRecordEdit {
         case skipped(NativeRecordEditSkip)
     }
 
-    /// The change with its catalog entry or account unit checked once against the current book.
     private struct Resolved {
         let change: NativeRecordEditChange
         let category: VeyrandiCore.Category?
@@ -70,7 +64,6 @@ public enum NativeRecordEdit {
                 category = book.catalog.categories.first { $0.id == reference.id && $0.metadata.state.isActive }
                 guard category != nil else { throw DomainValidationError.missingReference("current category") }
             case .tags(let tags), .addTags(let tags):
-                // A tag that was archived later can stay on the record that has it.
                 let ids = Set(records.map(\.id))
                 let kept = Set(book.events.filter { ids.contains($0.id) }.flatMap(\.eventTags))
                 for tag in tags {
@@ -113,7 +106,6 @@ public enum NativeRecordEdit {
             }
         }
 
-        /// Only a record with one expense, income or refund part can change. Other purposes keep their fixed meaning.
         private func skip(_ event: LedgerEvent) -> NativeRecordEditSkip? {
             if event.components.contains(where: { $0.purpose == .transferPrincipal }) { return .transfer }
             let simple = [ComponentPurpose.expense, .income, .refund].contains(event.components[0].purpose)

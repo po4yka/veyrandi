@@ -1,12 +1,10 @@
 import AppIntents
 import Foundation
 // swiftlint:disable:next unused_import
-import SwiftUI  // result(dialog:view:); the analyzer does not see this member import.
+import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 
-/// An expense category of the current month in the snapshot. The identifier is the category UUID, or
-/// "uncategorized" for records without a category.
 struct CategorySpendingEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
         name: LocalizedStringResource("Category", table: "AppIntents"))
@@ -38,8 +36,6 @@ struct CategorySpendingEntity: AppEntity {
     }
 }
 
-/// Offers only the categories of an open snapshot. A locked or unavailable snapshot offers none. While amounts
-/// are hidden it offers every category of the book, so the choices do not show which ones have spending.
 struct CategorySpendingQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [CategorySpendingEntity] {
         Self.categories().filter { identifiers.contains($0.id) }
@@ -57,7 +53,6 @@ struct CategorySpendingQuery: EntityQuery {
     }
 }
 
-/// "How much did I spend on groceries this month?": the recorded expense of one category this month.
 struct CategorySpendingIntent: AppIntent {
     static let title = LocalizedStringResource("Category spending", table: "AppIntents")
     static let description = IntentDescription(

@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Settings > AI analysis > Periodic reviews: the saved reviews of the open space. A review runs only when the
-    /// person taps Generate, through the normal Ask AI request.
     struct NativeAIReviewsPage: View {
         let session: NativeAISettingsSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -56,7 +54,6 @@
         }
     }
 
-    /// A new review, or the name and cadence of a stored one.
     struct NativeAIReviewForm: View {
         let session: NativeAISettingsSession
         let review: NativeAIReviewPolicy?
@@ -106,7 +103,6 @@
                 if let review { try? review.with(name: name, cadence: cadence) } else {
                     try? NativeAIReviewPolicy(spaceID: ledger.spaceID, name: name, cadence: cadence)
                 }
-            // A new review gets its identity here, so a second tap during the save would add a second review.
             guard let value, !saving else { return }
             saving = true
             Task {
@@ -117,7 +113,6 @@
         }
     }
 
-    /// One review: Generate for the current period, or open the run that this period already has.
     struct NativeAIReviewDetail: View {
         let session: NativeAISettingsSession
         let id: UUID

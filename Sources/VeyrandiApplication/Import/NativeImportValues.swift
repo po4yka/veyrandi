@@ -1,17 +1,12 @@
 import Foundation
 public import VeyrandiCore
 
-/// Exact parsing of imported cells. A cell either parses with the chosen convention or the row fails; nothing is
-/// guessed per row.
 public enum NativeImportValues {
-    /// A signed exact amount. The other separator is a group separator; spaces, apostrophes, a leading plus sign,
-    /// a trailing minus sign, and accounting parentheses are accepted. Letters and currency symbols fail.
     public static func amount(_ text: String, decimalSeparator: String) throws -> ExactDecimal {
         var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         var negative = false
         if value.hasPrefix("("), value.hasSuffix(")") {
             value = String(value.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
-            // Accounting parentheses already mean negative; a sign inside them is ambiguous, so the row fails.
             guard !value.hasPrefix("-"), !value.hasPrefix("−"), !value.hasPrefix("+"), !value.hasSuffix("-") else {
                 throw DomainValidationError.invalidValue("import amount")
             }
@@ -24,7 +19,6 @@ public enum NativeImportValues {
         } else if value.hasPrefix("+") {
             value.removeFirst(); signs += 1
         }
-        // Two signs are ambiguous, so the row fails.
         guard signs <= 1 else { throw DomainValidationError.invalidValue("import amount") }
         let punctuationGroup = decimalSeparator == "," ? "." : ","
         let parts = value.components(separatedBy: decimalSeparator)
@@ -46,7 +40,6 @@ public enum NativeImportValues {
         return negative ? try decimal.negated() : decimal
     }
 
-    /// A strict calendar date in the chosen pattern; the formatter is not lenient, so `31.02.2026` fails.
     public static func date(_ text: String, format: String) -> FinancialDate? {
         date(text, formatter: formatter(format))
     }
@@ -71,8 +64,6 @@ public enum NativeImportValues {
         return try? FinancialDate(year: year, month: month, day: day)
     }
 
-    /// Every date pattern that reads every filled cell, in the order of the map step. The formatter takes any
-    /// separator, so `03/04/2026` also fits `dd.MM.yyyy`.
     public static func dateFormats(for values: [String]) -> [String] {
         let filled = values.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         guard !filled.isEmpty else { return [] }
@@ -82,8 +73,6 @@ public enum NativeImportValues {
         }
     }
 
-    /// The decimal separator that the amount cells show. In a cell with both marks the last one is decimal; a lone
-    /// comma with one or two digits after it is decimal. A full stop wins a tie.
     public static func decimalSeparator(for values: [String]) -> String {
         var commas = 0
         var stops = 0
@@ -100,7 +89,6 @@ public enum NativeImportValues {
         return commas > stops ? "," : "."
     }
 
-    /// Emoji are removed from imported names and notes; the app draws no imported emoji (DESIGN.md section 2).
     public static func plain(_ text: String) -> String {
         let scalars = text.unicodeScalars.filter { scalar in
             let properties = scalar.properties
@@ -110,13 +98,11 @@ public enum NativeImportValues {
         return String(String.UnicodeScalarView(scalars)).split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
-    /// A catalog or account name: plain text, at most 80 characters, or nil when nothing is left.
     public static func name(_ text: String, maximumLength: Int = 80) -> String? {
         let value = String(plain(text).prefix(maximumLength))
         return DomainText.label(value, maximumLength: maximumLength)
     }
 
-    /// `Food:Groceries`, `Food > Groceries`, and `Food / Groceries` name a group and a category.
     public static func category(_ text: String) -> (group: String?, name: String)? {
         let value = plain(text)
         for separator in [">", ":", " / "] {

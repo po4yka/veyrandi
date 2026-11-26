@@ -1,7 +1,6 @@
 import Foundation
 import XCTest
 
-/// AI-assisted entry on a real local ledger. The isolated store gets the exact parser without a model.
 extension NativeEntryTests {
     func testTextCardReviewSavesEveryCheckedCard() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])

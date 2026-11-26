@@ -7,7 +7,6 @@
 
     @testable import VeyrandiIntegrations
 
-    /// The decisions of the CloudKit transport on results that CloudKit can give. Nothing here makes a request.
     struct CloudKitSyncDecisionTests {
         private typealias Transport = CloudKitSyncTransport
         private typealias Page = CloudKitSyncTransport.ZonePage<Int>
@@ -34,8 +33,6 @@
         private func envelope(_ record: CKRecord, _ object: UUID) -> NativeSyncEnvelope {
             Transport.envelope(record, object: object, spaceID: space, creator: nil, writer: nil)
         }
-
-        // MARK: Upload
 
         @Test func aSavedRecordAndARecordThatICloudAlreadyHasAreAcknowledged() throws {
             let saved = record()
@@ -99,8 +96,6 @@
             #expect(Transport.uploadError(URLError(.timedOut)) == .transport)
         }
 
-        // MARK: Key record
-
         @Test func aKeyThatAnotherDeviceMadeFirstMeansSyncIsAlreadyOn() {
             #expect(throws: NativeSyncError.alreadyEnabled) {
                 try Transport.keyCreation(.failure(CKError(.serverRecordChanged)))
@@ -112,8 +107,6 @@
         @Test func aKeySaveWithNoResultIsNotConfirmed() {
             #expect(throws: NativeSyncError.transport) { try Transport.keyCreation(nil) }
         }
-
-        // MARK: Fetch
 
         @Test func pagesAreReadUntilNoMoreComeAndTheLastTokenIsKept() async throws {
             let first = record()
@@ -234,8 +227,6 @@
             #expect(runs == 1)
         }
 
-        // MARK: Records and accounts
-
         @Test func aRecordBecomesAnEnvelopeWithItsHeaderFields() {
             let source = record()
             let object = UUID()
@@ -267,8 +258,6 @@
             #expect(unknown.creator == nil)
             #expect(unknown.writer == nil)
         }
-
-        // MARK: Zone errors
 
         @Test func aPartialFailureReadsAsTheErrorOfItsItem() {
             #expect(Transport.zoneError(partial([.zoneNotFound]))?.code == .zoneNotFound)

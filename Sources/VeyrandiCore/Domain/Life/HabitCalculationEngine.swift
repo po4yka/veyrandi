@@ -32,7 +32,6 @@ struct HabitCalculationState {
     var streak = 0
     var savings: ExactRational = .zero
     var gaps: [String] = []
-    /// Outcome of the effective occurrence of each slot, built once.
     private let outcomes: [FinancialDate: HabitOutcome]
 
     init(read: HabitCalculationRead) {
@@ -78,7 +77,6 @@ struct HabitCalculationState {
         }
     }
 
-    /// A consumed habit spends money, so its actual needs an effective expense or fee component.
     private static func hasExpense(_ event: LedgerEvent) throws -> Bool {
         try event.components.contains {
             try $0.metadata.state.hasFinancialEffect

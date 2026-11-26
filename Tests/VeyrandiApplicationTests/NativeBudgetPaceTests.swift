@@ -2,8 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The budget pace chart and the budget bar read the same exact values as the budget detail. Every expected
-/// value below is calculated by hand from the amounts of the test, not taken from the example book.
 struct NativeBudgetPaceTests {
     @Test func underTheLimitTheStepLineRisesOnTheDayOfEachSpendAndHoldsThroughToday() throws {
         let fixture = try NativeBudgetPaceFixture()
@@ -157,10 +155,8 @@ struct NativeBudgetBarTests {
         let bar = try fixture.bar(limit: "120", expenses: ["168.40"])
         #expect(bar.status == .over)
         #expect(bar.fill == 1)
-        // 48.40 / 120 = 0.403333..., shown to six decimals.
         #expect(abs(bar.overflow - 0.403333) < 1e-9)
         #expect(abs(bar.overflow - 0.4033) < 1e-4)
-        // The whole bar stands for the spending, so the limit takes 120 / 168.40 of it.
         #expect(abs(bar.limitShare - 120.0 / 168.4) < 1e-5)
         #expect(bar.overBy?.money == (try fixture.eur("48.40")))
         #expect(bar.remaining == nil)

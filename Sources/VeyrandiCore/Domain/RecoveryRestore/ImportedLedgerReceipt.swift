@@ -1,4 +1,3 @@
-/// A typed destination binding for immutable imported command provenance.
 public struct LedgerImportedTargetBinding: Hashable, Sendable {
     public let source: LedgerEntityReference
     public let destination: LedgerEntityReference
@@ -9,7 +8,6 @@ public struct LedgerImportedTargetBinding: Hashable, Sendable {
     }
 }
 
-/// Imported history is evidence. It is never part of the destination's execution journal.
 public struct ImportedLedgerReceipt: Hashable, Sendable {
     public let source: LedgerCommandRecord
     public let sourceUnits: [AccountUnit]

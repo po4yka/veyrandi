@@ -32,11 +32,9 @@ final class NativeCashReleaseTests: XCTestCase {
         let shortage = app.shellElement("native.budget.cash.shortage")
         XCTAssertTrue(shortage.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(shortage.label.contains("100.00"))
-        // Two-period attribution: the release reduces only the future period; the first period keeps its 100.
         period(0, assigned: "100.00", outstanding: "100.00", in: app)
         period(1, assigned: "70.00", outstanding: "70.00", in: app)
 
-        // Recovery: releasing the whole first period clears the shortage; the future period keeps its 70.
         guard await release("100", period: firstPeriodID, shortage: "100.00", in: app) else { return }
         app.terminate(); app.launchArguments = args; app.launch()
         openBudget(in: app)
@@ -52,7 +50,6 @@ final class NativeCashReleaseTests: XCTestCase {
         XCTAssertTrue(retained.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(retained.label.contains("70.00"))
     }
 
-    /// Waits until the label matches the regular expression somewhere.
     private func waitLabel(_ element: XCUIElement, matches pattern: String, _ message: String) {
         let match = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label MATCHES %@", ".*" + pattern + ".*"), object: element)
@@ -68,7 +65,6 @@ final class NativeCashReleaseTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout))
     }
 
-    /// The figures of one period; the label must hold the amount after a character that is not a digit.
     private func period(_ index: Int, assigned: String, outstanding: String, in app: XCUIApplication) {
         for (name, value) in [("assigned", assigned), ("remaining", outstanding)] {
             let element = app.shellElement("native.budget.cash.period.\(name).\(index)")
@@ -79,7 +75,6 @@ final class NativeCashReleaseTests: XCTestCase {
         }
     }
 
-    /// Releases an amount from the reservation of one period, after the review shows the current shortage.
     private func release(_ value: String, period id: String, shortage: String, in app: XCUIApplication) async -> Bool {
         let release = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.release." + id + ".")

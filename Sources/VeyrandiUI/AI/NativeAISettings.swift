@@ -13,7 +13,6 @@
         }
     }
 
-    /// Settings > AI analysis: where AI work runs, and whether every cloud request opens the data review first.
     struct NativeAISettings: View {
         @Environment(\.nativeAISettingsSession) private var session
 
@@ -101,7 +100,6 @@
         }
     }
 
-    /// Periodic reviews and the monthly limit of cloud requests.
     struct NativeAIPlanSection: View {
         let session: NativeAISettingsSession
         @Environment(\.amountsHidden) private var hidden
@@ -133,8 +131,6 @@
         }
     }
 
-    /// Routes that need an outside registration or entitlement first. They show what each one needs and cannot be
-    /// chosen, so no request can reach them.
     struct NativeAIUnavailableRoutes: View {
         var body: some View {
             Section {
@@ -161,7 +157,6 @@
         }
     }
 
-    /// A cloud route row: the provider, who receives the data, and who pays.
     struct NativeAIRouteLabel: View {
         let provider: NativeAIProvider
         let active: Bool
@@ -188,7 +183,6 @@
         }
     }
 
-    /// One provider: its key, its model, what it keeps, and Use.
     struct NativeAIRoutePage: View {
         let session: NativeAISettingsSession
         let provider: NativeAIProvider
@@ -392,7 +386,6 @@
         }
     }
 
-    /// A provider failure with what the person can do. None of them switches routes.
     struct NativeAIFailureText: View {
         let failure: NativeAIFailure
 

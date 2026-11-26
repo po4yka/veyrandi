@@ -9,7 +9,6 @@ public struct NativeDebtSettlementChangePrepared: Hashable, Sendable {
     public let expectedBasis: CalculationReadBasis
 }
 
-/// Prepares one reviewed waiver or reversal. A successful dry run is not execution authority.
 public enum NativeDebtSettlementChangePreparation {
     public struct Context: Sendable {
         public let read: FinancialEngineRead

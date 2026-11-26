@@ -4,8 +4,6 @@
     import VeyrandiCore
     import VeyrandiPersistence
 
-    /// A restricted native test uses the real initial store and a real read-only store after setup.
-    /// Normal composition cannot select this boundary without a validated isolated test namespace.
     actor NativeReviewTestingExecutor: NativeReviewedCommandExecutor {
         let writable: SwiftDataLedgerRepository
         let reviews: SwiftDataLedgerCommandReviewStore

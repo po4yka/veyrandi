@@ -1,9 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The title mark of an entity page (DESIGN.md section 9): the sticker chip of the entity is the page
-    /// title. It follows the fit rule of a sentence chip, so a long name shows the plain form and wraps. VoiceOver
-    /// reads the name as the header of the page.
     struct NativeTitleChip: View {
         let chip: SummaryChip
 

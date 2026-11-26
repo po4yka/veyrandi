@@ -11,8 +11,6 @@ public actor FXKeychainCredentials: FXCredentialStore {
         keychainQuery = [kSecUseDataProtectionKeychain: true]
     }
     #if os(macOS)
-        /// Keeps every item in `fileKeychain`. An unsigned macOS test host has no data protection Keychain
-        /// entitlement, and the login Keychain belongs to the host user, so tests pass a temporary file Keychain.
         init(service: String, fileKeychain: sending SecKeychain) throws {
             self.service = try Self.validated(service)
             keychainQuery = [kSecUseKeychain: fileKeychain, kSecMatchSearchList: [fileKeychain]]
@@ -47,7 +45,6 @@ public actor FXKeychainCredentials: FXCredentialStore {
     public func remove(for source: FXSource) throws {
         _ = try Self.found(SecItemDelete(identity(source) as CFDictionary))
     }
-    /// Maps a Keychain status: true for success, false for no item, and a store error for every other status.
     static func found(_ status: OSStatus) throws -> Bool {
         switch status {
         case errSecSuccess: return true
@@ -55,7 +52,6 @@ public actor FXKeychainCredentials: FXCredentialStore {
         default: throw FXError.credentialStoreUnavailable
         }
     }
-    /// A stored item that is missing or not UTF-8 is a damaged store, not a rejected key.
     static func token(_ data: Data?) throws -> String {
         guard let data, let token = String(data: data, encoding: .utf8) else {
             throw FXError.credentialStoreUnavailable
@@ -68,9 +64,6 @@ public actor FXKeychainCredentials: FXCredentialStore {
             kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
         ]
     }
-    /// `kSecUseDataProtectionKeychain` makes macOS use the same Keychain as iOS. The legacy macOS Keychain ignores
-    /// `kSecAttrAccessible` and would store the item with different semantics. A test store names its file Keychain
-    /// for an add (`kSecUseKeychain`) and for a search (`kSecMatchSearchList`).
     func identity(_ source: FXSource) -> [CFString: Any] {
         let identity: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: source.rawValue,

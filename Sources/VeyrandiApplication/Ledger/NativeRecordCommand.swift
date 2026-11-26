@@ -2,7 +2,6 @@ import CryptoKit
 import Foundation
 import VeyrandiCore
 
-/// One reviewed correction of current records: the digest covers the intent and each source revision.
 enum NativeRecordCommand {
     static func correcting(  // swiftlint:disable:this function_parameter_count
         _ events: [LedgerEvent], adding added: [LedgerCommandOperation] = [], intent: [String], book: LedgerBook,
@@ -29,12 +28,10 @@ enum NativeRecordCommand {
     }
 
     static func digest(_ values: [String]) -> String {
-        // Encoding an array of strings cannot fail.
         let data = (try? JSONEncoder().encode(values)) ?? Data()
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// The same record identity with other content.
     static func event(_ event: LedgerEvent, _ edit: (LedgerEventContent) throws -> LedgerEventContent) throws
         -> LedgerEvent
     {

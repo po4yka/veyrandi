@@ -13,29 +13,21 @@ public final class NativeAnalysisSession {
     public private(set) var readiness: NativeAnalysisReadiness?
     public private(set) var history: [NativeAnalysisRecord] = []
     public private(set) var prepared: NativeAnalysisPrepared?
-    /// The dated prices of the reviewed cloud model, for the estimate in the review.
     public private(set) var pricing: NativeAIPricing?
     public private(set) var delivery: NativeAnalysisDelivery?
     public private(set) var failure: NativeAnalysisSessionFailure?
     public private(set) var isLoading = false
     public private(set) var isRunning = false
     public private(set) var stopRequested = false
-    /// The provisional sentences of a streamed answer while it runs; empty before the first one and after the end.
     public private(set) var provisional: [String] = []
-    /// The visible number of this request's attempt. A retry is a new run with its own possible charge.
     public private(set) var attempt = 1
-    /// The conversation on the page. Nil before the first question and after New thread.
     public private(set) var thread: EntityID<AIConversation>?
-    /// The last question could not join the thread, so it started a new one.
     public private(set) var threadRestarted = false
-    /// The review switch of Settings, read on each load.
     public private(set) var reviewsBeforeSending = true
-    /// The last cloud request that the person sent from a review, for the next question while the switch is off.
     private var approval: NativeAnalysisApproval?
     private let service: NativeAnalysisService
     private var active: Task<NativeAnalysisDelivery, any Error>?
     private var scope: SpaceID?
-    /// The language of the last load; Ask AI keeps it while this session lives.
     private(set) var language: NativeAnalysisLanguage?
 
     public init(service: NativeAnalysisService) { self.service = service }
@@ -53,11 +45,9 @@ public final class NativeAnalysisSession {
         }
         readiness = await service.readiness(language: language)
         reviewsBeforeSending = await service.reviewsBeforeSending()
-        // A review names its route. After a route change, the reviewed facts are not offered for sending.
         if let prepared, !isCurrentRoute(prepared.model) { self.prepared = nil; pricing = nil }
         do {
             history = try await service.records(spaceID: spaceID); failure = nil
-            // A stored answer is not new: only an answer delivered after this load draws its checkmark.
             drawnProvenance.formUnion(history.map(\.prepared.request.run.id))
             return true
         } catch {
@@ -116,7 +106,6 @@ public final class NativeAnalysisSession {
             let reason =
                 error is CancellationError ? .cancelled : (error as? NativeAnalysisFailure ?? .generationFailed)
             failure = .request(reason)
-            // A stop before the run was saved leaves no retained review to send again.
             if reason == .cancelled { self.prepared = nil; pricing = nil }
             await refreshHistory(spaceID: prepared.source.spaceID, runID: prepared.request.run.id)
             return false
@@ -127,10 +116,8 @@ public final class NativeAnalysisSession {
         if isRunning, !stopRequested { provisional = step }
     }
 
-    /// The answers whose provenance checkmark has drawn; a later render shows it static.
     @ObservationIgnored private var drawnProvenance: Set<EntityID<AnalysisRun>> = []
 
-    /// The turns of the thread on the page, oldest first. Each turn is a durable run of the history.
     public var turns: [NativeAnalysisRecord] {
         guard let thread else { return [] }
         var rows = history.filter { $0.prepared.request.run.conversation.id == thread }
@@ -144,20 +131,16 @@ public final class NativeAnalysisSession {
 
     @ObservationIgnored private var asking = false
 
-    /// Reviews a question in the current thread. A thread that no longer matches starts a new thread once, with
-    /// a visible notice; the service refuses the old one.
     @discardableResult
     public func ask(
         disclosure: NativeAnalysisAccountDisclosure, retrying: Bool = false,
         request: (EntityID<AIConversation>?) throws -> NativeAccountAnalysisRequest
     ) async -> Bool {
-        // A second submit during the first await below must not count as another attempt.
         guard !asking, !isLoading, !isRunning else { return false }
         asking = true
         defer { asking = false }
         threadRestarted = false
         attempt = retrying ? attempt + 1 : 1
-        // Settings can change the switch while this page stays open.
         reviewsBeforeSending = await service.reviewsBeforeSending()
         do {
             if await review(try request(thread), disclosure: disclosure) { return true }
@@ -177,17 +160,14 @@ public final class NativeAnalysisSession {
         thread = nil; threadRestarted = false
     }
 
-    /// The action of the failure on screen.
     public var recovery: NativeAnalysisRecovery? {
         if case .request(let reason) = failure { return reason.recovery(attempt: attempt) }
         guard case .saved(let record, _) = delivery, let action = record.failure?.recovery(attempt: attempt) else {
             return nil
         }
-        // A retry keeps the route and the approval. After a route change, only a new review can send the facts.
         return action == .tryAgain && !isCurrentRoute(record.prepared.model) ? .reviewAgain : action
     }
 
-    /// The request of the failure on screen, so an action can repeat its context after the form is gone.
     public var retainedRequest: NativeAccountAnalysisRequest? {
         if case .saved(let record, _) = delivery, record.failure != nil { return record.prepared.request }
         return prepared?.request
@@ -197,7 +177,6 @@ public final class NativeAnalysisSession {
         if case .available(let current) = readiness { current.sameRoute(as: model) } else { false }
     }
 
-    /// The action of the failure already returns to the account context, so New account summary would repeat it.
     public var recoveryReturnsToContext: Bool { recovery == .reviewAgain || recovery == .changeContext }
 
     public func historyRecord(runID: EntityID<AnalysisRun>) async -> NativeAnalysisDelivery {
@@ -207,7 +186,6 @@ public final class NativeAnalysisSession {
         }
     }
 
-    /// The runs in Trash of the loaded space.
     public private(set) var trashed: [NativeTrashedAnalysisRun] = []
 
     public func cancel() {
@@ -216,7 +194,6 @@ public final class NativeAnalysisSession {
         if let id = prepared?.request.run.id { Task { await service.cancel(runID: id) } }
     }
 
-    /// Explicitly starts another review without replaying a retained request.
     @discardableResult
     public func beginNewRequest() -> Bool {
         guard canBeginNewRequest else { return false }
@@ -263,7 +240,6 @@ extension NativeAnalysisSession {
         trashed = (try? await service.trashed(spaceID: scope, at: Date())) ?? []
     }
 
-    /// Moves a run to Trash. A run of the page's thread leaves the thread too.
     @discardableResult
     public func trash(runID: EntityID<AnalysisRun>) async -> Bool {
         guard let scope, !isRunning else { return false }
@@ -298,17 +274,13 @@ extension NativeAnalysisSession {
 }
 
 extension NativeAnalysisSession {
-    /// True when the prepared request opens the review before it is sent: each cloud request while the switch is
-    /// on, and otherwise a request that the last approval does not cover.
     public var needsReview: Bool {
         guard let prepared else { return false }
         return NativeAnalysisApproval.needsReview(
             prepared, pricing: pricing, reviewsBeforeSending: reviewsBeforeSending, approval: approval)
     }
 
-    /// True only on the first call for a run.
     func markProvenanceDrawn(_ runID: EntityID<AnalysisRun>) -> Bool { drawnProvenance.insert(runID).inserted }
 
-    /// The runs that the person can open: the count of the Analysis runs link.
     public var runCount: Int { history.count }
 }

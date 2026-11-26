@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// Interest of a non-additive 30/360 day count must not depend on dates that change no balance.
 extension DebtPayoffCalculationTests {
     private func payoff(
         _ fixture: DebtFixture, dayCount: DepositDayCount, opened: Int, dates: [Int], budgets: [Int: String] = [:]
@@ -21,10 +20,8 @@ extension DebtPayoffCalculationTests {
         return try #require(result.value?.remainingExact[fixture.reference]?.value)
     }
 
-    /// 1000 at 0.36: one 30/360 day costs exactly 1.
     @Test func zeroEffectDateDoesNotChangeThirty360ISDAInterest() throws {
         let fixture = try DebtFixture(principal: "1000")
-        // Jan 15 to Feb 28 is 43 days. Through Jan 31 it would be 16 + 28 = 44 days.
         let whole = try payoff(fixture, dayCount: .thirty360ISDA, opened: 14, dates: [58])
         let split = try payoff(fixture, dayCount: .thirty360ISDA, opened: 14, dates: [30, 58])
         #expect(whole == (try exact("1043")))
@@ -33,7 +30,6 @@ extension DebtPayoffCalculationTests {
 
     @Test func zeroEffectDateDoesNotChangeThirtyU360Interest() throws {
         let fixture = try DebtFixture(principal: "1000")
-        // Jan 1 to Apr 30 is 119 days. Through Mar 31 it would be 90 + 30 = 120 days.
         let whole = try payoff(fixture, dayCount: .thirtyU360, opened: 0, dates: [119])
         let split = try payoff(fixture, dayCount: .thirtyU360, opened: 0, dates: [89, 119])
         #expect(whole == (try exact("1119")))
@@ -42,8 +38,6 @@ extension DebtPayoffCalculationTests {
 
     @Test func paymentOnTheMiddleDateSplitsTheSegment() throws {
         let fixture = try DebtFixture(principal: "1000")
-        // Jan 15 to Jan 31 is 16 days: interest 16. The payment 100 leaves principal 916.
-        // Jan 31 to Feb 28 is 28 days: 916 * 0.36 * 28 / 360 = 25.648.
         let remaining = try payoff(
             fixture, dayCount: .thirty360ISDA, opened: 14, dates: [30, 58], budgets: [30: "100"])
         #expect(remaining == (try exact("941.648")))

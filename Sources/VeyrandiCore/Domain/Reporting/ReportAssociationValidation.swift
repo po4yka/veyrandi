@@ -27,11 +27,9 @@ enum ReportAssociationValidation {
             }
         guard !unusable else { throw DomainValidationError.invalidState("trashed report selection") }
         try TagLink.validateUnique(read.tagLinks, events: ledger.events)
-        // Only links of selected tags can change the result. A selected context must exist (checked above).
         for link in read.tagLinks where selection.tags.contains(link.tag) { try validateTag(link, index: index) }
     }
 
-    /// A selected tag exists (checked by the caller); its link must point at an existing target.
     private static func validateTag(_ link: TagLink, index: ReportIndex) throws {
         let exists: Bool
         switch link.target {

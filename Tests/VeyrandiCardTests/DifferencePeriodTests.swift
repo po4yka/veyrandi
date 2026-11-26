@@ -14,7 +14,6 @@ private func noRecords() throws -> DifferenceSummary.Phase {
     .loaded(DifferenceTotals(difference: try Fixture.eur("0.00"), income: nil, expense: nil))
 }
 
-/// Every line start that Core Text chooses at widths from the widest word to 400 pt.
 private func lineStarts(_ string: String, font: CTFont) -> Set<Int> {
     let attributes = [NSAttributedString.Key(kCTFontAttributeName as String): font]
     let typesetter = CTTypesetterCreateWithAttributedString(NSAttributedString(string: string, attributes: attributes))

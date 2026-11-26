@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @Suite("Integration protection records")
 struct SecurityRecordsTests {
-    /// One creation instant for every fixture record, equal to the grant issue instant of the tests.
     static let created = Date(timeIntervalSince1970: 100)
 
     @Test("An empty protected payload is rejected without claiming encryption verification")
@@ -159,7 +158,6 @@ struct SecurityRecordsTests {
                 #expect(text.contains("synthetic-wrapped"), "\(text)")
                 #expect(text.contains("3 bytes") || text.contains("byteCount"), "\(text)")
                 #expect(!lowered.contains("abcdef") && !lowered.contains("ab cd ef"), "\(text)")
-                // Byte values print as list items or as a comma list; UUID digits never follow "- " or "[".
                 let listed = ["- 171", "- 205", "- 239", "[171", "171, 205", "205, 239"]
                 #expect(!listed.contains { text.contains($0) }, "\(text)")
             }
@@ -212,7 +210,6 @@ struct SecurityRecordsTests {
         }
     }
 
-    /// A device grant with its fixtures; each case in `grantFailureCauses` changes one thing.
     private struct DeviceFixture {
         let space = SpaceID()
         let issuedAt = Date(timeIntervalSince1970: 100)

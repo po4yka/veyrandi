@@ -4,11 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Snapshots list of the Net worth detail: the list equivalent of the history chart (DESIGN.md section 5,
-    /// Planning and Capital screens). One row for each month-end snapshot and today, in date order, with its kind
-    /// and its net worth; an incomplete snapshot says Unavailable. A row opens the detail of its snapshot and
-    /// selects the same snapshot as the chart mark, when the chart has a mark for it. The caller's `open` pushes the
-    /// detail, which is a route that names the day.
     struct NativeNetWorthSnapshotsSection: View {
         let history: NativeNetWorthHistory
         @Binding var selection: FinancialDate?
@@ -16,7 +11,6 @@
         let focus: AccessibilityFocusState<Bool>.Binding
 
         var body: some View {
-            // Without a snapshot the chart section already says so, and an empty list adds nothing.
             if !history.rows.isEmpty {
                 Section {
                     ForEach(Array(history.rows.enumerated()), id: \.element.id) { index, row in
@@ -33,7 +27,6 @@
         }
     }
 
-    /// One snapshot of the list. The row reads its date, its kind, and its amount; a selected snapshot says so.
     struct NativeNetWorthSnapshotRow: View {
         let row: NativeNetWorthHistory.Row
         let isSelected: Bool
@@ -57,7 +50,6 @@
             .accessibilityIdentifier("native.chart.netWorthHistory.list.row." + identifier)
         }
 
-        /// The date of the snapshot, so a UI test finds one row.
         private var identifier: String {
             String(format: "%04d-%02d-%02d", row.date.year, row.date.month, row.date.day)
         }
@@ -80,14 +72,11 @@
         }
     }
 
-    /// The figures of one snapshot, as the Capital projection reports them. A `nil` figure is unavailable.
     struct NativeNetWorthSnapshotFigures: Hashable {
         let date: FinancialDate
         let assets: Money?
         let liabilities: Money?
         let netWorth: Money?
-        /// The change since the previous snapshot of the history; unavailable for the first snapshot and across a
-        /// gap, as in the chart readout.
         let change: Money?
         let isEstimated: Bool
 
@@ -110,8 +99,6 @@
         }
     }
 
-    /// The detail of one snapshot: the date as the title, its kind, and the figures of Assets, Liabilities, Net
-    /// worth, and Change, each unavailable when the snapshot is incomplete. A chart mark and a list row open it.
     struct NativeNetWorthSnapshotDetail: View {
         let figures: NativeNetWorthSnapshotFigures
         let isCurrent: Bool

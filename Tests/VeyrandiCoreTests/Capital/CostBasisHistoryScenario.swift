@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiCore
 
-/// A position anchored on 2026-01-01 and builders for the lots, trades and cash events of its history.
 struct HistoryScenario {
     let metadata: RecordMetadata
     let position: AssetPosition
@@ -30,7 +29,6 @@ struct HistoryScenario {
             state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
     }
 
-    /// An opening or acquired lot. The cost is in `currency`; nil means an unknown cost.
     func lot(
         day: Int = 1, month: Int = 1, on date: FinancialDate? = nil, quantity: String, cost: String?,
         currency: Currency = .usd, id: EntityID<CostLot> = EntityID(), metadata override: RecordMetadata? = nil
@@ -42,7 +40,6 @@ struct HistoryScenario {
                 quantity: ExactDecimal(quantity), cost: cost.map { try Money($0, currency: currency) }))
     }
 
-    /// A trade with its cash event. A buy moves the cash out, a sell moves it in.
     func trade(
         _ side: TradeSide, quantity: String, gross: String, fees: String = "0", day: Int = 1,
         on suppliedDate: FinancialDate? = nil, id: EntityID<Trade> = EntityID(),

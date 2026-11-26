@@ -1,11 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// Device records and removals. Each sync writes the device record of this device; only Remove device and Join write
-/// a removal record, so the device record of a sync never undoes a removal. A removal applies only when the iCloud
-/// account that wrote it also created the device record that it names.
 extension NativeSyncEngine {
-    /// The sealed body of a device record. Its removal is a record of its own.
     private struct DeviceRecord: Codable {
         let id: UUID
         let name: String
@@ -19,7 +15,6 @@ extension NativeSyncEngine {
         let removed: Bool
     }
 
-    /// Best effort: a failure leaves the announcement to the next sync.
     func announceNow() async {
         guard let state = try? await services.state.read(spaceID: spaceID), let ring = try? await keyRing(),
             let announced = try? await announce(state, ring: ring, at: Date())
@@ -27,7 +22,6 @@ extension NativeSyncEngine {
         try? await saveWhileEnabled(announced)
     }
 
-    /// Writes the device record of this device with the time of this sync. The listed removal and owner stay.
     func announce(_ current: NativeSyncState, ring: [Int: NativeSyncKey], at instant: Date) async throws
         -> NativeSyncState
     {
@@ -52,7 +46,6 @@ extension NativeSyncEngine {
         return state
     }
 
-    /// Marks `device` removed or back in its removal record.
     func writeRemoval(of device: UUID, removed: Bool) async throws {
         let (key, epoch) = try newest(try await keyRing())
         let header = NativeSyncHeader(
@@ -64,7 +57,6 @@ extension NativeSyncEngine {
         guard acknowledged.contains(header.objectID) else { throw NativeSyncError.transport }
     }
 
-    /// Applies device records first, then removals, so a full download sees a device before its removal.
     func applyDeviceRecords(
         _ envelopes: [NativeSyncEnvelope], to current: NativeSyncState, ring: [Int: NativeSyncKey]
     ) -> NativeSyncState {
@@ -76,8 +68,6 @@ extension NativeSyncEngine {
                 continue
             }
             state.unreadable.remove(envelope.header.objectID)
-            // A device writes only its own record. In a shared book another account holds the book key, so a record
-            // that an account other than its creator wrote last does not replace the listed device.
             if let creator = envelope.creator, let writer = envelope.writer, creator != writer { continue }
             let listed = state.devices.first { $0.id == record.id }
             state.devices =
@@ -92,11 +82,7 @@ extension NativeSyncEngine {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }
-            // A removal of a device that this device never listed has nothing to change.
             guard let index = state.devices.firstIndex(where: { $0.id == removal.device }) else { continue }
-            // Another account cannot remove this person's device, even with the book key of a shared book: the
-            // removal counts only from the account that created the device record, and writing over that record
-            // does not change its creator.
             guard let writer = envelope.writer, writer == state.devices[index].owner else {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
@@ -107,7 +93,6 @@ extension NativeSyncEngine {
         return state
     }
 
-    /// The removal record of a device has a fixed name, so Remove device and Join write the same record.
     static func removalID(of device: UUID) -> UUID {
         var bytes = Array(SHA256.hash(data: Data("veyrandi-sync-removal|\(device.uuidString)".utf8)).prefix(16))
         bytes[6] = (bytes[6] & 0x0F) | 0x50

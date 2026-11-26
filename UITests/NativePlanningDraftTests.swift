@@ -57,8 +57,6 @@ final class NativePlanningDraftTests: XCTestCase {
             limit.tap()
             await replaceSoftwareBudgetInput(limit, with: "20", previous: "12.", in: app)
             XCTAssertEqual(limit.value as? String, "20", "\(flag): the editor must keep its unsaved input.")
-            // The report is the last section of a lazy form, so it exists only after the form scrolls to it.
-            // The keyboard closes first, because a swipe on the keyboard does not scroll the form.
             let done = app.buttons["Done"].firstMatch
             if done.waitForExistence(timeout: shellTimeout) { done.tap() }
             XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
@@ -75,7 +73,6 @@ final class NativePlanningDraftTests: XCTestCase {
         XCTAssertEqual(app.textFields["native.budget.name"].value as? String, "Paused budget")
         XCTAssertEqual(limit.value as? String, "12.", "The accepted prior draft must stay unchanged.")
         app.buttons["Cancel"].firstMatch.tap()
-        // The dialog can list the button twice; only one copy is on screen.
         let discards = app.buttons.matching(NSPredicate(format: "label == %@", "Discard changes"))
         XCTAssertTrue(discards.firstMatch.waitForExistence(timeout: shellTimeout))
         let discard = (0..<discards.count).map { discards.element(boundBy: $0) }.first { $0.isHittable }
@@ -106,7 +103,6 @@ final class NativePlanningDraftTests: XCTestCase {
         return app.textFields["native.budget.limit"].waitForExistence(timeout: shellTimeout)
     }
 
-    /// Sets up a 500 EUR account, then pauses a new budget with the name "Paused budget" and the raw limit "12.".
     private func pauseIncompleteBudget(in app: XCUIApplication) async -> Bool {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
@@ -139,7 +135,6 @@ final class NativePlanningDraftTests: XCTestCase {
         XCTAssertTrue(pauseReady); guard pauseReady else { return false }
         pause.tap()
         XCTAssertTrue(app.shellElement("native.budget.form").waitForNonExistence(timeout: shellTimeout))
-        // New budget is an item of More, so the closed menu does not show it on the root.
         XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
         XCTAssertFalse(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch

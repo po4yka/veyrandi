@@ -1,4 +1,3 @@
-/// The workbook globals substream: sheets, shared strings, number formats, cell formats, and the date base.
 struct NativeBIFFGlobals {
     var sheets: [(name: String, position: Int)] = []
     var strings: [String] = []
@@ -81,7 +80,6 @@ enum NativeBIFFSheet {
         return Double(bitPattern: high << 32 | low)
     }
 
-    /// An RK value is a 30-bit integer or the high 30 bits of a double, optionally divided by 100.
     static func rk(_ value: UInt32) -> Double {
         let number: Double =
             value & 0x02 != 0
@@ -91,7 +89,6 @@ enum NativeBIFFSheet {
     }
 }
 
-/// The cell records of one worksheet substream. A string formula result follows in a STRING record.
 struct NativeBIFFSheetState {
     let globals: NativeBIFFGlobals
     var result = NativeXLSXParts.Cells()
@@ -121,7 +118,6 @@ struct NativeBIFFSheetState {
         put(cell, row: Int(NativeZipArchive.u16(data, 0)), column: Int(NativeZipArchive.u16(data, 2)))
     }
 
-    /// A BIFF8 sheet has at most 65,536 rows, which is under the row limit; cells past the column limit are not kept.
     private mutating func put(_ cell: NativeWorkbookCell, row: Int, column: Int) {
         guard column < NativeWorkbookGrid.maximumColumns else { return }
         result.grid[row, default: [:]][column] = cell

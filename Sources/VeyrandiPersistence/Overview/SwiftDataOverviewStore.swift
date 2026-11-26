@@ -11,7 +11,6 @@ final class StoredOverviewState {
     init(id: String, contents: Data) { self.id = id; self.contents = contents }
 }
 
-/// Compare-and-save of one person's local Overview inputs for one space.
 public actor SwiftDataOverviewStore: NativeOverviewStore {
     private var container: ModelContainer?
     private let gate: LedgerStoreGate
@@ -45,7 +44,6 @@ public actor SwiftDataOverviewStore: NativeOverviewStore {
         }
     }
 
-    /// Only the restore transaction calls this for its exclusively allocated destination directory.
     static func install(_ value: NativeOverviewState, storeURL: URL) throws {
         let gate = LedgerStoreGate.forStore(storeURL)
         try gate.criticalSection.withLock { _ in

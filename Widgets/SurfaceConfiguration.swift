@@ -2,8 +2,6 @@ import AppIntents
 import Foundation
 import VeyrandiApplication
 
-/// What the widget edit sheet offers. Every list comes from the snapshot that the host app wrote, so a locked or
-/// unavailable snapshot offers nothing and a widget keeps its defaults. An empty choice means the default.
 protocol SurfaceConfigurationIntent: WidgetConfigurationIntent {
     var selection: SystemSurfaceSelection { get }
 }
@@ -11,7 +9,6 @@ protocol SurfaceConfigurationIntent: WidgetConfigurationIntent {
 private enum SurfaceChoices {
     static var spaces: [SystemSurfaceContent] { SystemSurfaceSnapshotReader.read()?.spaces ?? [] }
 
-    /// The content of the chosen space, or of the current space while no space is chosen.
     static func space(_ id: UUID?) -> SystemSurfaceContent? {
         id.map { id in spaces.first { $0.spaceID == id } } ?? spaces.first
     }
@@ -124,7 +121,6 @@ enum SurfacePeriodChoice: String, AppEnum {
     ]
 }
 
-/// The widgets whose only choice is the space: Upcoming and Net worth.
 struct SpaceWidgetIntent: SurfaceConfigurationIntent {
     static let title = LocalizedStringResource("Space", table: "SystemSurfaces")
 

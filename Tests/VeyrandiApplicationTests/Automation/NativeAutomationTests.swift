@@ -46,8 +46,6 @@ struct NativeAutomationTests {
         )
     }
 
-    // MARK: Record actions
-
     @Test func expenseBecomesAnUnsavedDraftThatTheNormalWriterAccepts() throws {
         let draft = try request(category: groceries.id.rawValue).draft(in: book, locale: Locale(identifier: "ru_RU"))
         #expect(draft.kind == .expense)
@@ -113,8 +111,6 @@ struct NativeAutomationTests {
         }
     }
 
-    // MARK: Find actions
-
     private func booked(_ amounts: [String]) throws -> LedgerBook {
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let events = try amounts.map { amount -> LedgerEvent in
@@ -153,7 +149,6 @@ struct NativeAutomationTests {
         let records = catalog(in: try booked(["1"]))
         #expect(records.find(.init(kind: .record, from: later)).items.isEmpty)
         #expect(records.find(.init(kind: .record, through: later)).items.count == 1)
-        // A reversed range matches nothing. It does not remove the filter.
         let earlier = try FinancialDate(year: 2026, month: 1, day: 1)
         #expect(records.find(.init(kind: .record, from: later, through: earlier)).items.isEmpty)
     }

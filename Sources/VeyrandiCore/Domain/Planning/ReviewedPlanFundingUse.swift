@@ -1,6 +1,5 @@
 import Foundation
 
-/// A standalone immutable review releases money held for a plan or links it to one accepted actual.
 public struct ReviewedPlanFundingUse: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let cutoff: FinancialDate
@@ -33,7 +32,6 @@ public struct ReviewedPlanFundingUse: Hashable, Sendable {
 }
 
 extension LedgerCommandWorkingRead {
-    /// Uses accepted earlier in the command count, so one command can draw on several allocations of a plan.
     mutating func acceptPlanFundingUse(_ review: ReviewedPlanFundingUse, at instant: Date) throws {
         try review.requireCurrentDay(at: instant)
         guard review.basis.storeGeneration == sourceBook.generation else { throw DomainValidationError.conflict }

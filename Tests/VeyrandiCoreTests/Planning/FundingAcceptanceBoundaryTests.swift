@@ -128,8 +128,6 @@ extension FundingAcceptanceBoundaryTests {
         _ = try FundingEngine.accept(run: run, mutation: release, currentReadBasis: basis)
     }
 
-    /// The reserve holds GBP and its minimum is in USD, with no GBP to USD rate. A mutation that leaves the
-    /// reserve unchanged needs no such rate.
     @Test func untouchedReserveWithoutARateDoesNotBlockAnotherTarget() throws {
         let basis = try executionBasis()
         let metadata = try RecordMetadata(spaceID: basis.spaceID)
@@ -157,7 +155,6 @@ extension FundingAcceptanceBoundaryTests {
         ]
         _ = try FundingEngine.accept(run: run, mutation: other, currentReadBasis: basis)
 
-        // A release from the reserve itself still needs the rate.
         var release = FundingMutation()
         release.uses = [
             try FundingUse(

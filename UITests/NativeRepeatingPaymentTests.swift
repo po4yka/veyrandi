@@ -2,7 +2,6 @@ import XCTest
 
 @MainActor
 final class NativeRepeatingPaymentTests: XCTestCase {
-    /// Creates a rule on today's date, then uses each occurrence action and proves relaunch.
     func testRuleAndOccurrenceActionsSurviveRelaunch() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
@@ -24,7 +23,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.contains("Rent 900"), row.label)
 
-        // Skip and Restore on the first payment. The payment is due today, so Approve is on offer.
         row.tap()
         XCTAssertTrue(app.shellElement("native.repeating.sheet").waitForExistence(timeout: shellTimeout))
         let occurrences = app.buttons.matching(
@@ -37,7 +35,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Skipped"].exists)
         app.buttons["native.occurrence.restore"].tap()
 
-        // Postpone by a day, then go back.
         XCTAssertTrue(app.buttons["native.occurrence.postpone"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.occurrence.postpone"].tap()
         XCTAssertTrue(app.buttons["native.occurrence.postpone.tomorrow"].waitForExistence(timeout: shellTimeout))
@@ -45,7 +42,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.occurrence.back"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.occurrence.back"].tap()
 
-        // Approve saves one record.
         XCTAssertTrue(app.buttons["native.occurrence.approve"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.occurrence.approve"].tap()
         let confirm = app.buttons["native.occurrence.approve.confirm"].firstMatch
@@ -63,7 +59,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         occurrences.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Approved"].waitForExistence(timeout: shellTimeout))
 
-        // Record early uses the amount that the form fills in, and pays the next payment.
         app.navigationBars.buttons.firstMatch.tap()
         let next = occurrences.element(boundBy: 1)
         XCTAssertTrue(next.waitForExistence(timeout: shellTimeout))
@@ -76,7 +71,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Paid"].waitForExistence(timeout: shellTimeout))
     }
 
-    /// Pause, Resume and End change the plan state, keep it across a relaunch, and move no cash.
     func testPauseResumeAndEndKeepThePlanStateAcrossARelaunch() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
@@ -105,7 +99,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         waitState(state, "Paused since")
         app.buttons["native.repeating.resume"].tap()
         waitState(state, "Active")
-        // End after today's first payment leaves one payment, so the rule reads as a planned payment.
         level("native.repeating.end", in: app)
         assertEndedOnFirstPayment(in: app)
 
@@ -120,7 +113,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(account.label.contains("1,000.00"), "Pause, Resume and End move no cash: \(account.label).")
     }
 
-    /// Approve shows the undo banner. Undo removes the record, and the payment is pending again.
     func testUndoAfterApproveReturnsThePendingPayment() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
@@ -154,7 +146,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertEqual(notice.label, "Payment approved")
         XCTAssertTrue(app.buttons["native.record.notice.close"].firstMatch.exists)
 
-        // The stack under the sheet shows the same banner; the copy in the sheet is the one that a tap can reach.
         let banners = app.buttons.matching(identifier: "native.record.undo").allElementsBoundByIndex
         let undo = banners.first(where: \.isHittable)
         XCTAssertNotNil(undo, "Undo must be reachable in the sheet.")

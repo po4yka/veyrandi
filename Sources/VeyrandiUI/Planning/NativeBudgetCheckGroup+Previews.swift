@@ -3,10 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Check group and the Cover preview with synthetic EUR amounts of the example budget: the envelopes
-    /// Groceries 250.00, Eating out 120.00 with 168.40 spent, and Transport 30.00 add up to 400.00. Income is
-    /// 300.00, eligible cash is 250.00, and two categories without an envelope spent 42.50. Cover moves 5.00 from
-    /// Groceries to Eating out.
     private enum NativeBudgetCheckPreviewData {
         static func money(_ amount: String) -> Money {
             (try? Money(amount, currency: .eur)) ?? Money(.zero, currency: .eur)

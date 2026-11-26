@@ -147,7 +147,6 @@ struct NativeFileSyncSessionTests {
         let session = NativeFileSyncSession(services: try services(), defaults: scratch.defaults)
         await session.choose(scratch.folder)
         await session.upload()
-        // An item that is there but gives no data, as a file that the provider cannot read now.
         try FileManager.default.removeItem(at: scratch.file)
         try FileManager.default.createDirectory(at: scratch.file, withIntermediateDirectories: false)
         await session.refresh()

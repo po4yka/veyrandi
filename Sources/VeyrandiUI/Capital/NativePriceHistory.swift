@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Every manual price of the asset, newest first. The person chooses the price that values its holdings.
     struct NativePriceHistory: View {
         let asset: InvestmentAsset
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

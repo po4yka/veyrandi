@@ -1,18 +1,12 @@
-/// The one sync state that a root screen shows, or nil when nothing needs the person. Waiting changes alone are
-/// normal work, so they show only with the reason that keeps them waiting.
 public enum NativeSyncBanner: Hashable, Sendable {
     case needsReview(Int)
     case offline(waiting: Int)
     case storageFull(waiting: Int)
     case signedOut
     case removed
-    /// iCloud holds the book under another key. Sync stays stopped until this device joins the book again.
     case keyReplaced
-    /// This device has no key for the book. Sync stays stopped until this device joins the book again.
     case keyMissing
-    /// The signed-in iCloud account has no copy of a book that was syncing.
     case copyRemoved
-    /// The book holds records that its history cannot rebuild, so nothing syncs.
     case cannotSync
 
     public init?(status: NativeSyncStatus, failure: NativeSyncError?) {
@@ -28,7 +22,6 @@ public enum NativeSyncBanner: Hashable, Sendable {
         case .storageFull: return .storageFull(waiting: waiting)
         case .accountUnavailable: return .signedOut
         case .keyReplaced: return .keyReplaced
-        // Each of these stops sync until the person acts, so a root screen says so.
         case .missingKey: return .keyMissing
         case .cloudCopyRemoved: return .copyRemoved
         case .notRebuildable: return .cannotSync

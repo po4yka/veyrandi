@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// USD 100 at 0.915 paid EUR 91.50 from an EUR unit. Each return states its USD share and its EUR cash.
 struct DepositReturnCashTests {
     private let fixture: LedgerFixture
     private let deposit: LedgerEvent
@@ -71,12 +70,10 @@ struct DepositReturnCashTests {
     @Test func aReturnMovesTheExactTotalLessEarlierCash() throws {
         var book = try book()
         book = try accept(settlement("33.33", "30.50"), in: book)
-        // Each return's own rounding would be 30.50: 60.9939 EUR is 60.99 in total.
         #expect(throws: DomainValidationError.invalidValue("component movement amount")) {
             try accept(settlement("33.33", "30.50"), in: book)
         }
         book = try accept(settlement("33.33", "30.49"), in: book)
-        // Own rounding would be 30.51, and it is also the difference from the exact total here.
         book = try accept(settlement("33.34", "30.51"), in: book)
         #expect(
             try book.balance(for: .init(spaceID: fixture.metadata.spaceID, id: fixture.unit.id), asOf: day).basis
@@ -99,7 +96,6 @@ struct DepositReturnCashTests {
         _ = try book([settlement("33.33", "30.50")])
     }
 
-    /// A fee in the deposit event is not cash that a return can bring back.
     @Test func theCashLimitIgnoresAFeeOfTheDeposit() throws {
         let space = fixture.metadata.spaceID
         let fee = try EventComponent(metadata: fixture.metadata, purpose: .fee, amount: Money("5", currency: .eur))
@@ -168,7 +164,6 @@ struct DepositReturnCashTests {
                 annotations: .init(
                     note: "Lease", conversionRates: first.content.conversionRates,
                     settles: first.content.annotations.settles)))
-        // Alone it no longer equals the exact total less earlier cash, but its money did not change.
         book = try accept(edited, in: book)
         #expect(book.events.first { $0.id == first.id }?.content.note == "Lease")
     }
@@ -177,7 +172,6 @@ struct DepositReturnCashTests {
         let inverse = try ExchangeRateBasis(
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("3"),
             provenance: .init(source: "Accepted", date: day))
-        // 100 / 3 EUR is 33.33 after half-even rounding at the minor unit.
         _ = try event(.depositExposure, usd: "100", eur: "-33.33", rates: [inverse])
         #expect(throws: DomainValidationError.invalidValue("component movement amount")) {
             try event(.depositExposure, usd: "100", eur: "-33.34", rates: [inverse])

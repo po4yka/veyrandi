@@ -2,8 +2,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// Reads the spaces that are not open, so that a widget can show its configured space. A space that cannot be read
-/// is left out, and a widget for it then shows the current space.
 struct SystemSurfaceOtherSpaces: Sendable {
     let registry: SwiftDataLocalDataRegistry
     let configuration: NativeStoreConfiguration

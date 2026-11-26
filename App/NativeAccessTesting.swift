@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic Store states for the installed-app test of the page. The real StoreKit calls have their own tests
-    /// against the local configuration file.
     enum NativeAccessTestComposition {
         private static let products = ["active", "grace", "family", "expired", "refunded", "unverified"]
 
@@ -13,7 +11,6 @@
             let arguments = ProcessInfo.processInfo.arguments
             guard let index = arguments.firstIndex(of: "-native-test-access-fixture"),
                 arguments.indices.contains(index + 1), arguments[index + 1] == "1",
-                // Only with the isolated test store: a personal store never gets a Store fixture.
                 (try? NativeStoreConfiguration.current())?.isolatedNamespace != nil
             else { return nil }
             return NativeAccessSession(

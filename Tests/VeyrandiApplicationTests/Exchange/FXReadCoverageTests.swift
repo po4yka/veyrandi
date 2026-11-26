@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Coverage, staleness and availability of a read, through `FXRateService.read` with synthetic NBG tables.
 struct FXReadCoverageTests {
     static func today() throws -> FinancialDate { try FinancialDate(year: 2026, month: 10, day: 10) }
 

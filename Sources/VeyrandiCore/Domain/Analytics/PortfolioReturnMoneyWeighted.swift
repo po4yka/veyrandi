@@ -10,22 +10,17 @@ public struct InvestorCashFlow: Hashable, Sendable {
     }
 }
 
-/// The caller asserts this absolute bound covers normalized coefficient rounding,
-/// libm power evaluation and accumulation. It is not statistical uncertainty.
 public struct MoneyWeightedPolicy: Hashable, Sendable {
     public let bracket: NumericalInterval
     public let tolerance: NumericalTolerance
     public let maximumIterations: Int
     public let normalizedEvaluationError: Double
-    /// A caller-asserted lower bound on `|NPV'(r)|` of the normalized evaluator over the bracket.
-    /// NPV' is negative for a negative-first flow pattern, so the bound is on the magnitude.
     public let derivativeMagnitudeLowerBound: AnalyticScalar?
     public init(
         bracket: NumericalInterval, tolerance: NumericalTolerance,
         maximumIterations: Int = 256, normalizedEvaluationError: Double,
         derivativeMagnitudeLowerBound: AnalyticScalar? = nil
     ) throws {
-        // A relative-only budget shrinks with the root, so it cannot locate a return of zero.
         guard tolerance.absolute > 0 else { throw AnalyticError.invalidTolerance }
         guard bracket.lower.rawValue > -1 else { throw AnalyticError.invalidInterval }
         guard (1...4096).contains(maximumIterations) else { throw AnalyticError.invalidIterationLimit }
@@ -98,11 +93,9 @@ extension PortfolioReturnEngine {
         else {
             return .noOppositeCashFlows
         }
-        // One sign change in the date-ordered net flows leaves at most one positive root for r > -1.
         let signChanges = zip(values, values.dropFirst()).filter { $0.value.isNegative != $1.value.isNegative }.count
         guard signChanges == 1 else { return .ambiguousSignPattern }
         let coefficients = try normalizedCoefficients(values, start: first.date)
-        // Quantizing to 15 decimals can drop the only flow of one sign; no root can then be bracketed.
         guard coefficients.contains(where: { $0.value < 0 }), coefficients.contains(where: { $0.value > 0 }) else {
             return .numericalFailure(.coefficientUnderflow)
         }
@@ -122,7 +115,6 @@ extension PortfolioReturnEngine {
             return .conditionallyUnique(root)
         } catch let error as AnalyticError {
             if case .uncertainEvaluation(let evidence) = error {
-                // A throw from the helper keeps the original solver failure.
                 if let estimate = try? boundedResidual(evidence, policy: policy) {
                     return .conditionallyUnique(estimate)
                 }

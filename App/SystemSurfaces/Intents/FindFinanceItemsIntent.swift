@@ -2,7 +2,6 @@ import AppIntents
 import Foundation
 import VeyrandiApplication
 
-/// Finds bounded finance items in a selected book. It reads the catalog of the host app and writes nothing.
 struct FindFinanceItemsIntent: AppIntent {
     static let title = LocalizedStringResource("Find finance items", table: "AppIntents")
     static let description = IntentDescription(

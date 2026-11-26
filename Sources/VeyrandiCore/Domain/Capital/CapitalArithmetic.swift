@@ -49,7 +49,6 @@ enum CapitalArithmetic {
 }
 
 public enum CapitalDayCount {
-    /// Accrual includes start and excludes end. actual365 is ACT/365 Fixed.
     public static func yearFraction(
         from start: FinancialDate, to end: FinancialDate,
         convention: DepositDayCount

@@ -3,13 +3,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The words of a repeating payment. One owner keeps the Planning block and both sheets the same.
     struct NativeRepeatingPaymentText {
         let locale: Locale
         let hidden: Bool
         private var localizer: Localizer { Localizer(locale: locale) }
 
-        /// A name can contain an amount, so hidden mode uses a neutral word, as for budgets and goals.
         func name(_ value: String) -> String {
             hidden ? localizer("Repeating payment") : value
         }
@@ -25,7 +23,6 @@
                 : localizer.money(value)
         }
 
-        /// An estimate says so next to its value, not only by a separate label.
         func amount(_ occurrence: NativeOccurrence) -> String {
             occurrence.isEstimate ? estimate(occurrence.amount) : money(occurrence.amount)
         }

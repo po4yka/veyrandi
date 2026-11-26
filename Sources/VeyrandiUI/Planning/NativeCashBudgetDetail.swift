@@ -17,7 +17,6 @@
         @State private var move: CashBudgetMoveRoute?
         @State private var proposal: CashBudgetProposalRoute?
         private var source: NativeCashBudgetSource? {
-            // A removed budget is archived; a route or link that still names it shows Unavailable.
             guard let book = ledger.book, let plan = book.planning.budgets.first(where: { $0.budget.id == budgetID }),
                 plan.budget.metadata.state.isActive,
                 let reference = plan.fundingTarget,
@@ -37,7 +36,6 @@
     }
 
     extension NativeCashBudgetDetail {
-        // The builder is not inferred here, because the View conformance is on the type declaration.
         @ViewBuilder var body: some View {
             let captured = evaluation
             List {
@@ -178,8 +176,6 @@
         private func consumeActions(
             source: NativeCashBudgetSource, period: BudgetPeriod, day: FinancialDate
         ) -> some View {
-            // An allocation that was used, released, or moved in full has nothing left to act on. The rest is the
-            // rule of Core, so a row shows what remains and not what was first assigned.
             let allocations =
                 ledger.book?.planning.allocations.filter {
                     $0.metadata.state.isActive && $0.target.id == source.target.id
@@ -221,7 +217,6 @@
     }
 
     extension NativeCashBudgetDetail {
-        /// Where the pool comes from. Expected income and credit are never counted.
         private func poolSources(_ pool: NativeCashBudgetPool) -> some View {
             Section {
                 ForEach(pool.included) { account in
@@ -244,7 +239,6 @@
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.pool.out")
                 }
-                // The row stays at zero too, so hidden amounts do not tell that the net cash is negative.
                 money("Deficit", pool.deficit, identifier: "native.budget.cash.pool.deficit")
                 ForEach(pool.unknownRates, id: \.code) { currency in
                     Text.shell("No rate for \(currency.code). Left out of the pool.")
@@ -321,7 +315,6 @@
                 source?.plan.budget.definition.name ?? "", kind: .budget, hidden: hidden, locale: locale)
         }
 
-        /// What is left of an allocation after its uses. `nil` when Core cannot calculate it.
         private func remaining(_ allocation: FundingAllocation) -> Money? {
             try? allocation.remaining(
                 after: ledger.book?.planning.uses.filter { $0.allocation.id == allocation.id } ?? [])

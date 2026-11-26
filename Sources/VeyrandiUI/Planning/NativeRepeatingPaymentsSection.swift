@@ -8,7 +8,6 @@
         let id: EntityID<RepeatingPayment>
     }
 
-    /// The `Repeating payments` block of Planning. A row opens the rule sheet; the block is absent without a rule.
     struct NativeRepeatingPaymentsSection: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
@@ -64,7 +63,6 @@
             .contentShape(.rect)
         }
 
-        /// An active rule with nothing overdue needs no word.
         private var stateWord: String? {
             if row.next?.status == .overdue { return text.status(.overdue) }
             return row.state == .active || row.isOnce ? nil : text.state(row.state)

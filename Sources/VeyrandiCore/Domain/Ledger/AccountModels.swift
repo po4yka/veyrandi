@@ -5,9 +5,7 @@ public enum AccountType: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct AccountInclusionPolicy: Hashable, Sendable {
-    /// `Account.init` rejects true for credit and investment accounts, so readers need no account type check.
     public let liquidFunding: Bool
-    /// False keeps the account and its records out of the account total and net worth. It moves no money.
     public let inTotals: Bool
 
     public init(liquidFunding: Bool = false, inTotals: Bool = true) {
@@ -27,7 +25,6 @@ public struct Account: Hashable, DomainEntity {
     public let name: String
     public let type: AccountType
     public let inclusion: AccountInclusionPolicy
-    /// The last day on which the account can pay, such as the expiry of a card. It moves no money.
     public let expiry: FinancialDate?
 
     public init(

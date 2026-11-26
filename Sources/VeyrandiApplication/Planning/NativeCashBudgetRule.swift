@@ -1,6 +1,5 @@
 public import VeyrandiCore
 
-/// The contribution rule of one envelope. Each amount stays explicit; the contribution is not the target balance.
 public struct NativeCashBudgetRule: Hashable, Sendable {
     public enum Kind: String, CaseIterable, Hashable, Sendable { case manual, refill, fixed, recurring, byDate }
 
@@ -12,7 +11,6 @@ public struct NativeCashBudgetRule: Hashable, Sendable {
     public var priority = 0
     public var minimumReserve: Money?
     public var protected = false
-    /// Raw field text keeps an unfinished entry through draft recovery. It never reaches the command.
     public var targetText = ""
     public var contributionText = ""
     public var minimumText = ""

@@ -16,7 +16,6 @@ public enum NativeTemplatePreparation {
         if let amount = value.candidate.amount { try amount.requirePositive(); try amount.requireEntryPrecision() }
         let old = read.ledger.catalog.templates.first { $0.id == value.id }
         if let reference = value.candidate.category {
-            // An archived category is not offered for new records, so a template can keep one but not take one.
             guard let category = read.ledger.catalog.categories.first(where: { $0.id == reference.id }),
                 category.metadata.state.isActive || old?.candidate.category == reference,
                 category.applicability.permits(

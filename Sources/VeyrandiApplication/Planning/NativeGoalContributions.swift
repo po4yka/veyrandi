@@ -2,26 +2,20 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// The contributions of one goal, each with its releases, and the suggested contribution of the current month.
 public enum NativeGoalContributions {
     public struct Entry: Hashable, Sendable, Identifiable {
         public let allocation: FundingAllocation
-        /// The active releases, oldest first.
         public let releases: [FundingUse]
-        /// The assigned amount less the active releases and uses.
         public let remaining: Money
         public var id: EntityID<FundingAllocation> { allocation.id }
-        /// True when the last release has a reason and nothing remains: the person reversed the contribution.
         public var isReversed: Bool { remaining.isZero && releases.last?.reason != nil }
     }
 
-    /// A monthly goal suggests its amount once for each month. It is not money until a reviewed assignment accepts it.
     public struct Suggestion: Hashable, Sendable {
         public let amount: Money
         public let month: FinancialDateRange
     }
 
-    /// The active contributions of the goal, newest first.
     public static func history(of goal: NativeGoalSource, in book: LedgerBook) -> [Entry] {
         let allocations = book.planning.allocations.filter {
             $0.target == goal.goal.target && $0.metadata.state.hasFinancialEffect
@@ -39,7 +33,6 @@ public enum NativeGoalContributions {
         .sorted { $0.allocation.metadata.createdAt > $1.allocation.metadata.createdAt }
     }
 
-    /// The monthly amount for the month of `today`, unless an active contribution already accepted that month.
     public static func suggestion(
         for goal: NativeGoalSource, in book: LedgerBook, today: FinancialDate
     ) -> Suggestion? {
@@ -53,7 +46,6 @@ public enum NativeGoalContributions {
         return accepted ? nil : .init(amount: amount, month: month)
     }
 
-    /// The first to the last day of the month of `day`.
     public static func month(of day: FinancialDate) throws -> FinancialDateRange {
         let first = try FinancialDate(year: day.year, month: day.month, day: 1)
         let next =
@@ -64,8 +56,6 @@ public enum NativeGoalContributions {
     }
 }
 
-/// A release of goal money from one contribution: a withdrawal of part of it, or a reversal of all that remains,
-/// which needs a reason.
 public struct NativeGoalReleaseInput: Hashable, Sendable {
     public let goal: NativeGoalSource
     public let allocation: EntityID<FundingAllocation>
@@ -74,7 +64,6 @@ public struct NativeGoalReleaseInput: Hashable, Sendable {
     public let cutoff: FinancialDate
     public let timeZoneIdentifier: String
     public var reason: String?
-    /// The person confirmed that the release takes protected money or money below the minimum reserve.
     public var confirmed: Bool
 
     public init(
@@ -94,7 +83,6 @@ public struct NativeGoalReleasePrepared: Hashable, Sendable {
 }
 
 public enum NativeGoalReleasePreparation {
-    /// A nil amount is a reversal: it releases all that remains of the contribution and needs a reason.
     public static func prepare(
         _ input: NativeGoalReleaseInput, amount: Money?, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeGoalReleasePrepared {
@@ -105,7 +93,6 @@ public enum NativeGoalReleasePreparation {
             allocation.target == input.goal.goal.target, allocation.metadata.state.isActive
         else { throw DomainValidationError.conflict }
         let remaining = try allocation.remaining(after: book.planning.uses.filter { $0.allocation.id == allocation.id })
-        // Only a reversal keeps a reason, so a withdrawal of everything stays a withdrawal.
         let reason = amount == nil ? input.reason.flatMap { DomainText.label($0, maximumLength: 200) } : nil
         let money: Money
         if let amount {

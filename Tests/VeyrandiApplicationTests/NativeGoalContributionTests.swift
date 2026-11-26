@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Goal contributions: history, a withdrawal, a reversal with its reason, and the monthly suggestion.
 final class NativeGoalContributionTests {
     let fixture: NativeEntryFixture
     var book: LedgerBook

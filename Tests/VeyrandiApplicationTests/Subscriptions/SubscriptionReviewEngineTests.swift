@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// The planning-models scenarios of subscription tracking. Today is 24 September 2026; every expected value is
-/// worked out by hand from the prices.
 @Suite("Subscription review engine")
 struct SubscriptionReviewEngineTests {
     let fixture: NativeSubscriptionPlanFixture
@@ -108,7 +106,6 @@ struct SubscriptionReviewEngineTests {
             return
         }
         #expect(found.map(\.date) == [try fixture.day(2026, 9, 22), try fixture.day(2026, 9, 23)])
-        // A record with an active subscription link is already matched, so the other record is the only candidate.
         let link = try SubscriptionActualLink(
             metadata: RecordMetadata(spaceID: ledger.spaceID),
             subscription: .init(spaceID: ledger.spaceID, id: video.subscription.id),
@@ -161,8 +158,6 @@ struct SubscriptionReviewEngineTests {
         #expect(exposure.first?.monthlyTotals == [try fixture.money("12.99"), gelTotal])
     }
 
-    // MARK: - Helpers
-
     func with(
         _ plan: SubscriptionPlan, profile: SubscriptionProfile? = nil, access: [ServiceInterval]? = nil
     ) throws -> SubscriptionPlan {
@@ -175,7 +170,6 @@ struct SubscriptionReviewEngineTests {
             access: access ?? plan.access, reportingCurrency: plan.reportingCurrency, horizon: plan.horizon)
     }
 
-    /// One EUR account with an expense for each row; the payee is a counterparty named as given.
     func expenses(_ rows: [(String, String, FinancialDate)]) throws -> LedgerBook {
         let space = fixture.space
         let metadata = fixture.metadata

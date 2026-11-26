@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Relaunch resolves the original common review; a prepared command is never rebuilt from raw text.
     struct NativePlanningDraftRestore: View {
         let draft: NativePlanningDraft
         @Environment(NativeLedgerSession.self) private var ledger
@@ -12,7 +11,6 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var recovery: NativePlanningDraftSession?
         @State private var askDiscard = false
-        /// The failure of the last "Save reviewed changes", so a refused save does not look like no action.
         @State private var saveFailure: NativeLedgerSession.Failure?
 
         var body: some View {
@@ -23,7 +21,6 @@
                     } else if recovery.review != nil || recovery.failure != nil {
                         reviewPage(recovery)
                     } else if let actual = recovery.draft, !recovery.busy {
-                        // The form starts its own session for this draft, so it waits for the resume to end.
                         ownerForm(actual)
                     } else {
                         ProgressView()

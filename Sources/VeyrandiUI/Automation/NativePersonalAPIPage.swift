@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// Tokens for personal tools. A token shows once after it is made; revoke ends it at once.
     struct NativePersonalAPIPage: View {
         let store: NativePersonalAPIStore
         @State private var grants: [NativePersonalAPIGrant] = []

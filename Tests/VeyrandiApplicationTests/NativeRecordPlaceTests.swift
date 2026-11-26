@@ -89,7 +89,6 @@ struct NativeRecordPlaceTests {
         #expect(next.catalog.places.count == 1)
     }
 
-    /// A record refers to a place, not to a name.
     @Test func twoPlacesWithOneNameStayApart() throws {
         let fixture = try NativeRecordFixture()
         let first = try fixture.event(.expense, "60")
@@ -102,7 +101,6 @@ struct NativeRecordPlaceTests {
         let firstPlace = try fixture.current(first, in: book).content.annotations.place
         let secondPlace = try fixture.current(second, in: book).content.annotations.place
         #expect(firstPlace != secondPlace)
-        // The chosen saved place wins, and retyping the name of the current place keeps it.
         book = try applying(fixture, third, book, name: "Cafe", saved: secondPlace)
         #expect(try fixture.current(third, in: book).content.annotations.place == secondPlace)
         #expect(try command(fixture, fixture.current(second, in: book), book, name: "Cafe") == nil)
@@ -184,7 +182,6 @@ struct NativeRecordPlaceTests {
         #expect(value != nil)
     }
 
-    /// A restore to another space keeps the place and the link of its record.
     @Test func aPlaceSurvivesARestore() throws {
         let fixture = try NativeRecordFixture()
         let event = try fixture.event(.expense, "60")

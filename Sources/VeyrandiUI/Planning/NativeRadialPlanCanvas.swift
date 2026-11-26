@@ -2,8 +2,6 @@
     import CoreGraphics
     import SwiftUI
 
-    /// The radii of the plan as fractions of the plot radius. A `Shape` that animates it gets every intermediate
-    /// set of radii while the settle curve runs, so the area reshapes from the old to the new values.
     struct NativeRadialFractions: VectorArithmetic, Equatable {
         var values: [Double]
 
@@ -29,9 +27,6 @@
         }
     }
 
-    /// The closed area through the values of the plan: a smooth curve through the months, because the year wraps,
-    /// and straight edges between the subscriptions, because they are separate items. The area is the shape of the
-    /// base fill, the clip of the planned stripes, and the outline.
     struct NativeRadialAreaShape: Shape {
         var fractions: NativeRadialFractions
         let radius: CGFloat
@@ -65,8 +60,6 @@
         }
     }
 
-    /// The points of the plan on their spokes. `onlySelected` draws the larger point of the selected spoke; the
-    /// other shape draws every other point.
     struct NativeRadialDotsShape: Shape {
         static let regularRadius = NativeChartStyle.markDiameter / 2
         static let selectedRadius = NativeChartStyle.selectedDotDiameter / 2
@@ -96,11 +89,6 @@
         }
     }
 
-    /// The square plot of the radial plan (DESIGN.md section 5, subscription plan): three hairline rings, one
-    /// spoke per item, the area with a faint ink base, the planned stripes clipped to it, an ink outline, and ink
-    /// points. The selected spoke gets a thin ink guide and a larger point; the other points dim. The rings and
-    /// spokes are a `Canvas`; the area and the points are shapes, so a change of the radii reshapes them on the
-    /// caller's animation.
     struct NativeRadialPlanCanvas: View {
         let fractions: NativeRadialFractions
         let radius: CGFloat
@@ -109,9 +97,7 @@
         let side: CGFloat
         @Environment(\.nativePalette) private var palette
 
-        /// The hairline of the rings and the spokes.
         private static let hairline: CGFloat = 0.75
-        /// The surface ring around a point, thicker around the selected one.
         private static let haloWidth: CGFloat = 1.5
         private static let selectedHaloWidth: CGFloat = 2.5
 
@@ -132,8 +118,6 @@
             .frame(width: side, height: side)
         }
 
-        /// Three hairline rings at round amounts and one hairline spoke per item; the selected spoke is a thin ink
-        /// guide.
         private var grid: some View {
             let count = fractions.values.count
             let ring = colors.neutral

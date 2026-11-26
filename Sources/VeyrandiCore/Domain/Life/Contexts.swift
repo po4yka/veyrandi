@@ -74,7 +74,6 @@ public struct ContextLink: DomainEntity, Hashable, Sendable {
         self.attribution = attribution
     }
 
-    /// Requires apportioned shares of one target, one effective share per context, and a total equal to `available`.
     public static func validateFullyApportioned(_ links: [Self], available: Money) throws {
         try PlanningValidation.unique(links.map(\.id))
         let target = links.first?.target

@@ -1,6 +1,5 @@
 import Foundation
 
-/// An immutable review of received cash. The trusted adapter checks the complete basis before execution.
 public struct ReceivedCashAssignment: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let cutoff: FinancialDate

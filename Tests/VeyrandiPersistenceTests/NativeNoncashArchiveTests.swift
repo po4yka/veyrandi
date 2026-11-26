@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// Net worth stops counting an archived noncash position from its archive date. Its valuations and history stay.
 struct NativeNoncashArchiveTests {
     private func flat(_ fixture: NativeLedgerFixture) throws -> LedgerBook {
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
@@ -47,7 +46,6 @@ struct NativeNoncashArchiveTests {
         #expect(position.archivedOn == day)
         #expect(position.metadata.state == .archived)
         #expect(position.valuations == book.capital.noncash[0].valuations)
-        // The day before the archive still counts the last value; the archive date and later count nothing.
         let owned = try MoneyCalculations.quantity(Money("1000", currency: .eur))
         #expect(try position.ownedValue(asOf: day.adding(days: -1)) == owned)
         #expect(try position.ownedValue(asOf: day) == nil)

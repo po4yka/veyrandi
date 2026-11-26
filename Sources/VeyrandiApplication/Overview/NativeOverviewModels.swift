@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Explicit inputs make a dashboard repeatable and independent of the device clock.
 public struct NativeOverviewQuery: Hashable, Sendable {
     public let period: FinancialDateRange
     public let today: FinancialDate
@@ -9,7 +8,6 @@ public struct NativeOverviewQuery: Hashable, Sendable {
     public let reportingCurrency: Currency
     public let rates: [ExchangeRateBasis]
     public let valuationInstant: Date
-    /// The zone that maps a financial day to instants, such as the end of a past month for quote freshness.
     public let timeZone: TimeZone
 
     public init(
@@ -47,9 +45,7 @@ public struct NativeOverviewCategory: Hashable, Sendable {
     public let eventIDs: [EntityID<LedgerEvent>]
     public let complete: Bool
     public let isEstimated: Bool
-    /// The stored icon of the category; `nil` for Uncategorized and Other.
     public var icon: CategoryIcon?
-    /// The stored color of the category; `nil` for Uncategorized and Other.
     public var color: CategoryColor?
 }
 
@@ -65,7 +61,6 @@ public struct NativeOverviewWeek: Hashable, Sendable {
 }
 
 public struct NativeOverviewUpcoming: Hashable, Sendable {
-    /// `planned` is an open payment of a repeating rule, which has no record yet.
     public enum Kind: Hashable, Sendable { case subscription, planned, recorded }
     public let id: String
     public let date: FinancialDate

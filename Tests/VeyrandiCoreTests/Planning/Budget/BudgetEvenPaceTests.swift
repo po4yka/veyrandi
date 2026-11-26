@@ -3,8 +3,6 @@ import Testing
 
 @testable import VeyrandiCore
 
-/// Owner decision 2026-11-09: each planned payment counts in full on its due day, and the rest of the limit
-/// spreads evenly by calendar day. Every value is exact.
 struct BudgetEvenPaceTests {
     private func eur(_ text: String) throws -> ExactQuantity {
         ExactQuantity(value: ExactRational(try ExactDecimal(text)), unit: .money(.eur))
@@ -19,7 +17,6 @@ struct BudgetEvenPaceTests {
 
     @Test func plannedPaymentsCountOnTheirDayAndTheRestSpreadsByDay() throws {
         let pace = try BudgetEvenPace(capacity: eur("400"), period: september, planned: charges())
-        // 100 due by the 10th, and 250 × 10 / 30 spread: 550/3.
         let tenth = try pace.amount(on: day(10))
         #expect(tenth.value == (try ExactRational(numerator: ExactDecimal("550"), denominator: ExactDecimal("3"))))
         let fourth = try pace.amount(on: day(4)).value

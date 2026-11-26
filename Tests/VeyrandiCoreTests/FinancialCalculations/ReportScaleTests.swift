@@ -1,12 +1,8 @@
 // swiftlint:disable:next unused_import
-import Darwin  // clock_gettime_nsec_np; the analyzer does not see this C API use.
+import Darwin
 import Testing
 import VeyrandiCore
 
-/// Report validation and row selection stay linear in events, links, rows and categories at the documented limits.
-/// The guard reads the CPU time of the calling thread, because machine load adds wall-clock time but almost no CPU
-/// time. The calculations are synchronous, so one thread does all the work. The 30 s limit is above the linear cost
-/// (9 s) and below the cost of rebuilding the category lookup for each row (43 s).
 @Suite struct ReportScaleTests {
     private let eventCount = 20_000
 

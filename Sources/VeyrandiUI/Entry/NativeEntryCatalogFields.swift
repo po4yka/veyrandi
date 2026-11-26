@@ -5,7 +5,6 @@
 
     struct NativeEntryCatalogFields: View {
         let entry: NativeEntrySession
-        /// Optional rows that Settings › Entry hides while they are empty.
         var hidden: Set<NativeEntryOptionalField> = []
         @Environment(\.amountsHidden) private var amountsHidden
         @State private var failed = false

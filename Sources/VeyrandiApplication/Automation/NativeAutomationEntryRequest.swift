@@ -4,8 +4,6 @@ public import VeyrandiCore
 public enum NativeAutomationEntryFailure: Error, Hashable, Sendable {
     case bookChanged, missingAccount, sameAccount, missingCategory, invalidAmount, unsupportedCurrency, currencyMismatch
 
-    /// The person can correct this failure with a new amount. A Shortcuts run can fill a required amount with a
-    /// default in the device currency, so the action asks for the amount again instead of ending.
     public var asksForAmount: Bool {
         switch self {
         case .invalidAmount, .unsupportedCurrency, .currencyMismatch: true
@@ -14,10 +12,7 @@ public enum NativeAutomationEntryFailure: Error, Hashable, Sendable {
     }
 }
 
-/// A typed Record action input. It holds stable identifiers only and is not a financial write: the host app turns it
-/// into an unsaved draft for the normal form, and the shared ledger path saves it after review.
 public struct NativeAutomationEntryRequest: Hashable, Sendable, Codable {
-    /// Two requests with the same values are two requests: the person sent the action twice.
     public let id: UUID
     public let spaceID: UUID
     public let kind: NativeEntryKind
@@ -38,12 +33,10 @@ public struct NativeAutomationEntryRequest: Hashable, Sendable, Codable {
         self.categoryID = categoryID; self.note = note
     }
 
-    /// Checks the request against the current catalog. A name never replaces a missing identifier.
     public func validate(in catalog: NativeAutomationCatalog) throws(NativeAutomationEntryFailure) {
         _ = try checkedMoney(in: catalog)
     }
 
-    /// The draft to review. It re-checks the current book, because the catalog can be older than the ledger.
     public func draft(in book: LedgerBook, locale: Locale) throws(NativeAutomationEntryFailure) -> NativeEntryDraft {
         let catalog = NativeAutomationCatalog.make(
             book: book, spaceName: "", today: date, upcoming: [], amountsHidden: true)

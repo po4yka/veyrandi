@@ -3,7 +3,6 @@
     import Testing
     @testable import VeyrandiUI
 
-    /// Hide reaches the system surfaces before the screen changes (DESIGN.md section 12).
     @MainActor
     struct ShellHideOrderTests {
         @Test func theSurfacesHideBeforeTheFlagChanges() {

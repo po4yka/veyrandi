@@ -1,19 +1,15 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The minimal scoped items that App Intent pickers and the Find action read. The host app writes it from the mounted
-/// ledger. It holds no credential and no ledger authority, and hidden mode removes every amount before it is written.
 public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
     public enum Kind: String, Hashable, Sendable, Codable { case record, account, category, budget, goal, service, due }
 
     public struct Item: Hashable, Sendable, Codable {
         public let kind: Kind
-        /// The stable identifier. A rename does not change it.
         public let id: String
         public let name: String
         public let currency: String?
         public let date: FinancialDate?
-        /// The signed amount in its original currency. Nil when hidden or unknown.
         public let amount: SystemSurfaceAmount?
         public let permitsExpense: Bool
         public let permitsIncome: Bool
@@ -46,19 +42,16 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
     public struct FindResult: Hashable, Sendable {
         public let items: [Item]
         public let truncated: Bool
-        /// One signed total for each original currency. Empty when hidden or truncated: a partial total is no total.
         public let totals: [Money]
         public let amountsHidden: Bool
     }
 
-    /// The newest records that the catalog keeps.
     public static let recordLimit = 200
 
     public let spaceID: UUID
     public let spaceName: String
     public let day: FinancialDate
     public let amountsHidden: Bool
-    /// True when older or detailed records are not in `items`.
     public let recordsTruncated: Bool
     public let items: [Item]
 
@@ -75,8 +68,6 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
             items: amountsHidden ? items.map(\.withoutAmount) : items)
     }
 
-    /// Finds items of one kind. A due item before `today` is no longer due, however old the catalog is. Records stop at
-    /// the day of the catalog.
     public func find(_ filter: Filter, today: FinancialDate? = nil) -> FindResult {
         let matches = items.filter { item in
             guard item.kind == filter.kind else { return false }
@@ -110,8 +101,6 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
         return try decoder.decode(Self.self, from: data)
     }
 
-    /// A due item with no amount, or an estimated amount, makes the total inexact, so there is no total. A transfer
-    /// record has no amount by design and moves nothing in or out of the total.
     private static func totals(_ items: [Item]) -> [Money] {
         guard !items.contains(where: { ($0.kind == .due && $0.amount == nil) || $0.amount?.isEstimated == true })
         else { return [] }
@@ -183,7 +172,6 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
             guard let operation = try? NativeEntryRecentOperation(event: event, book: book),
                 let amount = signed(operation)
             else {
-                // A record with detailed components has no one signed amount here, so the coverage is partial.
                 skipped = true
                 continue
             }
@@ -201,7 +189,6 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
         operation.kind == .expense ? try? operation.amount.negated() : operation.amount
     }
 
-    /// The category or the note. It is empty when the record has neither, and the action names it for the locale.
     private static func recordName(_ event: LedgerEvent, book: LedgerBook) -> String {
         guard let draft = try? NativeEntryDraft.editing(event, book: book) else { return "" }
         if let category = book.catalog.categories.first(where: { $0.id == draft.category?.id }) {

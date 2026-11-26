@@ -4,28 +4,20 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// What the agenda asks of its screen: a scroll, the occurrence sheet, and the month sheet.
     struct NativePlanningAgendaRoutes {
         var scrollTarget: FinancialDate?
         var occurrence: NativeOccurrenceRoute?
         var showsCalendar = false
-        /// A route opens from the root stack after the month sheet has closed.
         var afterCalendar: (() -> Void)?
-        /// The week strip that the month sheet zooms from and back into.
         var calendarSource: Namespace.ID?
     }
 
-    /// The month sheet grows from the week strip and closes back into it (DESIGN.md section 10, card to detail). A
-    /// sheet cannot share tile geometry with the screen under it, so the native zoom links the two. Reduce Motion
-    /// keeps the default sheet transition.
     enum NativePlanningCalendarTransition {
         static let sourceID = "native.planning.agenda.strip"
 
         static func zooms(hasSource: Bool, reduceMotion: Bool) -> Bool { hasSource && !reduceMotion }
     }
 
-    /// Upcoming on Planning: a week strip above the day-grouped list of the next 14 days (DESIGN.md section 5).
-    /// Selecting a day scrolls the list to its group; scrolling the list does not change the selected day.
     struct NativePlanningAgendaSection: View {
         @Binding var routes: NativePlanningAgendaRoutes
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -53,7 +45,6 @@
             return try? NativeCalendarWeek(containing: today, firstWeekday: firstWeekday).moved(by: weekOffset)
         }
 
-        /// The tiles of the week, which can hold a day outside the 14 days of the list.
         private var weekDays: [NativePlannedDay] {
             guard let week, let book = ledger.book, let today, let first = week.days.first, let last = week.days.last,
                 let window = try? FinancialDateRange(start: first, end: last),
@@ -103,7 +94,6 @@
             }
         }
 
-        /// A selected day outside the 14 days still lists its items; the agenda totals do not change.
         private static func groups(
             _ groups: [NativePlannedDay], adding chosen: NativePlannedDay?
         ) -> [NativePlannedDay] {
@@ -122,7 +112,6 @@
                 stepper("chevron.forward", "Next week", id: "next", step: 1)
                     .disabled(week.days.last.map { $0 >= agenda.window.end } ?? true)
             }
-            // At an accessibility text size one line has no room: Expand would break between its letters.
             return Group {
                 if textSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 8) {
@@ -191,7 +180,6 @@
         }
     }
 
-    /// The month sheet with its own stack, and a row's route after the sheet has closed.
     private struct NativePlanningCalendarSheet: View {
         let source: Namespace.ID?
         let leave: (@escaping () -> Void) -> Void

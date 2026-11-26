@@ -21,7 +21,6 @@ public struct InvestmentTradeProjection: Hashable, Sendable {
         guard let asset = book.capital.assets.first(where: { $0.asset.id == review.source.position.asset.id }) else {
             throw DomainValidationError.conflict
         }
-        // The new trade can lie before an accepted sale, so the cost of every sale comes from one replay.
         let holding = try InvestmentMovementCosts.rebuilt(
             InvestmentTradeHistory.append(review, disposal: disposal), asset: asset, assets: book.capital.assets,
             blocked: .investmentTradeBlocked)

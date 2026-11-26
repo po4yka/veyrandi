@@ -17,7 +17,6 @@ public enum AnalyticError: Error, Hashable, Sendable {
     case boundsOverflow(RootFailureEvidence)
 }
 
-/// A finite binary estimate. It has no implicit conversion to accepted money.
 public struct AnalyticScalar: Hashable, Sendable, Comparable {
     public let rawValue: Double
 

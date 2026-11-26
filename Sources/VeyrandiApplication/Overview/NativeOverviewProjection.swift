@@ -68,7 +68,6 @@ public enum NativeOverviewProjection {
         }
     }
 
-    /// The report of `period` with the cutoff, the reporting currency, and the rates of `query`.
     public static func report(
         read: FinancialEngineRead, query: NativeOverviewQuery, period: FinancialDateRange
     ) throws -> FinancialCalculationResult<FinancialReport> {
@@ -86,7 +85,6 @@ public enum NativeOverviewProjection {
         let percent: ExactDecimal?
         if case .complete = evaluation.progress.coverage {
             percent = try evaluation.progress.value?.ratio.map {
-                // An unfinished goal never shows 100 %.
                 try $0.multiplied(by: ExactRational(ExactDecimal("100")))
                     .quantized(using: .init(scale: 0, rounding: .floor)).value
             }

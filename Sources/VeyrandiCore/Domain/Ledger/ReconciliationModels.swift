@@ -7,7 +7,6 @@ public struct ReconciliationBasis: Hashable, Sendable {
     public let cutoff: FinancialDate
     public let statement: Money
     public let ledger: Money
-    /// The book generation that produced `ledger`; a changed book makes the comparison stale.
     public let ledgerGeneration: Revision
 
     public init(

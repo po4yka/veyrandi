@@ -66,8 +66,6 @@
                             .accessibilityIdentifier("native.accountCorrection.save")
                         }
                     }
-                    // A rotation or the keyboard can leave the focused row outside the viewport. The form then
-                    // discards the row, and the keyboard closes.
                     .onScrollGeometryChange(for: CGSize.self) { geometry in
                         geometry.visibleRect.size
                     } action: { _, _ in
@@ -78,7 +76,6 @@
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(!saved)
-            // A review that was not saved does not stay in Unfinished changes after the form closes.
             .onDisappear { Task { await submission?.close() } }
             .onChange(of: focused) { _, _ in
                 newlyTyped = false; nameDisplay.reset()

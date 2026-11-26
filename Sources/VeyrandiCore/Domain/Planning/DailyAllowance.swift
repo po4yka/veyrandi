@@ -5,8 +5,6 @@ public struct DailyAllowanceResult: Hashable, Sendable {
 }
 
 public enum DailyAllowance {
-    /// The exact capacity for each day left in the period, today included, with a negative capacity as zero and its
-    /// deficit apart. Before the period, all its days count; after it, there is no allowance. The caller rounds.
     public static func evaluate(
         capacity: ExactQuantity, today: FinancialDate, period: FinancialDateRange
     ) throws -> DailyAllowanceResult {

@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Saves a change to the extras of one trip against the current Overview revision.
     @MainActor
     struct NativeTripExtrasWriter {
         let content: NativeOverviewContentSession?
@@ -19,8 +18,6 @@
     }
 
     enum NativeTripTravel {
-        /// The default account of a new trip record: an active account in the travel currency. The account picker
-        /// stays the override.
         static func unit(
             _ tripID: UUID, trips: [NativeOverviewTrip]?, book: LedgerBook?
         ) -> ScopedReference<AccountUnit>? {
@@ -34,8 +31,6 @@
         }
     }
 
-    /// The spent amount in the travel currency, as an estimate with its rate date; no rate shows a gap, never a
-    /// rate of one (F-052). The records keep their own currency.
     struct NativeTripTravelTotal: View {
         let spent: Money
         let travel: Currency?
@@ -72,7 +67,6 @@
         }
     }
 
-    /// Travel currency and the converter for one trip. The travel currency is a default for new records of the trip.
     struct NativeTripTravelSection: View {
         let trip: NativeOverviewTrip
         let present: (NativeTripSheet) -> Void

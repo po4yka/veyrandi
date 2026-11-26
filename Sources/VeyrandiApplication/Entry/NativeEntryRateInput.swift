@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Rates are exact positive decimals, with the locale decimal separator and no group separators.
 public enum NativeEntryRateInput {
     public static func parse(_ text: String, locale: Locale) throws -> ExactDecimal {
         let separator = locale.decimalSeparator ?? "."

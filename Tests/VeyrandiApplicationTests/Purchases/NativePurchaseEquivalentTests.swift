@@ -27,7 +27,6 @@ struct NativePurchaseEquivalentTests {
                 .init(amount: "3000.00", day: try fixture.day(month, 1), category: fixture.salary, purpose: .income))
             rows.append(.init(amount: "2400.00", day: try fixture.day(month, 10), category: fixture.shopping))
         }
-        // October is the current month and June is before the window: neither counts.
         rows.append(.init(amount: "5000.00", day: try fixture.day(10, 5), category: fixture.shopping))
         rows.append(.init(amount: "9000.00", day: try fixture.day(6, 5), category: fixture.salary, purpose: .income))
         let line = try check("900.00", rows: rows).savingTime

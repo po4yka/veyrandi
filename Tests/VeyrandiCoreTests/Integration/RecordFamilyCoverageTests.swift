@@ -16,7 +16,6 @@ struct RecordFamilyCoverageTests {
             .map { try String(contentsOf: $0, encoding: .utf8) }
     }
 
-    /// Names of the types that declare `DomainEntity` in their inheritance clause or in an extension.
     private static func entityNames(in sources: [String]) throws -> Set<String> {
         let declaration = try Regex(
             #"(?:struct|enum|class|actor|extension)\s+([A-Za-z_]\w*)\s*(?:<[^>{]*>)?\s*:[^{]*\bDomainEntity\b"#)

@@ -1,10 +1,6 @@
 #if os(iOS) && DEBUG
     import SwiftUI
 
-    /// Synthetic hours bars. The paid hours of the pay period are 160. A purchase of EUR 1,200.00 against a net
-    /// pay of EUR 3,000.00 is 0.4 of the pay, so the hours are 64 and the fill covers 40 percent. A purchase
-    /// above the pay clamps to the full track. Missing pay or exchange rates, and hidden amounts, draw the empty
-    /// track and no labels.
     private enum HoursBarPreviewFixture {
         static let paidHours = "160"
         static let fraction = 0.4

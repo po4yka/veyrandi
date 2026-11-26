@@ -46,7 +46,6 @@ struct ExchangeSelectionTests {
         let automatic = try rate(.usd, .eur, "0.9", on: try Self.date(10, 4))
         let selected = try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [automatic, manual])
         #expect(selected?.observation == manual)
-        // Without the preference, two unequal quotes of one day and orientation are a conflict.
         #expect(throws: DomainValidationError.conflict) {
             try ExchangeSelection.select(
                 pair: usdToEur, asOf: asOf, rates: [automatic, manual],
@@ -97,7 +96,6 @@ struct ExchangeSelectionTests {
         let reverse = try ExchangeSelection.select(
             pair: CurrencyPair(source: .eur, destination: .usd), asOf: asOf, rates: [quote])
         #expect(reverse?.inverted == true)
-        // A precision that differs from the catalog cannot be built, so one code never has two precisions.
         #expect(throws: (any Error).self) { try Currency(code: "EUR", minorUnits: 3) }
     }
 
@@ -172,7 +170,6 @@ struct ExchangeSelectionTests {
     func manyRatesConvertEveryAmountWithTheLatestAcceptedRateOfItsPair() throws {
         let codes = ["USD", "EUR", "RUB", "GEL", "GBP", "JPY", "CHF", "AUD", "CAD", "SEK", "NOK"]
         let currencies = try codes.map { try Currency(code: $0) }
-        // One orientation per currency pair: opposite quotes of one pair are a separate rule.
         let pairs = currencies.enumerated().flatMap { index, source in
             currencies[(index + 1)...].map { CurrencyPair(source: source, destination: $0) }
         }.prefix(50)

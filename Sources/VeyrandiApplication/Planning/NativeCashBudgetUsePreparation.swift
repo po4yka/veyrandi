@@ -7,7 +7,6 @@ public enum NativeCashBudgetUseChoice: Hashable, Sendable {
     case released(confirmedProtectedRelease: Bool)
 }
 
-/// Raw review intent retains exact source records until an accepted command resolves it.
 public struct NativeCashBudgetUseInput: Hashable, Sendable {
     public let budget: NativeCashBudgetSource
     public let period: BudgetPeriod

@@ -2,8 +2,6 @@ import XCTest
 
 @MainActor
 extension NativePlanningContrastTests {
-    /// The pace chart sits between the facts and the periods, so the first period header can start below the
-    /// window. Slow drags in the leading inset move the List without touching the chart or its period controls.
     func revealBudgetPeriodHeaders(in app: XCUIApplication) -> [XCUIElement] {
         let window = app.windows.firstMatch.frame
         let headers = app.staticTexts.matching(
@@ -17,7 +15,6 @@ extension NativePlanningContrastTests {
         return []
     }
 
-    /// Returns to the top facts after a period frame that the pace chart keeps apart from them.
     func revealBudgetFacts(_ facts: [XCUIElement], in app: XCUIApplication) throws {
         let window = app.windows.firstMatch.frame
         for _ in 0..<8 where !facts.allSatisfy({ $0.exists && window.contains($0.frame) }) {
@@ -41,9 +38,6 @@ extension NativePlanningContrastTests {
         .elementDetection, .hitRegion, .sufficientElementDescription, .trait,
     ]
 
-    /// Swift Charts exposes each marked day of the pace plot as a narrow data element. It has no action, so a
-    /// hit region cannot apply; the readout, the audio graph and the days list are its accessible equivalents.
-    /// Every other issue stays a failure and is attached.
     func admitPaceDataPoint(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> Bool {
         let plot = app.otherElements["native.chart.budgetPace.plot"]
         let element = issue.element

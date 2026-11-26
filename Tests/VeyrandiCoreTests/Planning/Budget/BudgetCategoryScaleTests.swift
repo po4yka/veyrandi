@@ -1,14 +1,9 @@
 import Testing
 import VeyrandiCore
 
-/// A budget over many classified events keeps its exact spending per category rule. The `.timeLimit` trait only
-/// catches a hang. The pinned results prove the spending, and the growth for doubled input is recorded in evidence.md
-/// and not asserted.
 @Suite struct BudgetCategoryScaleTests {
     private let eventCount = 2_000
 
-    /// Two roots with ten children each and ten leaves under every child. Event `i` is classified to leaf `i % 200`,
-    /// so the first hundred leaves belong to the first root.
     private func scenario() throws -> (
         scenario: BudgetScenario, roots: [VeyrandiCore.Category], children: [VeyrandiCore.Category]
     ) {

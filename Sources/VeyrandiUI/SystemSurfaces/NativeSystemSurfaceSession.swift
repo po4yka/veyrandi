@@ -1,7 +1,6 @@
 public import Observation
 public import VeyrandiApplication
 
-/// The person's choices for widgets, the Live Activity, and upcoming-payment reminders. The app persists them.
 @MainActor
 @Observable
 public final class NativeSystemSurfaceSession {

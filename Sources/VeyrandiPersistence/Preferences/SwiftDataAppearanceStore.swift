@@ -11,7 +11,6 @@ final class StoredAppearancePreferences {
     init(contents: Data) { id = "appearance"; self.contents = contents }
 }
 
-/// Person-owned current-format appearance choices, separate from ledger data and authority.
 public actor SwiftDataAppearanceStore: NativeAppearanceStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate

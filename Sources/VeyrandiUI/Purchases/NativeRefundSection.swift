@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Record a refund of a purchase: a separate refund record into the account of the expense, with its payee and
-    /// category. The review keeps its answer and is marked refunded, which ends its return reminder.
     struct NativeRefundSection: View {
         let session: NativePurchaseSession
         let event: EntityID<LedgerEvent>
@@ -13,13 +11,11 @@
         @State private var amount = ""
         @State private var credited = ""
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        /// Nil until the person chooses a day; the form then starts on the day of the book, not of the device clock.
         @State private var chosenDate: Date?
         private var date: Date { chosenDate ?? NativeFinancialDay.instant(referenceDate) }
         @State private var saving = false
         @State private var failed = false
         @State private var saved = false
-        /// A refund record that the ledger accepted but the review does not list yet; Retry links it.
         @State private var unlinked: EntityID<LedgerEvent>?
 
         var body: some View {
@@ -38,7 +34,6 @@
                     TextField(text: $amount) { Text.shell("Refund amount") }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.purchases.refund.amount")
-                    // Owner decision 2026-11-08: a foreign purchase returns the amount that the bank credited.
                     if creditCurrency != nil {
                         TextField(text: $credited) { Text.shell("Credited to the account") }
                             .keyboardType(.decimalPad)
@@ -73,7 +68,6 @@
             return NativePurchaseRefund.creditCurrency(of: expense, in: book)
         }
 
-        /// Starts with the part of the purchase that is not refunded yet.
         private func fillRemaining() {
             guard amount.isEmpty, let expense, let book = ledger.book,
                 let money = try? NativePurchaseRefund.remaining(of: expense, earlier: earlier, in: book)
@@ -105,7 +99,6 @@
             await link()
         }
 
-        /// Lists the refund record on the review; without it, the next refund could exceed the purchase.
         private func link() async {
             guard let refund = unlinked else { return }
             let linked = await session.update { book in

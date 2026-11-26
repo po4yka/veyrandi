@@ -2,7 +2,6 @@ import Foundation
 public import VeyrandiCore
 
 extension NativeEntryDraft {
-    /// A simple event can be corrected without dropping retained payee, place, exclusion or classification.
     public static func editing(
         _ event: LedgerEvent, book: LedgerBook, inputLocaleIdentifier: String? = nil
     ) throws -> NativeEntryDraft {
@@ -46,7 +45,6 @@ extension NativeEntryDraft {
     }
 }
 
-/// The simple form must represent every original part before it can edit or repeat an event.
 enum NativeEntryReviewSupport {
     static func requireSimple(_ event: LedgerEvent) throws {
         let principals = event.components.filter { $0.purpose != .fee }
@@ -86,7 +84,5 @@ enum NativeEntryReviewSupport {
 }
 
 extension LedgerEvent {
-    /// True when the entry form can edit this record: one simple expense, income, or transfer.
-    /// A refund stays out: a purchase counts its refund records against its limit, and the form cannot see that link.
     public var isEditableInEntryForm: Bool { (try? NativeEntryReviewSupport.requireSimple(self)) != nil }
 }

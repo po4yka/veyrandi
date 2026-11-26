@@ -1,10 +1,4 @@
-/// The cash of a deposit return that moves another currency. The exact converted shares of one deposit are summed and
-/// quantized once, half even at the cash minor unit, so the returns of a whole deposit move exactly the cash it took.
-/// Each return records the difference from the cash of the other returns with financial effect. The check runs
-/// when a command changes a return, and not on a read, because Trash removes a return with its rounding. A read
-/// checks the deposit limits.
 public enum DepositReturnCash {
-    /// The cash that a return of `share` moves. It is zero or negative when the rounded total adds no cash.
     public static func next(
         _ share: Money, of deposit: LedgerEvent, among events: [LedgerEvent],
         excluding excluded: EntityID<LedgerEvent>? = nil
@@ -39,8 +33,6 @@ public enum DepositReturnCash {
         return try Money(total, currency: currency).subtracting(cash)
     }
 
-    /// A command that changes the money of a foreign return of a deposit states the cash of `next` at the rate of the
-    /// deposit, because plan settlements read the rate of the return.
     static func validate(_ value: LedgerEvent, previous: LedgerEvent?, events: [LedgerEvent]) throws {
         guard value.metadata.state.hasFinancialEffect, let reference = value.content.annotations.settles,
             let part = value.components.first(where: { $0.purpose == .depositReturn }),
@@ -69,9 +61,6 @@ public enum DepositReturnCash {
         else { throw DomainValidationError.invalidValue("component movement amount") }
     }
 
-    /// A restored return takes up what the other returns of its deposit changed while it was in Trash, so that their
-    /// cash stays on the exact total. A deposit needs one correction. A return that would then move no cash keeps its
-    /// cash, and the deposit limits decide.
     static func reconciled(
         _ restored: [LedgerEvent], among events: [LedgerEvent], units: [AccountUnit]
     ) throws -> [LedgerEvent] {
@@ -111,7 +100,6 @@ public enum DepositReturnCash {
 }
 
 extension LedgerBook {
-    /// The settlements of a deposit stay inside its amount and its cash. Trash can only lower both totals.
     func validateDepositSettlements() throws {
         let settlements = events.filter { event in
             event.metadata.state.hasFinancialEffect && event.content.annotations.settles != nil

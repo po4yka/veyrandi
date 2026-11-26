@@ -9,7 +9,6 @@ struct ObligationCalendarLifecycleTests {
         try FinancialDate(year: year, month: month, day: day)
     }
 
-    /// Terms for one rule, one record per effective range, all with the same schedule.
     func rule(
         metadata: RecordMetadata, schedule: RecurrenceSchedule, ranges: [FinancialDateRange],
         missingDay: MissingDayPolicy = .lastValidDay, clock: ScheduleClock? = nil
@@ -49,7 +48,6 @@ struct ObligationCalendarLifecycleTests {
         try RecordMetadata.fixture(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
     }
 
-    /// One daily terms record over January 2024 with the given lifecycle states for the rule and the terms.
     func januaryDaily(
         ruleState: LifecycleState, termsState: LifecycleState
     ) throws -> (RecurrenceRule, AnchoredRecurrenceTerms, FinancialDateRange) {
@@ -227,7 +225,6 @@ struct ObligationCalendarLifecycleTests {
         #expect(occurrence.metadata.createdAt == stamp(20))
     }
 
-    /// Two daily terms records that both start at revision 0, as separately created records do.
     func twoFreshTerms() throws -> (RecurrenceRule, [AnchoredRecurrenceTerms], FinancialDateRange) {
         let spaceID = SpaceID()
         let ranges = [
@@ -306,7 +303,6 @@ struct ObligationCalendarLifecycleTests {
         let entries = terms.map { AnchoredRecurrenceTerms(terms: $0, anchor: first.start) }
         let window = try FinancialDateRange(start: day(2024, 1, 30), end: day(2024, 2, 2))
         let ruleReference = ScopedReference(spaceID: metadata.spaceID, id: rule.id)
-        // The override names terms A, but only terms B generates February 1.
         let stale = OccurrenceKey(
             rule: ruleReference, terms: ScopedReference(spaceID: metadata.spaceID, id: terms[0].id),
             slot: try day(2024, 2, 1))
@@ -340,7 +336,6 @@ struct ObligationCalendarLifecycleTests {
         }
     }
 
-    /// Monthly on the 15th over the first quarter of 2024; earlier occurrences sit on other days.
     func retroactiveMonthlyFixture() throws -> (RecurrenceRule, AnchoredRecurrenceTerms, FinancialDateRange) {
         let metadata = try metadata(SpaceID())
         let window = try FinancialDateRange(start: day(2024, 1, 1), end: day(2024, 3, 31))

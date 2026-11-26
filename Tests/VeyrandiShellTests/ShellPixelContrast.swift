@@ -1,6 +1,5 @@
 import CoreGraphics
 
-/// Test-only sampling of unchanged, opaque sRGB pixels. No contrast acceptance floor enters classification.
 enum ShellPixelContrast {
     struct Reading: Equatable {
         let ratio: Double
@@ -20,10 +19,6 @@ enum ShellPixelContrast {
 
     private typealias TextCanvas = (rgb: Int, value: Double)
 
-    /// The contrast of one line of text on a surface that is not one flat color, such as the veil. The ground is
-    /// the median luminance of the crop. The ink is the luminance of the one percent of the pixels that is
-    /// farthest from the ground: the core of the glyphs, without their soft edges. A crop with fewer than 200
-    /// pixels gives no reading.
     static func inkRatio(rgba: [UInt8]) -> Double? {
         let values = stride(from: 0, to: rgba.count - 3, by: 4).map {
             luminance(Int(rgba[$0]) << 16 | Int(rgba[$0 + 1]) << 8 | Int(rgba[$0 + 2]))
@@ -52,12 +47,10 @@ enum ShellPixelContrast {
         guard let largestBorderCount = borderColors.values.max() else { return nil }
         let canvases = Set(borderColors.filter { $0.value == largestBorderCount }.keys)
         let palette = textCanvases(canvases)
-        // A maximum border count supplies at least one canvas, retained by the palette.
         let darkest = palette[0], lightest = palette[palette.count - 1]
         var groups: [Int: InkGroup] = [:]
         for (rgb, count) in colors where !canvases.contains(rgb) {
             let value = luminance(rgb)
-            // Separation from any possible canvas retains faint ink near another possible canvas.
             let separation = max(abs(value - darkest.value), abs(value - lightest.value))
             guard separation > 0.05,
                 let pair = weakestTextPair(value, canvases: palette)
@@ -93,7 +86,6 @@ enum ShellPixelContrast {
             first.value == second.value ? first.rgb < second.rgb : first.value < second.value
         }
         var unique: [TextCanvas] = []
-        // Equal luminance gives equal contrast; preserve the lowest actual RGB for the original tie rule.
         for canvas in sorted where unique.last?.value != canvas.value { unique.append(canvas) }
         return unique
     }
@@ -107,7 +99,6 @@ enum ShellPixelContrast {
         var neighbors: [TextCanvas] = []
         if lower > 0 { neighbors.append(canvases[lower - 1]) }
         if lower < canvases.count { neighbors.append(canvases[lower]) }
-        // Contrast increases away from the ink luminance on either side, so only these neighbors can win.
         return neighbors.map { canvas in
             (rgb: canvas.rgb, ratio: (max(ink, canvas.value) + 0.05) / (min(ink, canvas.value) + 0.05))
         }.min { first, second in
@@ -133,7 +124,6 @@ extension ShellPixelContrast {
         let canvasCount: Int
         let foregroundRGB: Int
         let backgroundRGB: Int
-        /// Indices address original source pixels, not RGBA bytes.
         let foregroundIndex: Int
         let backgroundIndex: Int
     }
@@ -146,8 +136,6 @@ extension ShellPixelContrast {
 
     private typealias GlyphPair = (ratio: Double, glyph: GlyphSample, canvas: GlyphSample)
 
-    /// Measures supplied physical-pixel coverage only. This does not qualify its native owner or mapping.
-    /// All support must fit with its complete neighboring canvas. Partial alpha defines support, not opaque ink.
     static func readGlyph(rgba: [UInt8], width: Int, height: Int, alpha: [UInt8]) -> GlyphReading? {
         guard width > 0, height > 0, width <= Int.max / height,
             width * height <= Int.max / 4, rgba.count == width * height * 4, alpha.count == width * height
@@ -179,7 +167,6 @@ extension ShellPixelContrast {
             foregroundIndex: worst.glyph.pixel, backgroundIndex: worst.canvas.pixel)
     }
 
-    /// Derives a conservative interior only for the supported public native clip profiles.
     static func clipInterior(bounds: CGRect, radius: Double, curve: String, maskedCorners: Int) -> CGRect? {
         guard !bounds.isNull, !bounds.isInfinite, bounds.minX.isFinite, bounds.minY.isFinite,
             bounds.maxX.isFinite, bounds.maxY.isFinite, bounds.size.width > 0, bounds.size.height > 0,
@@ -190,11 +177,9 @@ extension ShellPixelContrast {
         if curve == "circular" { return bounds.insetBy(dx: radius / 2, dy: radius / 2) }
         guard bounds.width == bounds.height, radius == Double(bounds.width) / 2, maskedCorners == 15
         else { return nil }
-        // The supported square squircle's edge-midpoint convex hull contains this central half rectangle.
         return bounds.insetBy(dx: bounds.width / 4, dy: bounds.height / 4)
     }
 
-    /// Every support pixel owns its whole physical cell. No alpha threshold or clipping is applied.
     static func supportFits(
         alpha: [UInt8], width: Int, height: Int, scale: Double, safeFrames: [CGRect]
     ) -> Bool {
@@ -236,7 +221,6 @@ extension ShellPixelContrast {
             if left.value == right.value { return left.rgb < right.rgb }
             return left.value < right.value
         }
-        // Equal luminances give equal contrast; retain the lowest actual RGB and its first source pixel.
         var samples: [GlyphSample] = []
         for sample in sorted where samples.last?.value != sample.value { samples.append(sample) }
         return (samples, flatCoreCount)
@@ -247,7 +231,6 @@ extension ShellPixelContrast {
         var neighbor = 0
         for glyph in ink {
             while neighbor + 1 < canvas.count, canvas[neighbor + 1].value <= glyph.value { neighbor += 1 }
-            // Contrast increases away from this glyph's luminance, so only the two nearest canvas values can win.
             for index in neighbor...min(neighbor + 1, canvas.count - 1) {
                 let background = canvas[index]
                 let ratio = (max(glyph.value, background.value) + 0.05) / (min(glyph.value, background.value) + 0.05)

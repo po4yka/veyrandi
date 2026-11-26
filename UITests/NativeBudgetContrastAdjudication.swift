@@ -170,7 +170,6 @@ struct BudgetContrastTraversal {
     }
 }
 
-/// Handler admission is provisional. Only revalidate() can complete this conditional test boundary.
 @MainActor
 final class NativeBudgetContrastAdjudication {
     private let app: XCUIApplication
@@ -404,7 +403,6 @@ final class NativeBudgetContrastAdjudication {
 final class NativeBudgetContrastAdmissionTests: XCTestCase {
     private let identity = BudgetContrastIdentity(period: "00000000-0000-0000-0000-000000000001", metric: "spending")
 
-    /// These opaque sRGB cores test the measurement algorithm, not installed native UI contrast.
     func testNativeGlyphContrastMeasuresBothPolaritiesWithoutRelaxingFloor() throws {
         let pairs: [(UInt8, UInt8)] = [(255, 0), (0, 255)]
         for (background, foreground) in pairs {
@@ -556,7 +554,6 @@ final class NativeBudgetContrastAdmissionTests: XCTestCase {
         var pixels: [UInt8] = []
         for index in 0..<256 {
             let column = index % 16, row = index / 16
-            // A32-pixel flat core exceeds the unchanged12-pixel requirement; background remains dominant.
             let component = (6..<10).contains(column) && (4..<12).contains(row) ? foreground : background
             pixels.append(contentsOf: [component, component, component, 255])
         }
@@ -607,7 +604,6 @@ final class NativeBudgetContrastAdmissionTests: XCTestCase {
     }
 }
 
-/// Main's separate conditional journey retains its original simultaneous-readout framing.
 @MainActor
 enum NativeBudgetConditionalFraming {
     static func frame(
@@ -727,11 +723,8 @@ private struct ConditionalBudgetAuditGeometry {
             edges.flatMap { [$0 - frame.minY, $0 - frame.maxY] }
         }
         let limits = Set((crossings + [-bound, 0, bound]).filter { $0.isFinite && abs($0) <= bound }).sorted()
-        // Between consecutive edge crossings the same complete-frame predicate holds.
-        // Choose an interior point, then verify the actual native result on the next iteration.
         let candidates = zip(limits, limits.dropFirst()).map { (offset: ($0 + $1) / 2, width: $1 - $0) }
             .filter { $0.offset != 0 && isComplete(after: $0.offset) }
-        // Move toward later content when possible; prefer room over a narrow edge interval.
         let negative = candidates.filter { $0.offset < 0 }
         let preferred = negative.isEmpty ? candidates.filter { $0.offset > 0 } : negative
         return preferred.max { left, right in

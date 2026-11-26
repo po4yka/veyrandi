@@ -3,11 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The budget pace chart: the Health-style readout, then the plot (DESIGN.md section 5, Planning). The
-    /// readout shows the spending, the dates and the currency of the period, and what is left or how far over the
-    /// limit the budget is; VoiceOver reads it before the plot. A period with incomplete inputs shows its state
-    /// text and no chart. The plot draws the planned-aware even-pace line. The main budget card of Planning states
-    /// the same values in its figure and its sentence, so it draws the compact chart without the readout.
     struct NativeBudgetPaceChart: View {
         let pace: NativeBudgetPace
         var showsReadout = true
@@ -40,8 +35,6 @@
             .accessibilityIdentifier("native.chart.budgetPace.readout")
         }
 
-        /// What is left, or the amount over the limit with the negative symbol and the word Over. The symbol
-        /// carries the color and the text stays in the label color. Hidden amounts hide both.
         @ViewBuilder private var parts: some View {
             if !hidden {
                 if let overBy = pace.overBy {

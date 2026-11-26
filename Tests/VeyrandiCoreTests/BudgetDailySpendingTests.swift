@@ -2,9 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// The per-day spending of one budget period must agree with the period total of `BudgetEngine.evaluate`, because
-/// the pace chart draws the first and the readout shows the second. The fixture period has 30 days from the
-/// fixture day: day 0 is 1 October 2026 and the cutoff is the last day of the period.
 struct BudgetDailySpendingTests {
     @Test func daysSumToThePeriodSpendingAndATransferIsNotSpending() throws {
         var scenario = try BudgetScenario()
@@ -130,8 +127,6 @@ struct BudgetDailySpendingTests {
         #expect(try scenario.evaluate().value?.first?.spending.value == total)
     }
 
-    /// 33.33 EUR at 1.0825 is 36.079725, 10.10 EUR is 10.93325, and 5 USD stays 5 (by hand). The exact days add up to
-    /// the exact period spending, which no rounding to cents would give.
     @Test func convertedDaysAddUpExactlyToThePeriodSpending() throws {
         var scenario = try BudgetScenario()
         let period = try scenario.addPeriod(0, 4, limit: "500")
@@ -168,7 +163,6 @@ struct BudgetDailySpendingTests {
 }
 
 extension BudgetScenario {
-    /// A same-currency transfer between the fixture unit and `unit`; it moves money and spends none.
     fileprivate func transfer(_ amount: String, to unit: AccountUnit, day: Int) throws -> LedgerEvent {
         let money = try Money(amount, currency: .usd)
         let component = try EventComponent(metadata: fixture.metadata, purpose: .transferPrincipal, amount: money)
@@ -182,7 +176,6 @@ extension BudgetScenario {
             content: LedgerEventContent(components: [component], movements: [outgoing, incoming]))
     }
 
-    /// The per-day spending of `period` with the same ledger and context as `evaluate`.
     fileprivate func dailySpending(
         _ period: BudgetPeriod, selection: BudgetCalculationSelection = .init(), budget: Budget? = nil,
         current: CalculationReadBasis? = nil

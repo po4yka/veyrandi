@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Selection is reviewed against both mounted and destination books. It never grants execution permission.
 public struct NativeReviewedLocalBookSelection: Hashable, Sendable {
     public let operationID: UUID
     public let registry: NativeLocalRegistryRead

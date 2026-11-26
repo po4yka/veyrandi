@@ -5,8 +5,6 @@ import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
 
-/// A private iCloud zone in memory. It keeps what a real zone keeps: the key record and the latest envelope per
-/// object, and returns changes after a token.
 actor NativeSyncTestCloud: NativeSyncTransport {
     private(set) var key: NativeSyncKeyRecord?
     private var envelopes: [UUID: (envelope: NativeSyncEnvelope, change: Int)] = [:]
@@ -14,11 +12,9 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     var available = true
     var failCreate = false
 
-    /// False after `deleteCloudCopy`, as a deleted zone; `createKeyRecord` makes a new one.
     private(set) var hasZone = true
     private(set) var deleteRequests = 0
     private var deleteFailures: [NativeSyncCopyFailure] = []
-    /// The failure lands after iCloud deleted the zone, as a lost response does.
     var deleteLandsBeforeFailure = false
     var holdsFailure: NativeSyncCopyFailure?
     func failDeletes(_ failures: [NativeSyncCopyFailure], landing: Bool = false) {
@@ -46,7 +42,6 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     func signIn(_ value: String) { account = value }
     func accountIdentity() -> String? { available ? account : nil }
     func setAvailable(_ value: Bool) { available = value }
-    /// The create failure lands after iCloud saved the key record, as a lost response does.
     var createLandsBeforeFailure = false
     func setFailCreate(_ value: Bool, landing: Bool = false) {
         failCreate = value
@@ -66,7 +61,6 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         guard hasZone else { return [] }
         for value in values {
             change += 1
-            // As iCloud does: the account signed in now writes the record; the first writer stays its creator.
             let creator = envelopes[value.header.objectID]?.envelope.creator ?? account
             let written =
                 (try? NativeSyncEnvelope(header: value.header, sealed: value.sealed, creator: creator, writer: account))
@@ -81,9 +75,7 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         let changed = envelopes.values.filter { $0.change > since }.sorted { $0.change < $1.change }.map(\.envelope)
         return (changed, Data(String(change).utf8))
     }
-    /// Command records only; device records are not records of the book.
     var count: Int { envelopes.values.count { $0.envelope.header.format == NativeSyncHeader.format } }
-    /// Flips one ciphertext byte, as a damaged or forged record would.
     func tamper(_ object: UUID) throws {
         guard let stored = envelopes[object] else { return }
         var bytes = stored.envelope.sealed
@@ -111,7 +103,6 @@ actor NativeSyncTestKeys: NativeSyncKeyStore {
         epochs[spaceID, default: [:]][epoch] = key
     }
     private var failsNextEpochSave = false
-    /// The next save of an epoch key fails, as a Keychain write can.
     func failNextEpochSave() { failsNextEpochSave = true }
     func remove(spaceID: SpaceID) {
         keys[spaceID] = nil
@@ -119,7 +110,6 @@ actor NativeSyncTestKeys: NativeSyncKeyStore {
     }
 }
 
-/// One device: its own ledger store, sync state, and keys, on a shared test cloud.
 struct NativeSyncTestDevice {
     let ledger: SwiftDataLedgerRepository
     let engine: NativeSyncEngine
@@ -127,7 +117,6 @@ struct NativeSyncTestDevice {
     let deviceID = UUID()
     let directory: URL
     let keys = NativeSyncTestKeys()
-    /// The sync state of this device on disk, as the sharing service writes it on a share-link join.
     var state: NativeSyncStateDisk { NativeSyncStateDisk(root: directory) }
 
     init(
@@ -165,7 +154,6 @@ struct NativeSyncTestDevice {
     func remove() { try? FileManager.default.removeItem(at: directory) }
 }
 
-/// Synthetic records: one EUR account and expenses from it.
 struct NativeSyncRecords {
     let space = SpaceID()
     let start = Date(timeIntervalSince1970: 1_790_208_000)
@@ -195,7 +183,6 @@ struct NativeSyncRecords {
             content: .init(components: [component], movements: [move], annotations: .init(note: note)))
     }
 
-    /// The same record with another note, expected at its current revision.
     func edit(_ event: LedgerEvent, note: String) throws -> (LedgerEvent, [ExpectedLedgerRevision]) {
         let edited = try LedgerEvent(
             id: event.id, metadata: event.metadata, dates: event.dates,

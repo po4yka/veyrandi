@@ -1,8 +1,5 @@
 import XCTest
 
-/// The collapsed navigation bar of a root keeps its title in Russian at a large text size: Add gives its word up
-/// when the word leaves no room for the title, and keeps it when it fits. A frame cannot show a cut title; the
-/// screenshots of the change show the complete text.
 @MainActor
 final class ShellCollapsedTitleFitTests: XCTestCase {
     func testRussianLargeTextKeepsTheCollapsedTitleOnOverviewAndPlanning() {
@@ -63,7 +60,6 @@ final class ShellCollapsedTitleFitTests: XCTestCase {
         waitForExpectations(timeout: shellTimeout)
     }
 
-    /// Scrolls the root until the avatar leaves the bar. Returns Add and its width at the top of the root.
     private func collapse(_ root: ShellRoot, in app: XCUIApplication) -> (add: XCUIElement, wordWidth: CGFloat) {
         selectShellRoot(root, in: app)
         let container = app.shellElement(root.containerIdentifier)

@@ -67,7 +67,6 @@
             .sheet(item: $route) { sheet($0) }
         }
 
-        /// The schedule runs once per accepted read and day, not once per render.
         private var timelineKey: String {
             "\(String(describing: ledger.financialRead?.basis)) \(String(describing: today))"
         }
@@ -180,7 +179,6 @@
             }
         }
 
-        /// A zero figure is a default and prints no row. Hidden mode keeps the rows, so a row reveals no amount.
         @ViewBuilder private func optional(_ title: LocalizedStringKey, _ value: ExactQuantity?, id: String)
             -> some View
         {

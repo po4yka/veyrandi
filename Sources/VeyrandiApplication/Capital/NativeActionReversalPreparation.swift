@@ -13,9 +13,7 @@ public struct NativeActionReversalPrepared: Hashable, Sendable {
     public let preparedAt: Date
 }
 
-/// Prepares one reviewed corporate action reversal. A successful dry run is not execution authority.
 public enum NativeActionReversalPreparation {
-    // The reviewed intent, its read, and its retry identity stay explicit at this boundary.
     // swiftlint:disable:next function_parameter_count
     public static func prepare(
         position: EntityID<AssetPosition>, action: EntityID<CorporateAction>, reason: String,
@@ -41,7 +39,6 @@ public enum NativeActionReversalPreparation {
         return try prepared(review, projection: projection, command: command, read: read, at: instant)
     }
 
-    /// Reconstructs display facts from the exact retained intent while its source is still current.
     public static func retained(
         _ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead
     ) throws -> NativeActionReversalPrepared {

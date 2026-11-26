@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The rule sheet: what repeats, its state, the payments around today, and the changes to the whole rule.
     struct NativeRepeatingPaymentSheet: View {
         let id: EntityID<RepeatingPayment>
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -104,8 +103,6 @@
             }
         }
 
-        /// A month back and three months ahead. A payment that still needs an action is here at any distance:
-        /// an older overdue one, the next one of a yearly rule, and one with a new date.
         @ViewBuilder private var upcoming: some View {
             if let book = ledger.book, let today, let row, let near = try? today.adding(days: -31),
                 let far = try? today.adding(days: 92), let first = try? today.adding(days: -400),
@@ -203,7 +200,6 @@
             await submission.submit(prepared, at: Date())
         }
 
-        /// A rule that has not started can end on its first day at the earliest.
         private var earliest: FinancialDate? {
             ledger.book?.planning.repeatingPayments.first { $0.payment.id == id }?.terms
                 .map(\.recurrence.terms.effective.start).min()
@@ -224,7 +220,6 @@
         }
     }
 
-    /// Pause (until I resume, or until a date) and End (from a date).
     private struct NativeRepeatingPaymentDateSheet: View {
         let level: NativeRepeatingPaymentSheet.Level
         let submission: NativeOccurrenceSubmission
@@ -299,7 +294,6 @@
         private func save() async {
             guard let firstDay = NativeFinancialDay.from(first) else { invalid = true; return }
             let lastDay = untilDate ? NativeFinancialDay.from(last) : nil
-            // A new command replaces one that failed.
             switch await submission.clear() {
             case .saved: dismiss(); return
             case .blocked: return
@@ -326,7 +320,6 @@
         }
     }
 
-    /// `Could not save` with Retry and Discard. An unknown outcome keeps the sheet open until the user checks it.
     struct NativeOccurrenceFailure: View {
         let failure: NativeLedgerSession.Failure
         let retry: () -> Void

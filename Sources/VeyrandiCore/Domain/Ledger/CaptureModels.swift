@@ -62,8 +62,6 @@ public struct Draft: Hashable, DomainEntity {
         }
     }
 
-    /// Purposes whose money direction follows from the purpose alone. A draft has one account unit and one positive
-    /// amount, so any other purpose cannot state its movements until a draft can name sides or a sign.
     private static let draftablePurposes: Set<ComponentPurpose> = [
         .expense, .fee, .depositExposure, .retainedDeposit, .income, .refund, .depositReturn,
     ]
@@ -89,7 +87,6 @@ public struct ImportMapping: Hashable, Sendable {
     public let decimalSeparator: String
     public let expenseSign: ImportExpenseSign
     public let fieldColumns: [ImportField: String]
-    /// Date patterns a file may use. F-023 asks for an explicit choice; add a pattern here when a file needs it.
     public static let dateFormats: [String] = ["yyyy-MM-dd", "dd.MM.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy/MM/dd"]
     public init(
         dateFormat: String, decimalSeparator: String, expenseSign: ImportExpenseSign,
@@ -155,8 +152,6 @@ public struct ImportSourceIdentity: Hashable, Sendable {
     }
 }
 
-/// An import row that an earlier batch accepted. The key is the source content digest plus the row identity inside
-/// that source, so equal row numbers in different files never match.
 public struct PriorImportAcceptance: Hashable, Sendable {
     public let contentDigest: String
     public let stableSourceRowID: String
@@ -208,7 +203,6 @@ public struct ImportBatch: Hashable, DomainEntity {
         self.rows = rows
     }
 
-    /// The earlier command result for each row of this batch that a prior batch with the same source digest accepted.
     public func priorResults(in prior: [PriorImportAcceptance]) throws -> [String: ScopedReference<CommandResult>] {
         let digest = configuration.source.contentDigest
         var results: [String: ScopedReference<CommandResult>] = [:]

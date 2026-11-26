@@ -1,11 +1,8 @@
 import Foundation
 public import VeyrandiCore
 
-/// The six category chips of the entry form: the active categories of the kind that the records of the period use
-/// most, then the others by name. All opens the full list.
 public enum NativeEntryCategoryChips {
     public static let count = 6
-    /// The period of the count in calendar days. It ends on today.
     public static let periodDays = 90
 
     public static func chips(

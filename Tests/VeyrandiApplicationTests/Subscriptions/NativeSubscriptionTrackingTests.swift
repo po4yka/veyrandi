@@ -83,7 +83,6 @@ struct NativeSubscriptionTrackingTests {
             try engine.monthly("Cloud", "2.99", day: 26), profile: SubscriptionProfile(reminder: .off))
         let schedule = try NativeSubscriptionReminders.schedule([standard, early, off], today: fixture.today)
         let days = schedule.map { "\($0.name) \($0.remindOn.month)-\($0.remindOn.day)" }
-        // The window ends on 23 November, so the charges of 26 November get no reminder yet.
         #expect(days == ["Music streaming 9-25", "Gym 10-23", "Music streaming 10-25"])
     }
 
@@ -131,7 +130,6 @@ struct NativeSubscriptionTrackingTests {
                 plan: projection, owners: plans, ledger: book, today: fixture.today))
         #expect(lines.next.first == (try fixture.money("15.00")))
         #expect(lines.next.last == (try fixture.money("180.00")))
-        // August 2026 is the last of the 12 months before September; the September record is this month.
         #expect(lines.last[10] == (try fixture.money("0.00")))
         #expect(lines.last[11] == (try fixture.money("10.00")))
     }

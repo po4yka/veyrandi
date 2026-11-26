@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One noncash asset or liability: the value and its date, source and freshness, then every retained valuation.
     struct NativeNoncashDetail: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let positionID: EntityID<NoncashPosition>
@@ -127,13 +126,10 @@
     struct NativeNoncashFacts: View {
         let value: NoncashPosition
         let locale: Locale
-        /// The valuation that a correction replaces; it stays in history.
         var corrected: NoncashValuation?
-        /// The valuation that this review adds; without one the review shows the current valuation.
         var entered: NoncashValuation?
         @Environment(\.amountsHidden) private var hidden
 
-        /// The current valuation as Core defines it: the newest by date, not the last one in the list.
         private var shown: NoncashValuation? {
             entered ?? value.valuations.map(\.date).max().flatMap { value.valuation(asOf: $0) }
         }

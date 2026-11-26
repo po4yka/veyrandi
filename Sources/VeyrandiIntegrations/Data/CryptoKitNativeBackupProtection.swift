@@ -2,7 +2,6 @@ import CryptoKit
 public import Foundation
 public import VeyrandiApplication
 
-/// Current-format local backup protection. No key material is stored in the envelope.
 public struct CryptoKitNativeBackupProtection: NativeBackupProtection {
     public static let maximumPlaintextBytes = NativeBackupLimits.archiveBytes
     public static let maximumEnvelopeBytes = NativeBackupLimits.artifactBytes
@@ -15,7 +14,6 @@ public struct CryptoKitNativeBackupProtection: NativeBackupProtection {
                 keyMaterial: SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }))
     }
 
-    /// Seals under a code that the person already keeps, as file sync does, so every copy opens with that one code.
     public func seal(
         _ plaintext: Data, recoveryCode recovery: NativeBackupRecoveryCode
     ) throws -> NativeProtectedBackup {

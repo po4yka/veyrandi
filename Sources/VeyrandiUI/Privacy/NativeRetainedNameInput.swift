@@ -1,4 +1,3 @@
-/// Focus is not permission to show a saved name; only a replacement typed in the active hidden field is visible.
 public struct NativeRetainedNameInput {
     private var activeReplacement: String?
     public init() {}

@@ -339,7 +339,6 @@ final class NativeTemplateTests: XCTestCase {
             return !viewport.isEmpty && !viewport.isNull && !viewport.isInfinite && viewport.contains(amount.frame)
                 && !amount.frame.intersects(done.frame)
         }
-        // The keyboard can still slide in after the amount is typed, so the same condition must hold once it settles.
         let settled = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in MainActor.assumeIsolated { fits() } }, object: nil)
         let fitted = XCTWaiter.wait(for: [settled], timeout: shellTimeout) == .completed

@@ -2,15 +2,9 @@
     import SwiftUI
 
     extension EnvironmentValues {
-        /// True while the trip card is pressed, so its ground can answer the touch.
         @Entry var lumenTripPressed = false
     }
 
-    /// The ground of the trip card (overview-visual-foundation.md, Trips): an opaque cell in the card color with
-    /// a wash of the palette cover color from the corner of its sticker, and an edge that is lit from the top.
-    /// The text on it is the system ink, so the card reads as one page with the other slabs in light and in dark
-    /// mode. A press makes the wash and the edge stronger. Increase Contrast removes the wash and draws a plain
-    /// strong hairline.
     private struct LumenTripGround: ViewModifier {
         let hue: Color
         @Environment(\.colorScheme) private var colorScheme
@@ -56,14 +50,11 @@
     }
 
     extension View {
-        /// Puts the content on the ground of the trip card, with the wash of `hue`.
         func lumenTripGround(hue: Color) -> some View {
             modifier(LumenTripGround(hue: hue))
         }
     }
 
-    /// The press of the trip card before its zoom: the card sinks to 0.97 with no overshoot, its ground lights
-    /// up, and one soft tap answers the touch. Reduce Motion fades the card and does not scale it.
     struct LumenTripPressStyle: ButtonStyle {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -81,11 +72,8 @@
         static var lumenTripPress: LumenTripPressStyle { LumenTripPressStyle() }
     }
 
-    /// The countdown or the trip day of the trip card: the number in the Lumen figure style and the words of
-    /// the same phrase in the secondary ink. The number rolls when it changes; Reduce Motion fades it.
     struct LumenTripCountdown: View {
         let phrase: String.LocalizationValue
-        /// The number that leads the phrase; it drives the roll.
         let value: Int
         @Environment(\.locale) private var locale
         @Environment(\.accessibilityReduceMotion) private var reduceMotion

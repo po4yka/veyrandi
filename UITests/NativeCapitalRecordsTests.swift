@@ -1,7 +1,5 @@
 import XCTest
 
-/// Capital states net worth in its lead. A noncash asset and a stock split reach the ledger through review and survive
-/// a relaunch, and a holding shows the split in its history.
 @MainActor
 final class NativeCapitalRecordsTests: XCTestCase {
     func testLeadNoncashValuationSplitAndPortfolioSurviveRelaunch() async {
@@ -53,7 +51,6 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeRetain("Portfolio review without a price", in: again)
     }
 
-    /// A holding names its linked account and can leave net worth; both choices survive a relaunch.
     func testHoldingLinkedAccountAndNetWorthChoiceSurviveRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
         let app = launchShell(ShellLaunch.english + store)
@@ -85,7 +82,6 @@ final class NativeCapitalRecordsTests: XCTestCase {
         XCTAssertTrue(account.label.contains("Investment cash"), account.label)
     }
 
-    /// The valuation basis names its day and currency, the position without a value and each rate in use.
     func testValuationBasisNamesTheMissingRateAndThenTheRateInUse() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createCash(in: app)
@@ -135,10 +131,8 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeReveal(basis, in: app)
         XCTAssertTrue(
             basis.waitForExistence(timeout: shellTimeout), "An estimated or incomplete net worth names its basis.")
-        // The lead scrolls under the toolbar glass; a tap there reaches the toolbar.
         for _ in 0..<4 where basis.frame.minY < 200 { app.swipeDown() }
         let scope = app.shellElement("native.capital.basis.scope")
-        // The 44 pt plain button reports its 13 pt image; a second tap covers a tap lost to a scroll.
         for _ in 0..<2 where !scope.exists {
             basis.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             _ = scope.waitForExistence(timeout: shellTimeout)
@@ -151,7 +145,6 @@ final class NativeCapitalRecordsTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: shellTimeout), .completed, "\(element) must be \(value).")
     }
 
-    /// A correction keeps the original valuation in history, marks it replaced, and net worth reads the new value.
     func testValuationCorrectionKeepsTheOriginalAndSurvivesRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
         let app = launchShell(ShellLaunch.english + store)
@@ -191,7 +184,6 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeRetain("Valuation history after a correction", in: again)
     }
 
-    /// An archived position stops counting in net worth from its archive date and keeps its valuation history.
     func testArchivedPositionLeavesNetWorthAndKeepsItsHistoryAfterRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
         let app = launchShell(ShellLaunch.english + store)
@@ -291,7 +283,6 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeTap(app.buttons["native.investment.action.done"], in: app, inSheet: true)
     }
 
-    /// Creates a holding of 10 shares dated yesterday, so a split today is after its opening, and opens it.
     private func createHolding(in app: XCUIApplication, linked: Bool = false) async -> Bool {
         let create = revealRootMoreItem("native.investment.new", in: app)
         create.tap()

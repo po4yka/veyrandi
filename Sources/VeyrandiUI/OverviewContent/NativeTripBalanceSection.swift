@@ -4,8 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The people of a trip, who paid each record, and what each person owes. Settle up records the payments that
-    /// the people made between them; it writes no transaction.
     struct NativeTripBalanceSection: View {
         let trip: NativeOverviewTrip
         let present: (NativeTripSheet) -> Void
@@ -86,8 +84,6 @@
         }
     }
 
-    /// A sheet of the trip page. The List of the page hosts them: on a Section a modifier applies to its header, rows,
-    /// and footer, and the sheet closes itself.
     enum NativeTripSheet: Identifiable, View {
         case converter(source: Currency, target: Currency?)
         case settleUp(NativeOverviewTrip, [NativeTripCurrencyBalance])
@@ -184,8 +180,6 @@
             }
         }
     }
-    /// The settled part of what the members owe in one currency, on a 4 pt neutral track with a label-color fill
-    /// (DESIGN.md section 8). Hidden mode keeps the empty track and the word only.
     struct NativeTripSettledRow: View {
         let balance: NativeTripCurrencyBalance
         @Environment(\.amountsHidden) private var hidden

@@ -1,7 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-/// A reminder before a planned charge. It is a plan for a notification, not evidence that one was delivered.
 public struct NativeSubscriptionReminder: Hashable, Sendable, Identifiable {
     public let subscription: EntityID<Subscription>
     public let name: String
@@ -10,12 +9,8 @@ public struct NativeSubscriptionReminder: Hashable, Sendable, Identifiable {
     public var id: String { "\(subscription.rawValue.uuidString)/\(charge.year)-\(charge.month)-\(charge.day)" }
 }
 
-/// The reminders of the next charges (F-066). A subscription uses its own lead time, the standard lead time,
-/// or none; a reminder day before today is not planned.
 public enum NativeSubscriptionReminders {
-    /// The standard lead time in days, used when a subscription keeps the standard reminder.
     public static let standardDays = 1
-    /// Reminders are planned for charges in this many days from today.
     public static let windowDays = 60
 
     public static func schedule(

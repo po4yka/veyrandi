@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The three cover colors of the palette (DESIGN.md section 9): the deep ground, the mid sticker, the pale ink.
     enum NativeContextCoverColor: String {
         case deep = "CoverDeep"
         case mid = "CoverMid"
@@ -17,13 +16,8 @@
         }
     }
 
-    /// The same cover identifies a context on Overview and its native detail. The trip page shows it as a solid
-    /// block in the deep cover color. The trip card shows it in the system ink on the Lumen trip ground, with the
-    /// same sticker, so the card belongs to the Overview page in light and in dark mode.
     struct NativeOverviewContextCover: View {
         let trip: NativeOverviewTrip
-        /// The trip page shows the cover on its own deep color; the trip card draws one color for the cover and
-        /// its cost part.
         var framed = true
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
@@ -34,14 +28,11 @@
             Self.phase(trip.definition.dates, today: NativeFinancialDay.from(referenceDate ?? Date()))
         }
 
-        /// The hero of the cover: the days to the start, the day of the trip, or, after it, the route to the page.
         static func phase(_ dates: FinancialDateRange, today: FinancialDate?) -> SystemSurfaceDisplay.TripPhase {
             guard let today else { return .ended }
             return SystemSurfaceDisplay.tripPhase(dates, on: today)
         }
 
-        /// The trip page keeps the plain phrase on its deep cover, and an accessibility text size keeps one text
-        /// size; the trip card leads the phrase with its number.
         private var leadsWithNumber: Bool { !framed && !dynamicTypeSize.isAccessibilitySize }
 
         var body: some View {
@@ -72,7 +63,6 @@
                     }
                 }
                 .monospacedDigit()
-                // The phrase wraps at a large text size; it is never cut.
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, framed ? 4 : 8)
                 .animation(reduceMotion ? Motion.fade : Motion.settle(), value: phase)
@@ -90,7 +80,6 @@
             .clipShape(RoundedRectangle(cornerRadius: framed ? Lumen.innerRadius : 0, style: .continuous))
         }
 
-        /// The countdown and the trip day roll; Reduce Motion changes them with a fade.
         private func roll(_ value: Int) -> ContentTransition {
             reduceMotion ? .opacity : .numericText(value: Double(value))
         }

@@ -11,7 +11,6 @@ final class StoredAnalysisRun {
     var principal: UUID
     var ledgerStore: UUID
     var contents: Data
-    /// Set while the run is in Trash: the last moment it can return.
     var trashedUntil: Date?
     init(record: NativeAnalysisRecord, contents: Data) {
         id = record.prepared.request.run.id.rawValue
@@ -97,7 +96,6 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
             try gate.requireActive(spaceID: spaceID)
             let context = context()
             let row = try self.row(runID, in: context)
-            // A running generation has no result to keep or to delete yet.
             guard try decode(row).state != .generating else { throw DomainValidationError.invalidState("run state") }
             row.trashedUntil = until
             try commit(context)
@@ -136,7 +134,6 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
         }
     }
 
-    /// Deletes every run whose Trash time ended before `instant`. The caller holds the critical section.
     private func purge(before instant: Date, in context: ModelContext) throws {
         let expired = try context.fetch(
             FetchDescriptor<StoredAnalysisRun>(predicate: #Predicate { $0.trashedUntil != nil })

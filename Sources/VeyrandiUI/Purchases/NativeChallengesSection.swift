@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Challenges (F-266): a period with an allowance for a scope. The status copy is neutral: no badge, level, or
-    /// celebration.
     struct NativeChallengesSection: View {
         let session: NativePurchaseSession
         let present: (NativePurchaseSheet) -> Void
@@ -70,7 +68,6 @@
         }
     }
 
-    /// The status of a challenge: Over with its records, Unknown with drafts to review, or On track.
     struct NativeChallengeStatusText: View {
         let session: NativePurchaseSession
         let challenge: NativeSpendingChallenge
@@ -108,11 +105,8 @@
         }
     }
 
-    /// Adds a challenge with a period, a scope of categories, payees, or tags, and an allowance (zero for no
-    /// spending).
     struct NativeChallengeForm: View {
         let session: NativePurchaseSession
-        /// The challenge to edit; nil adds one.
         var original: NativeSpendingChallenge?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
@@ -198,7 +192,6 @@
             }
         }
 
-        /// A book with no tag shows no empty section.
         @ViewBuilder private var tagsSection: some View {
             let all = NativePurchaseCatalog.tags(ledger.book)
             if !all.isEmpty {
@@ -226,7 +219,6 @@
 
         private func fill() {
             guard let original, name.isEmpty else {
-                // A new challenge starts on the day of the book, which is the reference day in the example book.
                 if currency == nil, let referenceDate {
                     start = referenceDate
                     end = referenceDate.addingTimeInterval(29 * 86_400)

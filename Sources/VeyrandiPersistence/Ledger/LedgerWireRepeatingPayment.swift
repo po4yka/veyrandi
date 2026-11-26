@@ -47,7 +47,6 @@ struct LedgerWirePaymentOccurrence: Codable {
     let metadata: LedgerWireMetadata
     let key: LedgerWireOccurrenceKey
     let outcome: Outcome
-    /// The plan accepts only an obligation or an actual, so `value()` rejects anything else on read.
     init(_ value: Occurrence) {
         id = value.id.rawValue; metadata = .init(value.metadata); key = .init(value.key)
         switch value.outcome {
@@ -88,11 +87,8 @@ struct LedgerWirePaymentCoverage: Codable {
     let metadata: LedgerWireMetadata
     let obligation: LedgerWireReference
     let component: LedgerWireReference
-    /// The part of the obligation that the link settles, in the currency of the obligation.
     let obligationMoney: LedgerWireMoney
-    /// The amount of the payment, in its own currency.
     let money: LedgerWireMoney
-    /// The rate between the two amounts, when the payment has another currency.
     let rate: LedgerWireRate?
     init(_ value: PaidCoverage) {
         id = value.id.rawValue; metadata = .init(value.metadata); obligation = .init(value.obligation)

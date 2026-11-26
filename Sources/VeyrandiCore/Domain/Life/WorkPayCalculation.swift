@@ -75,7 +75,6 @@ public enum LifeCalculationEngine {
             gaps: state.gaps)
     }
 
-    /// Effective shifts of the job use half-open intervals, so a shift may start when another ends.
     private static func requireNonOverlappingShifts(_ read: WorkPayRead) throws {
         let timings = read.entries.map(\.shift)
             .filter { $0.metadata.state.hasFinancialEffect && $0.job.id == read.job.id }

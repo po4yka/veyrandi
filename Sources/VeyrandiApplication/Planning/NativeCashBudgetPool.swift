@@ -1,24 +1,17 @@
 public import VeyrandiCore
 
-/// Where the unassigned pool of the cash budgets comes from: the included and excluded accounts, the deficit, the
-/// currencies without a rate, and what budgets, goals and plans already hold. Expected income and credit are never
-/// counted.
 public struct NativeCashBudgetPool: Hashable, Sendable {
     public struct Account: Hashable, Sendable, Identifiable {
         public let unit: EntityID<AccountUnit>
         public let name: String
-        /// The anchored balance of an included account; nil for an excluded account.
         public let balance: Money?
         public var id: EntityID<AccountUnit> { unit }
     }
 
     public let included: [Account]
     public let excluded: [Account]
-    /// The net of the included balances when it is below zero; zero otherwise.
     public let deficit: Money
-    /// The currencies with no rate to the pool currency. Their money is left out of the pool.
     public let unknownRates: [Currency]
-    /// What budgets, goals and plans hold, in the pool currency. Nil when a hold of another currency is included.
     public let heldByBudgets: Money?
     public let heldByGoals: Money?
     public let heldByPlans: Money?
@@ -41,7 +34,6 @@ public struct NativeCashBudgetPool: Hashable, Sendable {
             })
         let budgets = Set(book.planning.budgets.compactMap { $0.fundingTarget?.id })
         let goals = Set(book.planning.goals.map(\.target.id))
-        // Index 0 holds budgets, 1 goals and 2 plans. A hold in another currency makes its total unknown.
         var held = Array(repeating: Money(.zero, currency: currency), count: 3)
         var partial: Set<Int> = []
         for allocation in run.read.records.allocations where allocation.metadata.state.hasFinancialEffect {

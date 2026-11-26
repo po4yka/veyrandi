@@ -2,9 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// An exact amount in the Lumen card figure style on a cover color: the whole part in the cover ink, the
-    /// minor units and the symbol at 0.58 of the size in the secondary cover ink, tabular digits, one line. A
-    /// changed value rolls its digits; Reduce Motion changes it with a fade. The parent gives the spoken form.
     struct LumenTripFigure: View {
         let money: Money
         var estimated = false
@@ -15,7 +12,6 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            // The Double is an animation hint only; the text stays exact.
             let hint = (money.amount.decimalValue as NSDecimalNumber).doubleValue
             Text(styled)
                 .lineLimit(1)

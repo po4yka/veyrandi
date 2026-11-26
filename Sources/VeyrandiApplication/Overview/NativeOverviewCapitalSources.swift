@@ -42,8 +42,6 @@ enum NativeOverviewCapitalSources {
     private static func debtRow(
         _ plan: DebtPlan, read: FinancialEngineRead, query: NativeOverviewQuery, context: FinancialCalculationContext
     ) throws -> (row: NativeOverviewCapitalRow, signed: ExactQuantity?) {
-        // A debt that cannot be evaluated is a row without a value, so the other rows still read and net
-        // worth shows the gap. A stale read is not a debt defect and still fails the whole read.
         let value: ExactQuantity?
         do {
             let input = try plan.calculation(events: read.ledger.events)
@@ -109,7 +107,6 @@ enum NativeOverviewCapitalSources {
         let assets = Dictionary(uniqueKeysWithValues: read.ledger.capital.assets.map { ($0.asset.id, $0) })
         var rows: [NativeOverviewCapitalRow] = []
         var quantities: [EntityID<AssetPosition>: ExactRational] = [:]
-        // A holding left out of net worth keeps its records but adds no row.
         for plan in read.ledger.capital.holdings
         where plan.position.metadata.state.hasFinancialEffect && plan.position.includedInNetWorth {
             guard let asset = assets[plan.position.asset.id] else {
@@ -132,7 +129,6 @@ enum NativeOverviewCapitalSources {
             var name = asset.asset.definition.name
             var gap: NativeOverviewPosition.Gap?
             if let position = holding.value {
-                // After a conversion the holding is of the target asset, which names and prices it.
                 let asset = position.pricedAsset(source: asset, assets: read.ledger.capital.assets)
                 name = asset.asset.definition.name
                 quantities[plan.position.id] = try ExactRational(position.quantity).multiplied(
@@ -147,7 +143,6 @@ enum NativeOverviewCapitalSources {
                     holding: position, quotes: asset.selectedQuote == nil ? [] : asset.quotes, policy: policy,
                     context: context, currentBasis: read.basis)
                 value = valuation.value?.reportingValue
-                // A valuation with no reporting value has a price and lacks only the rate.
                 if value == nil { gap = valuation.value == nil ? .price : .rate }
                 if let result = valuation.value, case .money(let originalCurrency) = result.originalValue.unit {
                     estimated = originalCurrency != context.reportingCurrency
@@ -161,8 +156,6 @@ enum NativeOverviewCapitalSources {
         return (rows, quantities)
     }
 
-    /// A position counts from its first valuation. A position that names a row already counted adds nothing when both
-    /// state one value; when they differ, the value is unknown instead of a guess between them.
     private static func noncash(
         read: FinancialEngineRead, context: FinancialCalculationContext, rows: inout [NativeOverviewCapitalRow]
     ) throws -> [EntityID<NoncashPosition>: ExactQuantity] {
@@ -200,8 +193,6 @@ enum NativeOverviewCapitalSources {
         return try context.converted(Money(.one, currency: currency))?.scaled(by: value.value)
     }
 
-    /// A past cutoff judges quote age at the end of its own day. Today's instant would make every past provider
-    /// quote stale.
     private static func quoteInstant(query: NativeOverviewQuery, cutoff: FinancialDate) throws -> Date {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = query.timeZone

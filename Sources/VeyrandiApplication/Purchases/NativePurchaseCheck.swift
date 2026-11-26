@@ -1,23 +1,15 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Why a line of the check has no value. Each reason names the fix or the cause; a missing value is never shown as
-/// zero.
 public enum NativeCheckGap: Hashable, Sendable {
     case chooseCategory
     case noBudget
-    /// No budget period covers today (today is after the last one), so there is no daily allowance.
     case noCurrentPeriod
-    /// The line needs a rate that the rates of today do not hold.
     case missingRate(NativeMissingRate)
-    /// The line needs a conversion or the wait tier, and the currency settings could not be read. A rate can exist.
     case currencySettingsUnavailable
     case setPayBasis
-    /// The last three whole months have no positive saving: income less spending is zero or below.
     case noSaving
-    /// The space has no active goal.
     case noGoal
-    /// The goal has no date, or nothing is left to save, so it has no saving rate.
     case noSavingRate(String)
     case parts(NativePayInPartsGap)
 }
@@ -28,7 +20,6 @@ public enum NativeCheckLine<Value: Hashable & Sendable>: Hashable, Sendable {
 }
 
 extension NativeCheckLine {
-    /// The rate that this line lacks, when a missing rate is why it has no value.
     public var missingRate: NativeMissingRate? {
         if case .unavailable(.missingRate(let rate)) = self { return rate }
         return nil
@@ -37,25 +28,19 @@ extension NativeCheckLine {
 
 public enum NativeRepeat: String, Hashable, Sendable, CaseIterable { case weekly, monthly, yearly }
 
-/// The budget that covers a category, read in its current period.
 public struct NativeEnvelope: Hashable, Sendable {
     public let name: String
     public let period: FinancialDateRange
     public let remaining: Money
-    /// The remaining amount before display rounding.
     public let exactRemaining: ExactQuantity
 }
 
 public struct NativeEnvelopeAfter: Hashable, Sendable {
     public let envelope: NativeEnvelope
-    /// The remaining amount minus the price, rounded once; negative when the purchase goes over.
     public let after: Money
-    /// The same amount before rounding, so that the allowance divides the exact value.
     public let exactAfter: ExactQuantity
 }
 
-/// "62.00 → 53.00 a day": the allowance before and after the price. A purchase over the capacity shows 0.00 a day and
-/// the deficit as `shortBy`.
 public struct NativeAllowanceAfter: Hashable, Sendable {
     public let days: Int
     public let before: Money
@@ -67,10 +52,7 @@ public struct NativeAllowanceAfter: Hashable, Sendable {
     }
 }
 
-/// "1.5 months of saving" (F-145): the price over the average monthly saving of the last three whole months, where
-/// saving is income less net spending. It is an estimate, not a plan, and moves no money.
 public struct NativeSavingTime: Hashable, Sendable {
-    /// Months, rounded half to even to one place.
     public let months: ExactDecimal
     public let perMonth: Money
     public let period: FinancialDateRange
@@ -80,17 +62,14 @@ public struct NativeSavingTime: Hashable, Sendable {
     }
 }
 
-/// The cost of a repeated purchase over a horizon at a constant price (F-146).
 public struct NativeRepeatedCost: Hashable, Sendable {
     public let years: Int
     public let total: Money
 }
 
-/// "Bike: 9 days later": the price over the saving rate a day that the goal needs to reach its target by its date.
 public struct NativeGoalDelay: Hashable, Sendable {
     public let goal: String
     public let days: Int
-    /// The remaining amount of the goal over the days to its date, today included.
     public let perDay: Money
 
     public init(goal: String, days: Int, perDay: Money) {
@@ -98,51 +77,34 @@ public struct NativeGoalDelay: Hashable, Sendable {
     }
 }
 
-/// The rates that a converted value needs and the rates of today do not hold: from each of `sources`, sorted by code,
-/// to `target` on `asOf`.
 public struct NativeMissingRate: Hashable, Sendable {
     public let sources: [Currency]
     public let target: Currency
     public let asOf: FinancialDate
 }
 
-/// Expenses less refunds in one currency, floored at zero, or the reason that the sum is unknown. It is never a partial
-/// sum.
 public enum NativeNetTotal: Hashable, Sendable {
     case value(Money)
     case missingRate(NativeMissingRate)
-    /// The sum needs a conversion, and the currency settings could not be read.
     case currencySettingsUnavailable
 }
 
-/// Expense records in the category, its subcategories, or with the payee in the 90 financial days that end today; a
-/// record that matches both counts once. Refunds that match reduce the net total but do not add to the count; a net
-/// total below zero shows zero, because a refund can belong to a purchase outside the window. The total is in the
-/// reporting currency at the rates of today, so it does not depend on the price. With no reporting currency set, it
-/// uses the price currency, and only then depends on the price. Without a rate only the total is missing, and the
-/// count stays.
 public struct NativeSimilarPurchases: Hashable, Sendable {
     public let count: Int
     public let total: NativeNetTotal
 }
 
-/// What a purchase would change, before any decision (F-260). The check is never stored; only Buy now, Wait, or
-/// Skip writes a record.
 public struct NativePurchaseCheck: Hashable, Sendable {
     public let price: Money
     public let envelope: NativeCheckLine<NativeEnvelopeAfter>
     public let allowance: NativeCheckLine<NativeAllowanceAfter>
-    /// Hours of work at the pay basis, to one decimal place.
     public let workHours: NativeCheckLine<ExactDecimal>
     public let goalDelay: NativeCheckLine<NativeGoalDelay>
     public let similar: NativeCheckLine<NativeSimilarPurchases>
-    /// The cost of a year when the purchase repeats.
     public let yearlyCost: Money?
     public let parts: NativeCheckLine<NativePayInPartsPreview>?
-    /// The wait that the price and the commitments ask for; zero days or unavailable offers no Wait.
     public let wait: NativeCheckLine<NativeRequiredWait>
     public var savingTime: NativeCheckLine<NativeSavingTime> = .unavailable(.noSaving)
-    /// 1, 5, and 10 years of a repeated purchase; empty when it does not repeat.
     public var repeatedCosts: [NativeRepeatedCost] = []
     public var waitDays: NativeCheckLine<Int> {
         switch wait {
@@ -151,10 +113,6 @@ public struct NativePurchaseCheck: Hashable, Sendable {
         }
     }
 
-    /// The first rate that the check lacks, in the order of the sheet, for its one "Add a rate" action: the envelope
-    /// and the allowance, the work hours, the goal delay, the similar total, the saving time, then the wait. When
-    /// that rate is saved, the check names the next one. `includingTotal` is false when hidden amounts hide the
-    /// similar total and its caption.
     public func missingRate(includingTotal: Bool) -> NativeMissingRate? {
         var total: NativeMissingRate?
         if includingTotal, case .value(let value) = similar, case .missingRate(let rate) = value.total { total = rate }
@@ -166,15 +124,10 @@ public struct NativePurchaseCheck: Hashable, Sendable {
 public struct NativePurchaseCheckInput: Hashable, Sendable {
     public var price: Money
     public var category: EntityID<VeyrandiCore.Category>?
-    /// The payees with the name of the item; payee names are not unique, so a name can match more than one.
     public var payees: Set<EntityID<Counterparty>>
-    /// The currency of the similar purchases total and the wait tier. Nil when no reporting currency is set: both use
-    /// the price currency.
     public var reportingCurrency: Currency?
     public var repeats: NativeRepeat?
     public var parts: NativePayInParts?
-    /// The job of the viewing person whose terms give the pay basis of the work-hours line. Nil uses the typed rate
-    /// of the purchase settings.
     public var payJob: NativeJob?
 
     public init(
@@ -193,7 +146,6 @@ public struct NativePurchaseCheckInput: Hashable, Sendable {
 }
 
 public enum NativePurchaseChecks {
-    /// The window of similar purchases in financial days, today included.
     public static let similarDays = 90
 
     public static func evaluate(  // swiftlint:disable:this function_parameter_count
@@ -228,9 +180,6 @@ public enum NativePurchaseChecks {
             } ?? [])
     }
 
-    /// Income less net spending in the three whole calendar months before the month of today, over three, in the
-    /// reporting currency at the rates of today. Transfers are not counted. Each part is classified as the reports
-    /// do, so fees, retained deposits, and paid interest are spending and earned interest is income.
     static func savingTime(
         _ price: Money, read: FinancialEngineRead, rates: NativeRatesToday, today: FinancialDate
     ) throws -> NativeCheckLine<NativeSavingTime> {
@@ -285,8 +234,6 @@ public enum NativePurchaseChecks {
         return .value(.init(envelope: envelope, after: try rates.rounded(after, to: currency), exactAfter: after))
     }
 
-    /// The allowance of each day left in the budget period before and after the price: the exact remaining amount of
-    /// the budget of the envelope line over those days, today included.
     public static func allowanceLine(
         _ envelope: NativeCheckLine<NativeEnvelopeAfter>, today: FinancialDate
     ) throws -> NativeCheckLine<NativeAllowanceAfter> {
@@ -294,7 +241,6 @@ public enum NativePurchaseChecks {
             if case .unavailable(let gap) = envelope { return .unavailable(gap) }
             return .unavailable(.noBudget)
         }
-        // The exact remainder divides, and only the shown value rounds, so there is one rounding.
         let result = try DailyAllowance.evaluate(
             capacity: value.exactAfter, today: today, period: value.envelope.period)
         let prior = try DailyAllowance.evaluate(
@@ -313,8 +259,6 @@ public enum NativePurchaseChecks {
                 shortBy: short.isZero ? nil : short))
     }
 
-    /// The goal with the nearest date, then by name: its remaining amount over the days to that date, today included,
-    /// is the saving rate a day. The delay is the price over that rate, rounded up to whole days.
     static func goalDelay(
         _ price: Money, read: FinancialEngineRead, rates: NativeRatesToday, today: FinancialDate
     ) throws -> NativeCheckLine<NativeGoalDelay> {
@@ -359,8 +303,6 @@ public enum NativePurchaseChecks {
         return .value(.init(goal: target.name, days: count, perDay: rate.money))
     }
 
-    /// The price in the currency of the pay basis stays exact until the quotient rounds, so there is one rounding.
-    /// The price in the job currency over the net pay of an hour on the terms of today, rounded once to one place.
     static func hours(
         _ price: Money, job: NativeJob, today: FinancialDate, rates: NativeRatesToday
     ) throws -> NativeCheckLine<ExactDecimal> {
@@ -386,8 +328,6 @@ public enum NativePurchaseChecks {
 }
 
 public enum NativePurchaseEnvelopes {
-    /// The budget of a check. A budget that is incomplete only because of missing rates stops the search and names
-    /// them, so the line neither says that no budget covers the category nor uses another budget in silence.
     static func line(
         for category: EntityID<VeyrandiCore.Category>, read: FinancialEngineRead, rates: [ExchangeRateBasis]?,
         today: FinancialDate
@@ -407,7 +347,6 @@ public enum NativePurchaseEnvelopes {
         }
     }
 
-    /// A plan with a value, a plan that lacks only rates, or nil for a plan with another gap.
     private static func reading(
         _ plan: BudgetPlan, read: FinancialEngineRead, rates: [ExchangeRateBasis]?, today: FinancialDate
     ) throws -> NativeCheckLine<NativeEnvelope>? {
@@ -427,10 +366,6 @@ public enum NativePurchaseEnvelopes {
         return .unavailable(todayRates.gap(missing, to: currency))
     }
 
-    /// The currencies that make `period` incomplete, or nil when another cause does too. A plan holds a limit only in
-    /// the budget currency, so a period with a limit and an unknown capacity has an unknown carry, and the walk
-    /// continues into the period before it, whose rollover is the cause. The walk ends at a period with a known
-    /// capacity. A period without a limit is another cause.
     private static func missingRates(
         _ plan: BudgetPlan, period: BudgetPeriod, calculations: [BudgetPeriodCalculation]
     ) -> [Currency]? {
@@ -449,13 +384,11 @@ public enum NativePurchaseEnvelopes {
         return missing.isEmpty ? nil : Array(missing)
     }
 
-    /// The payees whose name is `name`, ignoring case.
     public static func payees(named name: String, in ledger: LedgerBook) -> Set<EntityID<Counterparty>> {
         let name = name.lowercased()
         return Set(ledger.catalog.counterparties.filter { $0.name.lowercased() == name }.map(\.id))
     }
 
-    /// The category of the latest expense of a payee with the merchant name: the guess for a Wallet draft.
     public static func category(forMerchant merchant: String, ledger: LedgerBook) -> EntityID<VeyrandiCore.Category>? {
         let payees = payees(named: merchant, in: ledger)
         guard !payees.isEmpty else { return nil }

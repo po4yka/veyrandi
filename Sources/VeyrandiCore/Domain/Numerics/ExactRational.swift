@@ -1,4 +1,3 @@
-/// Exact reduced fraction. No operation converts financial values to binary floating point.
 public struct ExactRational: Hashable, Sendable {
     let representation: RationalRepresentation
 
@@ -29,7 +28,6 @@ public struct ExactRational: Hashable, Sendable {
 }
 
 extension ExactRational {
-    /// Reconstructs the exact bounded current representation without a decimal or binary conversion.
     public init(canonicalNumerator: String, canonicalDenominator: String) throws {
         let negative = canonicalNumerator.hasPrefix("-")
         let digits = negative ? String(canonicalNumerator.dropFirst()) : canonicalNumerator

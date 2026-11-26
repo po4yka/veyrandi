@@ -1,6 +1,5 @@
 import Foundation
 
-/// One reviewed confirmation writes every selected amount of a funding proposal.
 public struct ReviewedFundingProposal: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let cutoff: FinancialDate

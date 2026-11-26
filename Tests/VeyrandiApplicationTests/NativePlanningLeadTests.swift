@@ -2,7 +2,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The facts of the Planning lead sentence come from the current period of the first expense-limit budget.
 struct NativePlanningLeadTests {
     @Test func theLeadGivesTheSpendingTheLimitAndTheDaysAfterToday() throws {
         let fixture = try NativeBudgetPaceFixture()
@@ -17,7 +16,6 @@ struct NativePlanningLeadTests {
         #expect(NativePlanningLead.make(read: read, today: try fixture.day(9, 30))?.daysLeft == 0)
     }
 
-    /// The lead carries the Remaining hero and the pace chart of the same period, with its even-pace line.
     @Test func theLeadCarriesTheRemainingAmountAndThePaceOfItsPeriod() throws {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.plan(limit: "400")

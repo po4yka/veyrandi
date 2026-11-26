@@ -8,12 +8,8 @@ public struct NativeCapitalSnapshotPrepared: Hashable, Sendable {
     public let expectedBasis: CalculationReadBasis
 }
 
-// The intent, its read, and its retry identity stay explicit at this boundary.
 // swiftlint:disable function_parameter_count
-/// Prepares retained Capital snapshots: one the person saves, and the automatic snapshot of each completed month
-/// end. A snapshot keeps the figures of the Capital projection as they were; it moves no cash.
 public enum NativeCapitalSnapshotPreparation {
-    /// The snapshot of today, saved by the person.
     public static func save(
         capital: NativeOverviewCapital, today: FinancialDate, currency: Currency, read: FinancialEngineRead,
         deviceID: UUID, operationID: UUID, at instant: Date
@@ -25,7 +21,6 @@ public enum NativeCapitalSnapshotPreparation {
         return try prepared([snapshot], read: read, deviceID: deviceID, operationID: operationID, at: instant)
     }
 
-    /// Start with the last completed month. Later runs fill missing months after that first snapshot.
     public static func monthEnds(
         query: NativeOverviewQuery, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeCapitalSnapshotPrepared? {
@@ -53,7 +48,6 @@ public enum NativeCapitalSnapshotPreparation {
         return try prepared(snapshots, read: read, deviceID: deviceID, operationID: UUID(), at: instant)
     }
 
-    /// True when the current figure of the snapshot's day differs from the saved one.
     public static func isStale(_ snapshot: CapitalSnapshot, current: Money?) -> Bool {
         snapshot.netWorth != current
     }

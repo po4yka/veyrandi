@@ -1,17 +1,10 @@
 // swiftlint:disable:next unused_import
-import Foundation  // ProcessInfo and Date in the opt-in code; the normal build does not compile it.
+import Foundation
 import Testing
 import VeyrandiApplication
 
 @testable import VeyrandiIntegrations
 
-/// Opt-in checks against a real model. They compile only with `-DVEYRANDI_LIVE_AI`, so normal lanes, which reject
-/// skipped tests, never see them. They need the Apple model on this Mac, or a key that the person puts in the
-/// environment. The key stays in memory and goes only to its own provider.
-///
-///     VEYRANDI_LIVE_ON_DEVICE=1 swift test -Xswiftc -DVEYRANDI_LIVE_AI --filter NativeAILiveTests
-///     VEYRANDI_LIVE_AI_PROVIDER=anthropic VEYRANDI_LIVE_AI_MODEL=claude-haiku-5-5 \
-///         VEYRANDI_LIVE_AI_KEY=… swift test -Xswiftc -DVEYRANDI_LIVE_AI --filter NativeAILiveTests
 #if VEYRANDI_LIVE_AI
     enum NativeAILive {
         static let environment = ProcessInfo.processInfo.environment
@@ -24,7 +17,6 @@ import VeyrandiApplication
             return (provider, model, key)
         }
 
-        /// Synthetic spending totals. The question and the values are the only input.
         static func input(modelID: String, provider: NativeAIProvider?) throws -> NativeConversationInput {
             .init(
                 question: "Why did I spend more this month?", language: .english,
@@ -37,7 +29,6 @@ import VeyrandiApplication
                 modelID: modelID, provider: provider)
         }
 
-        /// A reply names only the supplied values, so the app check can accept it.
         static func check(_ selection: NativeAnalysisSelection) {
             #expect(!selection.reply.sentences.isEmpty, "The question has an answer in the input")
             for sentence in selection.reply.sentences {

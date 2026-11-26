@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Location row of the record page. A record outside local editing shows its place without an action.
     struct NativeRecordLocationRow: View {
         let event: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
@@ -45,7 +44,6 @@
         }
     }
 
-    /// The Location sheet of a saved record. Done saves one correction.
     struct NativeRecordLocationSheet: View {
         let event: LedgerEvent
         let currentName: String
@@ -69,7 +67,6 @@
                     })
             }
             .interactiveDismissDisabled(commit.locked)
-            // A refused save leaves no kept review after the form closes.
             .onDisappear { Task { await commit.release(ledger: ledger) } }
         }
 

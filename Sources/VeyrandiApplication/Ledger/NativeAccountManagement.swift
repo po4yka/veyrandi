@@ -2,18 +2,13 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
-/// The account page More menu: totals, archive, a currency unit, reconcile and order. Each change keeps the records.
 public enum NativeAccountManagement {
     public struct Reconciliation: Hashable, Sendable {
-        /// The book balance at the cutoff.
         public let ledger: Money
-        /// Statement minus book balance.
         public let difference: Money
-        /// One adjustment record for a nonzero difference; nil when the balances agree.
         public let command: LedgerCommand?
     }
 
-    // The reviewed intent, its source and its retry identity stay explicit at this boundary.
     // swiftlint:disable function_parameter_count
 
     public static func setInTotals(
@@ -46,13 +41,11 @@ public enum NativeAccountManagement {
         try change(id, to: .active, book: book, deviceID: deviceID, operationID: operationID, at: instant)
     }
 
-    /// A new currency of the account starts at zero on `opened`.
     public static func addUnit(
         _ currency: Currency, to id: EntityID<Account>, opened: FinancialDate, unitID: EntityID<AccountUnit>,
         book: LedgerBook, deviceID: UUID, operationID: UUID, at instant: Date
     ) throws -> LedgerCommand {
         let account = try active(id, in: book)
-        // The command adds records only, so it expects no revision; a duplicate currency still conflicts.
         guard !book.units.contains(where: { $0.account.id == id && $0.currency == currency }) else {
             throw DomainValidationError.invalidValue("account currency exists")
         }

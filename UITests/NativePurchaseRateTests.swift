@@ -1,11 +1,5 @@
 import XCTest
 
-/// "Add a rate" in the purchase check and the wait form: the editor starts with the missing pair, and the sheet
-/// calculates again after Save. A store with an example book, a USD account, and a Groceries budget in EUR.
-///
-/// The check reads the first budget that covers the category: the Monthly budget of the example book. With the rate,
-/// its spending converts (`ade0d501`) to about 560.47 EUR of the 400 EUR limit, so the 90 USD purchase at 0.92 is
-/// over by 160.47 + 82.80 EUR.
 @MainActor
 final class NativePurchaseRateTests: XCTestCase {
     func testCheckNamesTheRateAndCalculatesAgainAfterSave() async {
@@ -80,7 +74,6 @@ final class NativePurchaseRateTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.purchases.addRate"].exists, "No rate is missing after Save.")
     }
 
-    /// Opens the editor, proves that an untouched sheet closes without a question, and saves the rate.
     private func addRate(_ rate: String, editor: String, pair: String, in app: XCUIApplication) async {
         let action = app.buttons["native.purchases.addRate"]
         revealInSheet(action, in: app)
@@ -100,7 +93,6 @@ final class NativePurchaseRateTests: XCTestCase {
         navigation.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(navigation.waitForNonExistence(timeout: shellTimeout), "An untouched editor closes at once.")
 
-        // The price field takes focus again after the editor closes, and its keyboard can cover the action.
         _ = app.keyboards.firstMatch.waitForExistence(timeout: 3)
         revealInSheet(action, in: app)
         action.tap()
@@ -125,7 +117,6 @@ final class NativePurchaseRateTests: XCTestCase {
         app.buttons[currency].firstMatch.tap()
     }
 
-    /// The purchase decisions page of an example book with a USD account and a budget for Groceries in EUR.
     private func prepared(
         _ language: [String], hidden: Bool = false, largestText: Bool = false
     ) async -> XCUIApplication {
@@ -159,7 +150,6 @@ final class NativePurchaseRateTests: XCTestCase {
             app.buttons["shell.sheet.close"].tap()
         }
         if largestText {
-            // The setup rows of the Overview are out of reach at this size, so only the sheets use it.
             app.terminate()
             app.launchArguments += ShellLaunch.largestText
             app.launch()
@@ -204,9 +194,7 @@ final class NativePurchaseRateTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.done"].tap()
-        // New budget is a command of the More menu, so it exists only while the menu is open.
         XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
-        // The undo banner floats above the tab bar and takes taps meant for the rows under it.
         let close = app.buttons["native.budget.notice.close"]
         if close.waitForExistence(timeout: 2) { close.tap() }
     }
@@ -228,7 +216,6 @@ final class NativePurchaseRateTests: XCTestCase {
         }
     }
 
-    /// Short drags, because the keyboard stays up and a swipe can carry a row past the small visible part of a sheet.
     private func revealInSheet(_ element: XCUIElement, in app: XCUIApplication) {
         let lower = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let upper = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
@@ -245,7 +232,6 @@ final class NativePurchaseRateTests: XCTestCase {
         }
     }
 
-    /// Keeps the rendered screen and what VoiceOver reads from it.
     private func retain(_ name: String, in app: XCUIApplication) {
         let tree = XCTAttachment(string: app.debugDescription)
         tree.name = name + " hierarchy"

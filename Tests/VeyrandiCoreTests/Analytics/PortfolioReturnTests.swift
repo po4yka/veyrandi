@@ -23,7 +23,6 @@ struct PortfolioReturnTests {
         #expect(result.value?.quantization.rounding == .halfEven)
     }
 
-    /// Periods with 2-decimal valuations and a 100.00 contribution after each one.
     typealias FlowedHistory = (periods: [PortfolioReturnPeriod], factors: [Double])
     func flowedPeriods(count: Int, growthPerMille: (Int) -> Int, fixture: AnalyticsFixture) throws -> FlowedHistory {
         func money(_ cents: Int) throws -> Money {
@@ -386,7 +385,6 @@ extension PortfolioReturnTests {
     ])
     func oneSignChangeAfterSeveralContributionsIsConditionallyUnique(flows: [(Int, String)]) throws {
         let found = try uniqueRoot(flows.map { (day: $0.0, amount: $0.1) })
-        // Independent check: the found rate zeroes the net present value of the stated flows.
         let rate = found.root.value.rawValue
         let npv = flows.reduce(0.0) { $0 + (Double($1.1) ?? 0) / pow(1 + rate, Double($1.0) / 365) }
         #expect(abs(npv) < 1e-6)
@@ -394,14 +392,10 @@ extension PortfolioReturnTests {
     }
 
     @Test func sameDayFlowsThatNetToOneSignChangeAreAccepted() throws {
-        // Raw order -100, +150, -30 changes sign twice; the date-ordered net flows -100, +120 change it once.
         let found = try uniqueRoot([(0, "-100"), (365, "150"), (365, "-30")])
         #expect(abs(found.root.value.rawValue - 0.2) <= 1e-7)
     }
 
-    /// The residual helper cannot throw on its own through this boundary: the solver has already evaluated
-    /// the same tolerance at the same point. This test pins the fail-closed outcome of the nearest reachable
-    /// case, an overflowing relative budget with a derivative bound, as a result and not as a thrown error.
     @Test func anOverflowingRelativeBudgetWithADerivativeBoundFailsClosed() throws {
         let fixture = try AnalyticsFixture()
         let context = try fixture.context(cutoffDay: 400)
@@ -437,7 +431,6 @@ extension PortfolioReturnTests {
     }
 
     @Test func aDroppedTinyFlowStillSolvesWhileBothSignsRemain() throws {
-        // The +1 flow is 1e-16 of the largest flow and quantizes to zero; it is inside the asserted error.
         let found = try uniqueRoot([(0, "-10000000000000000"), (180, "1"), (365, "11000000000000000")])
         #expect(abs(found.root.value.rawValue - 0.1) <= 1e-7)
     }

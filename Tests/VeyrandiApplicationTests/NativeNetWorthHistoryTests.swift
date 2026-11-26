@@ -3,10 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The net worth history reads the month-end snapshots and today of the Capital projection. Every expected
-/// value below is calculated by hand from the amounts of the test: the six month ends 6950.00, 7480.00,
-/// 7990.00, 8420.00, 8760.00, and 8983.22 and today 11059.00 give the changes 530.00, 510.00, 430.00, 340.00,
-/// 223.22, and 2075.78, and 11059.00 less 6950.00 is 4109.00.
 struct NativeNetWorthHistoryTests {
     @Test func sevenCompletePointsDrawALineWithTheRecentRange() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
@@ -14,7 +10,6 @@ struct NativeNetWorthHistoryTests {
         #expect(history.rows.count == 7)
         #expect(history.rows.map(\.date) == (try fixture.dates()))
         #expect(history.rows.map(\.isCurrent) == [false, false, false, false, false, false, true])
-        // The change of March is measured against February, which is not in the list, so no basis is shown.
         #expect(history.rows[0].change == nil)
         #expect(history.form == .line)
         #expect(history.offersRecentRange)
@@ -71,7 +66,6 @@ struct NativeNetWorthHistoryTests {
 
     @Test func aGapOutsideTheShownRangeDoesNotBreakTheShownLine() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
-        // April is missing: All crosses the gap, but the recent range (June to today) does not.
         let history = NativeNetWorthHistory(points: try fixture.points(missing: [1]), today: fixture.today)
         #expect(history.offersRecentRange)
         #expect(history.hasGap(in: .all))
@@ -80,7 +74,6 @@ struct NativeNetWorthHistoryTests {
 
     @Test func aGapInsideTheRecentRangeBreaksItsLine() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
-        // July is missing: the recent range holds June, August, and today, and July lies between June and August.
         let history = NativeNetWorthHistory(points: try fixture.points(missing: [4]), today: fixture.today)
         #expect(history.offersRecentRange)
         #expect(history.hasGap(in: .recent))
@@ -89,7 +82,6 @@ struct NativeNetWorthHistoryTests {
 
     @Test func aMissingFirstSnapshotBreaksNoLine() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
-        // March is missing: no complete snapshot lies before it, so the line starts at April.
         let history = NativeNetWorthHistory(points: try fixture.points(missing: [0]), today: fixture.today)
         #expect(history.form == .line)
         #expect(!history.hasGap(in: .all))
@@ -98,7 +90,6 @@ struct NativeNetWorthHistoryTests {
 
     @Test func theComparisonFormHasNoLineToBreak() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
-        // Only March and today are complete, so the rows hold a gap but no line draws.
         let history = NativeNetWorthHistory(points: try fixture.points(missing: [1, 2, 3, 4, 5]), today: fixture.today)
         #expect(history.form == .comparison)
         #expect(!history.hasGap(in: .all))
@@ -141,7 +132,6 @@ struct NativeNetWorthHistoryTests {
 
     @Test func theRecentRangeIsAbsentWhenFewerThanThreeCompletePointsFallInIt() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
-        // June and July are missing, so the recent range holds only August and today.
         let history = NativeNetWorthHistory(points: try fixture.points(missing: [3, 4]), today: fixture.today)
         #expect(history.form == .line)
         #expect(!history.offersRecentRange)
@@ -151,7 +141,6 @@ struct NativeNetWorthHistoryTests {
 
     @Test func theRecentRangeIsAbsentWhenItHoldsTheWholeHistory() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
-        // Four points: the three last month ends and today are the whole history.
         let history = NativeNetWorthHistory(points: Array(try fixture.points().suffix(4)), today: fixture.today)
         #expect(history.form == .line)
         #expect(!history.offersRecentRange)
@@ -259,9 +248,6 @@ struct NativeCapitalBalanceSharesTests {
     }
 }
 
-/// Seven snapshots: the month ends of March to August 2026 and today, 24 September. A snapshot index is the
-/// position in that order. The month change of a snapshot is the change the Capital projection reports; the
-/// first one is measured against a hidden earlier month of 6400.00.
 struct NativeNetWorthHistoryFixture {
     let today: FinancialDate
     private let values = ["6950.00", "7480.00", "7990.00", "8420.00", "8760.00", "8983.22", "11059.00"]
@@ -281,7 +267,6 @@ struct NativeNetWorthHistoryFixture {
 
     func eur(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
 
-    /// One snapshot; `change` replaces the change of the fixture, `estimated` sets the estimate flag.
     func point(_ index: Int, change: String? = nil, estimated: Bool = false) throws -> NativeOverviewCapitalPoint {
         let value = try eur(values[index])
         return .init(
@@ -289,8 +274,6 @@ struct NativeNetWorthHistoryFixture {
             netWorth: value, change: try eur(change ?? changes[index]), isEstimated: estimated)
     }
 
-    /// The seven snapshots; a missing one has no totals and no change, as the Capital projection reports it, and
-    /// the change of the snapshot after it is unavailable.
     func points(missing: [Int] = []) throws -> [NativeOverviewCapitalPoint] {
         try values.indices.map { index in
             if missing.contains(index) {

@@ -3,9 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Commitments (F-265). A stricter change applies at once; a raise, a shorter wait, a pause, or a delete waits 48
-    /// hours and can be cancelled. A cap shows its actual crossing, or the crossing that its planned payments forecast.
-    /// A commitment never blocks an entry.
     struct NativeCommitmentsSection: View {
         let session: NativePurchaseSession
         let present: (NativePurchaseSheet) -> Void
@@ -40,7 +37,6 @@
             session.book.commitments.filter { !$0.isDeleted(at: Date()) }
         }
 
-        /// The rule, then its own row with the records when a cap is over, so each row has one action.
         @ViewBuilder private func row(_ commitment: NativeSpendingCommitment) -> some View {
             rule(commitment)
             overRecords(commitment)
@@ -95,7 +91,6 @@
                 today: today)
         }
 
-        /// "Over by … (actual)" opens the records of the category in the cap period.
         @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {
             if let status = capProgress(commitment), let over = status.over,
                 case .cap(let category, _, let limit)? = commitment.effectiveRule(at: Date()), let book = ledger.book
@@ -118,7 +113,6 @@
                     EmptyView()
                 } else if let left = status.left {
                     Text.shell("\(text.money(left)) left").font(.footnote)
-                    // The planned payments of the rest of the period: a crossing that has not happened yet.
                     if let over = status.forecastOver {
                         Text.shell("Forecast over by \(text.money(over))").font(.footnote)
                     } else if case .missingRate(let rate)? = status.forecast {

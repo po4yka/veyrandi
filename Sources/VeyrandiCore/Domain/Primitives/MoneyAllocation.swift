@@ -22,9 +22,6 @@ public struct AllocatedShare: Hashable, Sendable {
 }
 
 public enum MoneyAllocator {
-    /// Splits `amount` by weight in whole minor units. Each share is the floor of its exact proportion, and the
-    /// remaining units go to the largest remainders, then to the lowest recipient ID bytes. All arithmetic is on
-    /// integers, so the weight digits do not limit the result.
     public static func allocate(_ amount: Money, shares: [WeightedShare]) throws -> [AllocatedShare] {
         try amount.requireEntryPrecision()
         guard !shares.isEmpty else { throw DomainValidationError.invalidValue("empty allocation") }
@@ -57,7 +54,6 @@ public enum MoneyAllocator {
         }
     }
 
-    /// The absolute coefficient of `value` scaled to exactly `scale` decimal places.
     private static func integer(_ value: DecimalCoefficient, scale: Int) throws -> UnsignedMagnitude {
         try value.coefficient.magnitude.scaledByPowerOfTen(scale - value.scale)
     }

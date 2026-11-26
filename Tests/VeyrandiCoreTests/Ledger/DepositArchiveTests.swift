@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Archive keeps the financial effect of a record, so an archived return still uses its deposit.
 struct DepositArchiveTests {
     private let fixture: LedgerFixture
     private let day: FinancialDate
@@ -45,7 +44,6 @@ struct DepositArchiveTests {
         let deposit = try event(.depositExposure, usd: "100", eur: "-91.50", settles: nil)
         let archived = try event(.depositReturn, usd: "100", eur: "91.50", settles: deposit, state: .archived)
         let second = try event(.depositReturn, usd: "100", eur: "91.50", settles: deposit)
-        // The archived return keeps its money.
         let one = try book([deposit, archived])
         #expect(
             try one.balance(for: .init(spaceID: fixture.metadata.spaceID, id: fixture.unit.id), asOf: day).basis

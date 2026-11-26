@@ -35,19 +35,14 @@ public struct NativePersonalAPIIssued: Hashable, Sendable {
     public let token: String
 }
 
-/// Grants of the Personal data API in one protected file. A token is shown once; the file keeps only its SHA-256
-/// digest. The grant gives no bank authority and reaches only the open book of this device.
 public struct NativePersonalAPIStore: Sendable {
     let url: URL
     public init(url: URL) { self.url = url }
 
-    /// Newest first. A file that cannot be read gives none, so no token of it is accepted.
     public func grants() -> [NativePersonalAPIGrant] {
         ((try? stored()) ?? []).sorted { $0.createdAt > $1.createdAt }
     }
 
-    /// The grants of the file; none when the file does not exist. A file that is there and cannot be read or
-    /// decoded throws, so a change never replaces it with a shorter list.
     private func stored() throws -> [NativePersonalAPIGrant] {
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
         return try JSONDecoder().decode([NativePersonalAPIGrant].self, from: Data(contentsOf: url))
@@ -75,7 +70,6 @@ public struct NativePersonalAPIStore: Sendable {
         return .init(grant: grant, token: token)
     }
 
-    /// The grant of a token that is known, not revoked, not expired, and has the right.
     public func authorize(_ token: String, for right: NativePersonalAPIRight, at instant: Date) throws
         -> NativePersonalAPIGrant
     {
@@ -125,8 +119,6 @@ public struct NativePersonalAPIRecord: Hashable, Sendable, Codable {
 }
 
 public enum NativePersonalAPIRecords {
-    /// One row per account movement of each active record in the period, in date order. Exact amounts as text.
-    /// The category is that of the part that moved the money; a split part names each of its categories.
     public static func rows(
         in book: LedgerBook, from: FinancialDate, through: FinancialDate
     ) -> [NativePersonalAPIRecord] {
@@ -168,7 +160,6 @@ public enum NativePersonalAPIRecords {
 }
 
 extension NativePersonalAPIStore {
-    /// The grants of this device. They are device data, not book data, so no backup or sync holds them.
     public static var standard: NativePersonalAPIStore? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first.map {
             NativePersonalAPIStore(url: $0.appending(path: "Automation").appending(path: "api-grants.json"))

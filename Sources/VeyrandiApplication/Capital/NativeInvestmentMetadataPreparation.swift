@@ -9,7 +9,6 @@ public struct NativeInvestmentMetadataInput: Hashable, Sendable {
     public var symbol: String
     public var unitName: String
     public var quantityPrecision: Int
-    /// The age in days after which a manual price is marked stale.
     public var manualFreshnessDays: Int
     public init(source: InvestmentAsset) {
         self.source = source; operationID = UUID()

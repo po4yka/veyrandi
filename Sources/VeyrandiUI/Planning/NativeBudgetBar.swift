@@ -4,12 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The budget bar (DESIGN.md section 5, track and strip language): 8 pt high, the chart
-    /// ink or the identity color of the one category of the budget on a neutral track. An over budget fills to the
-    /// limit, keeps a 2 pt gap of surface, and draws the overflow in the negative color; a part shorter than its
-    /// round cap stays hidden. A missing limit or an incomplete spending draws a dashed empty track. Hidden amounts
-    /// draw the empty track. The bar is decorative: the row text carries the amounts, and the bar has no even-pace
-    /// tick because the domain model defines no even-pace basis.
     struct NativeBudgetBar: View {
         let shares: NativeBudgetBarShares
         let style: Style
@@ -19,8 +13,6 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
-        /// A budget row draws the 8 pt bar. The Planning lead draws the 14 pt bar of the main budget, and only that
-        /// bar plays the ink bleed (DESIGN.md sections 5 and 10).
         enum Style {
             case row, lead
 
@@ -59,8 +51,6 @@
             .accessibilityHidden(true)
         }
 
-        /// The parts of the bar: the arithmetic of the widths, the gap, and the hidden short parts is
-        /// `NativeBudgetBarShares.segments`, which the host tests check.
         private func marks(width: CGFloat) -> some View {
             let segments = shares.segments(
                 width: Double(width), cap: Double(height), gap: Double(NativeChartStyle.segmentGap))
@@ -72,8 +62,6 @@
     }
 
     extension NativeBudgetBar {
-        /// The over part. Its container stays in the tree, so the ink bleed sees the flip from within to over and
-        /// grows the part once from its crossing point (DESIGN.md section 10). A first view shows the static part.
         fileprivate func overflowPart(width: CGFloat) -> some View {
             bleeding(
                 ZStack {
@@ -96,9 +84,6 @@
         }
     }
 
-    /// The status text of a budget row: what is left, or the negative symbol with Over and the amount. A missing
-    /// limit or incomplete inputs say so, and hidden amounts show no words. The row combines it into its label, so a
-    /// UI test reads the status from the row `native.budget.row.<budget id>`; the bar itself is decorative.
     struct NativeBudgetStatus: View {
         let shares: NativeBudgetBarShares
         @Environment(\.locale) private var locale
@@ -137,8 +122,6 @@
         }
     }
 
-    /// The label of a budget row: the name and the status on one line when they fit, then the bar. The bar is
-    /// hidden from assistive technology, so the row reads its name and its status.
     struct NativeBudgetRowLabel: View {
         let name: String
         let shares: NativeBudgetBarShares

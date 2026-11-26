@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// "Worth it?" questions 14 days after a purchase, and open return windows (F-263).
     struct NativePurchaseReviewSection: View {
         let session: NativePurchaseSession
         let present: (NativePurchaseSheet) -> Void
@@ -58,9 +57,7 @@
             }
         }
 
-        /// A reminder whose time has passed sends no late notification; the row says so.
         @ViewBuilder private func remindLine(_ reminder: NativeReturnReminder) -> some View {
-            // The hour of the same instant that gives `today`, so the example book does not read the real clock.
             let hour = Calendar.current.component(.hour, from: NativeFinancialDay.instant(referenceDate))
             if let today, NativePurchaseReviews.reminderPassed(reminder, today: today, hour: hour) {
                 Text.shell("Reminder time passed")
@@ -100,7 +97,6 @@
         }
     }
 
-    /// The answer, the reason, the return-by date, and the refund mark of one purchase.
     struct NativePurchaseReviewSheet: View {
         let session: NativePurchaseSession
         let purchase: NativeReviewablePurchase
@@ -155,8 +151,6 @@
             }
         }
 
-        /// A recorded refund, from this sheet or from the record page, marks the purchase refunded and locks the
-        /// toggle; the toggle is for a refund made elsewhere.
         private func refundToggle(_ binding: Binding<NativePurchaseReview>) -> some View {
             let recorded = ledger.book.map { !$0.linkedRecords(of: purchase.event).isEmpty } ?? false
             return Toggle(
@@ -186,10 +180,8 @@
             guard var review, let event = ledger.book?.events.first(where: { $0.id == purchase.event }) else { return }
             let today = NativeFinancialDay.current(referenceDate)
             if review.answer != nil, review.answeredOn == nil { review.answeredOn = today }
-            // Refunds recorded while the sheet is open are listed on the stored review; keep them.
             review.refunds = session.book.review(for: purchase.event).refunds
             let day = hasReturn ? NativeFinancialDay.from(returnBy) : nil
-            // The date message is for the date only; a save that fails for another reason says so.
             if let day, day < event.dates.financialDate {
                 failure = "A return date cannot be before the purchase."
                 return

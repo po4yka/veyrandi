@@ -3,22 +3,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Synthetic EUR balance histories; today is 24 September 2026. The month series is the account of the spec:
-    /// EUR 2000.00 opened on 1 September and an expense of 50.00 on 10 September, so the 24 daily points are
-    /// 2000.00 from the 1st to the 9th and 1950.00 from the 10th to the 24th (opening 2000.00 on 1 September,
-    /// lowest 1950.00 on 10 September, latest 1950.00 on 24 September). The two-month series opens on 20 August
-    /// with 3200.00, falls by 800.00 on 5 September to 2400.00 (lowest), and rises by 500.00 on 18 September to
-    /// 2900.00 (latest), so August draws neutral and September tinted. The overdrawn series opens on 1 September
-    /// with 300.00 and falls by 420.00 on 8 September to -120.00, so the plot crosses zero. The narrow series
-    /// opens on 1 September with 100.00 and falls by 8.00 on 10 September to 92.00, so the gridlines step by 2.5
-    /// and every label keeps two decimals. Opened today keeps one point of 2000.00.
     private enum BalanceHistoryPreviewFixture {
         static func day(_ month: Int, _ day: Int) -> FinancialDate? {
             try? FinancialDate(year: 2026, month: month, day: day)
         }
 
-        /// Daily points from `start` to 24 September. The balance starts at `opening` and each change applies
-        /// from its own day; the days of September are the current period.
         static func history(start: (Int, Int), opening: String, changes: [(Int, Int, String)]) -> NativeBalanceHistory {
             guard var cursor = day(start.0, start.1), let last = day(9, 24),
                 var balance = try? Money(opening, currency: .eur)
@@ -58,8 +47,6 @@
         }
     }
 
-    /// The section in the list of the account detail. The plot is built with the locale of the environment, as
-    /// the account detail builds it; a `nil` history is the Unavailable state.
     private struct BalanceHistoryPreviewHost: View {
         let history: NativeBalanceHistory?
         @Environment(\.locale) private var locale
@@ -113,7 +100,6 @@
             .environment(\.dynamicTypeSize, .accessibility3)
     }
 
-    /// The section shows from a page width of 1100 pt, so the iPad preview is a landscape 11-inch width.
     #Preview("iPad width", traits: .fixedLayout(width: 1194, height: 520)) {
         BalanceHistoryPreviewHost(history: BalanceHistoryPreviewFixture.month)
     }

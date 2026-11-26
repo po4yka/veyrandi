@@ -13,8 +13,6 @@ struct LedgerCaptureTests {
             dates: try DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)))
     }
 
-    // MARK: F103 draft purpose and state coherence
-
     @Test(
         "A draft names one unit and one positive amount, so only direction-defined purposes can be complete",
         arguments: [
@@ -62,8 +60,6 @@ struct LedgerCaptureTests {
             review: .init(state: .invalid([.init(field: "amount", code: "missing")])))
     }
 
-    // MARK: F125 import mapping validity
-
     private func mapping(
         format: String = "dd.MM.yyyy", columns: [ImportField: String] = [.date: "Date", .amount: "Amount"]
     ) throws -> ImportMapping {
@@ -102,8 +98,6 @@ struct LedgerCaptureTests {
             #expect(try mapping(format: format).dateFormat == format)
         }
     }
-
-    // MARK: F98 cross-batch import idempotency
 
     private func batch(
         _ fixture: LedgerFixture, digest: String, rowIDs: [String], states: [ImportRowState] = []
@@ -153,8 +147,6 @@ struct LedgerCaptureTests {
         #expect(try otherDigest.selectedRows(Set(otherDigest.rows.map(\.id)), prior: prior) == otherDigest.rows)
     }
 
-    // MARK: F100 trashed and archived import rows
-
     @Test("Trashed and archived ready rows cannot be selected; active rows and an empty selection can")
     func inactiveRowsAreNotSelectable() throws {
         let fixture = try LedgerFixture()
@@ -180,8 +172,6 @@ struct LedgerCaptureTests {
         }
     }
 
-    // MARK: F101 non-finite review instants
-
     private func evidenceReferences(_ fixture: LedgerFixture) -> Set<ScopedReference<SourceEvidence>> {
         [.init(spaceID: fixture.metadata.spaceID, id: .init())]
     }
@@ -206,8 +196,6 @@ struct LedgerCaptureTests {
             counterparty: .init(spaceID: fixture.metadata.spaceID, id: .init()), name: "Synthetic shop",
             reviewedAt: Date(timeIntervalSince1970: 100))
     }
-
-    // MARK: F93 match decision basis
 
     @Test("A match decision needs a non-blank basis", arguments: ["", "   ", "\n\t"])
     func blankBasisIsRejected(basis: String) throws {

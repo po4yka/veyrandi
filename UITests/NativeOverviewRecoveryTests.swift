@@ -1,6 +1,5 @@
 import XCTest
 
-/// Recovery uses an isolated real Overview store and accepted example ledger sources.
 @MainActor
 final class NativeOverviewRecoveryTests: XCTestCase {
     private let editor = "native.overview.trip.editor"
@@ -89,7 +88,6 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertEqual(source.value as? String, "0", "The accepted unlink must survive a real store relaunch.")
     }
 
-    /// Screenshots are inspection candidates; exact values come from the accepted owner editor.
     func testNearCompleteGoalKeepsExactOwnerValuesAndOpenRing() async throws {
         let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
@@ -108,7 +106,6 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         let target = app.textFields["native.goal.amount"]
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
         target.tap()
-        // The form starts with input text, which has no grouping, so that the parser reads it in each locale.
         guard
             await NativeGoalInputReflow.wait(
                 field: "native.goal.amount", raw: "5000.00", control: "native.goal.amount", title: "Edit goal",
@@ -210,7 +207,6 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         let form = app.shellElement(editor)
         let reload = form.buttons["Reload saved Overview"]
         reveal(reload, in: form); reload.tap()
-        // The review choice is a list cell below the Reload row; the list mounts it only after it scrolls into view.
         let useCurrent = form.buttons["Use current version for these inputs"]
         reveal(useCurrent, in: form)
         XCTAssertTrue(useCurrent.waitForExistence(timeout: shellTimeout)); useCurrent.tap()

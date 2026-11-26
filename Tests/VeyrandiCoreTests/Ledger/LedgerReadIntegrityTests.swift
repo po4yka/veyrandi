@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Reads built only through the public `LedgerBook` initializer, with one violated invariant each.
 @Suite("Ledger read integrity")
 struct LedgerReadIntegrityTests {
     let fixture: LedgerExecutionFixture
@@ -124,7 +123,6 @@ struct LedgerReadIntegrityTests {
     }
 }
 
-/// Reads rebuilt from stored execution state with one violated invariant each.
 extension LedgerReadIntegrityTests {
     func command(
         _ label: String, _ operations: [LedgerCommandOperation], revisions: [ExpectedLedgerRevision] = []
@@ -134,7 +132,6 @@ extension LedgerReadIntegrityTests {
             operations: operations, authorDeviceID: UUID())
     }
 
-    /// A book with one created event, and the same book after the event moved to trash.
     func createdAndRemoved() throws -> (event: LedgerEvent, created: LedgerBook, removed: LedgerBook) {
         let event = try fixture.ledger.expense("20", date: fixture.day)
         let created = try fixture.book.applying(command("create", [.event(event)]), at: fixture.instant).book
@@ -190,7 +187,6 @@ extension LedgerReadIntegrityTests {
     }
 }
 
-/// Reads whose trash state, results and revision records disagree with each other.
 extension LedgerReadIntegrityTests {
     func createResultReference(_ book: LedgerBook) -> ScopedReference<CommandResult> {
         .init(spaceID: book.spaceID, id: book.journal[0].result.id)

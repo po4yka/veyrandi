@@ -2,7 +2,6 @@ import Foundation
 public import SwiftUI
 public import VeyrandiCore
 
-/// The role of a run in a Lumen figure: the whole part is the magnitude; the minor units and the symbol are smaller.
 public enum LumenFigureRole: Hashable, Sendable {
     case whole
     case minor
@@ -14,10 +13,7 @@ public enum LumenFigureRoleAttribute: AttributedStringKey {
     public static let name = "dev.po4yka.veyrandi.lumenFigureRole"
 }
 
-/// The text runs of an exact amount, each with its role. The value is final: the view does not round.
 public enum LumenFigureParts {
-    /// The runs of `money` in `locale`. A hidden amount keeps the symbol in locale order and shows `••••` with no
-    /// sign. A negative sign is U+2212. The sign takes the role of the digits (owner decision 2026-11-22).
     public nonisolated static func parts(
         _ money: Money?, currency: Currency, hidden: Bool, signed: Bool, locale: Locale
     ) -> AttributedString {
@@ -51,7 +47,6 @@ public enum LumenFigureParts {
         return result
     }
 
-    /// An estimate: "≈" and a no-break space before the parts, in the symbol role. Give no mark to a hidden amount.
     public nonisolated static func estimate(_ parts: AttributedString) -> AttributedString {
         part("≈\u{00A0}", .symbol) + parts
     }
@@ -64,15 +59,10 @@ public enum LumenFigureParts {
 }
 
 #if os(iOS)
-    /// An exact amount in the Lumen figure style: the whole part in full ink, the minor units and the symbol at
-    /// 0.58 of the size in secondary ink, tabular digits, one line. A changed value rolls its digits.
     struct LumenMoneyText: View {
         enum Size: Hashable {
-            /// The lead figure of a screen.
             case hero
-            /// The figure of a card.
             case card
-            /// A figure in a row or a readout.
             case row
         }
 
@@ -103,7 +93,6 @@ public enum LumenFigureParts {
 
         private var roll: ContentTransition {
             guard !reduceMotion, !hidden, let money else { return .identity }
-            // The Double is an animation hint only; the text stays exact.
             return .numericText(value: (money.amount.decimalValue as NSDecimalNumber).doubleValue)
         }
 
@@ -126,14 +115,12 @@ public enum LumenFigureParts {
         }
 
         private func styled(_ parts: AttributedString) -> AttributedString {
-            // The secondary ink color set has its own Increase Contrast value, so the small parts follow that setting.
             var runs = parts
             for (role, range) in parts.runs[LumenFigureRoleAttribute.self] {
                 runs[range].font = role == .whole ? wholeFont : minorFont
                 runs[range].foregroundColor = role == .whole ? Color.primary : Lumen.secondaryInk
                 runs[range].tracking = role == .whole && size == .hero ? -1.6 : 0
             }
-            // The sign keeps its own width, as in the hero figure.
             if let sign = runs.characters.firstIndex(where: { $0 == "+" || $0 == "\u{2212}" }) {
                 runs[sign..<runs.characters.index(after: sign)].tracking = 0
             }
@@ -143,7 +130,6 @@ public enum LumenFigureParts {
         private func accessibilityText(_ currency: Currency) -> Text {
             guard !hidden else { return Text.shell("Amounts are hidden") }
             guard let money else { return Text.shell("Unavailable") }
-            // The spoken amount is its own text: the full currency name, and "About" for an estimate.
             return Text(
                 verbatim: OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: signed))
         }
@@ -151,7 +137,6 @@ public enum LumenFigureParts {
 #endif
 
 #if os(iOS) && DEBUG
-    /// The figure states of the Lumen split on the open page, with synthetic amounts.
     private struct LumenMoneyTextStates: View {
         var body: some View {
             ScrollView {

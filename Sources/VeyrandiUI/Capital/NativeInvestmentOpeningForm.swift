@@ -50,7 +50,6 @@
             _knownCost = State(initialValue: route.original.cost != nil)
         }
         private static func text(_ value: ExactDecimal, locale: Locale) -> String {
-            // No group separator: the strict parser reads only groups of three.
             value.decimalValue.formatted(.number.locale(locale).grouping(.never).precision(.fractionLength(0...128)))
         }
         var body: some View {
@@ -130,8 +129,6 @@
 
         private static let feedbackID = "native.investment.opening.feedback"
 
-        // A pinned failure footer covers about half the screen at accessibility sizes,
-        // so it scrolls with the Form there, above the original facts it asks to review.
         private var inlineFeedback: Bool {
             failed && pending != nil && textSize.isAccessibilitySize
         }

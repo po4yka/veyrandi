@@ -4,15 +4,12 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The cap crossing of `docs/purchase-decisions/calculation-rules.md`, rule 6: a weekly Shopping cap of 100.00 in the
-/// week of Mon 12 Oct to Sun 18 Oct 2026.
 @Suite("Native cap forecast: the actual crossing and the planned payments of the period")
 struct NativeCapForecastTests {
     let fixture: NativePurchaseFixture
 
     init() throws { fixture = try NativePurchaseFixture() }
 
-    /// One planned payment of `amount` on `day` in `category`.
     private func planned(
         _ amount: String, on day: FinancialDate, category: VeyrandiCore.Category?, currency: Currency = .eur
     ) throws -> RepeatingPaymentPlan {
@@ -90,7 +87,6 @@ struct NativeCapForecastTests {
             ])
         #expect(other.forecast == nil)
         #expect(other.forecastOver == nil)
-        // 80.00 + 20.00 = 100.00: equal to the cap is not over.
         let equal = try status(
             spent: "80.00", plans: [planned("20.00", on: fixture.day(10, 16), category: fixture.shopping)])
         #expect(equal.forecast == .value(try fixture.money("100.00")))
@@ -134,7 +130,6 @@ struct NativeCapForecastTests {
         #expect(none.spent == .value(try fixture.money("80.00")))
         #expect(none.forecast == .missingRate(.init(sources: [.usd], target: .eur, asOf: today)))
         #expect(none.forecastOver == nil)
-        // 30.00 USD at 0.92 EUR for each USD is 27.60 EUR: 80.00 + 27.60 − 100.00 = 7.60.
         let rated = try status(spent: "80.00", plans: [plan], rates: [fixture.rate(.usd, .eur, "0.92", on: today)])
         #expect(rated.forecastOver == (try fixture.money("7.60")))
     }

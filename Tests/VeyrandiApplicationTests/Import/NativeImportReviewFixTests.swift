@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The import defects found in the session review.
 struct NativeImportReviewFixTests {
     @Test("QIF amounts: a lone comma is decimal unless it groups thousands; the last separator is decimal")
     func qifAmounts() {
@@ -29,7 +28,6 @@ struct NativeImportReviewFixTests {
             """
         let table = try NativeBankFileReader.read(Data(text.utf8), fileName: "History.qif")
         let sheet = try #require(table.sheets.first)
-        // One account block: the category list made no account, so there are no account columns.
         #expect(sheet.rows == [["2026-10-05", "-4.50", "Cafe", "", ""]])
     }
 

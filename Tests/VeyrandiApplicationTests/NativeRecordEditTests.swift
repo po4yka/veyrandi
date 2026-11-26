@@ -12,7 +12,6 @@ struct NativeRecordEditTests {
             at: fixture.later)
     }
 
-    /// A tag archived after use does not block the record that has it, and no other record can take it.
     @Test func anArchivedTagCanStayOnItsRecordOnly() throws {
         let fixture = try NativeRecordFixture()
         let event = try fixture.event(.expense, "60")
@@ -111,7 +110,6 @@ struct NativeRecordEditTests {
         let second = try fixture.event(.expense, "10")
         let book = try fixture.book([first, second])
         let stale = try plan(fixture, .tags([fixture.reference(fixture.work)]), [first, second], book)
-        // Another write moves one record to a new revision before the batch reaches the store.
         let other = try plan(fixture, .category(fixture.reference(fixture.food)), [second], book)
         let moved = try book.applying(#require(other.command), at: fixture.later).book
         #expect(throws: (any Error).self) {
@@ -147,7 +145,6 @@ struct NativeRecordEditTests {
         let result = try plan(fixture, .account(destination), [expense, income, transfer], book)
         #expect(result.skipped[transfer.id] == .transfer)
         let after = try book.applying(#require(result.command), at: fixture.later).book
-        // Source: 500 - 100 - 2 (transfer). Destination: 100 + 100 (transfer) - 60 + 70.
         #expect(try fixture.balance(fixture.base.sourceUnit, in: after) == fixture.eur("398"))
         #expect(try fixture.balance(fixture.base.destinationUnit, in: after) == fixture.eur("210"))
         #expect(

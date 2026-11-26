@@ -3,8 +3,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The tag scope of a challenge (rule 7): a tag on a record or on a part covers the whole part, and a tag on a split
-/// covers that split.
 @Suite("Native challenge tag scope")
 struct NativeChallengeTagTests {
     let fixture: NativePurchaseFixture
@@ -24,7 +22,6 @@ struct NativeChallengeTagTests {
             tags: [tag.id], allowance: fixture.money(allowance))
     }
 
-    /// The event with tag links that `targets` builds from it.
     private func tagged(
         _ event: LedgerEvent, _ targets: (LedgerEvent) -> [ClassificationTarget]
     ) throws -> LedgerEvent {
@@ -70,7 +67,6 @@ struct NativeChallengeTagTests {
         ) { event in
             [.split(.init(spaceID: space, id: event.content.classifications[0].id))]
         }
-        // A tag on the part covers the whole part of 60.00.
         let part = try tagged(
             fixture.splitExpense("20.00", of: fixture.eatingOut, "40.00", of: fixture.shopping, day: fixture.day(10, 6))
         ) { event in

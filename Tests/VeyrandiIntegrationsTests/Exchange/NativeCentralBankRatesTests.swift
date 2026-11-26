@@ -4,8 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-/// Owner decision 2026-11-09: a feed reads only its bank, with no key, and gives official rates against the bank
-/// currency. Payloads follow the documented formats.
 struct NativeCentralBankRatesTests {
     private func rates(
         _ feed: NativeRateFeed, _ payload: String
@@ -49,7 +47,6 @@ struct NativeCentralBankRatesTests {
         #expect(result.requests.map(\.url.host) == ["www.cbr.ru"])
     }
 
-    /// West of UTC the bank day can start before the local day: the latest table is dated tomorrow here.
     @Test func aLatestTableAfterTheLocalDayIsFollowedByARead() async throws {
         @Sendable func table(_ date: String, _ value: String) -> String {
             """

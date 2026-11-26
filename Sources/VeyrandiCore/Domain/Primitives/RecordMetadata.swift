@@ -5,7 +5,6 @@ public enum LifecycleState: Hashable, Sendable {
     case archived
     case trashed(removedAt: Date)
 
-    /// How long a trashed record stays recoverable before it may be purged.
     public static let recoveryWindow: TimeInterval = 30 * 24 * 60 * 60
 
     public var hasFinancialEffect: Bool {

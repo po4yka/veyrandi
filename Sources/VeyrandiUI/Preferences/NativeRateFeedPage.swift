@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Settings > Currency and rates > Rate feed (owner decision 2026-11-09). Each bank is off until the person
-    /// accepts its disclosure; a request then goes only to that bank.
     struct NativeRateFeedPage: View {
         @Environment(\.nativeCurrencySession) private var session
         @Environment(\.locale) private var locale

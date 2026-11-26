@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Seven columns of day cells under the weekday names.
     struct NativeCalendarGrid: View {
         let model: NativeCalendarMonth
         @Binding var selected: FinancialDate?
@@ -25,7 +24,6 @@
         }
     }
 
-    /// One day. The amount sits under the day number and disappears in hidden mode.
     private struct NativeCalendarCell: View {
         let day: NativeCalendarDay
         let isSelected: Bool
@@ -72,11 +70,9 @@
         }
     }
 
-    /// The records of the selected day, its total, and the action that adds a record on that day.
     struct NativeCalendarDaySection: View {
         let day: NativeCalendarDay
         let book: LedgerBook?
-        /// Leaves the sheet that holds this page before a route opens; a pushed page runs the step at once.
         var leave: (@escaping () -> Void) -> Void = { $0() }
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale

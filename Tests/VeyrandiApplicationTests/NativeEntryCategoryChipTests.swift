@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The order of the category chips: the count of the records of the last 90 days, then the name.
 struct NativeEntryCategoryChipTests {
     private let fixture: NativeEntryFixture
     private let metadata: RecordMetadata
@@ -23,7 +22,6 @@ struct NativeEntryCategoryChipTests {
             name: name, applicability: applicability, color: .housing)
     }
 
-    /// Records of one category on one day. `daysAgo` counts back from today.
     private func records(
         _ count: Int, of category: VeyrandiCore.Category, daysAgo: Int = 0, purpose: ComponentPurpose = .expense
     ) throws -> [LedgerEvent] {
@@ -74,11 +72,9 @@ struct NativeEntryCategoryChipTests {
         #expect(try chips(categories: [rent, cafes], events: events) == ["Cafes", "Rent"])
     }
 
-    /// Today is 2026-11-23: the record of 2026-08-26 counts, and the record of 2026-08-25 does not.
     @Test func thePeriodIsNinetyCalendarDaysThatEndToday() throws {
         #expect(try today.adding(days: -89) == FinancialDate(year: 2026, month: 8, day: 26))
         let (edge, twice, once) = try (category("Edge"), category("Twice"), category("Once"))
-        // Edge has one record in the period. A count of 2 puts it before Twice by name; a count of 0 puts it last.
         let events =
             try records(1, of: edge, daysAgo: 89) + records(1, of: edge, daysAgo: 90)
             + records(2, of: twice) + records(1, of: once)

@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// Every result is read back through a reopened SwiftData store, so each case also proves relaunch.
 struct NativeRepeatingPaymentTests {
     private final class Harness {
         let fixture: NativeLedgerFixture
@@ -28,7 +27,6 @@ struct NativeRepeatingPaymentTests {
 
         func read() async throws -> FinancialEngineRead { try await repository.read(spaceID: fixture.space) }
 
-        /// Each command gets a later instant and a new operation.
         func stamp() -> NativeOccurrenceStamp {
             clock = clock.addingTimeInterval(60)
             return .init(operationID: UUID(), deviceID: fixture.device, instant: clock)
@@ -44,7 +42,6 @@ struct NativeRepeatingPaymentTests {
             return try await read()
         }
 
-        /// A rule on the day given, 100 EUR from 1 Oct 2026, paid from the source account.
         func rule(
             day: Int = 1, amount: String = "100", missingDay: MissingDayPolicy = .lastValidDay
         ) async throws -> EntityID<RepeatingPayment> {
@@ -89,7 +86,6 @@ struct NativeRepeatingPaymentTests {
         #expect(edit.repeats == false)
         #expect(edit.note == "Crown")
 
-        // An edit on the same date stays one payment.
         var changed = edit
         changed.amount = try Money("90.50", currency: .eur)
         try await harness.commit(
@@ -99,7 +95,6 @@ struct NativeRepeatingPaymentTests {
         #expect(edited.map(\.amount) == [try Money("90.50", currency: .eur)])
         #expect(try NativeOccurrenceCommands.editInput(input.id, in: read.ledger).repeats == false)
 
-        // Approve records the exact amount once, and no later payment stays.
         let due = try #require(
             harness.occurrences(read, from: day(10, 15), to: day(10, 15), asOf: day(10, 15)).first)
         let before = read.ledger.events.count
@@ -140,7 +135,6 @@ struct NativeRepeatingPaymentTests {
             try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(10, 1)).first)
         let prepared = try NativeOccurrenceCommands.approve(first, read: start, stamp: harness.stamp())
         try await harness.commit(prepared)
-        // The retained command saves once. A second tap replays it and adds no record.
         try await harness.commit(prepared)
 
         let approved = try await harness.relaunch()
@@ -175,7 +169,6 @@ struct NativeRepeatingPaymentTests {
         #expect(returned.status == .planned)
         #expect(returned.payments.isEmpty)
 
-        // The payment can be approved again and the new record replaces the trashed one.
         try await harness.commit(
             try NativeOccurrenceCommands.approve(returned, read: afterTrash, stamp: harness.stamp()))
         let again = try await harness.relaunch()
@@ -217,7 +210,6 @@ struct NativeRepeatingPaymentTests {
         try await harness.commit(postpone)
 
         let moved = try await harness.relaunch()
-        // The window selects by due date. The slot key does not move, and the November slot stays on the 1st.
         #expect(try harness.occurrences(moved, from: day(10, 1), to: day(10, 31), asOf: day(9, 30)).isEmpty)
         let november = try harness.occurrences(moved, from: day(11, 1), to: day(11, 30), asOf: day(9, 30))
         #expect(november.map(\.dueDate) == [try day(11, 1), try day(11, 5)])
@@ -270,7 +262,6 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         _ = try await harness.rule()
         let setup = try await harness.read()
-        // A separate 150 EUR record, saved through the common entry path.
         let event = try harness.fixture.expense(amount: "150", day: day(10, 3), read: setup)
         _ = try await harness.repository.commit(event.command, expectedBasis: setup.basis, at: harness.clock)
 
@@ -291,7 +282,6 @@ struct NativeRepeatingPaymentTests {
         let after = try harness.occurrences(linked, from: day(10, 1), to: day(11, 30), asOf: day(10, 3))
         #expect(after[0].status == .paid)
         #expect(linked.ledger.events.count == 1)
-        // Only 50 EUR of the record stays free.
         #expect(throws: DomainValidationError.self) {
             _ = try NativeOccurrenceCommands.link(
                 after[1], record: record.id, amount: Money("51", currency: .eur), read: linked, stamp: harness.stamp())
@@ -404,8 +394,6 @@ struct NativeRepeatingPaymentTests {
         #expect(rows.first?.payments.first?.event == restored.events.first?.id)
     }
 
-    // MARK: - Records that change after a link
-
     private func trash(_ event: LedgerEvent, harness: Harness) async throws {
         let read = try await harness.read()
         let command = try LedgerCommand(
@@ -421,7 +409,6 @@ struct NativeRepeatingPaymentTests {
         _ = try await harness.repository.commit(command, expectedBasis: read.basis, at: harness.clock)
     }
 
-    /// The same record and component with a smaller amount, as a record correction saves it.
     private func correct(_ event: LedgerEvent, to amount: String, harness: Harness) async throws {
         let read = try await harness.read()
         let money = try Money(amount, currency: .eur)
@@ -496,7 +483,6 @@ extension NativeRepeatingPaymentTests {
         try await correct(
             try #require(linked.ledger.events.first { $0.id == expense.event.id }), to: "60", harness: harness)
 
-        // The earlier link keeps its 50 and the later one gets the 10 that is left.
         let read = try await harness.relaunch()
         let rows = try harness.occurrences(read, from: day(10, 1), to: day(11, 30), asOf: day(10, 3))
         #expect(
@@ -630,8 +616,6 @@ extension NativeRepeatingPaymentTests {
         }
     }
 
-    // MARK: - Rule changes across terms
-
     @Test func thisAndLaterKeepsAnActivePause() async throws {
         let harness = try await Harness()
         let id = try await harness.rule()
@@ -708,7 +692,6 @@ extension NativeRepeatingPaymentTests {
         #expect(throws: DomainValidationError.self) {
             _ = try NativeOccurrenceCommands.resume(id, on: day(10, 20), read: read, stamp: harness.stamp())
         }
-        // A later End cannot pass terms that the first End shrank.
         #expect(throws: DomainValidationError.self) {
             _ = try NativeOccurrenceCommands.end(id, after: day(3, 31, year: 2027), read: read, stamp: harness.stamp())
         }
@@ -816,7 +799,6 @@ extension NativeRepeatingPaymentTests {
 }
 
 extension NativeLedgerFixture {
-    /// A plain expense record from the source account, as the common entry path saves one.
     fileprivate func expense(
         amount: String, day: FinancialDate, read: FinancialEngineRead
     ) throws -> (command: LedgerCommand, event: LedgerEvent) {

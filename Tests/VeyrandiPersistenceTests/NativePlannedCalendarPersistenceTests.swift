@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// The Planned view and the agenda read what a reopened store holds, so these cases also prove relaunch.
 struct NativePlannedCalendarPersistenceTests {
     private final class Harness {
         let fixture: NativeLedgerFixture
@@ -43,7 +42,6 @@ struct NativePlannedCalendarPersistenceTests {
             _ = try await repository.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: clock)
         }
 
-        /// 100 EUR on the first of each month from 1 Oct 2026.
         func rule(
             named name: String = "Rent", category: ScopedReference<VeyrandiCore.Category>? = nil
         ) async throws -> EntityID<RepeatingPayment> {
@@ -150,7 +148,6 @@ struct NativePlannedCalendarPersistenceTests {
         let harness = try await Harness()
         _ = try await harness.rule()
         let read = try await harness.relaunch()
-        // 18 Sep to 1 Oct holds the first payment; 17 Sep does not reach it.
         let reached = try NativePlannedCalendar.agenda(in: read.ledger, today: try day(9, 18))
         #expect(reached.window == (try FinancialDateRange(start: try day(9, 18), end: try day(10, 1))))
         #expect(reached.groups.map(\.date) == [try day(10, 1)])

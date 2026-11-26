@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiCore
 
 extension DifferenceCardContent {
-    /// The derived fields of one card, before they are stored.
     struct Assembly {
         var state: State = .loading
         var hero: Hero = .placeholder
@@ -21,7 +20,6 @@ extension DifferenceCardContent {
             let text = Localizer(locale: locale)
             let timing = summary.period.timing
             period = summary.period.text(locale: locale)
-            // The precedence of the spec: Loading, Error, Incomplete, Future, Empty, Estimate, Values.
             switch summary.phase {
             case .loading:
                 menu = menuActions(text, chip: nil, hidden: summary.isHidden)
@@ -50,7 +48,6 @@ extension DifferenceCardContent {
             accessibilityLabel = "\(labelHead(text, locale: locale)) \(self.text)"
         }
 
-        /// The punctuation after the chip in the resolved sentence, for the fit rule; a translation can move it.
         private func trailingPunctuation(_ text: Localizer) -> String {
             let marker = "\u{FFFC}"
             guard let chip,
@@ -63,7 +60,6 @@ extension DifferenceCardContent {
             return String(resolved[name.upperBound...].prefix { ".,:;!?".contains($0) })
         }
 
-        /// Hidden mode removes amounts, signs, direction words, and the chip; states without an amount stay.
         private mutating func hide(_ currency: Currency) {
             switch state {
             case .values, .estimate:
@@ -77,7 +73,6 @@ extension DifferenceCardContent {
             }
         }
 
-        /// A state with a word in place of the figure shows no status.
         private mutating func noFigure(_ state: State, word: String, sentence: DifferenceSentence) {
             self.state = state
             hero = .word(word)
@@ -96,7 +91,6 @@ extension DifferenceCardContent {
             }
         }
 
-        /// Each complete side with records keeps its own sentence; the second sentence names the incomplete side.
         private mutating func incomplete(
             _ totals: DifferenceTotals, missing: DifferenceTotals.MissingRates, inProgress: Bool, text: Localizer
         ) {
@@ -110,7 +104,6 @@ extension DifferenceCardContent {
             action = Action(intent: .addRate, title: text("Add rate"), glyph: .system("plus"))
         }
 
-        /// One category gets a chip; a tie names two categories or counts more, and ranks none of them.
         private static func largestSentence(_ largest: [DifferenceTotals.Share]) -> DifferenceSentence? {
             guard let first = largest.first else { return nil }
             switch largest.count {
@@ -172,7 +165,6 @@ extension DifferenceCardContent {
 }
 
 extension SummaryChip {
-    /// The Difference card names categories only; it has no route for an account or a trip chip.
     var openIntent: DifferenceCardIntent? {
         switch kind {
         case .category(let id, _): .openCategory(id)

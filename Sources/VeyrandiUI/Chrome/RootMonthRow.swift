@@ -3,32 +3,24 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The period row of a root whose period is a month: Overview and Transactions. It lists the months inside the
-    /// data bounds of DESIGN.md section 5, from the month of the latest bound to the month of the earliest bound.
     struct RootMonthRow: View {
         let identifier: String
-        /// The earliest record or opening, and the later of today and the latest record.
         let bounds: ClosedRange<FinancialDate>
         let today: FinancialDate
         let selected: NativeStoryMonth
-        /// The distance from the leading edge of the row to the leading edge of the large title.
         var inset: CGFloat = 16
         let select: (NativeStoryMonth) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeCurrencySession) private var currency
-        /// The net result of a month in the reporting currency, with the input that it came from. A month with no
-        /// complete result has no entry.
         @State private var read: (input: RootMonthResults.Input, captions: [NativeStoryMonth: String])?
 
-        /// The results of the current input only: an earlier currency or book version shows no result.
         private var results: [NativeStoryMonth: String] {
             guard let read, read.input == input else { return [:] }
             return read.captions
         }
 
-        /// The inputs of the results. A new book version, currency, rate, day, or language reads them again.
         private var input: RootMonthResults.Input? {
             guard let read = ledger.financialRead, let preferences = currency?.value,
                 let reporting = preferences.reportingCurrency
@@ -39,13 +31,11 @@
         }
 
         private var months: [NativeStoryMonth] {
-            // The selected month is in the list also when a deleted record moved the bounds past it.
             let lower = NativeStoryMonth(containing: bounds.lowerBound)
             let upper = NativeStoryMonth(containing: bounds.upperBound)
             let first = Self.earlier(selected, lower) ? selected : lower
             var month = Self.earlier(upper, selected) ? selected : upper
             var list = [month]
-            // The limit stops a loop on bounds that no book can have: 100 years.
             while month != first, list.count < 1_200, let previous = try? month.previous() {
                 month = previous
                 list.append(month)
@@ -114,8 +104,6 @@
             }
         }
 
-        /// The standalone month names with a capital first letter: a name starts the row as a heading. The body
-        /// reads them one time.
         private var names: (NativeStoryMonth) -> String {
             let formatter = DateFormatter()
             formatter.locale = locale
@@ -127,7 +115,6 @@
 
         private func caption(_ month: NativeStoryMonth, selected: Bool) -> String? {
             let year = String(month.year)
-            // December is the last month of its year in this order, so it carries the year.
             if selected { return year }
             let text = [month.month == 12 ? year : nil, hidden ? nil : results[month]].compactMap { $0 }
                 .joined(separator: " · ")

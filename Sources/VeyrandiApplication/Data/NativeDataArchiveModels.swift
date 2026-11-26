@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Person preferences remain evidence during restore. They never grant platform or provider authority.
 public struct NativeDataPresentation: Hashable, Sendable {
     public let appearance: NativeAppearancePreferences
     public let interface: NativeInterfacePreferences
@@ -32,7 +31,6 @@ public struct NativeDataPersonalPreferences: Hashable, Sendable {
     }
 }
 
-/// Original pending input and completed analysis facts retain their source scope and consent provenance.
 public struct NativeDataRetainedInputs: Hashable, Sendable {
     public let drafts: [NativeEntryDraft]
     public let analysis: [NativeAnalysisRecord]
@@ -129,7 +127,6 @@ public struct NativeDataSourceEvidence: Hashable, Sendable {
     }
 }
 
-/// Immutable imported provenance has no recursive execution store and no destination authorization.
 public struct NativeDataOriginalSource: Hashable, Sendable {
     public let archiveID: UUID
     public let capturedAt: Date
@@ -166,7 +163,6 @@ public struct NativeDataBookSnapshot: Hashable, Sendable {
     public let inputs: NativeDataRetainedInputs
     public let connectors: NativeConnectorProvenance
     public let importedSources: [NativeDataOriginalSource]
-    /// Current attachments only. Imported source history never copies their content.
     public let attachments: [NativeArchivedAttachment]
     public init(
         source: FinancialEngineRead, connectors: NativeConnectorProvenance, inputs: NativeDataRetainedInputs,
@@ -187,7 +183,6 @@ public struct NativeDataBookSnapshot: Hashable, Sendable {
     }
 }
 
-/// A current-format snapshot of persisted native facts. Runtime authorization and credentials are excluded.
 public struct NativeDataArchive: Hashable, Sendable {
     public let id: UUID
     public let capturedAt: Date

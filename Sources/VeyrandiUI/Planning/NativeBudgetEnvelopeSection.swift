@@ -3,13 +3,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The category envelopes of the budget editor. Removing an envelope changes the draft only; Save writes it.
     struct NativeBudgetEnvelopeSection: View {
         @Binding var envelopes: [NativeBudgetEnvelopeInput]
         @Binding var texts: [EntityID<BudgetRule>: String]
         var focused: FocusState<String?>.Binding
         @Binding var typedFields: Set<String>
-        /// The Save reason of each envelope, shown below its limit.
         var reasons: [EntityID<BudgetRule>: String] = [:]
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var choosing = false
@@ -36,7 +34,6 @@
                 }
                 .accessibilityFocused($spoken, equals: "native.budget.envelope.add")
                 .accessibilityIdentifier("native.budget.envelope.add").nativeWriteControl()
-                // Presentations sit on the buttons: on a form section they do not present reliably.
                 .sheet(isPresented: $choosing) {
                     NativeBudgetEnvelopeCategoryPicker(options: available, taken: takenNames) {
                         add($0)
@@ -105,8 +102,6 @@
             return NativeBudgetEnvelopeCategories.available(read: read, excluding: Set(envelopes.map(\.categoryID)))
         }
 
-        /// The names that a typed category cannot take, in lower case: each active category and each typed name
-        /// of this draft. The save refuses them (`NativeBudgetPreparation`), so the picker does not offer them.
         private var takenNames: Set<String> {
             let saved = ledger.book?.catalog.categories.filter { $0.metadata.state.isActive }.map(\.name) ?? []
             return Set((saved + envelopes.compactMap(\.newCategoryName)).map { $0.lowercased() })
@@ -117,7 +112,6 @@
                 ?? envelopes.first { $0.categoryID == category }?.newCategoryName ?? ""
         }
 
-        /// A typed category: the save creates it with the budget.
         private func addTyped(_ name: String) {
             let envelope = NativeBudgetEnvelopeInput(categoryID: .init(), newCategoryName: name)
             envelopes.append(envelope); texts[envelope.ruleID] = ""
@@ -131,7 +125,6 @@
             focused.wrappedValue = Self.fieldID(category)
         }
 
-        /// Focus moves to the next envelope, else the previous one, else Add, so VoiceOver keeps its place.
         private func remove(_ envelope: NativeBudgetEnvelopeInput) {
             guard let index = envelopes.firstIndex(of: envelope) else { return }
             envelopes.remove(at: index); texts[envelope.ruleID] = nil
@@ -142,13 +135,10 @@
         }
     }
 
-    /// The categories that can get a new envelope. Choosing one closes the list.
     struct NativeBudgetEnvelopeCategoryPicker: View {
         let options: [NativeBudgetEnvelopeCategories.Option]
-        /// Lower-case names that a new category cannot take.
         var taken: Set<String> = []
         let choose: (EntityID<VeyrandiCore.Category>) -> Void
-        /// Adds an envelope for a new category with the typed name.
         let create: (String) -> Void
         @Environment(\.dismiss) private var dismiss
         @State private var typed = ""

@@ -5,8 +5,6 @@ public import VeyrandiApplication
 public import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry {
-    /// The registry keeps this number of the newest selection receipts. A receipt serves the retry of a selection
-    /// whose acknowledgement was lost, so only recent ones are of use.
     static let selectionReceiptLimit = 32
 
     public func prepareSelection(
@@ -96,8 +94,6 @@ extension SwiftDataLocalDataRegistry {
         return .init(receipt: receipt, registry: next)
     }
 
-    /// A replay returns the accepted receipt for the same stores. A sync rebuild since then raises the access
-    /// generation and can repeat a store generation, so only a later access generation is refused.
     private func requireReplayIdentity(_ current: CalculationReadBasis, expected: CalculationReadBasis) throws {
         guard current.spaceID == expected.spaceID, current.storeID == expected.storeID,
             current.principal == expected.principal,

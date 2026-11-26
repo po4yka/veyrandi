@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// A report validates the links its query can use: links of selected tags and selected contexts.
-/// A stale link of anything else cannot change the result, so it must not fail the report.
 @Suite struct ReportSelectionScopeTests {
     private let fixture: LifeCalculationFixture
     private let event: LedgerEvent
@@ -151,8 +149,6 @@ import VeyrandiCore
         #expect(result.value?.rows.count == 1)
     }
 
-    // MARK: Error order
-
     private func expense(_ amount: String, id: EntityID<LedgerEvent>) throws -> LedgerEvent {
         let money = try Money(amount, currency: .usd)
         let component = try EventComponent(metadata: base.metadata, purpose: .expense, amount: money)
@@ -165,8 +161,6 @@ import VeyrandiCore
             content: .init(components: [component], movements: [movement]))
     }
 
-    /// Two selected links are invalid: one points at a missing event, the other is an over-cap
-    /// apportionment of an existing event. The error must come from the lower event id every time.
     private func errorWhenMissingEventIs(
         _ missingID: EntityID<LedgerEvent>, overCapEventIs overCapID: EntityID<LedgerEvent>
     ) throws -> DomainValidationError? {

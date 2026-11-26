@@ -8,8 +8,6 @@ final class ShellNavigationTests: XCTestCase {
         openAskAI(in: app)
         XCTAssertEqual(askAIContext(in: app).label, "This month, Accounts: 1")
         XCTAssertTrue(app.navigationBars["Ask AI"].exists, "The page must show its title.")
-        // Only an alert of the app shows here. A system permission prompt belongs to SpringBoard, so the review of
-        // the diff covers it (design decision 16).
         XCTAssertEqual(app.alerts.count, 0, "No in-app alert may appear.")
 
         let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
@@ -108,7 +106,6 @@ final class ShellNavigationTests: XCTestCase {
         showAnalysisCommand(language, in: app)
         let languageReady = await waitForNativeAction(language, in: app)
         XCTAssertTrue(languageReady)
-        // A Russian interface starts the analysis in Russian.
         XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Русский"))
         attachAnalysisCommand(language, named: "Russian analysis language before selection", in: app)
         language.tap()
@@ -177,7 +174,6 @@ final class ShellNavigationTests: XCTestCase {
         add(title)
     }
 
-    /// Selects Analytics, activates Ask AI, and waits for the page.
     private func openAskAI(in app: XCUIApplication) {
         selectShellRoot(.analytics, in: app)
         let askAI = shellContextItem(.analytics, in: app)
@@ -191,7 +187,6 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertTrue(readiness.waitForExistence(timeout: shellTimeout), "The actual model readiness must be shown.")
     }
 
-    /// The data scope belongs to the real conversation page.
     private func askAIContext(in app: XCUIApplication) -> XCUIElement {
         app.shellElement("native.analysis.scope")
     }

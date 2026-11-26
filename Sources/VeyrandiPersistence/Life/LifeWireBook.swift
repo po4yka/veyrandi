@@ -36,7 +36,6 @@ struct LifeWireCheckout: Codable {
     let unit: UUID
     let date: LedgerWireDay
     let estimate: PurchaseWireMoney?
-    /// `pending`, `recorded`, or `reversed`.
     let state: String
     let reason: String?
     let reversedAt: Date?
@@ -127,7 +126,6 @@ struct LifeWirePlan: Codable {
     let estimate: PurchaseWireMoney?
     let category: UUID?
     let note: String?
-    /// `wanted`, `postponed`, `removed`, `bought`, or nil for a plan without a wishlist state.
     let wishlist: String?
     let boughtEvent: UUID?
     let structure: LifeWirePlanStructure
@@ -178,7 +176,6 @@ struct LifeWirePlan: Codable {
     }
 }
 
-/// The stored and archived form of the life book. Decoding builds typed values and then validates the whole book.
 struct LifeWireBook: Codable {
     let shoppingLists: [LifeWireList]
     let weekendWindows: [LifeWireWindow]

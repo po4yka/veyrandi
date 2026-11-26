@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Keeps the system warranty reminders in step with the life book.
     struct NativeWarrantyReminderSync: ViewModifier {
         let life: NativeLifeSession?
         @Environment(\.scenePhase) private var scenePhase

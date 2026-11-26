@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// F612: the report-exclusion choice of a draft review and of a matched rule reaches the accepted event.
 @Suite struct AcceptedAnnotationsTests {
     @Test(arguments: [
         (reviewExcludes: false, ruleExcludes: false, excluded: false),

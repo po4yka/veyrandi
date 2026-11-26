@@ -1,6 +1,5 @@
 import XCTest
 
-/// Person-wide choices of task 5.1 stay after a restart, and About opens the shipped license text.
 @MainActor
 final class NativePreferenceRestartTests: XCTestCase {
     func testPersonChoicesSurviveRestartAndAboutOpensLicense() async {
@@ -85,7 +84,6 @@ final class NativePreferenceRestartTests: XCTestCase {
 
     private func reveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.shellElement(identifier)
-        // A lazy list builds a row below the screen only after a scroll brings it near.
         for _ in 0..<4 where !element.waitForExistence(timeout: 5) { app.swipeUp() }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), identifier)
         for _ in 0..<4 where !element.isHittable { app.swipeUp() }
@@ -99,7 +97,6 @@ final class NativePreferenceRestartTests: XCTestCase {
         button.tap()
     }
 
-    /// The system permission request belongs to SpringBoard; either answer leaves the stored choice.
     private func dismissPermissionAlert(in app: XCUIApplication) {
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
         if allow.waitForExistence(timeout: 3) { allow.tap() }

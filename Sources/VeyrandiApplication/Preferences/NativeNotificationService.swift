@@ -1,6 +1,5 @@
 import VeyrandiCore
 
-/// Keeps durable person choices separate from actual OS authorization and pending transport state.
 public actor NativeNotificationService {
     private let store: any NativeNotificationStore
     private let center: any NativeNotificationCenter
@@ -44,9 +43,6 @@ public actor NativeNotificationService {
         return await reconcile(try await store.read())
     }
 
-    /// F-066 recalculates the reminder after a time zone change; the device zone is the default zone. A saved zone
-    /// that matched the previous device zone follows the device, so the reminder keeps its local time after travel.
-    /// Any other saved zone is an explicit choice and stays.
     public func followDeviceTimeZone(_ current: String, previous: String) async throws -> NativeNotificationStatus {
         try begin()
         defer { finish() }

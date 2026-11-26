@@ -22,8 +22,6 @@ public struct SelectedExchangeRate: Hashable, Sendable {
     public let multiplier: ExactRational
 }
 
-/// Rates grouped by currency pair, in either orientation, so one selection scans only its own pair.
-/// The index is derived from the rates, so it never takes part in equality or hashing.
 struct ExchangeRateIndex: Hashable, Sendable {
     private struct Key: Hashable, Sendable {
         let low: String
@@ -58,7 +56,6 @@ public enum ExchangeSelection {
         return try select(pair: pair, asOf: asOf, validatedRates: rates, policy: policy)
     }
 
-    /// Selects from rates whose observation IDs the caller already proved unique, for example an immutable context.
     static func select(
         pair: CurrencyPair, asOf: FinancialDate, validatedRates rates: [ExchangeRateBasis],
         policy: ExchangeSelectionPolicy? = nil
@@ -96,8 +93,6 @@ public enum ExchangeSelection {
             && (policy.maximumAgeDays.map { rate.provenance.date.days(to: asOf) <= $0 } ?? true)
     }
 
-    /// The selection order: the latest date, then manual first when preferred, then a direct quote before an
-    /// inverted one, then the lower observation ID. An older manual rate never beats a newer feed rate.
     private static func precedes(
         _ lhs: ExchangeRateBasis, _ rhs: ExchangeRateBasis, pair: CurrencyPair, policy: ExchangeSelectionPolicy
     ) -> Bool {
@@ -109,8 +104,6 @@ public enum ExchangeSelection {
         return lhs.id.rawValue.uuidString < rhs.id.rawValue.uuidString
     }
 
-    /// An allowed source without `:` names the source part of a provenance such as `nbg:officialReference/NBG`;
-    /// an allowed source with `:` must equal the whole provenance source.
     private static func sourceMatches(source: String, allowed: String) -> Bool {
         source == allowed || (!allowed.contains(":") && source.prefix(while: { $0 != ":" }) == allowed)
     }

@@ -3,8 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The map step: the sheet, the column of each field, the date, decimal, and sign conventions, the target
-    /// account, the planned accounts, and the groups and categories that the import creates.
     struct NativeBankImportMap: View {
         @Bindable var session: NativeBankImportSession
         @Environment(\.locale) private var locale
@@ -78,7 +76,6 @@
             }
         }
 
-        /// A code page has a name in the catalog. The Unicode forms leave no choice, so the map never lists them.
         static func encodingName(_ encoding: NativeTextEncoding) -> Text {
             switch encoding {
             case .windows1250: .shell("Central European (Windows-1250)")

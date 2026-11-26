@@ -120,10 +120,6 @@ public struct CrossSpaceTransfer: Hashable, DomainEntity {
         }
     }
 
-    /// Checks that two committed side events belong to this transfer: same identity and space as the
-    /// references, financial effect, this transfer as correlation, outgoing source and incoming destination, and
-    /// a principal movement equal to the side amount. A paired bilateral command must call it with both assembled
-    /// events before it commits the two sides.
     public func requireSideEvents(source sourceEvent: LedgerEvent, destination destinationEvent: LedgerEvent) throws {
         try Self.requireSideEvent(sourceEvent, side: source, direction: .outgoing, transfer: id)
         try Self.requireSideEvent(destinationEvent, side: destination, direction: .incoming, transfer: id)

@@ -1,6 +1,5 @@
 import VeyrandiCore
 
-/// Builds a ledger of merchant charges for the subscription discovery tests.
 struct SubscriptionDiscoveryScenario {
     let finance: FinancialEngineFixture
     let merchant: Counterparty
@@ -20,7 +19,6 @@ struct SubscriptionDiscoveryScenario {
         .init(spaceID: finance.metadata.spaceID, id: merchant.id)
     }
 
-    /// Adds an expense charge on a date; a `sign` of `1` gives a positive movement, which is no charge.
     @discardableResult
     mutating func charge(
         _ amount: String, _ year: Int, _ month: Int, _ day: Int, currency: Currency = .usd, sign: Int = -1

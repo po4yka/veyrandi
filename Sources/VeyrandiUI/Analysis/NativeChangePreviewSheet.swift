@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The only way an AI proposal reaches the ledger: the person chooses the rows and activates Apply.
     struct NativeChangePreviewSheet: View {
         let record: NativeAnalysisRecord
         @Environment(\.dismiss) private var dismiss
@@ -47,7 +46,6 @@
                 VStack(spacing: 8) { footerButtons }
             }
             .padding(16)
-            // An edge bar keeps the system bar material until pushed pages and sheets move to the surface layers.
             // swiftlint:disable:next native_surface_material
             .background(.bar)
         }
@@ -88,8 +86,6 @@
                         return read
                     },
                     commit: { command, basis in
-                        // Each apply makes new commands, so a refused one is never sent again: its kept review
-                        // is released, and only an unknown outcome stays in Unfinished changes.
                         guard await ledger.commitOnce(command, expectedBasis: basis, at: Date()) else {
                             throw ledger.failure == .unknownOutcome
                                 ? NativeAnalysisFailure.unknownOutcome : NativeAnalysisFailure.accessChanged
@@ -170,7 +166,6 @@
             .accessibilityIdentifier("\(identifier).tags")
         }
 
-        /// A move changes two balances; each line states its exact change from the ledger.
         @ViewBuilder private func accountFields(
             source: NativeConversationAccount, target: NativeConversationAccount
         ) -> some View {

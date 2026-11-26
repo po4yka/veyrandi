@@ -4,13 +4,11 @@ import VeyrandiApplication
 
 @testable import VeyrandiUI
 
-/// The sRGB channels of a color, each in 0...255.
 private struct RGB: Equatable {
     let red: Double
     let green: Double
     let blue: Double
 
-    /// The WCAG 2 relative luminance.
     var luminance: Double {
         func linear(_ channel: Double) -> Double {
             let value = channel / 255
@@ -19,7 +17,6 @@ private struct RGB: Equatable {
         return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
     }
 
-    /// The WCAG 2 contrast ratio against another color.
     func contrast(with other: RGB) -> Double {
         let lighter = max(luminance, other.luminance)
         let darker = min(luminance, other.luminance)
@@ -27,11 +24,9 @@ private struct RGB: Equatable {
     }
 }
 
-/// A color set appearance: the luminosity and the contrast level.
 private struct Appearance: CustomTestStringConvertible, Sendable {
     let dark: Bool
     let highContrast: Bool
-    /// The mode key of the color token source.
     var mode: String { highContrast ? (dark ? "icd" : "icl") : (dark ? "dark" : "light") }
     var testDescription: String { mode }
     static let all = [false, true].flatMap { high in [false, true].map { Appearance(dark: $0, highContrast: high) } }
@@ -39,7 +34,6 @@ private struct Appearance: CustomTestStringConvertible, Sendable {
 
 private let repository = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..").standardized
 
-/// The color set is read as JSON because the compiled asset does not exist on the host.
 private func color(_ assetName: String, _ appearance: Appearance) throws -> RGB {
     let url = repository.appending(path: "Sources/VeyrandiUI/Resources/Colors.xcassets")
         .appending(path: "\(assetName).colorset/Contents.json")
@@ -63,13 +57,11 @@ private func color(_ assetName: String, _ appearance: Appearance) throws -> RGB 
     return RGB(red: try channel("red"), green: try channel("green"), blue: try channel("blue"))
 }
 
-/// The color token source (docs/design/color-tokens.json).
 private func tokenSource() throws -> [String: Any] {
     let url = repository.appending(path: "docs/design/color-tokens.json")
     return try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
 }
 
-/// The palette ids of the token source in file order (a parsed dictionary has no order).
 private func tokenPaletteIDs() throws -> [String] {
     let text = try String(contentsOf: repository.appending(path: "docs/design/color-tokens.json"), encoding: .utf8)
     let palettes = try #require(try tokenSource()["palettes"] as? [String: Any])
@@ -77,7 +69,6 @@ private func tokenPaletteIDs() throws -> [String] {
         .sorted { $0.1 < $1.1 }.map(\.0)
 }
 
-/// The expected value of a palette role from the token source.
 private func token(_ palette: NativePalette, _ role: String, _ appearance: Appearance) throws -> RGB {
     let palettes = try #require(try tokenSource()["palettes"] as? [String: [String: Any]])
     let values = try #require(palettes[palette.rawValue]?[role] as? [String: String])
@@ -123,7 +114,6 @@ struct ShellTintTests {
     import UIKit
 
     extension ShellTintTests {
-        /// Runs in the iOS unit lane. The compiled colors must equal the color sets for all four appearances.
         @MainActor
         @Test(
             "The compiled colors match the color sets",

@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The linked position account and the net worth choice of a new holding.
     struct NativeInvestmentLinkFields: View {
         @Binding var input: NativeInvestmentInput
         @Environment(NativeLedgerSession.self) private var ledger
@@ -30,7 +29,6 @@
             guard let book = ledger.book, book.spaceID == input.spaceID else { return [] }
             return book.accounts.filter { $0.metadata.state.isActive }
         }
-        /// Trade cash of a linked holding must use this account.
         private var linkedAccount: Binding<String?> {
             .init(
                 get: { input.account?.id.rawValue.uuidString },

@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The iCloud sync page of the open book.
     struct NativeSyncSettings: View {
         let session: NativeSyncSession
         @Environment(\.locale) private var locale
@@ -12,7 +11,6 @@
         @Environment(\.nativeSharingSession) private var sharing
         @Environment(\.nativeAutomaticBackupSession) private var backup
 
-        /// A member reads the owner's zone with an invitation key: the recovery kit and Turn off are the owner's.
         private var isMember: Bool { sharing?.access?.isMember == true }
 
         var body: some View {
@@ -201,7 +199,6 @@
         }
     }
 
-    /// Shows the kit once and asks the person to confirm that they saved it.
     private struct NativeSyncKitSheet: View {
         let kit: NativeSyncRecoveryKit
         let done: () -> Void
@@ -298,7 +295,6 @@
         }
     }
 
-    /// The Settings row of the open book.
     struct NativeSyncLink: View {
         @Environment(\.nativeSyncSession) private var session
 

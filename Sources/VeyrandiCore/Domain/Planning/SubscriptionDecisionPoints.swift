@@ -1,16 +1,10 @@
 import Foundation
 
-/// Something to decide about a subscription before a date (planning-models: Subscription decision points).
 public enum SubscriptionDecisionKind: Hashable, Sendable {
-    /// A free trial converts to a paid plan after its end.
     case trialEnds
-    /// The terms change price on `from`.
     case priceChange(old: Money, new: Money, from: FinancialDate)
-    /// A charge of a plan with four or fewer charges a year.
     case largeRenewal(charge: Money?, day: FinancialDate)
-    /// A prepaid or fixed term ends.
     case termEnds
-    /// The paying account expires.
     case accountExpires(EntityID<Account>)
 }
 
@@ -20,7 +14,6 @@ public struct SubscriptionDecisionPoint: Hashable, Sendable {
     public let kind: SubscriptionDecisionKind
     public let decideBy: FinancialDate
 
-    /// The whole percent change of a price change, rounded half-even; `nil` for other kinds or an old price of zero.
     public var percentChange: Int? {
         guard case .priceChange(let old, let new, _) = kind, !old.isZero,
             let change = try? ExactRational(new.amount).subtracting(ExactRational(old.amount))
@@ -32,12 +25,9 @@ public struct SubscriptionDecisionPoint: Hashable, Sendable {
 }
 
 public enum SubscriptionDecisionPoints {
-    /// The decision horizon in days from today.
     public static let horizonDays = 60
-    /// A renewal is large when its plan charges this many times a year or fewer.
     public static let largeRenewalChargesPerYear = 4
 
-    /// The decision points of a space from today to the horizon, ordered by decide-by date, then name.
     public static func evaluate(
         _ plans: [SubscriptionPlan], accounts: [Account], today: FinancialDate
     ) throws -> [SubscriptionDecisionPoint] {
@@ -74,7 +64,6 @@ public enum SubscriptionDecisionPoints {
         return points.compactMap { $0 }
     }
 
-    /// The expiry of the paying account of a subscription that still charges.
     private static func accountExpiry(
         _ plan: SubscriptionPlan, accounts: [Account], today: FinancialDate
     ) throws -> (account: EntityID<Account>, day: FinancialDate)? {

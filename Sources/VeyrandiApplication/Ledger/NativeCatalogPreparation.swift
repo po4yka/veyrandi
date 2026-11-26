@@ -8,7 +8,6 @@ public enum NativeCatalogChange: Hashable, Sendable {
     case categoryOrder([EntityID<VeyrandiCore.Category>])
 }
 
-/// Catalog edits use the same exact command, authority and replay boundary as financial edits.
 public enum NativeCatalogPreparation {
     public static func prepare(
         _ change: NativeCatalogChange, read: FinancialEngineRead, deviceID: UUID, at instant: Date,

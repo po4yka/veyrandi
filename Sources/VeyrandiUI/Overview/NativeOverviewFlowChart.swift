@@ -13,7 +13,6 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        /// The count of bands that show during the ordered reveal; nil shows the final chart.
         @State private var shownBands: Int?
         @State private var reveal = NativeOverviewChartReveal()
         private let plotHeight: CGFloat = 200
@@ -31,11 +30,8 @@
             snapshot.query.reportingCurrency
         }
 
-        /// The right-hand tracks in hidden mode: one for each part of the grouping and one for Difference.
         static func hiddenTrackCount(parts: Int) -> Int { max(2, parts + 1) }
 
-        /// Hidden mode keeps the tracks only (DESIGN.md section 5): one Income track the full plot height, equal
-        /// neutral tracks on the right, and no names, colors, bands, or amounts.
         private var hiddenTracks: some View {
             let track = colors.ink.opacity(0.10)
             return HStack(alignment: .center, spacing: 52) {
@@ -57,7 +53,6 @@
                 || categories.contains { !$0.complete || $0.amount.value.isNegative }
         }
 
-        /// A complete period with no income and no spending has nothing to flow.
         private var isEmpty: Bool {
             guard let report = snapshot.report.value, report.flowTotalsComplete else { return false }
             return report.totals.income.value.isZero && report.totals.netSpending.value.isZero
@@ -76,10 +71,6 @@
                         rows
                     }
                 } else {
-                    // The Income node is as tall as the column of targets, so each band keeps its share of the
-                    // height from end to end. The fixed vertical size gives both sides one height.
-                    // The two sides keep the width of their text, and the bands take the room between them, so the
-                    // flow is the widest part of the chart.
                     HStack(alignment: .top, spacing: 0) {
                         HStack(alignment: .top, spacing: 10) {
                             source
@@ -108,7 +99,6 @@
             }
         }
 
-        /// The inputs that restart the entrance task.
         private struct RevealInput: Hashable {
             let generation: Int
             let period: FinancialDateRange
@@ -116,9 +106,6 @@
             let reduceMotion: Bool
         }
 
-        /// The ordered reveal after a switch to Flow or a period step: the bands wipe from Income to their targets,
-        /// largest part first. It plays once, on the values of the new period. Reduce Motion and hidden mode show
-        /// the final chart at once.
         private func revealBands() async {
             let plays = reveal.plays(
                 .flow, motion: motion, period: snapshot.query.period,
@@ -136,7 +123,7 @@
                     try await Task.sleep(for: Motion.stagger * 4)
                 }
                 try await Task.sleep(for: Motion.long)
-            } catch { /* A new input shows the final chart at once. */  }
+            } catch {}
         }
 
         private var empty: some View {
@@ -219,8 +206,6 @@
                 difference: snapshot.report.value?.totals.savings)
         }
 
-        /// The band colors: the category colors, then the neutral ink for Difference, so the money that stays reads
-        /// lighter than the money that goes.
         private var targetColors: [Color] {
             categories.map(OverviewColors.category) + [colors.neutral]
         }
@@ -274,7 +259,6 @@
             }
         }
 
-        /// A target row: the node, then the name over the amount, both beside the node.
         private func row(node: some View, name: Text, amount: LumenMoneyText) -> some View {
             HStack(spacing: 10) {
                 node

@@ -37,15 +37,11 @@ public struct BudgetPeriodCalculation: Hashable, Sendable {
     public let remaining: ExactQuantity?
     public let carry: ExactQuantity?
     public let ratio: ExactRational?
-    /// True when the stated capacity is positive, no effective capacity is left, and spending is positive.
     public let capacityExhausted: Bool
     public let closedSpending: ExactQuantity?
     public let closedDivergence: ExactQuantity?
-    /// Gaps of this period, each ending with the period id.
     public let gaps: [String]
-    /// True when no gap affects this period, so spending, capacity and divergence are exact.
     public var isComplete: Bool { gaps.isEmpty }
-    /// What the gaps of this period name, for a caller that must tell one cause from another.
     public var gapCauses: BudgetPeriodGapCauses {
         var causes = BudgetPeriodGapCauses()
         for gap in gaps {
@@ -70,13 +66,9 @@ public struct BudgetPeriodCalculation: Hashable, Sendable {
         return try ratio.compared(to: threshold) != .orderedAscending
     }
 }
-/// The causes in the gaps of one budget period.
 public struct BudgetPeriodGapCauses: Hashable, Sendable {
-    /// The currencies of the records of this period that lack a rate.
     public var missingRates: Set<Currency> = []
-    /// The period has no known capacity: it has no limit, or the carry into it is unknown.
     public var capacityUnknown = false
-    /// A gap of another kind.
     public var hasOther = false
 }
 public enum BudgetEngine {
@@ -117,7 +109,6 @@ extension BudgetEngine {
 }
 
 extension BudgetEngine {
-    /// The context with every input revision of `input` captured, so a result names exactly what it read.
     static func capturing(
         _ input: BudgetCalculationInput, in context: FinancialCalculationContext
     ) throws -> FinancialCalculationContext {
@@ -129,14 +120,12 @@ extension BudgetEngine {
             + FinancialLedgerCapture.records(input.ledger) + captureFunding(input)
         return try context.capturing(captured)
     }
-    /// The gaps of the spending of one period, each ending with the period id and listed once.
     static func tagged(_ gaps: [String], period: BudgetPeriod) -> [String] {
         gaps.reduce(into: [String]()) { list, gap in
             let text = gap + " period \(period.id.rawValue)"
             if !list.contains(text) { list.append(text) }
         }
     }
-    /// Captures the inputs that change a result but are not records: selection flags and associations.
     static func budgetCapture(_ input: BudgetCalculationInput) throws -> CalculationInputRevision {
         let selection = input.selection
         return try FinancialInputCapture.record(

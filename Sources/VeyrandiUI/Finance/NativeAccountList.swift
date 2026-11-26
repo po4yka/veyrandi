@@ -7,8 +7,6 @@
     struct NativeAccountList<Lead: View, Supplementary: View>: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let root: RootDestination
-        /// True on the Capital root, which has the aurora: its rows get the veil. The pushed account list keeps the
-        /// system rows.
         private let onRoot: Bool
         private let referenceDay: FinancialDate?
         private let lead: Lead
@@ -56,7 +54,6 @@
                         NativeBalanceDate(cutoff: cutoff)
                     }
                     supplementary
-                    // Capital holds these commands in its More menu.
                     if root != .capital { accountCommands }
                 }
                 .lumenListRows(onRoot)
@@ -141,7 +138,6 @@
                     }
                     .scrollIndicators(.hidden)
                 }
-                // A scroll view is its own accessibility container, so the row's combine would drop the amount.
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: amountLabel))
             }
@@ -200,13 +196,10 @@
     }
 
     enum NativeFinancialDay {
-        /// Today, or the reference day of the example data (`nativeOverviewReferenceDate`) when one is set.
         static func current(_ reference: Date? = nil) -> FinancialDate? {
             from(reference ?? Date())
         }
 
-        /// The clock of a reviewed command. It always falls on the day that `current` returns: a reviewed command
-        /// must be saved on its cutoff day, and the example data has a fixed day.
         static func instant(_ reference: Date? = nil) -> Date {
             reference ?? Date()
         }
@@ -236,13 +229,10 @@
         @Environment(\.nativeWindowWidth) private var windowWidth
         @State private var sheet: NativeAccountPageSheet?
         @State private var add: AddSheet.InitialSource?
-        /// `nil` until the first result for the current key, and while the window is too narrow for the history.
         @State private var balanceHistory: NativeBalanceHistoryLoad?
 
         private var isWideEnoughForHistory: Bool { windowWidth >= NativeBalanceHistorySection.minimumWindowWidth }
 
-        /// Everything the balance history is built from: the read basis, the unit, today, the locale of the spoken
-        /// text, and whether the window is wide enough to show the history at all.
         private struct HistoryKey: Equatable {
             let basis: CalculationReadBasis?
             let unit: UUID
@@ -318,8 +308,6 @@
                 isPresented: Binding(get: { add != nil }, set: { if !$0 { add = nil } }), initial: add)
         }
 
-        /// The list of the account. The balance history shows only on a wide page and only after its result, and it
-        /// is built only then (see `HistoryKey`).
         private func detail(book: LedgerBook, unit: AccountUnit) -> some View {
             let cutoff = NativeFinancialDay.current(referenceDate)
             let historyKey = HistoryKey(
@@ -351,7 +339,6 @@
             }
         }
 
-        /// The amount that brings a balance below zero back to zero; nil for zero or more, or an unknown balance.
         private func deficit(book: LedgerBook, unit: AccountUnit) -> Money? {
             guard let today = NativeFinancialDay.current(referenceDate),
                 let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
@@ -360,7 +347,6 @@
             return try? value.negated()
         }
 
-        /// Hidden amounts share no statement. The statement is built only when the person shares it.
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
             guard !hidden, let today = NativeFinancialDay.current(referenceDate) else { return nil }
             return .statement(
@@ -383,7 +369,6 @@
             }
         }
 
-        /// The name of the title chip; hidden mode uses the neutral label of the unit.
         private func accountName(book: LedgerBook, unit: AccountUnit) -> String {
             (try? NativeAccountUnitLabel.text(
                 for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
@@ -405,8 +390,6 @@
             return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
         }
 
-        /// Builds the balance history and the data of its plot once for each key, off the main actor, and drops a
-        /// stale result. A page that is too narrow for the history builds nothing.
         private func loadBalanceHistory(_ key: HistoryKey) async {
             guard key.isWide, let today = key.today, let (book, unit) = resolved else {
                 balanceHistory = nil

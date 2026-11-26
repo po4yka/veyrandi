@@ -45,7 +45,6 @@ struct NativeAnalysisFailureActionTests {
         for failure: NativeAnalysisFailure in [.timedOut, .providerFailed, .invalidOutput, .answeredByAnotherModel] {
             #expect(failure.mayHaveCharge)
         }
-        // A route change found before the send, a refused limit and no connection sent nothing.
         for failure: NativeAnalysisFailure in [.routeChanged, .overLimit, .limitUnchecked, .offline, .keyRejected] {
             #expect(!failure.mayHaveCharge)
         }

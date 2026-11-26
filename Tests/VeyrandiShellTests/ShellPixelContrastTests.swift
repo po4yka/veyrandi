@@ -96,7 +96,6 @@ extension ShellPixelContrastTests {
     }
 }
 
-/// Synthetic colors qualify source sampling; installed-app pixels still require their own complete native checks.
 @Suite("Original native pixel contrast sampling")
 struct ShellPixelContrastTests {
     private let width = 30
@@ -305,7 +304,6 @@ struct ShellPixelContrastTests {
     @Test("A larger dark region cannot conceal faint original glyph pixels")
     func faintMinorityOriginalInk() throws {
         let source = pixels([(0x191919, 60), (0xF0F0F0, 12)])
-        // Membership is supplied independently; the text sampler cannot distinguish faint ink from glass.
         let reading = try #require(
             ShellPixelContrast.readGlyph(rgba: source, width: width, height: height, alpha: glyphAlpha(72)))
         #expect(reading.foregroundRGB == 0xF0F0F0)
@@ -445,7 +443,6 @@ extension ShellPixelContrastTests {
         var source = pixels([(0x191919, 12), (0x323232, 1)])
         let canvas = 2 * width + 2
         set(0x646464, at: canvas, in: &source)
-        // Unrelated background pixels cannot replace the measured neighboring canvas.
         set(0x323232, at: 0, in: &source)
         let reading = try #require(
             ShellPixelContrast.readGlyph(rgba: source, width: width, height: height, alpha: glyphAlpha(13)))
@@ -471,7 +468,6 @@ extension ShellPixelContrastTests {
         #expect(reading.foregroundRGB == foreground && reading.foregroundIndex == 3 * width + 15)
         #expect(reading.backgroundRGB == expectedCanvas && reading.backgroundIndex == expectedCanvasIndex)
         #expect(reading.flatCoreCount == 12 && reading.fullCoverageCount == 13)
-        // Fixed WCAG ratios for gray 128/100 and gray 160/170; black/50 has the higher ratio 1.6379206614602306.
         #expect(abs(reading.ratio - expectedRatio) < 0.0000001)
     }
 
@@ -483,7 +479,6 @@ extension ShellPixelContrastTests {
         set(0xBEBEBE, at: 2 * width + 3, in: &source)
         let reading = try #require(
             ShellPixelContrast.readGlyph(rgba: source, width: width, height: height, alpha: glyphAlpha(24)))
-        // Both 25/25 and 190/190 have exact ratio one; source order must not change the lower RGB pair.
         #expect(reading.ratio == 1 && reading.foregroundRGB == 0x191919 && reading.backgroundRGB == 0x191919)
         #expect(reading.foregroundIndex == 3 * width + (reversed ? 15 : 3))
         #expect(reading.backgroundIndex == 2 * width + 2)

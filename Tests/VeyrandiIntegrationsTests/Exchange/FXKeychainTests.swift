@@ -7,8 +7,6 @@ import VeyrandiCore
 
 private func testService() -> String { "dev.po4yka.veyrandi.tests.\(UUID().uuidString.lowercased())" }
 
-/// Tests that do not call the Keychain. They run on macOS and on the unsigned iOS Simulator test host, which has no
-/// Keychain entitlement. `FXKeychainRoundTripTests` covers the Keychain on macOS.
 struct FXKeychainTests {
     @Test(arguments: ["", "has space", "line\nbreak", "naïve", String(repeating: "a", count: 513)])
     func invalidCredentialsAreRejected(_ credential: String) async throws {
@@ -20,8 +18,6 @@ struct FXKeychainTests {
     func invalidServiceNamesAreRejected(_ service: String) {
         #expect(throws: FXError.invalidRequest) { try FXKeychainCredentials(service: service) }
     }
-
-    // MARK: Credential-store errors (F169)
 
     @Test(arguments: [errSecInteractionNotAllowed, errSecAuthFailed, errSecDecode, errSecParam, errSecNotAvailable])
     func storeFailuresAreCredentialStoreErrors(_ status: OSStatus) {
@@ -42,8 +38,6 @@ struct FXKeychainTests {
         #expect(try FXKeychainCredentials.token(Data("synthetic-token".utf8)) == "synthetic-token")
     }
 
-    // MARK: Data protection Keychain (F182)
-
     @Test func productionQueryUsesTheDataProtectionKeychainOnThisDeviceOnly() async throws {
         let store = try FXKeychainCredentials(service: testService())
         let (keys, dataProtection, synchronizable) = await inspectIdentity(of: store) {
@@ -63,7 +57,6 @@ struct FXKeychainTests {
     }
 }
 
-/// Reads the query of a store on its actor, because the query holds Keychain values that are not `Sendable`.
 private func inspectIdentity<Result: Sendable>(
     of store: isolated FXKeychainCredentials, _ read: @Sendable ([CFString: Any]) -> Result
 ) -> Result {
@@ -71,8 +64,6 @@ private func inspectIdentity<Result: Sendable>(
 }
 
 #if os(macOS)
-    /// Round trips in a temporary file Keychain per test, so they never touch the login Keychain of the host user.
-    /// They are inside a top-level `#if`, so the iOS semantic analysis does not look up their macOS-only helpers.
     struct FXKeychainRoundTripTests {
         private func withStore(_ body: (FXKeychainCredentials) async throws -> Void) async throws {
             let keychain = try TemporaryKeychain()
@@ -153,7 +144,6 @@ private func inspectIdentity<Result: Sendable>(
                 kSecClass: kSecClassGenericPassword, kSecAttrService: service,
                 kSecAttrSynchronizable: kSecAttrSynchronizableAny,
             ]
-            // A host without a usable login Keychain returns another failure status; any failure means no item.
             let status = SecItemCopyMatching(query as CFDictionary, nil)
             if status == errSecSuccess { SecItemDelete(query as CFDictionary) }
             #expect(read == "synthetic-token")
@@ -172,7 +162,6 @@ private func inspectIdentity<Result: Sendable>(
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
             let store = try keychain.store(service: testService())
-            // The closure names no macOS-only symbol: the iOS semantic analysis type-checks it.
             let (keys, searchList) = await inspectIdentity(of: store) {
                 (Set($0.keys.map { $0 as String }), ($0[kSecMatchSearchList] as? [Any])?.count)
             }
@@ -185,9 +174,6 @@ private func inspectIdentity<Result: Sendable>(
         }
     }
 
-    /// A file Keychain in a new temporary folder, created unlocked with a random password. It is not in the search
-    /// list of the host user, and `remove()` deletes the Keychain with its items and then the folder.
-    /// Shared with the AI key tests.
     struct TemporaryKeychain {
         private static let functions: any FileKeychainFunctions = DeprecatedFileKeychainFunctions()
         let folder: URL
@@ -204,8 +190,6 @@ private func inspectIdentity<Result: Sendable>(
             }
         }
 
-        /// A reference to the Keychain for one use. A store takes its reference with `sending`, so Swift region
-        /// checking needs a separate value for each store and each query.
         func open() throws -> SecKeychain {
             var status = errSecSuccess
             guard let keychain = Self.functions.open(path, status: &status) else {
@@ -228,8 +212,6 @@ private func inspectIdentity<Result: Sendable>(
         let status: OSStatus
     }
 
-    /// The file Keychain functions are deprecated, and the build treats warnings as errors. The witnesses are marked
-    /// deprecated, and the calls go through this protocol, so no call site reports a deprecation.
     private protocol FileKeychainFunctions: Sendable {
         func create(_ path: String, password: String) -> OSStatus
         func open(_ path: String, status: inout OSStatus) -> SecKeychain?

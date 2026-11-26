@@ -3,10 +3,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The avatar of a device with more than one space: the list of spaces and Settings. The system picker exposes
-    /// the active space as selected.
     struct SpaceMenu: View {
-        /// The root whose toolbar holds the avatar. A toolbar does not get the environment of the root content.
         let destination: RootDestination
         @Environment(ShellState.self) private var state
         @Environment(\.nativeLocalBooksSession) private var localBooks
@@ -61,7 +58,6 @@
         }
     }
 
-    /// The sidebar header: the space button opens the same space menu (DESIGN.md section 11, iPad sidebar).
     struct SidebarSpaceButton: View {
         @Environment(ShellState.self) private var state
         @Environment(\.dynamicTypeSize) private var textSize
@@ -76,8 +72,6 @@
                 .pickerStyle(.inline)
             } label: {
                 HStack {
-                    // At accessibility sizes the monogram took the narrow sidebar width, the name wrapped one letter
-                    // per line, and the header pushed the tab rows out of the sidebar. The name alone states the space.
                     if !textSize.isAccessibilitySize {
                         SpaceMonogram(space: state.space, fill: .neutral)
                     }
@@ -91,7 +85,6 @@
         }
     }
 
-    /// Settings at the bottom of the sidebar.
     struct SidebarSettingsButton: View {
         @Environment(ShellState.self) private var state
 

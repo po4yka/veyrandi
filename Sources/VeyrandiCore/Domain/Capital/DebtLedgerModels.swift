@@ -1,5 +1,3 @@
-/// A debt is the revision owner of its effective terms and dated settlements.
-/// Accepted actuals are always read from the ledger, never copied into this aggregate.
 public struct DebtPlan: Hashable, Sendable {
     public let debt: Debt
     public let opened: FinancialDate
@@ -37,7 +35,6 @@ public struct DebtPlan: Hashable, Sendable {
         _ = try calculation(events: [])
     }
 
-    /// Later records replay on top of this date, so a change on or before it needs the settlement reversed first.
     public var lastEffectiveSettlementDate: FinancialDate? {
         settlements.filter { $0.settlement.metadata.state.hasFinancialEffect }.map(\.date).max()
     }
@@ -54,7 +51,6 @@ public struct LedgerCapitalCatalog: Hashable, Sendable {
     public let assets: [InvestmentAsset]
     public let holdings: [InvestmentHoldingPlan]
     public let noncash: [NoncashPosition]
-    /// Retained Capital snapshots, month ends and the ones the person saved.
     public let snapshots: [CapitalSnapshot]
     public init(
         debts: [DebtPlan] = [], assets: [InvestmentAsset] = [], holdings: [InvestmentHoldingPlan] = [],

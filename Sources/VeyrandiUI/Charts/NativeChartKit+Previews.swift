@@ -2,11 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// Synthetic values for the share track, the readout, and the planned stripes. The tracks show 67 percent (a
-    /// share of 2/3), 100 percent, a valid zero (the track only), a share of 2 percent that is shorter than the
-    /// round cap and stays hidden, and a missing value (a dashed empty track). The readout shows EUR 1920.00 for the
-    /// month with a dates line and a line of parts; the estimated readout shows the same amount with the approximate
-    /// sign, and the signed readout shows a change of EUR -120.00.
     private enum ChartKitPreviewFixture {
         static let tracks: [(name: String, fraction: Double?)] = [
             ("67 percent", 2.0 / 3.0), ("100 percent", 1), ("A valid zero", 0),

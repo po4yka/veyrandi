@@ -1,12 +1,6 @@
 import UIKit
 import XCTest
 
-/// Runs the system accessibility audit on the installed app. The audit is the engine of the Accessibility Inspector
-/// audit. It does not speak. A separate ShellSheetTests check reads current VoiceOver speech after Close on
-/// iOS 27. Reviewing the reading order by ear still needs a person with VoiceOver.
-///
-/// Enforces the four existing semantic audit types. Contrast and complete native text pixels have separate
-/// checks; this fixture keeps its audit scope unchanged while reaching the actual accepted screens.
 @MainActor
 final class ShellAccessibilityTests: XCTestCase {
     static let enforced: XCUIAccessibilityAuditType = [
@@ -29,7 +23,6 @@ final class ShellAccessibilityTests: XCTestCase {
         try await auditSheetsAndMenus(launching: ShellLaunch.english)
     }
 
-    /// The populated chooser opens at medium, expands with the native grabber, and passes all enforced audit types.
     func testPopulatedAddCanExpandUsingTheNativeGrabber() async throws {
         let app = launchShell(ShellLaunch.english)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
@@ -44,8 +37,6 @@ final class ShellAccessibilityTests: XCTestCase {
         try auditPresentedSurface(in: app)
     }
 
-    /// The With AI methods make the populated chooser longer than the medium detent, so the recent records are
-    /// checked after the native grabber expands it to large.
     func testPopulatedLargeAddShowsAllRecentRowsAndPassesTheAudit() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
@@ -278,7 +269,6 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
     }
 
-    /// Opens native Add, the Settings sheet, the More menu, and the space menu in turn and audits each one.
     private func auditSheetsAndMenus(launching arguments: [String]) async throws {
         if ProcessInfo.processInfo.environment["VEYRANDI_SETTINGS_STAGED_SCROLL"] == "1" {
             try await auditStagedSettings(launching: arguments)
@@ -312,7 +302,6 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
 
-    /// Retains each real issue without filtering it from the enforced audit.
     private func auditPresentedSurface(in app: XCUIApplication) throws {
         try app.performAccessibilityAudit(for: Self.enforced) { issue in
             let element = issue.element
@@ -376,7 +365,6 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertTrue(windowPixels.contains(barPixels), "The complete Add navigation bar must fit the app window.")
     }
 
-    /// Selects each root in turn, waits for its actual accepted content, and audits it.
     private func auditEveryRoot(of app: XCUIApplication) throws {
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)

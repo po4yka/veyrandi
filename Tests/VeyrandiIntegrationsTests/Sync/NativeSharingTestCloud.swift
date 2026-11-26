@@ -2,8 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// A zone share in memory. It enforces what CloudKit enforces for every client: a read-only participant cannot
-/// write, a person off the share cannot read, and a person must accept before they reach the zone.
 actor NativeSharingTestCloud: NativeSharingAuthority {
     struct Person {
         let contact: String
@@ -13,7 +11,6 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
 
     let zone: NativeSyncTestCloud
     let ownerAccount = "owner-account"
-    /// The person whose device calls the recipient methods.
     private var currentContact: String?
     private(set) var people: [String: Person] = [:]
     private var stored: NativeShareDirectory?
@@ -55,9 +52,7 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     }
     private var roleFailures: [any Error] = []
     private var removalFailures: [any Error] = []
-    /// The next role changes fail with these errors, in order, and change nothing on the share.
     func failRoleChanges(_ failures: [any Error]) { roleFailures = failures }
-    /// The next removals fail with these errors, in order, and leave the person on the share.
     func failRemovals(_ failures: [any Error]) { removalFailures = failures }
 
     func directory(spaceID: SpaceID, zoneOwner: String?) throws -> NativeShareDirectory? {
@@ -66,7 +61,6 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         value.serverVersion = Data(String(version).utf8)
         return value
     }
-    /// Fails as CloudKit does when the record changed after the read.
     func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) async throws {
         let work = beforeSave
         beforeSave = nil
@@ -82,7 +76,6 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     private var beforeSave: (@Sendable () async -> Void)?
     func beforeNextSave(_ work: @escaping @Sendable () async -> Void) { beforeSave = work }
     private var saveFailures: [any Error] = []
-    /// The next saves fail with these errors, in order, and store nothing.
     func failSaves(_ failures: [any Error]) { saveFailures = failures }
 
     func preview(shareURL: URL) throws -> NativeSharePreview {
@@ -103,7 +96,6 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     func leave(spaceID: SpaceID, zoneOwner: String) {
         if let id = current()?.id { people[id] = nil }
     }
-    /// For a test only: writes what an editor could write to this record.
     func replaceDirectory(_ directory: NativeShareDirectory) {
         version += 1
         stored = directory
@@ -116,7 +108,6 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     }
 }
 
-/// The view of the zone from the shared database of one participant.
 struct NativeSharedZoneTransport: NativeSyncTransport {
     let cloud: NativeSharingTestCloud
     let contact: String

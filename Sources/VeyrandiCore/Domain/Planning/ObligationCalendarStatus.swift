@@ -11,8 +11,6 @@ public struct ObligationSettlement: Hashable, Sendable {
         self.disputed = disputed
     }
 
-    /// A dispute is tracked apart from settlement. It may cover any part of the standing claim,
-    /// which is the due amount less the waived and cancelled amounts, whether paid or still open.
     func requireDisputeFits(due: Money) throws {
         guard let disputed else { return }
         try disputed.require(currency: due.currency)
@@ -23,12 +21,9 @@ public struct ObligationSettlement: Hashable, Sendable {
     }
 }
 
-/// The actual side of coverage: the amount each actual component offers and the financial date of its event.
 public struct CalendarActuals: Hashable, Sendable {
     public let available: [ScopedReference<EventComponent>: Money]
     public let dates: [ScopedReference<EventComponent>: FinancialDate]
-    /// The components of records without financial effect. Coverage of one of them pays nothing and is reported;
-    /// such a component is not in `available`.
     public let removed: Set<ScopedReference<EventComponent>>
 
     public init(
@@ -59,14 +54,10 @@ public struct ObligationCalendarItem: Hashable, Sendable {
     public let disputed: Money
     public let overdue: Money
     public let status: ObligationCalendarStatus
-    /// The coverage of this obligation that does not count, because its record was removed or corrected below
-    /// the total of its coverage. Show each as a gap; the amount stays to pay.
     public var inactiveCoverage: [EntityID<PaidCoverage>] = []
 }
 
 extension ObligationCalendar {
-    /// Coverage counts as paid only when its actual is dated on or before `asOf`.
-    /// All supplied coverage still has to fit the available actual amounts.
     public static func status(
         obligation: Obligation, coverage: [PaidCoverage],
         actuals: CalendarActuals,
@@ -79,8 +70,6 @@ extension ObligationCalendar {
             try reference.require(spaceID: obligation.metadata.spaceID)
             try PlanningValidation.nonnegative(amount)
         }
-        // A removed record, or a record corrected below the total of its coverage, pays nothing. Coverage of a
-        // record that does not exist is still an error.
         let inactive = try CoverageValidation.inactiveCoverage(coverage, actuals: actuals)
         let coverage = coverage.filter { !inactive.contains($0.id) }
         try CoverageValidation.validateActualCoverage(coverage, available: actuals.available)

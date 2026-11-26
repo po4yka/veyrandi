@@ -2,7 +2,6 @@
     import SwiftUI
     import UIKit
 
-    /// UIKit owns the toolbar title and its foreground together at this native accessibility boundary.
     struct NativeBudgetEditButton: UIViewRepresentable {
         let title: String
         let action: @MainActor () -> Void

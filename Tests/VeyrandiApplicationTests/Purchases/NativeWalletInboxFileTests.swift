@@ -4,7 +4,6 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// The Wallet inbox file: repeats, an unreadable file, keeping entries, clearing, and refused payments.
 struct NativeWalletInboxFileTests {
     private let noon = Date(timeIntervalSince1970: 1_791_986_400)
 
@@ -34,7 +33,6 @@ struct NativeWalletInboxFileTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let inbox = NativeWalletInbox(url: root.appending(path: "nested/inbox.json"))
         try inbox.append(entry())
-        // The same payment 30 seconds later is a repeated trigger, also with another letter case.
         try inbox.append(entry(merchant: "CAFE LUMEN", after: 30))
         try inbox.append(entry(merchant: "Bakery Sol", after: 30))
         try inbox.append(entry(after: 61))
@@ -91,7 +89,6 @@ struct NativeWalletInboxFileTests {
         let otherBook = UUID()
         try inbox.append(entry(spaceID: otherBook))
         try inbox.append(entry(merchant: "Bakery Sol"))
-        // The untagged entry belongs to the open book; the tagged one waits for its own book.
         let openBook = UUID()
         let waiting = try inbox.read().filter { !NativeWalletInbox.belongs($0, to: openBook) }
         try inbox.keep(waiting)

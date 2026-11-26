@@ -1,7 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// One synthetic bill with a personal share and one shared share, built on the shared engine fixture.
 struct BillReviewParts {
     let event: LedgerEvent
     let bill: SplitBill
@@ -75,7 +74,6 @@ struct LifeReviewFixture {
         return (account, unit)
     }
 
-    /// A repayment actual that only adds cash.
     func receipt(_ amount: String, on date: FinancialDate? = nil) throws -> LedgerEvent {
         let money = try Money(amount, currency: .usd)
         let component = try EventComponent(metadata: base.metadata, purpose: .debtPrincipal, amount: money)
@@ -87,7 +85,6 @@ struct LifeReviewFixture {
             content: .init(components: [component], movements: [movement]))
     }
 
-    /// A repayment actual: the position unit decreases by `position` while cash increases by `cash`.
     func balancedReceipt(
         position: String, cash: String, component amount: String? = nil, positionUnit: AccountUnit,
         on date: FinancialDate? = nil
@@ -115,14 +112,12 @@ struct LifeReviewFixture {
         return (account, unit)
     }
 
-    /// An accepted EUR to USD rate dated `date`.
     func eurRate(_ value: String, on date: FinancialDate) throws -> ExchangeRateBasis {
         try ExchangeRateBasis(
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal(value),
             provenance: RateProvenance(source: "Synthetic", date: date))
     }
 
-    /// A EUR component that adds `amount` to the EUR unit, with the accepted rates of the event.
     func eurEvent(
         _ purpose: ComponentPurpose, _ amount: String, unit: AccountUnit, rates: [ExchangeRateBasis] = [],
         on date: FinancialDate? = nil

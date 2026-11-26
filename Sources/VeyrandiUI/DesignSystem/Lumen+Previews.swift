@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// The Lumen gallery: each mood of the aurora behind an open hero with its current, with synthetic amounts.
     private struct LumenGallery: View {
         let mood: LumenMood
         let amount: String
@@ -42,9 +41,6 @@
     #Preview("Neutral") { LumenGallery(mood: .neutral, amount: "0") }
     #Preview("Surplus, dark") { LumenGallery(mood: .surplus, amount: "1979.03").preferredColorScheme(.dark) }
 
-    /// Two veil cards in one row, each above a different stop of the surplus aurora at its strongest field in
-    /// dark mode. The two cards differ only because the light behind them differs (overview-visual-foundation.md,
-    /// Concept). The fields are fixed, so the preview shows the same mixes at each run.
     private struct LumenVeilRow: View {
         @Environment(\.colorScheme) private var colorScheme
 
@@ -81,8 +77,6 @@
     #Preview("Veil row, dark") { LumenVeilRow().preferredColorScheme(.dark) }
     #Preview("Veil row") { LumenVeilRow() }
 
-    /// The weak neutral aurora on the near-black page: the field shows no bands, and the dither shows no grain.
-    /// A list section shows its lit edge.
     #Preview("Neutral light, dark") {
         List {
             Section {
@@ -98,7 +92,6 @@
         .preferredColorScheme(.dark)
     }
 
-    /// The veil rows of a root list above the neutral aurora, with a floating glass element.
     #Preview("List and floating") {
         List {
             Section {
@@ -116,8 +109,6 @@
         }
     }
 
-    /// A pushed page: the neutral light moves with the page in a push and a pop. Two floating elements at one
-    /// edge share one glass container: a block with two lines and a capsule with one line.
     #Preview("Pushed page and glass forms") {
         NavigationStack {
             List {
@@ -156,7 +147,6 @@
         }
     }
 
-    /// A sheet: the system sheet background with no light, and each form section on the veil.
     #Preview("Sheet sections") {
         Color.clear
             .modifier(LumenRootBackdrop(mood: .neutral))
@@ -171,7 +161,6 @@
             }
     }
 
-    /// The tile of each category color: the opaque card color with the color mixed in.
     #Preview("Category tiles") {
         HStack {
             ForEach(Array(["Housing", "Eating", "Travel", "Health"].enumerated()), id: \.offset) { _, role in

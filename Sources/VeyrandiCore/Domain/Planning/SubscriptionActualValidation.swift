@@ -19,8 +19,6 @@ extension SubscriptionCostEngine {
             guard let actual = actuals[link.actual.id] else {
                 throw DomainValidationError.missingReference("subscription actual")
             }
-            // A link without financial effect needs a known owner and actual only; so does a link of another
-            // subscription, whose own evaluation checks its association.
             guard link.metadata.state.hasFinancialEffect, link.subscription.id == input.subscription.id else {
                 continue
             }

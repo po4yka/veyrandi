@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiIntegrations
 
-/// The shipping composition always uses the real on-device model.
 enum NativeAnalysisComposition {
     static func model() -> any NativeAnalysisModel {
         #if DEBUG
@@ -26,14 +25,11 @@ enum NativeAnalysisComposition {
 }
 
 #if DEBUG
-    /// `ready` answers at once. `slow` answers the first request at once and holds every later request for twenty
-    /// seconds, so a UI test can navigate while a generation runs.
     private enum NativeControlledAnalysisMode: String {
         case ready
         case slow
     }
 
-    /// Deterministic model boundary for an explicitly isolated native UI test. No generated financial data.
     private actor NativeControlledAnalysisModel: NativeAnalysisModel {
         private let mode: NativeControlledAnalysisMode
         private var requests = 0
@@ -46,8 +42,6 @@ enum NativeAnalysisComposition {
             .available(.init(contextSize: 4096, runtime: "Controlled native UI test model"))
         }
 
-        /// Names the first value and proposes the first record in another category, so a test can reach the
-        /// evidence, the preview and Apply with no provider.
         func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
             requests += 1
             if mode == .slow, requests > 1 { try await Task.sleep(for: .seconds(20)) }
@@ -62,7 +56,6 @@ enum NativeAnalysisComposition {
                 .init(text: "The first value is {\(value.id)}.", evidence: [value.id])
             ]
             guard let record else { return .init(reply: .init(sentences: sentences)) }
-            // "tag" proposes the first tag; "move" proposes another selected account in the same currency.
             let lower = input.question.lowercased()
             if lower.contains("tag"), let tag = input.context.tags.first {
                 return .init(reply: .init(sentences: sentences, changes: [.init(record: record.id, tags: [tag.id])]))

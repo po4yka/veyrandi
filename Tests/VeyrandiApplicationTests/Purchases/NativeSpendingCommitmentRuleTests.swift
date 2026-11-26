@@ -49,7 +49,6 @@ struct NativeSpendingCommitmentRuleTests {
     @Test("A weekly cap allows six times its amount in a month, because a month can touch six Monday weeks")
     func capRule() throws {
         #expect(try cap(.monthly, "450.00").isLooser(cap(.weekly, "100.00")))
-        // November 2026 touches the weeks from 26 October to 30 November, so weekly 100.00 allows 600.00 in it.
         #expect(try cap(.monthly, "550.00").isLooser(cap(.weekly, "100.00")))
         #expect(try !cap(.monthly, "600.00").isLooser(cap(.weekly, "100.00")))
         #expect(try cap(.weekly, "100.00").isLooser(cap(.monthly, "450.00")))

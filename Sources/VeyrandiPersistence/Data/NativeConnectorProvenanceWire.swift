@@ -1,7 +1,6 @@
 import Foundation
 import VeyrandiApplication
 
-/// Current-format evidence coding never reconstructs a read grant or callback.
 struct NativeConnectorReceiptEvidenceWire: Codable {
     let operationID: UUID
     let basis: LedgerWireCalculationBasis

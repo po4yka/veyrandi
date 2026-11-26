@@ -29,7 +29,6 @@ struct NativePurchaseAmountInputTests {
         #expect(NativePurchaseAmountInput.setting("12.5.0", currency: euro, locale: english) == .invalid)
         #expect(NativePurchaseAmountInput.setting("-3", currency: euro, locale: english) == .invalid)
         #expect(NativePurchaseAmountInput.setting("12.50", currency: nil, locale: english) == .invalid)
-        // The canonical text of a stored amount is not Russian input: the field must be filled in the locale.
         #expect(NativePurchaseAmountInput.setting("12.5", currency: euro, locale: russian) == .invalid)
         let stored = try Money("12.50", currency: euro)
         #expect(NativePurchaseAmountInput.setting("12.50", currency: euro, locale: english) == .value(stored))

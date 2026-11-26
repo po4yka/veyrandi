@@ -2,14 +2,10 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The amounts that the purchase settings read and state.
 enum NativePurchaseAmountInput {
-    /// What a typed settings amount asks for.
     enum Setting: Equatable {
-        /// Empty text or zero: the setting is removed.
         case clear
         case value(Money)
-        /// The text is not an amount. The stored setting and the typed text stay.
         case invalid
     }
 
@@ -21,8 +17,6 @@ enum NativePurchaseAmountInput {
         return money.isZero ? .clear : .value(money)
     }
 
-    /// The review minimum as the screens state it: an amount of the reporting currency. With no reporting currency
-    /// a purchase compares in its own currency, so the text is the number alone.
     static func reviewMinimum(reportingCurrency: Currency?, locale: Locale) -> String {
         let minimum = NativePurchaseReviews.minimumAmount
         guard let reportingCurrency else {

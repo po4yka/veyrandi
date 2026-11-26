@@ -1,10 +1,7 @@
 public import Foundation
 public import VeyrandiApplication
 
-/// Sends structured requests to the person's own provider account. It never switches provider, model, or key,
-/// and it retries once only after a short rate limit or an overloaded server.
 public actor NativeAIClient: NativeAIService {
-    /// The longest retry hint that the client waits for. A longer wait is reported to the person instead.
     static let longestRetryWait: Duration = .seconds(10)
     static let catalogPageLimit = 10
 
@@ -23,7 +20,6 @@ public actor NativeAIClient: NativeAIService {
         self.transport = transport; self.keys = keys; self.sleep = sleep
     }
 
-    /// The transport of the shipping app: an ephemeral session with one minute for a model to answer.
     public static func live(keys: any NativeAIKeyStore = NativeAIKeychain()) throws -> NativeAIClient {
         NativeAIClient(
             transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys)
@@ -46,8 +42,6 @@ public actor NativeAIClient: NativeAIService {
         return try await adapter.parseGeneration(send(http, adapter: adapter, retry: true))
     }
 
-    /// Streams the same generation. `partial` gets the answer text after each event; the final response is read
-    /// from the whole stream and passes the same checks as a whole response.
     public func generate(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
         partial: @escaping @Sendable (String) async -> Void
@@ -99,7 +93,6 @@ public actor NativeAIClient: NativeAIService {
         let adapter = Self.adapter(provider)
         let facts = try adapter.parseAccount(
             await send(adapter.accountRequest(key: key), adapter: adapter, retry: false), key: key)
-        // The previous key stays until the new key passes its check.
         try await keys.save(key, for: provider)
         return facts
     }
@@ -134,7 +127,6 @@ public actor NativeAIClient: NativeAIService {
         let response = try await send(
             adapter.exchangeRequest(code: code, verifier: verifier), adapter: adapter, retry: false, checked: false)
         let key = try adapter.parseExchange(response)
-        // The code is single-use and the key is already live, so it is stored before the limit read.
         try await keys.save(key, for: .openRouter)
         let account = try? await send(adapter.accountRequest(key: key), adapter: adapter, retry: false)
         return account.flatMap { try? adapter.parseAccount($0, key: key) }
@@ -150,7 +142,6 @@ public actor NativeAIClient: NativeAIService {
         return stored
     }
 
-    /// Sends a request. A transient failure with a short retry hint, or none, is sent once more.
     private func send(
         _ request: SecureHTTPRequest, adapter: any NativeAIAdapter, retry: Bool, checked: Bool = true,
         received: (@Sendable (Data) -> Void)? = nil
@@ -162,7 +153,6 @@ public actor NativeAIClient: NativeAIService {
             throw failure
         }
         do { try await sleep(wait) } catch { throw NativeAIFailure.cancelled }
-        // The second answer gets the same status check: a streamed error body has no events to show the failure.
         let second = try await transmit(request, received: received)
         guard (200..<300).contains(second.status) else {
             throw adapter.failure(status: second.status, body: OpenAIResponsesAdapter.object(second.data))
@@ -190,7 +180,6 @@ public actor NativeAIClient: NativeAIService {
         }
     }
 
-    /// The wait before one retry: the hint in seconds when it is short, one second without a hint, or nil.
     static func retryWait(_ header: String?) -> Duration? {
         guard let header else { return .seconds(1) }
         guard let seconds = Int(header.trimmingCharacters(in: .whitespaces)), seconds >= 0 else { return nil }

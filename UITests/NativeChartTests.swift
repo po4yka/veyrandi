@@ -1,10 +1,5 @@
 import XCTest
 
-/// Probes the native charts of the implement-native-charts change on the Simulator. Each test owns a fresh store,
-/// creates the records that its chart needs through the real forms, and asserts what a person can reach: the
-/// identifier of each chart, the state that a fresh store produces, and the main interaction. A chart that a fresh
-/// store cannot fill shows its own state, and the test asserts that state. Screenshots and hierarchies are attached
-/// for review.
 @MainActor
 final class NativeChartTests: XCTestCase {
     func testBudgetPaceChartAndBarsAppearForAnExpenseLimitBudget() async {
@@ -57,7 +52,6 @@ final class NativeChartTests: XCTestCase {
         app.shellRootControl(.capital).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
-        // Capital has no row below its title, so on a short phone the first account rests behind the tab bar.
         let account = rows.firstMatch
         guard positionNativeRootControl(account, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
         rows.firstMatch.tap()
@@ -110,8 +104,6 @@ final class NativeChartTests: XCTestCase {
     }
 }
 
-// MARK: - Budget steps
-
 extension NativeChartTests {
     private func createBudget(in app: XCUIApplication) async {
         shellTabButton(.planning, in: app).tap()
@@ -159,8 +151,6 @@ extension NativeChartTests {
         XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
     }
 
-    /// A budget anchored on today starts at the current period, so both steps stop there until a record exists; the
-    /// period menu still reaches every period of the horizon.
     private func assertPeriodStepper(in app: XCUIApplication) {
         let menu = app.shellElement("native.chart.budgetPace.period.menu")
         let previous = app.buttons["native.chart.budgetPace.period.previous"]
@@ -186,8 +176,6 @@ extension NativeChartTests {
         waitUntil("Previous leads back to the current period.") { menu.label == first }
     }
 }
-
-// MARK: - Subscription steps
 
 extension NativeChartTests {
     private func createSubscription(_ name: String, amount: String, in app: XCUIApplication) async {
@@ -345,8 +333,6 @@ extension NativeChartTests {
     }
 }
 
-// MARK: - Hidden amounts steps
-
 extension NativeChartTests {
     private func assertHiddenLead(in app: XCUIApplication) {
         XCTAssertTrue(app.staticTexts["Amounts are hidden"].firstMatch.waitForExistence(timeout: shellTimeout))
@@ -359,7 +345,6 @@ extension NativeChartTests {
         attach(app, "Hidden subscription costs page top", hierarchy: true)
     }
 
-    /// Every chart section keeps its name and loses its chart. The check runs where the chart would sit.
     private func assertHiddenSections(in app: XCUIApplication) {
         let sections: [(name: String, charts: [String])] = [
             ("Renewal calendar", ["native.chart.renewalCalendar"]),
@@ -394,10 +379,7 @@ extension NativeChartTests {
     }
 }
 
-// MARK: - Shared helpers
-
 extension NativeChartTests {
-    /// A fresh store with one account of the opening balance, through the real setup.
     private func openStore(opening: String) async -> XCUIApplication {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
@@ -415,21 +397,17 @@ extension NativeChartTests {
         return app
     }
 
-    /// The distinct identifiers of the elements that start with the prefix.
     private func identifiers(in app: XCUIApplication, prefix: String) -> Set<String> {
         let query = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
         return Set(query.allElementsBoundByIndex.map(\.identifier))
     }
 
-    /// True when the middle of the element lies between the navigation bar and the tab bar.
     private func isOnScreen(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         guard element.exists else { return false }
         let window = app.windows.firstMatch.frame
         return element.frame.midY > window.minY + 110 && element.frame.midY < window.maxY - 100
     }
 
-    /// Scrolls the page until the element is on screen. A lazy list creates an element only near the viewport, so a
-    /// missing element is searched for in the direction of `upward`; an element that exists tells its own way.
     private func reveal(
         _ element: XCUIElement, in app: XCUIApplication, upward: Bool = false,
         file: StaticString = #filePath, line: UInt = #line
@@ -442,7 +420,6 @@ extension NativeChartTests {
         XCTAssertTrue(isOnScreen(element, in: app), "The element must scroll into view.", file: file, line: line)
     }
 
-    /// True when the condition holds within the shell timeout.
     private func becomes(_ condition: @escaping @MainActor () -> Bool) -> Bool {
         let predicate = NSPredicate { _, _ in MainActor.assumeIsolated { condition() } }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
@@ -460,7 +437,6 @@ extension NativeChartTests {
         add(note)
     }
 
-    /// A screenshot of the app, and the accessibility hierarchy when `hierarchy` is set.
     private func attach(_ app: XCUIApplication, _ name: String, hierarchy: Bool) {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name

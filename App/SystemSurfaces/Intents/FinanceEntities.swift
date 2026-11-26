@@ -3,8 +3,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Reads the catalog that the host app wrote. A missing file gives no entity, so a saved reference fails instead of
-/// resolving to another item with the same name.
 enum FinanceEntityCatalog {
     static func items(_ kind: NativeAutomationCatalog.Kind, spaceID: UUID? = nil) -> [NativeAutomationCatalog.Item] {
         guard let catalog = NativeAutomationCatalogStore.read(), spaceID == nil || spaceID == catalog.spaceID
@@ -13,7 +11,6 @@ enum FinanceEntityCatalog {
     }
 }
 
-/// The book that an action writes to or reads from. The person selects it; an action never takes the open book.
 struct FinanceBookEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
         name: LocalizedStringResource("Book", table: "AppIntents"))
@@ -37,7 +34,6 @@ struct FinanceBookQuery: EntityQuery {
     func suggestedEntities() async throws -> [FinanceBookEntity] { books() }
 }
 
-/// One currency balance of an account. The identifier is stable and a rename does not change it.
 struct FinanceAccountEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
         name: LocalizedStringResource("Account", table: "AppIntents"))
@@ -108,7 +104,6 @@ struct FinanceCategoryQuery: EntityStringQuery {
     func suggestedEntities() async throws -> [FinanceCategoryEntity] { categories() }
 }
 
-/// An amount with the minor units of its currency, so the format never rounds it.
 enum FinanceAmountText {
     static func exact(_ money: Money) -> String {
         money.amount.decimalValue.formatted(
@@ -116,7 +111,6 @@ enum FinanceAmountText {
     }
 }
 
-/// A result of the Find action. The amount is nil while amounts are hidden.
 struct FinanceItemEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
         name: LocalizedStringResource("Finance item", table: "AppIntents"))

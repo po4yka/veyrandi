@@ -1,8 +1,6 @@
 import Testing
 import VeyrandiCore
 
-/// F50: a deposit leaves cash once, with its exposure. A return brings cash back. A retention moves no cash and
-/// turns the retained part of the exposure into consumed cost.
 struct DepositRetentionTests {
     private func quantity(_ value: String) throws -> ExactRational { try ExactRational(ExactDecimal(value)) }
 
@@ -49,7 +47,6 @@ struct DepositRetentionTests {
         #expect(actual.netCashPaid.value == (try quantity("200")))
         #expect(actual.consumed.value == (try quantity("200")))
         #expect(actual.refundableExposure.value == .zero)
-        // The ledger agrees: the opening 1000 fell by the 200 that stayed with the payee, not by 700.
         let balance = try ledger.balance(for: finance.reference, asOf: finance.day)
         #expect(balance.basis == .anchored(try Money("800", currency: .usd)))
     }

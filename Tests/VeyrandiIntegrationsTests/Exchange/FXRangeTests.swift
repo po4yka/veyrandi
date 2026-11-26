@@ -46,8 +46,6 @@ struct FXRangeTests {
         }
     }
 
-    // MARK: Next-day publication (F199)
-
     private func nbg(_ date: String) -> SecureHTTPResponse {
         ok(
             """
@@ -99,8 +97,6 @@ struct FXRangeTests {
         }
     }
 
-    // MARK: A single date ahead of the retrieval day
-
     @Test(arguments: [FXSource.frankfurter, .currencyAPI, .exchangeRateHost])
     func singleDateAfterTheRetrievalDayAsksForTheRetrievalDay(_ source: FXSource) async throws {
         let transport = FXScriptedTransport { _ in ok(FXProviderTests.payload(source)) }
@@ -132,7 +128,6 @@ struct FXRangeMergeTests {
         #expect(
             Set(table.observations.map(\.evidence.referenceDate)) == [try fxDay(2026, 10, 1), try fxDay(2026, 10, 2)])
         #expect(await transport.recorded().count == 1)
-        // One windowed request for the range, not one for each day.
         #expect(await transport.recorded().count == 1)
     }
 

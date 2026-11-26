@@ -1,11 +1,10 @@
 import AppIntents
 import Foundation
 // swiftlint:disable:next unused_import
-import SwiftUI  // result(dialog:view:); the analyzer does not see this member import.
+import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 
-/// "What is my budget left?": the remaining amount of the main budget.
 struct BudgetRemainingIntent: AppIntent {
     static let title = LocalizedStringResource("Budget left", table: "AppIntents")
     static let description = IntentDescription(

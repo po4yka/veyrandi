@@ -1,16 +1,8 @@
 #if os(iOS)
     import SwiftUI
 
-    /// A compact trend line of a tile (DESIGN.md section 5 and section 9, D9). `values` are geometry hints; `nil`
-    /// breaks the line. The earlier periods are the neutral color; the line into the current period is the palette
-    /// tint, heavier, and ends with a tinted dot in a clear ring inside a soft halo. A soft tint wash under
-    /// the line gives the trend its weight. A dashed rule at the level of the first value shows the start, so the
-    /// distance from the line to the rule is the change since then. The line draws in from the leading edge when
-    /// the tile first shows. With every value missing, or for hidden amounts, the chart draws a 3 pt neutral track
-    /// only.
     struct LumenTileTrendLine: View {
         let values: [Double?]
-        /// The index of the first point in the current period, or `nil` when no point is current.
         let current: Int?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
@@ -18,12 +10,10 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.lumenTileGrowth) private var growth
 
-        /// The clear ring around the end dot: the surface of the card shows in it.
         private static let ring: CGFloat = 2
 
         private var colors: OverviewColors { .init(palette: palette) }
 
-        /// The values on a 0...1 scale, 1 at the top. A flat series sits in the middle.
         private var levels: [Double?] {
             let present = values.compactMap(\.self)
             guard let low = present.min(), let high = present.max() else { return values.map { _ in nil } }
@@ -64,9 +54,7 @@
                     endDot(levels: levels, tint: current == nil ? colors.neutral : tint)
                 }
             }
-            // The dot keeps clear of the edge of the frame.
             .padding(.vertical, 8)
-            // The ring of the end dot cuts this layer only, not the card under it.
             .compositingGroup()
             .mask {
                 Rectangle().padding(-8).scaleEffect(x: hidden ? 1 : growth, anchor: .leading)
@@ -82,7 +70,6 @@
                     Circle().fill(tint)
                         .frame(width: NativeChartStyle.endDotDiameter, height: NativeChartStyle.endDotDiameter)
                         .padding(Self.ring).background { Circle().blendMode(.destinationOut) }
-                        // The halo marks the point of today; it stays inside the 8 pt margin of the chart.
                         .padding(Self.ring).background(tint.opacity(0.24), in: .circle)
                         .position(point)
                 }
@@ -90,7 +77,6 @@
         }
     }
 
-    /// A horizontal rule at one level of the trend scale.
     struct LumenTrendStartRule: Shape {
         let level: Double
 
@@ -103,7 +89,6 @@
         }
     }
 
-    /// The line, or the area under it, through the levels in `range`. A missing level starts a new run.
     struct LumenTrendShape: Shape {
         let levels: [Double?]
         let range: ClosedRange<Int>

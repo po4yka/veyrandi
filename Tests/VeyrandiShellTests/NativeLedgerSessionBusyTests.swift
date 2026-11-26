@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-/// A read that the test can hold, and a save that the test can make fail.
 private actor HeldRepository: LedgerRepository {
     private var book: LedgerBook
     private let owner = EntityID<LocalIdentity>()
@@ -25,7 +24,6 @@ private actor HeldRepository: LedgerRepository {
     func releaseRead() { held?.resume(); held = nil }
     func failReads(_ value: Bool) { failsReads = value }
     func failCommits(with error: (any Error)?) { commitFailure = error }
-    /// A change from another writer, such as sync.
     func apply(_ command: LedgerCommand, at instant: Date) throws {
         book = try book.applying(command, at: instant).book
     }

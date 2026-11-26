@@ -4,7 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import WidgetKit
 
-/// What the host app publishes: the content of the open space, or a reason why there is none.
 enum SystemSurfacePublication: Sendable {
     case space(SystemSurfaceSnapshotBuilder.Input)
     case unavailable(SystemSurfaceUnavailableReason, Context)
@@ -16,23 +15,17 @@ enum SystemSurfacePublication: Sendable {
         let now: Date
         let localeIdentifier: String
         let amountsHidden: Bool
-        /// True while the app starts and no book is mounted yet: an action that opened the app still reads the catalog.
         let keepsCatalog: Bool
         let palette: NativePalette
     }
 }
 
-/// The written snapshot, with the hidden-projected content that ignores the app lock. The Live Activity and the
-/// reminders apply the app lock to that content in their own projections.
 struct SystemSurfacePublished: Sendable {
     let snapshot: SystemSurfaceSnapshot
     let content: SystemSurfaceContent?
 }
 
-/// The one writer of the snapshot file. It runs off the main actor; the caller cancels an older publication, so the
-/// latest one wins.
 actor SystemSurfaceSnapshotWriter {
-    /// The action catalog follows the gate of the snapshot: the app lock removes it, and hidden mode its amounts.
     private static func writeCatalog(_ input: SystemSurfaceSnapshotBuilder.Input, snapshot: SystemSurfaceSnapshot) {
         guard !input.appLocked else {
             NativeAutomationCatalogStore.write(nil)
@@ -47,7 +40,6 @@ actor SystemSurfaceSnapshotWriter {
     }
     private var controlPalette: NativePalette?
 
-    /// A publication shares its generation with every file it writes.
     private static let publications = OSAllocatedUnfairLock<UInt64>(initialState: 0)
 
     nonisolated static var generation: UInt64 { publications.withLock { $0 } }
@@ -85,7 +77,6 @@ actor SystemSurfaceSnapshotWriter {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            // A failed write must not leave older, less private content readable: remove the previous snapshot.
             Self.publications.withLock { count in
                 if count == generation { Self.removeSnapshot() }
             }
@@ -94,7 +85,6 @@ actor SystemSurfaceSnapshotWriter {
         return published
     }
 
-    /// Revokes file access before a more private state appears. A replacement is built off the main actor.
     nonisolated static func invalidate() {
         publications.withLock { count in
             count &+= 1
@@ -109,7 +99,6 @@ actor SystemSurfaceSnapshotWriter {
         try? FileManager.default.removeItem(at: SystemSurfaceSnapshotFile.url(in: container))
     }
 
-    /// An unsigned build has no App Group container, so it writes nothing.
     private func write(_ snapshot: SystemSurfaceSnapshot, generation: UInt64) throws {
         guard let container = SystemSurfaceSnapshotReader.containerURL() else { return }
         let url = SystemSurfaceSnapshotFile.url(in: container)
@@ -123,7 +112,6 @@ actor SystemSurfaceSnapshotWriter {
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
         WidgetCenter.shared.reloadAllTimelines()
-        // The Add control reads its tint when it reloads, and the palette is all that it reads.
         if controlPalette != snapshot.palette {
             controlPalette = snapshot.palette
             ControlCenter.shared.reloadControls(ofKind: "dev.po4yka.veyrandi.add")

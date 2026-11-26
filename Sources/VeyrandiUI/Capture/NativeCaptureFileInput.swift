@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// File import of an invoice, a bill, or a statement: a PDF, an image, or a text file, read on this iPhone.
     struct NativeCaptureFileInput: View {
         @Bindable var session: NativeCaptureSession
         let today: FinancialDate

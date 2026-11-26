@@ -2,7 +2,6 @@
     import Foundation
     import VeyrandiCore
 
-    /// Presentation quantization follows the Core currency policy after exact totals have been calculated.
     enum NativeDifferenceProjection {
         static func summary(
             _ result: FinancialCalculationResult<FinancialReport>, hidden: Bool

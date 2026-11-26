@@ -5,7 +5,6 @@ public import VeyrandiCore
 public struct NativeInvestmentReversalPrepared: Hashable, Sendable {
     public let review: ReviewedInvestmentReversal
     public let asset: InvestmentAsset
-    /// The reviewed trade as the accepted read holds it.
     public let trade: Trade
     public let projection: InvestmentReversalProjection
     public let quantityBefore: ExactDecimal?
@@ -15,9 +14,7 @@ public struct NativeInvestmentReversalPrepared: Hashable, Sendable {
     public let preparedAt: Date
 }
 
-/// Prepares one reviewed trade reversal. A successful dry run is not execution authority.
 public enum NativeInvestmentReversalPreparation {
-    // The reviewed intent, its read, and its retry identity stay explicit at this boundary.
     // swiftlint:disable:next function_parameter_count
     public static func prepare(
         position: EntityID<AssetPosition>, trade: EntityID<Trade>, reason: String, read: FinancialEngineRead,
@@ -42,7 +39,6 @@ public enum NativeInvestmentReversalPreparation {
         return try prepared(review, projection: projection, command: command, read: read, at: instant)
     }
 
-    /// Reconstructs display facts from the exact retained intent while its source is still current.
     public static func retained(
         _ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead
     ) throws -> NativeInvestmentReversalPrepared {

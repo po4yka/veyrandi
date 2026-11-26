@@ -92,7 +92,6 @@ extension NativeTemplateLifecycleTests {
             try NativeRulePreparation.prepare(
                 rule, read: fresh, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
         }
-        // Records that named the category before it was archived can still be saved with it.
         let kept = try read([.category(category), .template(template), .rule(rule)])
         _ = try NativeTemplatePreparation.prepare(
             template, read: kept, deviceID: fixture.device, at: fixture.instant, operationID: UUID())

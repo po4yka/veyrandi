@@ -49,12 +49,10 @@ extension NativeOccurrenceCommands {
                 operationID: stamp.operationID, payloadDigest: digest, expectedRevisions: expected ?? []),
             operations: (event.map { [.event($0)] } ?? []) + [.repeatingPayment(next)],
             authorDeviceID: stamp.deviceID)
-        // The ledger checks the whole result now, so the form can show a failure before it saves.
         _ = try read.ledger.applying(command, at: stamp.instant)
         return .init(command: command, expectedBasis: read.basis, undo: nil)
     }
 
-    /// A part-paid payment finishes in its own currency, so a new currency starts after it.
     static func requireNoPartPaidPayment(
         of plan: RepeatingPaymentPlan, from input: NativeRepeatingPaymentInput
     ) throws {
@@ -63,7 +61,6 @@ extension NativeOccurrenceCommands {
                 let obligation = plan.obligations.first(where: { $0.id == reference.id }),
                 obligation.terms.due.currency != input.amount.currency
             else { continue }
-            // A trashed record can come back, so its link counts too.
             guard
                 !plan.coverage.contains(where: {
                     $0.obligation.id == reference.id && $0.metadata.state.hasFinancialEffect
@@ -72,7 +69,6 @@ extension NativeOccurrenceCommands {
         }
     }
 
-    /// Terms that an earlier End shrank. They hold no schedule to go back to, so an End cannot pass them.
     static func isAfterLastDay(_ value: RepeatingPaymentTerms, in plan: RepeatingPaymentPlan) -> Bool {
         guard let last = plan.payment.lastDay else { return false }
         return value.recurrence.terms.effective.start > last

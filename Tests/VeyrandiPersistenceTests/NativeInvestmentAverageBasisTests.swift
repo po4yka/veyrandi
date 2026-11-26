@@ -4,10 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-/// Average cost: a record inserted before an accepted sale changes the average that the sale used. The holding
-/// basis must follow the cost history, so the last sale of the holding stays possible.
 struct NativeInvestmentAverageBasisTests {
-    /// The synthetic holding of 10 units that cost EUR 100, one day before the fixture day, with the average policy.
     private static func read(_ fixture: NativeLedgerFixture) throws -> FinancialEngineRead {
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let asset = Asset(
@@ -35,7 +32,6 @@ struct NativeInvestmentAverageBasisTests {
         fixture.instant.addingTimeInterval(Double(fixture.day.days(to: day)) * 86_400)
     }
 
-    /// Accepts one trade dated `date`, entered on `today`.
     private static func trade(
         _ fixture: NativeLedgerFixture, read: FinancialEngineRead, _ side: TradeSide, _ quantity: String,
         gross: String, on date: FinancialDate, today: FinancialDate
@@ -69,15 +65,12 @@ struct NativeInvestmentAverageBasisTests {
         let early = try fixture.day.adding(days: 3)
         let today = try fixture.day.adding(days: 10)
         var read = try Self.read(fixture)
-        // 5 of 10 units at an average of 10: the sale removes 50.
         read = try Self.trade(fixture, read: read, .sell, "5", gross: "60", on: today, today: today)
         #expect(try Self.basis(fixture, read: read, on: today).holding == (try rational("50")))
-        // The buy of 10 for 200 is dated before the sale, so the sale average is 300 / 20 = 15 and it removes 75.
         read = try Self.trade(fixture, read: read, .buy, "10", gross: "200", on: early, today: today)
         let after = try Self.basis(fixture, read: read, on: today)
         #expect(after.holding == (try rational("225")))
         #expect(after.history == (try rational("225")))
-        // The last 15 units leave with the whole basis.
         read = try Self.trade(fixture, read: read, .sell, "15", gross: "300", on: today, today: today)
         let closed = try Self.basis(fixture, read: read, on: today)
         #expect(closed.holding == .zero)
@@ -88,7 +81,6 @@ struct NativeInvestmentAverageBasisTests {
         let fixture = try NativeLedgerFixture()
         var read = try Self.read(fixture)
         read = try Self.trade(fixture, read: read, .sell, "5", gross: "60", on: fixture.day, today: fixture.day)
-        // Buys apply before sells inside one date.
         read = try Self.trade(fixture, read: read, .buy, "10", gross: "200", on: fixture.day, today: fixture.day)
         let after = try Self.basis(fixture, read: read, on: fixture.day)
         #expect(after.holding == (try rational("225")))
@@ -103,7 +95,6 @@ struct NativeInvestmentAverageBasisTests {
         var read = try Self.read(fixture)
         read = try Self.trade(fixture, read: read, .buy, "10", gross: "200", on: early, today: early)
         let bought = try #require(read.ledger.capital.holdings[0].records.trades.first).id
-        // 5 of 20 units at an average of 15: the sale removes 75 and takes the opening lot first.
         read = try Self.trade(fixture, read: read, .sell, "5", gross: "100", on: today, today: today)
         #expect(try Self.basis(fixture, read: read, on: today).holding == (try rational("225")))
         let reversal = try NativeInvestmentReversalPreparation.prepare(
@@ -111,16 +102,12 @@ struct NativeInvestmentAverageBasisTests {
             read: read, deviceID: fixture.device, operationID: UUID(), at: Self.instant(fixture, today),
             cutoff: today, timeZoneIdentifier: "UTC")
         read = try fixture.read(read.ledger.applying(reversal.command, at: Self.instant(fixture, today)).book)
-        // Without the buy the sale average is 10, so it removes 50 of the opening 100.
         let after = try Self.basis(fixture, read: read, on: today)
         #expect(after.holding == (try rational("50")))
         #expect(after.history == (try rational("50")))
         _ = try Self.trade(fixture, read: read, .sell, "5", gross: "80", on: today, today: today)
     }
 
-    /// Two same-day sales are reviewed on one book and accepted in the other order. The review that is made first is
-    /// stale after the second one, so it is refused with the named conflict and the book stays as it was. A sale
-    /// is therefore never replayed before an accepted sale of the same day by creation time.
     @Test func aSameDaySaleReviewedBeforeAnAcceptedOneIsRefusedAsStale() throws {
         let fixture = try NativeLedgerFixture()
         let start = try Self.read(fixture)
@@ -159,7 +146,6 @@ struct NativeInvestmentAverageBasisTests {
         let records = holding.records
         let sale = try #require(records.movements.first { $0.definition.kind == .disposal })
         var costs = records.movementCosts
-        // The cost that the sale had before the backdated buy.
         costs[sale.id] = MoneyCalculations.quantity(try Money("50", currency: .eur))
         let stale = try InvestmentHoldingPlan(
             position: holding.position, costCurrency: holding.costCurrency,
@@ -180,7 +166,6 @@ struct NativeInvestmentAverageBasisTests {
     }
 }
 
-/// A reversed corporate action has no financial effect, so it does not block an opening correction.
 struct NativeInvestmentOpeningReversalTests {
     private func reversed(
         _ kind: NativeInvestmentActionKind, fixture: NativeLedgerFixture
@@ -188,7 +173,6 @@ struct NativeInvestmentOpeningReversalTests {
         let read = try InvestmentTradeFixture.read(fixture)
         let action = try InvestmentActionFixture.prepare(fixture, read: read, kind: kind)
         let book = try read.ledger.applying(action.command, at: fixture.instant).book
-        // The effective action blocks the opening correction.
         let current = try fixture.read(book)
         #expect(throws: DomainValidationError.self) {
             try InvestmentOpeningProjection.evaluate(
@@ -216,7 +200,6 @@ struct NativeInvestmentOpeningReversalTests {
         let value = try InvestmentEngine.evaluate(
             book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("12")))
-        // The reversed action stays in history.
         #expect(book.capital.assets[0].actions.map(\.metadata.state.hasFinancialEffect) == [false])
     }
 
@@ -233,7 +216,6 @@ struct NativeInvestmentOpeningReversalTests {
             book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("12")))
         #expect(value.cost.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("12")])
-        // The lot that the reversed correction added stays in history, without a financial effect.
         let kept = book.capital.holdings[0].records.lots.filter { !$0.metadata.state.hasFinancialEffect }
         #expect(kept.map(\.id) == removedLots.map(\.id))
         #expect(try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space) == book)
@@ -242,7 +224,6 @@ struct NativeInvestmentOpeningReversalTests {
     @Test func aZeroOpeningWithAReversedCorrectionUpAcceptsAnOpeningCorrection() throws {
         let fixture = try NativeLedgerFixture()
         var read = try InvestmentTradeFixture.read(fixture)
-        // The opening correction to zero removes the opening lot.
         let zero = try OpeningCorrectionFixture.review(fixture, read: read, quantity: "0", cost: nil)
         read = try fixture.read(
             read.ledger.applying(OpeningCorrectionFixture.command(zero, fixture: fixture), at: fixture.instant).book)
@@ -267,7 +248,6 @@ struct NativeInvestmentOpeningReversalTests {
         let read = try reversed(
             .correction(quantity: .init("12"), addedCost: Money("30", currency: .eur)), fixture: fixture)
         let removed = read.ledger.capital.holdings[0].records.lots.filter { !$0.metadata.state.hasFinancialEffect }
-        // Two corrections: the opening lot revision then differs from the one of the removed lot.
         let first = try fixture.read(correct(read, fixture: fixture))
         let review = try OpeningCorrectionFixture.review(fixture, read: first, quantity: "13")
         let book = try first.ledger.applying(

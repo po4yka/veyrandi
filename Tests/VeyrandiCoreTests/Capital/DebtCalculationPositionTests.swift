@@ -36,7 +36,6 @@ extension DebtCalculationTests {
 extension DebtCalculationTests {
     @Test func interestPaidAboveOwedBecomesCreditAndDoesNotBlockAPrincipalWriteOff() throws {
         let fixture = try DebtFixture()
-        // 1000 at 0.365 ACT/365 accrues 10 by day 10. The payment covers principal 600 and interest 15.
         let paid = try fixture.payment(principal: "600", interest: "15", on: 10)
         let writeOff = try fixture.noncash(.writeOff, principal: "400", on: 11)
         let input = try fixture.input(
@@ -45,7 +44,6 @@ extension DebtCalculationTests {
         let afterPayment = try fixture.evaluate(input, cutoff: 10).value
         #expect(afterPayment?.interest.value == .zero)
         #expect(afterPayment?.overpayment.value == (try exact("5")))
-        // Later accrual starts from zero: 400 * 0.365 / 365 = 0.4 for day 10.
         let result = try fixture.evaluate(input, cutoff: 11).value
         #expect(result?.principal.value == .zero)
         #expect(result?.interest.value == (try exact("0.4")))

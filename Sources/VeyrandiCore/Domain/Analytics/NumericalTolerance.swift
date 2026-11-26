@@ -10,7 +10,6 @@ public struct NumericalTolerance: Hashable, Sendable {
         self.relative = relative
     }
 
-    /// Maximum absolute or relative location error, with no infinite threshold.
     public func threshold(at value: AnalyticScalar) throws -> Double {
         let scaled = relative * abs(value.rawValue)
         guard scaled.isFinite else { throw AnalyticError.unrepresentableTolerance }

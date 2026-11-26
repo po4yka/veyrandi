@@ -2,7 +2,6 @@ import CoreGraphics
 import Foundation
 import XCTest
 
-/// Binds the existing Goal picker and selection actions to settled native input geometry.
 @MainActor
 final class NativeGoalInputReflow {
     private var previous: [CGRect]?
@@ -218,7 +217,6 @@ final class NativeGoalFundingTests: XCTestCase {
     private func verifyGoalFunding(arguments: [String], largest: Bool) async throws {
         let args = arguments + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
-        // At the largest text size the docked bar and its reason line cover the setup rows.
         guard await chooseSetupCurrency("EUR", in: app) else { return }
         let account = app.textFields["native.setup.account"]
         account.tap(); account.typeText("Goal backing")
@@ -727,8 +725,6 @@ extension NativeGoalFundingTests {
         return clear
     }
 
-    /// After a scroll the bars can sit a fraction of a point from their first frames, so equal frames match to half a
-    /// point.
     private func sameFrames(_ frames: [CGRect], _ originals: [CGRect]) -> Bool {
         frames.count == originals.count
             && zip(frames, originals).allSatisfy { frame, original in

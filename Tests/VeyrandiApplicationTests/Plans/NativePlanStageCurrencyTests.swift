@@ -3,9 +3,7 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-/// A payment link and its stage share one currency, so paid and due amounts are never compared across currencies.
 struct NativePlanStageCurrencyTests {
-    /// The candidate list offers the expense of a record; the link must take its share of the same component.
     @Test func aRecordWithAFeeFirstLinksTheShareOfItsExpense() throws {
         let fixture = try NativeEntryFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book

@@ -60,7 +60,6 @@ public struct CapitalGrowthPoint: Hashable, Sendable {
     public let stateRounded: Bool
 }
 
-/// The first period that capital could not fund. Later periods are not simulated.
 public struct CapitalGrowthDepletion: Hashable, Sendable {
     public enum Cause: Hashable, Sendable {
         case withdrawal
@@ -73,7 +72,6 @@ public struct CapitalGrowthDepletion: Hashable, Sendable {
             }
         }
     }
-    /// Zero-based index into the scenario periods.
     public let periodIndex: Int
     public let date: FinancialDate
     public let cause: Cause

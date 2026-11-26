@@ -4,10 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-/// Payloads in the form that the providers send, not in the short form of the other tests.
 struct FXRealPayloadTests {
-    /// Three rows and the `meta` and `links` fields of the Fiscal Data answer of 2026-11-18. The counts are those
-    /// of this excerpt; the full answer had 169 rows for this record date.
     static let treasury = """
         {"data":[\
         {"record_date":"2026-09-30","country":"Afghanistan","currency":"Afghani",\
@@ -40,11 +37,9 @@ struct FXRealPayloadTests {
         let day = try fxDay(2026, 9, 30)
         #expect(lines.sorted() == ["USD/EUR 0.881 \(day)", "USD/GEL 2.567 \(day)"])
         #expect(table.unmapped.map(\.identifier) == ["Afghanistan-Afghani"])
-        // The snapshot asks for the one record date that the newest row has.
         #expect(await transport.recorded().last?.parameter("filter") == "record_date:eq:2026-09-30")
     }
 
-    /// The Bank of Russia sends `windows-1251` and names each currency in Russian.
     static let cbr = """
         <?xml version="1.0" encoding="windows-1251"?>\
         <ValCurs Date="03.10.2026" name="Foreign Currency Market">\
@@ -57,7 +52,6 @@ struct FXRealPayloadTests {
 
     @Test func cbrReadsAWindows1251Payload() async throws {
         let data = try #require(Self.cbr.data(using: .windowsCP1251))
-        // The bytes are not UTF-8, so the test fails if the reader ignores the declared encoding.
         #expect(String(data: data, encoding: .utf8) == nil)
         let transport = FXScriptedTransport { _ in SecureHTTPResponse(status: 200, data: data) }
         let table = try await fxClient(.cbr, transport: transport, now: FXTestClock.october3)
@@ -68,8 +62,6 @@ struct FXRealPayloadTests {
         #expect(lines.sorted() == ["JPY/RUB 55.1234 x100", "USD/RUB 81.2345 x1"])
         #expect(table.observations.allSatisfy { $0.evidence.referenceDate == (try? fxDay(2026, 10, 3)) })
     }
-
-    // MARK: A nominal that is not a power of ten
 
     private func perUnit(nominal: String, value: String) async throws -> [String] {
         let payload = """
@@ -83,13 +75,11 @@ struct FXRealPayloadTests {
             .map { "\($0.pair.source.code) \($0.rate.canonicalString)" }.sorted()
     }
 
-    /// 2 and 5 divide a power of ten, so the rate of one unit is an exact decimal.
     @Test(arguments: [("5", "91,2345", "18.2469"), ("50", "91,2345", "1.82469"), ("250", "100", "0.4")])
     func aNominalOfTwosAndFivesGivesAnExactRate(nominal: String, value: String, rate: String) async throws {
         #expect(try await perUnit(nominal: nominal, value: value) == ["EUR 90.5", "USD \(rate)"])
     }
 
-    /// One third has no exact decimal, so the row is left out and the other rows stay.
     @Test(arguments: ["3", "7", "30"])
     func aNominalWithAnotherFactorIsLeftOut(nominal: String) async throws {
         #expect(try await perUnit(nominal: nominal, value: "91,2345") == ["EUR 90.5"])

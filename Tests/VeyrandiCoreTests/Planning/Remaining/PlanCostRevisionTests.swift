@@ -2,13 +2,11 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-/// Estimate revisions and quote expiry in `PlanCostEngine.evaluate`. The cutoff day is 2026-10-01.
 struct PlanCostRevisionTests {
     private let fixture: RemainingPlanFixture
 
     init() throws { fixture = try RemainingPlanFixture() }
 
-    /// An instant relative to the start of the cutoff day in UTC (2026-10-01T00:00:00Z).
     private func instant(days: Int = 0, hours: Int = 0) -> Date {
         Date(timeIntervalSince1970: 1_790_812_800 + TimeInterval(days * 86_400 + hours * 3_600))
     }

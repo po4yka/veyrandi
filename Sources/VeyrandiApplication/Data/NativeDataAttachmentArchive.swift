@@ -1,17 +1,12 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Backup work runs on whole files in memory, so these limits keep the app inside its memory allowance.
 public enum NativeBackupLimits {
-    /// The encoded archive, with attachment content as Base64 text.
     public static let archiveBytes = 128 * 1024 * 1024
-    /// The encrypted file. Its envelope stores the sealed archive as Base64 text.
     public static let artifactBytes = 180 * 1024 * 1024
-    /// One device-only row that retains an encrypted file and its encoded archive.
     public static let retainedBytes = 320 * 1024 * 1024
 }
 
-/// One attachment of an archive. An encrypted backup holds the content; a readable file holds the descriptor only.
 public struct NativeArchivedAttachment: Hashable, Sendable {
     public let attachment: NativeAttachment
     public let content: Data?
@@ -26,7 +21,6 @@ public struct NativeArchivedAttachment: Hashable, Sendable {
         self.content = content
     }
 
-    /// The same content in a restored book, bound to the restored identity of its owner.
     public func restoring(from source: SpaceID, using restored: LedgerRestoredBook) throws -> Self {
         let owner: NativeAttachmentOwner
         switch attachment.owner {
@@ -54,8 +48,6 @@ extension NativeArchivedAttachment: CustomDebugStringConvertible, CustomReflecta
 }
 
 extension LedgerBook {
-    /// The owners that keep their identity through restore: accepted records, records in the trash, holdings
-    /// and goals.
     public var attachableOwners: Set<NativeAttachmentOwner> {
         Set(
             (events.map(\.id) + trash.flatMap { $0.priorEvents.map(\.id) }).map(NativeAttachmentOwner.event)
@@ -87,7 +79,6 @@ extension NativeDataBookSnapshot {
 }
 
 extension NativeDataArchive {
-    /// The form that readable files and retained deliveries keep. The encrypted file holds the content.
     public func withoutAttachmentContent() throws -> Self {
         try .init(
             id: id, capturedAt: capturedAt, books: books.map { try $0.withoutAttachmentContent() },
@@ -95,7 +86,6 @@ extension NativeDataArchive {
             evidence: .init(protectedRestores: protectedRestores, deliveryHistory: deliveryHistory))
     }
 
-    /// Restore loses nothing: an archive that lists an attachment without its content stops before any write.
     public func requireAttachmentContent() throws {
         guard books.allSatisfy({ $0.attachments.allSatisfy { $0.content != nil } }) else {
             throw NativeBackupProtectionError.incompleteAttachments

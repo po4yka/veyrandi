@@ -1,7 +1,6 @@
 public import VeyrandiCore
 
 extension NativeOverviewProjection {
-    /// Recorded future actuals are not unpaid schedules. Distinct currencies never share one total.
     public static func upcomingTotals(_ items: [NativeOverviewUpcoming]) throws -> [Money]? {
         let scheduled = items.filter { $0.kind != .recorded }
         guard scheduled.allSatisfy({ $0.amount != nil }) else { return nil }

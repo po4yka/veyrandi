@@ -4,14 +4,11 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The sheets that the account page More menu opens.
     enum NativeAccountPageSheet: String, Identifiable {
         case edit, reconcile, unit
         var id: String { rawValue }
     }
 
-    /// More on the account page (Edit keeps Rename and Opening balance): Reconcile, Include in totals, Add currency
-    /// unit, Statement PDF, and Archive or Restore. Each change keeps the records of the account.
     struct NativeAccountMoreMenu: View {
         let account: Account
         let unit: AccountUnit
@@ -165,7 +162,6 @@
         }
     }
 
-    /// Compares the bank statement with the book balance on a day and records one adjustment for the difference.
     struct NativeAccountReconcileSheet: View {
         let unit: AccountUnit
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -201,7 +197,6 @@
                     }
                     if let check, !hidden { checkSection(check) }
                     if failed {
-                        // An unknown outcome can be a saved change, so it does not say that nothing was saved.
                         Text.shell(
                             ledger.failure == .unknownOutcome
                                 ? "The outcome is not confirmed. Check the original receipt before retrying."
@@ -273,7 +268,6 @@
         }
     }
 
-    /// Adds a currency to the account. The new unit starts at zero today.
     struct NativeAccountUnitSheet: View {
         let account: Account
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -294,7 +288,6 @@
             NavigationStack {
                 List {
                     if failed {
-                        // An unknown outcome can be a saved change, so it does not say that nothing was saved.
                         Text.shell(
                             ledger.failure == .unknownOutcome
                                 ? "The outcome is not confirmed. Check the original receipt before retrying."

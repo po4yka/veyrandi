@@ -4,11 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The Subscription costs page (DESIGN.md section 5, owner decisions of 2026-10-11): the planned charges of the
-    /// 12 calendar months after the month of today, from the schedules and the effective terms of the active
-    /// subscriptions. The page reads the ledger and the reporting currency from the environment and computes the
-    /// plan off the main actor, keyed on the read basis; a stale result is discarded. The route names the root of
-    /// the stack that holds the page, and the subscriptions that the page opens are pushed in that stack.
     struct NativeSubscriptionCostsPage: View {
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
@@ -54,12 +49,10 @@
                 } onCancel: {
                     task.cancel()
                 }
-                // A newer basis cancels this task; a cancelled result is never shown.
                 guard !Task.isCancelled else { return }
                 state = .loaded(data)
             } catch {
                 guard !Task.isCancelled else { return }
-                // A domain rule that rejects a record says why; any other failure stays unavailable.
                 state = error is DomainValidationError ? .invalidRecords : .unavailable
             }
         }
@@ -69,21 +62,15 @@
         case loading
         case loaded(NativeSubscriptionCostsData)
         case unavailable
-        /// A domain rule rejected the records of a subscription, so no plan can be calculated.
         case invalidRecords
     }
 
-    /// What the page shows for one read: the plan, the share of its average month in the recorded spending and
-    /// income of the month of today, and the projections of the renewal calendar and the charge stream. The share is
-    /// `nil` when the plan is incomplete or the month has neither base; the calendar and the stream are `nil` when
-    /// the plan is incomplete or has no charge. They are made once, off the main actor, so a body never calculates.
     struct NativeSubscriptionCostsData: Sendable {
         let plan: NativeSubscriptionPlan
         let share: NativeSubscriptionMonthShare?
         let calendar: NativeSubscriptionCalendar?
         let stream: NativeSubscriptionStream?
 
-        /// A calculation that throws is not hidden: the page shows the state of the failure.
         init(plan: NativeSubscriptionPlan, share: NativeSubscriptionMonthShare?) throws {
             self.plan = plan
             self.share = share
@@ -92,7 +79,6 @@
         }
     }
 
-    /// The inputs of one plan and the key that decides when it is stale.
     struct NativeSubscriptionPlanRequest: Sendable {
         struct Key: Hashable {
             let basis: CalculationReadBasis
@@ -109,8 +95,6 @@
 
         var key: Key { .init(basis: basis, today: today, currency: currency, rates: rates) }
 
-        /// The plan, then the share of the month. A month report that cannot be calculated removes the share rows
-        /// and nothing else: the plan does not depend on it.
         func calculate() throws -> NativeSubscriptionCostsData {
             let plan = try NativeSubscriptionPlan.make(
                 plans: read.ledger.planning.subscriptions, today: today, reportingCurrency: currency)
@@ -123,8 +107,6 @@
         }
     }
 
-    /// The page for a computed plan. The view state (the mode and the selections) lives here and is thrown away
-    /// with the page; nothing is written.
     struct NativeSubscriptionCostsContent: View {
         let data: NativeSubscriptionCostsData
         let scope: NativeSubscriptionCostsScope
@@ -189,13 +171,10 @@
             }
             .accessibilityIdentifier("native.chart.subscriptionPlan")
             .onChange(of: mode) {
-                // The selection of the mode that was left clears. A calendar tile sets the month and the mode
-                // together, so the month it selected stays.
                 if mode == .month { subscription = nil } else { month = nil }
             }
         }
 
-        /// The rows of the plan, with the control that switches their amounts between 12 months and a month.
         @ViewBuilder private var rowsSection: some View {
             if !plan.rows.isEmpty {
                 Section {
@@ -210,7 +189,6 @@
             }
         }
 
-        /// A calendar tile selects its month in the plan and shows the plan by month; a second tap clears it.
         private func selectMonth(_ key: String) {
             mode = .month
             month = month == key ? nil : key
@@ -232,13 +210,10 @@
             }
         }
 
-        /// The inset of the texts. The plot uses the full width of the row, so its labels sit on the row edge.
         private static let inset: CGFloat = 20
 
         @ViewBuilder private var header: some View {
             if plan.isComplete && !plan.hasPlottedCharges {
-                // Nothing is planned in the plot currency: no total to show, only the range and the reason. Charges in
-                // another currency are listed below, so the headline names the currency of the plot.
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: emptyHeadline).font(.title3.bold())
                     Text(verbatim: text.range(plan)).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
@@ -269,7 +244,6 @@
                 NativeSubscriptionPlanModeControl(mode: $mode).padding(.horizontal, Self.inset)
                 VStack(alignment: .leading, spacing: 16) {
                     if mode == .subscription, plan.radial != .available {
-                        // With fewer than three subscriptions the rows are the plan; the note says why.
                         Text.shell("A radial plot needs at least three subscriptions.")
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                             .padding(.horizontal, Self.inset)
@@ -298,7 +272,6 @@
             mode == .month ? month != nil : subscription != nil
         }
 
-        /// The row of the selected spoke in By subscription.
         private var selectedRow: NativeSubscriptionPlanRow? {
             plan.rows.first { $0.subscriptionID.rawValue.uuidString == subscription }
         }
@@ -329,7 +302,6 @@
         }
     }
 
-    /// The By month and By subscription control. At accessibility text sizes it stacks as two rows.
     struct NativeSubscriptionPlanModeControl: View {
         @Binding var mode: NativeSubscriptionPlanMode
         @Environment(\.dynamicTypeSize) private var textSize

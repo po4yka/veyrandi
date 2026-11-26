@@ -4,7 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The entered text of the interest and repayment terms. Hidden amounts stay out of the fields until typed.
     struct NativeDebtTermDraft: Equatable {
         var rate = ""
         var openingFees = ""
@@ -31,7 +30,6 @@
                 .number.locale(locale).grouping(.never).precision(.fractionLength(money.currency.minorUnits)))
         }
 
-        /// The input with the entered terms, or nil while a value is not valid yet.
         func applied(to input: NativeDebtInput, locale: Locale) -> NativeDebtInput? {
             guard let currency = input.currency, let policy = input.policy else { return nil }
             var result = input
@@ -63,7 +61,6 @@
         }
     }
 
-    /// Terms of an interest-bearing debt. A default stays out of the way: the fields are optional.
     struct NativeDebtTermFields: View {
         @Binding var input: NativeDebtInput
         @Binding var draft: NativeDebtTermDraft

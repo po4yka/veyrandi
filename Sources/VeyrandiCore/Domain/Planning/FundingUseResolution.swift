@@ -1,6 +1,4 @@
 enum FundingUseResolution {
-    /// `inactive` names the records whose accepted consumption does not count: a removed record, or a record
-    /// that a correction lowered below its consumed total. Their money stays allocated.
     static func effective(in read: FundingRead) throws -> (
         uses: [FundingUse], coverage: [FundingActualCoverage], inactive: Set<ScopedReference<EventComponent>>
     ) {
@@ -18,7 +16,6 @@ enum FundingUseResolution {
                 let reference = ScopedReference(spaceID: read.basis.spaceID, id: component.id)
                 guard components[reference] == nil else { throw DomainValidationError.duplicateIdentity }
                 let movements = event.movements.filter { $0.component == reference }
-                // A retained deposit is cash-neutral: the deposit exposure already consumed the funding.
                 let allowed: Set<ComponentPurpose> = [
                     .expense, .fee, .interest, .assetPrincipal, .debtPrincipal, .depositExposure,
                 ]
@@ -38,7 +35,6 @@ enum FundingUseResolution {
                 throw DomainValidationError.missingReference("funding use allocation")
             }
             guard use.metadata.state.hasFinancialEffect else { continue }
-            // A removed record spent nothing, so its consumption does not count and the money stays allocated.
             if case .consumed(let reference) = use.kind, components[reference] == nil, removed.contains(reference) {
                 inactive.insert(reference)
                 continue
@@ -101,8 +97,6 @@ enum FundingUseResolution {
 
 }
 
-/// The account of each unit, built once so that classifying a movement does not scan every unit and account.
-/// Unit and account IDs are unique in a validated record set, so the first record of an ID is the only one.
 struct CardRepaymentLookup {
     private let units: [EntityID<AccountUnit>: AccountUnit]
     private let accounts: [EntityID<Account>: Account]

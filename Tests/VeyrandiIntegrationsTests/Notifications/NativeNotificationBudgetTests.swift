@@ -6,7 +6,6 @@ import VeyrandiCore
 @testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
 
-/// Records what a center asks of the system. A request is not `Sendable`, so a lock guards the record.
 private final class RecordingSystem: NativeNotificationSystem, @unchecked Sendable {
     private let lock = NSLock()
     private var requests: [UNNotificationRequest] = []
@@ -41,12 +40,10 @@ struct NativeNotificationBudgetTests {
 
     private typealias Budget = NativeNotificationBudget
 
-    /// The others are at their shares, so no share is lent.
     private let full: [Budget.Center: Int] = [.upcomingDue: 32, .purchase: 16, .warranty: 8]
 
     @Test func aCenterKeepsTheRequestsThatFireFirst() {
         let start = Date(timeIntervalSince1970: 1_790_000_000)
-        // 40 requests, the latest first.
         let requests = (0..<40).reversed().map { (id: $0, date: start.addingTimeInterval(Double($0) * 86_400)) }
         let kept = Budget.kept(requests, for: .warranty, pending: full, fireDate: \.date)
         #expect(kept.map(\.id) == Array(0..<8))
@@ -60,14 +57,9 @@ struct NativeNotificationBudgetTests {
         #expect(Budget.kept(requests, for: .warranty, pending: full, fireDate: \.date).map(\.id) == Array(0..<8))
     }
 
-    // MARK: Lending
-
     @Test func aCenterBorrowsTheUnusedSharesLessTheReserveOfEachOwner() {
-        // Purchase holds 3 of 16 and keeps a reserve of 4; warranty holds 0 of 8 and keeps a reserve of 2.
         #expect(Budget.allowance(for: .upcomingDue, pending: [.purchase: 3, .warranty: 0]) == 56 - 7 - 2)
-        // An owner at its share lends nothing.
         #expect(Budget.allowance(for: .upcomingDue, pending: [.purchase: 16, .warranty: 8]) == 32)
-        // The reserve never passes the share.
         #expect(Budget.allowance(for: .upcomingDue, pending: [.purchase: 14, .warranty: 7]) == 56 - 16 - 8)
     }
 
@@ -79,11 +71,9 @@ struct NativeNotificationBudgetTests {
     }
 
     @Test func anOwnerGrowsByItsReserveAndTheBorrowerGivesTheRestBack() {
-        // Due borrowed while purchase held 3. Purchase now needs 10: it gets the reserve first.
         let due = Budget.allowance(for: .upcomingDue, pending: [.purchase: 3, .warranty: 8])
         #expect(due == 41)
         #expect(Budget.allowance(for: .purchase, pending: [.upcomingDue: due, .warranty: 8]) == 7)
-        // At its next replacement due sees 7 and leaves 11.
         let next = Budget.allowance(for: .upcomingDue, pending: [.purchase: 7, .warranty: 8])
         #expect(next == 37)
         #expect(Budget.allowance(for: .purchase, pending: [.upcomingDue: next, .warranty: 8]) == 11)
@@ -210,7 +200,6 @@ struct UserNotificationsDailyLoggingCenterTests {
     }
 }
 
-/// How many gate bodies run at once.
 private final class OverlapCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var active = 0

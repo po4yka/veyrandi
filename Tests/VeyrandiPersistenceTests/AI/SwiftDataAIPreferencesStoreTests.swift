@@ -52,7 +52,6 @@ struct SwiftDataAIPreferencesStoreTests {
         let estimate = try #require(Decimal(string: "0.04", locale: posix))
         try await store.recordUsage(
             .init(inputTokens: 1, outputTokens: 1, reportedCostUSD: "0.02"), provider: .anthropic, month: month)
-        // 0.02 charged plus two holds of 0.04 is exactly the limit; a third hold would go over.
         #expect(try await store.hold(estimate, provider: .openAI, month: month, limit: limit))
         #expect(try await store.hold(estimate, provider: .openRouter, month: month, limit: limit))
         #expect(try await !store.hold(estimate, provider: .openAI, month: month, limit: limit))

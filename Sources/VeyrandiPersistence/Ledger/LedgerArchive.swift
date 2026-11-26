@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-/// A typed current-format ledger snapshot. It excludes credentials, platform authorization and other feature stores.
 public enum LedgerArchive {
     public static func encode(_ book: LedgerBook) throws -> Data {
         let encoder = JSONEncoder()

@@ -5,7 +5,6 @@ import VeyrandiCore
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// The first assignment to a plan creates its funding owner and then reserves cash, through the real stores.
 @MainActor
 struct NativePlanFundingSubmissionTests {
     @Test func theFirstAssignmentCreatesTheOwnerAndReservesCash() async throws {
@@ -33,8 +32,6 @@ struct NativePlanFundingSubmissionTests {
         #expect(allocations.count == 1)
     }
 
-    /// The example book has a fixed day. An assignment saves on that day, even before the seed instant in UTC,
-    /// and the ledger refuses the clock of a later day.
     @Test func anAssignmentOnTheExampleBookUsesItsFixedDay() async throws {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

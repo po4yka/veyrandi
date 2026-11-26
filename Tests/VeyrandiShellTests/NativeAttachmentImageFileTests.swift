@@ -7,7 +7,6 @@ import VeyrandiApplication
 
 @testable import VeyrandiUI
 
-/// Picked files: a photo becomes JPEG, a PDF stays as it is, and each kind has its own size limit.
 struct NativeAttachmentImageFileTests {
     private func folder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appending(path: "veyrandi-attachment-\(UUID().uuidString)")
@@ -31,7 +30,6 @@ struct NativeAttachmentImageFileTests {
         return output as Data
     }
 
-    /// A file of the given logical size without writing its bytes.
     private func sparseFile(_ url: URL, size: Int) throws {
         #expect(FileManager.default.createFile(atPath: url.path, contents: nil))
         let handle = try FileHandle(forWritingTo: url)
@@ -85,7 +83,6 @@ struct NativeAttachmentImageFileTests {
     @Test func photoFileIsReadUpToItsOwnLimitBeforeConversion() async throws {
         let root = try folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        // Over the PDF limit but under the photo read limit: it is read, and the bytes are not an image.
         let notAnImage = root.appending(path: "large.jpg")
         try sparseFile(notAnImage, size: NativeAttachmentContent.byteLimit + 1)
         await #expect(throws: NativeAttachmentFailure.unsupported) { try await NativeAttachmentImage.file(notAnImage) }

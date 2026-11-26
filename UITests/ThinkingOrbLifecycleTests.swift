@@ -1,6 +1,5 @@
 import XCTest
 
-/// Checks the rendered orb through screenshots: the orb is hidden from accessibility.
 final class ThinkingOrbLifecycleTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -64,7 +63,6 @@ final class ThinkingOrbLifecycleTests: XCTestCase {
         return row
     }
 
-    /// Compares two screenshots taken half a second apart.
     @MainActor
     private func isMoving(_ element: XCUIElement) -> Bool {
         let first = element.screenshot().image

@@ -1,9 +1,7 @@
 public import Foundation
 public import VeyrandiCore
 
-/// A destination that a system surface opens in the host app. The URL holds stable identifiers only.
 public enum SystemSurfaceLink: Hashable, Sendable {
-    /// Overview of a space. `month` is the first day of the calendar month to show; nil keeps the shown month.
     case overview(spaceID: UUID, month: FinancialDate? = nil)
     case planning(spaceID: UUID)
     case budget(spaceID: UUID, budgetID: UUID)
@@ -14,11 +12,8 @@ public enum SystemSurfaceLink: Hashable, Sendable {
     case trip(spaceID: UUID, tripID: UUID)
     case record(spaceID: UUID, eventID: UUID)
     case subscription(spaceID: UUID, subscriptionID: UUID)
-    /// Opens the decide sheet of a wait in Purchase decisions.
     case purchaseWait(spaceID: UUID, waitID: UUID)
-    /// Opens the Worth it? sheet of a purchase record in Purchase decisions.
     case purchaseReview(spaceID: UUID, eventID: UUID)
-    /// Opens entry in the current space. The space is nil when the surface does not know it.
     case add(spaceID: UUID?)
 
     public static let scheme = "veyrandi"
@@ -53,7 +48,6 @@ public enum SystemSurfaceLink: Hashable, Sendable {
         return components.url ?? URL(fileURLWithPath: "/")
     }
 
-    /// Reads a link from an untrusted URL. Any unknown path, missing identifier, or extra part gives nil.
     public init?(url: URL) {  // swiftlint:disable:this cyclomatic_complexity
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
             components.scheme == Self.scheme, components.host == "open", components.user == nil,
@@ -104,7 +98,6 @@ public enum SystemSurfaceLink: Hashable, Sendable {
         return String(format: "%04d-%02d", month.year, month.month)
     }
 
-    /// The first day of the month in a `yyyy-MM` value. Any other form gives nil.
     private static func month(_ text: String) -> FinancialDate? {
         let parts = text.split(separator: "-", omittingEmptySubsequences: false)
         guard parts.count == 2, parts[0].count == 4, parts[1].count == 2,

@@ -8,9 +8,7 @@ public struct NativeQuoteSelectionPrepared: Hashable, Sendable {
     public let expectedBasis: CalculationReadBasis
 }
 
-/// Prepares the choice of the price that values every holding of an asset. Every price stays in history.
 public enum NativeQuoteSelectionPreparation {
-    // The reviewed intent, its read, and its retry identity stay explicit at this boundary.
     // swiftlint:disable:next function_parameter_count
     public static func prepare(
         asset: EntityID<Asset>, quote: EntityID<PriceObservation>, read: FinancialEngineRead, deviceID: UUID,

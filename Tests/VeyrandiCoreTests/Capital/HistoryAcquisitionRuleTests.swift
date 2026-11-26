@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 struct HistoryAcquisitionRuleTests {
-    /// A buy of three units on January 5 with gross 100 and fee 1, and one lot per unit with the given costs.
     private func records(
         _ scenario: HistoryScenario, costs: [String?], tradeMetadata: RecordMetadata? = nil
     ) throws -> CostBasisRecords {

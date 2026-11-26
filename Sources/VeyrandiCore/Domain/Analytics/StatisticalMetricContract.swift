@@ -55,7 +55,6 @@ public struct StatisticalMetricContract: Hashable, Sendable {
         self.unit = unit
     }
 
-    /// The first differing field in the order of the comparison contract, or nil when the contracts are equal.
     func firstDifference(from other: StatisticalMetricContract) -> String? {
         let mine = scope.definition
         let theirs = other.scope.definition
@@ -97,7 +96,6 @@ public struct StatisticalApprovedTransform: Hashable, Sendable {
         source: StatisticalMetricContract, target: StatisticalMetricContract,
         factor: ExactRational, authorization: String
     ) throws {
-        // A contract ties its unit kind to its metric, so equal metrics also give equal unit kinds.
         guard factor.isPositive, !authorization.isEmpty,
             source.scope.definition.metric == target.scope.definition.metric
         else {

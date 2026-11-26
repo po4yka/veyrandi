@@ -3,7 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Entry preferences change only after an explicit, durable Save.
     struct NativeEntrySettings: View {
         enum Page { case mode, account(SpaceID) }
         let page: Page

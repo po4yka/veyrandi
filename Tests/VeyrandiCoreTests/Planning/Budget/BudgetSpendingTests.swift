@@ -38,7 +38,6 @@ struct BudgetSpendingTests {
         #expect(try scenario.evaluate().value?.first?.spending.value == (try rational("7")))
     }
 
-    /// The ledger rejects mixed interest directions when it builds the event, so the budget never sees them.
     @Test func interestWithMixedMovementDirectionsCannotReachTheBudget() throws {
         let scenario = try BudgetScenario()
         let money = try Money("10", currency: .usd)
@@ -78,7 +77,6 @@ struct BudgetSpendingTests {
         #expect(try scenario.evaluate(selection: selection).value?.first?.spending.value == (try rational("25")))
     }
 
-    // F50: a retained deposit is consumption of the account that held it, although its movement is neutral.
     @Test func accountRuleCountsARetainedDepositOnItsOwnAccount() throws {
         var scenario = try BudgetScenario()
         try scenario.addPeriod(0, 0, limit: "500")
@@ -144,7 +142,6 @@ struct BudgetSpendingTests {
         #expect(result.value?.allSatisfy { $0.spending.value.isZero } == true)
     }
 
-    /// A classified 100 expense in Food plus an unclassified 20 refund.
     private func foodScenario() throws -> (BudgetScenario, VeyrandiCore.Category) {
         var scenario = try BudgetScenario()
         try scenario.addPeriod(0, 0, limit: "500")

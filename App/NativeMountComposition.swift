@@ -5,7 +5,6 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
-/// Builds the services of the financial mount that need no view state. `NativeAppView` supplies the callbacks.
 @MainActor
 enum NativeMountComposition {
     static func overviewSession(
@@ -52,7 +51,6 @@ enum NativeMountComposition {
             source: source(registry: registry, configuration: configuration))
     }
 
-    /// Reads one book of the registry through its own stores.
     private static func source(
         registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration
     ) -> @Sendable (SpaceID) async throws -> FinancialEngineRead {

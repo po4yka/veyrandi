@@ -5,12 +5,10 @@ import VeyrandiCore
 import WidgetKit
 
 extension SystemSurfaceAmount {
-    /// The value as a chart coordinate. Charts only; text always uses the exact amount.
     var plotted: Double { NSDecimalNumber(decimal: money.amount.decimalValue).doubleValue }
 }
 
 enum SurfaceSum {
-    /// The exact sum of amounts in one currency, or nil when one is missing or the currencies differ.
     static func total(_ amounts: [SystemSurfaceAmount?]) -> SystemSurfaceAmount? {
         guard let first = amounts.first ?? nil else { return nil }
         var money = first.money
@@ -24,8 +22,6 @@ enum SurfaceSum {
     }
 }
 
-/// Weekly expense columns on tracks, with an income marker per week and the current week on a neutral band.
-/// A week without a value keeps its empty track.
 struct SurfaceWeekColumns: View {
     let weeks: [SystemSurfaceCashFlow.Week]
     let text: SystemSurfaceText
@@ -81,7 +77,6 @@ struct SurfaceWeekColumns: View {
     }
 }
 
-/// The share strip of the largest categories. The last part, Other, uses the neutral fill. No values draws the track.
 struct SurfaceShareStrip: View {
     let values: [Double]
 
@@ -104,10 +99,8 @@ struct SurfaceShareStrip: View {
     }
 }
 
-/// A line of plotted values on a fixed domain, with an end dot and a light fill. No axis, rule, or label.
 struct SurfaceLine: Shape {
     let values: [Double]
-    /// The number of points on the full x domain, so a partial series ends at today.
     let slots: Int
     let ceiling: Double
     let floor: Double

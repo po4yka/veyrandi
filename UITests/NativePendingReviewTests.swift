@@ -66,7 +66,6 @@ final class NativePendingReviewTests: XCTestCase {
     }
 }
 
-/// Requires the complete native navigation-title pixels, rather than its potentially untruncated AX label.
 @MainActor
 extension XCTestCase {
     func assertNativeRetainedReviewTitle(in app: XCUIApplication, appearance: XCUIDevice.Appearance) async throws {
