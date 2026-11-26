@@ -160,9 +160,10 @@ struct NativeAIClientKeyTests {
         let empty = provider == .openAI ? json(["object": "list", "data": []]) : json(["has_more": false, "data": []])
         let (client, transport, _) = scripted([empty, empty, json(["input_tokens": 11])])
         let original = UUID(), replacement = UUID()
+        let model = try #require(provider.defaultModel)
         _ = try await client.connect(key: "sk-original-1234", provider: provider, handle: original)
         let stale = CloudCaptureExtractor(
-            service: client, provider: provider, model: "model", credentialHandle: original)
+            service: client, provider: provider, model: model, credentialHandle: original)
         _ = try await client.connect(key: "sk-replacement-1234", provider: provider, handle: replacement)
         let input = try NativeCaptureInput(
             source: .text, text: "Coffee 4.50", today: .init(year: 2026, month: 11, day: 23), localeIdentifier: "en_US")
@@ -170,7 +171,7 @@ struct NativeAIClientKeyTests {
         await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await stale.countInputTokens(input) }
         #expect(await transport.recorded().count == 2)
         let fresh = CloudCaptureExtractor(
-            service: client, provider: provider, model: "model", credentialHandle: replacement)
+            service: client, provider: provider, model: model, credentialHandle: replacement)
         #expect(try await fresh.countInputTokens(input) == 11)
         try await client.removeKey(provider, handle: replacement)
         await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await fresh.extract(input) }

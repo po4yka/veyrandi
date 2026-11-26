@@ -6,7 +6,7 @@ import VeyrandiCore
 @testable import VeyrandiIntegrations
 
 private let request = NativeAIStructuredRequest(
-    model: "model-1", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
+    model: "gpt-6.1-terra", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
     schema: .object([.init("ok", .boolean)]), maxOutputTokens: 512)
 
 private func body(_ request: SecureHTTPRequest?) throws -> [String: Any] {

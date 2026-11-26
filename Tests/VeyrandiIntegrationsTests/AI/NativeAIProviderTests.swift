@@ -41,7 +41,7 @@ private let schema = NativeJSONSchema.object([
 ])
 
 private let request = NativeAIStructuredRequest(
-    model: "model-1", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
+    model: "gpt-6.1-terra", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
     schema: schema, maxOutputTokens: 512)
 
 private let storedKeys: [NativeAIProvider: String] = [
@@ -85,7 +85,7 @@ struct NativeAIRequestShapeTests {
         #expect(!http.url.absoluteString.contains("sk-test"))
         let value = try body(http)
         #expect(value["store"] as? Bool == false)
-        #expect(value["model"] as? String == "model-1")
+        #expect(value["model"] as? String == request.model)
         let format = try #require((value["text"] as? [String: Any])?["format"] as? [String: Any])
         #expect(format["type"] as? String == "json_schema" && format["strict"] as? Bool == true)
         let root = try #require(format["schema"] as? [String: Any])
@@ -207,11 +207,13 @@ struct NativeAICatalogTests {
     @Test func openAICatalogKeepsTextModelsWithoutShutdown() throws {
         let listed: [[String: Any]] = [
             ["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"], ["id": "gpt-6-audio"],
-            ["id": "gpt-4o-old", "shutdown_date": "2026-12-01"], ["id": "text-embedding-3"], ["id": "dall-e-3"],
+            ["id": "gpt-4o-2024-05-13"], ["id": "gpt-5.4-pro"], ["id": "gpt-5.5-pro"], ["id": "gpt-6.1-terra-unknown"],
+            ["id": "gpt-5-pro-2025-10-06"], ["id": "gpt-4o-2024-08-06"],
+            ["id": "gpt-4o", "shutdown_date": "2026-12-01"], ["id": "text-embedding-3"], ["id": "dall-e-3"],
         ]
         let models = try OpenAIResponsesAdapter().parseCatalog(json(["object": "list", "data": listed])).models.map(
             \.id)
-        #expect(models == ["gpt-6.1-terra", "gpt-6-astra"])
+        #expect(models == ["gpt-6.1-terra", "gpt-6-astra", "gpt-5-pro-2025-10-06", "gpt-4o-2024-08-06"])
     }
 
     @Test func anthropicCatalogKeepsStructuredModelsAndMarksRetention() throws {
@@ -263,18 +265,32 @@ struct NativeAICatalogTests {
 }
 
 struct NativeAIReviewFixTests {
-    @Test func reasoningModelsUseLowEffortAndOlderModelsNone() throws {
-        let modern = NativeAIStructuredRequest(
-            model: "gpt-6.1-terra", instructions: "x", input: "{}", schemaName: "s", schema: schema)
-        let older = NativeAIStructuredRequest(
-            model: "gpt-4o", instructions: "x", input: "{}", schemaName: "s", schema: schema)
+    @Test(arguments: [
+        ("gpt-6.1-terra", "low"), ("gpt-5-pro", "high"), ("gpt-5.5", "low"),
+        ("gpt-4o", nil as String?),
+    ])
+    func openAIUsesSupportedReasoningForGenerationAndCounting(model: String, effort: String?) throws {
+        let request = NativeAIStructuredRequest(
+            model: model, instructions: "x", input: "{}", schemaName: "s", schema: schema)
         let adapter = OpenAIResponsesAdapter()
-        #expect(
-            try body(adapter.generation(modern, key: "sk-test-1234"))["reasoning"] as? [String: String] == [
-                "effort": "low"
-            ])
-        #expect(try body(adapter.generation(older, key: "sk-test-1234"))["reasoning"] == nil)
-        #expect(modern.maxOutputTokens == NativeAIStructuredRequest.outputTokens)
+        let generation = try adapter.generation(request, key: "sk-test-1234")
+        let count = try #require(try adapter.countRequest(request, key: "sk-test-1234"))
+        for http in [generation, count] {
+            let sent = try body(http)
+            #expect(sent["reasoning"] as? [String: String] == effort.map { ["effort": $0] })
+            let format = (sent["text"] as? [String: Any])?["format"] as? [String: Any]
+            #expect(format?["strict"] as? Bool == true)
+        }
+        #expect(request.maxOutputTokens == NativeAIStructuredRequest.outputTokens)
+    }
+
+    @Test(arguments: ["gpt-4o-2024-05-13", "gpt-5.4-pro", "gpt-5.5-pro-2026-04-23", "gpt-6.1-terra-unknown"])
+    func incompatibleOpenAIModelsCannotGenerateOrCount(model: String) {
+        let request = NativeAIStructuredRequest(
+            model: model, instructions: "x", input: "{}", schemaName: "s", schema: schema)
+        let adapter = OpenAIResponsesAdapter()
+        #expect(throws: NativeAIFailure.modelUnavailable) { try adapter.generation(request, key: "sk-test-1234") }
+        #expect(throws: NativeAIFailure.modelUnavailable) { try adapter.countRequest(request, key: "sk-test-1234") }
     }
 
     @Test func openRouterCatalogDropsRouterAliasesAndUnknownCapability() throws {

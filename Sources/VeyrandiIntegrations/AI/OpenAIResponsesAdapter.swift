@@ -3,11 +3,28 @@ import VeyrandiApplication
 
 struct OpenAIResponsesAdapter: NativeAIAdapter {
     let provider = NativeAIProvider.openAI
-    static let allowedPrefixes = ["gpt-6", "gpt-5", "gpt-4.1", "gpt-4o"]
-    static let reasoningPrefixes = ["gpt-6", "gpt-5"]
-    static let excludedParts = [
-        "audio", "realtime", "tts", "transcribe", "image", "embedding", "search", "moderation", "codex",
-    ]
+    private enum Reasoning: String {
+        case omitted, low, high
+
+        static func supported(by model: String) -> Self? {
+            switch model {
+            case "gpt-4o", "gpt-4o-2024-08-06", "gpt-4o-2024-11-20", "gpt-4o-mini", "gpt-4o-mini-2024-07-18",
+                "gpt-4.1", "gpt-4.1-2025-04-14", "gpt-4.1-mini", "gpt-4.1-mini-2025-04-14":
+                .omitted
+            case "gpt-5-pro", "gpt-5-pro-2025-10-06":
+                .high
+            case "gpt-5", "gpt-5-2025-08-07", "gpt-5-mini", "gpt-5-mini-2025-08-07",
+                "gpt-5-nano", "gpt-5-nano-2025-08-07", "gpt-5.1", "gpt-5.1-2025-11-13",
+                "gpt-5.2", "gpt-5.2-2025-12-11", "gpt-5.4", "gpt-5.4-2026-03-05",
+                "gpt-5.4-mini", "gpt-5.4-mini-2026-03-17", "gpt-5.4-nano", "gpt-5.4-nano-2026-03-17",
+                "gpt-5.5", "gpt-5.5-2026-04-23", "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
+                "gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra",
+                "gpt-6.2-sol", "gpt-6.2-astra":
+                .low
+            default: nil
+            }
+        }
+    }
 
     private func headers(_ key: String) -> [String: String] {
         ["Authorization": "Bearer " + key, "Content-Type": "application/json"]
@@ -28,6 +45,7 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     }
 
     private func content(_ request: NativeAIStructuredRequest) throws -> [String: Any] {
+        guard let reasoning = Reasoning.supported(by: request.model) else { throw NativeAIFailure.modelUnavailable }
         let format: [String: Any] = [
             "type": "json_schema", "name": request.schemaName, "strict": true,
             "schema": try Self.schemaObject(request.schema),
@@ -36,8 +54,8 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
             "model": request.model, "instructions": request.instructions, "input": request.input,
             "text": ["format": format],
         ]
-        if Self.reasoningPrefixes.contains(where: { request.model.hasPrefix($0) }) {
-            body["reasoning"] = ["effort": "low"]
+        if reasoning != .omitted {
+            body["reasoning"] = ["effort": reasoning.rawValue]
         }
         return body
     }
@@ -70,18 +88,16 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
         struct Page: Decodable {
             let object: String
             let data: [Model]
-            struct Model: Decodable {
-                let id: String
-                let shutdownDate: String?
-            }
+        }
+        struct Model: Decodable {
+            let id: String
+            let shutdownDate: String?
         }
         let page = try decodeModelList(Page.self, from: response)
         guard page.object == "list" else { throw NativeAIFailure.invalidOutput }
         let models = try page.data.compactMap { model -> NativeAIModelDescriptor? in
             guard !model.id.isEmpty else { throw NativeAIFailure.invalidOutput }
-            guard Self.allowedPrefixes.contains(where: { model.id.hasPrefix($0) }),
-                !Self.excludedParts.contains(where: { model.id.contains($0) }), model.shutdownDate == nil
-            else { return nil }
+            guard model.shutdownDate == nil, Reasoning.supported(by: model.id) != nil else { return nil }
             return .init(id: model.id, displayName: model.id)
         }
         return (models, nil)

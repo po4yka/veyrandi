@@ -61,19 +61,19 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
             let data: [Model]
             let hasMore: Bool
             let lastId: String?
-            struct Model: Decodable {
-                let id: String
-                let displayName: String?
-                let maxInputTokens: Int?
-                let lifecycle: String?
-                let capabilities: Capabilities?
-            }
-            struct Capabilities: Decodable {
-                let structuredOutputs: Support?
-            }
-            struct Support: Decodable {
-                let supported: Bool
-            }
+        }
+        struct Model: Decodable {
+            let id: String
+            let displayName: String?
+            let maxInputTokens: Int?
+            let lifecycle: String?
+            let capabilities: Capabilities?
+        }
+        struct Capabilities: Decodable {
+            let structuredOutputs: Support?
+        }
+        struct Support: Decodable {
+            let supported: Bool
         }
         let page = try decodeModelList(Page.self, from: response)
         if page.hasMore, page.lastId?.isEmpty != false || page.data.isEmpty { throw NativeAIFailure.invalidOutput }
