@@ -9,9 +9,8 @@ mechanism. These planned paths are acceptance inputs, not execution evidence.
 
 Veyrandi planned user journeys: 150 paths. Updated 2026-10-11.
 
-All entries have status **Planned**. These paths join the scope in the
-[feature registry](../features/README.md); they do not describe implemented app
-behavior or select a release. Each path states the starting conditions, user
+These paths connect the scope in the [feature registry](../features/README.md).
+Each journey describes its supported or planned steps. Each path states the starting conditions, user
 steps, observable result, recovery, selected defaults and activation gates.
 
 Use [functional coverage](../features/coverage.md) to find the owning features
@@ -113,7 +112,7 @@ separate scope and authority decisions.
 | ID | Journey | Outcome |
 | --- | --- | --- |
 | J-064 | [Review an AI budget allocation](continuity/j-064-review-ai-budget-allocation.md) | Review, edit, and explicitly accept valid AI allocation suggestions. |
-| J-065 | [Future Apple companion entry and review](continuity/j-065-future-apple-companion-continuity.md) | Continue a selected task on a future approved watch or Mac companion. |
+| J-065 | [Companion expense entry and review](continuity/j-065-future-apple-companion-continuity.md) | Enter and review an expense on Mac and sync it to iPhone. Watch entry is planned. |
 
 ## Personal financial facts and open statistics
 

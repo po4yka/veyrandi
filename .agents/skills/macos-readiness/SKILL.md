@@ -6,8 +6,9 @@ description: Keep Veyrandi code portable and work on the native Mac ledger. Use 
 # Veyrandi Mac readiness
 
 The `VeyrandiMac` scheme builds a native SwiftUI app for macOS 26 and later.
-It owns one sandboxed local ledger and a separate navigation state in each window.
-See `Mac/` for app composition and `MacUITests/` for the desktop acceptance flow.
+All windows share the selected book. Each window owns its selection and entry draft.
+The Mac book registry preserves the original book when the person joins a personal
+iCloud book. Both apps construct the same sync engine in `App/NativePersonalSyncComposition.swift`.
 
 ## Current state
 
@@ -40,33 +41,18 @@ See `Mac/` for app composition and `MacUITests/` for the desktop acceptance flow
 Check a portability claim with `swift build` or `swift test` on the Mac host. A
 compile pass proves the code builds; it does not prove Mac behavior.
 
-## The Mac decision
+## Desktop behavior and checks
 
-`docs/apple-platform-research.md` treats these as separate product choices.
-The local ledger uses the native SwiftUI route. Scope further platform changes in OpenSpec.
-
-| Route | What it gives | Cost |
-| --- | --- | --- |
-| Native SwiftUI Mac destination | Mac menu bar, `Settings` scene, `Window` and `WindowGroup`, `MenuBarExtra`, pointer styles; shares SwiftUI code | Mac-specific views for the parts now inside `#if os(iOS)`; its own tests |
-| Mac Catalyst (`SUPPORTS_MACCATALYST`) | Runs the iPad app as a Mac app, with optional Mac idioms | UIKit-based Mac behavior; Catalyst-specific checks |
-| iPad app on Apple silicon Mac (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD`) | No code change | Least Mac-like; iPad layout and input on Mac |
-
-Distribution on the Mac App Store needs the same account and authorization as
-any release.
-
-## Questions for the Mac stage
-
-- Windows: one or several; state for each window; default and minimum size.
-- Privacy cover: DESIGN.md section 12 covers the app when the scene is not
-  active. A visible Mac window can belong to an app that is not frontmost, so the
-  Mac stage must define when the cover shows.
-- Menu bar and Settings: reuse the iPad `.commands` (see `ipados-adaptive`);
-  decide whether app settings move to a `Settings` scene. On macOS 27, menus and
-  context menus hide most menu item images, so each command name must be
-  clear without an icon.
-- Input: keyboard-first operation, pointer styles, and drag and drop as exports.
-- System surfaces: widgets on the Mac desktop, App Intents, and Spotlight follow
-  their feature documents.
+- `Mac/VeyrandiMacApp.swift` creates a `WindowGroup`. **⌘N** opens a window and
+  **⇧⌘N** starts an expense in the focused window.
+- `Mac/MacLedgerWindow.swift` covers all book windows when the app loses focus or
+  the person hides the book. The cover also hides financial accessibility values.
+- Run the desktop UI tests for changes to windows, input or the local sync panel.
+  For changes to encrypted delivery, the two-store test checks replay and balances.
+  Live iCloud acceptance requires a provisioned Mac and iPhone on the same test account.
+  See [Mac ledger tests](../../../docs/testing.md#mac-ledger).
+- Historical trends and the menu-bar summary remain planned. The current scope is
+  in [F-087](../../../docs/features/experience/f-087-mac-companion.md).
 
 ## Sources
 

@@ -9,14 +9,17 @@ set scope. A catalog item does not authorize every module at once.
 
 [Package.swift](../../Package.swift) owns shared products, target dependencies,
 and module settings. [project.yml](../../project.yml) owns app composition and
-Xcode test targets. Inspect [Sources/](../../Sources/) and [App/](../../App/) for
-the implementation; a target declaration does not prove runtime acceptance.
-
-These boundaries allow five shared modules and one application composition root:
+Xcode test targets. The iPhone and iPad app starts in [App/](../../App/).
+The Mac app starts in [Mac/](../../Mac/) and owns its desktop views. Both apps use
+the shared financial modules in [Sources/](../../Sources/).
 
 ```mermaid
 flowchart TD
-    App[App composition] --> UI[UI]
+    Mac[VeyrandiMac] --> Core
+    Mac --> Application
+    Mac --> Persistence
+    Mac --> Integrations
+    App[Veyrandi for iPhone and iPad] --> UI[UI]
     App --> Application[Application]
     App --> Persistence[Persistence]
     App --> Integrations[Integrations]
@@ -48,7 +51,7 @@ declarations alone do not prove another app exists.
 | Persistence | Local store adapter, record loading/commit, attachments and approved durable queues | Financial policy, remote provider SDKs, navigation, UI state |
 | Integrations | Platform and remote adapters, authorization, source capture, normalized external evidence | Direct ledger mutation, domain totals, presentation state, authorization bypass |
 | UI | Native presentation, scoped observable state, navigation, drafts and review controls | Authoritative balances, database writes, secret storage, raw provider calls |
-| App | Concrete construction, dependency injection, scene and lifecycle wiring, capability composition | Finance calculations and duplicated use-case orchestration |
+| App targets | Concrete construction, dependency injection, scene and lifecycle wiring, capability composition | Finance calculations and duplicated use-case orchestration |
 
 A module can contain several cohesive implementations behind a small interface.
 Do not make a module, repository, or protocol for every entity. Add a seam when

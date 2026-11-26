@@ -216,6 +216,7 @@ requires a supported user connection, recipient consent and verified scheduling
 limits. Browser/API features stay conditional on a backend-free, protected,
 authorized mechanism; there is no server implementation commitment.
 
-The native Mac development app supports one local account and its expense journal.
-Mac sync and watchOS remain later stages. See [delivery plan](architecture/delivery-plan.md)
+The native Mac development app supports account setup, balances and an expense journal.
+It can join a personal iPhone book through opt-in encrypted iCloud sync. The first
+release still targets iPhone and iPad. Mac distribution and watchOS are future work. See [delivery plan](architecture/delivery-plan.md)
 for the local-first sequence and observed acceptance gates.

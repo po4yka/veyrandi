@@ -34,7 +34,7 @@ replace individual acceptance requirements.
 
 | Area | Source |
 | --- | --- |
-| Entry and concrete composition | [App/](../App/) |
+| App entry points | [iPhone and iPad](../App/VeyrandiApp.swift), [Mac](../Mac/VeyrandiMacApp.swift) |
 | Shared modules and dependencies | [Package.swift](../Package.swift), [Sources/](../Sources/) |
 | App targets, deployment, and language settings | [project.yml](../project.yml) |
 | Validation and its limits | [Testing guidance](testing.md), affected tests and change evidence |
@@ -42,7 +42,10 @@ replace individual acceptance requirements.
 
 The confirmed first release targets iPhone and iPad with EN/RU interfaces. Keep
 the universal graph and adaptive layouts. The separate native Mac app in [Mac/](../Mac/)
-uses the same local ledger repository, commands, private CloudKit transport, and E2EE keys per book. Watch remains a later stage.
+uses the same ledger commands and SwiftData repository. Both apps configure the sync
+engine in [NativePersonalSyncComposition.swift](../App/NativePersonalSyncComposition.swift).
+Each device keeps its own store and Keychain. With sync enabled, the apps exchange encrypted
+changes through the same private CloudKit container. Watch remains a later stage.
 The owner permits only device, iCloud and direct user service connections; no
 application backend. Financial sync requires E2EE and follows local delivery.
 
