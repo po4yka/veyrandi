@@ -40,7 +40,7 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
         let state = ChatGPTPlanIdentity.random()
         let nonce = ChatGPTPlanIdentity.random()
         let verifier = ChatGPTPlanIdentity.random()
-        let saved = switchAccount ? nil : try record()
+        let saved = switchAccount ? nil : try record().flatMap { $0.idToken.isEmpty ? nil : $0 }
         let host = try hostID()
         let loopback = try ChatGPTLoopback()
         let callback = try await loopback.receive(state: state) { redirect in
