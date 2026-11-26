@@ -27,7 +27,7 @@ enum NativeLocalBookDiskCleanup {
             else {
                 throw DomainValidationError.scopeMismatch
             }
-            guard directory.resolvingSymlinksInPath() == directory.standardizedFileURL else {
+            guard directory.resolvingSymlinksInPath().path == directory.standardizedFileURL.path else {
                 throw DomainValidationError.scopeMismatch
             }
             try observer?(directory)
@@ -37,7 +37,7 @@ enum NativeLocalBookDiskCleanup {
         case .current:
             for url in book.ownedFiles(in: root) {
                 guard url.deletingLastPathComponent() == root,
-                    url.resolvingSymlinksInPath() == url.standardizedFileURL
+                    url.resolvingSymlinksInPath().path == url.standardizedFileURL.path
                 else { throw DomainValidationError.scopeMismatch }
                 try observer?(url)
                 if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
