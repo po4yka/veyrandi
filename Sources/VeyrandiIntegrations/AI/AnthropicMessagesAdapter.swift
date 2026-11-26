@@ -60,7 +60,9 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
         let body = try requireSuccess(response)
         let models = (body["data"] as? [[String: Any]] ?? []).compactMap { item -> NativeAIModelDescriptor? in
             guard let id = item["id"] as? String,
-                (item["capabilities"] as? [String: Any])?["structured_outputs"] as? Bool == true,
+                let capabilities = item["capabilities"] as? [String: Any],
+                let structuredOutputs = capabilities["structured_outputs"] as? [String: Any],
+                structuredOutputs["supported"] as? Bool == true,
                 item["lifecycle"] as? String != "retired"
             else { return nil }
             return .init(

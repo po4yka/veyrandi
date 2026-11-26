@@ -201,7 +201,7 @@ struct NativeAICatalogTests {
     }
 
     @Test func anthropicCatalogKeepsStructuredModelsAndMarksRetention() throws {
-        let structured = ["structured_outputs": true]
+        let structured = ["structured_outputs": ["supported": true]]
         let value: [String: Any] = [
             "data": [
                 [
@@ -209,7 +209,8 @@ struct NativeAICatalogTests {
                     "capabilities": structured,
                 ],
                 ["id": "claude-fable-5-1", "display_name": "Claude Fable 5.1", "capabilities": structured],
-                ["id": "claude-2", "capabilities": ["structured_outputs": false]],
+                ["id": "claude-unreported", "capabilities": [:]],
+                ["id": "claude-2", "capabilities": ["structured_outputs": ["supported": false]]],
             ],
             "has_more": true, "last_id": "claude-2",
         ]
@@ -222,7 +223,8 @@ struct NativeAICatalogTests {
     @Test func clientPagesTheAnthropicCatalog() async throws {
         func page(_ id: String, more: Bool) -> SecureHTTPResponse {
             json([
-                "data": [["id": id, "capabilities": ["structured_outputs": true]]], "has_more": more, "last_id": id,
+                "data": [["id": id, "capabilities": ["structured_outputs": ["supported": true]]]],
+                "has_more": more, "last_id": id,
             ])
         }
         let pages = [page("claude-haiku-5-5", more: true), page("claude-sonnet-5-5", more: false)]

@@ -41,7 +41,9 @@ private func scripted(
     return (NativeAIClient(transport: transport, keys: store) { _ in }, transport, store)
 }
 
-private func structured(_ id: String) -> [String: Any] { ["id": id, "capabilities": ["structured_outputs": true]] }
+private func structured(_ id: String) -> [String: Any] {
+    ["id": id, "capabilities": ["structured_outputs": ["supported": true]]]
+}
 
 struct NativeAIClientTransportTests {
     @Test(arguments: [
@@ -249,8 +251,11 @@ struct AnthropicMessagesAdapterBehaviorTests {
         let retired = try adapter.parseCatalog(
             json([
                 "data": [
-                    ["id": "claude-3", "lifecycle": "retired", "capabilities": ["structured_outputs": true]],
-                    ["capabilities": ["structured_outputs": true]],
+                    [
+                        "id": "claude-3", "lifecycle": "retired",
+                        "capabilities": ["structured_outputs": ["supported": true]],
+                    ],
+                    ["capabilities": ["structured_outputs": ["supported": true]]],
                 ]
             ]))
         #expect(retired.models.isEmpty)
