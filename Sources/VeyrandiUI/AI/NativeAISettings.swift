@@ -283,6 +283,9 @@
             .autocorrectionDisabled()
             .textContentType(.password)
             .accessibilityIdentifier("native.ai.key.field")
+            Text.shell("This key will be sent to \(provider.apiHost) for verification.")
+                .font(.footnote)
+                .accessibilityIdentifier("native.ai.key.destination")
             Button {
                 Task {
                     if await session.connect(key: key, provider: provider) { key = ""; replacing = false }
@@ -400,6 +403,7 @@
         private static var messages: [NativeAIFailure: LocalizedStringKey] {
             [
                 .missingKey: "Add a key first.",
+                .keyProviderMismatch: "This key belongs to another provider. Check the selected provider.",
                 .keyRejected: "The provider did not accept the key. Check it and try again.",
                 .permissionDenied: "The provider did not accept the key. Check it and try again.",
                 .creditExhausted: "The credit of this account is used up. Add credit with the provider.",

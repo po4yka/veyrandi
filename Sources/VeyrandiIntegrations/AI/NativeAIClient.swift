@@ -91,7 +91,7 @@ public actor NativeAIClient: NativeAIService {
         -> NativeAIAccountFacts
     {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
+        try Self.validate(key, for: provider)
         let adapter = Self.adapter(provider)
         let facts = try adapter.parseAccount(
             await send(adapter.accountRequest(key: key), adapter: adapter, retry: false), key: key)
@@ -139,10 +139,26 @@ public actor NativeAIClient: NativeAIService {
         let response = try await send(
             adapter.exchangeRequest(code: code, verifier: verifier), adapter: adapter, retry: false, checked: false)
         let key = try adapter.parseExchange(response)
+        try Self.validate(key, for: .openRouter)
         try await keys.save(key, for: .openRouter, handle: handle)
         let account = try? await send(adapter.accountRequest(key: key), adapter: adapter, retry: false)
         return account.flatMap { try? adapter.parseAccount($0, key: key) }
             ?? .init(suffix: OpenRouterChatAdapter.suffix(key))
+    }
+
+    private static func validate(_ key: String, for provider: NativeAIProvider) throws {
+        guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
+        let owner: NativeAIProvider
+        if key.hasPrefix("sk-ant-") {
+            owner = .anthropic
+        } else if key.hasPrefix("sk-or-") {
+            owner = .openRouter
+        } else if ["sk-proj-", "sk-svcacct-", "sk-admin-"].contains(where: key.hasPrefix) {
+            owner = .openAI
+        } else {
+            return
+        }
+        guard provider == owner else { throw NativeAIFailure.keyProviderMismatch }
     }
 
     private func storedKey(_ provider: NativeAIProvider, matching handle: UUID? = nil) async throws -> String {

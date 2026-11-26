@@ -144,6 +144,30 @@ struct NativeAIClientKeyTests {
         #expect(await keys.key(for: .anthropic) == nil)
     }
 
+    @Test(arguments: [
+        (NativeAIProvider.anthropic, "sk-ant-fixture"), (.openAI, "sk-proj-fixture"),
+        (.openAI, "sk-svcacct-fixture"), (.openAI, "sk-admin-fixture"), (.openRouter, "sk-or-v1-fixture"),
+    ])
+    func knownForeignKeyNeverLeavesTheDevice(owner: NativeAIProvider, key: String) async {
+        for provider in NativeAIProvider.allCases where provider != owner {
+            let (client, transport, keys) = scripted([], keys: [:])
+            await #expect(throws: NativeAIFailure.keyProviderMismatch) {
+                try await client.connect(key: " " + key + " ", provider: provider, handle: UUID())
+            }
+            #expect(await transport.recorded().isEmpty)
+            #expect(await keys.key(for: provider) == nil)
+        }
+    }
+
+    @Test(arguments: NativeAIProvider.allCases)
+    func unrecognizedFormatIsVerifiedOnlyAtTheDisplayedHost(provider: NativeAIProvider) async throws {
+        let (client, transport, _) = scripted([json([:], status: 401)], keys: [:])
+        await #expect(throws: NativeAIFailure.keyRejected) {
+            try await client.connect(key: "future-format-0042", provider: provider, handle: UUID())
+        }
+        #expect(await transport.recorded().map { $0.url.host() } == [provider.apiHost])
+    }
+
     @Test func acceptedAnthropicKeyIsCheckedWithAFreeModelRead() async throws {
         let (client, transport, keys) = scripted(
             [json(["data": [structured("claude-haiku-5-5")], "has_more": false])], keys: [:])

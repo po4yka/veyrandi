@@ -101,7 +101,8 @@ extension CloudAnalysisModel {
 extension NativeAnalysisFailure {
     private static let cloud: [NativeAIFailure: NativeAnalysisFailure] = [
         .missingKey: .cloudNotConfigured, .keyStoreUnavailable: .cloudNotConfigured,
-        .keyRejected: .keyRejected, .permissionDenied: .keyRejected, .signInFailed: .keyRejected,
+        .keyRejected: .keyRejected, .keyProviderMismatch: .keyRejected, .permissionDenied: .keyRejected,
+        .signInFailed: .keyRejected,
         .creditExhausted: .creditExhausted, .spendLimit: .creditExhausted,
         .rateLimited: .rateLimited, .overloaded: .rateLimited, .timedOut: .timedOut, .connectionLost: .timedOut,
         .offline: .offline,
@@ -168,7 +169,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             return fresh
         } catch let failure as NativeAIFailure {
             switch failure {
-            case .keyRejected, .permissionDenied, .missingKey: throw .keyRejected
+            case .keyRejected, .keyProviderMismatch, .permissionDenied, .missingKey: throw .keyRejected
             case .keyStoreUnavailable: throw .cloudNotConfigured
             case .cancelled: throw .cancelled
             default: throw .modelListOutdated

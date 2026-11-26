@@ -10,6 +10,14 @@ public enum NativeAIProvider: String, CaseIterable, Hashable, Sendable, Codable 
 
     public var route: ServiceRoute { self == .openRouter ? .providerHosted : .direct }
 
+    public var apiHost: String {
+        switch self {
+        case .openAI: "api.openai.com"
+        case .anthropic: "api.anthropic.com"
+        case .openRouter: "openrouter.ai"
+        }
+    }
+
     public var countsTokens: Bool { self != .openRouter }
 
     public var name: String {

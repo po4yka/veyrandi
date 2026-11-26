@@ -80,7 +80,7 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
     }
 
     func accountRequest(key: String) throws -> SecureHTTPRequest {
-        .init(url: try Self.url("https://openrouter.ai/api/v1/key"), headers: headers(key))
+        .init(url: try Self.url("https://\(provider.apiHost)/api/v1/key"), headers: headers(key))
     }
 
     func parseAccount(_ response: SecureHTTPResponse, key: String) throws -> NativeAIAccountFacts {

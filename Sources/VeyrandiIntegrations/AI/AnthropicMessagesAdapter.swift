@@ -90,7 +90,7 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
     }
 
     func accountRequest(key: String) throws -> SecureHTTPRequest {
-        guard let url = URL(string: "https://api.anthropic.com/v1/models?limit=1") else {
+        guard let url = URL(string: "https://\(provider.apiHost)/v1/models?limit=1") else {
             throw NativeAIFailure.requestRejected
         }
         return .init(url: url, headers: headers(key))

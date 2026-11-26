@@ -81,7 +81,7 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     }
 
     func catalogRequest(key: String, after cursor: String?) throws -> SecureHTTPRequest {
-        .init(url: try Self.url("https://api.openai.com/v1/models"), headers: headers(key))
+        .init(url: try Self.url("https://\(provider.apiHost)/v1/models"), headers: headers(key))
     }
 
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {

@@ -91,7 +91,8 @@ public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
 
     public init(_ failure: NativeAIFailure) {
         switch failure {
-        case .missingKey, .keyRejected, .permissionDenied, .keyStoreUnavailable, .signInFailed: self = .cloudKeyRejected
+        case .missingKey, .keyRejected, .keyProviderMismatch, .permissionDenied, .keyStoreUnavailable, .signInFailed:
+            self = .cloudKeyRejected
         case .creditExhausted, .spendLimit: self = .cloudCredit
         case .rateLimited, .overloaded: self = .cloudRateLimited
         case .timedOut: self = .cloudTimedOut
