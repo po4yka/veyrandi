@@ -133,7 +133,7 @@ struct NativeSyncIdentityTests {
         let changed = NativeSyncCommand(
             operationID: original.operationID, order: original.order, committedAt: original.committedAt,
             payload: Data([1]))
-        for (page, held) in [([original, changed], []), ([original], [changed])] {
+        for (page, held) in [([original, changed], []), ([original], [changed]), ([], [original, changed])] {
             await #expect(throws: NativeSyncError.operationConflict) {
                 _ = try await target.ledger.merge(page, held: held, spaceID: records.space)
             }

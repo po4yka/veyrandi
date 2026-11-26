@@ -93,7 +93,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let current = try load(context)
         let local = try Self.syncCommands(current.book, orders: current.record?.orders)
         let retained = try Self.heldCommands(current.record?.rejectedCommands)
-        let held = Self.unique(held + retained)
+        let held = held + retained
         if let merged = try mergeSnapshot(incoming, held: held, local: local, current: current, in: context) {
             return merged
         }
@@ -106,7 +106,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let fresh = Self.unique(incoming.filter { !known.contains($0.operationID) }).sorted(
             by: NativeSyncCommand.precedes)
         guard !fresh.isEmpty else {
-            return .init(held: held.filter { !known.contains($0.operationID) }, replayed: false)
+            return .init(held: Self.unique(held.filter { !known.contains($0.operationID) }), replayed: false)
         }
         let freshIDs = Set(fresh.map(\.operationID))
         let retry = held.filter { !known.contains($0.operationID) && !freshIDs.contains($0.operationID) }
