@@ -45,6 +45,10 @@ enum NativeRestoreStagingDisk {
             throw DomainValidationError.conflict
         }
         for file in files {
+            if file.lastPathComponent == NativeLocalBookStore.attachments.rawValue {
+                try requireDirectory(file)
+                continue
+            }
             let values = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
             guard values.isRegularFile == true, values.isSymbolicLink == false else {
                 throw DomainValidationError.conflict

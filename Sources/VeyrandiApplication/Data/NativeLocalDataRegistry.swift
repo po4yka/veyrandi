@@ -56,13 +56,14 @@ public enum NativeLocalBookStore: String, CaseIterable, Sendable {
     case overview = "overview.sqlite"
     case purchases = "purchase-decisions.sqlite"
     case life = "life-tools.sqlite"
-    case attachments = "attachments.sqlite"
+    case attachments = "attachments.store"
 
     public static let restored: [Self] = [.ledger, .overview, .purchases, .life, .attachments]
     public static let importedSourcesFilename = "imported-sources.json"
 
     public static func files(of store: URL) -> [URL] {
-        [store, URL(fileURLWithPath: store.path + "-wal"), URL(fileURLWithPath: store.path + "-shm")]
+        if store.lastPathComponent == Self.attachments.rawValue { return [store] }
+        return [store, URL(fileURLWithPath: store.path + "-wal"), URL(fileURLWithPath: store.path + "-shm")]
     }
 }
 

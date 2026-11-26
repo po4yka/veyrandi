@@ -14,7 +14,7 @@ final class StoredAttachment {
     var byteCount: Int
     var checksum: String
     var createdAt: Date
-    var body: Data
+    @Attribute(.externalStorage) var body: Data
 
     init(_ value: NativeAttachment, body: Data) {
         id = value.attachment.id.rawValue; ownerKind = value.owner.kind; ownerID = value.owner.rawID
@@ -41,13 +41,21 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         gate = LedgerStoreGate.forStore(storeURL)
         self.spaceID = spaceID
         let schema = Schema([StoredAttachment.self, RetiredAttachmentOwner.self])
-        let configuration = ModelConfiguration(
-            "Attachments", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
         let gate = gate
         container = try gate.criticalSection.withLock { _ in
             try gate.requireActive(spaceID: spaceID)
+            if storageAllowsSave {
+                try NativeBookDirectory.create(storeURL, withParents: true)
+            }
+            guard try storeURL.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else {
+                throw DomainValidationError.scopeMismatch
+            }
+            let database = storeURL.appending(path: "attachments.sqlite")
+            let configuration = ModelConfiguration(
+                "Attachments", schema: schema, url: database,
+                allowsSave: storageAllowsSave, cloudKitDatabase: .none)
             let opened = try ModelContainer(for: schema, configurations: [configuration])
-            if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: storeURL) }
+            if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: database) }
             return opened
         }
     }
@@ -56,10 +64,11 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         try gate.criticalSection.withLock { _ in
             try gate.requireActive(spaceID: spaceID)
             let id = owner.rawID, kind = owner.kind
-            let rows = try makeContext().fetch(
-                FetchDescriptor<StoredAttachment>(
-                    predicate: #Predicate { $0.ownerID == id && $0.ownerKind == kind },
-                    sortBy: [SortDescriptor(\.createdAt)]))
+            var descriptor = FetchDescriptor<StoredAttachment>(
+                predicate: #Predicate { $0.ownerID == id && $0.ownerKind == kind },
+                sortBy: [SortDescriptor(\.createdAt)])
+            descriptor.propertiesToFetch = Self.metadataProperties
+            let rows = try makeContext().fetch(descriptor)
             return try rows.map(value)
         }
     }
@@ -127,9 +136,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         try gate.criticalSection.withLock { _ in
             try gate.requireActive(spaceID: spaceID)
             var descriptor = FetchDescriptor<StoredAttachment>()
-            descriptor.propertiesToFetch = [
-                \.id, \.ownerKind, \.ownerID, \.blobReference, \.contentType, \.byteCount, \.checksum, \.createdAt,
-            ]
+            descriptor.propertiesToFetch = Self.metadataProperties
             let rows = try makeContext().fetch(descriptor)
                 .filter { row in try owners.contains(NativeAttachmentOwner(kind: row.ownerKind, id: row.ownerID)) }
                 .sorted { $0.id.uuidString < $1.id.uuidString }
@@ -160,6 +167,10 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
                 throw LedgerPersistenceError.invalidArchive
             }
         }
+    }
+
+    private static var metadataProperties: [PartialKeyPath<StoredAttachment>] {
+        [\.id, \.ownerKind, \.ownerID, \.blobReference, \.contentType, \.byteCount, \.checksum, \.createdAt]
     }
 
     nonisolated private func makeContext() -> ModelContext {

@@ -12,6 +12,30 @@ struct SwiftDataAttachmentStoreTests {
         return (try SwiftDataAttachmentStore(storeURL: url, spaceID: SpaceID()), folder)
     }
 
+    @Test func largeDocumentLivesInTheBookAttachmentDirectoryAndItsMetadataSurvivesReopening() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: NativeLocalBookStore.attachments.rawValue)
+        let space = SpaceID()
+        let owner = NativeAttachmentOwner.event(.init())
+        let separate = NativeAttachmentOwner.event(.init())
+        let store = try SwiftDataAttachmentStore(storeURL: url, spaceID: space)
+        let body = Data(repeating: 0xA5, count: 2 * 1024 * 1024)
+        let item = try await store.add(body, contentType: NativeAttachmentContent.pdf, to: owner, at: Date())
+        _ = try await store.add(Data([1, 2, 3]), contentType: NativeAttachmentContent.jpeg, to: separate, at: Date())
+        let reopened = try SwiftDataAttachmentStore(storeURL: url, spaceID: space)
+        #expect(try await reopened.attachments(for: owner) == [item])
+        let descriptors = try await reopened.archivedAttachments(of: [owner], includingContent: false)
+        #expect(descriptors.map(\.attachment) == [item])
+        #expect(try #require(descriptors.first).content == nil)
+        #expect(try await reopened.content(of: item.id) == body)
+        let enumerator = try #require(
+            FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.fileSizeKey]))
+        let files = enumerator.compactMap { $0 as? URL }
+        let external = try files.filter { try $0.resourceValues(forKeys: [.fileSizeKey]).fileSize == body.count }
+        #expect(try external.contains { try Data(contentsOf: $0) == body })
+    }
+
     @Test func photoIsKeptWithItsRecordAndRemovedOnRequest() async throws {
         let (store, folder) = try store()
         defer { try? FileManager.default.removeItem(at: folder) }
