@@ -141,7 +141,10 @@ before selecting automatic sync or a separate transport adapter.
 
 The sync unit is one accepted ledger command, encrypted as described in
 [security and recovery](security-and-recovery.md). Sync is off by default and
-per book. Saving a record never waits for iCloud; a row shows "Waiting to sync"
+per book. A large command uses a CloudKit asset on the same record. Its ciphertext
+has the same authenticated header as an inline command. The ledger transaction
+retains rejected command bodies before the device advances its sync cursor.
+Saving a record never waits for iCloud; a row shows "Waiting to sync"
 until iCloud acknowledges its command. The app syncs when it becomes active,
 after a save, and every two minutes while it is active.
 

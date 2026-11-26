@@ -92,6 +92,8 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let context = makeContext()
         let current = try load(context)
         let local = try Self.syncCommands(current.book, orders: current.record?.orders)
+        let retained = try Self.heldCommands(current.record?.rejectedCommands)
+        let held = Self.unique(held + retained)
         if let merged = try mergeSnapshot(incoming, held: held, local: local, current: current, in: context) {
             return merged
         }
@@ -103,7 +105,9 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         try NativeSyncPayloadWire.requireConsistentReceipts(local: local, held: held, incoming: incoming)
         let fresh = Self.unique(incoming.filter { !known.contains($0.operationID) }).sorted(
             by: NativeSyncCommand.precedes)
-        guard !fresh.isEmpty else { return .init(rejected: held.map(\.operationID), replayed: false) }
+        guard !fresh.isEmpty else {
+            return .init(held: held.filter { !known.contains($0.operationID) }, replayed: false)
+        }
         let freshIDs = Set(fresh.map(\.operationID))
         let retry = held.filter { !known.contains($0.operationID) && !freshIDs.contains($0.operationID) }
         let sortsLast =
@@ -127,11 +131,12 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         var orders = Dictionary(uniqueKeysWithValues: local.map { ($0.operationID, $0.order) })
         for command in fresh + retry { orders[command.operationID] = command.order }
         let journal = Set(result.book.journal.map(\.command.identity.operationID))
+        let unresolved = Self.unresolved(result.rejected, in: local + fresh + retry)
         try save(
             result.book, replacing: current.book, orders: orders.filter { journal.contains($0.key) },
-            record: current.record,
+            record: current.record, held: unresolved,
             identity: identity, isNew: current.identity == nil, in: context)
-        return .init(rejected: result.rejected, replayed: !appendable)
+        return .init(held: unresolved, replayed: !appendable)
     }
 
     nonisolated private func mergeSnapshot(
@@ -150,18 +155,21 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let result = try Self.project(basis, local: local, incoming: incoming, held: held)
         let replaced = basis.contents != snapshot
         let replayed = replaced || !result.book.journal.starts(with: current.book.journal)
-        if result.book != current.book || replaced {
+        let unresolved = Self.unresolved(result.rejected, in: local + pending)
+        let stored = try Self.heldCommands(current.record?.rejectedCommands)
+        if result.book != current.book || replaced || stored != unresolved {
             let identity = current.identity ?? makeIdentity()
             if replayed { identity.accessGeneration += 1 }
             try save(
-                result.book, replacing: current.book, orders: result.orders, record: current.record,
+                result.book, replacing: current.book, orders: result.orders, record: current.record, held: unresolved,
                 identity: identity, isNew: current.identity == nil, in: context, snapshot: basis.contents)
         }
-        return .init(rejected: result.rejected, replayed: replayed)
+        return .init(held: unresolved, replayed: replayed)
     }
 
     nonisolated private func save(  // swiftlint:disable:this function_parameter_count
         _ book: LedgerBook, replacing old: LedgerBook, orders: [UUID: UInt64], record: StoredLedgerHead?,
+        held: [NativeSyncCommand],
         identity: StoredLocalLedgerIdentity, isNew: Bool, in context: ModelContext, snapshot: Data? = nil
     ) throws {
         let header = record ?? StoredLedgerHead(spaceID: spaceID.rawValue)
@@ -171,6 +179,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         try LedgerRows.write(book, replacing: old, header: header, in: context)
         header.orders = try Self.encode(orders)
         header.newestOrder = orders.values.max() ?? 0
+        header.rejectedCommands = try JSONEncoder().encode(held)
         do {
             try Task.checkCancellation()
             try context.save()
@@ -183,6 +192,16 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
 }
 
 extension SwiftDataLedgerRepository {
+    private static func unresolved(_ ids: [UUID], in commands: [NativeSyncCommand]) -> [NativeSyncCommand] {
+        let rejected = Set(ids)
+        return unique(commands).filter { rejected.contains($0.operationID) }.sorted(by: NativeSyncCommand.precedes)
+    }
+
+    static func heldCommands(_ data: Data?) throws -> [NativeSyncCommand] {
+        guard let data, !data.isEmpty else { return [] }
+        return try JSONDecoder().decode([NativeSyncCommand].self, from: data)
+    }
+
     static func syncCommands(_ book: LedgerBook, orders stored: Data?) throws -> [NativeSyncCommand] {
         let known = try orders(stored, journal: book.journal)
         return try book.journal.map { record in

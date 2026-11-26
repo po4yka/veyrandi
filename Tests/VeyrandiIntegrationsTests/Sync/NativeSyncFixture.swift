@@ -26,17 +26,23 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     private var onUpload: (@Sendable () async -> Void)?
     func observeDelete(_ observer: @escaping @Sendable () async -> Void) { onDelete = observer }
     func observeUpload(_ observer: @escaping @Sendable () async -> Void) { onUpload = observer }
-    func deleteCloudCopy(spaceID: SpaceID) async throws {
+    func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
         deleteRequests += 1
         await onDelete?()
+        guard account == target.account else { throw NativeSyncCopyFailure.denied }
+        guard key?.generation == target.generation else { return }
         if deleteFailures.isEmpty || deleteLandsBeforeFailure {
             hasZone = false; key = nil; envelopes = [:]
         }
         if !deleteFailures.isEmpty { throw deleteFailures.removeFirst() }
     }
-    func holdsCloudCopy(spaceID: SpaceID) throws -> Bool {
+    func removeCurrentCopy(spaceID: SpaceID) async throws {
+        guard let key else { throw NativeSyncError.notEnabled }
+        try await deleteCloudCopy(spaceID: spaceID, target: .init(account: account, generation: key.generation))
+    }
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) throws -> Bool {
         if let holdsFailure { throw holdsFailure }
-        return hasZone
+        return hasZone && key?.generation == target.generation
     }
     private(set) var account = "account-a"
     func signIn(_ value: String) { account = value }

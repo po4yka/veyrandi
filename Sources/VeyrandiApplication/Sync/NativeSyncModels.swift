@@ -66,6 +66,7 @@ extension NativeSyncRecoveryKit: CustomStringConvertible, CustomDebugStringConve
 }
 
 public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
+    public var generation: String { salt.map { String(format: "%02x", $0) }.joined() }
     public let salt: Data
     public let sealed: Data
     public init(salt: Data, sealed: Data) {
@@ -96,14 +97,16 @@ public struct NativeSyncHeader: Hashable, Sendable {
 }
 
 public struct NativeSyncEnvelope: Hashable, Sendable {
-    public static let maximumSize = 700_000
+    public static let inlineLimit = 700_000
     public let header: NativeSyncHeader
     public let sealed: Data
     public let creator: String?
     public let writer: String?
 
     public init(header: NativeSyncHeader, sealed: Data, creator: String? = nil, writer: String? = nil) throws {
-        guard sealed.count <= Self.maximumSize else { throw NativeSyncError.damaged }
+        guard header.format == NativeSyncHeader.format || sealed.count <= Self.inlineLimit else {
+            throw NativeSyncError.damaged
+        }
         self.header = header
         self.sealed = sealed
         self.creator = creator
@@ -120,7 +123,7 @@ public struct NativeSyncEnvelope: Hashable, Sendable {
     public static func unreadable(header: NativeSyncHeader) -> Self { .init(unchecked: header) }
 }
 
-public struct NativeSyncCommand: Hashable, Sendable {
+public struct NativeSyncCommand: Codable, Hashable, Sendable {
     public let operationID: UUID
     public let order: UInt64
     public let committedAt: Date
@@ -176,10 +179,11 @@ public struct NativeSyncConflictVersions: Hashable, Sendable {
 }
 
 public struct NativeSyncMerge: Hashable, Sendable {
-    public let rejected: [UUID]
+    public let held: [NativeSyncCommand]
+    public var rejected: [UUID] { held.map(\.operationID) }
     public let replayed: Bool
-    public init(rejected: [UUID], replayed: Bool) {
-        self.rejected = rejected
+    public init(held: [NativeSyncCommand], replayed: Bool) {
+        self.held = held
         self.replayed = replayed
     }
 }
@@ -282,7 +286,15 @@ public struct NativeSyncState: Hashable, Sendable {
     }
 }
 
+public struct NativeCloudCopyTarget: Codable, Hashable, Sendable {
+    public let account: String
+    public let generation: String
+    public init(account: String, generation: String) { self.account = account; self.generation = generation }
+}
+
 public protocol NativeSyncStateStore: Sendable {
+    func copyTarget(spaceID: SpaceID) async throws -> NativeCloudCopyTarget?
+    func setCopyTarget(_ target: NativeCloudCopyTarget?, spaceID: SpaceID) async throws
     func read(spaceID: SpaceID) async throws -> NativeSyncState?
     func save(_ state: NativeSyncState, spaceID: SpaceID) async throws
     func remove(spaceID: SpaceID, deletingBook: Bool) async throws
@@ -326,8 +338,8 @@ public protocol NativeSyncTransport: Sendable {
     func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) async throws
     func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID>
     func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?)
-    func deleteCloudCopy(spaceID: SpaceID) async throws
-    func holdsCloudCopy(spaceID: SpaceID) async throws -> Bool
+    func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool
 }
 
 public enum NativeRecordAuthor {

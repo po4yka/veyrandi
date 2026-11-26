@@ -12,11 +12,13 @@ private actor CopiesCloud: NativeSyncTransport {
     func fail(_ values: [NativeSyncCopyFailure]) { failures = values }
     func accountAvailable() -> Bool { true }
     func accountIdentity() -> String? { "synthetic" }
-    func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? { nil }
+    func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? {
+        .init(salt: Data(repeating: 1, count: 32), sealed: Data([1]))
+    }
     func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) {}
     func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) -> Set<UUID> { [] }
     func fetch(spaceID: SpaceID, after token: Data?) -> (envelopes: [NativeSyncEnvelope], token: Data?) { ([], nil) }
-    func deleteCloudCopy(spaceID: SpaceID) throws {
+    func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) throws {
         deleteRequests += 1
         if !failures.isEmpty {
             let failure = failures.removeFirst()
@@ -25,7 +27,7 @@ private actor CopiesCloud: NativeSyncTransport {
         }
         holdsCopy = false
     }
-    func holdsCloudCopy(spaceID: SpaceID) -> Bool { holdsCopy }
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) -> Bool { holdsCopy }
 }
 
 private actor CopiesKeys: NativeSyncKeyStore {
@@ -38,6 +40,9 @@ private actor CopiesKeys: NativeSyncKeyStore {
 }
 
 private actor CopiesState: NativeSyncStateStore {
+    private var targets: [SpaceID: NativeCloudCopyTarget] = [:]
+    func copyTarget(spaceID: SpaceID) -> NativeCloudCopyTarget? { targets[spaceID] }
+    func setCopyTarget(_ target: NativeCloudCopyTarget?, spaceID: SpaceID) { targets[spaceID] = target }
     private var syncing: Set<SpaceID> = []
     func turnOn(_ spaceID: SpaceID) { syncing.insert(spaceID) }
     func read(spaceID: SpaceID) -> NativeSyncState? { syncing.contains(spaceID) ? .init() : nil }
@@ -187,7 +192,7 @@ struct NativeDataDeletionCopiesTests {
         let original = UUID()
         try await harness.copies.save(
             .init(
-                operationID: original, spaceID: SpaceID(), spaceName: "Synthetic", account: nil, iCloud: .waiting,
+                operationID: original, spaceID: SpaceID(), spaceName: "Synthetic", target: nil, iCloud: .waiting,
                 localSyncRemoved: false))
         let session = harness.session()
         await session.load()

@@ -20,7 +20,7 @@ extension NativeSharingService {
 
     func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws {
         guard let kit = try await services.keys.kit(spaceID: spaceID),
-            let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
+            let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
         else { return }
         let people = try await services.authority.participants(spaceID: spaceID)
         var departed: Set<UUID> = []

@@ -292,9 +292,9 @@ final class NativeSyncBookOpener {
 }
 
 actor NativeSyncSessionCloud: NativeSyncTransport {
-    func deleteCloudCopy(spaceID: SpaceID) {}
+    func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) {}
     func accountIdentity() -> String? { "synthetic" }
-    func holdsCloudCopy(spaceID: SpaceID) -> Bool { false }
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) -> Bool { false }
     let gate = NativeSyncSessionGate()
     private let cloud: NativeSyncTestCloud
     private var failure: (any Error)?
@@ -352,6 +352,8 @@ actor NativeSyncSessionGate {
 }
 
 struct NativeSyncFailingState: NativeSyncStateStore {
+    func copyTarget(spaceID: SpaceID) throws -> NativeCloudCopyTarget? { throw error }
+    func setCopyTarget(_ target: NativeCloudCopyTarget?, spaceID: SpaceID) throws { throw error }
     let error: any Error
 
     func read(spaceID: SpaceID) throws -> NativeSyncState? { throw error }

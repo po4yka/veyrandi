@@ -25,6 +25,7 @@ final class StoredLedgerHead {
     var token: UUID
     var purgeSnapshot: Data?
     var orders: Data
+    var rejectedCommands = Data()
     var newestOrder: UInt64
     var rowCount: Int
 

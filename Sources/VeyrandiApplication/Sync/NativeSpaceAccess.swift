@@ -21,6 +21,12 @@ public enum NativeSpaceAccessError: Error, Hashable, Sendable {
     case accessUnknown
 }
 
+public struct NativeSharedZone: Hashable, Sendable, Codable {
+    public let owner: String
+    public let name: String
+    public init(owner: String, name: String) { self.owner = owner; self.name = name }
+}
+
 public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
     public enum Standing: String, Hashable, Sendable, Codable { case active, removed, left }
 
@@ -37,7 +43,7 @@ public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
     public let memberID: UUID
     public let identityID: UUID
     public let issuedAt: Date
-    public let zoneOwner: String?
+    public let sharedZone: NativeSharedZone?
     public let invitationID: UUID?
     public var role: NativeSpaceRole
     public var standing: Standing
@@ -46,14 +52,15 @@ public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
     public var rotationPending: Bool
 
     public init(
-        spaceID: SpaceID, role: NativeSpaceRole, issuedAt: Date, zoneOwner: String? = nil, invitationID: UUID? = nil,
+        spaceID: SpaceID, role: NativeSpaceRole, issuedAt: Date, sharedZone: NativeSharedZone? = nil,
+        invitationID: UUID? = nil,
         memberID: UUID = UUID(), identityID: UUID = UUID()
     ) {
         spaceUUID = spaceID.rawValue
         self.memberID = memberID
         self.identityID = identityID
         self.issuedAt = issuedAt
-        self.zoneOwner = zoneOwner
+        self.sharedZone = sharedZone
         self.invitationID = invitationID
         self.role = role
         standing = .active
@@ -62,7 +69,7 @@ public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
     }
 
     public var spaceID: SpaceID { SpaceID(spaceUUID) }
-    public var isMember: Bool { zoneOwner != nil }
+    public var isMember: Bool { sharedZone != nil }
     public var canWrite: Bool { standing == .active && role != .viewer }
 
     func grant() throws -> (member: SpaceMember, grant: RoleGrant, revision: AccessRevision) {

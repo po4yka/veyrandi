@@ -38,7 +38,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         return try await mapped {
             try await reconcileGrants(spaceID: spaceID, at: instant)
             let everyone = try await services.authority.participants(spaceID: spaceID)
-            let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
+            let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
             let kit = try await services.keys.kit(spaceID: spaceID)
             let invitations = (directory?.grants ?? [:]).compactMap { id, grant -> NativeSharingOverview.Invitation? in
                 guard let kit, let opened = openOwnerPart(grant, id: id, kit: kit),
@@ -97,7 +97,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         let kit = try await ownerKit(spaceID)
         try await mapped {
             guard
-                let grant = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)?
+                let grant = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)?
                     .grants[invitationID], let opened = openOwnerPart(grant, id: invitationID, kit: kit)
             else { return }
             let accepted = try await services.authority.participants(spaceID: spaceID)
@@ -134,7 +134,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                 try services.access.read(spaceID: spaceID) ?? .init(spaceID: spaceID, role: .owner, issuedAt: instant)
             record.rotationPending = true
             try services.access.save(record)
-            let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
+            let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
             let grants = (directory?.grants ?? [:]).filter { id, grant in
                 openOwnerPart(grant, id: id, kit: kit)?.participantID == participantID
             }
@@ -160,9 +160,9 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             throw NativeSharingError.alreadyJoined
         }
         let preview = try await preview(link, at: instant)
-        let zoneOwner = try await mapped { try await services.authority.accept(shareURL: link.shareURL) }
+        let sharedZone = try await mapped { try await services.authority.accept(shareURL: link.shareURL) }
         do {
-            let directory = try await services.authority.directory(spaceID: link.spaceID, zoneOwner: zoneOwner)
+            let directory = try await services.authority.directory(spaceID: link.spaceID, sharedZone: sharedZone)
             guard let grant = directory?.grants[link.invitationID] else { throw NativeSharingError.revoked }
             let terms = try openTerms(
                 grant, secret: link.secret, spaceID: link.spaceID, invitationID: link.invitationID)
@@ -172,7 +172,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             let key = try open(base, with: link.secret)
             try services.access.save(
                 .init(
-                    spaceID: link.spaceID, role: preview.role, issuedAt: instant, zoneOwner: zoneOwner,
+                    spaceID: link.spaceID, role: preview.role, issuedAt: instant, sharedZone: sharedZone,
                     invitationID: link.invitationID))
             do {
                 try await services.keys.save(key, kit: link.secret)
@@ -193,7 +193,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                 throw error
             }
         } catch {
-            try? await services.authority.leave(spaceID: link.spaceID, zoneOwner: zoneOwner)
+            try? await services.authority.leave(spaceID: link.spaceID, sharedZone: sharedZone)
             throw map(error)
         }
     }
@@ -202,10 +202,11 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
 
 extension NativeSharingService {
     public func leave(spaceID: SpaceID, at instant: Date) async throws {
-        guard var record = try readAccess(spaceID), let zoneOwner = record.zoneOwner, record.standing == .active else {
+        guard var record = try readAccess(spaceID), let sharedZone = record.sharedZone, record.standing == .active
+        else {
             throw NativeSharingError.notAllowed
         }
-        try await mapped { try await services.authority.leave(spaceID: spaceID, zoneOwner: zoneOwner) }
+        try await mapped { try await services.authority.leave(spaceID: spaceID, sharedZone: sharedZone) }
         record.standing = .left
         record.generation += 1
         try services.access.save(record)
@@ -225,7 +226,7 @@ extension NativeSharingService {
             return true
         }
         guard record.standing != .left else { throw NativeSyncError.accessEnded }
-        guard let zoneOwner = record.zoneOwner else {
+        guard let sharedZone = record.sharedZone else {
             try await reconcileGrants(spaceID: spaceID, at: instant)
             if try services.access.read(spaceID: spaceID)?.rotationPending == true {
                 try await rotate(spaceID: spaceID, removing: [])
@@ -233,13 +234,14 @@ extension NativeSharingService {
             try await refreshOwnerKeys(spaceID: spaceID)
             return true
         }
-        return try await prepareMember(&record, zoneOwner: zoneOwner, at: instant)
+        return try await prepareMember(&record, sharedZone: sharedZone, at: instant)
     }
 
     private func prepareMember(
-        _ record: inout NativeSpaceAccessRecord, zoneOwner: String, at instant: Date
+        _ record: inout NativeSpaceAccessRecord, sharedZone: NativeSharedZone, at instant: Date
     ) async throws -> Bool {
-        guard let role = try await services.authority.currentRole(spaceID: record.spaceID, zoneOwner: zoneOwner) else {
+        guard let role = try await services.authority.currentRole(spaceID: record.spaceID, sharedZone: sharedZone)
+        else {
             if record.standing == .active {
                 record.change = .init(previousRole: record.role, changedAt: instant)
                 record.standing = .removed
@@ -255,15 +257,15 @@ extension NativeSharingService {
             record.generation += 1
             try services.access.save(record)
         }
-        try await refreshMemberKeys(record, zoneOwner: zoneOwner)
+        try await refreshMemberKeys(record, sharedZone: sharedZone)
         return record.canWrite
     }
 
     public func isMember(spaceID: SpaceID) throws -> Bool { try readAccess(spaceID)?.isMember ?? false }
 
     public func refreshKeys(spaceID: SpaceID) async throws {
-        if let record = try services.access.read(spaceID: spaceID), let zoneOwner = record.zoneOwner {
-            try await refreshMemberKeys(record, zoneOwner: zoneOwner)
+        if let record = try services.access.read(spaceID: spaceID), let sharedZone = record.sharedZone {
+            try await refreshMemberKeys(record, sharedZone: sharedZone)
         } else {
             try await refreshOwnerKeys(spaceID: spaceID)
         }
@@ -273,7 +275,7 @@ extension NativeSharingService {
         _ spaceID: SpaceID, _ change: (inout NativeShareDirectory) async throws -> Void
     ) async throws {
         for attempt in 0..<4 {
-            var directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil) ?? .init()
+            var directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil) ?? .init()
             try await change(&directory)
             do {
                 try await services.authority.saveDirectory(directory, spaceID: spaceID)
@@ -314,7 +316,7 @@ extension NativeSharingService {
 
     private func refreshOwnerKeys(spaceID: SpaceID) async throws {
         guard let kit = try await services.keys.kit(spaceID: spaceID),
-            let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
+            let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
         else { return }
         let known = try await services.keys.epochKeys(spaceID: spaceID)
         for (epoch, record) in directory.epochs where known[epoch] == nil {
@@ -323,9 +325,9 @@ extension NativeSharingService {
         }
     }
 
-    private func refreshMemberKeys(_ record: NativeSpaceAccessRecord, zoneOwner: String) async throws {
+    private func refreshMemberKeys(_ record: NativeSpaceAccessRecord, sharedZone: NativeSharedZone) async throws {
         guard let invitation = record.invitationID, let secret = try await services.keys.kit(spaceID: record.spaceID),
-            let directory = try await services.authority.directory(spaceID: record.spaceID, zoneOwner: zoneOwner),
+            let directory = try await services.authority.directory(spaceID: record.spaceID, sharedZone: sharedZone),
             let grant = directory.grants[invitation]
         else { return }
         let known = try await services.keys.epochKeys(spaceID: record.spaceID)

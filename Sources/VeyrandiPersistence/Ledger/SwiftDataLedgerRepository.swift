@@ -222,6 +222,15 @@ extension SwiftDataLedgerRepository {
         let orders = try Self.orders(header.orders, journal: old.journal).filter { surviving.contains($0.key) }
         let commands = try Self.syncCommands(old, orders: header.orders)
         let canSync = try Self.canRebuild(old, commands: commands, snapshot: header.purgeSnapshot)
+        let held = try Self.heldCommands(header.rejectedCommands)
+        let survivingHeld = held.filter { command in
+            guard !book.execution.purgedOperationIDs.contains(command.operationID) else { return false }
+            guard let decoded = try? NativeSyncPayloadWire.decode(command.payload, known: book.units) else {
+                return true
+            }
+            return !book.referencesPurgedEvent(decoded)
+        }
+        header.rejectedCommands = try JSONEncoder().encode(survivingHeld)
         header.purgeSnapshot = canSync ? try LedgerPurgeSyncSnapshot.encode(book, orders: orders) : nil
         header.orders = try Self.encode(orders)
         header.newestOrder = orders.values.max() ?? 0

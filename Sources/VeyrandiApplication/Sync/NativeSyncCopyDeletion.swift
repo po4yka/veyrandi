@@ -28,18 +28,19 @@ public struct NativeSyncCopyDeletion: Hashable, Sendable {
     public let operationID: UUID
     public let spaceID: SpaceID
     public let spaceName: String
-    public var account: String?
+    public let target: NativeCloudCopyTarget?
     public var iCloud: NativeSyncCopyOutcome
     public var localSyncRemoved: Bool
 
     public init(
-        operationID: UUID, spaceID: SpaceID, spaceName: String, account: String?, iCloud: NativeSyncCopyOutcome,
+        operationID: UUID, spaceID: SpaceID, spaceName: String, target: NativeCloudCopyTarget?,
+        iCloud: NativeSyncCopyOutcome,
         localSyncRemoved: Bool
     ) {
         self.operationID = operationID
         self.spaceID = spaceID
         self.spaceName = spaceName
-        self.account = account
+        self.target = target
         self.iCloud = iCloud
         self.localSyncRemoved = localSyncRemoved
     }
@@ -90,14 +91,23 @@ public actor NativeSyncCopyDeletionService {
         if let existing = try await services.store.all().first(where: { $0.operationID == operationID }) {
             return existing
         }
-        let isMember = (try? services.access?.read(spaceID: spaceID))??.isMember == true
+        let isMember = try services.access?.read(spaceID: spaceID)?.isMember == true
         let deleteCloudCopy = deleteCloudCopy && !isMember
-        let account = deleteCloudCopy ? (try? await services.transport.accountIdentity()) ?? nil : nil
+        let target = deleteCloudCopy ? try await reviewedTarget(spaceID) : nil
         let deletion = NativeSyncCopyDeletion(
-            operationID: operationID, spaceID: spaceID, spaceName: spaceName, account: account,
+            operationID: operationID, spaceID: spaceID, spaceName: spaceName, target: target,
             iCloud: deleteCloudCopy ? .waiting : .kept, localSyncRemoved: false)
         try await services.store.save(deletion)
         return deletion
+    }
+
+    private func reviewedTarget(_ spaceID: SpaceID) async throws -> NativeCloudCopyTarget {
+        if let enrolled = try await services.state.copyTarget(spaceID: spaceID) { return enrolled }
+        guard let account = try await services.transport.accountIdentity(),
+            let record = try await services.transport.keyRecord(spaceID: spaceID),
+            try await services.transport.accountIdentity() == account
+        else { throw NativeSyncCopyFailure.denied }
+        return .init(account: account, generation: record.generation)
     }
 
     public func cancel(operationID: UUID) async throws {
@@ -122,16 +132,16 @@ public actor NativeSyncCopyDeletionService {
         case .kept, .confirmed, .unknown: return try await keep(deletion)
         case .waiting, .denied, .otherAccount, .failed: break
         }
+        guard let target = deletion.target else { throw NativeSyncCopyFailure.denied }
         do {
             guard let current = try await services.transport.accountIdentity() else {
                 deletion.iCloud = .denied
                 return try await keep(deletion)
             }
-            guard deletion.account == nil || deletion.account == current else {
+            guard target.account == current else {
                 deletion.iCloud = .otherAccount
                 return try await keep(deletion)
             }
-            deletion.account = current
         } catch {
             deletion.iCloud = .waiting
             return try await keep(deletion)
@@ -139,8 +149,8 @@ public actor NativeSyncCopyDeletionService {
         deletion.iCloud = .unknown
         try await services.store.save(deletion)
         do {
-            try await services.transport.deleteCloudCopy(spaceID: receipt.deletedSpaceID)
-            deletion.iCloud = .confirmed
+            try await services.transport.deleteCloudCopy(spaceID: receipt.deletedSpaceID, target: target)
+            deletion.iCloud = try await services.transport.accountIdentity() == target.account ? .confirmed : .unknown
         } catch {
             deletion.iCloud = (error as? NativeSyncCopyFailure)?.outcome ?? .unknown
         }
@@ -152,12 +162,15 @@ public actor NativeSyncCopyDeletionService {
         defer { inFlight.remove(receipt.operationID) }
         guard var deletion = try await record(for: receipt) else { return nil }
         guard deletion.iCloud == .unknown else { return deletion }
-        guard try await services.transport.accountIdentity() == deletion.account else {
+        guard let target = deletion.target, try await services.transport.accountIdentity() == target.account else {
             throw NativeSyncCopyFailure.denied
         }
         deletion.iCloud =
-            try await services.transport.holdsCloudCopy(spaceID: receipt.deletedSpaceID)
+            try await services.transport.holdsCloudCopy(spaceID: receipt.deletedSpaceID, target: target)
             ? .waiting : .confirmed
+        guard try await services.transport.accountIdentity() == target.account else {
+            throw NativeSyncCopyFailure.denied
+        }
         return try await keep(deletion)
     }
 
@@ -174,6 +187,7 @@ public actor NativeSyncCopyDeletionService {
         do {
             try await services.keys.remove(spaceID: current.spaceID)
             try await services.state.remove(spaceID: current.spaceID, deletingBook: true)
+            try await services.state.setCopyTarget(nil, spaceID: current.spaceID)
             try services.access?.remove(spaceID: current.spaceID)
             deletion.localSyncRemoved = true
         } catch {}
