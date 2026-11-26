@@ -305,6 +305,7 @@ targets:
       - path: UITests/NativeActionReadinessObservation.swift
       - path: UITests/ShellSetupReadiness.swift
       - path: UITests/ShellMenuClosureObservation.swift
+      - path: UITests/ShellMenuDismissal.swift
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
       - path: Tests/VeyrandiShellTests/ShellMenuGeometry.swift
       - path: Tests/VeyrandiShellTests/ShellFrameContainment.swift
