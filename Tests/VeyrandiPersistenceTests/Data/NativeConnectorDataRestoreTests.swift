@@ -89,10 +89,28 @@ struct NativeConnectorDataRestoreTests {
                 source: read, connectors: active, inputs: captured.books[0].inputs, importedSources: [substituted])
         }
         try await repeatedRestore(captured, fixture: fixture, source: read, original: original)
-        let text = try #require(String(data: NativeDataArchiveCodec.encode(captured), encoding: .utf8))
-        #expect(text.contains("connectorBindings"))
-        #expect(!text.contains(try #require(authorized.connection.grant?.credentialHandle.uuidString)))
+        let encoded = try NativeDataArchiveCodec.encode(captured)
+        let handle = try #require(authorized.connection.grant?.credentialHandle.uuidString)
+        try verifyStoredBindings(in: encoded, mapping: mapping, excluding: handle)
         #expect(try await fixture.disk.repository.read(spaceID: fixture.space) == source)
+    }
+
+    private func verifyStoredBindings(in archive: Data, mapping: NativeDataConnectorBinding, excluding handle: String)
+        throws
+    {
+        let object = try #require(JSONSerialization.jsonObject(with: archive) as? [String: Any])
+        let books = try #require(object["books"] as? [[String: Any]])
+        let packed = try #require(books.first?["importedSources"] as? [String: Any])
+        let base64 = try #require(packed["data"] as? String)
+        let data = try #require(Data(base64Encoded: base64))
+        let history = try (data as NSData).decompressed(using: .lzfse) as Data
+        let sources = try #require(JSONSerialization.jsonObject(with: history) as? [String: [[String: Any]]])
+        let bindings = try #require(sources["sources"]?.first?["connectorBindings"] as? [[String: Any]])
+        #expect(bindings.count == 1)
+        #expect(bindings.first?["externalAccountID"] as? String == mapping.externalAccountID)
+        #expect(archive.range(of: Data(handle.utf8)) == nil)
+        #expect(history.range(of: Data(handle.utf8)) == nil)
+        #expect(history.range(of: Data("credentialHandle".utf8)) == nil)
     }
 
     private func repeatedRestore(
