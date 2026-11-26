@@ -3,9 +3,8 @@ import XCTest
 
 extension NativeEntryTests {
     func testAStreamedAnswerShowsProvisionalTextUntilTheCheck() async {
-        let app = launchShell(
+        let app = launchEntryShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-ai", "slowStream"])
-        await createFirstAccount(app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("aiAnalysis", in: app)
         app.buttons["native.ai.route.openai"].tap()

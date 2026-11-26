@@ -3,21 +3,7 @@ import XCTest
 @MainActor
 final class NativeEntrySettingsTests: XCTestCase {
     func testEntryModeAndScopedDefaultAreSavedBeforeUse() async {
-        let store = UUID().uuidString
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", store])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Default source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("0")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
+        let app = launchPreparedShell(NativeTestBook(currency: "EUR").account("Default source"), ShellLaunch.english)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("entryMode", in: app)

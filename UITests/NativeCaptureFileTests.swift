@@ -3,8 +3,7 @@ import XCTest
 
 extension NativeEntryTests {
     private func openFile(_ name: String) async -> XCUIApplication {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
         let method = app.shellElement("native.entry.capture.document")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
@@ -39,8 +38,7 @@ extension NativeEntryTests {
     }
 
     func testABankFileRepeatColumnCreatesTheTickedRepeatingPayment() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         selectShellRoot(.transactions, in: app)
         chooseRootMoreItem("native.transactions.import", in: app)
         let choose = app.buttons["native.import.choose"]

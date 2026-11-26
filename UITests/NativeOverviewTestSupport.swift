@@ -653,28 +653,10 @@ extension NativeOverviewTests {
             ready, "The same complete Overview input must stay above its keyboard with its original raw value.")
         return ready
     }
-
 }
 
 @MainActor
 extension NativeOverviewTests {
-    func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Overview source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("1000")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
-    }
-
     func revealTripLinkedRecord(_ row: XCUIElement, in app: XCUIApplication) -> Bool {
         let identifier = row.identifier, label = row.label, value = row.value as? String
         guard let value,

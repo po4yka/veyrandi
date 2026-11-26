@@ -3,9 +3,10 @@ import XCTest
 @MainActor
 final class NativeOverviewTests: XCTestCase {
     func testOverviewChartModeAndCustomizationSurviveRelaunch() async {
-        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(arguments)
-        await createAccount(app)
+        let store = UUID().uuidString
+        let arguments = ShellLaunch.english + ["-native-test-store", store]
+        let book = NativeTestBook(currency: "EUR").account("Overview source", opening: "1000")
+        let app = launchPreparedShell(book, store: store, ShellLaunch.english)
         let mode = app.segmentedControls["native.overview.mode"]
         XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout), "Overview must expose both real chart modes.")
         guard mode.exists else { return }

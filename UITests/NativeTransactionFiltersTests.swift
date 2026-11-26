@@ -3,10 +3,8 @@ import XCTest
 @MainActor
 final class NativeTransactionFiltersTests: XCTestCase {
     func testAmountTokenSummaryDayGroupAndHiddenMode() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app)
-        await addExpense("12.50", note: "Lunch note", in: app)
-        await addExpense("20.00", note: "Taxi note", in: app)
+        let app = launchPreparedShell(
+            .filterSource.expense("12.50", note: "Lunch note").expense("20.00", note: "Taxi note"), ShellLaunch.english)
         selectShellRoot(.transactions, in: app)
 
         let summary = app.shellElement("native.transactions.summary")
@@ -52,9 +50,7 @@ final class NativeTransactionFiltersTests: XCTestCase {
     }
 
     func testRecentSearchesRunAgainAndHideAmountsWhileHidden() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app)
-        await addExpense("12.50", note: "Lunch note", in: app)
+        let app = launchPreparedShell(.filterSource.expense("12.50", note: "Lunch note"), ShellLaunch.english)
         selectShellRoot(.transactions, in: app)
         submitSearch("Lunch", in: app)
         submitSearch("12.50", in: app)
@@ -80,9 +76,7 @@ final class NativeTransactionFiltersTests: XCTestCase {
     }
 
     func testDraftsBlockResumesAndCalendarDayAndPlannedRowsFilter() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app)
-        await addExpense("12.50", note: "Lunch note", in: app)
+        let app = launchPreparedShell(.filterSource.expense("12.50", note: "Lunch note"), ShellLaunch.english)
         app.shellElement("shell.toolbar.add").tap()
         app.shellElement("native.entry.manual").tap()
         chooseAccount(in: app)
@@ -148,48 +142,10 @@ final class NativeTransactionFiltersTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.transactions.token.state"].waitForExistence(timeout: shellTimeout))
     }
 
-    private func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Filter source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-
     private func chooseAccount(in app: XCUIApplication) {
         let account = app.shellElement("native.entry.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); app.buttons["Filter source · EUR"].tap()
-    }
-
-    private func addExpense(_ value: String, note text: String, in app: XCUIApplication) async {
-        app.shellElement("shell.toolbar.add").tap()
-        app.shellElement("native.entry.manual").tap()
-        chooseAccount(in: app)
-        let field = app.textFields["native.entry.amount"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText(value)
-        let inputDone = app.buttons["native.entry.inputDone"]
-        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout)); inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        let note = app.textFields["native.entry.note"]
-        showCoreControl(note, in: app, completeFrame: true)
-        note.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
-        note.typeText(text); inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        let save = app.buttons["native.entry.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
-        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
     }
 
     private func openFilters(in app: XCUIApplication) {
@@ -256,4 +212,8 @@ final class NativeTransactionFiltersTests: XCTestCase {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name; shot.lifetime = .keepAlways; add(shot)
     }
+}
+
+extension NativeTestBook {
+    static let filterSource = NativeTestBook(currency: "EUR").account("Filter source", opening: "500")
 }

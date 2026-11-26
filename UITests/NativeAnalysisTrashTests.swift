@@ -3,9 +3,8 @@ import XCTest
 
 extension NativeEntryTests {
     func testARunExportsWithItsDisclosureAndReturnsFromTrash() async {
-        let app = launchShell(
+        let app = launchEntryShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-analysis", "ready"])
-        await createFirstAccount(app)
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))

@@ -3,10 +3,7 @@ import XCTest
 @MainActor
 extension NativeRecordPageTests {
     func testSplitPartMovesMoneyToAnotherAccount() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createSecondAccount("Savings", in: app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.account("Savings", opening: "100").expense("60"))
         openFirstRecord(app)
         openMore(app, action: "native.transaction.split.open")
         let first = app.textFields["native.record.split.amount.0"]
@@ -35,9 +32,7 @@ extension NativeRecordPageTests {
     }
 
     func testRefundOfASplitPurchaseStartsWithItsShares() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.expense("60"))
         openFirstRecord(app)
         openMore(app, action: "native.transaction.split.open")
         let first = app.textFields["native.record.split.amount.0"]

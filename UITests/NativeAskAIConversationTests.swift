@@ -32,21 +32,8 @@ extension NativeEntryTests {
     }
 
     private func launchWithRecord() async -> XCUIApplication {
-        let arguments =
-            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-analysis", "ready"]
-        let app = launchShell(arguments)
-        await createFirstAccount(app)
-        app.shellElement("shell.toolbar.add").tap()
-        let method = app.shellElement("native.entry.capture.text")
-        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
-        method.tap()
-        app.buttons["native.capture.example"].tap()
-        app.buttons["native.capture.analyze"].tap()
-        let save = app.buttons["native.capture.save"]
-        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.capture.saved").waitForExistence(timeout: shellTimeout))
-        app.terminate(); app.launch()
+        let arguments = ShellLaunch.english + ["-native-test-analysis", "ready"]
+        let app = launchPreparedShell(.entrySource.capturedExample, arguments)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         return app
     }

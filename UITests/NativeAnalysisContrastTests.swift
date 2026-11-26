@@ -15,8 +15,9 @@ final class NativeAnalysisContrastTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-analysis", "ready"])
-        await createAccount(app, opening: opening)
+        let book = NativeTestBook(currency: "EUR").account("Synthetic contrast account", opening: "100.25")
+        let app = launchPreparedShell(book, arguments + ["-native-test-analysis", "ready"])
+        assertOpening(opening, in: app)
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
         show(app.shellElement("native.analysis.scope"), in: app)
@@ -138,17 +139,7 @@ final class NativeAnalysisContrastTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(ratio, 4.5, "Regular read-only text must meet the DESIGN.md floor.")
     }
 
-    private func createAccount(_ app: XCUIApplication, opening: String) async {
-        guard await chooseSetupCurrency("EUR", in: app) else { return }
-        let account = app.textFields["native.setup.account"]
-        account.tap(); account.typeText("Synthetic contrast account")
-        guard await typeSetupOpening(opening, in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        for _ in 0..<6 { if save.exists && save.isHittable { break }; app.swipeUp() }
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+    private func assertOpening(_ opening: String, in app: XCUIApplication) {
         let accountRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         revealNativeOverview(accountRow, in: app)

@@ -51,45 +51,10 @@ final class NativeTransactionsTests: XCTestCase {
     }
 
     func testSavedExpenseIsSearchableAndCorrectableWithoutLosingQuery() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Transactions source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setupSave = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        setupSave.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        app.shellElement("shell.toolbar.add").tap()
-        XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
-        app.shellElement("native.entry.manual").tap()
-        let account = app.shellElement("native.entry.account")
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap()
-        app.buttons["Transactions source · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText("12.50")
+        let book = NativeTestBook(currency: "EUR").account("Transactions source", opening: "500")
+            .expense("12.50", note: "Synthetic cafe")
+        let app = launchPreparedShell(book, ShellLaunch.english)
         let inputDone = app.buttons["native.entry.inputDone"]
-        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
-        inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        let note = app.textFields["native.entry.note"]
-        showCoreControl(note, in: app, completeFrame: true)
-        note.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
-        note.typeText("Synthetic cafe")
-        inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        app.shellElement("native.entry.save").tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
         app.shellRootControl(.transactions).tap()
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
         guard app.shellElement("native.transactions.results").exists else { return }

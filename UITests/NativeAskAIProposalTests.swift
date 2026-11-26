@@ -11,22 +11,7 @@ extension NativeEntryTests {
     private func launchWithRecordAndTag(_ extra: [String] = ["-native-test-analysis", "ready"]) async
         -> XCUIApplication
     {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString] + extra)
-        await createFirstAccount(app)
-        app.shellElement("shell.toolbar.add").tap()
-        let method = app.shellElement("native.entry.capture.text")
-        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
-        method.tap()
-        if app.buttons["native.capture.path.device"].waitForExistence(timeout: 2) {
-            app.buttons["native.capture.path.device"].tap()
-        }
-        app.buttons["native.capture.example"].tap()
-        app.buttons["native.capture.analyze"].tap()
-        let save = app.buttons["native.capture.save"]
-        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.capture.saved").waitForExistence(timeout: shellTimeout))
-        app.terminate(); app.launch()
+        let app = launchPreparedShell(.entrySource.capturedExample, ShellLaunch.english + extra)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("catalog", in: app)
