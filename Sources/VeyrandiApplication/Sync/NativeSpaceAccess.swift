@@ -99,10 +99,17 @@ public protocol NativeSpaceAccessStore: Sendable {
 
 public extension NativeSpaceAccessStore {
     func require(_ permission: SpacePermission, spaceID: SpaceID, at instant: Date) throws {
+        try require([permission], spaceID: spaceID, at: instant)
+    }
+
+    func require(_ permissions: Set<SpacePermission>, spaceID: SpaceID, at instant: Date) throws {
         let record: NativeSpaceAccessRecord?
         do { record = try read(spaceID: spaceID) } catch { throw NativeSpaceAccessError.accessUnknown }
         guard let record else { return }
         guard record.standing == .active else { throw NativeSpaceAccessError.accessEnded }
-        guard record.allows(permission, at: instant) else { throw NativeSpaceAccessError.notAllowed }
+        guard record.spaceID == spaceID else { throw NativeSpaceAccessError.accessUnknown }
+        guard !permissions.isEmpty, permissions.allSatisfy({ record.allows($0, at: instant) }) else {
+            throw NativeSpaceAccessError.notAllowed
+        }
     }
 }

@@ -48,6 +48,29 @@ extension LedgerBook {
         return LedgerCommandApplication(book: book, result: result, replayed: false)
     }
 
+    public func requiredPermissions(for command: LedgerCommand) throws -> Set<SpacePermission> {
+        let existing = Set(command.identity.expectedRevisions.map(\.target))
+        var permissions: Set<SpacePermission> = []
+        for operation in command.operations {
+            switch operation {
+            case .trashEvents: permissions.insert(.delete)
+            case .restore: permissions.insert(.restore)
+            default:
+                for target in try targets(of: operation) {
+                    permissions.insert(existing.contains(target) ? .edit : .create)
+                }
+                switch operation {
+                case .reviewedInvestmentReversal, .reviewedInvestmentActionReversal:
+                    permissions.insert(.delete)
+                case .reviewedDebtSettlementChange(let review):
+                    if case .reversal = review.change { permissions.insert(.delete) }
+                default: break
+                }
+            }
+        }
+        return permissions
+    }
+
     private func commandRevisions(
         _ command: LedgerCommand, targets: [LedgerEntityReference], next: LedgerCommandWorkingRead,
         resultReference: ScopedReference<CommandResult>
