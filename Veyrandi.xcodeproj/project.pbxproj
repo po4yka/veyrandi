@@ -46,6 +46,7 @@
 		06DBC9DC245AF869FF88CE2E /* FundingAcceptanceBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90FD28DB673D300C81D9E040 /* FundingAcceptanceBoundaryTests.swift */; };
 		0715AF6E0BAEC3DDF0D5F965 /* NativeBudgetInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A71CE63ACB1B43B250E6B0 /* NativeBudgetInputTests.swift */; };
 		0720913CAB9E38868087A845 /* NativeBudgetCoverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2326A6C1438ECF3AF5BB02C6 /* NativeBudgetCoverTests.swift */; };
+		07A32617893FD9C4335B4F7A /* ChatGPTPlanIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3BC7194BB1EA34AC3568B6 /* ChatGPTPlanIdentityTests.swift */; };
 		083BE1B2E4E1EBEE2031D5B6 /* NativeBlockFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3623AEFED300C1BD7653875A /* NativeBlockFlowTests.swift */; };
 		0859959712B17980E7F17326 /* NativeBudgetLeadBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74350BBC88F8B943527B4087 /* NativeBudgetLeadBarTests.swift */; };
 		08BC2852A16C1217402F49CB /* NativeAISettingsSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 214F61991E0C9E048A0CEED2 /* NativeAISettingsSessionTests.swift */; };
@@ -1395,6 +1396,7 @@
 		0A473E18350EF3C9A1188A79 /* Veyrandi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Veyrandi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A78D9278E96C5EF7BD659E0 /* NativeRecordUndoNoticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRecordUndoNoticeTests.swift; sourceTree = "<group>"; };
 		0AC7F33A3AAD6C95E1FB309F /* ObservedRestoreOpeningRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservedRestoreOpeningRegistry.swift; sourceTree = "<group>"; };
+		0B3BC7194BB1EA34AC3568B6 /* ChatGPTPlanIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTPlanIdentityTests.swift; sourceTree = "<group>"; };
 		0B5905F658C47012D6DC6039 /* FinancialDateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialDateTests.swift; sourceTree = "<group>"; };
 		0B7BE25ABC9E878E22AF328B /* FinancialEngineFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialEngineFixture.swift; sourceTree = "<group>"; };
 		0B94C418F12B8351CFC3C752 /* NativeLedgerRestoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeLedgerRestoreTests.swift; sourceTree = "<group>"; };
@@ -3937,6 +3939,7 @@
 		99E771DFE1FCE43182DFA59B /* AI */ = {
 			isa = PBXGroup;
 			children = (
+				0B3BC7194BB1EA34AC3568B6 /* ChatGPTPlanIdentityTests.swift */,
 				0E0D2781F12D861664AB39CA /* ChatGPTPlanTests.swift */,
 				2EBD32159A51454B959CBFAC /* NativeAIClientBehaviorTests.swift */,
 				CBEA87BB72F3FF66CD94A728 /* NativeAIClientRetryTests.swift */,
@@ -5183,6 +5186,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				07A32617893FD9C4335B4F7A /* ChatGPTPlanIdentityTests.swift in Sources */,
 				0612855F616BD8846F261197 /* ChatGPTPlanTests.swift in Sources */,
 				20139924483557507B6D2B87 /* CloudKitSharingDecisionTests.swift in Sources */,
 				2D17E7284B494A9C9EBDA66A /* CloudKitSyncDecisionTests.swift in Sources */,

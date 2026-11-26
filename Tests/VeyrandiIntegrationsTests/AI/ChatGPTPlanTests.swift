@@ -244,3 +244,151 @@ struct ChatGPTPlanTests {
         }
     }
 }
+
+extension ChatGPTPlanTests {
+    private var expiredSession: ChatGPTPlanRecord {
+        ChatGPTPlanRecord(
+            handle: UUID(), client: "synthetic-client", subject: "example", label: "Example",
+            access: "expired", refresh: "test+refresh", idToken: "example-id",
+            scopes: ["chatgpt.tokens.use.direct"], expiry: .distantPast)
+    }
+
+    @Test(arguments: [#"{"error":"invalid_grant"}"#, #"{"error":{"code":"refresh_token_expired"}}"#])
+    func rejectedRenewalClearsTheStoredGrant(error: String) async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let network = FXScriptedTransport { _ in .init(status: 401, data: Data(error.utf8)) }
+        let session = ChatGPTPlanSession(transport: network, vault: storage)
+        await #expect(throws: NativeAIFailure.keyRejected) { try await session.token(expected: record.handle) }
+        #expect(try await session.account() == nil)
+        let saved = try JSONDecoder().decode(ChatGPTPlanRecord.self, from: #require(storage.read("session")))
+        #expect(saved.access.isEmpty && saved.refresh.isEmpty && saved.idToken.isEmpty)
+        #expect(saved.scopes.isEmpty)
+        await #expect(throws: NativeAIFailure.permissionDenied) { try await session.token(expected: record.handle) }
+        #expect(await network.recorded().count == 1)
+    }
+
+    @Test(arguments: [false, true])
+    func renewalCannotChangeAReplacementSession(rejected: Bool) async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        var replacement = expiredSession
+        replacement.access = "next-session"
+        replacement.expiry = .distantFuture
+        let replacementData = try JSONEncoder().encode(replacement)
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let network = FXScriptedTransport { _ in
+            storage.save(replacementData, as: "session")
+            let reply =
+                rejected
+                ? #"{"error":"invalid_grant"}"#
+                : #"{"token_type":"Bearer","access_token":"late","expires_in":3600}"#
+            return .init(status: rejected ? 401 : 200, data: Data(reply.utf8))
+        }
+        let session = ChatGPTPlanSession(transport: network, vault: storage)
+        await #expect(throws: rejected ? NativeAIFailure.keyRejected : .routeChanged) {
+            try await session.token(expected: record.handle)
+        }
+        #expect(storage.read("session") == replacementData)
+        let grant = try await session.token(expected: replacement.handle)
+        #expect(grant.handle == replacement.handle && grant.secret == replacement.access)
+        #expect(await network.recorded().count == 1)
+    }
+
+    @Test func renewalWithoutUsageScopeWithdrawsAccessAndRetainsTheRefreshTokenForRevocation() async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let network = FXScriptedTransport { request in
+            if request.url.lastPathComponent == "token" {
+                let reply = #"{"token_type":"Bearer","access_token":"limited","expires_in":3600,"scope":"openid"}"#
+                return .init(status: 200, data: Data(reply.utf8))
+            }
+            return .init(status: 503, data: Data())
+        }
+        let session = ChatGPTPlanSession(transport: network, vault: storage)
+        await #expect(throws: NativeAIFailure.routeChanged) { try await session.token(expected: record.handle) }
+        #expect(try await session.account()?.permitsUsage == false)
+        await #expect(throws: NativeAIFailure.permissionDenied) { try await session.token(expected: record.handle) }
+        #expect(try await session.disconnect() == false)
+        #expect(try await session.account() == nil)
+        let requests = await network.recorded()
+        #expect(requests.map(\.url.lastPathComponent) == ["token", "revoke"])
+        let body = try #require(requests.last?.body)
+        let form = try #require(String(data: body, encoding: .utf8))
+        #expect(form.components(separatedBy: "&").contains("token=test%2Brefresh"))
+    }
+}
+
+extension ChatGPTPlanTests {
+    @Test func authorizedAccountCanUseItsReviewedGrantAndDisconnect() async throws {
+        let signer = try PlanIdentityFixture()
+        let keys = signer.keys
+        let tokenReply = Mutex(Data())
+        let network = FXScriptedTransport { request in
+            switch request.url.lastPathComponent {
+            case "token": return .init(status: 200, data: tokenReply.withLock { $0 })
+            case "jwks.json": return .init(status: 200, data: keys)
+            case "revoke": return .init(status: 200, data: Data())
+            default: return .init(status: 404, data: Data())
+            }
+        }
+        let storage = SessionStorage()
+        let plan = ChatGPTPlanSession(transport: network, vault: storage)
+        let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: plan) { _ in }
+        let (pages, opened) = AsyncStream<URL>.makeStream()
+        let attempt = Task { try await client.authorize(switchAccount: false) { opened.yield($0) } }
+        let timeout = Task {
+            try await Task.sleep(for: .seconds(30))
+            attempt.cancel()
+            opened.finish()
+        }
+        defer { timeout.cancel(); attempt.cancel(); opened.finish() }
+        var iterator = pages.makeAsyncIterator()
+        let url = try #require(await iterator.next())
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        let nonce = try #require(items.first { $0.name == "nonce" }?.value)
+        let claims: [String: Any] = [
+            "iss": "https://auth.openai.com", "aud": "reviewed-client", "sub": "example", "nonce": nonce,
+            "exp": Date().addingTimeInterval(300).timeIntervalSince1970, "email": "person@example.invalid",
+        ]
+        let reply = try JSONSerialization.data(withJSONObject: [
+            "token_type": "bearer", "access_token": "granted", "refresh_token": "renewable",
+            "id_token": try signer.signed(claims), "scope": "chatgpt.tokens.use.direct", "expires_in": 3600,
+        ])
+        tokenReply.withLock { $0 = reply }
+        try await returnAuthorizationCode(items)
+        let account = try await attempt.value
+        #expect(account.label == "person@example.invalid" && account.permitsUsage)
+        #expect(try await client.account()?.handle == account.handle)
+        let grant = try await plan.token(expected: account.handle)
+        #expect(grant.handle == account.handle && grant.secret == "granted")
+        #expect(try await client.disconnect())
+        #expect(try await client.account() == nil)
+        let requests = await network.recorded()
+        #expect(requests.map(\.url.lastPathComponent) == ["token", "jwks.json", "revoke"])
+        let body = try #require(requests.first?.body)
+        var form = URLComponents()
+        form.percentEncodedQuery = String(data: body, encoding: .utf8)
+        let verifier = try #require(form.queryItems?.first { $0.name == "code_verifier" }?.value)
+        #expect(ChatGPTPlanIdentity.challenge(verifier) == items.first { $0.name == "code_challenge" }?.value)
+        #expect(form.queryItems?.first { $0.name == "grant_type" }?.value == "authorization_code")
+    }
+
+    private func returnAuthorizationCode(_ items: [URLQueryItem]) async throws {
+        let uri = try #require(items.first { $0.name == "redirect_uri" }?.value)
+        let local = try #require(URL(string: uri))
+        try #require(local.scheme == "http" && local.host == "127.0.0.1" && local.port != nil)
+        let state = try #require(items.first { $0.name == "state" }?.value)
+        let url = local.appending(queryItems: [
+            .init(name: "state", value: state), .init(name: "code", value: "reviewed-code"),
+            .init(name: "client_id", value: "reviewed-client"),
+        ])
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        let request = URLRequest(url: url, timeoutInterval: 5)
+        let (_, response) = try await session.data(for: request)
+        try #require((response as? HTTPURLResponse)?.statusCode == 200)
+    }
+}

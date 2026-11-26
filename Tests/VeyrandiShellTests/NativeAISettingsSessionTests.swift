@@ -30,7 +30,31 @@ private actor MemoryPreferences: NativeAIPreferencesStore {
     }
 }
 
-private actor ScriptedService: NativeAIService {
+private actor ScriptedService: NativeAIService, ChatGPTPlanConnecting {
+    private var plan: ChatGPTPlanAccount?
+    private var revocationConfirmed = true
+
+    func restorePlan(permitsUsage: Bool, revocationConfirmed: Bool = true) -> UUID {
+        let handle = UUID()
+        plan = .init(handle: handle, label: "Personal plan", permitsUsage: permitsUsage)
+        self.revocationConfirmed = revocationConfirmed
+        return handle
+    }
+
+    func account() -> ChatGPTPlanAccount? { plan }
+
+    func authorize(
+        switchAccount: Bool, open: @escaping @MainActor @Sendable (URL) -> Void
+    ) throws -> ChatGPTPlanAccount {
+        guard let plan else { throw NativeAIFailure.signInFailed }
+        return plan
+    }
+
+    func disconnect() -> Bool {
+        plan = nil
+        return revocationConfirmed
+    }
+
     var accepts: Set<String> = ["sk-good-1234"]
     private(set) var removed: [NativeAIProvider] = []
     private(set) var exchanged: [String] = []
@@ -76,6 +100,49 @@ struct NativeAISettingsSessionTests {
         #expect(session.preferences.models[.openAI] == "gpt-6.1-terra")
         #expect(await session.use(.cloud(.openAI)))
         #expect(session.preferences.cloud?.recipients == ["openai"])
+    }
+
+    @Test func reconnectingAPlanRequiresChoosingAModelForTheNewAccount() async throws {
+        let (session, service) = session()
+        let original = await service.restorePlan(permitsUsage: true)
+        await session.connectPlan(switchAccount: false) { _ in }
+        #expect(session.planAccount?.handle == original)
+        #expect(session.catalogs[.chatGPTPlan]?.credentialHandle == original)
+        #expect(session.preferences.models[.chatGPTPlan] == nil)
+        let model = try #require(session.catalogs[.chatGPTPlan]?.models.first?.id)
+        #expect(await session.chooseModel(model, for: .chatGPTPlan))
+        #expect(await session.use(.cloud(.chatGPTPlan)))
+        await session.openPlanSettings()
+        #expect(session.preferences.route == .cloud(.chatGPTPlan))
+
+        let replacement = await service.restorePlan(permitsUsage: true)
+        await session.openPlanSettings()
+        #expect(session.planAccount?.handle == replacement)
+        #expect(session.preferences.credentials[.chatGPTPlan]?.handle == replacement)
+        #expect(session.preferences.route == .off)
+        #expect(session.preferences.models[.chatGPTPlan] == nil)
+        #expect(session.catalogs[.chatGPTPlan] == nil)
+    }
+
+    @Test(arguments: [true, false])
+    func disconnectClearsTheActivePlanAndReportsRevocation(confirmed: Bool) async throws {
+        let (session, service) = session()
+        _ = await service.restorePlan(permitsUsage: true, revocationConfirmed: confirmed)
+        await session.connectPlan(switchAccount: false) { _ in }
+        let model = try #require(session.catalogs[.chatGPTPlan]?.models.first?.id)
+        #expect(await session.chooseModel(model, for: .chatGPTPlan))
+        #expect(await session.use(.cloud(.chatGPTPlan)))
+        await session.disconnectPlan()
+        #expect(session.remoteRevocationUnconfirmed == !confirmed)
+        #expect(session.planAccount == nil && session.catalogs[.chatGPTPlan] == nil)
+        #expect(session.preferences.credentials[.chatGPTPlan] == nil && session.preferences.models[.chatGPTPlan] == nil)
+        #expect(session.preferences.route == .off)
+
+        let account = await service.restorePlan(permitsUsage: false)
+        await session.connectPlan(switchAccount: true) { _ in }
+        #expect(session.planAccount?.handle == account && !session.remoteRevocationUnconfirmed)
+        #expect(session.preferences.credentials[.chatGPTPlan] == nil && session.catalogs[.chatGPTPlan] == nil)
+        #expect(await session.use(.cloud(.chatGPTPlan)) == false)
     }
 
     @Test func rejectedReplacementKeepsThePreviousKey() async {

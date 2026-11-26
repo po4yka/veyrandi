@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-import VeyrandiApplication
 
+@testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
 
 private let schema = NativeJSONSchema.object([.init("a", .array(.string))])
@@ -132,5 +132,73 @@ struct NativeAIStreamTests {
             status: 401, data: Data(#"{"error":{"type":"invalid_request_error","code":"invalid_api_key"}}"#.utf8),
             headers: [:])
         await #expect(throws: NativeAIFailure.keyRejected) { try await stream(rejected, provider: .openAI) }
+    }
+}
+
+private struct AuthorizedPlanSession: ChatGPTPlanStorage {
+    let handle = UUID()
+
+    func read(_ name: String) throws -> Data? {
+        guard name == "session" else { return nil }
+        return try JSONEncoder().encode(
+            ChatGPTPlanRecord(
+                handle: handle, client: "example-client", subject: "example-user", label: "Test account",
+                access: "example-access", refresh: "", idToken: "example-id",
+                scopes: ["chatgpt.tokens.use.direct"], expiry: .distantFuture))
+    }
+
+    func save(_ data: Data, as name: String) throws {
+        Issue.record("Reading the catalog or generating with a current session must not replace it.")
+        throw NativeAIFailure.keyStoreUnavailable
+    }
+
+    func client(_ transport: FXScriptedTransport) -> NativeAIClient {
+        NativeAIClient(
+            transport: transport, keys: NativeAIMemoryKeys([.openAI: "example-api-key"]),
+            plan: ChatGPTPlanSession(transport: transport, vault: self)
+        ) { _ in }
+    }
+}
+
+struct ChatGPTPlanResponseTests {
+    @Test(arguments: [
+        ("subscription_sharing_usage_limit_exceeded", NativeAnalysisFailure.planLimitReached),
+        ("subscription_sharing_user_not_eligible", .planUsageUnavailable),
+        ("subscription_sharing_usage_unavailable", .rateLimited),
+        ("subscription_sharing_user_unavailable", .rateLimited),
+        ("subscription_sharing_unsupported_capability", .providerFailed),
+    ])
+    func streamErrorAfterValidJSONUsesPlanRecoveryWithoutRetry(code: String, failure: NativeAnalysisFailure)
+        async throws
+    {
+        let session = AuthorizedPlanSession()
+        let reply = events([
+            ["type": "response.output_text.delta", "delta": #"{"sentences":[],"changes":[]}"#],
+            ["type": "error", "code": code],
+        ])
+        let transport = FXScriptedTransport { _ in reply }
+        let model = CloudAnalysisModel(service: session.client(transport))
+        let input = NativeConversationInput(
+            question: "What changed?", language: .english, context: .init(thread: [], records: [], categories: []),
+            values: [], window: try .init(cutoff: fxDay(2026, 11, 20)), modelID: "plan-model",
+            provider: .chatGPTPlan, credentialHandle: session.handle)
+
+        await #expect(throws: failure) { try await model.converse(input, provider: .chatGPTPlan) }
+        let requests = await transport.recorded()
+        #expect(requests.map(\.url.path) == ["/v1/responses"])
+        #expect(requests.first?.headers["Authorization"] == "Bearer example-access")
+    }
+
+    @Test func catalogDistinguishesAnEmptyPlanFromAnAPIKeyModelList() async throws {
+        let session = AuthorizedPlanSession()
+        let adapter = OpenAIResponsesAdapter(provider: .chatGPTPlan)
+        let apiKeyCatalog = SecureHTTPResponse(status: 200, data: Data(#"{"object":"list","data":[]}"#.utf8))
+        #expect(throws: NativeAIFailure.invalidOutput) { try adapter.parseCatalog(apiKeyCatalog) }
+
+        let transport = FXScriptedTransport { _ in .init(status: 200, data: Data(#"{"models":[]}"#.utf8)) }
+        let catalog = try await session.client(transport).catalog(.chatGPTPlan, handle: session.handle, at: Date())
+        #expect(catalog.models.isEmpty)
+        #expect(catalog.credentialHandle == session.handle)
+        #expect(await transport.recorded().map(\.url.path) == ["/v1/models"])
     }
 }

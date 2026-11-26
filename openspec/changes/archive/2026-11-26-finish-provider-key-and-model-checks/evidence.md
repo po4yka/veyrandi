@@ -15,3 +15,5 @@ build-gate -- mise exec -- swift test --jobs 4 --experimental-maximum-paralleliz
 | Monthly limit | Tests cover a concurrent limit change during selection, an unpriced saved model, and long-context prices. The plan test selects a subscription model for Ask AI with an API spending limit. The native UI test opens an unpriced Anthropic model with a limit. |
 
 The package tests used synthetic credentials and transport responses. The date of the bundled price table is 2026-11-26. See the [OpenAI API prices](https://developers.openai.com/api/docs/pricing) and [Claude API prices](https://platform.claude.com/docs/en/about-claude/pricing).
+
+The focused UI test passed on the iPhone 17 Pro Simulator with iOS 26.5. The instrumented package run passed 5,384 tests. It covered 75,999 of 79,299 production lines (95.84%) against a 95.75% floor. The sign-in test used the local callback and simulated the provider endpoints.
