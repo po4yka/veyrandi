@@ -192,16 +192,20 @@
             if let results = shownResults {
                 switch query.state {
                 case .planned:
-                    veil {
-                        if results.plans.isEmpty { noResults } else { NativeTransactionPlanRows(plans: results.plans) }
+                    if results.plans.isEmpty {
+                        Group { noResults }.lumenOpenRows()
+                    } else {
+                        veil { NativeTransactionPlanRows(plans: results.plans) }
                     }
                 case .draft:
-                    veil { if drafts?.retained.isEmpty != false { noResults } else { draftsBlock } }
-                case .recorded, .future, nil:
-                    veil {
-                        if query == NativeTransactionQuery() { draftsBlock }
-                        if results.days.isEmpty { noResults }
+                    if drafts?.retained.isEmpty != false {
+                        Group { noResults }.lumenOpenRows()
+                    } else {
+                        veil { draftsBlock }
                     }
+                case .recorded, .future, nil:
+                    veil { if query == NativeTransactionQuery() { draftsBlock } }
+                    if results.days.isEmpty { Group { noResults }.lumenOpenRows() }
                     if !results.days.isEmpty {
                         NativeTransactionSummary(count: results.count, totals: results.totals).lumenOpenRows()
                     }
@@ -216,7 +220,7 @@
                     }
                 }
             } else if let memo, memo.key == resultsKey {
-                veil { Text.shell("Choose a valid date range and current-space filters.") }
+                Text.shell("Choose a valid date range and current-space filters.").lumenOpenRows()
             }
         }
 

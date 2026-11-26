@@ -83,6 +83,8 @@
                     ProgressView()
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .lumenPage()
         }
 
         private var tabs: some View {
