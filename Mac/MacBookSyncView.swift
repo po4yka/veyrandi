@@ -31,19 +31,7 @@ struct MacBookSyncView: View {
                 } else {
                     enrollment
                 }
-                if let failure = ledger.syncFailure {
-                    Text(message(failure))
-                    if case .relatedConflict(let conflict) = failure {
-                        if conflict.canPublish {
-                            Button("Keep this device's version") {
-                                Task { await ledger.sync(choice: .init(conflict: conflict, keepLocal: true)) }
-                            }
-                        }
-                        Button("Keep the other device's version") {
-                            Task { await ledger.sync(choice: .init(conflict: conflict, keepLocal: false)) }
-                        }
-                    }
-                }
+                if let failure = ledger.syncFailure { syncFailure(failure) }
             } header: {
                 Label("iCloud sync", systemImage: "icloud").font(.title2.bold())
             }
@@ -111,10 +99,25 @@ struct MacBookSyncView: View {
         }
     }
 
+    @ViewBuilder
+    private func syncFailure(_ failure: NativeSyncError) -> some View {
+        if case .relatedConflict(let conflict) = failure {
+            Text(relatedTitle(conflict.object))
+            if conflict.canPublish {
+                Button("Keep this device's version") {
+                    Task { await ledger.sync(choice: .init(conflict: conflict, keepLocal: true)) }
+                }
+            }
+            Button("Keep the other device's version") {
+                Task { await ledger.sync(choice: .init(conflict: conflict, keepLocal: false)) }
+            }
+        } else {
+            Text(message(failure))
+        }
+    }
+
     private func message(_ error: NativeSyncError) -> LocalizedStringKey {
         switch error {
-        case .relatedConflict(let conflict):
-            relatedTitle(conflict.object)
         case .wrongRecoveryKit, .otherBook: "Check the recovery kit and try again."
         case .accountUnavailable: "Sign in to iCloud and try again."
         case .bookOnThisDevice: "Select this book on the Mac before joining."

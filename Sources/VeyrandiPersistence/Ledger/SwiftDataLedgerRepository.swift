@@ -103,9 +103,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         try Task.checkCancellation()
         let context = makeContext()
         let current = try load(context)
-        if let access {
-            try access.require(current.book.requiredPermissions(for: command), spaceID: spaceID, at: instant)
-        }
+        try access?.require(current.book.requiredPermissions(for: command), spaceID: spaceID, at: instant)
         let identity = current.identity ?? makeIdentity()
         let currentBasis = try identity.basis(generation: current.book.generation)
         guard expectedBasis.spaceID == currentBasis.spaceID,

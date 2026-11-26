@@ -82,6 +82,14 @@ struct VeyrandiCLITests {
 #if os(macOS)
     private final class CLIProductLocator {}
 
+    private struct CLIWriter {
+        let process: Process
+        let input: Pipe
+        let errors: Pipe
+        let bytes: Data
+        let accountID: EntityID<Account>
+    }
+
     extension VeyrandiCLITests {
         @Test("Every commit acknowledged by concurrent CLI processes survives reopening")
         func concurrentProcessesKeepAllAcceptedAccounts() async throws {
@@ -92,7 +100,7 @@ struct VeyrandiCLITests {
             let (repository, identity) = try Book.open(folder)
             _ = try await repository.read(spaceID: identity.spaceID)
             let metadata = try RecordMetadata(spaceID: identity.spaceID, createdAt: Date())
-            var writers: [(Process, Pipe, Pipe, Data, EntityID<Account>)] = []
+            var writers: [CLIWriter] = []
             for index in 0..<4 {
                 let account = try Account(metadata: metadata, name: "Synthetic \(index)", type: .bank)
                 let command = try LedgerCommand(
@@ -106,19 +114,23 @@ struct VeyrandiCLITests {
                 process.standardOutput = FileHandle.nullDevice
                 process.standardError = errors
                 try process.run()
-                writers.append((process, input, errors, try NativeLedgerJSON.encode(command), account.id))
+                writers.append(
+                    .init(
+                        process: process, input: input, errors: errors, bytes: try NativeLedgerJSON.encode(command),
+                        accountID: account.id))
             }
-            for (_, input, _, bytes, _) in writers {
-                try input.fileHandleForWriting.write(contentsOf: bytes)
-                try input.fileHandleForWriting.close()
+            for writer in writers {
+                try writer.input.fileHandleForWriting.write(contentsOf: writer.bytes)
+                try writer.input.fileHandleForWriting.close()
             }
             var accepted: Set<EntityID<Account>> = []
-            for (process, _, errors, _, id) in writers {
-                process.waitUntilExit()
-                if process.terminationStatus == 0 {
-                    accepted.insert(id)
+            for writer in writers {
+                writer.process.waitUntilExit()
+                if writer.process.terminationStatus == 0 {
+                    accepted.insert(writer.accountID)
                 } else {
-                    let error = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+                    let error = try #require(
+                        String(bytes: writer.errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8))
                     #expect(error.localizedCaseInsensitiveContains("conflict"))
                 }
             }
