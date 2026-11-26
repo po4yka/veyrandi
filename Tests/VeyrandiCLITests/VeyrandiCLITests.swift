@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
