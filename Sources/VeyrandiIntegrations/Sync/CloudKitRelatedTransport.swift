@@ -5,6 +5,8 @@
     public import VeyrandiCore
 
     extension CloudKitSyncTransport: NativeRelatedTransport {
+        private static var relatedAssetLimit: Int { 64 * 1024 * 1024 }
+
         private func location(
             _ object: NativeRelatedObject, _ space: SpaceID
         ) async throws -> (CKDatabase, CKRecord.ID) {
@@ -71,7 +73,7 @@
                 throw NativeSyncError.operationConflict
             }
             guard let asset = record["relatedAsset"] as? CKAsset, let url = asset.fileURL,
-                let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 64 * 1024 * 1024
+                let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= Self.relatedAssetLimit
             else { throw NativeSyncError.damaged }
             return try Data(contentsOf: url, options: .mappedIfSafe)
         }
@@ -105,6 +107,7 @@
         public func put(
             _ bytes: Data, object: NativeRelatedObject, in space: SpaceID, epoch: Int, replacing tag: String?
         ) async throws -> NativeRelatedVersion {
+            guard bytes.count <= Self.relatedAssetLimit else { throw NativeSyncError.storageFull }
             let (database, id, previous) = try await relatedRecord(object, space: space, includeContent: false)
             guard previous?.recordChangeTag == tag else { throw NativeSyncError.operationConflict }
             let record = previous ?? CKRecord(recordType: "RelatedLedgerData", recordID: id)
