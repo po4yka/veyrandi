@@ -29,7 +29,22 @@ surface, exact calculation foundation and [financial engines](docs/financial-eng
 Core executes accounting value commands, calendars, forecasts and funding rules.
 [Currency rate integrations](docs/currency-rate-integrations.md) provide twelve direct
 source routes, exact conversion and a shared query service for future UI use.
-Financial UI, persistence, durable commands and sync remain Planned.
+The iPhone and Mac apps write expenses to a local command journal. Personal books support opt-in encrypted iCloud sync.
+
+## Run on Mac
+
+Open `Veyrandi.xcodeproj`, select the **VeyrandiMac** scheme and **My Mac**, then run.
+The development app requires macOS 26 or later. Create a personal account with an opening
+balance and currency. Use **⇧⌘N** to enter an expense and **⌘N** to open another window.
+The book stays local until you enable **iCloud sync**. On the device that holds the book,
+turn on sync and save its recovery kit. On the other device, open **iCloud sync** on Mac
+or **Sync and backup** on iPhone and join with that kit. The apps must use the same Apple
+Account, CloudKit container, and environment. A Mac can switch back to its original book
+in the sync panel.
+
+For a local development build without an iCloud profile, pass
+`VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=-`
+to the Mac scheme with xcodebuild. This build supports local entry.
 
 ## Start
 
@@ -153,8 +168,7 @@ mandatory service boundary tests; an omitted capability test proves no generatio
 
 Unit tests cover business models; UI, e2e and screenshot tests cover the current
 shell. Financial workflows, storage and external services need their own observed
-acceptance. Tablet renders do not prove tablet interaction; native macOS and
-watchOS targets still need adaptation.
+acceptance. The Mac scheme has its own desktop UI test. Watch support is planned.
 
 ## Project guide
 

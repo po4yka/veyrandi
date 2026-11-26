@@ -41,6 +41,51 @@ packages:
     url: https://github.com/pointfreeco/xctest-dynamic-overlay
     exactVersion: 1.13.1
 targets:
+  VeyrandiMac:
+    productName: Veyrandi
+    type: application
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - Mac
+      - App/NativePersonalSyncComposition.swift
+      - path: App/VeyrandiNorn04.icon
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiCore
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiPersistence
+      - package: Veyrandi
+        product: VeyrandiIntegrations
+    configFiles:
+      Debug: config/Signing.xcconfig
+      Release: config/Signing.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac
+        PRODUCT_NAME: Veyrandi
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
+        ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiNorn04
+        VEYRANDI_MAC_ENTITLEMENTS: Mac/VeyrandiMac.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_ENTITLEMENTS)
+        ENABLE_APP_SANDBOX: "YES"
+        ENABLE_USER_SELECTED_FILES: ""
+  VeyrandiMacUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - MacUITests
+    dependencies:
+      - target: VeyrandiMac
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac.uitests
+        TEST_TARGET_NAME: VeyrandiMac
   Veyrandi:
     type: application
     platform: iOS
@@ -328,6 +373,13 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.snapshottests
         GENERATE_INFOPLIST_FILE: "YES"
 schemes:
+  VeyrandiMac:
+    build:
+      targets:
+        VeyrandiMac: all
+    test:
+      targets:
+        - VeyrandiMacUITests
   VeyrandiStoreKit:
     build:
       targets:

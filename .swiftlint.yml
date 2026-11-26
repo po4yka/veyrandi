@@ -1,6 +1,8 @@
 # Project policy and counting notes: docs/code-quality.md.
 included:
   - App
+  - Mac
+  - MacUITests
   - Sources
   - Tests
   - UITests

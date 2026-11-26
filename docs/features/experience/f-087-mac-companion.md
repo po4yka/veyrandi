@@ -1,6 +1,6 @@
 # F-087 — Future Mac companion
 
-Status: Planned.
+Status: The native Mac development app supports local account setup, overview, expense entry, and opt-in encrypted sync with a personal iPhone book. A live iCloud round trip needs a provisioned device pair. Trends and the menu-bar summary remain planned.
 
 ## Purpose
 
@@ -21,7 +21,7 @@ Plan desktop access to approved financial tasks without assuming a phone interfa
 
 ## Dependencies, defaults and gates
 
-Later Mac scope supports the same authorized financial tasks with native multi-window navigation and optional menu-bar summary. Reuse shared domain/E2EE contracts. Platform composition, window ownership and distribution require observed acceptance; this plan creates no target.
+Later Mac scope supports the same authorized financial tasks with native multi-window navigation and optional menu-bar summary. Reuse shared domain/E2EE contracts. The VeyrandiMac scheme exercises window ownership and local persistence. Distribution requires separate acceptance.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and

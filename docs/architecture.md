@@ -41,7 +41,8 @@ replace individual acceptance requirements.
 | Pre-release data policy | [AGENTS.md](../AGENTS.md) |
 
 The confirmed first release targets iPhone and iPad with EN/RU interfaces. Keep
-the universal graph and adaptive layouts. macOS/watchOS remain later stages.
+the universal graph and adaptive layouts. The separate native Mac app in [Mac/](../Mac/)
+uses the same local ledger repository, commands, private CloudKit transport, and E2EE keys per book. Watch remains a later stage.
 The owner permits only device, iCloud and direct user service connections; no
 application backend. Financial sync requires E2EE and follows local delivery.
 

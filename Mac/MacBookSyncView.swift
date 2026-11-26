@@ -1,0 +1,106 @@
+import SwiftUI
+import VeyrandiApplication
+import VeyrandiCore
+
+struct MacBookSyncView: View {
+    let ledger: MacLedger
+    let close: () -> Void
+    @State private var input = ""
+    @State private var revealed: NativeSyncRecoveryKit?
+    @State private var confirmation = ""
+    @State private var confirmingOff = false
+
+    var body: some View {
+        Form {
+            Section {
+                if ledger.books.count > 1, let space = ledger.read?.ledger.spaceID {
+                    let selection = Binding(get: { space }, set: { id in Task { await ledger.select(id) } })
+                    Picker("Book", selection: selection) {
+                        ForEach(ledger.books, id: \.spaceID) { book in
+                            Text(verbatim: book.name).tag(book.spaceID)
+                        }
+                    }
+                    .disabled(ledger.changingBook || revealed != nil)
+                }
+                if let revealed {
+                    recovery(revealed)
+                } else if !ledger.cloudAvailable {
+                    Text("This build needs an iCloud provisioning profile to sync.")
+                } else if ledger.status.enabled {
+                    enabled
+                } else {
+                    enrollment
+                }
+                if let failure = ledger.syncFailure { Text(message(failure)) }
+            } header: {
+                Label("iCloud sync", systemImage: "icloud").font(.title2.bold())
+            }
+            .disabled(ledger.changingBook && revealed == nil)
+            if ledger.changingBook { ProgressView() }
+            if revealed == nil {
+                Button("Done", action: close).keyboardShortcut(.cancelAction)
+            }
+        }
+        .formStyle(.grouped)
+        .confirmationDialog("Turn off iCloud sync on this Mac?", isPresented: $confirmingOff) {
+            Button("Turn off", role: .destructive) { Task { await ledger.disable() } }
+        } message: {
+            Text("Your book stays on this Mac and in iCloud. Keep your recovery kit to reconnect.")
+        }
+    }
+
+    @ViewBuilder private var enrollment: some View {
+        Text("Use the same Apple Account on both devices. Veyrandi encrypts records before upload.")
+        Button("Turn on iCloud sync") {
+            Task {
+                revealed = await ledger.enable()
+                await ledger.sync()
+            }
+        }
+        SecureField("Recovery kit from the other device", text: $input)
+        Button("Join book") {
+            let kit = input
+            input = ""
+            Task { await ledger.join(kit) }
+        }
+        .disabled(input.isEmpty)
+    }
+
+    @ViewBuilder private var enabled: some View {
+        if let last = ledger.status.lastSync {
+            LabeledContent("Last sync") { Text(last, format: .dateTime.day().month().hour().minute()) }
+        }
+        if ledger.status.waitingCommands > 0 {
+            LabeledContent("Changes waiting to sync", value: ledger.status.waitingCommands.formatted())
+        }
+        if ledger.status.damaged > 0 { Text("Some iCloud records cannot be read.") }
+        if !ledger.status.conflicts.isEmpty { Text("Review conflicting changes on your iPhone.") }
+        Button("Sync now") { Task { await ledger.sync() } }
+        Button("Show recovery kit") { Task { revealed = await ledger.kit() } }
+        Button("Turn off on this Mac", role: .destructive) { confirmingOff = true }
+    }
+
+    @ViewBuilder private func recovery(_ kit: NativeSyncRecoveryKit) -> some View {
+        Text("Save this recovery kit in a safe place. You need it to open the book on another device.")
+        Text(verbatim: kit.text).font(.body.monospaced()).textSelection(.enabled)
+        SecureField("Last 6 characters", text: $confirmation)
+        Button("Done") {
+            revealed = nil; confirmation = ""
+        }
+        .disabled(confirmation != String(kit.text.suffix(6)))
+    }
+
+    private func message(_ error: NativeSyncError) -> LocalizedStringKey {
+        switch error {
+        case .wrongRecoveryKit, .otherBook: "Check the recovery kit and try again."
+        case .accountUnavailable: "Sign in to iCloud and try again."
+        case .bookOnThisDevice: "Select this book on the Mac before joining."
+        case .notEnabled, .cloudCopyRemoved: "The book could not be found in iCloud."
+        case .missingKey, .keyReplaced, .alreadyEnabled: "Reconnect with the current recovery kit."
+        case .notRebuildable: "This book cannot be rebuilt from its command history."
+        case .deviceRemoved, .accessEnded: "This device no longer has access."
+        case .storageFull: "Free some storage and try again."
+        default: "Could not sync. Check the connection and try again."
+        }
+    }
+}

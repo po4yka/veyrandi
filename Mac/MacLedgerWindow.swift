@@ -1,0 +1,231 @@
+import AppKit
+import SwiftUI
+import VeyrandiApplication
+import VeyrandiCore
+
+private enum MacPage: Hashable {
+    case overview, journal
+}
+
+struct MacLedgerWindow: View {
+    let ledger: MacLedger
+    @Binding var hidden: Bool
+    @State private var active = false
+    @State private var page: MacPage? = .overview
+    @State private var enteringExpense = false
+
+    @State private var entryInput = MacEntryInput()
+    @State private var showingSync = false
+    @State private var selectedUnit: EntityID<AccountUnit>?
+
+    var body: some View {
+        ZStack {
+            if !showingSync {
+                content
+                    .opacity(covered ? 0 : 1)
+                    .accessibilityHidden(covered)
+                    .disabled(covered)
+            }
+            if showingSync && !covered {
+                MacBookSyncView(ledger: ledger) { showingSync = false }
+                    .id(ledger.read?.ledger.spaceID)
+                    .background(.background)
+            }
+            if covered {
+                VStack(spacing: 16) {
+                    Label("Veyrandi", systemImage: "eye.slash")
+                        .font(.title)
+                    if active && hidden {
+                        Button("Show book") { hidden = false }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.background)
+            }
+        }
+        .toolbar {
+            if !covered {
+                if !entryUnits.isEmpty {
+                    Button("New expense", systemImage: "plus") { enteringExpense = true }
+                        .disabled(!canEnterExpense)
+                }
+                if ledger.read != nil && !showingSync && !enteringExpense {
+                    Button("iCloud sync", systemImage: "icloud") { showingSync = true }
+                }
+                Button("Hide book", systemImage: "eye.slash") { hidden = true }
+            }
+        }
+        .focusedSceneValue(\.macExpenseEntry, canEnterExpense ? $enteringExpense : nil)
+        .onAppear { active = NSApp.isActive }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            active = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
+            active = false
+        }
+        .onChange(of: ledger.read?.ledger.spaceID) { _, _ in
+            enteringExpense = false
+            selectedUnit = nil
+            entryInput = MacEntryInput()
+        }
+        .onChange(of: enteringExpense) { _, _ in entryInput = MacEntryInput() }
+        .task { await ledger.open() }
+        .task(id: active && ledger.status.enabled) {
+            guard active, ledger.status.enabled else { return }
+            while !Task.isCancelled {
+                await ledger.sync()
+                guard
+                    let interval = NativeSyncSchedule.pollInterval(
+                        lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+                else { return }
+                do { try await Task.sleep(for: interval) } catch { return }
+            }
+        }
+    }
+
+    private var canEnterExpense: Bool {
+        !covered && !showingSync && !enteringExpense && !ledger.busy && !entryUnits.isEmpty
+    }
+
+    private var entryUnits: [AccountUnit] {
+        guard let book = ledger.read?.ledger else { return [] }
+        let accounts = Set(book.accounts.filter { $0.metadata.state.isActive }.map(\.id))
+        return book.units.filter { $0.metadata.state.isActive && accounts.contains($0.account.id) }
+    }
+
+    private var covered: Bool { hidden || !active }
+
+    @ViewBuilder private var content: some View {
+        if let book = ledger.read?.ledger {
+            let units = entryUnits
+            if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
+                let account = book.accounts.first(where: { $0.id == unit.account.id })
+            {
+                NavigationSplitView {
+                    List(selection: $page) {
+                        Label("Overview", systemImage: "chart.bar").tag(MacPage.overview)
+                        Label("Journal", systemImage: "list.bullet").tag(MacPage.journal)
+                    }
+                    .navigationSplitViewColumnWidth(min: 150, ideal: 180, max: 260)
+                } detail: {
+                    VStack(spacing: 0) {
+                        if units.count > 1 && (page != .journal || enteringExpense) {
+                            Picker("Account", selection: Binding(get: { unit.id }, set: { selectedUnit = $0 })) {
+                                ForEach(units, id: \.id) { item in
+                                    let name = book.accounts.first { $0.id == item.account.id }?.name ?? ""
+                                    Text(verbatim: name + " · " + item.currency.code).tag(item.id)
+                                }
+                            }
+                            .padding(.horizontal)
+                        }
+                        if enteringExpense {
+                            MacEntryForm(ledger: ledger, unit: unit, input: $entryInput) { saved in
+                                enteringExpense = false
+                                if saved { page = .journal }
+                            }
+                        } else if page == .journal {
+                            journal(book)
+                        } else {
+                            overview(book, unit: unit, account: account)
+                        }
+                    }
+                }
+                .onChange(of: page) { _, _ in enteringExpense = false }
+            } else {
+                if book.accounts.isEmpty && (!ledger.status.enabled || ledger.status.lastSync != nil) {
+                    MacEntryForm(ledger: ledger, unit: nil, input: $entryInput) { _ in entryInput = MacEntryInput() }
+                } else if book.accounts.isEmpty {
+                    Button("Sync now") { Task { await ledger.sync() } }
+                } else if page == .journal {
+                    journal(book)
+                } else {
+                    Button("Journal") { page = .journal }
+                }
+            }
+        } else if ledger.openFailed {
+            ContentUnavailableView {
+                Label("Could not open the book", systemImage: "exclamationmark.triangle")
+            } actions: {
+                Button("Retry") { Task { await ledger.open() } }
+            }
+        } else {
+            ProgressView("Opening book")
+        }
+    }
+
+    private func overview(_ book: LedgerBook, unit: AccountUnit, account: Account) -> some View {
+        TimelineView(.everyMinute) { context in
+            VStack(alignment: .leading, spacing: 10) {
+                Text(account.name).font(.title2)
+                Text(context.date, format: .dateTime.day().month(.wide).year())
+                    .foregroundStyle(.secondary)
+                if let day = try? DomainTimeZone.day(of: context.date, in: TimeZone.current.identifier),
+                    let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: day),
+                    case .anchored(let amount) = balance.basis
+                {
+                    MacMoneyText(money: amount)
+                        .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                        .accessibilityIdentifier("accountBalance")
+                } else {
+                    Text("Balance unavailable")
+                }
+            }
+            .padding(32)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .navigationTitle("Overview")
+    }
+
+    private func displayDate(_ day: FinancialDate) -> Date? {
+        Calendar(identifier: .gregorian).date(
+            from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12))
+    }
+
+    @ViewBuilder private func journal(_ book: LedgerBook) -> some View {
+        let events = book.events.filter {
+            $0.metadata.state.hasFinancialEffect && $0.components.contains { $0.purpose == .expense }
+        }
+        .sorted { $0.metadata.createdAt > $1.metadata.createdAt }
+        Group {
+            if events.isEmpty {
+                ContentUnavailableView("No expenses", systemImage: "list.bullet")
+            } else {
+                List(events, id: \.id) { event in
+                    HStack(spacing: 20) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let note = event.content.annotations.note {
+                                Text(verbatim: note)
+                            } else {
+                                Text("Expense")
+                            }
+                            if let date = displayDate(event.dates.financialDate) {
+                                Text(date, format: .dateTime.day().month().year())
+                                    .font(.callout).foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        if let movement = event.movements.first(where: { move in
+                            event.components.contains { $0.id == move.component.id && $0.purpose == .expense }
+                        }) {
+                            MacMoneyText(money: movement.amount)
+                        }
+                    }
+                    .padding(.vertical, 6)
+                }
+            }
+        }
+        .navigationTitle("Journal")
+    }
+}
+
+private struct MacMoneyText: View {
+    let money: Money
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
+            .presentation(.isoCode).precision(.fractionLength(money.currency.minorUnits))
+        Text(verbatim: money.amount.decimalValue.formatted(style).replacingOccurrences(of: "-", with: "−"))
+            .monospacedDigit()
+    }
+}

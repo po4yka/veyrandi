@@ -1,0 +1,189 @@
+import Foundation
+import Observation
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+
+@MainActor @Observable
+final class MacLedger {
+    private(set) var read: FinancialEngineRead?
+    private(set) var busy = false
+    private(set) var openFailed = false
+    private var repository: SwiftDataLedgerRepository?
+    private var store: MacBookStore?
+    private var engine: NativeSyncEngine?
+    private(set) var books: [NativeLocalBook] = []
+    private(set) var status = NativeSyncStatus.off
+    private(set) var syncFailure: NativeSyncError?
+    private(set) var syncing = false
+    private var syncAfterSave = false
+
+    var cloudAvailable: Bool { engine != nil }
+    var changingBook: Bool { busy || syncing }
+
+    func open() async {
+        guard read == nil, !busy else { return }
+        busy = true
+        openFailed = false
+        defer { busy = false }
+        do {
+            let store = try await MacBookStore.open()
+            self.store = store
+            try await load(try await store.registry.read(), from: store)
+        } catch { openFailed = true }
+    }
+
+    private func load(_ registry: NativeLocalRegistryRead, from store: MacBookStore) async throws {
+        guard let book = registry.books.first(where: { $0.spaceID == registry.selectedSpaceID })
+        else { throw DomainValidationError.missingReference("book") }
+        read = nil
+        repository = nil
+        engine = nil
+        status = .off
+        syncFailure = nil
+        books = registry.books
+        do {
+            let repository = try await store.repository(for: book)
+            let current = try await repository.read(spaceID: book.spaceID)
+            self.repository = repository
+            engine = store.engine(for: book.spaceID, repository: repository)
+            read = current
+        } catch {
+            openFailed = true
+            throw error
+        }
+        await reloadStatus()
+    }
+
+    private func reloadStatus() async {
+        guard let engine else { return }
+        do { status = try await engine.status() } catch { record(error) }
+    }
+
+    func select(_ space: SpaceID) async {
+        guard !changingBook, let store, let read, space != read.ledger.spaceID else { return }
+        busy = true
+        do {
+            let review = try await store.registry.prepareSelection(spaceID: space, source: read.basis)
+            try await load(try await store.registry.select(review, at: Date()).registry, from: store)
+        } catch { record(error) }
+        busy = false
+        await sync()
+    }
+
+    func enable() async -> NativeSyncRecoveryKit? {
+        guard !changingBook, let engine else { return nil }
+        busy = true
+        defer { busy = false }
+        do {
+            let kit = try await engine.enable()
+            syncFailure = nil
+            await reloadStatus()
+            return kit
+        } catch { record(error); return nil }
+    }
+
+    func join(_ text: String) async {
+        guard !changingBook, let store, let engine else { return }
+        busy = true
+        do {
+            let kit = try NativeSyncRecoveryKit(text: text)
+            if kit.spaceID == engine.spaceID {
+                try await engine.join(kit)
+            } else if let remote = store.engine(for: kit.spaceID, repository: nil) {
+                let registry = try await store.registry.joinSyncedBook(kit, using: remote)
+                try await load(registry, from: store)
+            }
+            syncFailure = nil
+            await reloadStatus()
+        } catch { record(error); busy = false; return }
+        busy = false
+        await sync()
+    }
+
+    func kit() async -> NativeSyncRecoveryKit? {
+        guard !changingBook, let engine else { return nil }
+        busy = true
+        defer { busy = false }
+        do { return try await engine.recoveryKit() } catch { record(error); return nil }
+    }
+
+    func disable() async {
+        guard !changingBook, let engine else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            try await engine.disable()
+            status = .off
+            syncFailure = nil
+        } catch { record(error) }
+    }
+
+    func sync() async {
+        guard !busy, !syncing, status.enabled, let repository, let engine else { return }
+        syncing = true
+        defer { syncing = false }
+        repeat {
+            syncAfterSave = false
+            do {
+                status = try await engine.sync()
+                syncFailure = nil
+            } catch {
+                record(error)
+                await reloadStatus()
+            }
+            do {
+                let basis = read?.basis
+                let current = try await repository.read(spaceID: engine.spaceID)
+                if read?.basis == basis { read = current }
+            } catch { record(error) }
+        } while syncAfterSave && status.enabled && !Task.isCancelled
+    }
+
+    private func record(_ error: any Error) {
+        if !(error is CancellationError) { syncFailure = error as? NativeSyncError ?? .transport }
+    }
+
+    func saveAccount(name: String, opening: Money) async throws {
+        try await commit { read, device, instant, day in
+            guard read.ledger.accounts.isEmpty else { throw DomainValidationError.conflict }
+            return try NativeAccountSetup().command(
+                .init(name: name, type: .bank, opening: opening, date: day),
+                spaceID: read.ledger.spaceID, deviceID: device, instant: instant)
+        }
+    }
+
+    func saveExpense(amount: Money, note: String, source: ScopedReference<AccountUnit>) async throws {
+        try await commit { read, device, instant, day in
+            try source.require(spaceID: read.ledger.spaceID)
+            var draft = NativeEntryDraft(spaceID: read.ledger.spaceID, date: day)
+            draft.source = source
+            draft.note = note
+            return try NativeEntryPreparation.prepare(
+                draft, amounts: .init(amount: amount), read: read, deviceID: device, instant: instant
+            ).command
+        }
+    }
+
+    private func commit(
+        _ makeCommand: (FinancialEngineRead, UUID, Date, FinancialDate) throws -> LedgerCommand
+    ) async throws {
+        guard !busy, let read, let repository, let deviceID = store?.deviceID else {
+            throw DomainValidationError.conflict
+        }
+        busy = true
+        defer { busy = false }
+        let instant = Date()
+        guard let day = try DomainTimeZone.day(of: instant, in: TimeZone.current.identifier) else {
+            throw DomainValidationError.invalidValue("financial date")
+        }
+        let command = try makeCommand(read, deviceID, instant, day)
+        let result = try await repository.commit(command, expectedBasis: read.basis, at: instant)
+        self.read = result.read
+        guard case .committed = result.application.result.outcome else { throw DomainValidationError.conflict }
+        if status.enabled {
+            syncAfterSave = true
+            Task { await sync() }
+        }
+    }
+}

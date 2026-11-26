@@ -132,8 +132,18 @@ these images prove content, text wrapping, the tint, and the cover, and they do 
 prove the system chrome. The chrome evidence comes from screenshots of the running
 app in the e2e lane and from manual checks. The tablet sizes are render
 configurations on the fixed phone Simulator. They do not prove the sidebar or
-installed iPad app interaction, and are separate from the installed-app `ipad` lane. Mac and Watch
-runtime acceptance remain future work.
+installed iPad app interaction, and are separate from the installed-app `ipad` lane.
+
+The native Mac ledger has a separate UI test on the Mac desktop. It uses a fresh
+test book and checks setup, expense entry, invalid inputs, two windows, privacy,
+and persistence after relaunch. Run on an available desktop with
+`build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac -destination 'platform=macOS' -jobs 4 VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- test`.
+The two-store test is `PersonalBookRoundTripTests`. For a live check, sign both apps for
+the same CloudKit environment and use a test Apple Account. Create a EUR 500 account on
+one device, enable sync and join on the other. Enter EUR 12.50 on Mac and EUR 8.25 on
+iPhone while disconnected. Reconnect, sync both twice and reopen. Check for exactly two
+expenses on each device and a EUR 479.25 balance. Keep recovery kits out of test artifacts.
+Watch runtime acceptance remains future work.
 
 ## Run tests
 

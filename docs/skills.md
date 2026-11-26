@@ -41,7 +41,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-motion-review` | Review interruption, state correctness, accessibility, and observed motion | Project-authored, PolyForm-Noncommercial-1.0.0; the subtract mode adapts ideas from [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/remove-animations) `skills/remove-animations`, revision `f1090bec277140d02ed202440185ad9d02ac1490`, MIT, Copyright (c) 2026 Emil Kowalski, and the loading-flash tell from [expo/skills](https://github.com/expo/skills/blob/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-design-system/references/native-slop.md) `plugins/expo/skills/expo-design-system/references/native-slop.md` (#19), revision `a9e5bd3fa00b4e61f632e43f85da73aee1942582`, MIT, Copyright (c) 650 Industries (rewritten, no text copied) |
 | `ios-performance` | Measure and verify launch, MetricKit field metrics, memory, networking, and Swift code speed | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ipados-adaptive` | iPad windows, sidebar and split layouts, menu bar, keyboard, pointer, drag and drop, scene count | Project-authored, PolyForm-Noncommercial-1.0.0 |
-| `macos-readiness` | Portable code for a future Mac app and the Mac platform decision | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `macos-readiness` | Portable code and native Mac app boundaries | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-charts` | Swift Charts and custom shapes for the DESIGN.md chart language: forms, selection, readouts, hidden mode, accessibility | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-amount-display` | Show, enter, hide, and test money amounts and percents from exact values in EN and RU | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-localization` | String Catalogs, plural and substitution phrases, Russian review, locale tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
@@ -149,7 +149,7 @@ Use these procedures for distinct design and investigation tasks:
   section 11 owns the iPad decisions, and section 9 owns the iPad surfaces.
 - When a change adds platform-specific code or discusses a Mac app, use
   [macos-readiness](../.agents/skills/macos-readiness/SKILL.md). It keeps shared
-  code portable and adds no Mac target; the Mac route is a separate product decision.
+  code portable and describes the native local ledger boundary.
 - For a chart, a compact chart tile, a share strip, a budget bar, or a ring, use
   [ios-charts](../.agents/skills/ios-charts/SKILL.md). DESIGN.md sections 4 and 5
   own the chart forms.

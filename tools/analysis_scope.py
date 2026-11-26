@@ -6,7 +6,7 @@ import subprocess
 import sys
 import unicodedata
 
-SOURCE_DIRECTORIES = ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets", "Share")
+SOURCE_DIRECTORIES = ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets", "Share", "Mac", "MacUITests")
 MAXIMUM_GROUPS = 64
 # A change to one of these can produce findings in any file, so it selects every file.
 # The workflow pins Xcode and the SDK; build settings can change which imports are used.
@@ -23,8 +23,8 @@ def inventory(root):
     return {path.resolve() for name in SOURCE_DIRECTORIES for path in (root / name).rglob("*.swift")}
 
 
-# Package targets that build only for the Mac host: the iOS build has no compiler invocation for them.
-HOST_ONLY_DIRECTORIES = ("Sources/VeyrandiCLI", "Tests/VeyrandiCLITests")
+# The iOS build has no compiler invocation for these Mac targets.
+HOST_ONLY_DIRECTORIES = ("Sources/VeyrandiCLI", "Tests/VeyrandiCLITests", "Mac", "MacUITests")
 
 
 def host_only(root, path):

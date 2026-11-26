@@ -9,8 +9,8 @@
 > `CLAUDE.md` until that publication is confirmed.
 
 Veyrandi is an iOS-first Swift/SwiftUI finance app by `po4yka`, bundle prefix
-`dev.po4yka`. The first release targets iPhone and iPad; Mac and Watch are future
-targets. Implement the current request only.
+`dev.po4yka`. The first release targets iPhone and iPad. The native Mac development target supports a local ledger.
+Watch is a future target. Implement the current request only.
 
 ## Simplicity standard
 

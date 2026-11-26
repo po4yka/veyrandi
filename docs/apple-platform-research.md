@@ -47,8 +47,8 @@ navigation state explicit. `NavigationSplitView` supplies columns at wide
 widths and collapses for narrow contexts. Test resizing as well as device
 rotation. [Apple: NavigationSplitView](https://developer.apple.com/documentation/swiftui/navigationsplitview).
 
-An iOS target can support iPhone and iPad. A future native Mac destination can
-share SwiftUI code when settings and APIs overlap. Treat Mac Catalyst and
+An iOS target can support iPhone and iPad. The native Mac ledger uses a separate target and shares
+financial rules and persistence with the iOS app. Treat Mac Catalyst and
 the unmodified iPad-on-Mac mode as separate product choices. A watchOS app
 requires its own target. Do not claim these platforms are supported before
 their app targets and runtime checks exist. [Apple: Multiplatform configuration](https://developer.apple.com/documentation/Xcode/configuring-a-multiplatform-app-target).

@@ -1,14 +1,13 @@
 ---
 name: macos-readiness
-description: Keep Veyrandi code portable to a future Mac app and prepare the Mac platform decision. Use when a change adds UIKit or platform-specific code, moves code between modules, or discusses a Mac app, Mac Catalyst, or running the iPad app on Mac.
+description: Keep Veyrandi code portable and work on the native Mac ledger. Use when a change adds UIKit or platform-specific code, moves code between modules, or discusses a Mac app, Mac Catalyst, or running the iPad app on Mac.
 ---
 
 # Veyrandi Mac readiness
 
-macOS is a future platform stage (`AGENTS.md`, `docs/product-decisions.md`).
-No Mac target, scene, entitlement, or support claim exists. Future platform
-support is a reason to keep boundaries, not to add unused targets. This skill
-keeps the code portable now and lists the decision a Mac stage needs.
+The `VeyrandiMac` scheme builds a native SwiftUI app for macOS 26 and later.
+It owns one sandboxed local ledger and a separate navigation state in each window.
+See `Mac/` for app composition and `MacUITests/` for the desktop acceptance flow.
 
 ## Current state
 
@@ -44,7 +43,7 @@ compile pass proves the code builds; it does not prove Mac behavior.
 ## The Mac decision
 
 `docs/apple-platform-research.md` treats these as separate product choices.
-Record the choice in an OpenSpec change before any target or flag changes.
+The local ledger uses the native SwiftUI route. Scope further platform changes in OpenSpec.
 
 | Route | What it gives | Cost |
 | --- | --- | --- |

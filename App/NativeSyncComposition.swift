@@ -33,26 +33,13 @@ enum NativeSyncComposition {
     static func engine(
         spaceID: SpaceID, repository: SwiftDataLedgerRepository?, configuration: NativeStoreConfiguration
     ) -> NativeSyncEngine {
-        let sharedZone = try? NativeSpaceAccessDisk(root: configuration.rootURL).read(spaceID: spaceID)?.sharedZone
-        let sharing = sharing(configuration)
-        let participant = NativeSyncParticipantCache(spaceID: spaceID, sharing: sharing)
-        return NativeSyncEngine(
-            spaceID: spaceID,
-            services: .init(
-                ledger: repository, transport: CloudKitSyncTransport(sharedZone: sharedZone),
-                crypto: CryptoKitSyncCrypto(), keys: NativeSyncKeychain(),
-                state: NativeSyncStateDisk(root: configuration.rootURL), access: sharing,
-                device: .init(
-                    id: configuration.deviceID, name: UIDevice.current.model,
-                    participant: { await participant.value() })))
+        NativePersonalSyncComposition.engine(
+            spaceID: spaceID, repository: repository, root: configuration.rootURL,
+            deviceID: configuration.deviceID, name: UIDevice.current.model)
     }
 
     private static func sharing(_ configuration: NativeStoreConfiguration) -> NativeSharingService {
-        NativeSharingService(
-            services: .init(
-                authority: CloudKitSharingAuthority(), crypto: CryptoKitSyncCrypto(), keys: NativeSyncKeychain(),
-                state: NativeSyncStateDisk(root: configuration.rootURL),
-                access: NativeSpaceAccessDisk(root: configuration.rootURL)))
+        NativePersonalSyncComposition.sharing(root: configuration.rootURL)
     }
 
     static func sharingSession(
@@ -141,18 +128,8 @@ enum NativeSyncComposition {
         _ kit: NativeSyncRecoveryKit, registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration
     ) async -> Result<NativeLocalRegistryRead, NativeSyncError> {
         do {
-            guard try await !registry.read().books.contains(where: { $0.spaceID == kit.spaceID }) else {
-                return .failure(.bookOnThisDevice)
-            }
             let engine = engine(spaceID: kit.spaceID, repository: nil, configuration: configuration)
-            try await engine.join(kit, newBook: true)
-            do {
-                let review = try await registry.prepareSyncedCreation(spaceID: kit.spaceID, name: "iCloud")
-                return .success(try await registry.create(review, at: Date()).registry)
-            } catch {
-                try? await engine.disable()
-                throw error
-            }
+            return .success(try await registry.joinSyncedBook(kit, using: engine))
         } catch {
             return .failure(error as? NativeSyncError ?? .transport)
         }
@@ -243,24 +220,5 @@ enum NativeLedgerComposition {
                 encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection(),
                 recordCSV: NativeRecordCSVEncoder()),
             verification: NativeLocalDataDeliveryVerifier(), deliveryStore: deliveries)
-    }
-}
-
-actor NativeSyncParticipantCache {
-    private let spaceID: SpaceID
-    private let sharing: NativeSharingService
-    private var cached: (value: String?, at: Date)?
-
-    init(spaceID: SpaceID, sharing: NativeSharingService) {
-        self.spaceID = spaceID
-        self.sharing = sharing
-    }
-
-    func value() async -> String? {
-        if let cached, Date().timeIntervalSince(cached.at) < 3600 { return cached.value }
-        let overview = try? await sharing.overview(spaceID: spaceID, at: Date())
-        let value = overview?.members.first(where: \.isCurrentUser)?.id
-        cached = (value, Date())
-        return value
     }
 }

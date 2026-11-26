@@ -216,6 +216,6 @@ requires a supported user connection, recipient consent and verified scheduling
 limits. Browser/API features stay conditional on a backend-free, protected,
 authorized mechanism; there is no server implementation commitment.
 
-macOS and watchOS remain later platform stages. No additional target or service
-is authorized by the catalog. See [delivery plan](architecture/delivery-plan.md)
+The native Mac development app supports one local account and its expense journal.
+Mac sync and watchOS remain later stages. See [delivery plan](architecture/delivery-plan.md)
 for the local-first sequence and observed acceptance gates.
