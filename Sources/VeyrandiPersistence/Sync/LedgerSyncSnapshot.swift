@@ -3,22 +3,24 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-struct LedgerPurgeSyncSnapshot {
+struct LedgerSyncSnapshot {
     private struct Archive: Codable {
+        let restoration: UUID?
         let book: LedgerWireBook
         let orders: [String: UInt64]
     }
 
-    static func encode(_ book: LedgerBook, orders: [UUID: UInt64]) throws -> Data {
+    static func encode(_ book: LedgerBook, orders: [UUID: UInt64], restoration: UUID? = nil) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         return try encoder.encode(
             Archive(
-                book: LedgerWireBook(book),
+                restoration: restoration, book: LedgerWireBook(book),
                 orders: Dictionary(uniqueKeysWithValues: orders.map { ($0.key.uuidString, $0.value) })))
     }
 
     struct Basis {
+        let restoration: UUID?
         let contents: Data
         let digest: Data
         let book: LedgerBook
@@ -28,6 +30,7 @@ struct LedgerPurgeSyncSnapshot {
             self.contents = contents
             digest = Data(SHA256.hash(data: contents))
             let archive = try JSONDecoder().decode(Archive.self, from: contents)
+            restoration = archive.restoration
             book = try archive.book.value()
             var decoded: [UUID: UInt64] = [:]
             for (key, order) in archive.orders {
@@ -37,13 +40,14 @@ struct LedgerPurgeSyncSnapshot {
             }
             orders = decoded
             guard archive.book.format == "veyrandi-local-ledger", book.spaceID == space,
-                !book.execution.purgedEventIDs.isEmpty, book.execution.importedReceipts.isEmpty,
+                restoration != nil
+                    || (!book.execution.purgedEventIDs.isEmpty && book.execution.importedReceipts.isEmpty),
                 Set(orders.keys) == Set(book.journal.map(\.command.identity.operationID))
             else { throw NativeSyncError.damaged }
         }
     }
 
-    private static let prefix = Data("veyrandi-purge-1\n".utf8)
+    private static let prefix = Data("veyrandi-ledger-snapshot-1\n".utf8)
     private static let blockBytes = 400_000
 
     private struct Block: Codable {
@@ -151,6 +155,7 @@ struct LedgerPurgeSyncSnapshot {
 
     private static func latest(_ bases: [Basis]) throws -> Basis? {
         guard !bases.isEmpty else { return nil }
+        guard Set(bases.map(\.restoration)).count == 1 else { throw NativeSyncError.operationConflict }
         let retired = bases.reduce(into: Set<UUID>()) { $0.formUnion($1.book.execution.purgedOperationIDs) }
         let events = bases.reduce(into: Set<EntityID<LedgerEvent>>()) { $0.formUnion($1.book.execution.purgedEventIDs) }
         guard
@@ -167,14 +172,14 @@ struct LedgerPurgeSyncSnapshot {
 
 extension SwiftDataLedgerRepository {
     private static func identifiersForSnapshot(
-        _ basis: LedgerPurgeSyncSnapshot.Basis, incoming: [NativeSyncCommand]
+        _ basis: LedgerSyncSnapshot.Basis, incoming: [NativeSyncCommand]
     ) -> [UUID] {
-        LedgerPurgeSyncSnapshot.identifiers(basis.contents)
-            + incoming.filter(LedgerPurgeSyncSnapshot.isBlock).map(\.operationID)
+        LedgerSyncSnapshot.identifiers(basis.contents)
+            + incoming.filter(LedgerSyncSnapshot.isBlock).map(\.operationID)
     }
 
     static func project(
-        _ basis: LedgerPurgeSyncSnapshot.Basis, local: [NativeSyncCommand], incoming: [NativeSyncCommand],
+        _ basis: LedgerSyncSnapshot.Basis, local: [NativeSyncCommand], incoming: [NativeSyncCommand],
         held: [NativeSyncCommand]
     ) throws -> (book: LedgerBook, orders: [UUID: UInt64], rejected: [UUID]) {
         let original = try syncCommands(basis.book, orders: encode(basis.orders))
@@ -182,10 +187,10 @@ extension SwiftDataLedgerRepository {
         let blockIDs = Set(identifiersForSnapshot(basis, incoming: incoming + held))
         guard
             blockIDs.isDisjoint(
-                with: (local + incoming + held).filter { !LedgerPurgeSyncSnapshot.isBlock($0) }.map(\.operationID))
+                with: (local + incoming + held).filter { !LedgerSyncSnapshot.isBlock($0) }.map(\.operationID))
         else { throw NativeSyncError.operationConflict }
         let remaining = (local + incoming + held).filter {
-            !LedgerPurgeSyncSnapshot.isBlock($0) && !closed.contains($0.operationID)
+            !LedgerSyncSnapshot.isBlock($0) && !closed.contains($0.operationID)
         }
         try NativeSyncPayloadWire.requireConsistentReceipts(local: original, held: [], incoming: remaining)
         var seen = Set(original.map(\.operationID))
@@ -210,7 +215,7 @@ extension SwiftDataLedgerRepository {
     }
 }
 
-extension LedgerPurgeSyncSnapshot {
+extension LedgerSyncSnapshot {
     private static func reconcile(
         _ bases: [Basis], retired: Set<UUID>, events: Set<EntityID<LedgerEvent>>
     ) throws -> Basis {
@@ -233,7 +238,10 @@ extension LedgerPurgeSyncSnapshot {
             let projected = try book.retainingPurgedOperations(closed)
             let accepted = Set(projected.journal.map(\.command.identity.operationID))
             return try Basis(
-                encode(projected, orders: basis.orders.filter { accepted.contains($0.key) }), space: book.spaceID)
+                encode(
+                    projected, orders: basis.orders.filter { accepted.contains($0.key) }, restoration: basis.restoration
+                ),
+                space: book.spaceID)
         }
         let commands = try normalized.flatMap {
             try SwiftDataLedgerRepository.syncCommands($0.book, orders: SwiftDataLedgerRepository.encode($0.orders))
@@ -241,7 +249,8 @@ extension LedgerPurgeSyncSnapshot {
         let rebuilt = try normalized.map { basis in
             let result = try SwiftDataLedgerRepository.project(basis, local: [], incoming: commands, held: [])
             guard result.rejected.isEmpty else { throw NativeSyncError.operationConflict }
-            return try Basis(encode(result.book, orders: result.orders), space: basis.book.spaceID)
+            return try Basis(
+                encode(result.book, orders: result.orders, restoration: basis.restoration), space: basis.book.spaceID)
         }
         guard
             let best = rebuilt.max(by: { first, second in

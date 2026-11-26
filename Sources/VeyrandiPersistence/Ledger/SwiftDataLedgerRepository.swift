@@ -223,7 +223,7 @@ extension SwiftDataLedgerRepository {
         let surviving = Set(book.journal.map(\.command.identity.operationID))
         let orders = try Self.orders(header.orders, journal: old.journal).filter { surviving.contains($0.key) }
         let commands = try Self.syncCommands(old, orders: header.orders)
-        let canSync = try Self.canRebuild(old, commands: commands, snapshot: header.purgeSnapshot)
+        let canSync = try Self.canRebuild(old, commands: commands, snapshot: header.syncSnapshot)
         let held = try Self.heldCommands(header.rejectedCommands)
         let survivingHeld = held.filter { command in
             guard !book.execution.purgedOperationIDs.contains(command.operationID) else { return false }
@@ -233,7 +233,14 @@ extension SwiftDataLedgerRepository {
             return !book.referencesPurgedEvent(decoded)
         }
         header.rejectedCommands = try JSONEncoder().encode(survivingHeld)
-        header.purgeSnapshot = canSync ? try LedgerPurgeSyncSnapshot.encode(book, orders: orders) : nil
+        if canSync {
+            let restoration = try header.syncSnapshot.flatMap {
+                try LedgerSyncSnapshot.Basis($0, space: spaceID).restoration
+            }
+            header.syncSnapshot = try LedgerSyncSnapshot.encode(book, orders: orders, restoration: restoration)
+        } else {
+            header.syncSnapshot = nil
+        }
         header.orders = try Self.encode(orders)
         header.newestOrder = orders.values.max() ?? 0
         try LedgerRows.write(book, replacing: old, header: header, in: context)

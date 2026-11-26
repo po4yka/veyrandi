@@ -364,8 +364,8 @@ extension NativeSyncPurgeTests {
 }
 
 extension NativeSyncPurgeTests {
-    @Test("An expired record in a restored book cannot enable a sync snapshot")
-    func restoredBookStaysLocal() async throws {
+    @Test("Expiry cannot create a sync baseline for unverified imported records")
+    func unverifiedImportStaysLocal() async throws {
         let base = try NativeLedgerFixture()
         let folder = try SyncOrderFolder()
         defer { folder.remove() }

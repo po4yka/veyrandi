@@ -193,8 +193,12 @@ unreadable. It holds the change token for three syncs of that epoch
 those syncs fetches the same changes again. After that the token moves on. When
 the key of such an epoch arrives later, the device fetches the zone once from the
 start and reads the records. The sync state keeps the count for each epoch.
-A book whose records its history cannot rebuild, such as a restored archive,
-cannot turn sync on, and a rebuild is refused before it can drop such records.
+A reviewed restore installs a baseline in its new destination book. The baseline contains
+the restored financial records and imported receipts. It carries a fresh identifier that
+each later snapshot retains. Turning on personal sync creates a key and recovery kit
+for the destination space. A new replica reads the encrypted baseline and replays the
+destination journal. A book without a valid baseline must reproduce its records from its
+journal before it can turn on sync.
 
 A second device joins with the recovery kit. When the kit names another book, the
 device verifies the kit against iCloud first, then adds a new local book with that

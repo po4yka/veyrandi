@@ -1,7 +1,7 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
+@testable import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
 
@@ -126,14 +126,22 @@ struct NativeSyncTestDevice {
     var state: NativeSyncStateDisk { NativeSyncStateDisk(root: directory) }
 
     init(
-        space: SpaceID, cloud: NativeSyncTestCloud, name: String = "Synthetic device", participant: String? = nil
+        space: SpaceID, cloud: NativeSyncTestCloud, name: String = "Synthetic device", participant: String? = nil,
+        restoration: LedgerRestoredBook? = nil
     ) throws {
         self.space = space
         directory = FileManager.default.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let owner = try LocalIdentity(displayName: "Synthetic device owner")
+        if let restoration {
+            let descriptor = try NativeLocalBook(
+                spaceID: space, storeID: UUID(), name: name, location: .current(ledgerFilename: "ledger.sqlite"))
+            _ = try NativeLocalDataDisk.install(
+                restoration: restoration, descriptor: descriptor, root: directory, owner: owner)
+        }
         ledger = try SwiftDataLedgerRepository(
             storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space,
-            localOwner: LocalIdentity(displayName: "Synthetic device owner"), syncRoot: directory,
+            localOwner: owner, syncRoot: directory,
             clock: { NativeSyncRecords.clock })
         engine = NativeSyncEngine(
             spaceID: space,

@@ -55042,19 +55042,19 @@
         }
       }
     },
-    "This book has records without their full history, for example from a restore, so it cannot sync." : {
+    "This book has records without their full history, so it cannot sync." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This book has records without their full history, for example from a restore, so it cannot sync."
+            "value" : "This book has records without their full history, so it cannot sync."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В книге есть записи без полной истории, например после восстановления, поэтому её нельзя синхронизировать."
+            "value" : "В книге есть записи без полной истории, поэтому её нельзя синхронизировать."
           }
         }
       }

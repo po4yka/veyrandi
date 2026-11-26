@@ -205,3 +205,42 @@ struct NativeSyncLargeCommandTests {
         #expect(try await second.book().events.count == 3)
     }
 }
+
+extension NativeSyncEngineTests {
+    @Test func aRestoredBookBootstrapsItsOwnReplicaAndKey() async throws {
+        let source = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { source.remove() }
+        try await source.commit(records.setup, at: records.start)
+        try await source.commit([.event(records.expense("9"))], at: records.start)
+        let original = try await source.book()
+        let sourceKit = try await source.engine.enable()
+        let restored = try LedgerRestore.rebuild(original, destination: SpaceID())
+        let zone = NativeSyncTestCloud()
+        let owner = try NativeSyncTestDevice(space: restored.book.spaceID, cloud: zone, restoration: restored)
+        let replica = try NativeSyncTestDevice(space: restored.book.spaceID, cloud: zone)
+        defer { owner.remove(); replica.remove() }
+
+        let kit = try await owner.engine.enable()
+        #expect(kit.spaceID == restored.book.spaceID && kit != sourceKit)
+        _ = try await owner.engine.sync()
+        await #expect(throws: NativeSyncError.otherBook) { try await replica.engine.join(sourceKit) }
+        try await replica.engine.join(kit)
+        _ = try await replica.engine.sync()
+        #expect(try await replica.book() == restored.book)
+        #expect(await replica.keys.key(spaceID: source.space) == nil)
+        let destinationKey = try #require(await owner.keys.key(spaceID: owner.space))
+        #expect(await source.keys.key(spaceID: source.space) != destinationKey)
+
+        let event = try #require(restored.book.events.first)
+        let (edit, _) = try records.edit(event, note: "Only in the restored book")
+        try await replica.commit(
+            [.event(edit)],
+            expected: [
+                .init(target: .event(.init(spaceID: replica.space, id: event.id)), revision: event.metadata.revision)
+            ], at: records.start.addingTimeInterval(1))
+        _ = try await replica.engine.sync()
+        _ = try await owner.engine.sync()
+        #expect(try await owner.book().events.first?.content.note == "Only in the restored book")
+        #expect(try await source.book() == original)
+    }
+}

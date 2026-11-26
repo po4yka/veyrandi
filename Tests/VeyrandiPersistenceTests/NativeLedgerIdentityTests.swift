@@ -203,6 +203,6 @@ struct NativeExpiredLedgerStorageTests {
         let context = ModelContext(container)
         let records = try context.fetch(FetchDescriptor<StoredLedgerRecord>())
         let headers = try context.fetch(FetchDescriptor<StoredLedgerHead>())
-        return (records.map(\.payload) + headers.compactMap(\.purgeSnapshot)).contains { $0.range(of: bytes) != nil }
+        return (records.map(\.payload) + headers.compactMap(\.syncSnapshot)).contains { $0.range(of: bytes) != nil }
     }
 }

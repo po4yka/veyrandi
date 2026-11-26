@@ -181,7 +181,7 @@
             case .missingKey: "This device has no key for the book. Join again with the recovery kit."
             case .bookOnThisDevice: "This book is already on this device. Open it in On this device, then join there."
             case .notRebuildable:
-                "This book has records without their full history, for example from a restore, so it cannot sync."
+                "This book has records without their full history, so it cannot sync."
             }
         }
 

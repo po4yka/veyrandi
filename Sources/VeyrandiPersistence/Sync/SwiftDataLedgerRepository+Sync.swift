@@ -9,7 +9,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let (book, commands, snapshot) = try orderedJournal(spaceID: spaceID)
         try await retirePayloads(in: book)
         return try zip(commands, book.journal).map { ($0, Self.events(of: $1)) }
-            + LedgerPurgeSyncSnapshot.commands(snapshot).map { ($0, []) }
+            + LedgerSyncSnapshot.commands(snapshot).map { ($0, []) }
     }
 
     nonisolated private func orderedJournal(spaceID: SpaceID) throws -> (LedgerBook, [NativeSyncCommand], Data?) {
@@ -18,7 +18,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
             try gate.requireActive(spaceID: spaceID)
             let current = try load(makeContext())
             let commands = try Self.syncCommands(current.book, orders: current.record?.orders)
-            return (current.book, commands, current.record?.purgeSnapshot)
+            return (current.book, commands, current.record?.syncSnapshot)
         }
     }
 
@@ -27,11 +27,11 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let (book, snapshot) = try gate.criticalSection.withLock { _ in
             try gate.requireActive(spaceID: spaceID)
             let current = try load(makeContext())
-            return (current.book, current.record?.purgeSnapshot)
+            return (current.book, current.record?.syncSnapshot)
         }
         try await retirePayloads(in: book)
         return book.journal.map { ($0.command.identity.operationID, Self.events(of: $0)) }
-            + LedgerPurgeSyncSnapshot.identifiers(snapshot).map { ($0, []) }
+            + LedgerSyncSnapshot.identifiers(snapshot).map { ($0, []) }
     }
 
     public func merge(
@@ -49,12 +49,12 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
     }
 
     static func canRebuild(_ book: LedgerBook, commands: [NativeSyncCommand], snapshot: Data?) throws -> Bool {
-        guard book.execution.importedReceipts.isEmpty else { return false }
         let rebuilt: LedgerBook
         if let snapshot {
-            let basis = try LedgerPurgeSyncSnapshot.Basis(snapshot, space: book.spaceID)
+            let basis = try LedgerSyncSnapshot.Basis(snapshot, space: book.spaceID)
             rebuilt = try project(basis, local: commands, incoming: [], held: []).book
         } else {
+            guard book.execution.importedReceipts.isEmpty else { return false }
             rebuilt = try rebuild(commands, spaceID: book.spaceID).book
         }
         return sameRecords(rebuilt, book)
@@ -97,7 +97,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         if let merged = try mergeSnapshot(incoming, held: held, local: local, current: current, in: context) {
             return merged
         }
-        let incoming = incoming.filter { !LedgerPurgeSyncSnapshot.isBlock($0) }
+        let incoming = incoming.filter { !LedgerSyncSnapshot.isBlock($0) }
         let known = Set(local.map(\.operationID))
         guard (incoming + held).allSatisfy({ $0.order <= NativeSyncCommand.maximumOrder }) else {
             throw NativeSyncError.damaged
@@ -145,14 +145,17 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         in context: ModelContext
     ) throws -> NativeSyncMerge? {
         let pending = incoming + held
-        let snapshot = current.record?.purgeSnapshot
-        guard snapshot != nil || pending.contains(where: LedgerPurgeSyncSnapshot.isBlock) else { return nil }
-        guard let basis = try LedgerPurgeSyncSnapshot.basis(local: snapshot, incoming: pending, space: spaceID)
+        let snapshot = current.record?.syncSnapshot
+        guard snapshot != nil || pending.contains(where: LedgerSyncSnapshot.isBlock) else { return nil }
+        guard let basis = try LedgerSyncSnapshot.basis(local: snapshot, incoming: pending, space: spaceID)
         else { return nil }
         if snapshot == nil, !Self.sameRecords(try Self.rebuild(local, spaceID: spaceID).book, current.book) {
             throw NativeSyncError.notRebuildable
         }
         let result = try Self.project(basis, local: local, incoming: incoming, held: held)
+        if snapshot == nil, basis.restoration != nil, !Set(result.rejected).isDisjoint(with: local.map(\.operationID)) {
+            throw NativeSyncError.operationConflict
+        }
         let replaced = basis.contents != snapshot
         let replayed = replaced || !result.book.journal.starts(with: current.book.journal)
         let unresolved = Self.unresolved(result.rejected, in: local + pending)
@@ -173,7 +176,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         identity: StoredLocalLedgerIdentity, isNew: Bool, in context: ModelContext, snapshot: Data? = nil
     ) throws {
         let header = record ?? StoredLedgerHead(spaceID: spaceID.rawValue)
-        if let snapshot { header.purgeSnapshot = snapshot }
+        if let snapshot { header.syncSnapshot = snapshot }
         if isNew { context.insert(identity) }
         if record == nil { context.insert(header) }
         try LedgerRows.write(book, replacing: old, header: header, in: context)

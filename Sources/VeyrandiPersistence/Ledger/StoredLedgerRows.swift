@@ -23,7 +23,7 @@ final class StoredLedgerHead {
     @Attribute(.unique) var spaceID: UUID
     var generation: UInt64
     var token: UUID
-    var purgeSnapshot: Data?
+    var syncSnapshot: Data?
     var orders: Data
     var rejectedCommands = Data()
     var newestOrder: UInt64

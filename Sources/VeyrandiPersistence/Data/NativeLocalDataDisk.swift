@@ -23,7 +23,20 @@ enum NativeLocalDataDisk {
     }
 
     static func install(
+        restoration: LedgerRestoredBook, descriptor: NativeLocalBook, root: URL, owner: LocalIdentity
+    ) throws -> FinancialEngineRead {
+        let snapshot = try LedgerSyncSnapshot.encode(restoration.book, orders: [:], restoration: UUID())
+        return try install(book: restoration.book, descriptor: descriptor, root: root, owner: owner, snapshot: snapshot)
+    }
+
+    static func install(
         book: LedgerBook, descriptor: NativeLocalBook, root: URL, owner: LocalIdentity
+    ) throws -> FinancialEngineRead {
+        try install(book: book, descriptor: descriptor, root: root, owner: owner, snapshot: nil)
+    }
+
+    private static func install(
+        book: LedgerBook, descriptor: NativeLocalBook, root: URL, owner: LocalIdentity, snapshot: Data?
     ) throws -> FinancialEngineRead {
         let container = try ledgerContainer(url: descriptor.ledgerURL(in: root))
         let context = ModelContext(container); context.autosaveEnabled = false
@@ -33,6 +46,7 @@ enum NativeLocalDataDisk {
         else { throw DomainValidationError.conflict }
         guard book.spaceID == descriptor.spaceID else { throw DomainValidationError.scopeMismatch }
         let header = StoredLedgerHead(spaceID: descriptor.spaceID.rawValue)
+        header.syncSnapshot = snapshot
         context.insert(header)
         try LedgerRows.write(book, replacing: LedgerBook(spaceID: book.spaceID), header: header, in: context)
         header.newestOrder = UInt64(book.journal.count)

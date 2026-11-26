@@ -105,9 +105,8 @@ extension SwiftDataLocalDataRegistry {
             try NativeRestoreStagingDisk.prepare(directory: directory, binding: binding)
             owned.append(directory)
             let restored = try LedgerRestore.rebuild(original.source.ledger, destination: destination.book.spaceID)
-            let book = restored.book
             _ = try NativeLocalDataDisk.install(
-                book: book, descriptor: destination.book, root: root, owner: owner)
+                restoration: restored, descriptor: destination.book, root: root, owner: owner)
             try SwiftDataOverviewStore.install(
                 original.inputs.overview.restoring(using: restored, ownerID: owner.id),
                 storeURL: destination.book.storeURL(.overview, in: root))
