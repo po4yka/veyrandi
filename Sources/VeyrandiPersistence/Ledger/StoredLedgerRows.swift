@@ -9,12 +9,15 @@ final class StoredLedgerRecord {
     var section: String
     var position: Int
     var payload: Data
+    var expandedSize: Int
 
     init(spaceID: UUID, section: String, position: Int, payload: Data) {
         self.spaceID = spaceID
         self.section = section
         self.position = position
-        self.payload = payload
+        let packed = LedgerHistoryPayload.pack(payload, section: section)
+        self.payload = packed.bytes
+        expandedSize = packed.expandedSize
     }
 }
 
@@ -157,7 +160,9 @@ private struct LedgerRowWriter {
                         }))
                 guard rows.count == 1, let row = rows.first else { throw LedgerPersistenceError.invalidArchive }
                 if let payload {
-                    row.payload = payload
+                    let packed = LedgerHistoryPayload.pack(payload, section: section)
+                    row.payload = packed.bytes
+                    row.expandedSize = packed.expandedSize
                 } else {
                     context.delete(row)
                     header.rowCount -= 1
@@ -181,7 +186,9 @@ extension LedgerWireBook {
             consumed += selected.count
             return try selected.enumerated().map { position, row in
                 guard row.position == position else { throw LedgerPersistenceError.invalidArchive }
-                return try decoder.decode(Value.self, from: row.payload)
+                let json = try LedgerHistoryPayload.unpack(
+                    row.payload, expandedSize: row.expandedSize, section: section)
+                return try decoder.decode(Value.self, from: json)
             }
         }
         format = "veyrandi-local-ledger"

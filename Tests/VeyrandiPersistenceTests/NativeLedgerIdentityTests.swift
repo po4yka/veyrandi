@@ -116,6 +116,25 @@ struct NativeLedgerIdentityTests {
         #expect(try await reopened.read(spaceID: fixture.space) == result.read)
     }
 
+    @Test func compressedReceiptsKeepPayloadIdentityAndRejectInvalidExpansionBounds() throws {
+        let fixture = try NativeLedgerFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let json = try JSONEncoder().encode(LedgerWireJournal(#require(book.journal.first)))
+        let packed = LedgerHistoryPayload.pack(json, section: "journal")
+        #expect(packed.bytes.count < json.count)
+        #expect(
+            try LedgerHistoryPayload.unpack(packed.bytes, expandedSize: packed.expandedSize, section: "journal") == json
+        )
+        for size in [packed.expandedSize - 1, Int.max] {
+            #expect(throws: LedgerPersistenceError.invalidArchive) {
+                try LedgerHistoryPayload.unpack(packed.bytes, expandedSize: size, section: "journal")
+            }
+        }
+        #expect(throws: LedgerPersistenceError.invalidArchive) {
+            try LedgerHistoryPayload.unpack(packed.bytes, expandedSize: packed.expandedSize, section: "accounts")
+        }
+    }
+
     private func directory() throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -203,6 +222,9 @@ struct NativeExpiredLedgerStorageTests {
         let context = ModelContext(container)
         let records = try context.fetch(FetchDescriptor<StoredLedgerRecord>())
         let headers = try context.fetch(FetchDescriptor<StoredLedgerHead>())
-        return (records.map(\.payload) + headers.compactMap(\.syncSnapshot)).contains { $0.range(of: bytes) != nil }
+        let content = try records.map {
+            try LedgerHistoryPayload.unpack($0.payload, expandedSize: $0.expandedSize, section: $0.section)
+        }
+        return (content + headers.compactMap(\.syncSnapshot)).contains { $0.range(of: bytes) != nil }
     }
 }
