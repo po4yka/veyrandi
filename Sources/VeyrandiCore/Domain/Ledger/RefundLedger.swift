@@ -26,8 +26,8 @@ extension LedgerBook {
                 purchases[part.id] = (part, event.dates.financialDate)
             }
         }
-        for event in refunds {
-            for link in event.content.annotations.refundLinks {
+        for event in refunds where event.metadata.state.hasFinancialEffect {
+            for link in event.content.annotations.refundLinks where link.metadata.state.hasFinancialEffect {
                 guard let target = link.purchase else { continue }
                 guard let (purchase, date) = purchases[target.id], let basis = link.allocation.coverageBasis else {
                     throw DomainValidationError.missingReference("refund purchase component")

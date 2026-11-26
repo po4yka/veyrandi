@@ -39,7 +39,7 @@
         @State private var credited = ""
         @State private var typed: Set<Field> = []
         @State private var date: Date
-        @State private var chosen: [Int: EntityID<VeyrandiCore.Category>?] = [:]
+        @State private var chosen: [EntityID<ClassificationSplit>: EntityID<VeyrandiCore.Category>?] = [:]
         @FocusState private var focused: Field?
 
         init(purchase: LedgerEvent, remaining: Money, creditCurrency: Currency?, locale: Locale, today: Date) {
@@ -60,14 +60,11 @@
         private var creditedMoney: Money? {
             creditCurrency.flatMap { try? LocalizedMoneyInput.parse(credited, currency: $0, locale: locale) }
         }
-        private var shares: [NativeRecordSplitPart] {
-            guard NativeRecordSplit.isSplit(purchase), let money, money.isPositive,
-                let shares = try? NativePurchaseRefund.shares(of: purchase, amount: money)
-            else { return [] }
-            return shares.enumerated().map { index, share in
-                guard let choice = chosen[index] else { return share }
-                return .init(amount: share.amount, category: choice.map { .init(spaceID: ledger.spaceID, id: $0) })
+        private var shares: [NativePurchaseRefund.CategoryShare] {
+            guard NativeRecordSplit.isSplit(purchase), let money, money.isPositive, let book = ledger.book else {
+                return []
             }
+            return (try? NativePurchaseRefund.shares(of: purchase, amount: money, in: book, categories: chosen)) ?? []
         }
 
         var body: some View {
@@ -136,14 +133,14 @@
 
         private var sharesSection: some View {
             Section {
-                ForEach(Array(shares.enumerated()), id: \.offset) { index, share in
-                    Picker(selection: categoryBinding(index, share)) {
+                ForEach(Array(shares.enumerated()), id: \.element.id) { index, share in
+                    Picker(selection: categoryBinding(share)) {
                         Text.shell("Uncategorized").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
                             Text(verbatim: value.name).tag(Optional(value.id))
                         }
                     } label: {
-                        Text(verbatim: shown(share.amount)).monospacedDigit()
+                        Text(verbatim: shown(share.part.amount)).monospacedDigit()
                     }
                     .accessibilityLabel(Text.shell("Category, share \(index + 1)"))
                     .accessibilityIdentifier("native.record.refund.share.\(index)")
@@ -199,14 +196,13 @@
                 })
         }
 
-        private func categoryBinding(
-            _ index: Int, _ share: NativeRecordSplitPart
-        ) -> Binding<EntityID<VeyrandiCore.Category>?> {
-            Binding(get: { share.category?.id }, set: { chosen[index] = $0 })
+        private func categoryBinding(_ share: NativePurchaseRefund.CategoryShare) -> Binding<
+            EntityID<VeyrandiCore.Category>?
+        > {
+            Binding(get: { share.part.category?.id }, set: { chosen.updateValue($0, forKey: share.id) })
         }
 
         private func save() {
-            let parts = purchases.isEmpty ? shares : []
             Task {
                 await finish(
                     commit.submit(ledger: ledger) { read, instant, _ in
@@ -223,8 +219,14 @@
                         let allocations = try NativeRefundPurchaseInput.allocations(
                             purchases, primary: current, total: money, allowExcess: allowExcess, read: read.ledger,
                             locale: locale, day: day)
+                        let parts =
+                            try purchases.isEmpty && !chosen.isEmpty
+                            ? NativePurchaseRefund.shares(
+                                of: current, amount: money, in: read.ledger, categories: chosen
+                            ).map(\.part)
+                            : nil
                         return try NativePurchaseRefund.prepare(
-                            of: current, amount: money, credited: credited, parts: parts.isEmpty ? nil : parts,
+                            of: current, amount: money, credited: credited, parts: parts,
                             on: day, read: read, stamp: (ledger.deviceID, instant), allocations: allocations)
                     })
             }

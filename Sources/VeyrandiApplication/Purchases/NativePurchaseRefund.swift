@@ -34,28 +34,6 @@ public enum NativePurchaseRefund {
         return try credited.subtracting(MoneyCalculations.converted(amount, using: rate).money)
     }
 
-    public static func shares(
-        of expense: LedgerEvent, amount: Money, refunded: Money? = nil
-    ) throws -> [NativeRecordSplitPart] {
-        guard let original = expense.components.first(where: { $0.purpose == .expense }) else { return [] }
-        let parts = expense.content.classifications.filter { $0.component.id == original.id }
-        guard parts.count > 1 else { return [.init(amount: amount, category: parts.first?.category)] }
-        let weights = try parts.map { try WeightedShare(recipientID: $0.id.rawValue, weight: $0.amount.amount) }
-        let total = try amount.adding(refunded ?? Money(.zero, currency: amount.currency))
-        let after = try MoneyAllocator.allocate(total, shares: weights)
-        var values = after.map(\.amount)
-        if let refunded, !refunded.isZero {
-            let before = try MoneyAllocator.allocate(refunded, shares: weights)
-            let difference = try zip(after, before).map { try $0.amount.subtracting($1.amount) }
-            values =
-                difference.contains(where: \.isNegative)
-                ? try MoneyAllocator.allocate(amount, shares: weights).map(\.amount) : difference
-        }
-        return zip(parts, values).compactMap { part, value in
-            value.isPositive ? .init(amount: value, category: part.category) : nil
-        }
-    }
-
     static func requireEdit(
         of purchase: LedgerEvent, isExpense: Bool, amount: Money, unit: ScopedReference<AccountUnit>?,
         in book: LedgerBook
