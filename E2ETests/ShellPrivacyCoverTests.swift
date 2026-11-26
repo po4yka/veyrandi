@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class ShellPrivacyCoverTests: XCTestCase {
     func testRootPrivacyCoverInTheAppSwitcher() async throws {
-        let app = await launchSetUpShell(ShellLaunch.english)
+        let app = await launchAcceptedShell(ShellLaunch.english)
         let visible = try captureCard(in: app, checkpoint: "Overview with amounts shown")
         XCTAssertTrue(
             visible.phrases.contains("Overview"),
@@ -32,7 +32,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
     }
 
     func testSettingsPrivacyCoverInTheAppSwitcher() async throws {
-        let app = await launchSetUpShell(ShellLaunch.english)
+        let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let visible = try captureCard(in: app, checkpoint: "Settings with amounts shown")
         XCTAssertTrue(
@@ -60,7 +60,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
     }
 
     func testAddPrivacyCoverPreservesTheChooserAndUnsavedManualForm() async throws {
-        let app = await launchSetUpShell(ShellLaunch.english)
+        let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.add", in: app)
         let chooser = app.shellElement("native.entry.chooser")
         XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
@@ -157,7 +157,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
     }
 
     func testLockCoverReplacesTheUnsavedEntryInTheAppSwitcherAndUnlockRestoresIt() async throws {
-        let app = await launchSetUpShell(ShellLaunch.english + ["-native-test-auth", "authenticated"])
+        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-auth", "authenticated"])
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let privacy = app.buttons["native.settings.privacy"]
         for _ in 0..<8 where !(privacy.exists && privacy.isHittable) { app.swipeUp() }
@@ -190,7 +190,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
     }
 
     func testAddPrivacyCoverRetainsIncompleteDraftInTheAppSwitcher() async throws {
-        let app = await launchSetUpShell(ShellLaunch.english)
+        let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.add", in: app)
         let visible = try captureCard(in: app, checkpoint: "Add chooser with amounts shown")
         XCTAssertTrue(
