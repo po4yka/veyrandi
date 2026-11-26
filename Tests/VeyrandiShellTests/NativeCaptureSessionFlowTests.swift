@@ -377,18 +377,22 @@ struct NativeCaptureSessionFlowTests {
         #expect(await harness.cloud.inputs.map(\.text) == ["Coffee 4.50"])
     }
 
-    @Test func disconnectingTheProviderClosesItsReviewAndSendsNothing() async throws {
+    @Test(arguments: [false, true])
+    func unavailableRouteClosesItsReviewBeforeCountingOrSending(countFirst: Bool) async throws {
         let routing = CaptureRouting()
         let harness = try harness(routingOverride: routing)
         await routing.set(
             .init(
                 recipient: .init(name: "OpenAI", payer: "User"), reviewsBeforeSending: true,
-                extractor: ScriptedExtractor(script: harness.cloud), isDefault: true))
+                extractor: ScriptedExtractor(script: harness.cloud), isDefault: true,
+                countTokens: { _ in
+                    Issue.record("An unavailable route must not count tokens"); return 42
+                }))
         await harness.session.loadDefaults()
         await review(harness.session)
         let shown = try #require(harness.session.envelope)
         await routing.set(nil)
-        harness.session.send(shown)
+        if countFirst { harness.session.countTokens(shown) } else { harness.session.send(shown) }
         await settle { harness.session.failure == .capture(.cloudCredentialChanged) }
         #expect(harness.session.envelope == nil)
         #expect(harness.session.cloud == nil)

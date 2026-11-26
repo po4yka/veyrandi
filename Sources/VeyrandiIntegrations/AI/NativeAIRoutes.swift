@@ -139,18 +139,21 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         case .onDevice: return await onDevice.readiness(language: language)
         case .cloud(let provider):
             guard let cloud = value.cloud else { return .unavailable(.cloudNotConfigured) }
-            let catalog: NativeAIModelCatalog
-            do { catalog = try await currentCatalog(provider, handle: cloud.credential.handle) } catch {
-                return .unavailable(error)
-            }
-            guard let listed = catalog.models.first(where: { $0.id == cloud.model }) else {
-                return .unavailable(.modelUnavailable)
-            }
+            let listed: NativeAIModelDescriptor
+            do { listed = try await checkedModel(cloud).model } catch { return .unavailable(error) }
             return .available(
                 .init(
                     modelID: cloud.model, contextSize: listed.contextTokens, runtime: provider.name + " API",
                     provider: provider, keyHandle: cloud.credential.handle, keyOrigin: cloud.credential.origin))
         }
+    }
+
+    private func checkedModel(
+        _ cloud: NativeAICloudSelection
+    ) async throws(NativeAnalysisFailure) -> (model: NativeAIModelDescriptor, catalog: NativeAIModelCatalog) {
+        let catalog = try await currentCatalog(cloud.provider, handle: cloud.credential.handle)
+        guard let model = catalog.models.first(where: { $0.id == cloud.model }) else { throw .modelUnavailable }
+        return (model, catalog)
     }
 
     private func currentCatalog(
@@ -213,15 +216,25 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     public func current() async -> NativeCaptureCloudRoute? {
         let value = await read()
         guard value.route != .off else { return nil }
-        let ready = NativeAIProvider.allCases.filter { value.credentials[$0] != nil && value.models[$0] != nil }
-        guard let provider = value.route.provider.flatMap({ ready.contains($0) ? $0 : nil }) ?? ready.first,
-            let model = value.models[provider], let credential = value.credentials[provider]
-        else { return nil }
-        let catalog = try? await preferences.catalog(for: provider, matching: credential.handle)
-        let listed = catalog?.models.first { $0.id == model }
+        let candidates = value.route.provider.map { [$0] } ?? NativeAIProvider.allCases
+        for provider in candidates {
+            guard let model = value.models[provider], let credential = value.credentials[provider],
+                let checked = try? await checkedModel(.init(provider: provider, model: model, credential: credential))
+            else { continue }
+            return captureRoute(
+                value, provider: provider, model: checked.model, credential: credential, catalog: checked.catalog)
+        }
+        return nil
+    }
+
+    private func captureRoute(
+        _ value: NativeAIPreferences, provider: NativeAIProvider, model listed: NativeAIModelDescriptor,
+        credential: NativeAICredentialStatus, catalog: NativeAIModelCatalog
+    ) -> NativeCaptureCloudRoute {
+        let model = listed.id
         let recipient = NativeCaptureRecipient(
             name: provider.name, payer: provider.name, provider: provider, model: model,
-            credential: credential, retainsData: listed?.requiresRetention,
+            credential: credential, retainsData: listed.requiresRetention,
             pricing: NativeAIPriceList.pricing(provider: provider, model: model, catalog: catalog))
         let extractor = CloudCaptureExtractor(
             service: service, provider: provider, model: model, credentialHandle: credential.handle)

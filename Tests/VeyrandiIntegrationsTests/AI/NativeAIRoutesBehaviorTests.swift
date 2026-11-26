@@ -324,24 +324,41 @@ struct NativeAIRouterCaptureRouteTests {
         #expect(route.countTokens == nil)
     }
 
-    @Test func aModelOutsideTheModelListHasUnknownRetention() async throws {
+    @Test func aModelOutsideTheModelListCannotReceiveCapture() async {
         let value = preferences(route: .cloud(.openRouter), ready: [.openRouter: "anthropic/claude-fable-5-1"])
-        let route = try #require(await router(value).current())
-        #expect(route.recipient.retainsData == nil)
+        #expect(await router(value).current() == nil)
     }
 
-    @Test func chosenProviderThatIsNotReadyOffersTheReadyOne() async throws {
+    @Test func unavailableChosenProviderDoesNotSwitchTheRecipient() async {
         var value = preferences(route: .cloud(.openAI), ready: [.anthropic: "claude-haiku-5-5"])
         value.credentials[.openAI] = credential
-        let route = try #require(await router(value).current())
-        #expect(route.recipient.provider == .anthropic && !route.isDefault)
+        #expect(await router(value, catalogs: [anthropicCatalog]).current() == nil)
+    }
+
+    @Test(arguments: [false, true])
+    func captureRechecksAnExpiredCatalogBeforeOfferingTheModel(retired: Bool) async {
+        let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
+        let service = RecordingService(list: .success(retired ? [] : anthropicCatalog.models))
+        let routing = router(
+            value, catalogs: [anthropicCatalog], service: service, now: fetchedAt.addingTimeInterval(8 * 86_400))
+        #expect(await routing.current()?.recipient.provider == (retired ? nil : .anthropic))
+        #expect(await service.catalogReads == 1)
+    }
+
+    @Test func captureRetiresWhenAnExpiredCatalogCannotBeConfirmed() async {
+        let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
+        let service = RecordingService(list: .failure(.offline))
+        let routing = router(
+            value, catalogs: [anthropicCatalog], service: service, now: fetchedAt.addingTimeInterval(8 * 86_400))
+        #expect(await routing.current() == nil)
+        #expect(await service.catalogReads == 1)
     }
 
     @Test func routeCountsAndExtractsWithItsOwnProviderAndModel() async throws {
         let answer = response(#"{"passages":[\#(passage("coffee at Blue Bottle 4.50"))]}"#)
         let service = RecordingService(answer: .success(answer), count: .success(77))
         let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
-        let route = try #require(await router(value, service: service).current())
+        let route = try #require(await router(value, catalogs: [anthropicCatalog], service: service).current())
         let count = try #require(route.countTokens)
         #expect(try await count(captureInput()) == 77)
         let result = try await route.extractor.extract(captureInput())
