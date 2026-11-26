@@ -63,8 +63,8 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
     public func versions(of command: NativeSyncCommand, spaceID: SpaceID) async throws -> NativeSyncConflictVersions {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
         let current = try await read(spaceID: spaceID).ledger
-        let rebased = try current.rebased(try NativeSyncPayloadWire.decode(command.payload, known: current.units))
-        let applied = try current.applying(rebased, at: command.committedAt).book
+        let decoded = try NativeSyncPayloadWire.decode(command.payload, known: current.units)
+        let applied = try current.previewingRebased(decoded, committedAt: command.committedAt)
         let before = Dictionary(uniqueKeysWithValues: current.events.map { ($0.id, $0) })
         let after = Dictionary(uniqueKeysWithValues: applied.events.map { ($0.id, $0) })
         let changed = Set(before.keys).union(after.keys).filter { id in

@@ -38,6 +38,19 @@ struct NativeSyncConflictChoiceTests {
         #expect(versions.records.first?.rejected?.content.note == "Second device")
     }
 
+    @Test func previewingAnOlderRejectedEditPreservesTheLaterAcceptedVersion() async throws {
+        let (first, second, conflict) = try await conflicted()
+        defer { first.remove(); second.remove() }
+        let event = try #require(try await second.book().events.first)
+        let (later, expected) = try records.edit(event, note: "Accepted later")
+        try await second.commit([.event(later)], expected: expected, at: records.start.addingTimeInterval(30))
+        let before = try await second.book()
+        let versions = try await second.engine.versions(of: conflict)
+        #expect(versions.records.first?.current?.content.note == "Accepted later")
+        #expect(versions.records.first?.rejected?.content.note == "Second device")
+        #expect(try await second.book() == before)
+    }
+
     @Test func keepingTheRejectedVersionAppliesItOnEveryDevice() async throws {
         let (first, second, conflict) = try await conflicted()
         defer { first.remove(); second.remove() }

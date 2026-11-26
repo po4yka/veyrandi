@@ -103,7 +103,16 @@ public final class NativeSyncSession {
     }
 
     public func versions(of conflict: NativeSyncConflict) async -> NativeSyncConflictVersions? {
-        try? await engine.versions(of: conflict)
+        do {
+            let versions = try await engine.versions(of: conflict)
+            failure = nil
+            return versions
+        } catch is CancellationError {
+            return nil
+        } catch {
+            failure = error as? NativeSyncError ?? .damaged
+            return nil
+        }
     }
 
     @discardableResult
