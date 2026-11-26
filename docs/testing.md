@@ -290,6 +290,43 @@ unit tests and XCTest assertions for app and screenshot tests. Keep test APIs
 out of production sources. Use accessibility identifiers and bounded condition
 waits for UI actions; do not use fixed sleeps to hide a timing problem.
 
+### Start a UI test in a prepared book
+
+A UI test starts in the state that it checks. It does not build that state
+through the interface first. `launchPreparedShell` in
+`UITests/ShellPreparedBook.swift` launches the app with an isolated store and a
+prepared book, and waits for Overview:
+
+```swift
+let app = launchPreparedShell(
+    NativeTestBook(currency: "EUR")
+        .account("Everyday", opening: "1200")
+        .category("Groceries")
+        .expense("12.50", account: "Everyday", category: "Groceries"),
+    ShellLaunch.english)
+```
+
+`NativeTestBook` (`App/NativeTestBook.swift`, DEBUG only, compiled into the app
+and the UI test bundle) names the reporting currency, accounts, categories,
+expenses and incomes (dated a number of days before today), goals, and debts.
+The app reads it from the `-native-test-book` launch argument together with
+`-native-test-store`. On the first open of that empty isolated store,
+`App/NativeTestBookSeeding.swift` writes the book through the application
+commands (account setup, catalog, entry, goal, and debt preparation) into the
+real store, then opens it. A relaunch with the same store opens the saved book
+and writes nothing. Pass `store:` to relaunch the same book.
+`ShellPreparedBookTests` checks the mechanism.
+
+`launchAcceptedShell` is the prepared book `NativeTestBook.shellFixture`: one
+EUR account, "Shell fixture account", with a zero opening balance (owner
+decision of 2026-11-26, `docs/design/decision-log.md`). A test that checks a
+setup flow itself keeps that flow in the interface: the first-run setup,
+account creation, and keyboard behavior. `NativeSetupTests` checks the
+first-account screen, and the e2e bundle uses `launchSetUpShell`, which does
+the real first-account setup. To request a new
+part of a prepared book, add one item to `NativeTestBook`, write it with the
+application command that the screen uses, and extend `ShellPreparedBookTests`.
+
 Shell identifiers have the form `shell.<area>.<element>` and do not depend on the
 language. The system exposes the tab identifiers to XCUITest late or not at all,
 so a UI test finds a tab by its position and label and does not assert the tab
