@@ -276,6 +276,8 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
     private func goBack(in app: XCUIApplication) {
         let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
         XCTAssertTrue(back.waitForExistence(timeout: shellTimeout)); back.tap()
+        XCTAssertTrue(back.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([app.shellElement("shell.toolbar.more")]))
         XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
     }
 
