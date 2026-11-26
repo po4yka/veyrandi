@@ -30,6 +30,7 @@
         @State private var runsOpen = false
         @Environment(\.nativeCaptureServices) private var capture
         @FocusState private var composing: Bool
+        @Environment(\.nativeRecordUndoBannerHeight) private var undoHeight
 
         private var language: NativeAnalysisLanguage {
             chosenLanguage ?? session?.language ?? (locale.language.languageCode == .russian ? .russian : .english)
@@ -255,8 +256,7 @@
                     .lineLimit(1...5)
                     .focused($composing)
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .padding(.leading, 16).padding(.vertical, 12)
                     .disabled(session == nil || !ready)
                     .accessibilityIdentifier("native.analysis.composer")
                 if capture?.transcriber != nil {
@@ -277,9 +277,8 @@
                 .accessibilityLabel(Text.shell("Send"))
                 .accessibilityIdentifier("native.analysis.send")
             }
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            // swiftlint:disable:next native_surface_material
-            .background(.bar)
+            .padding(.trailing, 4).padding(.vertical, 4).lumenFloating(.block)
+            .padding(.horizontal, 16).padding(.bottom, 8 + undoHeight)
         }
 
     }

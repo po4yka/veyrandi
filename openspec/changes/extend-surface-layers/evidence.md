@@ -521,3 +521,117 @@ One static review for each task; no blocker.
   the captured screens. The captures of Settings, Ask AI, and the subscription pages are from the build before
   the last three corrections, which do not touch those pages.
 - The UI test classes were selected; 137 classes exist and the complete lane was not run.
+
+## Slice 6: edge bars (2026-11-26)
+
+Revision: branch `claude/keen-fermi-cc69a9`, three code commits on `feaf685f` (the bars, the banner corrections, the composer correction). Dedicated Simulator: iPhone 17,
+iOS 27.0 (24A434), created for this slice and deleted after it. All data in the captures is synthetic.
+
+### The four bars
+
+| Bar | File | Before | Now |
+| --- | --- | --- | --- |
+| Ask AI composer | `Sources/VeyrandiUI/Destinations/AskAIPage.swift` | `.background(.bar)` at the full width; the text field had a fill | One `lumenFloating(.block)` element with a 16 pt side inset and an 8 pt bottom inset; the field has no fill of its own |
+| Footer of the AI change preview | `Sources/VeyrandiUI/Analysis/NativeChangePreviewSheet.swift` | Cancel and Apply (or Done) on `.background(.bar)` | The docked glass action of the sheet (`safeAreaBar`, `.glassProminent`), as design.md gives for a sheet and as slice 5 built it. Cancel is the cancellation action of the toolbar, so the sheet has one glass element of its own |
+| Space access banner | `Sources/VeyrandiUI/Sync/NativeSharingPresentation.swift` (`NativeSpaceAccessBanner`) | `.background(.bar)` at the full width | `lumenFloating(.block)` with the same insets |
+| Sync banner | `Sources/VeyrandiUI/Sync/NativeSharingPresentation.swift` (`NativeSyncRootBanner`) | `.background(.bar)` at the full width | `lumenFloating(.block)` with the same insets |
+
+`NativeRootAccessBanner` puts the two sharing banners in one `LumenFloatingGroup`. No file of the period row or
+of the root chrome changed; `RootChrome.swift` still hosts `NativeRootAccessBanner` at line 93. No
+`.background(.bar)` is left in `Sources` (`grep -rn "\.background(\.bar)" Sources`: no line), and the three
+`swiftlint:disable:next native_surface_material` comments of the bars are removed.
+
+### Corrections found by the captures and the review
+
+- The undo banner of a record is in the bottom inset of `DestinationStack`, outside the navigation stack. A
+  bottom inset inside the stack does not move above it. Measured on a root with both banners before the
+  correction: the access banner at y 741 to 783 and the undo banner at y 731 to 783, so the undo banner covered
+  the access banner and its OK action. The old bar had the same structure. The sharing banners and the composer
+  now add `nativeRecordUndoBannerHeight` to their bottom inset. Measured after the correction: the access banner
+  at y 681 to 723, the undo banner from y 731.
+- At an accessibility text size the sync banner kept its message next to Details, and words broke in the middle.
+  The banner now puts Details under the message and hides the symbol at these sizes.
+
+### Text, actions, and identifiers
+
+- The list of each `accessibilityIdentifier`, `accessibilityLabel`, and `Text.shell` literal of the three files
+  is the same on `refs/heads/main` and on the branch (76 literals, `diff` exit code 0).
+- The accessibility tree of the Simulator shows `native.analysis.preview.cancel` ("Cancel"),
+  `native.analysis.preview.apply` ("Apply 1 change"), `native.analysis.preview.done`, `native.analysis.composer`,
+  `native.analysis.send`, `native.access.banner`, `native.access.acknowledge`, and the sync banner with Details.
+- The conditions of Cancel (`results == nil`, disabled while applying), Apply (disabled while applying or with
+  no included change), and Done did not change. Cancel changed its position, from the footer to the toolbar.
+
+### Captures
+
+`axe screenshot` after `axe settings set`. Folder: `edge-bars-captures/` in the shared notes folder of the
+session group (the `.local-output` folder of the work tree was deleted by another process during the slice).
+One contact sheet for each bar has six states: light, dark, Reduce Transparency, Increase Contrast, Increase
+Contrast in dark appearance, and the largest accessibility text size. Each sheet was inspected.
+
+| Capture | Result |
+| --- | --- |
+| `sheet-composer.png`, `cap/composer-keyboard-light.png`, `cap/composer-keyboard-dark.png`, `cap/composer-scrolled-end.png` | One glass element above the tab bar, and above the keyboard with two lines of text. The last turn of the conversation stops above the composer. Reduce Transparency gives an opaque element; Increase Contrast gives an outline |
+| `sheet-footer.png`, `cap/footer-done-light.png` | One docked glass action; Cancel in the toolbar; Done after Apply. At the largest text size the action has two lines |
+| `sheet-banners.png` | The access banner (with OK) above the sync banner, two glass forms in one container with an 8 pt gap, above the tab bar. At the largest text size Details is under the message |
+| `cap/access-with-undo-light.png`, `cap/access-with-undo-dark.png` | The access banner above the undo banner, no overlap |
+| `cap/composer-with-undo-light.png` | The composer above the undo banner on Ask AI: the composer at y 679 to 719, the undo banner from y 731 |
+| `cap/root-no-banner-light.png` | A root with no banner has no added inset |
+
+No bar has a glow or a light of its own.
+
+### Checks
+
+| Command | Exit code | Result |
+| --- | --- | --- |
+| `./tools/lint.sh` (final code) | 0 | No finding. The first run gave two findings in the composer (a spacing value of 6 and a file of 401 lines); both corrected |
+| `./tools/build.sh` (three runs, with the capture patch) | 0 | The Simulator build passed |
+| `./tools/analyze.sh --changed-since refs/heads/main` (final code) | 0 | "Unsigned test build and Swift semantic analysis passed" |
+| `./tools/test-ios.sh ui VeyrandiUITests/NativeSharedAccessTests VeyrandiUITests/NativeAnalysisAmbiguousAccountTests VeyrandiUITests/NativeAnalysisContrastTests` and eleven Ask AI methods of `VeyrandiUITests/NativeEntryTests` (final code) | 0 | 17 of 17 tests passed. The methods: the two Ask by voice tests, the three proposal tests, the five conversation tests, and `testModelDetailAndCreditFailureOfferARouteChoiceOnAskAI` |
+| The same UI command, first try | 2 | A shell quoting error of the session; the script refused the filters and no test ran |
+| `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | Valid |
+| `npm run spec:check` | 0 | Passed |
+
+After the merge of `refs/heads/main` into the branch (main changed other parts of
+`NativeSharingPresentation.swift`; the merge had no conflict):
+
+| Command | Exit code | Result |
+| --- | --- | --- |
+| `./tools/lint.sh` | 2 | One finding, not of this slice: `Sources/VeyrandiUI/AI/NativeAISettings.swift` has 401 lines (`file_length`). The file is the same on `refs/heads/main`. No finding in the files of the slice |
+| `./tools/analyze.sh --changed-since HEAD^2` | 0 | Passed |
+| `./tools/test-ios.sh ui VeyrandiUITests/NativeSharedAccessTests VeyrandiUITests/NativeEntryTests/testATagProposalAppliesOnlyAfterApply VeyrandiUITests/NativeEntryTests/testQuestionShowsACheckedAnswerEvidenceAndADurableHistory` | 0 | 5 of 5 tests passed |
+
+No test value and no test file changed.
+
+### Independent review
+
+One static review by the `reviewer` agent of the patch before the composer correction, with the acceptance
+criteria and the check results. No blocker. One major finding, confirmed and corrected: the composer did not
+move above the undo banner (see the corrections). Two minor findings, not changed: the tap area of the
+composer field (in the limits) and the 8 pt gap of the two sharing banners at the container spacing (the
+capture shows two separate forms). The review found the conditions of Cancel, Apply, and Done, the height
+measurement of `NativeRootAccessBanner`, the identifiers, and the project rules correct.
+
+### Limits of this slice
+
+- No test hook and no CloudKit account can show the sync banner on the Simulator. Its captures come from a
+  temporary local patch that forced the banner `offline(waiting: 3)` and created the sync session for the test
+  store. The patch was removed before the commit and is not in the branch. The Details sheet of the banner was
+  not opened.
+- The undo banner and the sharing banners (and the composer) are in two different bottom insets, so they are
+  not in one glass container; they are two glass elements with an 8 pt gap. One container needs the banner
+  host of `RootChrome.swift` or of `DestinationStack.swift` to move, and the root chrome belongs to the change
+  `replace-root-period-stepper-with-period-row`. `TransactionsPanesView` (iPad record panes) does not set
+  `nativeRecordUndoBannerHeight`, so there the overlap of the undo banner and a sharing banner is not corrected.
+  The budget undo banner of the Planning root is above the sharing banners in the same stack of insets and was
+  not captured with them.
+- Cancel of the change preview moved from the footer to the toolbar. This follows design.md ("the bar is the
+  docked primary action"); it is a change of position that the owner can reverse.
+- At the largest text size the two sharing banners cover about half of the screen, and the access banner keeps
+  OK beside its message. Text of the page shows through the glass of a bar while content scrolls under it; no
+  contrast value was measured for text on a bar over scrolled content.
+- Only the line of text of the composer field takes focus on a tap; the padding around it does not. The old
+  field had the same limit.
+- The disabled Apply action (no included change) and the composer while a request runs have no capture. The
+  rendering cost of glass on the bars (design.md, risks) was not measured. No iPad capture.
+
