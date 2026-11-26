@@ -42,6 +42,32 @@ struct NativeSyncMergeOrderTests {
         #expect(try await reopened.syncCommands(spaceID: base.space).map(\.command) == journal)
     }
 
+    @Test("An edit with an earlier time and a later revision converges on both replicas")
+    func earlierClockOnAnotherDevice() async throws {
+        let base = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let first = try folder.repository("a", base), second = try folder.repository("b", base)
+        let later = base.instant.addingTimeInterval(20), earlier = base.instant.addingTimeInterval(19)
+        _ = try await first.commit(base.setup(), expectedBasis: first.read(spaceID: base.space).basis, at: later)
+        _ = try await second.merge(
+            first.syncCommands(spaceID: base.space).map(\.command), held: [], spaceID: base.space)
+        let edit = try Account(id: base.source.id, metadata: base.source.metadata, name: "Changed", type: .bank)
+        let expected = ExpectedLedgerRevision(
+            target: .account(.init(spaceID: base.space, id: edit.id)), revision: .initial)
+        let command = try base.command(
+            "rename", [.account(edit)], identity: .init(payloadDigest: "rename", expectedRevisions: [expected]))
+        _ = try await second.commit(command, expectedBasis: second.read(spaceID: base.space).basis, at: earlier)
+        let received = try await first.merge(
+            second.syncCommands(spaceID: base.space).map(\.command), held: [], spaceID: base.space)
+        #expect(received.rejected.isEmpty)
+        let book = try await first.read(spaceID: base.space).ledger
+        #expect(try await second.read(spaceID: base.space).ledger == book)
+        #expect(book.accounts.first { $0.id == edit.id }?.metadata.updatedAt == later)
+        #expect(book.journal.last?.result.metadata.createdAt == earlier)
+        try await first.requireRebuildable(spaceID: base.space)
+    }
+
     @Test("An order above the limit is refused, and the largest order is refused without a stop of later commits")
     func orderLimitIsEnforced() async throws {
         let base = try NativeLedgerFixture()

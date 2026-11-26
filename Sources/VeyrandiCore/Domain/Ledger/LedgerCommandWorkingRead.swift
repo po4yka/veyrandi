@@ -214,12 +214,10 @@ extension LedgerCommandWorkingRead {
         }
         let revision = try previous.map { try $0.revision.advanced() } ?? .initial
         let createdAt = previous?.createdAt ?? value.createdAt
-        guard instant >= (previous?.updatedAt ?? value.updatedAt) else {
-            throw DomainValidationError.invalidValue("command timestamp precedes record update")
-        }
+        let updatedAt = max(instant, previous?.updatedAt ?? value.updatedAt)
         return try RecordMetadata(
             spaceID: spaceID, revision: revision, createdAt: createdAt,
-            updatedAt: instant, state: state ?? value.state)
+            updatedAt: updatedAt, state: state ?? value.state)
     }
 
     func rebasedEvent(
