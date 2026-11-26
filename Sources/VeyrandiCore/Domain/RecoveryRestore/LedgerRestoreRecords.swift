@@ -76,6 +76,17 @@ extension LedgerRestoreMapper {
         return try .init(
             note: value.note, conversionRates: value.conversionRates.map(rate), transferTopology: topology,
             excludedFromReports: value.excludedFromReports, place: value.place.map(reference),
-            settles: value.settles.map(reference))
+            settles: value.settles.map(reference), refundLinks: value.refundLinks.map(refundLink))
+    }
+
+    private func refundLink(_ value: RefundLink) throws -> RefundLink {
+        let coverage = try value.allocation.coverageBasis.map {
+            try RefundCoverageBasis(purchaseMoney: $0.purchaseMoney, conversionBasis: $0.conversionBasis.map(rate))
+        }
+        return try .init(
+            id: id(value.id), metadata: metadata(value.metadata),
+            allocation: .init(
+                refund: reference(value.refund), purchase: value.purchase.map(reference),
+                amount: value.amount, coverageBasis: coverage), received: value.amount)
     }
 }

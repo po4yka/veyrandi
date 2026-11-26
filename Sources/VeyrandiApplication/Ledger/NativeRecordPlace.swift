@@ -51,7 +51,8 @@ public enum NativeRecordPlace {
                 annotations: .init(
                     note: annotations.note, conversionRates: annotations.conversionRates,
                     transferTopology: annotations.transferTopology,
-                    excludedFromReports: annotations.excludedFromReports, place: target, settles: annotations.settles))
+                    excludedFromReports: annotations.excludedFromReports, place: target, settles: annotations.settles,
+                    refundLinks: annotations.refundLinks))
         }
         return try NativeRecordCommand.correcting(
             [corrected], adding: created.map { [.place($0)] } ?? [],

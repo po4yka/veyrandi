@@ -17,7 +17,11 @@ enum NativeLocalDataDisk {
         }
         try header.require(owner: owner, space: spaceID)
         let book =
-            try snapshots.first.map { try LedgerRows.read($0, in: context) }
+            try snapshots.first.map { header in
+                try LedgerPreparedTransfer.resolve(
+                    LedgerRows.read(header, in: context), header: header,
+                    context: context, storeURL: url, canMaterialize: false)
+            }
             ?? LedgerRows.emptyBook(spaceID, in: context)
         return try .init(ledger: book, basis: header.basis(generation: book.generation))
     }

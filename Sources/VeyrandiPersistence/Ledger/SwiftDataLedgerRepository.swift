@@ -117,6 +117,11 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
             return try .init(application: application, read: engineRead(application.book, identity: identity))
         }
         guard currentBasis == expectedBasis else { throw DomainValidationError.conflict }
+        if command.operations.contains(where: {
+            if case .event(let event) = $0 { event.isBilateralSide } else { false }
+        }) {
+            throw DomainValidationError.invalidState("bilateral transfer requires both books")
+        }
         try requireTrustedFundingBasis(command, currentBasis: currentBasis)
         let application = try current.book.applying(command, at: instant)
         let header = current.record ?? StoredLedgerHead(spaceID: spaceID.rawValue)
@@ -206,16 +211,19 @@ extension SwiftDataLedgerRepository {
         } else {
             retained = try LedgerRows.read(record, in: context)
         }
-        let book = try retained.purgingExpiredTrash(at: clock())
-        if book.generation != retained.generation {
+        let accepted = try LedgerPreparedTransfer.resolve(
+            retained, header: record, context: context,
+            storeURL: storeURL, canMaterialize: storageAllowsSave && allowsWrites)
+        let book = try accepted.purgingExpiredTrash(at: clock())
+        if book.generation != accepted.generation {
             if allowsWrites, storageAllowsSave {
-                try compact(book, replacing: retained, header: record, in: context)
+                try compact(book, replacing: accepted, header: record, in: context)
             } else {
                 return (book, record, identity)
             }
         }
         let currentToken = record.token
-        cached.withLock { $0 = (currentToken, book) }
+        if record.preparedTransfer == nil { cached.withLock { $0 = (currentToken, book) } }
         return (book, record, identity)
     }
 

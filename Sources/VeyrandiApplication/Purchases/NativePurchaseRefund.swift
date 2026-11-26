@@ -65,31 +65,39 @@ public enum NativePurchaseRefund {
         else { return }
         let refunded = try original.subtracting(left)
         guard isExpense, unit == purchase.movements.first?.accountUnit, amount.currency == original.currency,
-            try !amount.subtracting(refunded).isNegative
+            amount.amount >= min(original.amount, refunded.amount)
         else { throw DomainValidationError.invalidValue("refund amount or date") }
     }
 
     public static func remaining(
         of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>] = [], in book: LedgerBook
     ) throws -> Money? {
-        guard let original = expense.components.first(where: { $0.purpose == .expense })?.amount else { return nil }
-        var left = original.amount
-        let ids = Set(earlier).union(book.linkedRecords(of: expense.id).map(\.id))
-        for event in book.events where ids.contains(event.id) && event.metadata.state.hasFinancialEffect {
-            for part in event.components where part.purpose == .refund && part.amount.currency == original.currency {
-                left = try left.subtracting(part.amount.amount)
+        guard let component = expense.components.first(where: { $0.purpose == .expense }) else { return nil }
+        var left = component.amount
+        let manuallyLinked = Set(earlier)
+        for event in book.events where event.metadata.state.hasFinancialEffect {
+            let allocations = event.content.annotations.refundLinks
+            for link in allocations where link.purchase?.id == component.id && link.metadata.state.hasFinancialEffect {
+                if let covered = link.allocation.coverageBasis { left = try left.subtracting(covered.purchaseMoney) }
+            }
+            if allocations.isEmpty,
+                manuallyLinked.contains(event.id) || event.content.annotations.settles?.id == expense.id
+            {
+                for part in event.components where part.purpose == .refund && part.amount.currency == left.currency {
+                    left = try left.subtracting(part.amount)
+                }
             }
         }
-        return Money(left, currency: original.currency)
+        return left
     }
 
     public static func prepare(  // swiftlint:disable:this function_parameter_count
         of expense: LedgerEvent, amount: Money, credited: Money? = nil, parts: [NativeRecordSplitPart]? = nil,
         on day: FinancialDate, read: FinancialEngineRead, stamp: (deviceID: UUID, instant: Date),
-        earlier: [EntityID<LedgerEvent>] = []
+        earlier: [EntityID<LedgerEvent>] = [], allocations: [NativeRefundPurchaseAllocation]? = nil
     ) throws -> LedgerCommand {
         let book = read.ledger
-        guard expense.metadata.state.isActive, book.events.contains(where: { $0.id == expense.id }),
+        guard canRefund(expense), book.events.contains(expense),
             let original = expense.components.first(where: { $0.purpose == .expense }),
             let movement = expense.content.movements.first(where: { $0.component.id == original.id }),
             let unit = book.units.first(where: { $0.id == movement.accountUnit.id && $0.metadata.state.isActive })
@@ -98,19 +106,23 @@ public enum NativePurchaseRefund {
         try amount.requirePositive()
         try amount.requireEntryPrecision()
         let left = try remaining(of: expense, earlier: earlier, in: book)?.amount ?? .zero
-        guard amount.amount <= left, day >= expense.dates.financialDate else {
+        guard allocations != nil || amount.amount <= left, day >= expense.dates.financialDate else {
             throw DomainValidationError.invalidValue("refund amount or date")
         }
-        let refunded = try original.amount.subtracting(Money(left, currency: amount.currency))
         let metadata = try RecordMetadata(spaceID: book.spaceID, createdAt: stamp.instant)
         let component = try EventComponent(
             metadata: metadata, purpose: .refund, amount: amount, counterparty: original.counterparty)
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
-        let returned = try returnedMoney(amount, credited: credited, unit: unit, on: day)
+        let coverage =
+            try allocations ?? [
+                .init(purchase: expense.id, refundAmount: amount, covered: .init(purchaseMoney: amount))
+            ]
+        let links = try NativeRefundPurchaseAllocation.links(coverage, in: book, component: component, on: day)
+        let returned = try returnedMoney(amount, credited: credited, currency: unit.currency, on: day)
         let credit = try AccountMovement(metadata: metadata, component: reference, unit: unit, amount: returned.money)
         let splits = try classifications(
-            parts ?? shares(of: expense, amount: amount, refunded: refunded),
-            amount: amount, component: reference, metadata: metadata, purchase: expense, book: book)
+            parts ?? allocationParts(coverage, total: amount, book: book), amount: amount, component: reference,
+            metadata: metadata, purchases: Set(coverage.map(\.purchase)), book: book)
         let event = try LedgerEvent(
             metadata: metadata, dates: .init(financialDate: day, recordedAt: stamp.instant),
             content: .init(
@@ -118,11 +130,13 @@ public enum NativePurchaseRefund {
                 annotations: .init(
                     note: expense.content.annotations.note, conversionRates: returned.rate.map { [$0] } ?? [],
                     place: expense.content.annotations.place,
-                    settles: .init(spaceID: book.spaceID, id: expense.id))))
+                    refundLinks: links)))
         let terms =
             [credited?.amount.canonicalString ?? ""]
             + splits.flatMap { [$0.amount.amount.canonicalString, $0.category?.id.rawValue.uuidString ?? ""] }
-        let digest = try digest(of: event, refunding: expense, amount: amount, day: day, stamp: stamp, terms: terms)
+        let digest = try digest(
+            of: event, refunding: expense, amount: amount, day: day, stamp: stamp,
+            terms: terms + links.flatMap(coverageTerms))
         let command = try LedgerCommand(
             identity: .init(payloadDigest: digest), operations: [.event(event)], authorDeviceID: stamp.deviceID,
             detailedHistory: true)
@@ -130,15 +144,15 @@ public enum NativePurchaseRefund {
         return command
     }
 
-    private static func returnedMoney(
-        _ amount: Money, credited: Money?, unit: AccountUnit, on day: FinancialDate
+    static func returnedMoney(
+        _ amount: Money, credited: Money?, currency: Currency, on day: FinancialDate
     ) throws -> (money: Money, rate: ExchangeRateBasis?) {
-        guard amount.currency != unit.currency else {
+        guard amount.currency != currency else {
             guard credited == nil else { throw DomainValidationError.invalidValue("credited amount") }
             return (amount, nil)
         }
         guard let credited else { throw DomainValidationError.missingReference("credited amount") }
-        try credited.require(currency: unit.currency)
+        try credited.require(currency: currency)
         try credited.requirePositive()
         try credited.requireEntryPrecision()
         let exact = try ExactRational(credited.amount).divided(by: ExactRational(amount.amount))
@@ -146,7 +160,7 @@ public enum NativePurchaseRefund {
             let value = try exact.quantized(using: DecimalQuantization(scale: scale)).value
             guard value.isPositive else { continue }
             let rate = try ExchangeRateBasis(
-                pair: .init(source: amount.currency, destination: unit.currency), rate: value,
+                pair: .init(source: amount.currency, destination: currency), rate: value,
                 provenance: .init(source: "Credited amount", date: day, manualOverride: true))
             if try MoneyCalculations.converted(amount, using: rate).money == credited { return (credited, rate) }
         }
@@ -155,14 +169,16 @@ public enum NativePurchaseRefund {
 
     private static func classifications(  // swiftlint:disable:this function_parameter_count
         _ parts: [NativeRecordSplitPart], amount: Money, component: ScopedReference<EventComponent>,
-        metadata: RecordMetadata, purchase: LedgerEvent, book: LedgerBook
+        metadata: RecordMetadata, purchases: Set<EntityID<LedgerEvent>>, book: LedgerBook
     ) throws -> [ClassificationSplit] {
         guard parts.allSatisfy({ $0.transfer == nil }),
             try parts.reduce(Money(.zero, currency: amount.currency), { try $0.adding($1.amount) }) == amount
         else { throw DomainValidationError.invalidValue("refund parts") }
         for category in parts.compactMap(\.category) {
             try category.require(spaceID: book.spaceID)
-            let ofPurchase = purchase.content.classifications.contains { $0.category?.id == category.id }
+            let ofPurchase = book.events.contains {
+                purchases.contains($0.id) && $0.content.classifications.contains { $0.category?.id == category.id }
+            }
             guard
                 book.catalog.categories.contains(where: {
                     $0.id == category.id && ($0.metadata.state.isActive || ofPurchase)
@@ -174,6 +190,14 @@ public enum NativePurchaseRefund {
             try ClassificationSplit(
                 metadata: metadata, component: component, amount: $0.amount, category: $0.category, note: $0.note)
         }
+    }
+
+    private static func coverageTerms(_ link: RefundLink) -> [String] {
+        [
+            link.id.rawValue.uuidString, link.purchase?.id.rawValue.uuidString ?? "",
+            link.amount.amount.canonicalString,
+            link.allocation.coverageBasis?.purchaseMoney.amount.canonicalString ?? "",
+        ]
     }
 
     private static func digest(  // swiftlint:disable:this function_parameter_count

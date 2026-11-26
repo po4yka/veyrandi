@@ -10,6 +10,7 @@ extension LedgerBook {
         try requireUnique(accounts.map(\.id))
         try AccountUnit.validateUnique(units)
         try validateReconciliations()
+        try validateRefundPurchases()
         try requireUnique(openings.map(\.id))
         try requireUnique(events.map(\.id))
         try requireUnique(events.compactMap { $0.metadata.state.hasFinancialEffect ? $0.bankImportRow : nil })

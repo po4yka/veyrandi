@@ -16,7 +16,9 @@ extension LedgerBook {
     private func redactingEventPayloads(_ eventIDs: Set<EntityID<LedgerEvent>>, generation: Revision) throws
         -> LedgerBook
     {
-        let members = Set(events.filter { eventIDs.contains($0.id) }.flatMap(\.ownedReferences))
+        let expiring = events.filter { eventIDs.contains($0.id) }
+        let members = Set(expiring.flatMap(\.ownedReferences))
+        let components = Set(expiring.flatMap(\.components).map(\.id))
         let removedUses = planning.uses.filter { use in
             if case .consumed(let component) = use.kind { return members.contains(.component(component)) }
             return false
@@ -24,7 +26,9 @@ extension LedgerBook {
         let targets = members.union(removedUses.map { .fundingUse(.init(spaceID: spaceID, id: $0.id)) })
         var closed = execution.purgedOperationIDs
         for record in journal {
-            if case .committed(let affected) = record.result.outcome, !targets.isDisjoint(with: affected) {
+            if case .committed(let affected) = record.result.outcome,
+                !targets.isDisjoint(with: affected) || record.command.referencesRefundPurchases(components)
+            {
                 closed.insert(record.command.identity.operationID)
             }
         }
@@ -40,11 +44,12 @@ extension LedgerBook {
             repeatingPayments: planning.repeatingPayments, reassignments: planning.reassignments)
         return try LedgerBook(
             spaceID: spaceID, generation: generation, accounts: accounts, units: units, openings: openings,
-            events: events.filter { !eventIDs.contains($0.id) }, reconciliations: reconciliations, catalog: catalog,
+            events: events.filter { !eventIDs.contains($0.id) }.map { try $0.removingRefundCoverage(of: components) },
+            reconciliations: reconciliations, catalog: catalog,
             planning: remainingPlanning, capital: capital,
             execution: .init(
                 journal: journal.filter { !closed.contains($0.command.identity.operationID) },
-                trash: remainingTrash(after: eventIDs),
+                trash: remainingTrash(after: eventIDs, components: components),
                 revisions: revisions.filter {
                     !closed.contains($0.command.id.rawValue) && !targets.contains($0.target)
                 },
@@ -54,10 +59,14 @@ extension LedgerBook {
                 purgedEventIDs: execution.purgedEventIDs.union(eventIDs), purgedOperationIDs: closed))
     }
 
-    private func remainingTrash(after removed: Set<EntityID<LedgerEvent>>) throws -> [LedgerTrashEntry] {
+    private func remainingTrash(after removed: Set<EntityID<LedgerEvent>>, components: Set<EntityID<EventComponent>>)
+        throws -> [LedgerTrashEntry]
+    {
         try trash.compactMap { entry in
-            let retained = entry.priorEvents.filter { !removed.contains($0.id) }
-            if retained.count == entry.priorEvents.count { return entry }
+            let retained = try entry.priorEvents.filter { !removed.contains($0.id) }.map {
+                try $0.removingRefundCoverage(of: components)
+            }
+            if retained == entry.priorEvents { return entry }
             guard !retained.isEmpty else { return nil }
             let group = entry.group
             return try .init(
@@ -65,6 +74,17 @@ extension LedgerBook {
                     id: group.id, metadata: group.metadata,
                     members: Set(retained.flatMap(\.ownedReferences)), removedAt: group.removedAt,
                     removalCommand: group.removalCommand), priorEvents: retained)
+        }
+    }
+}
+
+extension LedgerCommand {
+    fileprivate func referencesRefundPurchases(_ removed: Set<EntityID<EventComponent>>) -> Bool {
+        operations.contains {
+            guard case .event(let event) = $0 else { return false }
+            return event.content.annotations.refundLinks.contains {
+                $0.purchase.map { removed.contains($0.id) } == true
+            }
         }
     }
 }

@@ -27,6 +27,8 @@
 
         let purchase: LedgerEvent
         let remaining: Money
+        @State private var purchases: [NativeRefundPurchaseInput] = []
+        @State private var allowExcess = false
         let creditCurrency: Currency?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -44,7 +46,9 @@
             self.purchase = purchase
             self.remaining = remaining
             self.creditCurrency = creditCurrency
-            _amount = State(initialValue: NativeOverviewInputText.number(remaining.amount, locale: locale))
+            _amount = State(
+                initialValue: remaining.isPositive
+                    ? NativeOverviewInputText.number(remaining.amount, locale: locale) : "")
             _date = State(
                 initialValue: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, today) }
                     ?? today)
@@ -87,7 +91,12 @@
                 } footer: {
                     footer
                 }
-                if !shares.isEmpty { sharesSection }
+                if !hidden, let book = ledger.book {
+                    NativeRefundAllocationsSection(
+                        initial: purchase, book: book, currency: remaining.currency,
+                        received: money, purchases: $purchases, allowExcess: $allowExcess)
+                }
+                if purchases.isEmpty, !shares.isEmpty { sharesSection }
             }
             .onChange(of: focused) { _, _ in typed.removeAll() }
             .onChange(of: hidden) { _, _ in
@@ -102,7 +111,7 @@
 
         @ViewBuilder private var footer: some View {
             if commit.rejected {
-                Text.shell("Use an amount up to the purchase and a date on or after it.")
+                Text.shell("Check the amounts assigned to the purchases and the refund date.")
             } else if let currency = creditCurrency {
                 if !hidden, let money, let creditedMoney, let book = ledger.book,
                     let difference = try? NativePurchaseRefund.rateDifference(
@@ -197,7 +206,7 @@
         }
 
         private func save() {
-            let parts = shares
+            let parts = purchases.isEmpty ? shares : []
             Task {
                 await finish(
                     commit.submit(ledger: ledger) { read, instant, _ in
@@ -211,9 +220,12 @@
                         let credited = try creditCurrency.map {
                             try LocalizedMoneyInput.parse(credited, currency: $0, locale: locale)
                         }
+                        let allocations = try NativeRefundPurchaseInput.allocations(
+                            purchases, primary: current, total: money, allowExcess: allowExcess, read: read.ledger,
+                            locale: locale, day: day)
                         return try NativePurchaseRefund.prepare(
                             of: current, amount: money, credited: credited, parts: parts.isEmpty ? nil : parts,
-                            on: day, read: read, stamp: (ledger.deviceID, instant))
+                            on: day, read: read, stamp: (ledger.deviceID, instant), allocations: allocations)
                     })
             }
         }

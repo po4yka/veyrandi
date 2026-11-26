@@ -27,6 +27,7 @@ final class StoredLedgerHead {
     var generation: UInt64
     var token: UUID
     var syncSnapshot: Data?
+    var preparedTransfer: Data?
     var orders: Data
     var rejectedCommands = Data()
     var newestOrder: UInt64

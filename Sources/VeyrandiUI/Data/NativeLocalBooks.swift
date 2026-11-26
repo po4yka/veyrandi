@@ -109,6 +109,18 @@
 
         var body: some View {
             List {
+                if let transfers = session.transfers, let device = session.transferDevice, !hidden,
+                    (session.value?.books.count ?? 0) > 1
+                {
+                    NavigationLink {
+                        NativeBookTransferForm(transfers: transfers, device: device) {
+                            await session.refreshAfterTransfer()
+                        }
+                    } label: {
+                        Text.shell("Transfer between books")
+                    }
+                    .accessibilityIdentifier("native.books.transfer")
+                }
                 NativeDataRestoreLink()
                 NativeDataDeletionPendingCopies()
                 if let value = session.value {

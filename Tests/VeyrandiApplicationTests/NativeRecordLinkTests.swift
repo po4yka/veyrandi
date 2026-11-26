@@ -28,7 +28,7 @@ struct NativeRecordLinkTests {
         let book = try refund(fixture, purchase, fixture.book([purchase]), "20", at: fixture.later)
         let linked = book.linkedRecords(of: purchase.id)
         #expect(linked.count == 1)
-        #expect(linked.first?.content.annotations.settles?.id == purchase.id)
+        #expect(linked.first?.content.annotations.refundLinks.first?.purchase?.id == purchase.components.first?.id)
         #expect(try NativePurchaseRefund.remaining(of: purchase, in: book) == fixture.eur("40"))
         #expect(throws: DomainValidationError.invalidValue("refund amount or date")) {
             try NativePurchaseRefund.prepare(
@@ -37,6 +37,47 @@ struct NativeRecordLinkTests {
         }
         #expect(NativePurchaseRefund.canRefund(purchase))
         #expect(!NativePurchaseRefund.canRefund(try #require(linked.first)))
+    }
+
+    @Test func oneCreditCoversTwoPurchasesAndExposesOverRefund() throws {
+        let fixture = try NativeRecordFixture()
+        let first = try fixture.event(.expense, "15")
+        let second = try fixture.event(.expense, "50")
+        let book = try fixture.book([first, second])
+        let day = fixture.day
+        let allocations = try [(first, "20"), (second, "30")].map {
+            try NativeRefundPurchaseAllocation(
+                purchase: $0.0.id, received: fixture.eur($0.1), coveredAmount: fixture.eur($0.1), on: day)
+        }
+        let cmd = try NativePurchaseRefund.prepare(
+            of: first, amount: fixture.eur("50"), on: day, read: fixture.base.read(book),
+            stamp: (fixture.device, fixture.later), allocations: allocations)
+        let result = try book.applying(cmd, at: fixture.later).book
+        let record = try #require(result.events.last)
+        #expect(record.movements.count == 1 && record.content.annotations.refundLinks.count == 2)
+        #expect(result.linkedRecords(of: first.id) == [record] && result.linkedRecords(of: second.id) == [record])
+        #expect(try NativePurchaseRefund.remaining(of: first, in: result) == fixture.eur("-5"))
+        #expect(try NativePurchaseRefund.remaining(of: second, in: result) == fixture.eur("20"))
+        #expect(try result.applying(cmd, at: fixture.later).replayed)
+        let afterTrash = try trash(fixture, [first], result, at: fixture.later.addingTimeInterval(1))
+        #expect(afterTrash.events.last?.metadata.state == .active)
+        let expired = try afterTrash.purgingExpiredTrash(at: fixture.later.addingTimeInterval(32 * 86_400))
+        #expect(expired.events.last?.content.annotations.refundLinks.count == 1)
+        #expect(expired.execution.purgedOperationIDs.contains(cmd.identity.operationID))
+        #expect(!expired.journal.contains { $0.command.identity.operationID == cmd.identity.operationID })
+        #expect(
+            try LedgerRestore.rebuild(expired, destination: .init()).book.events.last?.content.annotations.refundLinks
+                .count == 1)
+        #expect(try NativePurchaseRefund.remaining(of: second, in: expired) == fixture.eur("20"))
+        #expect(throws: DomainValidationError.outOfRange("refund allocations")) {
+            try NativePurchaseRefund.prepare(
+                of: first, amount: fixture.eur("45"), on: day, read: fixture.base.read(book),
+                stamp: (fixture.device, fixture.later), allocations: allocations)
+        }
+        let restored = try LedgerRestore.rebuild(result, destination: .init())
+        #expect(restored.book.events.last?.content.annotations.refundLinks.count == 2)
+        #expect(
+            restored.book.events.last?.content.annotations.refundLinks.first?.refund.spaceID == restored.book.spaceID)
     }
 
     @Test func editingAPurchaseCannotGoBelowItsRefunds() throws {

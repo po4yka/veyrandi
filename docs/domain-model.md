@@ -198,7 +198,7 @@ basis. Partial/cross-currency refunds use accepted amounts and rates; they do
 not change the old payment. Expected refunds remain obligations or candidates. A received refund above the
 known purchase amount still records all received cash. Flag the excess as an
 over-refund or explicit credit for review; do not clamp the actual movement.
-Refund allocations may not exceed received refund money; discrepancies against
+A refund can cover components from several purchases. The native refund form records one received movement and divides that amount among the selected purchases. Each link stores its own amount in the purchase currency and any accepted conversion rate. Refund allocations may not exceed received refund money; discrepancies against
 original purchase cost remain visible. The excess over a purchase is the sum of the covered amounts of all effective links to that purchase, in the purchase currency, less the purchase cost; trashed links and links to other purchases do not count.
 
 ## Bilateral transfers between spaces
@@ -210,14 +210,16 @@ accepted amounts/rate, consent scope, side command IDs and linked outcome. Each
 space receives only the counterpart metadata explicitly disclosed to its readers.
 A correlation reference does not grant access to the other book.
 
-When both books are present in one trusted local store, recheck both access
-revisions and commit both side events, correlation and results atomically. Edit,
-trash and restore use the same bilateral boundary. Until a paired command exists, a single-book command fails with `invalidState` when it edits, trashes or restores a bilateral side event or turns a local event into one; creating a side event stays allowed, and a book accepts at most one effective side event for each correlation and direction. The pure check `CrossSpaceTransfer.requireSideEvents` reconciles a transfer with its two side events (identity, space, financial effect, correlation, direction and principal amount). No single-book path can call it, so the paired command must call it with both assembled events before it commits the two sides. If this boundary cannot be
-provided, do not claim a completed bilateral transfer. A later distributed
-adapter needs a reviewed pending/complete/conflict protocol and durable per-side
-acknowledgements. Unavailable or revoked authority preserves an explicit
-incomplete/conflict state; retry never creates another side or silently reverses
-accepted money. Cross-space transport and disclosure require their own gate.
+Local Books can transfer money between two writable books registered on the
+device. The review captures each book revision, each access revision, the two
+amounts and the accepted rate. Acceptance checks both authorities and matches
+each side against its correlation before posting. The stores prepare both sides
+and use one durable decision to make the pair visible. Opening either book
+after a restart completes its side. A retry of the same decision posts no extra
+movement. Readers of either book see only that book's side and its opaque
+correlation. Single-book commands cannot create, edit, trash or restore a side.
+Each book can synchronize its accepted event under its own access rules.
+Acceptance across two independent devices requires a separate protocol.
 
 ## Obligations, recurrence, and subscriptions
 

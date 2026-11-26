@@ -64,17 +64,19 @@ public struct LedgerEventAnnotations: Hashable, Sendable {
     public let transferTopology: TransferTopology
     public let excludedFromReports: Bool
     public let place: ScopedReference<Place>?
+    public let refundLinks: [RefundLink]
     public let settles: ScopedReference<LedgerEvent>?
     public init(
         note: String? = nil, conversionRates: [ExchangeRateBasis] = [], transferTopology: TransferTopology = .local,
         excludedFromReports: Bool = false, place: ScopedReference<Place>? = nil,
-        settles: ScopedReference<LedgerEvent>? = nil
+        settles: ScopedReference<LedgerEvent>? = nil, refundLinks: [RefundLink] = []
     ) {
         self.note = note
         self.conversionRates = conversionRates
         self.transferTopology = transferTopology
         self.excludedFromReports = excludedFromReports
         self.place = place
+        self.refundLinks = refundLinks
         self.settles = settles
     }
 }
@@ -124,6 +126,7 @@ public struct LedgerEvent: Hashable, DomainEntity {
         self.content = content
         self.bankImportRow = bankImportRow
         try validateReferences()
+        try validateRefundOwners()
         try validateTagLinks()
         try validateFinancialLifecycle()
         try validateClassifications()

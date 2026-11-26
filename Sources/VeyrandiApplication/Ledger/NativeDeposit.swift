@@ -127,7 +127,14 @@ public enum NativeDeposit {
 
 extension LedgerBook {
     public func linkedRecords(of source: EntityID<LedgerEvent>) -> [LedgerEvent] {
-        events.filter { $0.metadata.state.isActive && $0.content.annotations.settles?.id == source }
+        let components = Set(events.first { $0.id == source }?.components.map(\.id) ?? [])
+        return events.filter { event in
+            guard event.metadata.state.isActive else { return false }
+            return event.content.annotations.settles?.id == source
+                || event.content.annotations.refundLinks.contains {
+                    $0.metadata.state.isActive && $0.purchase.map { components.contains($0.id) } == true
+                }
+        }
     }
 }
 

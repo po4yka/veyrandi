@@ -87,12 +87,14 @@
                         }
                         .buttonStyle(.plain)
                     }
-                    if !hidden, let net = try? NativePurchaseRefund.remaining(of: event, in: book) {
+                    if !hidden, let net = try? NativePurchaseRefund.remaining(of: event, in: book),
+                        let displayed = try? net.isNegative ? net.negated() : net
+                    {
                         LabeledContent {
-                            Text(verbatim: Localizer(locale: locale).money(net)).monospacedDigit()
+                            Text(verbatim: Localizer(locale: locale).money(displayed)).monospacedDigit()
                                 .foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            Text.shell("Net")
+                            Text.shell(net.isNegative ? "Over-refund" : "Net")
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("native.transaction.refundNet")
@@ -104,18 +106,23 @@
         }
 
         @ViewBuilder private func purchase(_ book: LedgerBook) -> some View {
-            if event.components.contains(where: { $0.purpose == .refund }),
-                let source = event.content.annotations.settles,
-                let purchase = book.events.first(where: { $0.id == source.id && $0.metadata.state.isActive })
-            {
+            let targets = Set(event.content.annotations.refundLinks.compactMap { $0.purchase?.id })
+            let purchases = book.events.filter { candidate in
+                candidate.metadata.state.isActive
+                    && (candidate.id == event.content.annotations.settles?.id
+                        || candidate.components.contains { targets.contains($0.id) })
+            }
+            if event.components.contains(where: { $0.purpose == .refund }), !purchases.isEmpty {
                 Section {
-                    Button {
-                        open(purchase)
-                    } label: {
-                        NativeTransactionRow(event: purchase)
+                    ForEach(purchases, id: \.id) { purchase in
+                        Button {
+                            open(purchase)
+                        } label: {
+                            NativeTransactionRow(event: purchase)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("native.transaction.purchase")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("native.transaction.purchase")
                 } header: {
                     Text.shell("Refund of").foregroundStyle(Lumen.secondaryInk)
                 }
