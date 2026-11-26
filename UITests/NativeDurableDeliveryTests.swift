@@ -3,9 +3,7 @@ import XCTest
 @MainActor
 final class NativeDurableDeliveryTests: XCTestCase {
     func testReviewedCSVIsSavedAndVerifiedByActualFileExporter() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
+        let app = launchPreparedShell(.deliveryCash, ShellLaunch.english)
         openData(in: app)
         app.buttons["native.data.csv.new"].tap()
         XCTAssertTrue(app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout))
@@ -22,9 +20,8 @@ final class NativeDurableDeliveryTests: XCTestCase {
     }
 
     func testOriginalEncryptedPreparationSurvivesRelaunchBeforeDelivery() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.deliveryCash, store: store, ShellLaunch.english)
         openData(in: app)
         app.buttons["native.data.backup.new"].tap()
         XCTAssertTrue(app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout))
@@ -71,20 +68,6 @@ final class NativeDurableDeliveryTests: XCTestCase {
         let ready = await waitForNativeAction(review, in: app)
         XCTAssertTrue(ready); guard ready else { return }; review.tap()
         XCTAssertTrue(app.shellElement("native.data.backup.recoveryCode").waitForExistence(timeout: shellTimeout))
-    }
-    private func createCash(in app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Delivery cash")
-        let amount = app.textFields["native.setup.opening"]
-        amount.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        amount.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
     private func openData(in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)

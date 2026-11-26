@@ -4,8 +4,7 @@ import XCTest
 final class NativeCapitalRecordsTests: XCTestCase {
     func testLeadNoncashValuationSplitAndPortfolioSurviveRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchShell(ShellLaunch.english + store)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         let worth = app.shellElement("native.capital.netWorth")
         XCTAssertTrue(worth.waitForExistence(timeout: shellTimeout), "Capital leads with net worth.")
@@ -53,8 +52,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
 
     func testHoldingLinkedAccountAndNetWorthChoiceSurviveRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchShell(ShellLaunch.english + store)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         guard await createHolding(in: app, linked: true) else { return }
         let linked = app.shellElement("native.investment.linkedAccount")
@@ -83,8 +81,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
     }
 
     func testValuationBasisNamesTheMissingRateAndThenTheRateInUse() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         await addCar(currency: "USD", in: app)
         openBasis(in: app)
@@ -147,8 +144,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
 
     func testValuationCorrectionKeepsTheOriginalAndSurvivesRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchShell(ShellLaunch.english + store)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         await addCar(in: app)
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.noncash.row."))
@@ -186,8 +182,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
 
     func testArchivedPositionLeavesNetWorthAndKeepsItsHistoryAfterRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchShell(ShellLaunch.english + store)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         await addCar(in: app)
         let worth = app.shellElement("native.capital.netWorth")
@@ -332,20 +327,6 @@ final class NativeCapitalRecordsTests: XCTestCase {
         guard choice.waitForExistence(timeout: shellTimeout) else { return false }
         choice.tap(); app.staticTexts["New investment holding"].firstMatch.tap()
         return true
-    }
-
-    private func createCash(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
     private func enter(_ text: String, field: String, done: String, in app: XCUIApplication) async {

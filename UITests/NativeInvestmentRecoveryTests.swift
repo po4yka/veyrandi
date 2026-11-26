@@ -24,8 +24,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
     func testDiscardedAssetDetailsReviewKeepsInputAndLeavesNoUnfinishedChange() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchShell(ShellLaunch.english + store)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
         guard await createHolding(in: app) else { return }
         app.terminate(); app.launchArguments = ShellLaunch.english + store + ["-native-test-review-save-failure"]
         app.launch()
@@ -60,8 +59,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
     private func assertRetainedAssetDetails(_ language: [String]) async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchShell(ShellLaunch.english + store)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
         guard await createHolding(in: app) else { return }
         app.terminate(); app.launchArguments = language + store + ["-native-test-review-save-failure"]; app.launch()
         openHolding(in: app)
@@ -118,8 +116,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
     private func assertRetainedTrade(_ language: [String], _ trade: TradeCase = .purchase) async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchShell(ShellLaunch.english + store)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
         guard await createHolding(in: app) else { return }
         app.terminate(); app.launchArguments = language + store + ["-native-test-review-save-failure"]; app.launch()
         openHolding(in: app)
@@ -212,20 +209,6 @@ extension NativeInvestmentRecoveryTests {
         XCTAssertGreaterThan(text.trimmingCharacters(in: .whitespaces).count, 0, "\(id) has no VoiceOver text")
     }
 
-    private func createCash(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
@@ -316,17 +299,18 @@ extension NativeInvestmentRecoveryTests {
     }
 
     private func clearArea(in app: XCUIApplication) -> CGRect {
-        var area = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)
+        guard let tree = app.accessibilityTree, let window = tree.all(.window).first else { return .null }
+        var area = window.frame.insetBy(dx: 0, dy: 110)
         let forms = ["native.investment.form", "native.investment.asset.form", "native.investment.trade.form"]
-        if let form = forms.map({ app.collectionViews[$0] }).first(where: \.exists) {
+        if let form = forms.lazy.compactMap({ tree.all(.collectionView, $0).first }).first {
             area = area.intersection(form.frame)
         }
         let docked = ["save", "asset.review", "asset.save", "trade.review", "trade.save"].map {
             "native.investment." + $0
         }
         let covers =
-            docked.map { app.buttons[$0] }.filter(\.exists).map(\.frame.minY)
-            + [app.keyboards.firstMatch].filter(\.exists).map(\.frame.minY)
+            docked.compactMap { tree.all(.button, $0).first?.frame.minY }
+            + (tree.all(.keyboard).first.map { [$0.frame.minY] } ?? [])
         for top in covers where top > area.midY { area.size.height = max(0, min(area.maxY, top) - area.minY) }
         return area
     }
@@ -340,7 +324,5 @@ extension NativeInvestmentRecoveryTests {
     private func attach(_ app: XCUIApplication, named name: String) {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name; screenshot.lifetime = .keepAlways; add(screenshot)
-        let hierarchy = XCTAttachment(string: app.debugDescription)
-        hierarchy.name = name + " hierarchy"; hierarchy.lifetime = .keepAlways; add(hierarchy)
     }
 }

@@ -1,19 +1,25 @@
 import XCTest
 
+extension NativeTestBook {
+    static func backupSource(_ name: String = "Backup source") -> NativeTestBook {
+        NativeTestBook(currency: "EUR").account(name, opening: "500")
+    }
+}
+
 @MainActor
 final class NativeBackupTests: XCTestCase {
     private var originalRecoveryCode = ""
     private var originalBackupFilename = ""
     private static let systemFileDestinationTimeout = 60.0
     func testLocalEncryptedBackupCanBeReviewedWithoutCloudConfiguration() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let app = launchPreparedShell(.backupSource(), ShellLaunch.english)
         await createVerifiedLocalBackup(in: app)
     }
 
     func testVerifiedEncryptedBackupHasAReviewedRestoreRoute() async {
         let identity = UUID().uuidString
         let arguments = ShellLaunch.english + ["-native-test-store", identity]
-        let app = launchShell(arguments)
+        let app = launchPreparedShell(.backupSource(), store: identity, ShellLaunch.english)
         await createVerifiedLocalBackup(in: app)
         guard app.shellElement("native.data.export.verified").exists else { return }
         let restore = app.buttons["native.data.restore.open"]
@@ -74,7 +80,7 @@ final class NativeBackupTests: XCTestCase {
     }
 
     func testHiddenRestoreMasksFinancialSourceAndDestinationNames() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let app = launchPreparedShell(.backupSource("Secret 500 outgoing"), ShellLaunch.english)
         await createVerifiedLocalBackup(in: app, accountName: "Secret 500 outgoing")
         let restore = app.buttons["native.data.restore.open"]
         recordRestorePosition(in: app, phase: "before original readiness wait")
@@ -134,8 +140,8 @@ final class NativeBackupTests: XCTestCase {
     }
 
     func testHiddenRestoredSpaceUsesAcceptedOrdinalAcrossChromeAndEntry() async {
-        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(arguments)
+        let store = UUID().uuidString, arguments = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.backupSource(), store: store, ShellLaunch.english)
         let savedName = "€500 household private"
         await createVerifiedLocalBackup(in: app)
         let restore = app.buttons["native.data.restore.open"]
@@ -262,12 +268,13 @@ final class NativeBackupTests: XCTestCase {
             NSPredicate(
                 format: "identifier == %@ OR identifier == %@", originalBackupFilename + ", backup", stem + ", backup")
         ).firstMatch
-        for _ in 0..<8 {
-            if original.exists && original.isHittable { break }
-            files.swipeUp()
+        let bar = app.tabBars.firstMatch
+        func clear() -> Bool {
+            original.exists && original.isHittable && (!bar.exists || original.frame.maxY <= bar.frame.minY)
         }
+        for _ in 0..<8 where !clear() { files.swipeUp() }
         let exists = original.waitForExistence(timeout: shellTimeout)
-        let reachable = exists && original.isHittable
+        let reachable = exists && clear()
         if !reachable {
             let missing = XCTAttachment(string: app.debugDescription)
             missing.name = "Exact original backup unavailable after bounded File View navigation"
@@ -294,20 +301,6 @@ final class NativeBackupTests: XCTestCase {
     }
 
     func createVerifiedLocalBackup(in app: XCUIApplication, accountName: String = "Backup source") async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText(accountName)
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let data = app.buttons["native.settings.data"]
@@ -393,11 +386,9 @@ final class NativeBackupTests: XCTestCase {
 
 extension NativeBackupTests {
     private func exerciseFailedPreparation(stage: String, retry: Bool) async {
-        let arguments =
-            ShellLaunch.english + [
-                "-native-test-store", UUID().uuidString, "-native-test-restore-retain", stage,
-            ]
-        let app = launchShell(arguments)
+        let store = UUID().uuidString, retain = ["-native-test-restore-retain", stage]
+        let arguments = ShellLaunch.english + ["-native-test-store", store] + retain
+        let app = launchPreparedShell(.backupSource(), store: store, ShellLaunch.english + retain)
         await createVerifiedLocalBackup(in: app)
         guard app.shellElement("native.data.export.verified").exists else { return }
         let restore = app.buttons["native.data.restore.open"]

@@ -381,20 +381,8 @@ extension NativeChartTests {
 
 extension NativeChartTests {
     private func openStore(opening: String) async -> XCUIApplication {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); dismissKeyboardTip(in: app); account.typeText("Chart source")
-        let amount = app.textFields["native.setup.opening"]
-        amount.tap(); amount.typeText(opening)
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready, "The first account save must be ready above the keyboard.")
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        return app
+        launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Chart source", opening: opening), ShellLaunch.english)
     }
 
     private func identifiers(in app: XCUIApplication, prefix: String) -> Set<String> {

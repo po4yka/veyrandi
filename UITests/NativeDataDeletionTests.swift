@@ -3,7 +3,7 @@ import XCTest
 @MainActor
 final class NativeDataDeletionTests: XCTestCase {
     func testCurrentLocalBookHasAnExplicitScopedDeletionRoute() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let app = launchPreparedShell(.deletionSource, ShellLaunch.english)
         guard await openDeletionReview(app) else { return }
         let confirmation = app.buttons["native.data.delete.requestConfirmation"]
         for _ in 0..<5 where !confirmation.exists || !confirmation.isHittable { app.swipeUp() }
@@ -25,8 +25,7 @@ final class NativeDataDeletionTests: XCTestCase {
     }
 
     func testICloudCopyDeletionStatesTheLimitAndResolvesAnUnknownResult() async {
-        let app = launchShell(
-            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-icloud-deletion"])
+        let app = launchPreparedShell(.deletionSource, ShellLaunch.english + ["-native-test-icloud-deletion"])
         guard await openDeletionReview(app) else { return }
         let toggle = app.switches["native.data.delete.icloud"]
         for _ in 0..<5 where !toggle.exists || !toggle.isHittable { app.swipeUp() }
@@ -66,21 +65,6 @@ final class NativeDataDeletionTests: XCTestCase {
     }
 
     private func openDeletionReview(_ app: XCUIApplication) async -> Bool {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Deletion source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return false }
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return false }
-        save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
@@ -111,4 +95,8 @@ final class NativeDataDeletionTests: XCTestCase {
         XCTAssertFalse(account.exists)
 
     }
+}
+
+extension NativeTestBook {
+    static let deletionSource = NativeTestBook(currency: "EUR").account("Deletion source", opening: "500")
 }

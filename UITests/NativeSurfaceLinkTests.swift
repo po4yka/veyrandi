@@ -23,7 +23,7 @@ final class NativeSurfaceLinkTests: XCTestCase {
 extension NativeBackupTests {
     func testSurfaceLinkOpensAnotherRestoredSpace() async throws {
         let identity = UUID().uuidString
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", identity])
+        let app = launchPreparedShell(.backupSource(), store: identity, ShellLaunch.english)
         let secondName = "Second space"
         await createVerifiedLocalBackup(in: app)
         let restore = app.buttons["native.data.restore.open"]

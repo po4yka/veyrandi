@@ -3,18 +3,7 @@ import XCTest
 @MainActor
 final class NativeInvestmentTests: XCTestCase {
     func testInvestmentHoldingOwnerCanBeOpenedFromCapitalAfterRealAccountSetup() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Investment cash")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        app.buttons["native.setup.save"].tap()
+        let app = launchPreparedShell(.investmentCash, ShellLaunch.english)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
@@ -32,9 +21,8 @@ final class NativeInvestmentTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.investmentCash, store: store, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
@@ -107,9 +95,7 @@ final class NativeInvestmentTests: XCTestCase {
         assertValue("native.investment.currentValue", includes: "€125.00", in: app)
     }
     func testHoldingProvidesReviewedTradeRouteAfterRealNoncashOwnerCreation() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
@@ -146,9 +132,8 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(app.textFields["native.investment.trade.quantity"].waitForExistence(timeout: shellTimeout))
     }
     func testReviewedBuyAndSellKeepExactCashQuantityBasisAndRelaunch() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.investmentCash, store: store, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
@@ -241,18 +226,6 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(ready); if ready { done.tap() }
     }
 
-    private func createCash(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
     private func enter(_ text: String, field: String, in app: XCUIApplication) async {
         let target = app.textFields[field]
         reach(target, in: app); target.tap()
@@ -338,9 +311,8 @@ extension NativeInvestmentTests {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.investmentCash, store: store, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }

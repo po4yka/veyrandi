@@ -3,22 +3,9 @@ import XCTest
 @MainActor
 final class NativeInterfaceTests: XCTestCase {
     func testRussianRegionSurvivesRelaunchAndPreservesPausedEnglishInput() async {
-        let app = launchShell(
-            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-auth", "authenticated"])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Reserve exact name")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("0")
-        let saveAccount = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(saveAccount, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        saveAccount.tap()
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Reserve exact name"),
+            ShellLaunch.english + ["-native-test-auth", "authenticated"])
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))

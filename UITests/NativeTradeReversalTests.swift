@@ -3,8 +3,7 @@ import XCTest
 @MainActor
 final class NativeTradeReversalTests: XCTestCase {
     func testRecordedBuyReversesWithReasonAndStaysInTradeHistory() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, ShellLaunch.english)
         guard await createHolding(in: app) else { return }
         XCTAssertFalse(
             app.shellElement("native.investment.trade.history").waitForExistence(timeout: 2),
@@ -129,20 +128,6 @@ final class NativeTradeReversalTests: XCTestCase {
         XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout)); guard choice.exists else { return false }
         choice.tap(); app.staticTexts["New investment holding"].firstMatch.tap()
         return true
-    }
-
-    private func createCash(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
     private func enter(_ text: String, field: String, done: String, in app: XCUIApplication) async {

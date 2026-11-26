@@ -8,8 +8,8 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app)
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Contrast source", opening: "500"), ShellLaunch.english)
         let report = app.shellElement("summary.difference")
         show(report, in: app)
         XCTAssertTrue(report.label.contains("No records"), "Use the empty report with one caption then one hero.")
@@ -41,8 +41,8 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app)
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Contrast source", opening: "500"), ShellLaunch.english)
         app.shellRootControl(.capital).tap()
         let create = revealRootMoreItem("native.debt.new", in: app)
         create.tap()
@@ -113,20 +113,6 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         XCTAssertTrue(visible.contains(element.frame), "Measure the complete glyphs clear of native glass and chrome.")
     }
 
-    private func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Contrast source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-    }
 }
 
 private enum RegularCaptionPixels {

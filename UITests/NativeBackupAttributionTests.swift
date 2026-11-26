@@ -2,7 +2,7 @@ import XCTest
 
 extension NativeBackupTests {
     func testHiddenLocalBooksAndExportScopesRemainDistinct() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let app = launchPreparedShell(.backupSource("Secret 500 owed"), ShellLaunch.english)
         await createVerifiedLocalBackup(in: app, accountName: "Secret 500 owed")
         guard app.shellElement("native.data.export.verified").exists else { return }
         guard await restoreNamedCopy(in: app, name: "I owe 500 EUR outgoing") else { return }

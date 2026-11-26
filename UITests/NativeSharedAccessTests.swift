@@ -4,24 +4,7 @@ import XCTest
 final class NativeSharedAccessTests: XCTestCase {
     func testViewerSeesViewOnlyAccessAndCanLeave() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let first = launchShell(ShellLaunch.english + store)
-        XCTAssertTrue(first.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        first.buttons["EUR"].firstMatch.tap()
-        first.buttons["native.setup.continue"].tap()
-        let name = first.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Shared source")
-        let opening = first.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: first) else { return }
-        opening.typeText("500")
-        let save = first.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: first, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        save.tap()
-        XCTAssertTrue(first.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        first.terminate()
+        launchPreparedShell(.sharedSource, store: store[1], ShellLaunch.english).terminate()
 
         let app = launchShell(ShellLaunch.english + store + ["-native-test-shared-viewer"])
         let banner = app.shellElement("native.access.banner")
@@ -58,10 +41,7 @@ final class NativeSharedAccessTests: XCTestCase {
 
     func testViewerSeesNoControlThatChangesTheBook() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let first = launchShell(ShellLaunch.english + store)
-        await createAccount(first)
-        await createExpense("60", in: first)
-        first.terminate()
+        launchPreparedShell(.sharedSource.expense("60"), store: store[1], ShellLaunch.english).terminate()
 
         let app = launchShell(ShellLaunch.english + store + ["-native-test-shared-viewer"])
         XCTAssertTrue(app.shellElement("native.access.banner").waitForExistence(timeout: shellTimeout))
@@ -95,9 +75,7 @@ final class NativeSharedAccessTests: XCTestCase {
 
     func testAccessChangesShowTheirStatesAndControls() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let first = launchShell(ShellLaunch.english + store)
-        await createAccount(first)
-        first.terminate()
+        launchPreparedShell(.sharedSource, store: store[1], ShellLaunch.english).terminate()
         let shared = ShellLaunch.english + store + ["-native-test-shared-viewer"]
 
         let viewer = launchShell(shared)
@@ -149,44 +127,8 @@ final class NativeSharedAccessTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         row.tap()
     }
+}
 
-    private func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Shared source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-
-    private func createExpense(_ value: String, in app: XCUIApplication) async {
-        app.shellElement("shell.toolbar.add").tap()
-        XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.manual"].tap()
-        app.shellElement("native.entry.account").tap()
-        app.buttons["Shared source · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText(value)
-        let inputDone = app.buttons["native.entry.inputDone"]
-        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
-        inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        let save = app.shellElement("native.entry.save")
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        let done = app.buttons["native.entry.done"]
-        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
-        done.tap()
-    }
+extension NativeTestBook {
+    static let sharedSource = NativeTestBook(currency: "EUR").account("Shared source", opening: "500")
 }

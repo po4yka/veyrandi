@@ -125,23 +125,9 @@ final class NativeAppearanceTests: XCTestCase {
         let appearanceDriver = try ShellSystemAppearance()
         defer { appearanceDriver.restore() }
         try appearanceDriver.set(.light)
-        let app = launchShell(
-            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-auth", "authenticated"])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.shellElement("native.setup.account")
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap()
-        name.typeText("Appearance account")
-        let amount = app.shellElement("native.setup.opening")
-        amount.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        amount.typeText("0")
-        let save = app.shellElement("native.setup.save")
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Appearance account"),
+            ShellLaunch.english + ["-native-test-auth", "authenticated"])
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("appearance", in: app)
