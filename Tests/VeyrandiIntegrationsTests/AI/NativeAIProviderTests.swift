@@ -202,7 +202,8 @@ struct NativeAICatalogTests {
             ["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"], ["id": "gpt-6-audio"],
             ["id": "gpt-4o-old", "shutdown_date": "2026-12-01"], ["id": "text-embedding-3"], ["id": "dall-e-3"],
         ]
-        let models = try OpenAIResponsesAdapter().parseCatalog(json(["data": listed])).models.map(\.id)
+        let models = try OpenAIResponsesAdapter().parseCatalog(json(["object": "list", "data": listed])).models.map(
+            \.id)
         #expect(models == ["gpt-6.1-terra", "gpt-6-astra"])
     }
 

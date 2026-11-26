@@ -166,7 +166,8 @@ enum NativeAIComposition {
         private static func catalog(host: String, path: String) -> [String: Any] {
             let structured = ["structured_outputs": ["supported": true]]
             switch (host, path) {
-            case ("api.openai.com", _): return ["data": [["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"]]]
+            case ("api.openai.com", _):
+                return ["object": "list", "data": [["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"]]]
             case ("api.anthropic.com", _):
                 let model: [String: Any] = [
                     "id": "claude-haiku-5-5", "display_name": "Claude Haiku 5.5", "capabilities": structured,

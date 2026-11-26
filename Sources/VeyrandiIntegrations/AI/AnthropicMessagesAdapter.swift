@@ -57,21 +57,36 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
     }
 
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {
-        let body = try requireSuccess(response)
-        let models = (body["data"] as? [[String: Any]] ?? []).compactMap { item -> NativeAIModelDescriptor? in
-            guard let id = item["id"] as? String,
-                let capabilities = item["capabilities"] as? [String: Any],
-                let structuredOutputs = capabilities["structured_outputs"] as? [String: Any],
-                structuredOutputs["supported"] as? Bool == true,
-                item["lifecycle"] as? String != "retired"
-            else { return nil }
-            return .init(
-                id: id, displayName: item["display_name"] as? String ?? id,
-                contextTokens: item["max_input_tokens"] as? Int,
-                requiresRetention: Self.retainingFamilies.contains { id.contains($0) })
+        struct Page: Decodable {
+            let data: [Model]
+            let hasMore: Bool
+            let lastId: String?
+            struct Model: Decodable {
+                let id: String
+                let displayName: String?
+                let maxInputTokens: Int?
+                let lifecycle: String?
+                let capabilities: Capabilities?
+            }
+            struct Capabilities: Decodable {
+                let structuredOutputs: Support?
+            }
+            struct Support: Decodable {
+                let supported: Bool
+            }
         }
-        let next = body["has_more"] as? Bool == true ? body["last_id"] as? String : nil
-        return (models, next)
+        let page = try decodeModelList(Page.self, from: response)
+        if page.hasMore, page.lastId?.isEmpty != false || page.data.isEmpty { throw NativeAIFailure.invalidOutput }
+        let models = try page.data.compactMap { model -> NativeAIModelDescriptor? in
+            guard !model.id.isEmpty else { throw NativeAIFailure.invalidOutput }
+            guard model.capabilities?.structuredOutputs?.supported == true, model.lifecycle != "retired" else {
+                return nil
+            }
+            return .init(
+                id: model.id, displayName: model.displayName ?? model.id, contextTokens: model.maxInputTokens,
+                requiresRetention: Self.retainingFamilies.contains { model.id.contains($0) })
+        }
+        return (models, page.hasMore ? page.lastId : nil)
     }
 
     func accountRequest(key: String) throws -> SecureHTTPRequest {
@@ -82,7 +97,7 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
     }
 
     func parseAccount(_ response: SecureHTTPResponse, key: String) throws -> NativeAIAccountFacts {
-        _ = try requireSuccess(response)
+        _ = try parseCatalog(response)
         return .init(suffix: Self.suffix(key))
     }
 

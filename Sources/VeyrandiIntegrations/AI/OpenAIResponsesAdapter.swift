@@ -67,13 +67,22 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     }
 
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {
-        let body = try requireSuccess(response)
-        let models = (body["data"] as? [[String: Any]] ?? []).compactMap { item -> NativeAIModelDescriptor? in
-            guard let id = item["id"] as? String, Self.allowedPrefixes.contains(where: { id.hasPrefix($0) }),
-                !Self.excludedParts.contains(where: { id.contains($0) }),
-                item["shutdown_date"] == nil || item["shutdown_date"] is NSNull
+        struct Page: Decodable {
+            let object: String
+            let data: [Model]
+            struct Model: Decodable {
+                let id: String
+                let shutdownDate: String?
+            }
+        }
+        let page = try decodeModelList(Page.self, from: response)
+        guard page.object == "list" else { throw NativeAIFailure.invalidOutput }
+        let models = try page.data.compactMap { model -> NativeAIModelDescriptor? in
+            guard !model.id.isEmpty else { throw NativeAIFailure.invalidOutput }
+            guard Self.allowedPrefixes.contains(where: { model.id.hasPrefix($0) }),
+                !Self.excludedParts.contains(where: { model.id.contains($0) }), model.shutdownDate == nil
             else { return nil }
-            return .init(id: id, displayName: id)
+            return .init(id: model.id, displayName: model.id)
         }
         return (models, nil)
     }
@@ -81,7 +90,7 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     func accountRequest(key: String) throws -> SecureHTTPRequest { try catalogRequest(key: key, after: nil) }
 
     func parseAccount(_ response: SecureHTTPResponse, key: String) throws -> NativeAIAccountFacts {
-        _ = try requireSuccess(response)
+        _ = try parseCatalog(response)
         return .init(suffix: Self.suffix(key))
     }
 
