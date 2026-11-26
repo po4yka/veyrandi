@@ -19,7 +19,7 @@
             self.sharedZone = sharedZone
         }
 
-        private var container: CKContainer { CKContainer(identifier: identifier) }
+        var container: CKContainer { CKContainer(identifier: identifier) }
 
         var database: CKDatabase {
             sharedZone == nil ? container.privateCloudDatabase : container.sharedCloudDatabase
