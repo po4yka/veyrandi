@@ -551,6 +551,49 @@ struct NativeExpenseReplayTests {
         #expect(divergent.expenseReplayCheckpoint(after: base, retaining: prefix.journal.count) == nil)
     }
 
+    @Test func expenseCheckpointKeepsOnlyTheRetainedAmountBounds() throws {
+        let fixture = try NativeLedgerFixture()
+        let instant = fixture.instant
+        let base = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: instant).book
+        let first = try fixture.command("whole", [.event(expense(fixture, amount: "1"))])
+        let large = try fixture.command(
+            "large", [.event(expense(fixture, amount: "1000000000000000000000000000000000000"))])
+        let fraction = try fixture.command("fraction", [.event(expense(fixture, amount: "0.01"))])
+        let prior = try base.applying(first, at: instant, validateCompleteBook: true).book
+        let full = try prior.applying(large, at: instant, validateCompleteBook: true).book
+        let cut = try #require(full.expenseReplayCheckpoint(after: base, retaining: prior.journal.count))
+        let all = try #require(full.expenseReplayCheckpoint(after: base, retaining: full.journal.count))
+        #expect(cut == prior && all == full)
+        #expect(
+            try cut.applying(fraction, at: instant) == prior.applying(fraction, at: instant, validateCompleteBook: true)
+        )
+        #expect(throws: DomainValidationError.precisionLoss) { try all.applying(fraction, at: instant) }
+    }
+
+    @Test(arguments: [true, false])
+    func expenseCheckpointRequiresCanonicalChildTimestamps(staleComponent: Bool) throws {
+        let fixture = try NativeLedgerFixture()
+        let base = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let commitTime = fixture.instant.addingTimeInterval(60)
+        let stamp = try RecordMetadata(spaceID: fixture.space, createdAt: commitTime)
+        let stale = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let part = try EventComponent(
+            metadata: staleComponent ? stale : stamp, purpose: .expense, amount: Money("1", currency: .eur))
+        let movement = try AccountMovement(
+            metadata: staleComponent ? stamp : stale, component: .init(spaceID: fixture.space, id: part.id),
+            unit: fixture.sourceUnit, amount: part.amount.negated())
+        let submitted = try LedgerEvent(
+            metadata: stamp, dates: .init(financialDate: fixture.day, recordedAt: commitTime),
+            content: .init(components: [part], movements: [movement]))
+        let command = try fixture.command("purchase", [.event(submitted)])
+        let full = try base.applying(command, at: commitTime, validateCompleteBook: true).book
+        #expect(full.expenseReplayCheckpoint(after: base, retaining: full.journal.count) == full)
+        let inconsistent = try LedgerBook(
+            spaceID: full.spaceID, generation: full.generation, accounts: full.accounts, units: full.units,
+            openings: full.openings, events: [submitted], execution: full.execution)
+        #expect(inconsistent.expenseReplayCheckpoint(after: base, retaining: full.journal.count) == nil)
+    }
+
     @Test func expenseRunsMatchSerialReplayAcrossEditsTrashDuplicatesAndConflicts() throws {
         let fixture = try NativeLedgerFixture()
         let account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
