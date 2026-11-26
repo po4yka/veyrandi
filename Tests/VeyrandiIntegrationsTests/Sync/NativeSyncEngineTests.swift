@@ -3,6 +3,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 @testable import VeyrandiPersistence
+import VeyrandiUI
 
 @testable import VeyrandiIntegrations
 
@@ -326,7 +327,8 @@ struct NativeSyncRelatedTests {
 }
 
 extension NativeSyncRelatedTests {
-    @Test func staleChoicePreservesBothVersionsUntilTheUserChoosesAgain() async throws {
+    @Test(arguments: [true, false]) @MainActor
+    func staleChoicePreservesBothVersionsUntilTheUserChoosesAgain(keepThisDevice: Bool) async throws {
         let first = try device("owner"), second = try device("owner")
         defer { first.remove(); second.remove() }
         let event = try records.expense("9")
@@ -342,13 +344,15 @@ extension NativeSyncRelatedTests {
             book.shoppingLists[0].name = name
             _ = try await docs.life.save(book, expectedRevision: book.revision)
         }
+        let books = try NativeSyncSessionDevice.books(for: second)
+        let session = NativeSyncSession(engine: second.engine, ledger: books) { _ in nil }
+        await session.load()
         func conflict(after choice: NativeRelatedChoice?) async throws -> NativeRelatedConflict {
-            do {
-                _ = try await second.engine.sync(relatedChoice: choice)
-            } catch NativeSyncError.relatedConflict(let conflict) {
-                return conflict
+            await session.sync(choice: choice)
+            guard case .relatedConflict(let conflict) = session.failure else {
+                throw DomainValidationError.invalidState("expected a conflict")
             }
-            throw DomainValidationError.invalidState("expected a conflict")
+            return conflict
         }
         try await rename(firstDocs, to: "Device A")
         try await rename(secondDocs, to: "Device B")
@@ -359,9 +363,12 @@ extension NativeSyncRelatedTests {
         #expect(fresh != rejected)
         #expect(try await firstDocs.life.read().shoppingLists.first?.name == "Device A")
         #expect(try await secondDocs.life.read().shoppingLists.first?.name == "Updated choice")
-        _ = try await second.engine.sync(relatedChoice: .init(conflict: fresh, keepLocal: true))
+        await session.sync(choice: .init(conflict: fresh, keepLocal: keepThisDevice))
+        #expect(session.failure == nil && !session.busy)
         _ = try await first.engine.sync()
-        #expect(try await firstDocs.life.read().shoppingLists.first?.name == "Updated choice")
+        let selected = keepThisDevice ? "Updated choice" : "Device A"
+        #expect(try await firstDocs.life.read().shoppingLists.first?.name == selected)
+        #expect(try await secondDocs.life.read().shoppingLists.first?.name == selected)
         try await second.engine.disable()
         let directory = NativeRelatedSyncDisk.directory(second.directory, space: second.space)
         #expect(!FileManager.default.fileExists(atPath: directory.path))

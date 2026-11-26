@@ -199,7 +199,9 @@ struct NativeSyncSessionBehaviorTests {
         #expect(phone.session.status.enabled)
     }
 
-    @Test func dismissedConflictLeavesTheStatus() async throws {
+    @Test(arguments: [true, false]) func choosingAReviewedEditPublishesItAndClosesTheConflict(keepTablet: Bool)
+        async throws
+    {
         let (first, kit, _) = try await firstDevice()
         defer { first.remove() }
         let tablet = try await device(empty: true)
@@ -216,9 +218,20 @@ struct NativeSyncSessionBehaviorTests {
         let conflict = try #require(tablet.session.status.conflicts.first)
         #expect(tablet.session.status.conflicts.map(\.origin) == [.thisDevice])
         #expect(tablet.books.book?.events.first?.content.note == "First device")
-        await tablet.session.dismiss(conflict)
+        let versions = try #require(await tablet.session.versions(of: conflict))
+        #expect(versions.records.first?.current?.content.note == "First device")
+        #expect(versions.records.first?.rejected?.content.note == "Tablet")
+        if keepTablet {
+            #expect(await tablet.session.keepRejected(conflict))
+        } else {
+            #expect(await tablet.session.dismiss(conflict))
+        }
         #expect(tablet.session.status.conflicts.isEmpty)
         #expect(tablet.session.failure == nil)
+        let kept = keepTablet ? "Tablet" : "First device"
+        #expect(tablet.books.book?.events.first?.content.note == kept)
+        _ = try await first.engine.sync()
+        #expect(try await first.book().events.first?.content.note == kept)
     }
 
     @Test func busySessionIgnoresNewRequestsUntilTheRunningOneEnds() async throws {
@@ -262,9 +275,16 @@ struct NativeSyncSessionDevice {
             services: .init(
                 ledger: device.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: NativeSyncTestKeys(),
                 state: state ?? NativeSyncStateDisk(root: root.appending(path: "session"))))
+        books = try Self.books(for: device)
+        let opener = opener
+        session = NativeSyncSession(engine: engine, ledger: books, joinOtherBook: { kit in opener.open(kit) })
+    }
+
+    static func books(for device: NativeSyncTestDevice) throws -> NativeLedgerSession {
+        let space = device.space, root = device.directory
         let reviews = try SwiftDataLedgerCommandReviewStore(
             storeURL: root.appending(path: "reviews.sqlite"), spaceID: space)
-        books = NativeLedgerSession(
+        return NativeLedgerSession(
             repository: device.ledger,
             draftStore: try SwiftDataEntryDraftStore(storeURL: root.appending(path: "drafts.sqlite"), spaceID: space),
             entryDefaultsStore: try SwiftDataEntryDefaultsStore(storeURL: root.appending(path: "defaults.sqlite")),
@@ -273,8 +293,6 @@ struct NativeSyncSessionDevice {
                 storeURL: root.appending(path: "planning.sqlite"), spaceID: space),
             executor: SwiftDataReviewedCommandExecutor(ledger: device.ledger, reviews: reviews),
             spaceID: space, deviceID: device.deviceID)
-        let opener = opener
-        session = NativeSyncSession(engine: engine, ledger: books, joinOtherBook: { kit in opener.open(kit) })
     }
 
     func remove() { device.remove() }
