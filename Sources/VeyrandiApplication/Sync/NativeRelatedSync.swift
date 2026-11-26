@@ -30,6 +30,8 @@ public struct NativeRelatedVersion: Hashable, Sendable {
 public protocol NativeRelatedTransport: Sendable {
     func version(_ object: NativeRelatedObject, in space: SpaceID) async throws -> NativeRelatedVersion?
     func content(_ object: NativeRelatedObject, in space: SpaceID, version: NativeRelatedVersion) async throws -> Data
+    func retireBlobs(_ ids: [UUID], in space: SpaceID, manifest: NativeRelatedVersion) async throws
+        -> NativeRelatedVersion
     func put(_ bytes: Data, object: NativeRelatedObject, in space: SpaceID, epoch: Int, replacing tag: String?)
         async throws -> NativeRelatedVersion
 }

@@ -76,6 +76,32 @@
             return try Data(contentsOf: url, options: .mappedIfSafe)
         }
 
+        public func retireBlobs(
+            _ ids: [UUID], in space: SpaceID, manifest: NativeRelatedVersion
+        ) async throws -> NativeRelatedVersion {
+            let (database, id, current) = try await relatedRecord(.attachments, space: space, includeContent: false)
+            guard let current, try Self.relatedVersion(current) == manifest else {
+                throw NativeSyncError.operationConflict
+            }
+            guard !ids.isEmpty, ids.count <= 100 else { throw NativeSyncError.damaged }
+            let blobs = ids.map { Self.relatedID(.blob($0), zone: id.zoneID) }
+            let records = try await database.records(for: blobs, desiredKeys: [])
+            let present = try blobs.filter { id in
+                guard let result = records[id] else { throw NativeSyncError.transport }
+                do { _ = try result.get(); return true } catch  where Self.isAbsent(error) { return false }
+            }
+            guard !present.isEmpty else { return manifest }
+            current["cleanupStamp"] = UUID().uuidString
+            let result = try await database.modifyRecords(
+                saving: [current], deleting: present, savePolicy: .ifServerRecordUnchanged, atomically: true)
+            guard let outcome = result.saveResults[id] else { throw NativeSyncError.transport }
+            for id in present {
+                guard let deleted = result.deleteResults[id] else { throw NativeSyncError.transport }
+                _ = try deleted.get()
+            }
+            return try Self.relatedVersion(outcome.get())
+        }
+
         public func put(
             _ bytes: Data, object: NativeRelatedObject, in space: SpaceID, epoch: Int, replacing tag: String?
         ) async throws -> NativeRelatedVersion {

@@ -313,6 +313,15 @@ struct NativeSyncRelatedTests {
         #expect(try await reader.content(of: attachment.id) == bytes)
         #expect(try await reader.content(of: attachment.id) == bytes)
         #expect(await storage.downloads[object] == 1)
+        try await reader.remove(attachment.id)
+        await storage.interruptNextBlobRemoval()
+        await #expect(throws: NativeSyncError.transport) { try await member.engine.sync() }
+        #expect(await storage.objects[object] != nil)
+        _ = try await member.engine.sync()
+        _ = try await owner.engine.sync()
+        #expect(await storage.objects[object] == nil)
+        let original = try await documents(owner)
+        #expect(try await original.attachments.attachments(for: .event(event.id)).isEmpty)
     }
 }
 

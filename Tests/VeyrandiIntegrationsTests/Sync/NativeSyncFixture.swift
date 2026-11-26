@@ -224,6 +224,8 @@ actor NativeRelatedTestStorage {
 
     var objects: [RecordID: (NativeRelatedVersion, Data)] = [:]
     var downloads: [RecordID: Int] = [:]
+    private var stopDeletion = false
+    func interruptNextBlobRemoval() { stopDeletion = true }
 
     func version(_ id: RecordID) -> NativeRelatedVersion? { objects[id]?.0 }
 
@@ -231,6 +233,18 @@ actor NativeRelatedTestStorage {
         guard let record = objects[id], record.0 == version else { throw NativeSyncError.operationConflict }
         downloads[id, default: 0] += 1
         return record.1
+    }
+
+    func retire(
+        _ ids: [RecordID], under anchor: RecordID, version: NativeRelatedVersion
+    ) throws -> NativeRelatedVersion {
+        guard objects[anchor]?.0 == version else { throw NativeSyncError.operationConflict }
+        if stopDeletion {
+            stopDeletion = false
+            throw NativeSyncError.transport
+        }
+        for id in ids { objects[id] = nil }
+        return version
     }
 
     func save(_ data: Data, id: RecordID, epoch: Int, replacing tag: String?) throws -> NativeRelatedVersion {
@@ -255,6 +269,12 @@ struct NativeRelatedTestTransport: NativeRelatedTransport {
 
     func content(_ object: NativeRelatedObject, in space: SpaceID, version: NativeRelatedVersion) async throws -> Data {
         try await storage.fetch(id(object, space), version: version)
+    }
+
+    func retireBlobs(
+        _ ids: [UUID], in space: SpaceID, manifest: NativeRelatedVersion
+    ) async throws -> NativeRelatedVersion {
+        try await storage.retire(ids.map { id(.blob($0), space) }, under: id(.attachments, space), version: manifest)
     }
 
     func put(_ bytes: Data, object: NativeRelatedObject, in space: SpaceID, epoch: Int, replacing tag: String?)

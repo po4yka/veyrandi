@@ -11,6 +11,7 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
     private struct Document: Codable {
         let operations: [UUID]
         let contents: Data
+        var retiring: Set<UUID> = []
     }
 
     private let ledger: SwiftDataLedgerRepository
@@ -53,17 +54,21 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
         let anchor = stored.flatMap { $0.authority == authority ? $0 : nil }
         let bytes = try local.value.bytes
         let digest = NativeRelatedCipher.digest(bytes)
-        let remote = try await transport.version(object, in: cipher.space)
+        var remote = try await transport.version(object, in: cipher.space)
         let changed = anchor.map { $0.digest != digest } ?? !local.value.isEmpty
-        if let remote, remote.tag != anchor?.tag {
-            let sealed = try await cipher.read(object, version: remote)
+        if let current = remote, current.tag != anchor?.tag {
+            let sealed = try await cipher.read(object, version: current)
             let document = try JSONDecoder().decode(Document.self, from: sealed)
             guard Set(document.operations).isSubset(of: operations(documents.read.ledger)) else {
                 throw NativeSyncError.operationConflict
             }
+            let version =
+                writable
+                ? try await finishRetiring(document, object: object, cipher: cipher, version: current) : current
+            remote = version
             let received = try documents.decode(document.contents, object: object)
             let conflict = NativeRelatedConflict(
-                object: object, remoteTag: remote.tag, localDigest: digest, canPublish: writable)
+                object: object, remoteTag: version.tag, localDigest: digest, canPublish: writable)
             if received != local.value, changed, choice?.conflict != conflict {
                 throw NativeSyncError.relatedConflict(conflict)
             }
@@ -74,21 +79,61 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
                 }
                 try remember(
                     .init(
-                        authority: authority, tag: remote.tag, digest: NativeRelatedCipher.digest(try received.bytes)),
+                        authority: authority, tag: version.tag, digest: NativeRelatedCipher.digest(document.contents)),
                     for: object, space: cipher.space)
                 return
             }
         }
         let rotate = remote.map { $0.epoch != cipher.keys.keys.max() } ?? false
         guard writable, changed || rotate || (remote == nil && !local.value.isEmpty) else { return }
-        if case .attachments(let metadata) = local.value {
-            try await sendBlobs(metadata, store: documents.attachments, cipher: cipher)
-        }
-        try await requireCurrent(documents.read)
         let payload = Document(
             operations: operations(documents.read.ledger).sorted { $0.uuidString < $1.uuidString }, contents: bytes)
-        let version = try await cipher.put(JSONEncoder().encode(payload), object, replacing: remote?.tag)
+        let version = try await publish(
+            payload, local: local.value, through: documents, cipher: cipher,
+            at: (object, remote))
         try remember(.init(authority: authority, tag: version.tag, digest: digest), for: object, space: cipher.space)
+    }
+
+    private func publish(
+        _ document: Document, local: NativeRelatedDocuments.Value, through stores: NativeRelatedDocuments,
+        cipher: NativeRelatedCipher, at destination: (NativeRelatedObject, NativeRelatedVersion?)
+    ) async throws -> NativeRelatedVersion {
+        let (object, remote) = destination
+        var payload = document
+        if case .attachments(let metadata) = local {
+            if let remote {
+                let bytes = try await cipher.read(object, version: remote)
+                let prior = try JSONDecoder().decode(Document.self, from: bytes)
+                let rows = try JSONDecoder().decode([NativeDataAttachmentWire].self, from: prior.contents)
+                payload.retiring = Set(rows.map(\.id)).union(prior.retiring).subtracting(
+                    metadata.map(\.attachment.id.rawValue))
+            }
+            try await sendBlobs(metadata, store: stores.attachments, cipher: cipher)
+        }
+        try await requireCurrent(stores.read)
+        let version = try await cipher.put(JSONEncoder().encode(payload), object, replacing: remote?.tag)
+        return try await finishRetiring(payload, object: object, cipher: cipher, version: version)
+    }
+
+    private func finishRetiring(
+        _ document: Document, object: NativeRelatedObject, cipher: NativeRelatedCipher, version: NativeRelatedVersion
+    ) async throws -> NativeRelatedVersion {
+        guard !document.retiring.isEmpty else { return version }
+        let rows = try JSONDecoder().decode([NativeDataAttachmentWire].self, from: document.contents)
+        guard object == .attachments, document.retiring.isDisjoint(with: rows.map(\.id)) else {
+            throw NativeSyncError.damaged
+        }
+        var pending = Array(document.retiring).sorted { $0.uuidString < $1.uuidString }[...]
+        var latest = version
+        while !pending.isEmpty {
+            try Task.checkCancellation()
+            let batch = pending.prefix(100)
+            latest = try await transport.retireBlobs(Array(batch), in: cipher.space, manifest: latest)
+            pending = pending.dropFirst(batch.count)
+        }
+        var complete = document
+        complete.retiring = []
+        return try await cipher.put(JSONEncoder().encode(complete), object, replacing: latest.tag)
     }
 
     private func sendBlobs(
