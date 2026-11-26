@@ -92,6 +92,31 @@ struct ChatGPTPlanTests {
         await #expect(throws: NativeAIFailure.permissionDenied) { try await session.token(expected: record.handle) }
     }
 
+    @Test func connectingAfterDisconnectLetsThePersonChooseAnyAccount() async throws {
+        let storage = SessionStorage()
+        let record = ChatGPTPlanRecord(
+            handle: UUID(), client: "synthetic-client", subject: "synthetic",
+            label: "Example", access: "valid", refresh: "", idToken: "example-id",
+            scopes: ["chatgpt.tokens.use.direct"], expiry: .distantFuture)
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let network = FXScriptedTransport { _ in .init(status: 200, data: Data(), headers: [:]) }
+        let session = ChatGPTPlanSession(transport: network, vault: storage)
+        #expect(try await session.disconnect() == false)
+        let (pages, page) = AsyncStream<URL>.makeStream()
+        let attempt = Task { try await session.authorize(switchAccount: false) { page.yield($0) } }
+        var opened: URL?
+        for await url in pages {
+            opened = url
+            break
+        }
+        attempt.cancel()
+        _ = await attempt.result
+        let items = URLComponents(url: try #require(opened), resolvingAgainstBaseURL: false)?.queryItems ?? []
+        #expect(items.first { $0.name == "client_id" }?.value == "dynamic_agent_client")
+        #expect(items.contains { $0.name == "agent_name_hint" })
+        #expect(!items.contains { $0.name == "id_token_hint" })
+    }
+
     @Test func pkceMatchesThePublishedS256TestVector() {
         #expect(
             ChatGPTPlanIdentity.challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
