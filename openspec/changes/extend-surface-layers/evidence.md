@@ -477,8 +477,8 @@ The empty state of the Transactions root is now on the open page and not on a ve
 `native.transactions.results` gave a median of 230 in light appearance (32 to 34 in dark appearance), one
 unit below the limit. On `main`, the Planning root gives 231 to 232 in the same check. The floor for light
 appearance is now 200, the same value and the same reason as `completeLightText` in slice 3 (the neutral light
-is behind the content; a dark canvas is below 50). It is not a contrast floor. **This is a changed test value;
-the owner must confirm it or ask for another solution.**
+is behind the content; a dark canvas is below 50). It is not a contrast floor. **This is a changed test value.
+The owner confirmed the floor of 200 on 2026-11-26.**
 
 ### Independent reviews
 
