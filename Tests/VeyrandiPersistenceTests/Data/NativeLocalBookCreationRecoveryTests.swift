@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
+@testable import VeyrandiPersistence
 
 @Suite("Native local book creation recovery")
 struct NativeLocalBookCreationRecoveryTests {
@@ -19,6 +19,46 @@ struct NativeLocalBookCreationRecoveryTests {
         #expect(!FileManager.default.fileExists(atPath: ledger.path))
     }
 
+    #if os(iOS)
+        @Test func sqliteProtectionKeepsStrongerClassesAndRepairsUnprotectedFiles() throws {
+            #expect(!NativeBookDirectory.hasFileProtection(nil))
+            #expect(!NativeBookDirectory.hasFileProtection(URLFileProtection.none))
+            for level in [
+                URLFileProtection.complete, .completeUnlessOpen, .completeUntilFirstUserAuthentication,
+                .completeWhenUserInactive,
+            ] {
+                #expect(NativeBookDirectory.hasFileProtection(level))
+            }
+            let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            try NativeBookDirectory.create(directory, withParents: true)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let database = directory.appending(path: "ledger.sqlite")
+            let inputs: [(String, URLFileProtection)] = [
+                ("", .complete), ("-wal", .none), ("-shm", .completeUnlessOpen),
+            ]
+            let files = try inputs.map { suffix, requested in
+                var file = URL(filePath: database.path + suffix)
+                try Data([1]).write(to: file)
+                try (file as NSURL).setResourceValue(requested.rawValue, forKey: .fileProtectionKey)
+                file.removeCachedResourceValue(forKey: .fileProtectionKey)
+                let original = try #require(file.resourceValues(forKeys: [.fileProtectionKey]).fileProtection)
+                #if targetEnvironment(simulator)
+                    if requested != .none { #expect(original == requested) }
+                #else
+                    #expect(original == requested)
+                #endif
+                return (file.path, original)
+            }
+            try NativeBookDirectory.protectSQLite(at: database)
+            for (path, original) in files {
+                let file = URL(filePath: path)
+                let level = try #require(file.resourceValues(forKeys: [.fileProtectionKey]).fileProtection)
+                #expect(level == (original == .none ? .completeUntilFirstUserAuthentication : original))
+                #expect(try Data(contentsOf: file) == Data([1]))
+            }
+        }
+    #endif
+
     @Test("A deleted created book answers its receipt as retired and refuses the original retry")
     func deletedCreationIsRetired() async throws {
         let fixture = try await RegistryRecoveryFixture.make()
@@ -30,11 +70,12 @@ struct NativeLocalBookCreationRecoveryTests {
         let created = try await basis(of: review.book, fixture: fixture)
         #if os(iOS)
             let url = review.book.ledgerURL(in: fixture.disk.directory)
+            #expect(FileManager.default.fileExists(atPath: url.path))
             for path in [url.path, url.path + "-wal", url.path + "-shm"]
             where FileManager.default.fileExists(atPath: path) {
-                let protection = try #require(
-                    FileManager.default.attributesOfItem(atPath: path)[.protectionKey] as? FileProtectionType)
-                #expect(protection != .none)
+                let file = URL(filePath: path)
+                let protection = try #require(file.resourceValues(forKeys: [.fileProtectionKey]).fileProtection)
+                #expect(protection != URLFileProtection.none)
             }
         #endif
         let removal = try await registry.prepareDeletion(source: created, replacementSpaceID: nil)
