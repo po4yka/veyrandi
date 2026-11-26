@@ -43,12 +43,12 @@ final class LedgerStoreGate: Sendable {
 
 final class StoreCriticalSection: Sendable {
     let url: URL
-    private let mutex = Mutex(())
+    private let mutex = NSLock()
 
     init(url: URL) { self.url = url }
 
     func withLock<Value>(_ body: (()) throws -> Value) throws -> Value {
-        try mutex.withLock { _ in try coordinate(body) }
+        try mutex.withLock { try coordinate(body) }
     }
 
     private func coordinate<Value>(_ body: (()) throws -> Value) throws -> Value {
