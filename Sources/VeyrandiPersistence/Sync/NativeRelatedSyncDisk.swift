@@ -28,11 +28,33 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
         root.appending(path: "related-sync-" + space.rawValue.uuidString, directoryHint: .isDirectory)
     }
 
+    nonisolated static func personalOwnerFile(_ directory: URL, space: SpaceID) -> URL {
+        directory.appending(path: "private-sync-owner-" + space.rawValue.uuidString)
+    }
+
+    private func requirePersonalAccount(_ account: String) throws {
+        guard !account.isEmpty else { throw NativeSyncError.accountUnavailable }
+        let file = Self.personalOwnerFile(ledger.storeURL.deletingLastPathComponent(), space: ledger.spaceID)
+        let expected = NativeRelatedCipher.digest(Data(account.utf8))
+        let gate = LedgerStoreGate.forStore(file)
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: ledger.spaceID)
+            if FileManager.default.fileExists(atPath: file.path) {
+                guard try Data(contentsOf: file) == expected else { throw NativeSyncError.accountUnavailable }
+            } else {
+                try expected.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            }
+        }
+    }
+
     public func clearAnchors() throws {
         if FileManager.default.fileExists(atPath: directory.path) { try FileManager.default.removeItem(at: directory) }
     }
 
-    public func exchange(keys: [Int: NativeSyncKey], canWriteBook: Bool, choice: NativeRelatedChoice?) async throws {
+    public func exchange(
+        keys: [Int: NativeSyncKey], account: String, canWriteBook: Bool, choice: NativeRelatedChoice?
+    ) async throws {
+        try requirePersonalAccount(account)
         let read = try await ledger.read(spaceID: ledger.spaceID)
         let documents = try NativeRelatedDocuments(ledger: ledger, read: read)
         let cipher = NativeRelatedCipher(space: read.ledger.spaceID, keys: keys, transport: transport)

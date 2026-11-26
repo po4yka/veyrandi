@@ -13,6 +13,7 @@ extension NativeLocalBook {
             + [
                 directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename),
                 NativeRelatedSyncDisk.directory(directoryURL(in: root), space: spaceID),
+                NativeRelatedSyncDisk.personalOwnerFile(directoryURL(in: root), space: spaceID),
             ]
     }
 }

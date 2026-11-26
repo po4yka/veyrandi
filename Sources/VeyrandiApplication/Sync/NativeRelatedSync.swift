@@ -60,7 +60,8 @@ public struct NativeRelatedChoice: Sendable {
 
 public protocol NativeRelatedSync: Sendable {
     func clearAnchors() async throws
-    func exchange(keys: [Int: NativeSyncKey], canWriteBook: Bool, choice: NativeRelatedChoice?) async throws
+    func exchange(keys: [Int: NativeSyncKey], account: String, canWriteBook: Bool, choice: NativeRelatedChoice?)
+        async throws
 }
 
 public protocol NativeAttachmentDownloading: Sendable {

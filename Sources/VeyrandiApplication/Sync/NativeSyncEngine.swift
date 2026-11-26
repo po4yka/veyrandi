@@ -149,7 +149,12 @@ public actor NativeSyncEngine {
         }
         let ring = try await keyRing()
         if canUpload { state = try await upload(state, ring: ring) }
-        try await services.related?.exchange(keys: ring, canWriteBook: canUpload, choice: choice)
+        if let related = services.related {
+            guard let account = try await services.transport.accountIdentity() else {
+                throw NativeSyncError.accountUnavailable
+            }
+            try await related.exchange(keys: ring, account: account, canWriteBook: canUpload, choice: choice)
+        }
         state.lastSync = instant
         if canUpload { state = try await announce(state, ring: ring, at: instant) }
         try await saveWhileEnabled(state)

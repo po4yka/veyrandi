@@ -367,6 +367,26 @@ extension NativeSyncRelatedTests {
         #expect(!FileManager.default.fileExists(atPath: directory.path))
     }
 
+    @Test func personalDataCannotMoveToAnotherAccountAfterDisablingSync() async throws {
+        let owner = try device("owner")
+        defer { owner.remove() }
+        let event = try records.expense("10")
+        try await owner.commit(records.setup + [.event(event)], at: records.start)
+        _ = try await populate(owner, event: event)
+        let kit = try await owner.engine.enable()
+        _ = try await owner.engine.sync()
+        try await owner.engine.disable()
+        await cloud.signIn("second-account")
+        try await owner.engine.join(kit)
+        let before = try await transport("owner").version(.purchases, in: records.space)
+        await #expect(throws: NativeSyncError.accountUnavailable) { try await owner.engine.sync() }
+        #expect(try await transport("owner").version(.purchases, in: records.space) == before)
+        await cloud.signIn("account-a")
+        _ = try await owner.engine.sync()
+        let stores = try await documents(owner)
+        #expect(try await stores.purchases.read().reviews.map(\.event) == [event.id])
+    }
+
     @Test func localSaveRejectsLinksWithoutALedgerOwner() async throws {
         let owner = try device("owner")
         defer { owner.remove() }
