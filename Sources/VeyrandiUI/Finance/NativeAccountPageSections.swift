@@ -91,13 +91,13 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     if failed {
                         Text.shell(
                             ledger.failure == .unknownOutcome
                                 ? "The outcome is not confirmed. Check the original receipt before retrying."
                                 : "Changes were not saved"
-                        ).foregroundStyle(.secondary)
+                        ).foregroundStyle(Lumen.secondaryInk)
                     }
                     ForEach(order.filter { $0.metadata.state.isActive }, id: \.id) { account in
                         Text(verbatim: account.name).accessibilityIdentifier("native.accounts.order.\(account.name)")

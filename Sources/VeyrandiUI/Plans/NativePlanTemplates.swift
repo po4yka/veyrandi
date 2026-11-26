@@ -53,7 +53,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     if templates.isEmpty {
                         Text.shell("No templates yet").accessibilityIdentifier("native.plans.templates.none")
                     }
@@ -97,7 +97,7 @@
         }
 
         private func summary(_ template: NativePlanTemplate) -> some View {
-            List {
+            LumenList {
                 facts(template)
                 actions(template)
             }
@@ -107,7 +107,8 @@
         private func facts(_ template: NativePlanTemplate) -> some View {
             Section {
                 LabeledContent {
-                    Text.shell(LocalizedStringKey(NativePlanText.kind(template.kind)))
+                    Text.shell(LocalizedStringKey(NativePlanText.kind(template.kind))).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Plan type")
                 }
@@ -130,7 +131,8 @@
                     }
                 }
                 LabeledContent {
-                    Text.shell(LocalizedStringKey(NativePlanText.priority(template.priority)))
+                    Text.shell(LocalizedStringKey(NativePlanText.priority(template.priority))).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Priority")
                 }

@@ -5,6 +5,7 @@
 
     struct NativeCatalogEditor: View {
         let route: NativeCatalogEditorRoute
+        @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -25,8 +26,8 @@
         var body: some View {
             NavigationStack {
                 ScrollViewReader { proxy in
-                    Form { formContent }
-                        .safeAreaInset(edge: .bottom) { reviewFooter }
+                    LumenForm { formContent }
+                        .safeAreaBar(edge: .bottom) { reviewFooter }
                         .onChange(of: focused) { _, field in
                             if field == .amount { proxy.scrollTo(NativeCatalogInputField.amount, anchor: .center) }
                         }
@@ -133,7 +134,7 @@
                 VStack(alignment: .leading) {
                     if let hint = templateHint { Text.shell(hint).font(.footnote).foregroundStyle(Color.primary) }
                     reviewButton
-                }.padding().background(.background)
+                }.padding()
             }
         }
 
@@ -158,9 +159,10 @@
             Button {
                 Task { await prepare() }
             } label: {
-                Text.shell("Review").frame(maxWidth: .infinity, minHeight: 44)
+                Text.shell("Review").font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.actionCapsule)
+            .buttonStyle(.glassProminent)
             .disabled(
                 input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil
                     || templateHint != nil

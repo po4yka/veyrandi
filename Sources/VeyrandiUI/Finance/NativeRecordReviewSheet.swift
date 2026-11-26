@@ -38,7 +38,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     Section {
                         Text.shell(
                             restoring

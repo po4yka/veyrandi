@@ -56,25 +56,21 @@
         let report: NativePlacesReport
 
         var body: some View {
-            List {
-                Group {
-                    if !report.noPlace.isEmpty {
-                        section(
-                            report.noPlace, source: .noPlace, id: "noPlace",
-                            title: Text.shell("No place"),
-                            hint: Text.shell("Add a place in the Location field of a record."))
-                    }
-                    if !report.noMapPosition.isEmpty {
-                        section(
-                            report.noMapPosition, source: .noMapPosition, id: "noMapPosition",
-                            title: Text.shell("No map position"),
-                            hint: Text.shell("Search for the place to keep its position."))
-                    }
+            LumenList {
+                if !report.noPlace.isEmpty {
+                    section(
+                        report.noPlace, source: .noPlace, id: "noPlace",
+                        title: Text.shell("No place"),
+                        hint: Text.shell("Add a place in the Location field of a record."))
                 }
-                .lumenListRows()
+                if !report.noMapPosition.isEmpty {
+                    section(
+                        report.noMapPosition, source: .noMapPosition, id: "noMapPosition",
+                        title: Text.shell("No map position"),
+                        hint: Text.shell("Search for the place to keep its position."))
+                }
             }
             .accessibilityIdentifier("native.places.notOnMapPage")
-            .lumenPage()
             .navigationTitle(Text.shell("Not on the map")).toolbarTitleDisplayMode(.inline)
         }
 
@@ -127,7 +123,7 @@
         }
 
         private var form: some View {
-            Form {
+            LumenForm {
                 Section {
                     Picker(selection: range) {
                         Text.shell("Week").tag(NativeAnalyticsRange.week)

@@ -78,10 +78,10 @@
         }
 
         private var list: some View {
-            List {
+            LumenList {
                 Section {
                     LabeledContent {
-                        Text(verbatim: plan.budget.definition.currency.code)
+                        Text(verbatim: plan.budget.definition.currency.code).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Currency")
                     }
@@ -95,12 +95,13 @@
                     {
                         LabeledContent {
                             Text(verbatim: OverviewPresentation.period(period.definition.dates, locale: locale))
+                                .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Period")
                         }
                     }
                     LabeledContent {
-                        Text(verbatim: envelopes.formatted(.number.locale(locale)))
+                        Text(verbatim: envelopes.formatted(.number.locale(locale))).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Envelopes")
                     }
@@ -124,7 +125,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text.shell("No budget yet").font(.headline).accessibilityIdentifier("shell.empty.planning")
-                Text.shell("A budget shows what is left to spend in each period.").foregroundStyle(.secondary)
+                Text.shell("A budget shows what is left to spend in each period.").foregroundStyle(Lumen.secondaryInk)
             }
         }
     }

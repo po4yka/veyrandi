@@ -11,48 +11,44 @@
         @State private var filtering = false
 
         var body: some View {
-            List {
-                Group {
-                    if !hidden { Section { filterBar } }
-                    if let report = session.categoriesReport {
-                        Section {
-                            Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
-                                .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                            NativeOverviewCategoryBreakdown(categories: report.categories, fullList: true) {
-                                .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
-                            }
+            LumenList {
+                if !hidden { Section { filterBar } }
+                if let report = session.categoriesReport {
+                    Section {
+                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
+                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        NativeOverviewCategoryBreakdown(categories: report.categories, fullList: true) {
+                            .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                         }
-                        if !hidden, !report.accounts.isEmpty {
-                            Section {
-                                ForEach(report.accounts, id: \.accountID) { row in
-                                    Button {
-                                        session.filter.account = row.accountID
-                                    } label: {
-                                        LabeledContent {
-                                            OverviewAmount(
-                                                money: OverviewPresentation.money(row.expense),
-                                                estimated: row.isEstimated)
-                                        } label: {
-                                            Text(verbatim: row.name)
-                                        }
-                                    }
-                                    .accessibilityIdentifier(
-                                        "native.analytics.account.\(row.accountID.rawValue.uuidString)")
-                                }
-                            } header: {
-                                Text.shell("By account").foregroundStyle(Lumen.secondaryInk)
-                            }
-                        }
-                    } else if session.failed {
-                        Text.shell("The report could not be calculated. Check its source and period.")
-                    } else {
-                        ProgressView()
                     }
+                    if !hidden, !report.accounts.isEmpty {
+                        Section {
+                            ForEach(report.accounts, id: \.accountID) { row in
+                                Button {
+                                    session.filter.account = row.accountID
+                                } label: {
+                                    LabeledContent {
+                                        OverviewAmount(
+                                            money: OverviewPresentation.money(row.expense),
+                                            estimated: row.isEstimated)
+                                    } label: {
+                                        Text(verbatim: row.name)
+                                    }
+                                }
+                                .accessibilityIdentifier(
+                                    "native.analytics.account.\(row.accountID.rawValue.uuidString)")
+                            }
+                        } header: {
+                            Text.shell("By account").foregroundStyle(Lumen.secondaryInk)
+                        }
+                    }
+                } else if session.failed {
+                    Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
+                } else {
+                    ProgressView()
                 }
-                .lumenListRows()
             }
             .accessibilityIdentifier("native.analytics.categories")
-            .lumenPage()
             .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
             .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session) }
         }
@@ -141,7 +137,7 @@
         }
 
         @ViewBuilder private var stackContent: some View {
-            Form {
+            LumenForm {
                 Section {
                     Toggle(isOn: custom) { Text.shell("Custom range") }
                         .accessibilityIdentifier("native.analytics.filter.custom")

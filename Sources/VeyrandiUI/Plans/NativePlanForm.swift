@@ -120,7 +120,7 @@
         }
 
         private var form: some View {
-            Form {
+            LumenForm {
                 if route.original == nil, route.copy == nil, !templates.isEmpty { templateSection }
                 planSection
                 if purchaseForm {
@@ -205,7 +205,7 @@
             Section {
                 Stepper(value: $quantity, in: 1...99) {
                     LabeledContent {
-                        Text(verbatim: quantity.formatted(.number.locale(locale)))
+                        Text(verbatim: quantity.formatted(.number.locale(locale))).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Quantity")
                     }

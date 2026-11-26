@@ -15,7 +15,7 @@
         ]
 
         var body: some View {
-            Form {
+            LumenForm {
                 if let file = session.file {
                     fileSection(file)
                     columnsSection(file.table.sheets[min(session.settings.sheet, file.table.sheets.count - 1)])
@@ -42,7 +42,7 @@
         private func fileSection(_ file: NativeImportFile) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: file.name)
+                    Text(verbatim: file.name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("File")
                 }

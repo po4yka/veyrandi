@@ -17,7 +17,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     typeSection
                     dateSection
                     archiveSection

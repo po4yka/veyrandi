@@ -49,7 +49,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 status
                 Section {
                     TextField(text: typedName) { Text.shell("Place") }
@@ -261,7 +261,7 @@
                     Image(systemName: "location.slash")
                 }
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.record.location.off")
             } else {
                 Button(action: action) {
@@ -282,7 +282,7 @@
                 if failed {
                     Text.shell("The current place is not available. Search for the place.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
@@ -325,7 +325,7 @@
                             }
                         }
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Lumen.secondaryInk)
                     }
                     Spacer(minLength: 8)
                     if selected { Image(systemName: "checkmark").accessibilityHidden(true) }

@@ -67,7 +67,7 @@
         }
 
         var body: some View {
-            Form {
+            LumenForm {
                 NativeRecordCommitFailure(commit: commit) { save() }
                 Section {
                     TextField(text: binding(.amount, $amount)) { Text.shell("Amount") }

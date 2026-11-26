@@ -42,7 +42,7 @@
         var body: some View { NavigationStack { editor } }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 if hidden {
                     Text.shell("Amounts are hidden")
                     Button {
@@ -141,7 +141,7 @@
                 }
                 if jobs.isEmpty {
                     Text.shell("Add a job in Life tools to use its pay and shifts.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.overview.insight.noJob")
                 } else {
                     Picker(selection: $job) {

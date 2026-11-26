@@ -321,7 +321,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     if sources.isEmpty { Text.shell(empty) }
                     ForEach(sources) { source in
                         Button {
@@ -331,7 +331,8 @@
                         } label: {
                             Text(
                                 verbatim: NativeWorkText.source(
-                                    .init(event: source.event.id, component: source.component.id), book: ledger.book,
+                                    .init(event: source.event.id, component: source.component.id),
+                                    book: ledger.book,
                                     hidden: hidden, locale: locale)
                             )
                             .frame(minHeight: 44, alignment: .leading)

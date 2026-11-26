@@ -34,7 +34,7 @@
             NavigationStack {
                 Group {
                     if saved {
-                        Form {
+                        LumenForm {
                             Text.shell("Repayment saved").accessibilityIdentifier("native.debt.payment.saved")
                             Button {
                                 dismiss()
@@ -90,7 +90,7 @@
             }
         }
         private var editor: some View {
-            Form {
+            LumenForm {
                 if let prepared {
                     review(prepared)
                     confirmation(prepared)
@@ -110,7 +110,7 @@
                 }
             }
             .accessibilityIdentifier("native.debt.payment.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     Task { await advance() }
                 } label: {
@@ -118,14 +118,14 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(
                     busy || ledger.isSaving || ledger.isLoading
                         || (prepared == nil && (input.unit == nil || parsed == nil))
                         || !confirmationPermitsSave
                 )
                 .accessibilityIdentifier(prepared == nil ? "native.debt.payment.review" : "native.debt.payment.save")
-                .padding().background(.background)
+                .padding()
             }
         }
         private var fields: some View {

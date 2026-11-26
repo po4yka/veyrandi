@@ -96,7 +96,7 @@
         @ViewBuilder private var form: some View {
             let donors = donors
             let name = target?.name ?? ""
-            Form {
+            LumenForm {
                 Section {
                     Text.shell(
                         "Preview a budget limit move to \(name). Ledger records and account balances stay the same.")
@@ -284,7 +284,7 @@
 
         var body: some View {
             let localizer = Localizer(locale: locale)
-            Form {
+            LumenForm {
                 Section {
                     Text.shell("Move \(localizer.money(amount)) from \(source) to \(destination).")
                         .accessibilityIdentifier("native.budget.cover.move")
@@ -302,7 +302,7 @@
                 }
                 Section {
                     Text.shell("Nothing was saved. Confirm to change this period only.")
-                        .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                        .foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

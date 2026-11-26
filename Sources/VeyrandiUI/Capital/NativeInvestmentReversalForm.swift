@@ -92,7 +92,7 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 if case .trade(let value) = pending {
                     NativeInvestmentReversalFacts(value: value, locale: locale)
                 } else if case .action(let value) = pending {
@@ -119,7 +119,7 @@
                 messages
             }
             .accessibilityIdentifier("native.investment.reversal.form")
-            .safeAreaInset(edge: .bottom) { action }
+            .safeAreaBar(edge: .bottom) { action }
         }
 
         @ViewBuilder private var messages: some View {
@@ -154,17 +154,17 @@
                     .font(.headline.weight(.bold)).foregroundStyle(retained ? .white : ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .tint(retained ? .red : nil)
             .disabled(busy || ledger.isSaving || ledger.isLoading)
             .accessibilityIdentifier(
                 retained ? "native.investment.reversal.confirm" : "native.investment.reversal.review"
             )
-            .padding().background(.background)
+            .padding()
         }
 
         private var completion: some View {
-            Form {
+            LumenForm {
                 (isTrade ? Text.shell("Trade reversed") : Text.shell("Action reversed"))
                     .accessibilityFocused($noticeFocused)
                     .accessibilityIdentifier("native.investment.reversal.saved")

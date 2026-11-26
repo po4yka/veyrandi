@@ -84,7 +84,7 @@
         }
 
         private var form: some View {
-            Form {
+            LumenForm {
                 if let previous = selection.previous {
                     Section {
                         NativeManualRateSummary(basis: previous)

@@ -37,7 +37,7 @@
         }
 
         @ViewBuilder private var stackContent2: some View {
-            List {
+            LumenList {
                 if let row {
                     facts(row)
                     upcoming
@@ -168,7 +168,7 @@
 
         private func cell(_ title: LocalizedStringKey, _ value: String) -> some View {
             LabeledContent {
-                Text(verbatim: value)
+                Text(verbatim: value).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell(title)
             }
@@ -245,7 +245,7 @@
         }
 
         @ViewBuilder private var stackContent: some View {
-            Form {
+            LumenForm {
                 if let firstDay = NativeFinancialDay.from(first) {
                     NativeBudgetDatePicker(
                         title: level == .pause ? "Pause from" : "Last payment day", selection: $first, day: firstDay
@@ -312,7 +312,7 @@
                 Image(systemName: text.symbol(occurrence.status)).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: text.date(occurrence.dueDate))
-                    Text(verbatim: text.status(occurrence.status)).font(.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: text.status(occurrence.status)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 Text(verbatim: text.amount(occurrence))

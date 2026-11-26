@@ -73,7 +73,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) { category in
                             LabeledContent {

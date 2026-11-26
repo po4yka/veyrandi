@@ -120,7 +120,7 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
                     TextField(text: nameText) { Text.shell("Name") }
@@ -147,7 +147,7 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     save()
                 } label: {
@@ -155,9 +155,9 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && !hasFields))
-                .accessibilityIdentifier("native.budget.cash.save").padding().background(.background)
+                .accessibilityIdentifier("native.budget.cash.save").padding()
             }
         }
 
@@ -197,7 +197,7 @@
                 DatePicker(selection: $horizonDate, displayedComponents: .date) { Text.shell("Horizon end") }
                     .accessibilityIdentifier("native.budget.cash.horizon")
                 Text.shell("Assignments reserve received cash without moving it.").font(.footnote).foregroundStyle(
-                    .secondary)
+                    Lumen.secondaryInk)
             }
         }
 
@@ -218,7 +218,7 @@
             }
         }
         private var completion: some View {
-            Form {
+            LumenForm {
                 Section { Text.shell("Cash budget saved").accessibilityIdentifier("native.budget.cash.saved") }
                 Section {
                     Button {

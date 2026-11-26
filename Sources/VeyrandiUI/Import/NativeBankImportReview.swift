@@ -11,7 +11,7 @@
         static let shownRows = 300
 
         var body: some View {
-            Form {
+            LumenForm {
                 if let preview = session.preview {
                     summary(preview)
                     if !preview.repeats.isEmpty { repeatSection(preview) }

@@ -50,7 +50,7 @@
         }
 
         private var filterForm: some View {
-            Form {
+            LumenForm {
                 if let book = ledger.book {
                     accountPicker(book)
                     purposePicker

@@ -131,14 +131,14 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
                     TextField(text: nameText) { Text.shell("Name") }
                         .focused($focused, equals: "native.goal.name").accessibilityIdentifier("native.goal.name")
                     currencyPicker
                     LabeledContent {
-                        Text(verbatim: inputLocale.decimalSeparator ?? ".")
+                        Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Decimal separator")
                     }
@@ -146,15 +146,18 @@
                     Toggle(isOn: $showDeadline) { Text.shell("Set a deadline") }
                         .accessibilityIdentifier("native.goal.hasDeadline")
                     if showDeadline {
-                        DatePicker(selection: $deadlineDate, displayedComponents: .date) { Text.shell("Goal deadline") }
-                            .accessibilityIdentifier("native.goal.deadline")
+                        DatePicker(selection: $deadlineDate, displayedComponents: .date) {
+                            Text.shell("Goal deadline")
+                        }
+                        .accessibilityIdentifier("native.goal.deadline")
                     }
                     Toggle(isOn: $showMonthly) { Text.shell("Contribute monthly") }
                         .accessibilityIdentifier("native.goal.hasMonthly")
                     if showMonthly {
                         moneyField("Monthly contribution", text: $monthlyText, identifier: "native.goal.monthly")
                     }
-                    Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(.secondary)
+                    Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(
+                        Lumen.secondaryInk)
                 }
                 .disabled(busy || prepared != nil)
                 Section {
@@ -167,7 +170,7 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.goal.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 if !usesCompactInputActions { inputActions }
             }
         }
@@ -218,7 +221,7 @@
         }
 
         private var completion: some View {
-            Form {
+            LumenForm {
                 Section { Text.shell("Goal saved").accessibilityIdentifier("native.goal.saved") }
                 Section {
                     Button {

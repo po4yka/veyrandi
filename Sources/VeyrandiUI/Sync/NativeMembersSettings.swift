@@ -55,10 +55,10 @@
         private var isActive: Bool { session.access?.standing != .removed && session.access?.standing != .left }
 
         var body: some View {
-            List {
+            LumenList {
                 Section {
                     LabeledContent {
-                        Text.shell(NativeSharingText.role(role))
+                        Text.shell(NativeSharingText.role(role)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("You")
                     }
@@ -137,7 +137,7 @@
 
         private func row(_ member: NativeShareParticipant) -> some View {
             LabeledContent {
-                Text.shell(NativeSharingText.role(member.role))
+                Text.shell(NativeSharingText.role(member.role)).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 if let name = member.name { Text(verbatim: name) } else { Text.shell("Member") }
             }
@@ -150,7 +150,7 @@
                         revoking = invitation
                     } label: {
                         LabeledContent {
-                            Text.shell(NativeSharingText.role(invitation.role))
+                            Text.shell(NativeSharingText.role(invitation.role)).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             if let name = invitation.name { Text(verbatim: name) }
                             Text.shell("Expires \(invitation.expiresAt, format: .dateTime.day().month().year())")
@@ -208,7 +208,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 Section {
                     ForEach(NativeSpaceRole.invitable.reversed(), id: \.self) { role in
                         Button {
@@ -218,7 +218,7 @@
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text.shell(NativeSharingText.role(role))
                                     Text.shell(NativeSharingText.rights(role))
-                                        .font(.footnote).foregroundStyle(.secondary)
+                                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                                 }
                                 Spacer()
                                 if current == role {
@@ -267,7 +267,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     if let link = session.createdLink { created(link) } else { form }
                     if let failure = session.failure { Section { Text.shell(NativeSharingText.failure(failure)) } }
                 }
@@ -310,9 +310,9 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: session.bookName).font(.headline)
                     Text.shell(NativeSharingText.role(role))
-                    Text.shell(NativeSharingText.rights(role)).font(.footnote).foregroundStyle(.secondary)
+                    Text.shell(NativeSharingText.rights(role)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     Text.shell("Expires \(expiry, format: .dateTime.day().month().year())")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 Button {
                     Task { await session.invite(contact: contact, role: role) }
@@ -349,7 +349,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     if let joining = session.joining {
                         preview(joining.link, joining.preview)
                     } else {
@@ -399,9 +399,10 @@
                     Text(verbatim: link.bookName).font(.headline)
                     if let owner = preview.ownerName { Text.shell("Invited by \(owner)") }
                     Text.shell(NativeSharingText.role(preview.role))
-                    Text.shell(NativeSharingText.rights(preview.role)).font(.footnote).foregroundStyle(.secondary)
+                    Text.shell(NativeSharingText.rights(preview.role)).font(.footnote).foregroundStyle(
+                        Lumen.secondaryInk)
                     Text.shell("Expires \(link.expiresAt, format: .dateTime.day().month().year())")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             } footer: {
                 Text.shell("Your other spaces stay private.")

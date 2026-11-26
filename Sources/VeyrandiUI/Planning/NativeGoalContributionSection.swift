@@ -162,7 +162,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         NativeLifeMoneyRow(
                             title: "Contribution remaining", value: route.remaining,

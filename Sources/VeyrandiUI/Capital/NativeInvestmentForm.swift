@@ -67,14 +67,14 @@
         }
         private var editor: some View {
             ScrollViewReader { proxy in
-                Form {
+                LumenForm {
                     identitySection
                     openingSection
                     failureState
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("native.investment.form")
-                .safeAreaInset(edge: .bottom) {
+                .safeAreaBar(edge: .bottom) {
                     if !usesToolbarSave { inputActions }
                 }
                 .onScrollGeometryChange(for: CGSize.self) { geometry in
@@ -138,7 +138,7 @@
                 .accessibilityIdentifier("native.investment.kind")
                 Stepper(value: $input.quantityPrecision, in: 0...38) {
                     LabeledContent {
-                        Text(verbatim: String(input.quantityPrecision))
+                        Text(verbatim: String(input.quantityPrecision)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Quantity precision")
                     }
@@ -225,7 +225,7 @@
                 Text.shell(unknown ? "Check save status" : "Save holding")
                     .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
             }
-            .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity)
+            .buttonStyle(.glassProminent).controlSize(.large).frame(maxWidth: .infinity)
             .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))
             .accessibilityIdentifier("native.investment.save")
         }
@@ -242,7 +242,7 @@
         }
 
         private var completion: some View {
-            Form {
+            LumenForm {
                 Text.shell("Holding saved").accessibilityIdentifier("native.investment.saved")
                 if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
                     acceptedSummary(pending)
@@ -263,7 +263,7 @@
                         ? Localizer(locale: locale)("Investment holding")
                         : pending.asset.asset.definition.name)
                 LabeledContent {
-                    Text(verbatim: pending.holding.costCurrency.code)
+                    Text(verbatim: pending.holding.costCurrency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Cost currency")
                 }
@@ -272,7 +272,8 @@
                         verbatim: hidden
                             ? Localizer(locale: locale)("Amounts are hidden")
                             : pending.holding.position.basis.quantity.decimalValue.formatted(
-                                .number.locale(locale).precision(.fractionLength(0...38))))
+                                .number.locale(locale).precision(.fractionLength(0...38)))
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Position quantity")
                 }
@@ -280,7 +281,8 @@
                     Text(
                         verbatim: hidden
                             ? Localizer(locale: locale)("Amounts are hidden")
-                            : Localizer(locale: locale).ownershipPercent(pending.holding.position.basis.ownership))
+                            : Localizer(locale: locale).ownershipPercent(pending.holding.position.basis.ownership)
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Ownership")
                 }
@@ -359,7 +361,7 @@
                 }
                 regularSave
             }
-            .padding().background(.background)
+            .padding()
         }
 
         @ToolbarContentBuilder var toolbarContent: some ToolbarContent {

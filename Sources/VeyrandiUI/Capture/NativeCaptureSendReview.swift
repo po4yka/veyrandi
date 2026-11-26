@@ -10,7 +10,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     contents
                     recipient
                 }
@@ -62,13 +62,13 @@
         private var recipient: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: envelope.recipient.name)
+                    Text(verbatim: envelope.recipient.name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Recipient")
                 }
                 if let model = envelope.recipient.model {
                     LabeledContent {
-                        Text(verbatim: model)
+                        Text(verbatim: model).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Model")
                     }
@@ -121,7 +121,7 @@
                     Text.shell("Counting sends this text to \(envelope.recipient.name) without a model run.")
                 }
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
         }
 
         private var cancel: some ToolbarContent {
@@ -166,7 +166,7 @@
                 .frame(height: 6)
                 .accessibilityHidden(true)
                 Text.shell("\(sent) of \(total) kinds of data are sent")
-                    .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
+                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
         }

@@ -114,19 +114,19 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
                     Text(
                         verbatim: NativePlanningOwnerLabel.text(
                             input.budget.target.name, kind: .budget, hidden: hidden, locale: displayLocale))
                     LabeledContent {
-                        Text(verbatim: currency?.code ?? "")
+                        Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Currency")
                     }
                     LabeledContent {
-                        Text(verbatim: inputLocale.decimalSeparator ?? ".")
+                        Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Decimal separator")
                     }
@@ -146,18 +146,18 @@
                         Text.shell("Reviewed day")
                     }
                     LabeledContent {
-                        Text(verbatim: input.timeZoneIdentifier)
+                        Text(verbatim: input.timeZoneIdentifier).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Financial timezone")
                     }
                     Text.shell(isRelease ? "Released funding" : "Consumed funding")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }.disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.use.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     save()
                 } label: {
@@ -169,9 +169,9 @@
                     .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil))
-                .accessibilityIdentifier("native.budget.cash.use.confirm").padding().background(.background)
+                .accessibilityIdentifier("native.budget.cash.use.confirm").padding()
             }
         }
 
@@ -214,7 +214,7 @@
         }
 
         private var completion: some View {
-            Form {
+            LumenForm {
                 Section {
                     Text.shell(isRelease ? "Reservation released" : "Recorded spending matched")
                         .accessibilityIdentifier("native.budget.cash.use.saved")
@@ -245,7 +245,7 @@
                 if input.allocation.assignment.protected { protectedConfirmation }
             } else {
                 actualPicker
-                if eligibleActuals.isEmpty { Text.shell("No matching records").foregroundStyle(.secondary) }
+                if eligibleActuals.isEmpty { Text.shell("No matching records").foregroundStyle(Lumen.secondaryInk) }
             }
         }
         private var protectedConfirmation: some View {
@@ -283,7 +283,7 @@
                     "Total funding shortage", captured?.funding?.shortage, identifier: "native.budget.cash.use.shortage"
                 )
                 Text.shell("Includes all cash reservations in this space.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }
         private func money(_ title: LocalizedStringKey, _ value: Money?, identifier: String = "") -> some View {
@@ -304,7 +304,7 @@
         private var periodTerms: some View {
             Group {
                 LabeledContent {
-                    Text(verbatim: input.budget.category.name)
+                    Text(verbatim: input.budget.category.name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Category")
                 }

@@ -99,7 +99,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     nameSection
                 }
                 .navigationTitle(Text.shell(title)).toolbarTitleDisplayMode(.inline)
@@ -115,7 +115,7 @@
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 8) {
                         if trimmed.isEmpty {
-                            Text.shell("Enter a name.").font(.footnote).foregroundStyle(.secondary)
+                            Text.shell("Enter a name.").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         }
                         Button {
                             Task { await submit() }

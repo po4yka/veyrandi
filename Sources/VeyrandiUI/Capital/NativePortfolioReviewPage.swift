@@ -45,7 +45,7 @@
             let review = query.flatMap { query in
                 ledger.financialRead.flatMap { try? NativePortfolioReview.read($0, query: query) }
             }
-            List {
+            LumenList {
                 if let review, !review.lines.isEmpty {
                     Section {
                         LabeledContent {
@@ -169,7 +169,7 @@
         }
 
         @ViewBuilder private var stackContent: some View {
-            Form {
+            LumenForm {
                 Section {
                     ForEach(lines, id: \.asset) { line in
                         LabeledContent {
@@ -207,7 +207,7 @@
                     }.disabled(busy || unknown)
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     Task { await advance() }
                 } label: {
@@ -215,10 +215,10 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || targets == nil)
                 .accessibilityIdentifier(pending == nil ? "native.portfolio.review" : "native.portfolio.save")
-                .padding().background(.background)
+                .padding()
             }
 
         }

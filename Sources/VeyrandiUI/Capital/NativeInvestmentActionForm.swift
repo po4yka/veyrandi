@@ -82,7 +82,7 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 if let pending {
                     NativeInvestmentActionFacts(value: pending, locale: locale)
                 } else {
@@ -91,7 +91,7 @@
                 messages
             }
             .accessibilityIdentifier("native.investment.action.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     Task { await advance() }
                 } label: {
@@ -99,10 +99,10 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && kind == nil))
                 .accessibilityIdentifier(retained ? "native.investment.action.save" : "native.investment.action.review")
-                .padding().background(.background)
+                .padding()
             }
         }
 
@@ -186,7 +186,7 @@
         }
 
         private var completion: some View {
-            Form {
+            LumenForm {
                 Text.shell("Saved").accessibilityIdentifier("native.investment.action.saved")
                 if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
                     NativeInvestmentActionFacts(value: pending, locale: locale)

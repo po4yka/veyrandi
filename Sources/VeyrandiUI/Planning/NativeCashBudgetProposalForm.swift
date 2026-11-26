@@ -41,7 +41,7 @@
             NavigationStack {
                 Group {
                     if saved {
-                        Form {
+                        LumenForm {
                             Section {
                                 Text.shell("Funding assigned")
                                     .accessibilityIdentifier("native.budget.cash.proposal.saved")
@@ -100,11 +100,11 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 formContent
             }
             .accessibilityIdentifier("native.budget.cash.proposal.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     save()
                 } label: {
@@ -112,9 +112,9 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && !canConfirm))
-                .accessibilityIdentifier("native.budget.cash.proposal.confirm").padding().background(.background)
+                .accessibilityIdentifier("native.budget.cash.proposal.confirm").padding()
             }
         }
 

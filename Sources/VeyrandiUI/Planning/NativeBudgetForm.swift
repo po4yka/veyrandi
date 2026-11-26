@@ -127,14 +127,14 @@
 
         private var editor: some View {
             ScrollViewReader { proxy in
-                Form {
+                LumenForm {
                     identitySection
                     scheduleSection
                     draftSections
                 }
                 .accessibilityIdentifier("native.budget.form")
                 .budgetCheck($warnings, input: checkInput, amounts: checkAmounts)
-                .safeAreaInset(edge: .bottom) {
+                .safeAreaBar(edge: .bottom) {
                     if !usesCompactInputActions { footer }
                 }
                 .onScrollGeometryChange(for: CGRect?.self) { geometry in
@@ -250,7 +250,7 @@
         private var identitySection: some View {
             Section {
                 Text(verbatim: shell.space.name)
-                Text.shell("Expense limit").font(.footnote).foregroundStyle(.secondary)
+                Text.shell("Expense limit").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 TextField(text: nameText) { Text.shell("Name") }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
                     .id("native.budget.name")
@@ -268,7 +268,7 @@
                 }
                 .accessibilityIdentifier("native.budget.currency")
                 LabeledContent {
-                    Text(verbatim: inputLocale.decimalSeparator ?? ".")
+                    Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Decimal separator")
                 }

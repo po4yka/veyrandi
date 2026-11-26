@@ -20,10 +20,11 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         NativeLifeMoneyRow(
-                            title: "Reverse checkout", value: checkout.amount, identifier: "native.life.reverse.amount")
+                            title: "Reverse checkout", value: checkout.amount,
+                            identifier: "native.life.reverse.amount")
                         TextField(text: $reason, axis: .vertical) { Text.shell("Correction reason") }
                             .disabled(prepared != nil)
                             .accessibilityIdentifier("native.life.reverse.reason")

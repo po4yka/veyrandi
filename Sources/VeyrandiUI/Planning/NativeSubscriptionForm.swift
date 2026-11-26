@@ -39,10 +39,10 @@
         }
         var body: some View {
             NavigationStack {
-                Form { formContents }
+                LumenForm { formContents }
                     .id(submission?.saved == true ? "saved" : submission?.pending == nil ? "editor" : "review")
                     .accessibilityIdentifier("native.subscription.form")
-                    .safeAreaInset(edge: .bottom) { footer }
+                    .safeAreaBar(edge: .bottom) { footer }
                     .navigationTitle(Text.shell(title))
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar {
@@ -159,11 +159,11 @@
                         )
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
-                    }.buttonStyle(.borderedProminent).disabled(
+                    }.buttonStyle(.glassProminent).disabled(
                         ledger.isLoading || ledger.isSaving || submission?.isSubmitting == true
                     )
                     .accessibilityIdentifier("native.subscription.save")
-                }.padding().background(.background)
+                }.padding()
             }
         }
         private func act() {

@@ -169,13 +169,13 @@
 
     extension NativeGoalAssignmentForm {
         private var editor: some View {
-            Form {
+            LumenForm {
                 detailsSection
                 NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.goal.assignment.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 if !usesCompactInputActions { inputActions }
             }
         }
@@ -187,7 +187,7 @@
                     verbatim: NativePlanningOwnerLabel.text(
                         input.goal.target.name, kind: .goal, hidden: hidden, locale: displayLocale))
                 LabeledContent {
-                    Text(verbatim: currency?.code ?? "")
+                    Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Currency")
                 }
@@ -196,7 +196,7 @@
                     transferPicker(linked)
                 }
                 LabeledContent {
-                    Text(verbatim: inputLocale.decimalSeparator ?? ".")
+                    Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Decimal separator")
                 }
@@ -209,7 +209,7 @@
                         ? "Assignments reserve received cash without moving it."
                         : "The amount moves into the savings account and is reserved for the goal."
                 )
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }.disabled(busy || prepared != nil)
         }
 
@@ -224,7 +224,7 @@
                 Text.shell("Reviewed day")
             }
             LabeledContent {
-                Text(verbatim: input.timeZoneIdentifier)
+                Text(verbatim: input.timeZoneIdentifier).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Financial timezone")
             }
@@ -249,7 +249,7 @@
         }
 
         private var completion: some View {
-            Form {
+            LumenForm {
                 Section { Text.shell("Cash assigned").accessibilityIdentifier("native.goal.assignment.saved") }
                 Section {
                     Button {

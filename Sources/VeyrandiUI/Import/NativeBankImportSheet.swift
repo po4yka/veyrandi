@@ -71,7 +71,7 @@
             + ["tsv", "tab", "xls", "xlsx", "ofx", "qfx", "qif"].compactMap { UTType(filenameExtension: $0) }
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     Text.shell("Choose a CSV, TSV, workbook, OFX, QFX, or QIF file. Nothing is saved until you import.")
                     Button {
@@ -119,7 +119,7 @@
         @State private var askUndo = false
 
         var body: some View {
-            Form {
+            LumenForm {
                 if session.undone {
                     Section {
                         Text.shell("The import is undone. The records are in Trash.")
@@ -131,7 +131,7 @@
                             .accessibilityIdentifier("native.import.done")
                         ForEach(imported.createdAccounts) { plan in
                             LabeledContent {
-                                Text(verbatim: plan.currency?.code ?? "")
+                                Text(verbatim: plan.currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: plan.name)
                             }
@@ -172,7 +172,7 @@
             Section {
                 ForEach(plans) { plan in
                     LabeledContent {
-                        Text.shell(NativeBankImportReview.cadence(plan.cadence))
+                        Text.shell(NativeBankImportReview.cadence(plan.cadence)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text(verbatim: plan.name)
                     }

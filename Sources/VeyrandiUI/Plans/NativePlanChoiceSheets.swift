@@ -38,7 +38,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     Section {
                         Stepper(value: $months, in: 1...120) {
                             Text.shell("Over \(months) months")
@@ -106,7 +106,7 @@
                 }
                 if !result.complete {
                     Text.shell("Partial: a price or a rate is missing.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.plan.compare.partial")
                 }
             }

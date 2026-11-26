@@ -14,7 +14,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     listContent
                 }
                 .navigationTitle(Text.shell("Edit"))
@@ -85,7 +85,7 @@
         }
 
         private var categories: some View {
-            List {
+            LumenList {
                 NavigationLink {
                     review(.category(nil))
                 } label: {
@@ -108,7 +108,7 @@
         }
 
         private var tags: some View {
-            List {
+            LumenList {
                 Section {
                     ForEach(ledger.book?.catalog.tags.filter { $0.metadata.state.isActive } ?? [], id: \.id) { tag in
                         let reference = ScopedReference<VeyrandiCore.Tag>(spaceID: tag.metadata.spaceID, id: tag.id)
@@ -138,7 +138,7 @@
         }
 
         private var trips: some View {
-            List {
+            LumenList {
                 NavigationLink {
                     NativeRecordBatchTripReview(selected: selected, trip: nil) {
                         dismiss()
@@ -162,7 +162,7 @@
         }
 
         private var accounts: some View {
-            List {
+            LumenList {
                 ForEach(ledger.book?.units.filter { $0.metadata.state.isActive } ?? [], id: \.id) { unit in
                     NavigationLink {
                         review(.account(.init(spaceID: unit.metadata.spaceID, id: unit.id)))
@@ -202,7 +202,7 @@
         @State private var failed = false
 
         var body: some View {
-            List {
+            LumenList {
                 NativeRecordCommitFailure(commit: commit) {
                     Task { if await commit.retry(ledger: ledger) { onAccepted() } }
                 }
@@ -273,7 +273,7 @@
                     ForEach(skippedRecords, id: \.event.id) { item in
                         VStack(alignment: .leading, spacing: 4) {
                             NativeTransactionRow(event: item.event)
-                            Text.shell(item.reason.reasonKey).font(.footnote).foregroundStyle(.secondary)
+                            Text.shell(item.reason.reasonKey).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 } header: {
@@ -311,7 +311,7 @@
         @State private var saving = false
 
         var body: some View {
-            List {
+            LumenList {
                 if failed {
                     Section {
                         Text.shell("Could not save").fontWeight(.semibold)

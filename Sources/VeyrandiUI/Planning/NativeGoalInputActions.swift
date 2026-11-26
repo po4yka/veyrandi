@@ -17,7 +17,7 @@
                 VStack(alignment: .trailing, spacing: 8) { actions }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.horizontal, 16).padding(.vertical, 8).background(.background)
+            .padding(.horizontal, 16).padding(.vertical, 8)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(identifier + ".inputActions")
         }
@@ -33,7 +33,7 @@
                     .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .disabled(saveUnavailable)
             .accessibilityIdentifier(identifier + ".save")
         }

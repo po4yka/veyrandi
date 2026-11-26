@@ -16,7 +16,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     content
                     if let error {
                         Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))

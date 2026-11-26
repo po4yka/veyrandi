@@ -24,7 +24,7 @@
 
         var body: some View {
             ScrollViewReader { proxy in
-                Form {
+                LumenForm {
                     NativePlanEntryContext(payment: entry.draft?.planPayment)
                     inputSection
                     NativeOverviewEntryContext(entry: entry)
@@ -38,7 +38,7 @@
                 }
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
-                .safeAreaInset(edge: .bottom) {
+                .safeAreaBar(edge: .bottom) {
                     if !usesCompactInputActions { inputActions }
                 }
                 .nativeResultHaptic(.success, when: entry.saved)
@@ -118,7 +118,7 @@
             if entry.draft?.planPayment == nil { NativeEntryKindPicker(entry: entry, planned: $planning) }
             accountPicker("Account", selection: \.source, identifier: "native.entry.account")
             LabeledContent {
-                Text(verbatim: inputLocale.decimalSeparator ?? ".")
+                Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Decimal separator")
             }
@@ -130,7 +130,7 @@
             }
             if case .unavailable = entry.defaultSelection {
                 Text.shell("The default account is unavailable. Choose an active account.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -148,7 +148,7 @@
         @ViewBuilder private var noteRow: some View {
             if hidden {
                 LabeledContent {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Note")
                 }
@@ -201,7 +201,7 @@
                     .keyboardType(.numbersAndPunctuation).accessibilityIdentifier("native.entry.rate")
                     .focused($focusedField, equals: "native.entry.rate").id("native.entry.rate")
                     Text.shell("The exact rate and both original amounts are retained with this transfer.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 amountField("Fee", keyPath: \.feeText, identifier: "native.entry.fee")
             }

@@ -186,7 +186,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
                         TextField(text: $statementText) { Text.shell("Statement balance") }
@@ -201,7 +201,7 @@
                             ledger.failure == .unknownOutcome
                                 ? "The outcome is not confirmed. Check the original receipt before retrying."
                                 : "Changes were not saved"
-                        ).foregroundStyle(.secondary)
+                        ).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 .navigationTitle(Text.shell("Reconcile")).toolbarTitleDisplayMode(.inline)
@@ -230,13 +230,15 @@
         private func checkSection(_ check: NativeAccountManagement.Reconciliation) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: Localizer(locale: locale).money(check.ledger)).monospacedDigit()
+                    Text(verbatim: Localizer(locale: locale).money(check.ledger)).monospacedDigit().foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Book balance")
                 }
                 LabeledContent {
                     Text(verbatim: Localizer(locale: locale).money(check.difference)).monospacedDigit()
-                        .accessibilityIdentifier("native.account.reconcile.difference")
+                        .accessibilityIdentifier("native.account.reconcile.difference").foregroundStyle(
+                            Lumen.secondaryInk)
                 } label: {
                     Label {
                         Text.shell("Difference")
@@ -286,13 +288,13 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     if failed {
                         Text.shell(
                             ledger.failure == .unknownOutcome
                                 ? "The outcome is not confirmed. Check the original receipt before retrying."
                                 : "Changes were not saved"
-                        ).foregroundStyle(.secondary)
+                        ).foregroundStyle(Lumen.secondaryInk)
                     }
                     ForEach(codes, id: \.self) { code in
                         Button {

@@ -30,8 +30,11 @@
                 List($rows) { $row in
                     NativeChangePreviewRow(
                         row: $row, record: record, blocker: blocker(row), result: results?[row.id],
-                        locked: applying || results != nil)
+                        locked: applying || results != nil
+                    )
+                    .lumenListRow(.init(index: rows.firstIndex { $0.id == row.id } ?? 0, count: rows.count))
                 }
+                .lumenSheet()
                 .navigationTitle(Text.shell("Review changes"))
                 .toolbarTitleDisplayMode(.inline)
                 .safeAreaInset(edge: .bottom) { footer }
@@ -159,7 +162,7 @@
 
         @ViewBuilder private func tagFields(_ tags: [NativeConversationTag]) -> some View {
             LabeledContent {
-                Text(verbatim: tags.map(\.name).joined(separator: ", "))
+                Text(verbatim: tags.map(\.name).joined(separator: ", ")).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Add tags")
             }
@@ -170,12 +173,12 @@
             source: NativeConversationAccount, target: NativeConversationAccount
         ) -> some View {
             LabeledContent {
-                Text(verbatim: accountName(source.name))
+                Text(verbatim: accountName(source.name)).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Before")
             }
             LabeledContent {
-                Text(verbatim: accountName(target.name))
+                Text(verbatim: accountName(target.name)).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("After")
             }
