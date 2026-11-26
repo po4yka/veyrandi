@@ -7,7 +7,7 @@ public enum NativeSpaceRole: String, Hashable, Sendable, Codable, CaseIterable {
     public var permissions: Set<SpacePermission> {
         switch self {
         case .owner: Set(SpacePermission.allCases)
-        case .editor: [.read, .create, .edit, .delete]
+        case .editor: [.read, .create, .edit, .delete, .restoreEvent]
         case .viewer: [.read]
         }
     }

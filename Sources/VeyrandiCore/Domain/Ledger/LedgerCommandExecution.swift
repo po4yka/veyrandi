@@ -54,7 +54,7 @@ extension LedgerBook {
         for operation in command.operations {
             switch operation {
             case .trashEvents: permissions.insert(.delete)
-            case .restore: permissions.insert(.restore)
+            case .restore: permissions.insert(.restoreEvent)
             default:
                 for target in try targets(of: operation) {
                     permissions.insert(existing.contains(target) ? .edit : .create)

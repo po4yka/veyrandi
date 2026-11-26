@@ -94,8 +94,8 @@ struct NativeSharingTests {
         return device
     }
 
-    @Test("An editor cannot restore a trashed event as part of a mixed write")
-    func editorCannotRestore() async throws {
+    @Test("A mixed create and trash restore checks both permissions")
+    func mixedRestoreRequiresBothPermissions() async throws {
         defer { owner.remove() }
         try await owner.commit(records.setup, at: now)
         let event = try records.expense("12.50")
@@ -111,10 +111,11 @@ struct NativeSharingTests {
         let mixed = try LedgerCommand(
             identity: .init(payloadDigest: "mixed", expectedRevisions: [.init(target: target, revision: revision)]),
             operations: [.event(records.expense("2.00")), .restore(group)], authorDeviceID: owner.deviceID)
-        try owner.access.save(.init(spaceID: records.space, role: .editor, issuedAt: now))
+        #expect(try before.requiredPermissions(for: mixed) == [.create, .restoreEvent])
+        try owner.access.save(.init(spaceID: records.space, role: .viewer, issuedAt: now))
         await #expect(throws: NativeSpaceAccessError.notAllowed) { try await owner.commit(mixed, at: now) }
         #expect(try await owner.book() == before)
-        try owner.access.save(.init(spaceID: records.space, role: .owner, issuedAt: now))
+        try owner.access.save(.init(spaceID: records.space, role: .editor, issuedAt: now))
         try await owner.commit(mixed, at: now)
         #expect(try await owner.book().events.filter { $0.metadata.state.hasFinancialEffect }.count == 2)
     }
