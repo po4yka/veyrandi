@@ -61,7 +61,8 @@ enum LedgerRows {
     }
 
     static func write(
-        _ book: LedgerBook, replacing old: LedgerBook, header: StoredLedgerHead, in context: ModelContext
+        _ book: LedgerBook, replacing old: LedgerBook, header: StoredLedgerHead, in context: ModelContext,
+        committed command: LedgerCommand? = nil
     ) throws {
         let writer = LedgerRowWriter(header: header, context: context)
         try writer.updateIDs(
@@ -71,7 +72,7 @@ enum LedgerRows {
         try writer.update("accounts", old.accounts, book.accounts, LedgerWireAccount.init)
         try writer.update("units", old.units, book.units, LedgerWireUnit.init)
         try writer.update("openings", old.openings, book.openings, LedgerWireOpening.init)
-        try writer.update("events", old.events, book.events, LedgerWireEvent.init)
+        try writer.events(from: old, to: book, command: command)
         try writer.update("reconciliations", old.reconciliations, book.reconciliations, LedgerWireReconciliation.init)
         try writer.update("categories", old.catalog.categories, book.catalog.categories, LedgerWireCategory.init)
         try writer.update("tags", old.catalog.tags, book.catalog.tags, LedgerWireTag.init)
@@ -103,9 +104,12 @@ enum LedgerRows {
         try writer.update(
             "importedReceipts", old.execution.importedReceipts, book.execution.importedReceipts,
             LedgerWireImportedReceipt.init)
-        try writer.update("journal", old.journal, book.journal, LedgerWireJournal.init)
+        try writer.update(
+            "journal", old.journal, book.journal, from: command == nil ? 0 : old.journal.count, LedgerWireJournal.init)
         try writer.update("trash", old.trash, book.trash, LedgerWireTrash.init)
-        try writer.update("revisions", old.revisions, book.revisions, LedgerWireRevision.init)
+        try writer.update(
+            "revisions", old.revisions, book.revisions, from: command == nil ? 0 : old.revisions.count,
+            LedgerWireRevision.init)
         header.generation = book.generation.rawValue
         header.token = UUID()
     }
@@ -116,6 +120,19 @@ private struct LedgerRowWriter {
     let context: ModelContext
     let encoder = JSONEncoder()
 
+    func events(from old: LedgerBook, to book: LedgerBook, command: LedgerCommand?) throws {
+        let addedEvents = book.events.count - old.events.count
+        let appendedEvents =
+            command.map { command in
+                addedEvents == command.operations.count
+                    && command.operations.allSatisfy {
+                        if case .event = $0 { true } else { false }
+                    }
+            } ?? false
+        try update(
+            "events", old.events, book.events, from: appendedEvents ? old.events.count : 0, LedgerWireEvent.init)
+    }
+
     func updateIDs(_ section: String, _ old: [UUID], _ new: [UUID]) throws {
         guard Set(old) != Set(new) else { return }
         let previous = old.sorted { $0.uuidString < $1.uuidString }
@@ -124,10 +141,10 @@ private struct LedgerRowWriter {
     }
 
     func update<Value: Equatable, Wire: Encodable>(
-        _ section: String, _ before: [Value], _ after: [Value], _ wire: (Value) throws -> Wire
+        _ section: String, _ before: [Value], _ after: [Value], from position: Int = 0, _ wire: (Value) throws -> Wire
     ) throws {
         let space = header.spaceID
-        for position in 0..<max(before.count, after.count) {
+        for position in position..<max(before.count, after.count) {
             let hadValue = position < before.count
             let hasValue = position < after.count
             if hadValue && hasValue && before[position] == after[position] { continue }

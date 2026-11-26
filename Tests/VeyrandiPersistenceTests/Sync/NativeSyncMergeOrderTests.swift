@@ -34,6 +34,25 @@ struct NativeSyncMergeOrderTests {
         #expect(try await reopened.read(spaceID: space) == nil)
     }
 
+    @Test func uploadingOnlyUnacknowledgedCommandsPreservesTheirOriginalOrderAndPayload() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let device = try folder.repository("device", fixture)
+        let setup = try await device.commit(
+            fixture.setup(), expectedBasis: device.read(spaceID: fixture.space).basis, at: fixture.instant)
+        _ = try await device.commit(
+            fixture.command("transfer", [.event(fixture.transfer())]), expectedBasis: setup.read.basis,
+            at: fixture.instant)
+        let all = try await device.syncCommands(spaceID: fixture.space).map(\.command)
+        #expect(all.count == 2)
+        let first = try #require(all.first)
+        #expect(
+            try await device.syncCommands(spaceID: fixture.space, excluding: [first.operationID]).map(\.command)
+                == Array(all.dropFirst()))
+        #expect(try await device.syncCommands(spaceID: fixture.space, excluding: Set(all.map(\.operationID))).isEmpty)
+    }
+
     @Test("A local commit after a command from a device with a later clock stays after it in the fixed order")
     func localCommitNeverSortsBeforeTheJournalTail() async throws {
         let base = try NativeLedgerFixture()

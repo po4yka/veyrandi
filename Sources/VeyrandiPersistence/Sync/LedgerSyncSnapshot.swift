@@ -59,16 +59,18 @@ struct LedgerSyncSnapshot {
 
     static func isBlock(_ command: NativeSyncCommand) -> Bool { command.payload.starts(with: prefix) }
 
-    static func commands(_ contents: Data?) throws -> [NativeSyncCommand] {
+    static func commands(_ contents: Data?, excluding uploaded: Set<UUID> = []) throws -> [NativeSyncCommand] {
         guard let contents else { return [] }
         let digest = Data(SHA256.hash(data: contents))
         let blocks = blockCount(contents)
-        return try (0...blocks).map { index in
+        return try (0...blocks).compactMap { index in
             let block = makeBlock(contents, digest: digest, index: index)
+            let id = identifier(block)
+            guard !uploaded.contains(id) else { return nil }
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys]
             return NativeSyncCommand(
-                operationID: identifier(block), order: UInt64(index),
+                operationID: id, order: UInt64(index),
                 committedAt: Date(timeIntervalSinceReferenceDate: 0), payload: prefix + (try encoder.encode(block)))
         }
     }

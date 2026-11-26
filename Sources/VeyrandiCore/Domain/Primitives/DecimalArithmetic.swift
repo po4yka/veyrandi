@@ -2,7 +2,14 @@ import Foundation
 
 extension ExactDecimal {
     public func adding(_ other: Self) throws -> Self {
-        try DecimalCoefficient(self).adding(DecimalCoefficient(other)).decimal()
+        if isZero { return other }
+        if other.isZero { return self }
+        if hasAdditionHeadroom && other.hasAdditionHeadroom { return Self(value: value + other.value) }
+        return try DecimalCoefficient(self).adding(DecimalCoefficient(other)).decimal()
+    }
+
+    private var hasAdditionHeadroom: Bool {
+        value.exponent >= -18 && value.magnitude < Decimal(1_000_000_000_000_000_000 as Int64)
     }
 
     public func subtracting(_ other: Self) throws -> Self {

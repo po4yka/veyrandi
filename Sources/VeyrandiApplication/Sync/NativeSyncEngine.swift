@@ -213,7 +213,7 @@ extension NativeSyncEngine {
     private func upload(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
         var state = current
         guard let epoch = ring.keys.max(), let key = ring[epoch] else { throw NativeSyncError.missingKey }
-        let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
+        let local = try await ledger().syncCommands(spaceID: spaceID, excluding: state.uploaded).map(\.command)
         let waiting = (local + state.held).filter { !state.uploaded.contains($0.operationID) }
             .sorted(by: NativeSyncCommand.precedes)
         var batch: [NativeSyncEnvelope] = []
@@ -294,8 +294,7 @@ extension NativeSyncEngine {
             incoming.append(command)
         }
         state = applyDeviceRecords(deviceRecords, to: state, ring: ring)
-        let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
-        let known = Set(local.map(\.operationID))
+        let known = try await incoming.isEmpty ? [] : Set(ledger().journalEvents(spaceID: spaceID).map(\.operationID))
         let fresh = incoming.filter { !known.contains($0.operationID) }
         let merge = try await ledger().merge(incoming, held: state.held, spaceID: spaceID)
         state.uploaded.formUnion(incoming.map(\.operationID))

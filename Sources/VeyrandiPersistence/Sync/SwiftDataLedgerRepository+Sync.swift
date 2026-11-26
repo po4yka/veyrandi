@@ -5,11 +5,21 @@ public import VeyrandiApplication
 public import VeyrandiCore
 
 extension SwiftDataLedgerRepository: NativeSyncLedger {
-    public func syncCommands(spaceID: SpaceID) async throws -> [(command: NativeSyncCommand, events: Set<UUID>)] {
-        let (book, commands, snapshot) = try orderedJournal(spaceID: spaceID)
+    public func syncCommands(spaceID: SpaceID, excluding uploaded: Set<UUID> = []) async throws
+        -> [(command: NativeSyncCommand, events: Set<UUID>)]
+    {
+        guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
+        let (book, stored, snapshot) = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            let current = try load(makeContext())
+            return (current.book, current.record?.orders, current.record?.syncSnapshot)
+        }
         try await retirePayloads(in: book)
-        return try zip(commands, book.journal).map { ($0, Self.events(of: $1)) }
-            + LedgerSyncSnapshot.commands(snapshot).map { ($0, []) }
+        let pending = book.journal.filter { !uploaded.contains($0.command.identity.operationID) }
+        let orders = try pending.isEmpty ? [:] : Self.orders(stored, journal: book.journal)
+        return try pending.map { record in
+            (try Self.syncCommand(record, units: book.units, orders: orders), Self.events(of: record))
+        } + LedgerSyncSnapshot.commands(snapshot, excluding: uploaded).map { ($0, []) }
     }
 
     nonisolated private func orderedJournal(spaceID: SpaceID) throws -> (LedgerBook, [NativeSyncCommand], Data?) {
@@ -91,9 +101,9 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         guard allowsWrites, storageAllowsSave else { throw LedgerPersistenceError.readOnly }
         let context = makeContext()
         let current = try load(context)
+        let held = try held + Self.heldCommands(current.record?.rejectedCommands)
+        if incoming.isEmpty && held.isEmpty { return .init(held: [], replayed: false) }
         let local = try Self.syncCommands(current.book, orders: current.record?.orders)
-        let retained = try Self.heldCommands(current.record?.rejectedCommands)
-        let held = held + retained
         if let merged = try mergeSnapshot(incoming, held: held, local: local, current: current, in: context) {
             return merged
         }
@@ -118,10 +128,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         if appendable {
             result = try Self.apply(fresh, to: current.book, after: tail)
         } else {
-            guard Self.sameRecords(try Self.rebuild(local, spaceID: spaceID).book, current.book) else {
-                throw NativeSyncError.notRebuildable
-            }
-            result = try Self.rebuild(local + fresh + retry, spaceID: spaceID)
+            result = try Self.replay(local: local, adding: fresh + retry, current: current.book)
             if sortsLast, try Self.apply(fresh, to: current.book, after: tail).book == result.book {
                 appendable = true
             }
@@ -207,13 +214,17 @@ extension SwiftDataLedgerRepository {
 
     static func syncCommands(_ book: LedgerBook, orders stored: Data?) throws -> [NativeSyncCommand] {
         let known = try orders(stored, journal: book.journal)
-        return try book.journal.map { record in
-            let identity = record.command.identity.operationID
-            guard let order = known[identity] else { throw LedgerPersistenceError.invalidArchive }
-            return .init(
-                operationID: identity, order: order, committedAt: record.result.metadata.createdAt,
-                payload: try NativeSyncPayloadWire.encode(record.command, units: book.units))
-        }
+        return try book.journal.map { try syncCommand($0, units: book.units, orders: known) }
+    }
+
+    private static func syncCommand(_ record: LedgerCommandRecord, units: [AccountUnit], orders: [UUID: UInt64]) throws
+        -> NativeSyncCommand
+    {
+        let identity = record.command.identity.operationID
+        guard let order = orders[identity] else { throw LedgerPersistenceError.invalidArchive }
+        return .init(
+            operationID: identity, order: order, committedAt: record.result.metadata.createdAt,
+            payload: try NativeSyncPayloadWire.encode(record.command, units: units))
     }
 
     static func orders(_ stored: Data?, journal: [LedgerCommandRecord]) throws -> [UUID: UInt64] {
@@ -277,6 +288,20 @@ extension SwiftDataLedgerRepository {
             } catch { rejected.append(command.operationID) }
         }
         return (book, rejected)
+    }
+
+    private static func replay(local: [NativeSyncCommand], adding incoming: [NativeSyncCommand], current: LedgerBook)
+        throws -> (book: LedgerBook, rejected: [UUID])
+    {
+        let original = local.sorted(by: NativeSyncCommand.precedes)
+        let merged = unique(original + incoming).sorted(by: NativeSyncCommand.precedes)
+        let common = zip(original, merged).prefix { $0.operationID == $1.operationID }.count
+        let prefix = try apply(Array(original.prefix(common)), to: LedgerBook(spaceID: current.spaceID), after: 0)
+        guard prefix.rejected.isEmpty else { throw NativeSyncError.notRebuildable }
+        let newest = common > 0 ? original[common - 1].order : 0
+        let prior = try apply(Array(original.dropFirst(common)), to: prefix.book, after: newest)
+        guard sameRecords(prior.book, current) else { throw NativeSyncError.notRebuildable }
+        return try apply(Array(merged.dropFirst(common)), to: prefix.book, after: newest)
     }
 
     static func rebuild(

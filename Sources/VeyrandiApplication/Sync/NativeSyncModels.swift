@@ -189,7 +189,9 @@ public struct NativeSyncMerge: Hashable, Sendable {
 }
 
 public protocol NativeSyncLedger: Sendable {
-    func syncCommands(spaceID: SpaceID) async throws -> [(command: NativeSyncCommand, events: Set<UUID>)]
+    func syncCommands(spaceID: SpaceID, excluding uploaded: Set<UUID>) async throws -> [(
+        command: NativeSyncCommand, events: Set<UUID>
+    )]
     func merge(_ incoming: [NativeSyncCommand], held: [NativeSyncCommand], spaceID: SpaceID) async throws
         -> NativeSyncMerge
     func journalEvents(spaceID: SpaceID) async throws -> [(operationID: UUID, events: Set<UUID>)]

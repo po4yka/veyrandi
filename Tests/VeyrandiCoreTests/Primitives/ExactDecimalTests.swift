@@ -2,6 +2,17 @@ import Testing
 import VeyrandiCore
 
 struct ExactDecimalTests {
+    @Test func exactAdditionPreservesAllPlacesAtTheFastArithmeticBoundary() throws {
+        let large = try ExactDecimal("999999999999999999.999999999999999999")
+        let small = try ExactDecimal("0.000000000000000001")
+        #expect(try large.adding(small).canonicalString == "1000000000000000000")
+        #expect(try large.adding(large).canonicalString == "1999999999999999999.999999999999999998")
+        #expect(try large.adding(large.negated()).isZero)
+        #expect(
+            try large.adding(ExactDecimal("0.0000000000000000001")).canonicalString
+                == "999999999999999999.9999999999999999991")
+    }
+
     @Test("Exact input rejects a trailing nonnumeric suffix")
     func rejectsPartialParse() throws {
         #expect(throws: DomainValidationError.self) { try ExactDecimal("12garbage") }

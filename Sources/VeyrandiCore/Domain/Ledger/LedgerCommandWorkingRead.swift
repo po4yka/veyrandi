@@ -2,7 +2,6 @@ import Foundation
 
 struct LedgerCommandWorkingRead {
     let spaceID: SpaceID
-    let historicalUnits: Set<EntityID<AccountUnit>>
     var accounts: [Account]
     var units: [AccountUnit]
     var openings: [AccountOpening]
@@ -32,8 +31,6 @@ struct LedgerCommandWorkingRead {
 
     init(book: LedgerBook) {
         spaceID = book.spaceID
-        historicalUnits = Set(
-            book.openings.map(\.accountUnit.id) + book.events.flatMap { $0.movements.map(\.accountUnit.id) })
         accounts = book.accounts
         units = book.units
         openings = book.openings
@@ -169,8 +166,13 @@ struct LedgerCommandWorkingRead {
         units.upsert(updated, id: \.id)
     }
 
+    private func sourceHasHistory(_ id: EntityID<AccountUnit>) -> Bool {
+        sourceBook.openings.contains { $0.accountUnit.id == id }
+            || sourceBook.events.contains { $0.movements.contains { $0.accountUnit.id == id } }
+    }
+
     func unitHasHistory(_ id: EntityID<AccountUnit>) -> Bool {
-        historicalUnits.contains(id) || openings.contains { $0.accountUnit.id == id }
+        sourceHasHistory(id) || openings.contains { $0.accountUnit.id == id }
             || events.contains { $0.movements.contains { $0.accountUnit.id == id } }
     }
 
@@ -273,7 +275,7 @@ extension LedgerCommandWorkingRead {
     func requireStableHistoricalCurrencies(in operations: [LedgerCommandOperation]) throws {
         for case .unit(let value) in operations {
             guard let old = units.first(where: { $0.id == value.id }), old.currency != value.currency else { continue }
-            if historicalUnits.contains(old.id) { throw DomainValidationError.invalidState("historical unit currency") }
+            if sourceHasHistory(old.id) { throw DomainValidationError.invalidState("historical unit currency") }
         }
     }
 }

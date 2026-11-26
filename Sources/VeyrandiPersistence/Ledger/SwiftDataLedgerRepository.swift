@@ -125,7 +125,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         }
         if current.identity == nil { context.insert(identity) }
         if current.record == nil { context.insert(header) }
-        try LedgerRows.write(application.book, replacing: current.book, header: header, in: context)
+        try LedgerRows.write(application.book, replacing: current.book, header: header, in: context, committed: command)
         header.newestOrder += 1
         do {
             try commitObserver?(.beforeSave)
