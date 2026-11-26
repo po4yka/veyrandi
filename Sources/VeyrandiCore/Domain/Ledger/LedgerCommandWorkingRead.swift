@@ -2,11 +2,11 @@ import Foundation
 
 struct LedgerCommandWorkingRead {
     let spaceID: SpaceID
-    let historicalUnits: Set<EntityID<AccountUnit>>
     var accounts: [Account]
     var units: [AccountUnit]
     var openings: [AccountOpening]
     var events: [LedgerEvent]
+    var reconciliations: [Reconciliation]
     var trash: [LedgerTrashEntry]
     var categories: [Category]
     var tags: [Tag]
@@ -31,12 +31,11 @@ struct LedgerCommandWorkingRead {
 
     init(book: LedgerBook) {
         spaceID = book.spaceID
-        historicalUnits = Set(
-            book.openings.map(\.accountUnit.id) + book.events.flatMap { $0.movements.map(\.accountUnit.id) })
         accounts = book.accounts
         units = book.units
         openings = book.openings
         events = book.events
+        reconciliations = book.reconciliations
         trash = book.trash
         tags = book.catalog.tags
         places = book.catalog.places
@@ -61,6 +60,7 @@ struct LedgerCommandWorkingRead {
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
+        case .reconciliation(let ref): reconciliations.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category, .tag, .place, .rule, .template, .counterparty: catalogMetadata(for: target)
         case .subscription, .repeatingPayment, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
@@ -90,6 +90,7 @@ struct LedgerCommandWorkingRead {
         case .place(let value): try updatePlace(value, at: instant)
         case .rule(let value): try updateRule(value, at: instant)
         case .template(let value): try updateTemplate(value, at: instant)
+        case .reconciliation(let record): try acceptReconciliation(record, at: instant)
         case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
         case .reorderAccounts(let ids): try reorderAccounts(ids, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
@@ -165,8 +166,13 @@ struct LedgerCommandWorkingRead {
         units.upsert(updated, id: \.id)
     }
 
+    private func sourceHasHistory(_ id: EntityID<AccountUnit>) -> Bool {
+        sourceBook.openings.contains { $0.accountUnit.id == id }
+            || sourceBook.events.contains { $0.movements.contains { $0.accountUnit.id == id } }
+    }
+
     func unitHasHistory(_ id: EntityID<AccountUnit>) -> Bool {
-        historicalUnits.contains(id) || openings.contains { $0.accountUnit.id == id }
+        sourceHasHistory(id) || openings.contains { $0.accountUnit.id == id }
             || events.contains { $0.movements.contains { $0.accountUnit.id == id } }
     }
 
@@ -210,12 +216,10 @@ extension LedgerCommandWorkingRead {
         }
         let revision = try previous.map { try $0.revision.advanced() } ?? .initial
         let createdAt = previous?.createdAt ?? value.createdAt
-        guard instant >= (previous?.updatedAt ?? value.updatedAt) else {
-            throw DomainValidationError.invalidValue("command timestamp precedes record update")
-        }
+        let updatedAt = max(instant, previous?.updatedAt ?? value.updatedAt)
         return try RecordMetadata(
             spaceID: spaceID, revision: revision, createdAt: createdAt,
-            updatedAt: instant, state: state ?? value.state)
+            updatedAt: updatedAt, state: state ?? value.state)
     }
 
     func rebasedEvent(
@@ -271,7 +275,7 @@ extension LedgerCommandWorkingRead {
     func requireStableHistoricalCurrencies(in operations: [LedgerCommandOperation]) throws {
         for case .unit(let value) in operations {
             guard let old = units.first(where: { $0.id == value.id }), old.currency != value.currency else { continue }
-            if historicalUnits.contains(old.id) { throw DomainValidationError.invalidState("historical unit currency") }
+            if sourceHasHistory(old.id) { throw DomainValidationError.invalidState("historical unit currency") }
         }
     }
 }

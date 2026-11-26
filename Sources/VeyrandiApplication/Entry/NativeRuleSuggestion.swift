@@ -61,7 +61,7 @@ public enum NativeRuleSuggestion: Hashable, Sendable {
         case .account(let reference): unit?.account == reference
         case .currency(let value): (draft.foreignCurrency ?? unit?.currency) == value
         case .counterparty(let reference): draft.counterparty == reference
-        case .purpose(let value): draft.kind.purpose == value
+        case .purpose(let value): draft.purpose == value
         case .textContains(let text):
             payee?.name.range(
                 of: text, options: [.caseInsensitive, .diacriticInsensitive], locale: .init(identifier: "en_US_POSIX"))
@@ -79,7 +79,7 @@ public enum NativeRuleSuggestion: Hashable, Sendable {
             guard let category = book.catalog.categories.first(where: { $0.id == reference.id }),
                 category.metadata.state.isActive,
                 category.applicability.permits(
-                    draft.kind == .transfer ? .fee : draft.kind.purpose,
+                    draft.kind == .transfer ? .fee : draft.purpose,
                     direction: draft.kind.isIncoming ? .incoming : .outgoing)
             else { return false }
         }

@@ -29,6 +29,23 @@ public struct CryptoKitNativeBackupProtection: NativeBackupProtection {
     }
 
     public func open(_ artifact: Data, recoveryCode: NativeBackupRecoveryCode) throws -> NativeAuthenticatedBackup {
+        let (envelope, header) = try Self.inspect(artifact)
+        do {
+            let box = try AES.GCM.SealedBox(combined: envelope.sealed)
+            let plaintext = try AES.GCM.open(
+                box, using: SymmetricKey(data: recoveryCode.keyMaterial), authenticating: envelope.header)
+            guard plaintext.count <= Self.maximumPlaintextBytes else { throw NativeBackupProtectionError.tooLarge }
+            return .init(artifactID: header.artifactID, plaintext: plaintext)
+        } catch let error as NativeBackupProtectionError { throw error } catch {
+            throw NativeBackupProtectionError.failedAuthentication
+        }
+    }
+
+    static func requireBackupEnvelope(_ artifact: Data) throws {
+        _ = try inspect(artifact)
+    }
+
+    private static func inspect(_ artifact: Data) throws -> (BackupEncryptedEnvelope, BackupAuthenticatedHeader) {
         guard artifact.count <= Self.maximumEnvelopeBytes else { throw NativeBackupProtectionError.tooLarge }
         let envelope: BackupEncryptedEnvelope
         let header: BackupAuthenticatedHeader
@@ -43,15 +60,7 @@ public struct CryptoKitNativeBackupProtection: NativeBackupProtection {
             throw NativeBackupProtectionError.unsupportedFormat
         }
         guard envelope.sealed.count >= 28 else { throw NativeBackupProtectionError.invalidEnvelope }
-        do {
-            let box = try AES.GCM.SealedBox(combined: envelope.sealed)
-            let plaintext = try AES.GCM.open(
-                box, using: SymmetricKey(data: recoveryCode.keyMaterial), authenticating: envelope.header)
-            guard plaintext.count <= Self.maximumPlaintextBytes else { throw NativeBackupProtectionError.tooLarge }
-            return .init(artifactID: header.artifactID, plaintext: plaintext)
-        } catch let error as NativeBackupProtectionError { throw error } catch {
-            throw NativeBackupProtectionError.failedAuthentication
-        }
+        return (envelope, header)
     }
 
     private static func encode<Value: Encodable>(_ value: Value) throws -> Data {

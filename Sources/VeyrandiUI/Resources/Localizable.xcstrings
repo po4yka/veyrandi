@@ -1,6 +1,414 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Check the amounts assigned to the purchases and the refund date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the amounts assigned to the purchases and the refund date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте суммы по покупкам и дату возврата."
+          }
+        }
+      }
+    },
+    "Review transfer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review transfer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить перевод"
+          }
+        }
+      }
+    },
+    "Confirm transfer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm transfer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердить перевод"
+          }
+        }
+      }
+    },
+    "Transfer between books" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer between books"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод между книгами"
+          }
+        }
+      }
+    },
+    "Over-refund" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over-refund"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сверх стоимости покупки"
+          }
+        }
+      }
+    },
+    "For the original purchase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For the original purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На исходную покупку"
+          }
+        }
+      }
+    },
+    "Allow over-refund" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow over-refund"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить возврат сверх стоимости"
+          }
+        }
+      }
+    },
+    "Add purchase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить покупку"
+          }
+        }
+      }
+    },
+    "ChatGPT account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт ChatGPT"
+          }
+        }
+      }
+    },
+    "Continue with ChatGPT" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with ChatGPT"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить с ChatGPT"
+          }
+        }
+      }
+    },
+    "Switch ChatGPT account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch ChatGPT account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить аккаунт ChatGPT"
+          }
+        }
+      }
+    },
+    "Disconnect ChatGPT" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect ChatGPT"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить ChatGPT"
+          }
+        }
+      }
+    },
+    "Use ChatGPT for Ask AI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use ChatGPT for Ask AI"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать ChatGPT в Ask AI"
+          }
+        }
+      }
+    },
+    "Manage usage in ChatGPT" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage usage in ChatGPT"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управлять лимитами в ChatGPT"
+          }
+        }
+      }
+    },
+    "Your ChatGPT plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ChatGPT plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша подписка ChatGPT"
+          }
+        }
+      }
+    },
+    "Allow access to your ChatGPT plan to send a question." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to your ChatGPT plan to send a question."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите использовать подписку ChatGPT, чтобы отправить вопрос."
+          }
+        }
+      }
+    },
+    "Ask AI uses your ChatGPT plan or the credits you allow in ChatGPT." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI uses your ChatGPT plan or the credits you allow in ChatGPT."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI использует лимит подписки или кредиты, которые вы разрешили расходовать в ChatGPT."
+          }
+        }
+      }
+    },
+    "Disconnected on this device. Check access in ChatGPT settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnected on this device. Check access in ChatGPT settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт отключён на этом устройстве. Проверьте доступ в настройках ChatGPT."
+          }
+        }
+      }
+    },
+    "ChatGPT did not authorize this connection. Connect again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT did not authorize this connection. Connect again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT не подтвердил подключение. Подключитесь ещё раз."
+          }
+        }
+      }
+    },
+    "Checked when you send" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked when you send"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяется при отправке"
+          }
+        }
+      }
+    },
+    "Recipient: OpenAI · Paid by: your ChatGPT plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipient: OpenAI · Paid by: your ChatGPT plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получатель: OpenAI · Оплата: ваша подписка ChatGPT"
+          }
+        }
+      }
+    },
+    "Veyrandi sends the selected data to OpenAI using your ChatGPT plan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi sends the selected data to OpenAI using your ChatGPT plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi отправляет выбранные данные в OpenAI по вашей подписке ChatGPT."
+          }
+        }
+      }
+    },
+    "Your ChatGPT usage limit was reached. Manage usage in ChatGPT." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ChatGPT usage limit was reached. Manage usage in ChatGPT."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит ChatGPT исчерпан. Проверьте лимиты в ChatGPT."
+          }
+        }
+      }
+    },
+    "ChatGPT plan access is unavailable. Check the connection in AI settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT plan access is unavailable. Check the connection in AI settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка ChatGPT недоступна. Проверьте подключение в настройках ИИ."
+          }
+        }
+      }
+    },
     "Bottom edge" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9603,6 +10011,23 @@
         }
       }
     },
+    "Backup deleted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup deleted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная копия удалена"
+          }
+        }
+      }
+    },
     "Backup" : {
       "localizations" : {
         "en" : {
@@ -13220,6 +13645,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите модель, чтобы использовать этого провайдера."
+          }
+        }
+      }
+    },
+    "Choose a model with a known price to use your monthly limit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a model with a known price to use your monthly limit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для месячного лимита выберите модель с известной ценой."
           }
         }
       }
@@ -17627,6 +18069,23 @@
         }
       }
     },
+    "Delete a backup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete a backup"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить резервную копию"
+          }
+        }
+      }
+    },
     "Delete commitment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17724,6 +18183,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить шаблон"
+          }
+        }
+      }
+    },
+    "Delete this backup?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this backup?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить эту резервную копию?"
           }
         }
       }
@@ -31018,22 +31494,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет соединения. Ничего не отправлено."
-          }
-        }
-      }
-    },
-    "No copy of this space remains in iCloud." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No copy of this space remains in iCloud."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В iCloud не осталось копии этого пространства."
           }
         }
       }
@@ -50975,6 +51435,23 @@
         }
       }
     },
+    "The backup could not be deleted." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup could not be deleted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить резервную копию."
+          }
+        }
+      }
+    },
     "The backup was restored. Opening its local space could not be confirmed. Try opening it again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -51894,6 +52371,40 @@
         }
       }
     },
+    "The iCloud recovery key is unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud recovery key is unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ восстановления в iCloud недоступен"
+          }
+        }
+      }
+    },
+    "The iCloud recovery key is unavailable. Keep your recovery kit. Your changes are saved on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud recovery key is unavailable. Keep your recovery kit. Your changes are saved on this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ восстановления в iCloud недоступен. Сохраните комплект восстановления. Ваши изменения сохранены на этом устройстве."
+          }
+        }
+      }
+    },
     "The image" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -52335,6 +52846,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В списке моделей нет цен. Списание видно в аккаунте провайдера."
+          }
+        }
+      }
+    },
+    "The model list is incomplete. Refresh the list to try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model list is incomplete. Refresh the list to try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список моделей загружен не полностью. Обновите его ещё раз."
           }
         }
       }
@@ -53823,6 +54351,22 @@
         }
       }
     },
+    "The selected iCloud copy was deleted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected iCloud copy was deleted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранная копия в iCloud удалена."
+          }
+        }
+      }
+    },
     "The selected language is not supported by this model." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -54668,19 +55212,19 @@
         }
       }
     },
-    "This book has records without their full history, for example from a restore, so it cannot sync." : {
+    "This book has records without their full history, so it cannot sync." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This book has records without their full history, for example from a restore, so it cannot sync."
+            "value" : "This book has records without their full history, so it cannot sync."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В книге есть записи без полной истории, например после восстановления, поэтому её нельзя синхронизировать."
+            "value" : "В книге есть записи без полной истории, поэтому её нельзя синхронизировать."
           }
         }
       }
@@ -55206,6 +55750,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У этой работы нет смен в эти даты. Выберите другие даты или добавьте смену."
+          }
+        }
+      }
+    },
+    "This key belongs to another provider. Check the selected provider." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key belongs to another provider. Check the selected provider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это ключ другого провайдера. Проверьте, какого провайдера вы выбрали."
+          }
+        }
+      }
+    },
+    "This key will be sent to %@ for verification." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key will be sent to %@ for verification."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для проверки ключ будет отправлен на %@."
           }
         }
       }

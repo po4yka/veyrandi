@@ -71,7 +71,7 @@ extension ManualConversionLedgerTests {
         #expect(replay.replayed)
         #expect(replay.book == rebuilt)
         #expect(
-            try replay.book.activity(in: .init(start: fixture.day, end: fixture.day)).totals.allSatisfy {
+            try replay.book.grossActivity(in: .init(start: fixture.day, end: fixture.day)).totals.allSatisfy {
                 $0.netSpending.isZero
             })
     }

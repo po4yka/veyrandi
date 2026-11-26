@@ -1,8 +1,9 @@
 # Storage and sync
 
-Status: local SwiftData ledger acceptance is implemented and tested. Personal
-iCloud sync of the ledger is implemented and tested with synthetic devices; it is
-not observed on real devices yet. Shared-write behavior remains proposed.
+The app stores financial records in SwiftData and syncs them through encrypted
+CloudKit records. Local tests exercise personal sync, shared-book permissions,
+conflicts and recovery with synthetic devices. A live exchange between two
+Apple accounts still needs device verification.
 The [product decisions](../product-decisions.md) and
 [security and recovery contract](security-and-recovery.md) set the accepted scope.
 
@@ -17,7 +18,25 @@ planned user outcomes. A selected framework must prove those outcomes.
 Use the local-only SwiftData ledger adapter behind `LedgerRepository`. Its
 observed acceptance, replay, rollback and two-instance serialization checks are
 recorded in `openspec/changes/archive/2026-11-15-complete-native-ui-inventory/evidence.md`.
-The host app is the only financial writer; this is not an interprocess lock.
+Each commit saves changed ledger rows, the command receipt and the book header in
+one transaction. A repository checks the header token before it reuses a read.
+Receipt and revision rows can use lossless compression. Their full logical
+contents remain available for replay and history. Manual exchange rates retain
+individual rows in correction order. The sync store updates individual receipt
+and pending-command rows when their contents change.
+When a trash group reaches 30 days, the next writable access removes its ledger
+payloads. Event and operation identities prevent a late replay. Opening the book
+also retires the corresponding local attachments. The next backup excludes the
+removed content from the book and its retained source history. Deleting an
+existing backup requires a separate file selection and confirmation. Backups
+store imported source history in compressed blocks. The decoder checks both the
+size of each expanded block and the total expanded history before restoring it.
+
+The app coordinates access to each store URL across processes. Operations that
+need more than one store acquire the URLs in stable order. The records App Intent
+opens an existing identity, registry and ledger for reading. Writable app sessions
+perform trash maintenance for the selected book and its related stores.
+The CLI creates its own book identity under the same file coordination rules.
 Domain values, commands, and read projections must not
 depend on `ModelContext` or persistence model objects. The adapter owns mapping,
 context lifetime, save policy, and error translation. This proposal does not
@@ -82,10 +101,11 @@ Backups state their space, record, settings, and attachment coverage. Validate
 the complete current-format input and preview effects before a restore command.
 Keep backup recovery separate from synchronization and provider reconnection.
 An unavailable attachment leaves the financial record readable with a clear gap.
-Synchronization requires application-level encryption of financial contents and
-attachments before upload, independent of Advanced Data Protection. Key grants,
-device authorization and user-held recovery follow [security and recovery](security-and-recovery.md).
-That requirement is accepted; no implemented encryption guarantee is claimed.
+The app encrypts ledger commands, Life data and attachments before upload.
+Attachment lists carry metadata. The app fetches the encrypted body when a person
+opens the attachment. Overview and Purchases use the person's private database.
+Key grants, device authorization and user-held recovery follow
+[security and recovery](security-and-recovery.md).
 
 Retention and deletion are scoped policies with authority checks. A local reset,
 uninstall, sync opt-out, or participant removal is not proof that cloud records,
@@ -133,7 +153,10 @@ before selecting automatic sync or a separate transport adapter.
 
 The sync unit is one accepted ledger command, encrypted as described in
 [security and recovery](security-and-recovery.md). Sync is off by default and
-per book. Saving a record never waits for iCloud; a row shows "Waiting to sync"
+per book. A large command uses a CloudKit asset on the same record. Its ciphertext
+has the same authenticated header as an inline command. The ledger transaction
+retains rejected command bodies before the device advances its sync cursor.
+Saving a record never waits for iCloud; a row shows "Waiting to sync"
 until iCloud acknowledges its command. The app syncs when it becomes active,
 after a save, and every two minutes while it is active.
 
@@ -182,8 +205,12 @@ unreadable. It holds the change token for three syncs of that epoch
 those syncs fetches the same changes again. After that the token moves on. When
 the key of such an epoch arrives later, the device fetches the zone once from the
 start and reads the records. The sync state keeps the count for each epoch.
-A book whose records its history cannot rebuild, such as a restored archive,
-cannot turn sync on, and a rebuild is refused before it can drop such records.
+A reviewed restore installs a baseline in its new destination book. The baseline contains
+the restored financial records and imported receipts. It carries a fresh identifier that
+each later snapshot retains. Turning on personal sync creates a key and recovery kit
+for the destination space. A new replica reads the encrypted baseline and replays the
+destination journal. A book without a valid baseline must reproduce its records from its
+journal before it can turn on sync.
 
 A second device joins with the recovery kit. When the kit names another book, the
 device verifies the kit against iCloud first, then adds a new local book with that

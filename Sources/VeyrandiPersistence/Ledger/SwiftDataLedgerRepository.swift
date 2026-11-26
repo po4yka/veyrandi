@@ -4,16 +4,6 @@ import Synchronization
 public import VeyrandiApplication
 public import VeyrandiCore
 
-@Model
-final class StoredLedgerSnapshot {
-    @Attribute(.unique) var spaceID: UUID
-    var contents: Data
-    var orders: Data
-    init(spaceID: UUID, contents: Data, orders: Data = Data()) {
-        self.spaceID = spaceID; self.contents = contents; self.orders = orders
-    }
-}
-
 public actor SwiftDataLedgerRepository: LedgerRepository {
     let spaceID: SpaceID
     private let localOwner: LocalIdentity
@@ -22,6 +12,12 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     let storageAllowsSave: Bool
     private let commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)?
     private let access: (any NativeSpaceAccessStore)?
+    private let clock: @Sendable () -> Date
+    private let attachmentsURL: URL?
+    private let syncRoot: URL?
+    private var cleanedEvents: Set<EntityID<LedgerEvent>> = []
+    private var cleanedOperations: Set<UUID> = []
+    private let cached = Mutex<(token: UUID, book: LedgerBook)?>(nil)
     private let container: ModelContainer
     let gate: LedgerStoreGate
     nonisolated let storeURL: URL
@@ -30,7 +26,8 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         storeURL: URL, spaceID: SpaceID, localOwner: LocalIdentity, allowsWrites: Bool = true,
         storageAllowsSave: Bool = true,
         commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)? = nil,
-        access: (any NativeSpaceAccessStore)? = nil
+        access: (any NativeSpaceAccessStore)? = nil, attachmentsURL: URL? = nil, syncRoot: URL? = nil,
+        clock: @escaping @Sendable () -> Date = Date.init
     ) throws {
         self.spaceID = spaceID
         self.storeURL = storeURL.standardizedFileURL.resolvingSymlinksInPath()
@@ -41,18 +38,39 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         self.storageAllowsSave = storageAllowsSave
         self.commitObserver = commitObserver
         self.access = access
-        let schema = Schema([StoredLedgerSnapshot.self, StoredLocalLedgerIdentity.self])
+        self.clock = clock
+        self.attachmentsURL = attachmentsURL
+        self.syncRoot = syncRoot
+        let schema = LedgerRows.schema
         let configuration = ModelConfiguration(
             "LocalLedger", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
         container = try gate.criticalSection.withLock { _ in
             try gate.requireActive(spaceID: spaceID)
-            return try ModelContainer(for: schema, configurations: [configuration])
+            let opened = try ModelContainer(for: schema, configurations: [configuration])
+            if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: storeURL) }
+            return opened
         }
     }
 
     public func read(spaceID: SpaceID) async throws -> FinancialEngineRead {
-        try gate.criticalSection.withLock { _ in try readLocked(spaceID: spaceID) }
+        let result = try gate.criticalSection.withLock { _ in try readLocked(spaceID: spaceID) }
+        try await retirePayloads(in: result.ledger)
+        return result
+    }
+
+    func retirePayloads(in book: LedgerBook) async throws {
+        guard allowsWrites, storageAllowsSave, !book.execution.purgedEventIDs.isEmpty else { return }
+        let pending = book.execution.purgedEventIDs.subtracting(cleanedEvents)
+        if let attachmentsURL, !pending.isEmpty {
+            let store = try SwiftDataAttachmentStore(storeURL: attachmentsURL, spaceID: spaceID)
+            try await store.retireEvents(pending)
+        }
+        if let syncRoot, !pending.isEmpty || !book.execution.purgedOperationIDs.isSubset(of: cleanedOperations) {
+            try await NativeSyncStateDisk(root: syncRoot).retirePayloads(in: book)
+            cleanedOperations.formUnion(book.execution.purgedOperationIDs)
+        }
+        cleanedEvents.formUnion(pending)
     }
 
     nonisolated func readLocked(spaceID: SpaceID) throws -> FinancialEngineRead {
@@ -82,10 +100,10 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     ) throws -> LedgerCommitAcceptance {
         try gate.requireActive(spaceID: spaceID)
         guard allowsWrites else { throw LedgerPersistenceError.readOnly }
-        try access?.require(.create, spaceID: spaceID, at: instant)
         try Task.checkCancellation()
         let context = makeContext()
         let current = try load(context)
+        try access?.require(current.book.requiredPermissions(for: command), spaceID: spaceID, at: instant)
         let identity = current.identity ?? makeIdentity()
         let currentBasis = try identity.basis(generation: current.book.generation)
         guard expectedBasis.spaceID == currentBasis.spaceID,
@@ -97,23 +115,21 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
             return try .init(application: application, read: engineRead(application.book, identity: identity))
         }
         guard currentBasis == expectedBasis else { throw DomainValidationError.conflict }
+        if command.operations.contains(where: {
+            if case .event(let event) = $0 { event.isBilateralSide } else { false }
+        }) {
+            throw DomainValidationError.invalidState("bilateral transfer requires both books")
+        }
         try requireTrustedFundingBasis(command, currentBasis: currentBasis)
         let application = try current.book.applying(command, at: instant)
-        let encoded = try LedgerArchive.encode(application.book)
-        guard try LedgerArchive.decode(encoded, spaceID: spaceID) == application.book else {
-            throw LedgerPersistenceError.invalidArchive
+        let header = current.record ?? StoredLedgerHead(spaceID: spaceID.rawValue)
+        guard header.newestOrder < NativeSyncCommand.maximumOrder else {
+            throw DomainValidationError.outOfRange("sync order")
         }
-        var orders = try Self.orders(current.record?.orders, journal: current.book.journal)
-        let newest = orders.values.max() ?? 0
-        guard newest < NativeSyncCommand.maximumOrder else { throw DomainValidationError.outOfRange("sync order") }
-        orders[command.identity.operationID] = newest + 1
-        let encodedOrders = try Self.encode(orders)
         if current.identity == nil { context.insert(identity) }
-        if let record = current.record {
-            record.contents = encoded; record.orders = encodedOrders
-        } else {
-            context.insert(StoredLedgerSnapshot(spaceID: spaceID.rawValue, contents: encoded, orders: encodedOrders))
-        }
+        if current.record == nil { context.insert(header) }
+        try LedgerRows.write(application.book, replacing: current.book, header: header, in: context, committed: command)
+        header.newestOrder += 1
         do {
             try commitObserver?(.beforeSave)
             try Task.checkCancellation()
@@ -122,6 +138,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
             context.rollback()
             throw error
         }
+        cached.withLock { $0 = (header.token, application.book) }
         try commitObserver?(.afterSaveBeforeAcknowledgement)
         return try .init(application: application, read: engineRead(application.book, identity: identity))
     }
@@ -161,6 +178,9 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         .init(spaceID: spaceID, storeID: proposedStoreID, owner: localOwner)
     }
 
+}
+
+extension SwiftDataLedgerRepository {
     nonisolated func makeContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -168,7 +188,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     }
 
     nonisolated func load(_ context: ModelContext) throws -> (
-        book: LedgerBook, record: StoredLedgerSnapshot?, identity: StoredLocalLedgerIdentity?
+        book: LedgerBook, record: StoredLedgerHead?, identity: StoredLocalLedgerIdentity?
     ) {
         let identifier = spaceID.rawValue
         let headers = try context.fetch(
@@ -177,11 +197,67 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         guard headers.count <= 1 else { throw LedgerPersistenceError.invalidArchive }
         let identity = headers.first
         try identity?.require(owner: localOwner, space: spaceID)
-        let descriptor = FetchDescriptor<StoredLedgerSnapshot>(predicate: #Predicate { $0.spaceID == identifier })
+        let descriptor = FetchDescriptor<StoredLedgerHead>(predicate: #Predicate { $0.spaceID == identifier })
         let records = try context.fetch(descriptor)
         guard records.count <= 1 else { throw LedgerPersistenceError.invalidArchive }
-        guard let record = records.first else { return (try LedgerBook(spaceID: spaceID), nil, identity) }
+        guard let record = records.first else { return (try LedgerRows.emptyBook(spaceID, in: context), nil, identity) }
         guard identity != nil else { throw LedgerPersistenceError.invalidArchive }
-        return (try LedgerArchive.decode(record.contents, spaceID: spaceID), record, identity)
+        let token = record.token
+        let retained: LedgerBook
+        if let book = cached.withLock({ $0?.token == token ? $0?.book : nil }) {
+            retained = book
+        } else {
+            retained = try LedgerRows.read(record, in: context)
+        }
+        let accepted = try LedgerPreparedTransfer.resolve(
+            retained, header: record, context: context,
+            storeURL: storeURL, canMaterialize: storageAllowsSave && allowsWrites)
+        let book = try accepted.purgingExpiredTrash(at: clock())
+        if book.generation != accepted.generation {
+            if allowsWrites, storageAllowsSave {
+                try compact(book, replacing: accepted, header: record, in: context)
+            } else {
+                return (book, record, identity)
+            }
+        }
+        let currentToken = record.token
+        if record.preparedTransfer == nil { cached.withLock { $0 = (currentToken, book) } }
+        return (book, record, identity)
+    }
+
+    private nonisolated func compact(
+        _ book: LedgerBook, replacing old: LedgerBook, header: StoredLedgerHead, in context: ModelContext
+    ) throws {
+        let surviving = Set(book.journal.map(\.command.identity.operationID))
+        let orders = try Self.orders(header.orders, journal: old.journal).filter { surviving.contains($0.key) }
+        let commands = try Self.syncCommands(old, orders: header.orders)
+        let canSync = try Self.canRebuild(old, commands: commands, snapshot: header.syncSnapshot)
+        let held = try Self.heldCommands(header.rejectedCommands)
+        let survivingHeld = held.filter { command in
+            guard !book.execution.purgedOperationIDs.contains(command.operationID) else { return false }
+            guard let decoded = try? NativeSyncPayloadWire.decode(command.payload, known: book.units) else {
+                return true
+            }
+            return !book.referencesPurgedEvent(decoded)
+        }
+        header.rejectedCommands = try JSONEncoder().encode(survivingHeld)
+        if canSync {
+            let restoration = try header.syncSnapshot.flatMap {
+                try LedgerSyncSnapshot.Basis($0, space: spaceID).restoration
+            }
+            header.syncSnapshot = try LedgerSyncSnapshot.encode(book, orders: orders, restoration: restoration)
+        } else {
+            header.syncSnapshot = nil
+        }
+        header.orders = try Self.encode(orders)
+        header.newestOrder = orders.values.max() ?? 0
+        try LedgerRows.write(book, replacing: old, header: header, in: context)
+        do {
+            try Task.checkCancellation()
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
     }
 }

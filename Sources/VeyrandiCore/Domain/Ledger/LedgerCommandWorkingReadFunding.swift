@@ -56,7 +56,8 @@ extension LedgerCommandWorkingRead {
         try LedgerBook(
             spaceID: spaceID, generation: sourceBook.generation, accounts: sourceBook.accounts,
             units: sourceBook.units, openings: sourceBook.openings, events: events,
-            catalog: sourceBook.catalog, planning: sourceBook.planning, capital: sourceBook.capital,
+            reconciliations: sourceBook.reconciliations, catalog: sourceBook.catalog, planning: sourceBook.planning,
+            capital: sourceBook.capital,
             execution: sourceBook.execution)
     }
 }

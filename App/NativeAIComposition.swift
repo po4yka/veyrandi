@@ -15,18 +15,23 @@ enum NativeAIComposition {
 
     @MainActor
     static func stack(
-        preferences: SwiftDataAIPreferencesStore, ledger repository: NativeLocalServices
+        preferences: SwiftDataAIPreferencesStore, ledger repository: NativeLocalServices, keyNamespace: UUID?
     ) throws -> Stack {
         let onDevice = NativeAnalysisComposition.model()
+        let keys = NativeAIKeychain(namespace: keyNamespace) { provider in
+            try await preferences.read().credentials[provider]?.handle
+        }
         let service: any NativeAIService
         #if DEBUG
-            if let controlled = NativeAITestComposition.service(ProcessInfo.processInfo.arguments) {
+            if let controlled = NativeAITestComposition.service(
+                ProcessInfo.processInfo.arguments, preferences: preferences)
+            {
                 service = controlled
             } else {
-                service = try NativeAIClient.live()
+                service = try NativeAIClient.live(keys: keys)
             }
         #else
-            service = try NativeAIClient.live()
+            service = try NativeAIClient.live(keys: keys)
         #endif
         let metered = NativeAIMeteredService(service, store: preferences)
         let router = NativeAIRouter(preferences: preferences, service: metered, onDevice: onDevice)
@@ -43,13 +48,13 @@ enum NativeAIComposition {
     enum NativeAITestComposition {
         enum Mode: String { case ready, keyRejected, credit, lostCharge, slowStream }
 
-        static func service(_ arguments: [String]) -> (any NativeAIService)? {
+        static func service(_ arguments: [String], preferences: SwiftDataAIPreferencesStore) -> (any NativeAIService)? {
             guard let store = arguments.firstIndex(of: "-native-test-store"),
                 arguments.indices.contains(store + 1), UUID(uuidString: arguments[store + 1]) != nil,
                 let flag = arguments.firstIndex(of: "-native-test-ai"), arguments.indices.contains(flag + 1),
                 let mode = Mode(rawValue: arguments[flag + 1])
             else { return nil }
-            return NativeAIClient(transport: NativeAITestTransport(mode: mode), keys: NativeAITestKeys())
+            return NativeAIClient(transport: NativeAITestTransport(mode: mode), keys: NativeAITestKeys(preferences))
         }
     }
 
@@ -68,10 +73,21 @@ enum NativeAIComposition {
     }
 
     private actor NativeAITestKeys: NativeAIKeyStore {
-        private var keys: [NativeAIProvider: String] = [:]
-        func key(for provider: NativeAIProvider) -> String? { keys[provider] }
-        func save(_ key: String, for provider: NativeAIProvider) { keys[provider] = key }
-        func remove(for provider: NativeAIProvider) { keys[provider] = nil }
+        private let preferences: SwiftDataAIPreferencesStore
+        private var keys: [NativeAIProvider: [UUID: String]] = [:]
+        init(_ preferences: SwiftDataAIPreferencesStore) { self.preferences = preferences }
+        func key(for provider: NativeAIProvider, matching handle: UUID?) async throws -> NativeAIStoredKey? {
+            guard let active = try await preferences.read().credentials[provider]?.handle,
+                handle == nil || active == handle
+            else { return nil }
+            guard let value = keys[provider]?[active] else { return nil }
+            return (active, value)
+        }
+        func save(_ key: String, for provider: NativeAIProvider, handle: UUID) {
+            keys[provider, default: [:]][handle] = key
+        }
+        func handles(for provider: NativeAIProvider) -> Set<UUID> { Set(keys[provider, default: [:]].keys) }
+        func remove(for provider: NativeAIProvider, handle: UUID) { keys[provider]?[handle] = nil }
     }
 
     private struct NativeAITestTransport: SecureHTTPTransport {
@@ -158,14 +174,18 @@ enum NativeAIComposition {
         }
 
         private static func catalog(host: String, path: String) -> [String: Any] {
-            let structured = ["structured_outputs": true]
+            let structured = ["structured_outputs": ["supported": true]]
             switch (host, path) {
-            case ("api.openai.com", _): return ["data": [["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"]]]
+            case ("api.openai.com", _):
+                return ["object": "list", "data": [["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"]]]
             case ("api.anthropic.com", _):
                 let model: [String: Any] = [
                     "id": "claude-haiku-5-5", "display_name": "Claude Haiku 5.5", "capabilities": structured,
                 ]
-                return ["data": [model], "has_more": false]
+                let unpriced: [String: Any] = [
+                    "id": "claude-test-unpriced", "display_name": "Test model", "capabilities": structured,
+                ]
+                return ["data": [model, unpriced], "has_more": false]
             case (_, "/api/v1/key"): return ["data": ["limit": 10, "limit_remaining": 9.5]]
             default:
                 let model: [String: Any] = [

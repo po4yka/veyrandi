@@ -102,7 +102,8 @@ struct NativeAttachmentCaptureTests {
         let event = EntityID<LedgerEvent>()
         let added = try await store.add(
             Data("synthetic".utf8), contentType: NativeAttachmentContent.jpeg, to: .event(event), at: Date())
-        try overwriteBody(in: folder.appending(path: NativeLocalBookStore.attachments.rawValue))
+        let directory = folder.appending(path: NativeLocalBookStore.attachments.rawValue, directoryHint: .isDirectory)
+        try overwriteBody(in: directory.appending(path: "attachments.sqlite"))
         await #expect(throws: NativeAttachmentFailure.damaged) {
             _ = try await store.archivedAttachments(of: [.event(event)], includingContent: true)
         }
@@ -142,10 +143,11 @@ struct NativeAttachmentCaptureTests {
     private func overwriteBody(in url: URL) throws {
         var database: OpaquePointer?
         defer { sqlite3_close(database) }
-        guard sqlite3_open(url.path, &database) == SQLITE_OK,
-            sqlite3_exec(database, "UPDATE ZSTOREDATTACHMENT SET ZBODY = x'00'", nil, nil, nil) == SQLITE_OK,
-            sqlite3_changes(database) == 1
-        else { throw DomainValidationError.conflict }
+        let opened = sqlite3_open_v2(url.path, &database, SQLITE_OPEN_READWRITE, nil)
+        try #require(opened == SQLITE_OK)
+        let updated = sqlite3_exec(database, "UPDATE ZSTOREDATTACHMENT SET ZBODY = x'00'", nil, nil, nil)
+        try #require(updated == SQLITE_OK)
+        try #require(sqlite3_changes(database) == 1)
     }
 
     private func emptyStore() throws -> (SwiftDataAttachmentStore, URL) {

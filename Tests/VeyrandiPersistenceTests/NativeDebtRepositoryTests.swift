@@ -58,7 +58,8 @@ struct NativeInterestDebtRepositoryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let fixture = try NativeLedgerFixture()
         let url = folder.appendingPathComponent("debt-ledger.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: { fixture.instant })
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis, at: fixture.instant
         )
@@ -75,7 +76,8 @@ struct NativeInterestDebtRepositoryTests {
             input, principal: Money("1000", currency: .eur), read: source, deviceID: fixture.device, at: fixture.instant
         )
         let accepted = try await repository.commit(prepared.command, expectedBasis: source.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: { fixture.instant })
         let retained = try await reopened.read(spaceID: fixture.space)
         #expect(retained == accepted.read)
         let plan = try #require(retained.ledger.capital.debts.first)
@@ -130,7 +132,8 @@ struct NativeInterestDebtRepositoryTests {
                 horizonMonths: 24, strategy: .avalanche),
             read: current, cutoff: fixture.day, deviceID: fixture.device, at: fixture.instant)
         try await commit(payoff.command)
-        let again = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let again = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: { fixture.instant })
         let final = try await again.read(spaceID: fixture.space)
         #expect(final == current)
         let saved = try #require(final.ledger.capital.debts.first)

@@ -70,7 +70,7 @@ extension LedgerBook {
         guard let event = events.first(where: { $0.components.contains { $0.id == actual.id } }),
             event.metadata.state.isActive, event.dates.financialDate <= review.cutoff,
             let part = event.components.first(where: { $0.id == actual.id }), part.metadata.state.isActive,
-            [.expense, .fee, .interest].contains(part.purpose)
+            [.expense, .fee, .interest, .depositExposure].contains(part.purpose)
         else { throw DomainValidationError.invalidState("plan funding actual") }
         try part.amount.require(currency: review.use.money.currency)
         guard review.use.money.amount <= part.amount.amount else {

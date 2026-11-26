@@ -93,13 +93,24 @@ struct Book: Codable {
     static func open(_ folder: URL) throws -> (SwiftDataLedgerRepository, Book) {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let identityURL = folder.appending(path: "identity.json")
-        let book: Book
-        if let bytes = try? Data(contentsOf: identityURL) {
-            book = try JSONDecoder().decode(Book.self, from: bytes)
-        } else {
-            book = Book(space: UUID(), owner: UUID())
-            try JSONEncoder().encode(book).write(to: identityURL)
+        var failure: NSError?
+        var identity: Result<Book, any Error>?
+        NSFileCoordinator().coordinate(writingItemAt: identityURL, options: .forMerging, error: &failure) { url in
+            identity = Result {
+                if FileManager.default.fileExists(atPath: url.path) {
+                    return try JSONDecoder().decode(Book.self, from: Data(contentsOf: url))
+                }
+                guard !FileManager.default.fileExists(atPath: folder.appending(path: "ledger.sqlite").path) else {
+                    throw DomainValidationError.invalidState("local store identity missing")
+                }
+                let book = Book(space: UUID(), owner: UUID())
+                try JSONEncoder().encode(book).write(to: url, options: .atomic)
+                return book
+            }
         }
+        if let failure { throw failure }
+        guard let identity else { throw LedgerPersistenceError.invalidArchive }
+        let book = try identity.get()
         let repository = try SwiftDataLedgerRepository(
             storeURL: folder.appending(path: "ledger.sqlite"), spaceID: book.spaceID,
             localOwner: LocalIdentity(id: .init(book.owner), displayName: "Local owner"))

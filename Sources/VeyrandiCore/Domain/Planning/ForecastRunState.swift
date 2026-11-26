@@ -16,6 +16,7 @@ struct ForecastRunState {
         for unit in read.records.units where unit.metadata.state.hasFinancialEffect {
             let reference = ScopedReference(spaceID: read.basis.spaceID, id: unit.id)
             guard case .anchored(let balance) = read.records.startingBalances[reference] else {
+                if let opening = read.records.futureOpenings[reference], opening.date <= read.horizon.start { continue }
                 gaps.insert(.balance(reference)); continue
             }
             try balance.require(currency: unit.currency)
@@ -43,7 +44,8 @@ struct ForecastRunState {
                     throw DomainValidationError.missingReference("forecast movement unit")
                 }
                 let date = event.dates.financialDate
-                if date > read.cutoff && date <= read.horizon.end {
+                guard date > read.cutoff, date <= read.horizon.end else { continue }
+                if read.records.hasBalance(movement.accountUnit, on: date) {
                     flows.append(
                         ForecastFlow(
                             source: .movement(ScopedReference(spaceID: read.basis.spaceID, id: movement.id)),

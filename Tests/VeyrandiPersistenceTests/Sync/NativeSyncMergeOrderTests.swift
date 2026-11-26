@@ -1,10 +1,58 @@
 import Foundation
 import Testing
 import VeyrandiApplication
-import VeyrandiCore
-import VeyrandiPersistence
+@testable import VeyrandiCore
+@testable import VeyrandiPersistence
 
 struct NativeSyncMergeOrderTests {
+    @Test("Reopening sync state retains ordered conflicts, command payloads and receipt sets")
+    func receiptRowsRoundTrip() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let space = SpaceID()
+        let commands = (0..<12).map { index in
+            NativeSyncCommand(
+                operationID: UUID(), order: UInt64(index), committedAt: Date(timeIntervalSinceReferenceDate: 2),
+                payload: Data([UInt8(index)]))
+        }
+        let ids = Set(commands.map(\.operationID))
+        var state = NativeSyncState(
+            uploaded: ids, received: ids, held: commands,
+            conflicts: commands.map {
+                .init(operationID: $0.operationID, origin: .otherDevice, committedAt: $0.committedAt)
+            })
+        let store = NativeSyncStateDisk(root: folder)
+        try await store.save(state, spaceID: space)
+        let reopened = NativeSyncStateDisk(root: folder)
+        #expect(try await reopened.read(spaceID: space) == state)
+        state.dismissed.insert(commands[2].operationID)
+        state.held.remove(at: 2)
+        state.conflicts.remove(at: 2)
+        try await reopened.save(state, spaceID: space)
+        #expect(try await store.read(spaceID: space) == state)
+        try await store.remove(spaceID: space, deletingBook: true)
+        #expect(try await reopened.read(spaceID: space) == nil)
+    }
+
+    @Test func uploadingOnlyUnacknowledgedCommandsPreservesTheirOriginalOrderAndPayload() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let device = try folder.repository("device", fixture)
+        let setup = try await device.commit(
+            fixture.setup(), expectedBasis: device.read(spaceID: fixture.space).basis, at: fixture.instant)
+        _ = try await device.commit(
+            fixture.command("transfer", [.event(fixture.transfer())]), expectedBasis: setup.read.basis,
+            at: fixture.instant)
+        let all = try await device.syncCommands(spaceID: fixture.space).map(\.command)
+        #expect(all.count == 2)
+        let first = try #require(all.first)
+        #expect(
+            try await device.syncCommands(spaceID: fixture.space, excluding: [first.operationID]).map(\.command)
+                == Array(all.dropFirst()))
+        #expect(try await device.syncCommands(spaceID: fixture.space, excluding: Set(all.map(\.operationID))).isEmpty)
+    }
+
     @Test("A local commit after a command from a device with a later clock stays after it in the fixed order")
     func localCommitNeverSortsBeforeTheJournalTail() async throws {
         let base = try NativeLedgerFixture()
@@ -40,6 +88,32 @@ struct NativeSyncMergeOrderTests {
         #expect(bookA.accounts == bookB.accounts)
         let reopened = try folder.repository("a", base)
         #expect(try await reopened.syncCommands(spaceID: base.space).map(\.command) == journal)
+    }
+
+    @Test("An edit with an earlier time and a later revision converges on both replicas")
+    func earlierClockOnAnotherDevice() async throws {
+        let base = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let first = try folder.repository("a", base), second = try folder.repository("b", base)
+        let later = base.instant.addingTimeInterval(20), earlier = base.instant.addingTimeInterval(19)
+        _ = try await first.commit(base.setup(), expectedBasis: first.read(spaceID: base.space).basis, at: later)
+        _ = try await second.merge(
+            first.syncCommands(spaceID: base.space).map(\.command), held: [], spaceID: base.space)
+        let edit = try Account(id: base.source.id, metadata: base.source.metadata, name: "Changed", type: .bank)
+        let expected = ExpectedLedgerRevision(
+            target: .account(.init(spaceID: base.space, id: edit.id)), revision: .initial)
+        let command = try base.command(
+            "rename", [.account(edit)], identity: .init(payloadDigest: "rename", expectedRevisions: [expected]))
+        _ = try await second.commit(command, expectedBasis: second.read(spaceID: base.space).basis, at: earlier)
+        let received = try await first.merge(
+            second.syncCommands(spaceID: base.space).map(\.command), held: [], spaceID: base.space)
+        #expect(received.rejected.isEmpty)
+        let book = try await first.read(spaceID: base.space).ledger
+        #expect(try await second.read(spaceID: base.space).ledger == book)
+        #expect(book.accounts.first { $0.id == edit.id }?.metadata.updatedAt == later)
+        #expect(book.journal.last?.result.metadata.createdAt == earlier)
+        try await first.requireRebuildable(spaceID: base.space)
     }
 
     @Test("An order above the limit is refused, and the largest order is refused without a stop of later commits")
@@ -164,11 +238,367 @@ struct NativeSyncMergeOrderTests {
 private struct SyncOrderFolder {
     let url = FileManager.default.temporaryDirectory.appending(path: "veyrandi-sync-order-\(UUID().uuidString)")
     init() throws { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
-    func repository(_ name: String, _ base: NativeLedgerFixture) throws -> SwiftDataLedgerRepository {
+    func repository(_ name: String, _ base: NativeLedgerFixture, at instant: Date? = nil) throws
+        -> SwiftDataLedgerRepository
+    {
         let folder = url.appending(path: name)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return try SwiftDataLedgerRepository(
-            storeURL: folder.appending(path: "ledger.sqlite"), spaceID: base.space, localOwner: base.owner)
+            storeURL: folder.appending(path: "ledger.sqlite"), spaceID: base.space, localOwner: base.owner,
+            syncRoot: folder,
+            clock: { instant ?? base.instant })
     }
     func remove() { try? FileManager.default.removeItem(at: url) }
+}
+
+struct NativeSyncPurgeTests {
+    @Test("Expired history stays removed on a fresh device after an old command arrives again")
+    func recoverAfterPurge() async throws {
+        let base = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let device = try folder.repository("a", base)
+        _ = try await device.commit(
+            base.setup(), expectedBasis: device.read(spaceID: base.space).basis, at: base.instant)
+        let template = try base.transfer()
+        let marker = "expired event note"
+        let event = try LedgerEvent(
+            metadata: template.metadata, dates: template.dates,
+            content: .init(
+                components: template.components, movements: template.movements,
+                annotations: .init(note: marker)))
+        let survivor = try Account(metadata: base.source.metadata, name: "Survivor", type: .cash)
+        let secret = "private-expired-transfer"
+        let mixed = try base.command(secret, [.account(survivor), .event(event)], detailed: true)
+        _ = try await device.commit(
+            mixed, expectedBasis: device.read(spaceID: base.space).basis, at: base.instant)
+        let remove = try base.command(
+            "remove", [.trashEvents([event.id])],
+            identity: .init(
+                payloadDigest: "remove",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: base.space, id: event.id)), revision: .initial)
+                ]))
+        _ = try await device.commit(
+            remove, expectedBasis: device.read(spaceID: base.space).basis, at: base.instant)
+        let stale = try await device.syncCommands(spaceID: base.space).map(\.command)
+        let stateStore = NativeSyncStateDisk(root: folder.url.appending(path: "a"))
+        let before = try await savedConflict(mixed, in: stale, store: stateStore, fixture: base)
+        let held = try await device.read(spaceID: base.space).ledger
+        let cutoff = try #require(held.trash.first).group.purgeAfter
+        #expect(try held.purgingExpiredTrash(at: cutoff.addingTimeInterval(-1)) == held)
+
+        let expired = try folder.repository("a", base, at: cutoff)
+        let book = try await expired.read(spaceID: base.space).ledger
+        #expect(try await stateStore.read(spaceID: base.space)?.held.isEmpty == true)
+        try await stateStore.save(before, spaceID: base.space)
+        #expect(try await stateStore.read(spaceID: base.space)?.held.isEmpty == true)
+        let archive = try LedgerArchive.encode(book)
+        #expect(archive.range(of: Data(secret.utf8)) == nil)
+        #expect(archive.range(of: Data(marker.utf8)) == nil)
+        #expect(book.execution.purgedEventIDs == [event.id])
+        #expect(book.execution.purgedOperationIDs == [mixed.identity.operationID, remove.identity.operationID])
+        #expect(book.trash.isEmpty && book.events.isEmpty)
+        #expect(book.accounts.contains(survivor))
+        #expect(try LedgerArchive.decode(archive, spaceID: base.space) == book)
+        try await expired.requireRebuildable(spaceID: base.space)
+        let current = try await expired.syncCommands(spaceID: base.space).map(\.command)
+        let other = try folder.repository("b", base, at: cutoff)
+        let finalBlock = try #require(current.last)
+        await #expect(throws: NativeSyncSnapshotError.incomplete) {
+            try await other.merge([finalBlock], held: [], spaceID: base.space)
+        }
+        #expect(try await other.read(spaceID: base.space).ledger.accounts.isEmpty)
+        let received = try await other.merge(current + stale, held: before.held, spaceID: base.space)
+        #expect(received.rejected.isEmpty)
+        #expect(try await other.read(spaceID: base.space).ledger == book)
+        _ = try await other.merge(stale, held: [], spaceID: base.space)
+        #expect(try await other.read(spaceID: base.space).ledger == book)
+        try await other.requireRebuildable(spaceID: base.space)
+        let freshState = NativeSyncStateDisk(root: folder.url.appending(path: "b"))
+        #expect(try await freshState.read(spaceID: base.space) == nil)
+        try await freshState.save(before, spaceID: base.space)
+        #expect(try await freshState.read(spaceID: base.space)?.held.isEmpty == true)
+        try await freshState.remove(spaceID: base.space, deletingBook: false)
+        #expect(try await freshState.read(spaceID: base.space) == nil)
+        try await freshState.save(before, spaceID: base.space)
+        #expect(try await freshState.read(spaceID: base.space)?.held.isEmpty == true)
+    }
+}
+
+extension NativeSyncPurgeTests {
+    @Test("A historical group keeps the surviving event and can restore it after redaction")
+    func partlyRedactedGroup() throws {
+        let base = try NativeLedgerFixture()
+        let first = try base.transfer()
+        let second = try base.transfer()
+        let initial = try LedgerBook(spaceID: base.space).applying(base.setup(), at: base.instant).book
+        let active = try initial.applying(
+            base.command("pair", [.event(first), .event(second)]), at: base.instant
+        ).book
+        let references = [first, second].map { LedgerEntityReference.event(.init(spaceID: base.space, id: $0.id)) }
+        let remove = try base.command(
+            "pair removal", [.trashEvents([first.id, second.id])],
+            identity: .init(
+                payloadDigest: "pair removal",
+                expectedRevisions: references.map {
+                    .init(target: $0, revision: .initial)
+                }))
+        let historic = try active.applying(remove, at: base.instant).book
+        let redacted = try historic.redactingHistoricalEvents([first.id])
+        #expect(redacted.generation == historic.generation)
+        #expect(redacted.execution.purgedOperationIDs.contains(remove.identity.operationID))
+        let group = try #require(redacted.trash.first)
+        #expect(group.priorEvents == [second])
+        let remapped = try LedgerRestore.rebuild(redacted, destination: SpaceID()).book
+        let removalID = try #require(remapped.trash.first).group.removalCommand.id.rawValue
+        #expect(remapped.execution.purgedOperationIDs.contains(removalID))
+        #expect(try LedgerArchive.decode(LedgerArchive.encode(redacted), spaceID: base.space) == redacted)
+        let restore = try base.command(
+            "restore surviving event", [.restore(group.group.id)],
+            identity: .init(
+                payloadDigest: "restore surviving event",
+                expectedRevisions: [
+                    .init(target: references[1], revision: Revision(1))
+                ]))
+        let restored = try redacted.applying(restore, at: base.instant.addingTimeInterval(1)).book
+        #expect(restored.trash.isEmpty)
+        #expect(restored.events.map(\.id) == [second.id])
+        #expect(restored.events.first?.metadata.state.hasFinancialEffect == true)
+    }
+}
+
+extension NativeSyncPurgeTests {
+    @Test("Independent removals on two devices converge after both recovery windows end")
+    func concurrentPurges() async throws {
+        let base = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let deviceA = try folder.repository("a", base)
+        let deviceB = try folder.repository("b", base)
+        let first = try base.transfer(), second = try base.transfer()
+        for command in [try base.setup(), try base.command("pair", [.event(first), .event(second)])] {
+            _ = try await deviceA.commit(
+                command, expectedBasis: deviceA.read(spaceID: base.space).basis, at: base.instant)
+        }
+        _ = try await deviceB.merge(
+            deviceA.syncCommands(spaceID: base.space).map(\.command), held: [], spaceID: base.space)
+        for (device, event) in [(deviceA, first), (deviceB, second)] {
+            let removal = try base.command(
+                "remove", [.trashEvents([event.id])],
+                identity: .init(
+                    payloadDigest: "remove",
+                    expectedRevisions: [
+                        .init(target: .event(.init(spaceID: base.space, id: event.id)), revision: .initial)
+                    ]))
+            _ = try await device.commit(
+                removal, expectedBasis: device.read(spaceID: base.space).basis, at: base.instant)
+        }
+        let group = try #require(try await deviceA.read(spaceID: base.space).ledger.trash.first)
+        let purgedA = try folder.repository("a", base, at: group.group.purgeAfter)
+        let purgedB = try folder.repository("b", base, at: group.group.purgeAfter)
+        let recordsA = try await purgedA.syncCommands(spaceID: base.space).map(\.command)
+        _ = try await purgedA.merge(
+            purgedB.syncCommands(spaceID: base.space).map(\.command), held: [], spaceID: base.space)
+        _ = try await purgedB.merge(recordsA, held: [], spaceID: base.space)
+        let resultA = try await purgedA.read(spaceID: base.space).ledger
+        let resultB = try await purgedB.read(spaceID: base.space).ledger
+        #expect(resultA == resultB)
+        #expect(resultA.execution.purgedEventIDs == [first.id, second.id])
+        #expect(resultA.events.isEmpty && resultA.trash.isEmpty)
+        #expect(resultA.accounts == [base.source, base.destination])
+        try await purgedB.requireRebuildable(spaceID: base.space)
+    }
+}
+
+extension NativeSyncPurgeTests {
+    @Test("Expiry cannot create a sync baseline for unverified imported records")
+    func unverifiedImportStaysLocal() async throws {
+        let base = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let first = try LedgerBook(spaceID: base.space).applying(base.setup(), at: base.instant).book
+        let event = try base.transfer()
+        let active = try first.applying(base.command("transfer", [.event(event)]), at: base.instant).book
+        let removal = try base.command(
+            "remove", [.trashEvents([event.id])],
+            identity: .init(
+                payloadDigest: "remove",
+                expectedRevisions: [.init(target: .event(.init(spaceID: base.space, id: event.id)), revision: .initial)]
+            ))
+        let trashed = try active.applying(removal, at: base.instant).book
+        let restored = try LedgerRestore.rebuild(trashed, destination: SpaceID()).book
+        let cutoff = try #require(restored.trash.first).group.purgeAfter
+        let descriptor = try NativeLocalBook(
+            spaceID: restored.spaceID, storeID: UUID(), name: "Restored",
+            location: .current(ledgerFilename: "restored.sqlite"))
+        _ = try NativeLocalDataDisk.install(book: restored, descriptor: descriptor, root: folder.url, owner: base.owner)
+        let ledger = try SwiftDataLedgerRepository(
+            storeURL: descriptor.ledgerURL(in: folder.url), spaceID: restored.spaceID,
+            localOwner: base.owner, clock: { cutoff })
+        let book = try await ledger.read(spaceID: restored.spaceID).ledger
+        #expect(book.trash.isEmpty && book.events.isEmpty)
+        #expect(book.accounts == restored.accounts)
+        #expect(try await ledger.syncCommands(spaceID: restored.spaceID).isEmpty)
+        await #expect(throws: NativeSyncError.notRebuildable) {
+            try await ledger.requireRebuildable(spaceID: restored.spaceID)
+        }
+    }
+}
+
+private func savedConflict(
+    _ mixed: LedgerCommand, in source: [NativeSyncCommand], store: NativeSyncStateDisk, fixture: NativeLedgerFixture
+) async throws -> NativeSyncState {
+    let receipt = try #require(source.first { $0.operationID == mixed.identity.operationID })
+    let competing = try fixture.command("other device", mixed.operations)
+    let unknown = try NativeSyncCommand(
+        operationID: competing.identity.operationID, order: receipt.order + 1, committedAt: receipt.committedAt,
+        payload: NativeSyncPayloadWire.encode(competing, units: [fixture.sourceUnit, fixture.destinationUnit]))
+    let state = NativeSyncState(held: [receipt, unknown])
+    try await store.save(state, spaceID: fixture.space)
+    return state
+}
+
+struct NativeExpenseReplayTests {
+    @Test func expenseRunsMatchSerialReplayAcrossEditsTrashDuplicatesAndConflicts() throws {
+        let fixture = try NativeLedgerFixture()
+        let account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let events = try (0..<5).map { _ in try expense(fixture) }
+        let initial = try events.map { try fixture.command("record", [.event($0)], detailed: true) }
+        let target = LedgerEntityReference.event(.init(spaceID: fixture.space, id: events[0].id))
+        let change = try fixture.command(
+            "correct", [.event(events[0])],
+            identity: .init(
+                payloadDigest: "correct", expectedRevisions: [.init(target: target, revision: .initial)]),
+            detailed: true)
+        let stale = try fixture.command(
+            "stale", [.event(events[0])],
+            identity: .init(
+                payloadDigest: "stale", expectedRevisions: [.init(target: target, revision: .initial)]))
+        let remove = try fixture.command(
+            "trash", [.trashEvents([events[0].id])],
+            identity: .init(
+                payloadDigest: "trash", expectedRevisions: [.init(target: target, revision: .init(1))]))
+        let duplicate = try fixture.command("same item, new operation", [.event(events[4])])
+        let inputs = initial + [change, stale, remove, initial[4], initial[1], duplicate]
+        try assertSerialEquality(inputs, from: account, fixture: fixture, rejected: [stale, duplicate])
+    }
+
+    @Test func aSharedComponentAmongNewExpensesRejectsJustTheInvalidRecord() throws {
+        let fixture = try NativeLedgerFixture()
+        let account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let first = try expense(fixture)
+        let overlap = try LedgerEvent(metadata: first.metadata, dates: first.dates, content: first.content)
+        let accepted = try fixture.command("one", [.event(first)])
+        let conflict = try fixture.command("overlap", [.event(overlap)])
+        let last = try fixture.command("three", [.event(expense(fixture))])
+        try assertSerialEquality([accepted, conflict, last], from: account, fixture: fixture, rejected: [conflict])
+    }
+
+    @Test func reopenedBooksKeepExactBoundsAndTheOriginalRetryReceipt() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let first = try folder.repository("expense", fixture)
+        let setup = try await first.commit(
+            fixture.setup(), expectedBasis: first.read(spaceID: fixture.space).basis, at: fixture.instant)
+        let large = try fixture.command(
+            "large", [.event(expense(fixture, amount: "1000000000000000000000000000000000000"))])
+        let accepted = try await first.commit(large, expectedBasis: setup.read.basis, at: fixture.instant)
+        let reopened = try folder.repository("expense", fixture)
+        let retry = try await reopened.commit(large, expectedBasis: setup.read.basis, at: fixture.instant)
+        #expect(retry.application.replayed && retry.read == accepted.read)
+        let fraction = try fixture.command("fraction", [.event(expense(fixture, amount: "0.01"))])
+        await #expect(throws: DomainValidationError.precisionLoss) {
+            try await reopened.commit(fraction, expectedBasis: accepted.read.basis, at: fixture.instant)
+        }
+        #expect(try await reopened.read(spaceID: fixture.space) == accepted.read)
+        let whole = try fixture.command("whole", [.event(expense(fixture, amount: "1"))])
+        let expected = try accepted.read.ledger.applying(whole, at: fixture.instant, validateCompleteBook: true)
+        let result = try await reopened.commit(whole, expectedBasis: accepted.read.basis, at: fixture.instant)
+        #expect(result.application == expected)
+        #expect(try await first.read(spaceID: fixture.space) == result.read)
+    }
+
+    @Test func appendingExpensesPreservesRefundAllocationsAndPairedTransferSides() throws {
+        let fixture = try NativeLedgerFixture()
+        let destination = try NativeLedgerFixture()
+        var account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let other = try LedgerBook(spaceID: destination.space).applying(destination.setup(), at: fixture.instant).book
+        let purchase = try expense(fixture)
+        account = try account.applying(fixture.command("record", [.event(purchase)]), at: fixture.instant).book
+        let amount = try Money("0.50", currency: .eur)
+        let refund = try NativePurchaseRefund.prepare(
+            of: purchase, amount: amount, on: fixture.day, read: fixture.read(account),
+            stamp: (fixture.device, fixture.instant))
+        let transfer = try NativeBookTransfer(
+            source: .init(read: fixture.read(account), unit: fixture.sourceUnit, authority: nil),
+            destination: .init(read: destination.read(other), unit: destination.sourceUnit, authority: nil),
+            amount: amount, received: amount, date: fixture.day, device: fixture.device, at: fixture.instant)
+        #expect(refund.independentExpense == nil)
+        #expect(transfer.outgoing.command.independentExpense == nil)
+        let fresh = try (0..<2).map { _ in try fixture.command("ordinary", [.event(expense(fixture))]) }
+        let commands = [refund, transfer.outgoing.command] + fresh
+        try assertSerialEquality(commands, from: account, fixture: fixture, rejected: [])
+        for command in commands { account = try account.applying(command, at: fixture.instant).book }
+        #expect(try NativePurchaseRefund.remaining(of: purchase, in: account) == Money("0.75", currency: .eur))
+        let side = try #require(account.events.first { $0.id == transfer.outgoing.event.id })
+        try transfer.correlation.requireSideEvents(source: side, destination: transfer.incoming.event)
+    }
+
+    @Test func anIndependentExpenseCannotReuseAPurgedEventOrOperation() throws {
+        let fixture = try NativeLedgerFixture()
+        let event = try expense(fixture)
+        let original = try fixture.command("first", [.event(event)])
+        let survivor = try fixture.command("second", [.event(expense(fixture))])
+        var book = try LedgerBook(spaceID: fixture.space)
+        for command in [try fixture.setup(), original, survivor] {
+            book = try book.applying(command, at: fixture.instant).book
+        }
+        let removal = try fixture.command(
+            "remove", [.trashEvents([event.id])],
+            identity: .init(
+                payloadDigest: "remove",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: fixture.space, id: event.id)), revision: .initial)
+                ]))
+        let removed = try book.applying(removal, at: fixture.instant).book
+        let cutoff = try #require(removed.trash.first).group.purgeAfter
+        let purged = try removed.purgingExpiredTrash(at: cutoff)
+        let redelivery = try fixture.command("reuse event", [.event(event)])
+        let fresh = try fixture.command("fresh", [.event(expense(fixture))])
+        try assertSerialEquality(
+            [original, redelivery, fresh], from: purged, fixture: fixture, rejected: [original, redelivery])
+    }
+
+    private func assertSerialEquality(
+        _ inputs: [LedgerCommand], from start: LedgerBook, fixture: NativeLedgerFixture, rejected: [LedgerCommand]
+    ) throws {
+        var expected = start
+        var refused: [UUID] = []
+        let wire = try inputs.enumerated().map { index, command in
+            let instant = fixture.instant.addingTimeInterval(Double(index + 1))
+            do { expected = try expected.applying(command, at: instant, validateCompleteBook: true).book } catch {
+                refused.append(command.identity.operationID)
+            }
+            return try NativeSyncCommand(
+                operationID: command.identity.operationID, order: UInt64(index + 2), committedAt: instant,
+                payload: NativeSyncPayloadWire.encode(command, units: start.units))
+        }
+        let replayed = try SwiftDataLedgerRepository.apply(wire, to: start, after: 1)
+        #expect(refused == rejected.map(\.identity.operationID))
+        #expect(replayed.rejected == refused)
+        #expect(replayed.book == expected)
+    }
+
+    private func expense(_ fixture: NativeLedgerFixture, amount: String = "1.25") throws -> LedgerEvent {
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let part = try EventComponent(metadata: metadata, purpose: .expense, amount: Money(amount, currency: .eur))
+        let movement = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: fixture.space, id: part.id),
+            unit: fixture.sourceUnit, amount: part.amount.negated())
+        return try .init(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
+            content: .init(components: [part], movements: [movement]))
+    }
 }

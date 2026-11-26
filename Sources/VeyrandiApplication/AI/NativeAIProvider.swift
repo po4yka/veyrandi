@@ -3,17 +3,28 @@ public import VeyrandiCore
 
 public enum NativeAIProvider: String, CaseIterable, Hashable, Sendable, Codable {
     case openAI = "openai"
+    case chatGPTPlan = "chatgpt-plan"
     case anthropic
     case openRouter = "openrouter"
 
-    public var serviceID: String { rawValue }
+    public var serviceID: String { self == .chatGPTPlan ? Self.openAI.rawValue : rawValue }
+    public var recipientName: String { self == .chatGPTPlan ? "OpenAI" : name }
 
     public var route: ServiceRoute { self == .openRouter ? .providerHosted : .direct }
 
-    public var countsTokens: Bool { self != .openRouter }
+    public var apiHost: String {
+        switch self {
+        case .openAI, .chatGPTPlan: "api.openai.com"
+        case .anthropic: "api.anthropic.com"
+        case .openRouter: "openrouter.ai"
+        }
+    }
+
+    public var countsTokens: Bool { self != .openRouter && self != .chatGPTPlan }
 
     public var name: String {
         switch self {
+        case .chatGPTPlan: "ChatGPT"
         case .openAI: "OpenAI"
         case .anthropic: "Anthropic"
         case .openRouter: "OpenRouter"
@@ -24,7 +35,7 @@ public enum NativeAIProvider: String, CaseIterable, Hashable, Sendable, Codable 
         switch self {
         case .openAI: "gpt-6.1-terra"
         case .anthropic: "claude-haiku-5-5"
-        case .openRouter: nil
+        case .openRouter, .chatGPTPlan: nil
         }
     }
 
@@ -106,8 +117,8 @@ public struct NativeAICloudSelection: Hashable, Sendable {
 public protocol NativeAIPreferencesStore: Sendable {
     func read() async throws -> NativeAIPreferences
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) async throws -> NativeAIPreferences
-    func catalog(for provider: NativeAIProvider) async throws -> NativeAIModelCatalog?
-    func saveCatalog(_ catalog: NativeAIModelCatalog) async throws
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) async throws -> NativeAIModelCatalog?
+    func saveCatalog(_ catalog: NativeAIModelCatalog) async throws -> NativeAIModelCatalog
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) async throws -> NativeAIUsageTotal?
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws
     func hold(

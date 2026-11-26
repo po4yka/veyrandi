@@ -59,6 +59,7 @@ extension ImportedLedgerReceipt {
         }
         for operation in command.operations {
             switch operation {
+            case .reconciliation(let value): try require(value.accountUnit, value.statement)
             case .opening(let value): try require(value.accountUnit, value.amount)
             case .event(let value):
                 for movement in value.movements { try require(movement.accountUnit, movement.amount) }

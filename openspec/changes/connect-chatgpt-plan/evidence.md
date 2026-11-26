@@ -1,0 +1,5 @@
+On the iPhone 17 Simulator with iOS 27.0, all 30 selected tests passed across five suites for the plan protocol, routing, credentials and usage accounting. The tests used synthetic credentials and controlled Responses data. One test selected a model from the account catalog, received a completed structured response and confirmed that disconnect blocked a second request. Other tests exercised loopback state validation, S256 PKCE, identity verification, usage limits, serialized token renewal, account selection after disconnect and revocation of the rotated token.
+
+The signed app launched with its example ledger. From Settings > AI analysis > ChatGPT, Continue with ChatGPT opened the OpenAI sign-in form in the system browser sheet. The PR excludes live account verification. The run stopped at the sign-in form. It did not exercise a real grant, model entitlement or plan-funded answer.
+
+The strict OpenSpec validator accepted the change. The Xcode project matches project.yml. Changed Swift files pass SwiftLint and swift-format. The privacy manifest passes plutil. The staged changes passed the secret scan.

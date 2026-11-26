@@ -5,9 +5,11 @@ public struct LedgerBook: Hashable, Sendable {
     public let units: [AccountUnit]
     public let openings: [AccountOpening]
     public let events: [LedgerEvent]
+    public let reconciliations: [Reconciliation]
     public let catalog: LedgerCatalog
     public let planning: PlanningCatalog
     public let capital: LedgerCapitalCatalog
+    var amountBounds = LedgerAmountBounds()
     public let execution: LedgerExecutionState
     public var journal: [LedgerCommandRecord] { execution.journal }
     public var trash: [LedgerTrashEntry] { execution.trash }
@@ -16,7 +18,8 @@ public struct LedgerBook: Hashable, Sendable {
     public init(
         spaceID: SpaceID, generation: Revision = .initial, accounts: [Account] = [],
         units: [AccountUnit] = [], openings: [AccountOpening] = [], events: [LedgerEvent] = [],
-        catalog: LedgerCatalog = .init(), planning: PlanningCatalog = .init(), capital: LedgerCapitalCatalog = .init(),
+        reconciliations: [Reconciliation] = [], catalog: LedgerCatalog = .init(), planning: PlanningCatalog = .init(),
+        capital: LedgerCapitalCatalog = .init(),
         execution: LedgerExecutionState = .init()
     ) throws {
         self.spaceID = spaceID
@@ -25,6 +28,7 @@ public struct LedgerBook: Hashable, Sendable {
         self.units = units
         self.openings = openings
         self.events = events
+        self.reconciliations = reconciliations
         self.catalog = catalog
         self.planning = planning
         self.capital = capital
@@ -39,7 +43,7 @@ public struct LedgerBook: Hashable, Sendable {
         }
         for opening in openings { try opening.metadata.require(spaceID: spaceID) }
         for event in events { try event.metadata.require(spaceID: spaceID) }
-        try validateRead()
+        amountBounds = try validateRead()
     }
 
     public func balance(

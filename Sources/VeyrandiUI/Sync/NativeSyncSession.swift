@@ -54,13 +54,13 @@ public final class NativeSyncSession {
         } && failure == nil
     }
 
-    public func sync() async {
+    public func sync(choice: NativeRelatedChoice? = nil) async {
         guard status.enabled, !busy else { return }
         syncing = true
         defer { syncing = false }
         let before = turnOffs
         await run {
-            publish(try await engine.sync())
+            publish(try await engine.sync(relatedChoice: choice))
             await ledger.load()
             publish(try await engine.status())
         }
@@ -103,7 +103,16 @@ public final class NativeSyncSession {
     }
 
     public func versions(of conflict: NativeSyncConflict) async -> NativeSyncConflictVersions? {
-        try? await engine.versions(of: conflict)
+        do {
+            let versions = try await engine.versions(of: conflict)
+            failure = nil
+            return versions
+        } catch is CancellationError {
+            return nil
+        } catch {
+            failure = error as? NativeSyncError ?? .damaged
+            return nil
+        }
     }
 
     @discardableResult

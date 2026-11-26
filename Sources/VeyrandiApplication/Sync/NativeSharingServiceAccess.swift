@@ -1,7 +1,13 @@
 import Foundation
-import VeyrandiCore
+public import VeyrandiCore
 
 extension NativeSharingService {
+    public func currentParticipantID(spaceID: SpaceID) async throws -> String? {
+        guard let record = try readAccess(spaceID), record.standing == .active else { return nil }
+        return try await services.authority.participants(spaceID: spaceID, sharedZone: record.sharedZone)
+            .first { $0.accepted && $0.isCurrentUser }?.id
+    }
+
     func openTerms(
         _ grant: NativeShareGrant, secret: NativeSyncRecoveryKit, spaceID: SpaceID, invitationID: UUID
     ) throws -> (role: NativeSpaceRole, expiresAt: Date) {
@@ -20,9 +26,9 @@ extension NativeSharingService {
 
     func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws {
         guard let kit = try await services.keys.kit(spaceID: spaceID),
-            let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
+            let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
         else { return }
-        let people = try await services.authority.participants(spaceID: spaceID)
+        let people = try await services.authority.participants(spaceID: spaceID, sharedZone: nil)
         var departed: Set<UUID> = []
         var expired: [(id: UUID, participantID: String)] = []
         for (id, grant) in directory.grants {

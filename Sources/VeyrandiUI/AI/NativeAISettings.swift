@@ -30,7 +30,11 @@
                 routeRow(session, .onDevice, title: "On this iPhone", detail: "Nothing leaves this iPhone.")
                 ForEach(NativeAIProvider.allCases, id: \.self) { provider in
                     NavigationLink {
-                        NativeAIRoutePage(session: session, provider: provider)
+                        if provider == .chatGPTPlan {
+                            ChatGPTPlanPage(session: session)
+                        } else {
+                            NativeAIRoutePage(session: session, provider: provider)
+                        }
                     } label: {
                         NativeAIRouteLabel(provider: provider, active: session.preferences.route == .cloud(provider))
                     }
@@ -62,12 +66,8 @@
                     """)
             }
             Section {
-                NavigationLink {
-                    NativeAnalysisRunsPage()
-                } label: {
-                    Text.shell("Analysis runs")
-                }
-                .accessibilityIdentifier("native.ai.runs")
+                NavigationLink(destination: NativeAnalysisRunsPage()) { Text.shell("Analysis runs") }
+                    .accessibilityIdentifier("native.ai.runs")
             } header: {
                 Text.shell("History")
             }
@@ -134,7 +134,6 @@
     struct NativeAIUnavailableRoutes: View {
         var body: some View {
             Section {
-                row("ChatGPT plan", "Needs an approved Sign in with ChatGPT registration for this app.", id: "chatgpt")
                 row("Apple Private Cloud Compute", "Needs an Apple entitlement for this app and iOS 27.", id: "pcc")
                 row(
                     "Anthropic, paid by Veyrandi", "Needs a registered App Attest workspace that Veyrandi pays for.",
@@ -176,6 +175,7 @@
 
         private var facts: LocalizedStringKey {
             switch provider {
+            case .chatGPTPlan: "Recipient: OpenAI · Paid by: your ChatGPT plan"
             case .openAI: "Recipient: OpenAI · Paid by: your API account"
             case .anthropic: "Recipient: Anthropic · Paid by: your API account"
             case .openRouter: "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account"
@@ -285,6 +285,9 @@
             .autocorrectionDisabled()
             .textContentType(.password)
             .accessibilityIdentifier("native.ai.key.field")
+            Text.shell("This key will be sent to \(provider.apiHost) for verification.")
+                .font(.footnote)
+                .accessibilityIdentifier("native.ai.key.destination")
             Button {
                 Task {
                     if await session.connect(key: key, provider: provider) { key = ""; replacing = false }
@@ -382,6 +385,7 @@
                 switch session.blocker(provider) {
                 case .missingKey: Text.shell("Add a key to use this provider.")
                 case .modelUnavailable: Text.shell("Choose a model to use this provider.")
+                case .limitUnchecked: NativeAIFailureText(failure: .limitUnchecked)
                 default: Text.shell("You pay the provider with your own account.")
                 }
             }
@@ -402,6 +406,8 @@
         private static var messages: [NativeAIFailure: LocalizedStringKey] {
             [
                 .missingKey: "Add a key first.",
+                .limitUnchecked: "Choose a model with a known price to use your monthly limit.",
+                .keyProviderMismatch: "This key belongs to another provider. Check the selected provider.",
                 .keyRejected: "The provider did not accept the key. Check it and try again.",
                 .permissionDenied: "The provider did not accept the key. Check it and try again.",
                 .creditExhausted: "The credit of this account is used up. Add credit with the provider.",
@@ -411,6 +417,7 @@
                 .timedOut: "The provider did not answer. Check the connection and try again.",
                 .offline: "The provider did not answer. Check the connection and try again.",
                 .connectionLost: "The provider did not answer. Check the connection and try again.",
+                .incompleteCatalog: "The model list is incomplete. Refresh the list to try again.",
                 .modelUnavailable: "This model is not available to your account. Choose another model.",
                 .noPermittedEndpoint: "No endpoint that keeps no data can run this model now. Choose another model.",
                 .signInFailed: "Sign-in did not finish. Paste a key instead.",

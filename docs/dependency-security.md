@@ -70,8 +70,8 @@ A new high or critical advisory fails the next daily run. When a change edits th
 npm lock, run `npm audit --package-lock-only --ignore-scripts --audit-level=high` locally.
 actionlint validates syntax; zizmor checks workflows, composite actions and Dependabot offline.
 gitleaks scans the full Git history with the default rules and
-`.gitleaks.toml`. The only allowlist entry accepts SHA-256 digests in
-`skills-lock.json`. All three tools have exact mise versions. The custom
+`.gitleaks.toml`. The allowlist covers skill digests and three exact synthetic key values in their
+respective AI test files. All three tools have exact mise versions. The custom
 `xcode-27` runner label is registered in
 `.github/actionlint.yaml`.
 
@@ -81,7 +81,7 @@ a push. Before publishing new commits, use the existing committed-history scan:
 `./tools/check.sh` already includes it; reuse a passed scan while that history
 and scanner configuration remain unchanged. This does not require the other
 local CI lanes for every push. The history scan does not inspect uncommitted
-files. The shallow Apple CI checkout scans only the current commit. A detected secret must be revoked; removing
+files. Apple CI fetches the full history for pushes to `main`. A detected secret must be revoked; removing
 it from the next commit does not remove it from history.
 
 No Swift, script, or Actions code scanning runs. zizmor covers workflow security.

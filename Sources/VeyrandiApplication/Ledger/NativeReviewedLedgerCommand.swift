@@ -63,6 +63,7 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         case .account(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .unit(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .opening(let value): try value.metadata.require(spaceID: basis.spaceID)
+        case .reconciliation(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .event(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .category(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .tag(let value): try value.metadata.require(spaceID: basis.spaceID)

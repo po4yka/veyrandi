@@ -136,7 +136,8 @@ CI retains build/analyzer logs on failure without uploading DerivedData.
 A second fresh verbose `swift build --build-tests` uses the host macOS SDK, locked
 packages, four jobs, warnings as errors and a dedicated `HostBuild` scratch directory.
 `tools/analysis_platforms.py` verifies the target, SDK and actual expanded response-file
-inputs. Sources with explicit macOS conditional declarations use that host context;
+inputs. An unsigned Mac build-for-testing supplies the app and desktop UI test compiler inputs.
+Mac-only targets and sources with explicit macOS conditional declarations use the host context;
 all other selected sources use the iOS context. A mixed-platform file receives host
 semantic analysis plus complete iOS compilation; this is not semantic analysis of
 every inactive branch on every platform. No file is removed from the selected union,

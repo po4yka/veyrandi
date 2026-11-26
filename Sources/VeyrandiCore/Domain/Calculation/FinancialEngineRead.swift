@@ -34,6 +34,9 @@ public struct FinancialEngineRead: Hashable, Sendable {
         captured.units = ledger.units
         captured.events = ledger.events
         captured.startingBalances = try balances(asOf: cutoff)
+        captured.futureOpenings = Dictionary(
+            uniqueKeysWithValues: ledger.openings.filter { $0.metadata.state.hasFinancialEffect && $0.date > cutoff }
+                .map { ($0.accountUnit, $0) })
         return try ForecastRead(
             basis: basis, cutoff: cutoff, horizon: horizon, reportingCurrency: reportingCurrency,
             records: captured, balanceFloor: balanceFloor)

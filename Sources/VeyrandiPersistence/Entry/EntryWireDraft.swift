@@ -37,12 +37,13 @@ enum EntryWireCategory: Codable {
 struct EntryWirePlanPayment: Codable {
     let plan: UUID
     let stage: UUID
+    let refundable: Bool
 
     init(_ value: NativeEntryPlanPayment) {
-        plan = value.plan; stage = value.stage.rawValue
+        plan = value.plan; stage = value.stage.rawValue; refundable = value.refundable
     }
 
-    var value: NativeEntryPlanPayment { .init(plan: plan, stage: .init(stage)) }
+    var value: NativeEntryPlanPayment { .init(plan: plan, stage: .init(stage), refundable: refundable) }
 }
 
 struct EntryWirePlaceChoice: Codable {

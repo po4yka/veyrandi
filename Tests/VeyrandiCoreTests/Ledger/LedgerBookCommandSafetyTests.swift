@@ -324,14 +324,18 @@ extension LedgerBookCommandSafetyTests {
             scenario.created, scenario.command([.event(trashed)]), with: .invalidState("direct removed record"))
     }
 
-    @Test("A command instant before the last update of a changed record is rejected")
+    @Test("A matching revision stays writable when the clock moves backwards")
     func earlierInstant() throws {
         let scenario = try GuardScenario()
         let known = [ExpectedLedgerRevision(target: scenario.target, revision: .initial)]
-        try scenario.rejects(
-            scenario.created, scenario.command([.event(scenario.event)], revisions: known),
-            with: .invalidValue("command timestamp precedes record update"),
-            at: scenario.fixture.instant.addingTimeInterval(-1))
+        let earlier = scenario.fixture.instant.addingTimeInterval(-1)
+        let command = try scenario.command([.event(scenario.event)], revisions: known)
+        let applied = try scenario.created.applying(command, at: earlier)
+        let current = try #require(applied.book.events.first)
+        #expect(current.metadata.revision == Revision(1))
+        #expect(current.metadata.updatedAt == scenario.created.events.first?.metadata.updatedAt)
+        #expect(applied.result.metadata.createdAt == earlier)
+        #expect(try applied.book.applying(command, at: earlier).replayed)
     }
 }
 

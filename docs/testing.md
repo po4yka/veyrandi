@@ -132,8 +132,33 @@ these images prove content, text wrapping, the tint, and the cover, and they do 
 prove the system chrome. The chrome evidence comes from screenshots of the running
 app in the e2e lane and from manual checks. The tablet sizes are render
 configurations on the fixed phone Simulator. They do not prove the sidebar or
-installed iPad app interaction, and are separate from the installed-app `ipad` lane. Mac and Watch
-runtime acceptance remain future work.
+installed iPad app interaction, and are separate from the installed-app `ipad` lane.
+
+## Mac ledger
+
+Run the `VeyrandiMac` scheme on a Mac desktop. Its two
+[UI tests](../MacUITests/MacLedgerWindowTests.swift) use isolated books. One checks
+expense entry, invalid amounts, two windows, the privacy cover and relaunch. The other
+opens the sync panel in a local build and then creates an account.
+
+```sh
+build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac \
+  -destination 'platform=macOS' -jobs 4 \
+  VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- test
+```
+
+[PersonalBookRoundTripTests](../Tests/VeyrandiIntegrationsTests/Sync/PersonalBookRoundTripTests.swift)
+use two disk stores, production encryption and an in-memory transport. With either peer as
+the origin, each expense arrived once after offline entry, replay and reopening the stores.
+Run this check with `build-gate -- swift test --jobs 4 --filter PersonalBookRoundTripTests`.
+
+Live Mac–iPhone delivery through iCloud remains unverified.
+For a live check, sign both apps for
+the same CloudKit environment and use a test Apple Account. Create a EUR 500 account on
+one device, enable sync and join on the other. Enter EUR 12.50 on Mac and EUR 8.25 on
+iPhone while disconnected. Reconnect, sync both twice and reopen. Check for exactly two
+expenses on each device and a EUR 479.25 balance. Keep recovery kits out of test artifacts.
+Watch runtime acceptance remains future work.
 
 ## Run tests
 

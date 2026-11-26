@@ -99,19 +99,22 @@ enum NativePlanProjection {
         }
     }
 
-    static func actualRecords(_ plan: NativePlan, spaceID: SpaceID) throws -> PlanActualRecords {
+    static func actualRecords(_ plan: NativePlan, payments: NativePlanPaymentRead, spaceID: SpaceID) throws
+        -> PlanActualRecords
+    {
         let metadata = try metadata(plan, spaceID: spaceID)
         let deposits = Dictionary(
             uniqueKeysWithValues: plan.stages.filter(\.refundable).map { ($0.id, $0.depositCost) })
         let fallback = plan.selectedCosts.first { !$0.includedInPrice }?.id ?? plan.statedCost
         var records = PlanActualRecords()
         records.costs = try input(plan, option: plan.selectedOption, spaceID: spaceID).components
-        records.links = try plan.payments.filter { $0.role == .payment }.map { payment in
+        records.links = try payments.payments.map { payment in
             try PlanActualLink(
                 id: payment.id, metadata: metadata,
                 cost: .init(spaceID: spaceID, id: payment.stage.flatMap { deposits[$0] } ?? fallback),
                 actual: .init(spaceID: spaceID, id: payment.component), share: payment.amount)
         }
+        try payments.addDeposits(to: &records, stages: plan.stages, metadata: metadata)
         return records
     }
 }

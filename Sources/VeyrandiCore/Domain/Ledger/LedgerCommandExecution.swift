@@ -2,20 +2,21 @@ public import Foundation
 
 extension LedgerBook {
     public func applying(_ command: LedgerCommand, at instant: Date = Date()) throws -> LedgerCommandApplication {
+        try applying(command, at: instant, validateCompleteBook: false)
+    }
+
+    func applying(_ command: LedgerCommand, at instant: Date, validateCompleteBook: Bool) throws
+        -> LedgerCommandApplication
+    {
+        guard !execution.purgedOperationIDs.contains(command.identity.operationID) else {
+            throw DomainValidationError.conflict
+        }
         if let prior = journal.first(where: { $0.command.identity.operationID == command.identity.operationID }) {
             guard prior.command == command else { throw DomainValidationError.conflict }
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
-        try requireSubscriptionReview(command, at: instant)
-        try requireSingleRemoval(command)
-        try requireInvestmentOpeningAlone(command)
-        try requireInvestmentTradeAlone(command)
-        try requireInvestmentReversalAlone(command)
-        try requireInvestmentActionReversalAlone(command)
-        try requireInvestmentActionAlone(command)
-        try requireDebtRepaymentAlone(command)
-        try requireDebtSettlementChangeAlone(command)
-        try requireReviewedFundingAlone(command)
+        if !validateCompleteBook, let added = try appendingPlainExpense(command, at: instant) { return added }
+        try validateBatch(command, at: instant)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
         let existingTargets = Set(targets.filter { metadata(for: $0) != nil })
@@ -38,7 +39,7 @@ extension LedgerBook {
             command, targets: targets, next: next, resultReference: resultReference)
         let book = try LedgerBook(
             spaceID: spaceID, generation: generation.advanced(), accounts: next.accounts,
-            units: next.units, openings: next.openings, events: next.events,
+            units: next.units, openings: next.openings, events: next.events, reconciliations: next.reconciliations,
             catalog: .init(
                 categories: next.categories, counterparties: next.counterparties, tags: next.tags, rules: next.rules,
                 templates: next.templates, places: next.places),
@@ -49,8 +50,32 @@ extension LedgerBook {
             capital: next.capitalCatalog,
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
-                importedReceipts: execution.importedReceipts))
+                importedReceipts: execution.importedReceipts, purgedEventIDs: execution.purgedEventIDs,
+                purgedOperationIDs: execution.purgedOperationIDs))
         return LedgerCommandApplication(book: book, result: result, replayed: false)
+    }
+
+    public func requiredPermissions(for command: LedgerCommand) throws -> Set<SpacePermission> {
+        let existing = Set(command.identity.expectedRevisions.map(\.target))
+        var permissions: Set<SpacePermission> = []
+        for operation in command.operations {
+            switch operation {
+            case .trashEvents: permissions.insert(.delete)
+            case .restore: permissions.insert(.restoreEvent)
+            default:
+                for target in try targets(of: operation) {
+                    permissions.insert(existing.contains(target) ? .edit : .create)
+                }
+                switch operation {
+                case .reviewedInvestmentReversal, .reviewedInvestmentActionReversal:
+                    permissions.insert(.delete)
+                case .reviewedDebtSettlementChange(let review):
+                    if case .reversal = review.change { permissions.insert(.delete) }
+                default: break
+                }
+            }
+        }
+        return permissions
     }
 
     private func commandRevisions(
@@ -74,6 +99,16 @@ extension LedgerBook {
         return nextRevisions
     }
 
+    public func referencesPurgedEvent(_ command: LedgerCommand) -> Bool {
+        guard !execution.purgedEventIDs.isEmpty else { return false }
+        let expected = command.identity.expectedRevisions.map(\.target)
+        let affected = command.operations.flatMap { (try? targets(of: $0)) ?? [] }
+        return (expected + affected).contains { target in
+            guard case .event(let reference) = target else { return false }
+            return execution.purgedEventIDs.contains(reference.id)
+        }
+    }
+
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
         try command.operations.flatMap { try targets(of: $0) }
     }
@@ -81,6 +116,7 @@ extension LedgerBook {
     // swiftlint:disable:next cyclomatic_complexity
     private func targets(of operation: LedgerCommandOperation) throws -> [LedgerEntityReference] {
         switch operation {
+        case .reconciliation(let record): return try record.targets(in: spaceID)
         case .reviewedInvestmentTrade(let review):
             let position = LedgerEntityReference.assetPosition(
                 .init(spaceID: spaceID, id: review.source.position.id))
@@ -152,12 +188,16 @@ extension LedgerBook {
         return targets
     }
 
+}
+
+extension LedgerBook {
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
         case .asset, .assetPosition, .debt, .noncashPosition, .capitalSnapshot: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
+        case .reconciliation(let ref): reconciliations.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category, .tag, .place, .rule, .template, .counterparty: catalogMetadata(for: target)
         case .subscription, .repeatingPayment, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
@@ -175,6 +215,7 @@ extension LedgerBook {
         for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in units { add(.unit(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in openings { add(.opening(.init(spaceID: spaceID, id: value.id)), value.metadata) }
+        for value in reconciliations { add(.reconciliation(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in events { add(.event(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for (reference, metadata) in catalogMetadataEntries() { add(reference, metadata) }
         for (reference, metadata) in planningMetadataEntries() { add(reference, metadata) }
@@ -214,6 +255,24 @@ extension LedgerEntityReference {
 }
 
 extension LedgerBook {
+    private func validateBatch(_ command: LedgerCommand, at instant: Date) throws {
+        try requireSubscriptionReview(command, at: instant)
+        if command.operations.count != 1,
+            command.operations.contains(where: { if case .reconciliation = $0 { true } else { false } })
+        {
+            throw DomainValidationError.invalidValue("reconciliation command batch")
+        }
+        try requireSingleRemoval(command)
+        try requireInvestmentOpeningAlone(command)
+        try requireInvestmentTradeAlone(command)
+        try requireInvestmentReversalAlone(command)
+        try requireInvestmentActionReversalAlone(command)
+        try requireInvestmentActionAlone(command)
+        try requireDebtRepaymentAlone(command)
+        try requireDebtSettlementChangeAlone(command)
+        try requireReviewedFundingAlone(command)
+    }
+
     private func requireSingleRemoval(_ command: LedgerCommand) throws {
         let removals = command.operations.filter { if case .trashEvents = $0 { true } else { false } }
         guard removals.count <= 1 else { throw DomainValidationError.invalidValue("multiple event removals") }

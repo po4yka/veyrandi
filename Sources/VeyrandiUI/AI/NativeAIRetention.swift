@@ -5,6 +5,7 @@
     enum NativeAIRetention {
         static func lines(_ provider: NativeAIProvider, retainsData: Bool? = nil) -> [LocalizedStringKey] {
             switch provider {
+            case .chatGPTPlan: ["Veyrandi sends the selected data to OpenAI using your ChatGPT plan."]
             case .openAI:
                 [
                     "Veyrandi asks OpenAI not to store the response.",

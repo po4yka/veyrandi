@@ -15,7 +15,7 @@ public struct LocalIdentity: Hashable, DomainEntity {
 }
 
 public enum SpacePermission: String, Hashable, Sendable, CaseIterable {
-    case read, create, edit, delete, invite, export, restore
+    case read, create, edit, delete, restoreEvent, invite, export, restore
 }
 
 public enum MembershipState: Hashable, Sendable {

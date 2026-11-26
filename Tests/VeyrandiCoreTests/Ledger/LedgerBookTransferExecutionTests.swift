@@ -19,7 +19,7 @@ struct LedgerBookTransferExecutionTests {
             try book.balance(for: fixture.opening.accountUnit, asOf: fixture.day).deficit == Money("2", currency: .eur))
         #expect(
             try book.balance(for: zero.accountUnit, asOf: fixture.day).basis == .anchored(Money("90", currency: .usd)))
-        let total = try book.activity(in: .init(start: fixture.day, end: fixture.day)).totals.first
+        let total = try book.grossActivity(in: .init(start: fixture.day, end: fixture.day)).totals.first
         #expect(total?.netSpending == (try Money("2", currency: .eur)))
         let ref = LedgerEntityReference.event(.init(spaceID: book.spaceID, id: event.id))
         let removeID = try CommandIdentity(

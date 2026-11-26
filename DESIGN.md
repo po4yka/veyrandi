@@ -4,6 +4,8 @@ Status: design baseline from the owner's interview on 2026-10-03, with dated own
 decisions through 2026-11-22.
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
+The [native Mac ledger](docs/features/experience/f-087-mac-companion.md) uses a desktop
+sidebar, a journal and a separate entry form in each window.
 
 This document defines the planned experience. The app implements part of it with
 native flows; a screen counts as validated only when its own check says so. The

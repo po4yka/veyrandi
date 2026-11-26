@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "tools" / "comment-baseline.json"
 ADR = ROOT / "docs" / "adr"
 ISSUES = ROOT / "docs" / "comment-issues.md"
-SCOPE = ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets", "Share", "Package.swift")
+SCOPE = ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets", "Share", "Mac", "MacUITests", "Package.swift")
 DIRECTIVE = re.compile(r"^\s*(//|/\*)\s*(swiftlint:|swift-tools-version|swift-format-ignore)")
 
 

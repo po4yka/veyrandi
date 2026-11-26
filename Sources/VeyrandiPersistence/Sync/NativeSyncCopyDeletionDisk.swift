@@ -38,7 +38,7 @@ public actor NativeSyncCopyDeletionDisk: NativeSyncCopyDeletionStore {
         let operation: UUID
         let space: UUID
         let name: String
-        let account: String?
+        let target: NativeCloudCopyTarget?
         let iCloud: String
         let localSyncRemoved: Bool
 
@@ -46,7 +46,7 @@ public actor NativeSyncCopyDeletionDisk: NativeSyncCopyDeletionStore {
             operation = value.operationID
             space = value.spaceID.rawValue
             name = value.spaceName
-            account = value.account
+            target = value.target
             iCloud = value.iCloud.rawValue
             localSyncRemoved = value.localSyncRemoved
         }
@@ -56,7 +56,7 @@ public actor NativeSyncCopyDeletionDisk: NativeSyncCopyDeletionStore {
                 throw LedgerPersistenceError.invalidArchive
             }
             return .init(
-                operationID: operation, spaceID: SpaceID(space), spaceName: name, account: account, iCloud: outcome,
+                operationID: operation, spaceID: SpaceID(space), spaceName: name, target: target, iCloud: outcome,
                 localSyncRemoved: localSyncRemoved)
         }
     }

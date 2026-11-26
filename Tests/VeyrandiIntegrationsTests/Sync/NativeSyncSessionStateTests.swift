@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiUI
@@ -17,18 +18,21 @@ struct NativeSyncSessionStateTests {
     }
 
     @Test func removedDeviceShowsSyncOffAndKeepsTheReason() async throws {
-        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPhone")
-        defer { first.remove() }
-        try await first.commit(records.setup, at: records.start)
-        let kit = try await first.engine.enable()
-        _ = try await first.engine.sync()
+        let phone = try await device()
+        defer { phone.remove() }
+        let owner = NativeSyncSession(engine: phone.device.engine, ledger: phone.books) { _ in nil }
+        await owner.enable()
+        let kit = try #require(owner.revealedKit)
         let tablet = try await device(empty: true)
         defer { tablet.remove() }
         let session = NativeSyncSession(engine: tablet.device.engine, ledger: tablet.books) { _ in nil }
         #expect(await session.join(text: kit.text))
         #expect(session.status.enabled)
-        _ = try await first.engine.sync()
-        try await first.engine.removeDevice(tablet.device.deviceID)
+        await owner.sync()
+        let enrolled = try #require(owner.status.devices.first { $0.id == tablet.device.deviceID })
+        await owner.removeDevice(enrolled)
+        #expect(owner.failure == nil && !owner.busy)
+        #expect(!owner.status.devices.contains { $0.id == enrolled.id })
         await session.sync()
         #expect(session.failure == .deviceRemoved)
         #expect(session.status == .off)
@@ -36,6 +40,28 @@ struct NativeSyncSessionStateTests {
         await session.sync()
         #expect(session.failure == .deviceRemoved)
         #expect(session.status == .off)
+    }
+
+    @Test func unreadableConflictPreservesTheLedgerAndReportsTheFailure() async throws {
+        let conflict = NativeSyncConflict(operationID: UUID(), origin: .thisDevice, committedAt: records.start)
+        for (error, previewFailure, selectionFailure): (any Error, NativeSyncError?, NativeSyncError?) in [
+            (NativeSyncError.accountUnavailable, .accountUnavailable, .accountUnavailable),
+            (CocoaError(.fileReadCorruptFile), .damaged, .transport),
+            (CancellationError(), nil, nil),
+        ] {
+            let phone = try NativeSyncSessionDevice(
+                space: records.space, cloud: cloud, state: NativeSyncFailingState(error: error))
+            defer { phone.remove() }
+            try await phone.device.commit(records.setup, at: records.start)
+            await phone.books.load()
+            let original = phone.books.book
+            #expect(await phone.session.versions(of: conflict) == nil)
+            #expect(phone.session.failure == previewFailure)
+            #expect(await phone.session.keepRejected(conflict) == false)
+            #expect(phone.session.failure == selectionFailure)
+            #expect(!phone.session.busy && phone.books.book == original)
+            #expect(try await phone.device.book() == original)
+        }
     }
 
     @Test func turnOffDuringASyncTurnsSyncOff() async throws {

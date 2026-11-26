@@ -23,6 +23,7 @@ public struct ForecastFlow: Hashable, Sendable {
 }
 
 public struct ForecastPoint: Hashable, Sendable {
+    public let coverage: CalculationCoverage
     public let date: FinancialDate
     public let balance: ExactQuantity
     public let deficit: ExactQuantity

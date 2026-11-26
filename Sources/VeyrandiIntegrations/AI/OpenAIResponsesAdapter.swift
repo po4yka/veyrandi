@@ -2,12 +2,29 @@ import Foundation
 import VeyrandiApplication
 
 struct OpenAIResponsesAdapter: NativeAIAdapter {
-    let provider = NativeAIProvider.openAI
-    static let allowedPrefixes = ["gpt-6", "gpt-5", "gpt-4.1", "gpt-4o"]
-    static let reasoningPrefixes = ["gpt-6", "gpt-5"]
-    static let excludedParts = [
-        "audio", "realtime", "tts", "transcribe", "image", "embedding", "search", "moderation", "codex",
-    ]
+    var provider: NativeAIProvider = .openAI
+    private enum Reasoning: String {
+        case omitted, low, high
+
+        static func supported(by model: String) -> Self? {
+            switch model {
+            case "gpt-4o", "gpt-4o-2024-08-06", "gpt-4o-2024-11-20", "gpt-4o-mini", "gpt-4o-mini-2024-07-18",
+                "gpt-4.1", "gpt-4.1-2025-04-14", "gpt-4.1-mini", "gpt-4.1-mini-2025-04-14":
+                .omitted
+            case "gpt-5-pro", "gpt-5-pro-2025-10-06":
+                .high
+            case "gpt-5", "gpt-5-2025-08-07", "gpt-5-mini", "gpt-5-mini-2025-08-07",
+                "gpt-5-nano", "gpt-5-nano-2025-08-07", "gpt-5.1", "gpt-5.1-2025-11-13",
+                "gpt-5.2", "gpt-5.2-2025-12-11", "gpt-5.4", "gpt-5.4-2026-03-05",
+                "gpt-5.4-mini", "gpt-5.4-mini-2026-03-17", "gpt-5.4-nano", "gpt-5.4-nano-2026-03-17",
+                "gpt-5.5", "gpt-5.5-2026-04-23", "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
+                "gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra",
+                "gpt-6.2-sol", "gpt-6.2-astra":
+                .low
+            default: nil
+            }
+        }
+    }
 
     private func headers(_ key: String) -> [String: String] {
         ["Authorization": "Bearer " + key, "Content-Type": "application/json"]
@@ -15,7 +32,13 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
 
     func generation(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest {
         var body = try content(request)
-        body["store"] = false; body["max_output_tokens"] = request.maxOutputTokens
+        body["store"] = false
+        if provider == .chatGPTPlan {
+            body["input"] = [["role": "user", "content": request.input]]
+            body["stream"] = true
+        } else {
+            body["max_output_tokens"] = request.maxOutputTokens
+        }
         return .init(
             method: .post, url: try Self.url("https://api.openai.com/v1/responses"), headers: headers(key),
             body: try Self.body(body))
@@ -36,9 +59,9 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
             "model": request.model, "instructions": request.instructions, "input": request.input,
             "text": ["format": format],
         ]
-        if Self.reasoningPrefixes.contains(where: { request.model.hasPrefix($0) }) {
-            body["reasoning"] = ["effort": "low"]
-        }
+        let reasoning = Reasoning.supported(by: request.model)
+        if provider == .openAI && reasoning == nil { throw NativeAIFailure.modelUnavailable }
+        if let reasoning, reasoning != .omitted { body["reasoning"] = ["effort": reasoning.rawValue] }
         return body
     }
 
@@ -63,17 +86,36 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     }
 
     func catalogRequest(key: String, after cursor: String?) throws -> SecureHTTPRequest {
-        .init(url: try Self.url("https://api.openai.com/v1/models"), headers: headers(key))
+        .init(url: try Self.url("https://\(provider.apiHost)/v1/models"), headers: headers(key))
     }
 
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {
-        let body = try requireSuccess(response)
-        let models = (body["data"] as? [[String: Any]] ?? []).compactMap { item -> NativeAIModelDescriptor? in
-            guard let id = item["id"] as? String, Self.allowedPrefixes.contains(where: { id.hasPrefix($0) }),
-                !Self.excludedParts.contains(where: { id.contains($0) }),
-                item["shutdown_date"] == nil || item["shutdown_date"] is NSNull
-            else { return nil }
-            return .init(id: id, displayName: id)
+        if provider == .chatGPTPlan {
+            let body = try requireSuccess(response)
+            guard let entries = body["models"] as? [[String: Any]] else { throw NativeAIFailure.invalidOutput }
+            return (
+                entries.compactMap { entry in
+                    guard entry["visibility"] as? String == "list", let id = entry["slug"] as? String,
+                        !id.isEmpty, let name = entry["display_name"] as? String
+                    else { return nil }
+                    return .init(id: id, displayName: name)
+                }, nil
+            )
+        }
+        struct Page: Decodable {
+            let object: String
+            let data: [Model]
+        }
+        struct Model: Decodable {
+            let id: String
+            let shutdownDate: String?
+        }
+        let page = try decodeModelList(Page.self, from: response)
+        guard page.object == "list" else { throw NativeAIFailure.invalidOutput }
+        let models = try page.data.compactMap { model -> NativeAIModelDescriptor? in
+            guard !model.id.isEmpty else { throw NativeAIFailure.invalidOutput }
+            guard model.shutdownDate == nil, Reasoning.supported(by: model.id) != nil else { return nil }
+            return .init(id: model.id, displayName: model.id)
         }
         return (models, nil)
     }
@@ -81,13 +123,14 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     func accountRequest(key: String) throws -> SecureHTTPRequest { try catalogRequest(key: key, after: nil) }
 
     func parseAccount(_ response: SecureHTTPResponse, key: String) throws -> NativeAIAccountFacts {
-        _ = try requireSuccess(response)
+        _ = try parseCatalog(response)
         return .init(suffix: Self.suffix(key))
     }
 
     func failure(status: Int, body: [String: Any]) -> NativeAIFailure {
         let error = body["error"] as? [String: Any]
         let code = [error?["code"], error?["type"]].compactMap { $0 as? String }.joined(separator: " ")
+        if provider == .chatGPTPlan, let failure = Self.planErrors[error?["code"] as? String ?? ""] { return failure }
         switch status {
         case 401: return .keyRejected
         case 403: return .permissionDenied
@@ -99,6 +142,14 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
         default: return .serverError
         }
     }
+
+    private static let planErrors: [String: NativeAIFailure] = [
+        "subscription_sharing_usage_limit_exceeded": .spendLimit,
+        "subscription_sharing_usage_unavailable": .overloaded,
+        "subscription_sharing_user_unavailable": .overloaded,
+        "subscription_sharing_user_not_eligible": .permissionDenied,
+        "subscription_sharing_unsupported_capability": .requestRejected,
+    ]
 
     private static func limit(_ code: String) -> NativeAIFailure {
         if code.contains("insufficient_quota") || code.contains("credit_balance") { return .creditExhausted }

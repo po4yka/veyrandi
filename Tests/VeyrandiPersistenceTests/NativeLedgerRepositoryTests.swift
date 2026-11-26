@@ -32,7 +32,7 @@ struct NativeLedgerRepositoryTests {
             try book.balance(for: fixture.destinationOpening.accountUnit, asOf: fixture.day).basis
                 == .anchored(Money("200", currency: .eur)))
         #expect(
-            try book.activity(in: .init(start: fixture.day, end: fixture.day)).totals.first?.netSpending
+            try book.grossActivity(in: .init(start: fixture.day, end: fixture.day)).totals.first?.netSpending
                 == Money("2", currency: .eur))
         let repeated = try await reopened.commit(
             transfer, expectedBasis: transferBasis,

@@ -1,5 +1,7 @@
+import Darwin
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
@@ -78,3 +80,110 @@ struct VeyrandiCLITests {
         return try #require(value as? [[String: Any]])
     }
 }
+
+#if os(macOS)
+    private final class CLIProductLocator {}
+
+    private struct CLIWriter {
+        let process: Process
+        let input: Pipe
+        let errors: Pipe
+        let bytes: Data
+        let accountID: EntityID<Account>
+    }
+
+    extension VeyrandiCLITests {
+        @Test func deletionStopsACommitFromAProcessThatAlreadyOpenedTheLedger() async throws {
+            let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let (ledger, book) = try Book.open(folder)
+            let read = try await ledger.read(spaceID: book.spaceID)
+            let owner = try LocalIdentity(id: read.basis.principal, displayName: "Local owner")
+            let registry = try SwiftDataLocalDataRegistry(
+                rootURL: folder, currentLedgerURL: folder.appending(path: "ledger.sqlite"),
+                currentSpaceID: book.spaceID,
+                owner: owner, cleanupObserver: { _ in throw CocoaError(.fileWriteNoPermission) })
+            let review = try await registry.prepareDeletion(source: read.basis, replacementSpaceID: nil)
+            let account = try Account(
+                metadata: .init(spaceID: book.spaceID, createdAt: Date()), name: "Late", type: .bank)
+            let command = try LedgerCommand(
+                identity: .init(payloadDigest: "late"), operations: [.account(account)], authorDeviceID: UUID())
+
+            let process = Process(), input = Pipe(), errors = Pipe()
+            let products = Bundle(for: CLIProductLocator.self).bundleURL.deletingLastPathComponent()
+            process.executableURL = products.appending(path: "veyrandi")
+            process.arguments = ["commit", "--book", folder.path]
+            process.standardInput = input
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = errors
+            let probe = dup(input.fileHandleForReading.fileDescriptor)
+            try #require(probe >= 0)
+            defer { close(probe) }
+            try input.fileHandleForWriting.write(contentsOf: Data([0x20]))
+            try process.run()
+            defer { if process.isRunning { process.terminate() } }
+            var pending = pollfd(fd: probe, events: Int16(POLLIN), revents: 0)
+            let deadline = ContinuousClock.now + .seconds(15)
+            while poll(&pending, 1, 0) > 0 && ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try #require(
+                poll(&pending, 1, 0) == 0, "The writer reads stdin after it opens the book and reads its basis.")
+            #expect(try await registry.delete(review, at: Date()).cleanup == .deferred)
+            try input.fileHandleForWriting.write(contentsOf: NativeLedgerJSON.encode(command))
+            try input.fileHandleForWriting.close()
+            process.waitUntilExit()
+            let message = try #require(
+                String(bytes: errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8))
+            #expect(process.terminationStatus != 0 && message.contains("retired local book"))
+        }
+
+        @Test("Every commit acknowledged by concurrent CLI processes survives reopening")
+        func concurrentProcessesKeepAllAcceptedAccounts() async throws {
+            let products = Bundle(for: CLIProductLocator.self).bundleURL.deletingLastPathComponent()
+            let executable = products.appending(path: "veyrandi")
+            let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let (repository, identity) = try Book.open(folder)
+            _ = try await repository.read(spaceID: identity.spaceID)
+            let metadata = try RecordMetadata(spaceID: identity.spaceID, createdAt: Date())
+            var writers: [CLIWriter] = []
+            for index in 0..<4 {
+                let account = try Account(metadata: metadata, name: "Synthetic \(index)", type: .bank)
+                let command = try LedgerCommand(
+                    identity: .init(payloadDigest: "parallel-\(index)"), operations: [.account(account)],
+                    authorDeviceID: UUID())
+                let process = Process()
+                process.executableURL = executable
+                process.arguments = ["commit", "--book", folder.path]
+                let input = Pipe(), errors = Pipe()
+                process.standardInput = input
+                process.standardOutput = FileHandle.nullDevice
+                process.standardError = errors
+                try process.run()
+                writers.append(
+                    .init(
+                        process: process, input: input, errors: errors, bytes: try NativeLedgerJSON.encode(command),
+                        accountID: account.id))
+            }
+            for writer in writers {
+                try writer.input.fileHandleForWriting.write(contentsOf: writer.bytes)
+                try writer.input.fileHandleForWriting.close()
+            }
+            var accepted: Set<EntityID<Account>> = []
+            for writer in writers {
+                writer.process.waitUntilExit()
+                if writer.process.terminationStatus == 0 {
+                    accepted.insert(writer.accountID)
+                } else {
+                    let error = try #require(
+                        String(bytes: writer.errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8))
+                    #expect(error.localizedCaseInsensitiveContains("conflict"))
+                }
+            }
+            #expect(!accepted.isEmpty)
+            let reopened = try Book.open(folder).0
+            #expect(try await Set(reopened.read(spaceID: identity.spaceID).ledger.accounts.map(\.id)) == accepted)
+        }
+    }
+#endif

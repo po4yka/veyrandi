@@ -52,11 +52,11 @@ struct NativePlanRefusalTests {
         var life = NativeLifeBook()
         life.plans = [target]
         let payments = NativePlanRecords.candidates(
-            plan: target, book: life, read: ledger, role: .payment, today: fixture.day)
+            plan: target, book: life, read: ledger, stage: nil, role: .payment, today: fixture.day)
         #expect(payments.map(\.event) == [partial.id], "A record that is fully linked is not offered again.")
         let outcomes = NativePlanRecords.candidates(
-            plan: target, book: life, read: ledger, role: .depositRetained, today: fixture.day)
-        #expect(Set(outcomes.map(\.event)) == [whole.id, partial.id], "A deposit outcome can name any record.")
+            plan: target, book: life, read: ledger, stage: nil, role: .depositRetained, today: fixture.day)
+        #expect(outcomes.isEmpty, "An ordinary expense cannot settle a deposit.")
     }
 
     @Test func aDepositOutcomeNeedsARefundableStage() throws {

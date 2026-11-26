@@ -22,8 +22,8 @@ private actor LimitStore: NativeAIPreferencesStore {
         return .init(monthlyLimitUSD: limit)
     }
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { value }
-    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { nil }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) {}
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? { nil }
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog { catalog }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? {
         guard month == NativeAIUsageMonth(november15), let charge = spent[provider] else { return nil }
         var total = NativeAIUsageTotal()
@@ -54,13 +54,18 @@ private actor ScriptedService: NativeAIService {
         return .init(json: Data("{}".utf8), returnedModel: request.model, usage: usage)
     }
     func countInputTokens(_ request: NativeAIStructuredRequest, provider: NativeAIProvider) -> Int? { nil }
-    func connect(key: String, provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
-    func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
-    func removeKey(_ provider: NativeAIProvider) {}
-    func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
-        .init(provider: provider, models: [], fetchedAt: instant)
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) -> NativeAIAccountFacts {
+        .init(suffix: "1234")
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts { .init(suffix: "oaut") }
+    func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
+    func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) {}
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
+        .init(provider: provider, models: [], fetchedAt: instant, credentialHandle: handle)
+    }
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
+        .init(suffix: "oaut")
+    }
 }
 
 private let request = NativeAIStructuredRequest(

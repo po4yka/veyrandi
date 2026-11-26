@@ -25,6 +25,7 @@ public struct ForecastRecords: Hashable, Sendable {
     public var accounts: [Account] = []
     public var units: [AccountUnit] = []
     public var startingBalances: [ScopedReference<AccountUnit>: BalanceBasis] = [:]
+    public var futureOpenings: [ScopedReference<AccountUnit>: AccountOpening] = [:]
     public var events: [LedgerEvent] = []
     public var obligations: [Obligation] = []
     public var coverage: [PaidCoverage] = []
@@ -34,7 +35,13 @@ public struct ForecastRecords: Hashable, Sendable {
 
     public init() {}
 
-    func validate(spaceID: SpaceID) throws {
+    func hasBalance(_ unit: ScopedReference<AccountUnit>, on day: FinancialDate) -> Bool {
+        if let opening = futureOpenings[unit] { return opening.date <= day }
+        if case .anchored = startingBalances[unit] { return true }
+        return false
+    }
+
+    func validate(spaceID: SpaceID, cutoff: FinancialDate) throws {
         try PlanningValidation.unique(accounts.map(\.id))
         try AccountUnit.validateUnique(units)
         try PlanningValidation.unique(events.map(\.id))
@@ -49,6 +56,18 @@ public struct ForecastRecords: Hashable, Sendable {
         let accountIDs = Set(accounts.map(\.id))
         guard units.allSatisfy({ accountIDs.contains($0.account.id) }) else {
             throw DomainValidationError.missingReference("forecast unit account")
+        }
+        let unitIndex = Dictionary(uniqueKeysWithValues: units.map { ($0.id, $0) })
+        try PlanningValidation.unique(futureOpenings.values.map(\.id))
+        for (reference, opening) in futureOpenings {
+            try opening.metadata.require(spaceID: spaceID)
+            guard opening.accountUnit == reference, let unit = unitIndex[reference.id] else {
+                throw DomainValidationError.missingReference("forecast opening unit")
+            }
+            guard opening.date > cutoff, opening.metadata.state.hasFinancialEffect,
+                unit.metadata.state.hasFinancialEffect, startingBalances[reference] == .unknownBeforeOpening
+            else { throw DomainValidationError.invalidState("forecast opening basis") }
+            try opening.amount.require(currency: unit.currency)
         }
         for reference in startingBalances.keys { try reference.require(spaceID: spaceID) }
         for reference in settlements.keys { try reference.require(spaceID: spaceID) }
@@ -74,7 +93,7 @@ public struct ForecastRead: Hashable, Sendable {
         let floor = balanceFloor ?? Money(.zero, currency: reportingCurrency)
         try floor.require(currency: reportingCurrency)
         try floor.requireEntryPrecision()
-        try records.validate(spaceID: basis.spaceID)
+        try records.validate(spaceID: basis.spaceID, cutoff: cutoff)
         guard records.rates.allSatisfy({ $0.provenance.date <= cutoff }) else {
             throw DomainValidationError.outOfRange("future forecast rate")
         }

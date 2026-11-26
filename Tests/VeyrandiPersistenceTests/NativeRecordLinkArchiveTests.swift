@@ -70,10 +70,22 @@ struct NativeRecordLinkArchiveTests {
         #expect(classified.map(\.amount) == [try Money("60", currency: .eur)])
 
         let restored = try LedgerRestore.rebuild(book, destination: SpaceID()).book
-        let refund = try #require(restored.events.first { $0.content.annotations.settles != nil })
-        let restoredPurchase = try #require(restored.events.first { $0.content.classifications.count == 2 })
-        #expect(restoredPurchase.content.classifications.map(\.note) == ["Groceries", nil])
-        #expect(refund.content.annotations.settles?.spaceID == restored.spaceID)
-        #expect(restored.events.contains { $0.id == refund.content.annotations.settles?.id })
+        let restoredPurchase = try #require(restored.events.first { $0.components.contains { $0.purpose == .expense } })
+        let refund = try #require(restored.linkedRecords(of: restoredPurchase.id).first)
+        let purchaseComponent = try #require(restoredPurchase.components.first)
+        let refundComponent = try #require(refund.components.first)
+        let links = refund.content.annotations.refundLinks
+        #expect(links.count == 1)
+        let allocation = try #require(links.first)
+        #expect(allocation.metadata.spaceID == restored.spaceID)
+        #expect(allocation.refund == .init(spaceID: restored.spaceID, id: refundComponent.id))
+        #expect(allocation.purchase == .init(spaceID: restored.spaceID, id: purchaseComponent.id))
+        #expect(allocation.amount == (try Money("10", currency: .eur)))
+        #expect(allocation.allocation.coverageBasis?.purchaseMoney == allocation.amount)
+        let purchaseParts = restoredPurchase.content.classifications
+        #expect(purchaseParts.map(\.note) == ["Groceries", nil])
+        let refundParts = refund.content.classifications
+        #expect(refundParts.map(\.category) == purchaseParts.map(\.category))
+        #expect(refundParts.map(\.amount) == (try [Money("5.83", currency: .eur), Money("4.17", currency: .eur)]))
     }
 }

@@ -37,6 +37,21 @@ extension NativeCapitalTests {
         XCTAssertTrue(statement.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["€480.50"].firstMatch.waitForExistence(timeout: shellTimeout))
 
+        more.tap(); app.buttons["Reconcile"].firstMatch.tap()
+        let history = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.account.reconciliation."))
+        XCTAssertTrue(history.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(history.count, 1)
+        statement.tap(); statement.typeText("480.50")
+        let done = app.buttons["native.account.reconcile.save"]
+        XCTAssertEqual(done.label, "Done")
+        done.tap()
+        XCTAssertTrue(statement.waitForNonExistence(timeout: shellTimeout))
+        more.tap(); app.buttons["Reconcile"].firstMatch.tap()
+        XCTAssertTrue(history.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(history.count, 2)
+        app.buttons["Cancel"].firstMatch.tap()
+
         more.tap(); app.buttons["Include in totals"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Not in totals"].firstMatch.waitForExistence(timeout: shellTimeout))
 

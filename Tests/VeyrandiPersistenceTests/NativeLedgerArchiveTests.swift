@@ -101,3 +101,61 @@ struct NativeLedgerArchiveTests {
         #expect(try LedgerArchive.decode(bytes, spaceID: fixture.space) == book)
     }
 }
+
+struct NativeStatementComparisonTests {
+    @Test func matchingAndAdjustedStatementsSurviveReopeningReplayAndRestore() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let fixture = try NativeLedgerFixture()
+        func repository() throws -> SwiftDataLedgerRepository {
+            try .init(
+                storeURL: folder.appendingPathComponent("ledger"), spaceID: fixture.space, localOwner: fixture.owner)
+        }
+        let first = try repository()
+        let prepared = try await first.commit(
+            fixture.setup(), expectedBasis: first.read(spaceID: fixture.space).basis, at: fixture.instant
+        ).read
+        let unit = fixture.sourceOpening.accountUnit
+        func review(_ statement: Money, book: LedgerBook) throws -> LedgerCommand {
+            try NativeAccountManagement.reconcile(
+                unit, asOf: fixture.day, statement: statement, book: book, deviceID: fixture.device,
+                operationID: UUID(), at: fixture.instant
+            ).command
+        }
+        let equal = try review(fixture.sourceOpening.amount, book: prepared.ledger)
+        let adjusted = try Money("234.56", currency: .eur)
+        let stale = try review(adjusted, book: prepared.ledger)
+        let matched = try await first.commit(equal, expectedBasis: prepared.basis, at: fixture.instant).read
+        #expect(try matched.ledger.reconciliations.first?.difference.isZero == true)
+        #expect(matched.ledger.events.isEmpty)
+        #expect(throws: DomainValidationError.conflict) {
+            try matched.ledger.applying(stale, at: fixture.instant)
+        }
+        let change = try review(adjusted, book: matched.ledger)
+        let accepted = try await first.commit(change, expectedBasis: matched.basis, at: fixture.instant).read
+        let reopened = try repository()
+        let replay = try await reopened.commit(change, expectedBasis: matched.basis, at: fixture.instant)
+        #expect(replay.application.replayed)
+        #expect(replay.read == accepted)
+        #expect(accepted.ledger.reconciliations.count == 2)
+        let checked = try #require(accepted.ledger.reconciliations.last)
+        #expect(checked.basis.ledgerGeneration == matched.basis.storeGeneration)
+        #expect(checked.adjustment?.id == accepted.ledger.events.first?.id)
+        #expect(checked.statement == adjusted && checked.ledger == fixture.sourceOpening.amount)
+        #expect(throws: DomainValidationError.missingReference("reconciliation adjustment")) {
+            try LedgerBook(
+                spaceID: fixture.space, accounts: accepted.ledger.accounts, units: accepted.ledger.units,
+                openings: accepted.ledger.openings, reconciliations: [checked])
+        }
+        try await reopened.requireRebuildable(spaceID: fixture.space)
+        let restored = try LedgerRestore.rebuild(
+            LedgerArchive.decode(LedgerArchive.encode(accepted.ledger), spaceID: fixture.space), destination: .init())
+        let restoredRecord = try #require(restored.book.reconciliations.last)
+        #expect(restoredRecord.accountUnit == (try restored.reference(for: unit)))
+        #expect(restoredRecord.ledger == checked.ledger && restoredRecord.statement == checked.statement)
+        #expect(restoredRecord.basis.ledgerGeneration == checked.basis.ledgerGeneration)
+        #expect(restoredRecord.cutoff == checked.cutoff)
+        #expect(restoredRecord.adjustment?.id == restored.book.events.first?.id)
+    }
+}

@@ -32,7 +32,8 @@
                     }
                 }
                 LabeledContent {
-                    Text.shell("Supported").foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(provider == .chatGPTPlan ? "Checked when you send" : "Supported")
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Structured output")
                 }
@@ -46,7 +47,7 @@
                     Text.shell("Context capacity")
                 }
                 .accessibilityIdentifier("native.ai.modelDetail.context")
-                price
+                if provider != .chatGPTPlan { price }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if let catalog {
@@ -68,7 +69,9 @@
 
         private var useSection: some View {
             Section {
-                if selected {
+                if session.blocker(provider, model: model.id) == .limitUnchecked {
+                    NativeAIFailureText(failure: .limitUnchecked)
+                } else if selected {
                     Label {
                         Text.shell("This model is in use")
                     } icon: {
@@ -78,13 +81,12 @@
                 } else {
                     Button {
                         Task {
-                            await session.chooseModel(model.id, for: provider)
-                            dismiss()
+                            if await session.chooseModel(model.id, for: provider) { dismiss() }
                         }
                     } label: {
                         Text.shell("Use this model")
                     }
-                    .disabled(session.busy != nil)
+                    .disabled(session.busy != nil || session.blocker(provider, model: model.id) != nil)
                     .accessibilityIdentifier("native.ai.modelDetail.use")
                 }
             }
@@ -99,7 +101,7 @@
         var body: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: provider.name).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: provider.recipientName).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Recipient")
                 }
@@ -112,8 +114,14 @@
                     .accessibilityIdentifier("native.ai.upstream")
                 }
                 LabeledContent {
-                    Text.shell(provider == .openRouter ? "Your OpenRouter account" : "Your API account")
-                        .foregroundStyle(Lumen.secondaryInk)
+                    Group {
+                        if provider == .chatGPTPlan {
+                            Text.shell("Your ChatGPT plan")
+                        } else {
+                            Text.shell(provider == .openRouter ? "Your OpenRouter account" : "Your API account")
+                        }
+                    }
+                    .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Paid by")
                 }

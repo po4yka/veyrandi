@@ -7,7 +7,7 @@ public enum NativeSpaceRole: String, Hashable, Sendable, Codable, CaseIterable {
     public var permissions: Set<SpacePermission> {
         switch self {
         case .owner: Set(SpacePermission.allCases)
-        case .editor: [.read, .create, .edit, .delete]
+        case .editor: [.read, .create, .edit, .delete, .restoreEvent]
         case .viewer: [.read]
         }
     }
@@ -19,6 +19,12 @@ public enum NativeSpaceAccessError: Error, Hashable, Sendable {
     case notAllowed
     case accessEnded
     case accessUnknown
+}
+
+public struct NativeSharedZone: Hashable, Sendable, Codable {
+    public let owner: String
+    public let name: String
+    public init(owner: String, name: String) { self.owner = owner; self.name = name }
 }
 
 public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
@@ -37,7 +43,7 @@ public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
     public let memberID: UUID
     public let identityID: UUID
     public let issuedAt: Date
-    public let zoneOwner: String?
+    public let sharedZone: NativeSharedZone?
     public let invitationID: UUID?
     public var role: NativeSpaceRole
     public var standing: Standing
@@ -46,14 +52,15 @@ public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
     public var rotationPending: Bool
 
     public init(
-        spaceID: SpaceID, role: NativeSpaceRole, issuedAt: Date, zoneOwner: String? = nil, invitationID: UUID? = nil,
+        spaceID: SpaceID, role: NativeSpaceRole, issuedAt: Date, sharedZone: NativeSharedZone? = nil,
+        invitationID: UUID? = nil,
         memberID: UUID = UUID(), identityID: UUID = UUID()
     ) {
         spaceUUID = spaceID.rawValue
         self.memberID = memberID
         self.identityID = identityID
         self.issuedAt = issuedAt
-        self.zoneOwner = zoneOwner
+        self.sharedZone = sharedZone
         self.invitationID = invitationID
         self.role = role
         standing = .active
@@ -62,7 +69,7 @@ public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
     }
 
     public var spaceID: SpaceID { SpaceID(spaceUUID) }
-    public var isMember: Bool { zoneOwner != nil }
+    public var isMember: Bool { sharedZone != nil }
     public var canWrite: Bool { standing == .active && role != .viewer }
 
     func grant() throws -> (member: SpaceMember, grant: RoleGrant, revision: AccessRevision) {
@@ -92,10 +99,17 @@ public protocol NativeSpaceAccessStore: Sendable {
 
 public extension NativeSpaceAccessStore {
     func require(_ permission: SpacePermission, spaceID: SpaceID, at instant: Date) throws {
+        try require([permission], spaceID: spaceID, at: instant)
+    }
+
+    func require(_ permissions: Set<SpacePermission>, spaceID: SpaceID, at instant: Date) throws {
         let record: NativeSpaceAccessRecord?
         do { record = try read(spaceID: spaceID) } catch { throw NativeSpaceAccessError.accessUnknown }
         guard let record else { return }
         guard record.standing == .active else { throw NativeSpaceAccessError.accessEnded }
-        guard record.allows(permission, at: instant) else { throw NativeSpaceAccessError.notAllowed }
+        guard record.spaceID == spaceID else { throw NativeSpaceAccessError.accessUnknown }
+        guard !permissions.isEmpty, permissions.allSatisfy({ record.allows($0, at: instant) }) else {
+            throw NativeSpaceAccessError.notAllowed
+        }
     }
 }

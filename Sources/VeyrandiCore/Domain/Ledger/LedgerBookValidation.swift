@@ -1,5 +1,5 @@
 extension LedgerBook {
-    func validateRead() throws {
+    func validateRead() throws -> LedgerAmountBounds {
         try validateCatalog()
         try validateSubscriptions()
         try validateRepeatingPayments()
@@ -9,6 +9,8 @@ extension LedgerBook {
         try validateExecution()
         try requireUnique(accounts.map(\.id))
         try AccountUnit.validateUnique(units)
+        try validateReconciliations()
+        try validateRefundPurchases()
         try requireUnique(openings.map(\.id))
         try requireUnique(events.map(\.id))
         try requireUnique(events.compactMap { $0.metadata.state.hasFinancialEffect ? $0.bankImportRow : nil })
@@ -17,28 +19,13 @@ extension LedgerBook {
         try requireUniqueBilateralSides()
         try validateBalancedDebtAccounts()
         try validateCurrencies()
-        try validateRepresentableTotals()
-        try validateDepositSettlements()
-    }
-
-    private func validateRepresentableTotals() throws {
-        var unitBounds: [EntityID<AccountUnit>: Money] = [:]
-        var componentTotals: [Currency: Money] = [:]
-        func addMagnitude(_ amount: Money, to unit: EntityID<AccountUnit>) throws {
-            let magnitude = amount.isNegative ? try amount.negated() : amount
-            unitBounds[unit] = try (unitBounds[unit] ?? Money(.zero, currency: amount.currency)).adding(magnitude)
-        }
+        var bounds = LedgerAmountBounds()
         for opening in openings where opening.metadata.state.hasFinancialEffect {
-            try addMagnitude(opening.amount, to: opening.accountUnit.id)
+            try bounds.add(opening.amount, to: opening.accountUnit.id)
         }
-        for event in events where event.metadata.state.hasFinancialEffect {
-            for movement in event.movements { try addMagnitude(movement.amount, to: movement.accountUnit.id) }
-            for component in event.components {
-                let currency = component.amount.currency
-                componentTotals[currency] = try (componentTotals[currency] ?? Money(.zero, currency: currency))
-                    .adding(component.amount)
-            }
-        }
+        for event in events where event.metadata.state.hasFinancialEffect { try bounds.add(event) }
+        try validateDepositSettlements()
+        return bounds
     }
 
     private func validateUnitsAndAnchors() throws {

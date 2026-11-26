@@ -30,6 +30,7 @@ struct NativeLocalRegistryBootstrapTests {
         #expect(try await registry.read() == registered)
         let deletion = try await registry.prepareDeletion(source: source.basis, replacementSpaceID: nil)
         let deleted = try await registry.delete(deletion, at: Date())
+        #expect(deleted.cleanup == .complete)
         let reopened = try SwiftDataLocalDataRegistry(
             rootURL: root, currentLedgerURL: url, currentSpaceID: space, owner: owner)
         #expect(try await reopened.read() == deleted.registry)

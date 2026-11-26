@@ -137,6 +137,7 @@
     }
 
     struct NativeConversationRequestReview: View {
+        @Environment(\.nativeAISettingsSession) private var settings
         let prepared: NativeAnalysisPrepared
         let pricing: NativeAIPricing?
         let send: () -> Void
@@ -172,6 +173,7 @@
                 }
             }
             .interactiveDismissDisabled()
+            .task { if prepared.model.provider == .chatGPTPlan { await settings?.loadPlanAccount() } }
             .accessibilityIdentifier("native.analysis.prepared")
         }
 
@@ -179,18 +181,30 @@
             if let provider = prepared.model.provider {
                 Section {
                     LabeledContent {
-                        Text(verbatim: provider.name + " · " + prepared.model.modelID).foregroundStyle(
+                        Text(verbatim: provider.recipientName + " · " + prepared.model.modelID).foregroundStyle(
                             Lumen.secondaryInk)
                     } label: {
                         Text.shell("Recipient")
                     }
                     LabeledContent {
-                        Text.shell("Your own account").foregroundStyle(Lumen.secondaryInk)
+                        Text.shell(provider == .chatGPTPlan ? "Your ChatGPT plan" : "Your own account")
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Paid by")
                     }
-                    NativeAIEstimateText(
-                        pricing: pricing, inputBytes: prepared.conversationInput.estimateBytes ?? 0)
+                    if provider == .chatGPTPlan, let account = settings?.planAccount,
+                        account.handle == prepared.model.keyHandle
+                    {
+                        LabeledContent {
+                            Text(verbatim: account.label).privacySensitive()
+                        } label: {
+                            Text.shell("ChatGPT account")
+                        }
+                    }
+                    if provider != .chatGPTPlan {
+                        NativeAIEstimateText(
+                            pricing: pricing, inputBytes: prepared.conversationInput.estimateBytes ?? 0)
+                    }
                 } header: {
                     Text.shell("Where it goes")
                 }

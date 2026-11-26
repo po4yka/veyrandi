@@ -11,13 +11,32 @@ final class StoredCurrencyPreferences {
     init(contents: Data) { id = "currency"; self.contents = contents }
 }
 
+@Model
+final class StoredManualRate {
+    @Attribute(.unique) var id: UUID
+    var position: Int
+    var contents: Data
+
+    init(_ fact: NativeManualRateFact, position: Int) throws {
+        id = fact.basis.id.rawValue
+        self.position = position
+        contents = try JSONEncoder().encode(NativeCurrencyWirePreferences.Fact(fact))
+    }
+
+    func fact() throws -> NativeManualRateFact {
+        let fact = try JSONDecoder().decode(NativeCurrencyWirePreferences.Fact.self, from: contents).value()
+        guard fact.basis.id.rawValue == id else { throw LedgerPersistenceError.invalidArchive }
+        return fact
+    }
+}
+
 public actor SwiftDataCurrencyStore: NativeCurrencyStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
 
     public init(storeURL: URL, storageAllowsSave: Bool = true) throws {
         gate = LedgerStoreGate.forStore(storeURL)
-        let schema = Schema([StoredCurrencyPreferences.self])
+        let schema = Schema([StoredCurrencyPreferences.self, StoredManualRate.self])
         let configuration = ModelConfiguration(
             "CurrencyPreferences", schema: schema, url: storeURL, allowsSave: storageAllowsSave,
             cloudKitDatabase: .none)
@@ -58,6 +77,7 @@ public actor SwiftDataCurrencyStore: NativeCurrencyStore {
             let accepted = try NativeCurrencyPreferences(
                 reportingCurrency: current.value.reportingCurrency, facts: current.value.facts + [fact],
                 feedState: current.value.feedState, revision: expectedRevision.advanced())
+            context.insert(try StoredManualRate(fact, position: current.value.facts.count))
             try save(accepted, row: current.row, context: context)
             return accepted
         }
@@ -87,8 +107,8 @@ public actor SwiftDataCurrencyStore: NativeCurrencyStore {
     private func save(
         _ value: NativeCurrencyPreferences, row: StoredCurrencyPreferences?, context: ModelContext
     ) throws {
-        let wire = NativeCurrencyWirePreferences(value)
-        guard try wire.value() == value else { throw LedgerPersistenceError.invalidArchive }
+        let wire = NativeCurrencyWirePreferences(value, includeFacts: false)
+        guard try wire.value(facts: value.facts) == value else { throw LedgerPersistenceError.invalidArchive }
         let bytes = try JSONEncoder().encode(wire)
         if let row { row.contents = bytes } else { context.insert(StoredCurrencyPreferences(contents: bytes)) }
         do { try Task.checkCancellation(); try context.save() } catch { context.rollback(); throw error }
@@ -99,8 +119,20 @@ public actor SwiftDataCurrencyStore: NativeCurrencyStore {
     ) {
         let rows = try context.fetch(FetchDescriptor<StoredCurrencyPreferences>())
         guard rows.count <= 1 else { throw LedgerPersistenceError.invalidArchive }
-        guard let row = rows.first else { return (try .init(), nil) }
+        guard let row = rows.first else {
+            guard try context.fetchCount(FetchDescriptor<StoredManualRate>()) == 0 else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            return (try .init(), nil)
+        }
         guard row.id == "currency" else { throw LedgerPersistenceError.invalidArchive }
-        return (try JSONDecoder().decode(NativeCurrencyWirePreferences.self, from: row.contents).value(), row)
+        let header = try JSONDecoder().decode(NativeCurrencyWirePreferences.self, from: row.contents)
+        guard header.facts.isEmpty else { throw LedgerPersistenceError.invalidArchive }
+        let records = try context.fetch(FetchDescriptor<StoredManualRate>(sortBy: [SortDescriptor(\.position)]))
+        let facts = try records.enumerated().map { index, record in
+            guard record.position == index else { throw LedgerPersistenceError.invalidArchive }
+            return try record.fact()
+        }
+        return (try header.value(facts: facts), row)
     }
 }

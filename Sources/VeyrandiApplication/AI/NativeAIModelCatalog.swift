@@ -22,15 +22,24 @@ public struct NativeAIModelCatalog: Hashable, Sendable, Codable {
     public static let freshness: TimeInterval = 7 * 24 * 60 * 60
     public let provider: NativeAIProvider
     public let models: [NativeAIModelDescriptor]
+    public let credentialHandle: UUID
     public let fetchedAt: Date
 
-    public init(provider: NativeAIProvider, models: [NativeAIModelDescriptor], fetchedAt: Date) {
+    public init(
+        provider: NativeAIProvider, models: [NativeAIModelDescriptor], fetchedAt: Date, credentialHandle: UUID
+    ) {
+        self.credentialHandle = credentialHandle
         self.provider = provider
-        self.models = models.sorted { $0.id < $1.id }
+        self.models = provider == .chatGPTPlan ? models : models.sorted { $0.id < $1.id }
         self.fetchedAt = fetchedAt
     }
 
     public func isStale(at instant: Date) -> Bool { instant.timeIntervalSince(fetchedAt) > Self.freshness }
+
+    public func canEnforceLimit(_ limit: Decimal?, for model: String) -> Bool {
+        provider == .chatGPTPlan || limit == nil
+            || NativeAIPriceList.pricing(provider: provider, model: model, catalog: self) != nil
+    }
 
     public var defaultModel: String? {
         provider.defaultModel.flatMap { id in models.contains { $0.id == id } ? id : nil }

@@ -1,0 +1,127 @@
+import XCTest
+
+@MainActor
+final class MacLedgerWindowTests: XCTestCase {
+    func testExpenseAcrossWindowsAndRelaunch() {
+        let app = launchBook()
+        let overview = app.windows[app.windows.firstMatch.identifier]
+        createAccount(in: overview)
+        let balance = overview.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 6))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+
+        app.activate()
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["New Veyrandi Window"].click()
+        let otherWindows = app.windows.matching(NSPredicate(format: "identifier != %@", overview.identifier))
+        XCTAssertTrue(otherWindows.firstMatch.waitForExistence(timeout: 5))
+        let journal = app.windows[otherWindows.firstMatch.identifier]
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["New expense"].click()
+        enterExpense(in: journal, app: app)
+        XCTAssertTrue(journal.staticTexts["Train ticket"].waitForExistence(timeout: 6))
+        XCTAssertTrue(balance.valueDescription.contains("87.66"))
+
+        journal.buttons["Hide book"].click()
+        XCTAssertTrue(journal.buttons["Show book"].waitForExistence(timeout: 5))
+        XCTAssertFalse(balance.exists)
+        XCTAssertFalse(journal.staticTexts["Train ticket"].exists)
+        journal.buttons["Show book"].click()
+        XCTAssertTrue(balance.waitForExistence(timeout: 5))
+        let attachment = XCTAttachment(screenshot: journal.screenshot())
+        attachment.name = "Mac expense journal"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        app.terminate()
+        app.launch()
+        app.activate()
+        let window = app.windows.firstMatch
+        let reopened = window.staticTexts["accountBalance"]
+        XCTAssertTrue(reopened.waitForExistence(timeout: 8))
+        XCTAssertTrue(reopened.valueDescription.contains("87.66"))
+        window.staticTexts["Journal"].click()
+        XCTAssertTrue(window.staticTexts["Train ticket"].waitForExistence(timeout: 5))
+    }
+
+    func testSyncPanelOnLocalBuild() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        checkLocalSyncPanel(in: window)
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
+    }
+
+    private func launchBook() -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["VEYRANDI_MAC_TEST_BOOK"] = UUID().uuidString
+        app.launchArguments = [
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
+        ]
+        app.launch()
+        app.activate()
+        return app
+    }
+
+    private func checkLocalSyncPanel(in window: XCUIElement) {
+        let sync = window.buttons["iCloud sync"]
+        XCTAssertTrue(sync.waitForExistence(timeout: 12))
+        sync.click()
+        XCTAssertTrue(
+            window.staticTexts["This build needs an iCloud provisioning profile to sync."].waitForExistence(
+                timeout: 5))
+        XCTAssertFalse(window.buttons["Turn on iCloud sync"].exists)
+        let panel = XCTAttachment(screenshot: window.screenshot())
+        panel.name = "Mac sync without a provisioning profile"
+        panel.lifetime = .keepAlways
+        add(panel)
+        window.buttons["Done"].click()
+    }
+
+    private func createAccount(in window: XCUIElement) {
+        let name = window.textFields["accountName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 12))
+        name.click()
+        name.typeText("Travel")
+        let opening = window.textFields["amount"]
+        opening.click()
+        opening.typeText("100")
+        window.buttons["saveEntry"].click()
+    }
+
+    private func selectFieldContents(in app: XCUIApplication) {
+        app.menuBars.menuBarItems["Edit"].click()
+        app.menuItems["Select All"].click()
+    }
+
+    private func enterExpense(in window: XCUIElement, app: XCUIApplication) {
+        let input = window.textFields["amount"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        for invalid in ["0", "-1", "1.234"] {
+            input.click()
+            selectFieldContents(in: app)
+            app.typeText(invalid)
+            XCTAssertEqual(input.value as? String, invalid)
+            XCTAssertFalse(window.buttons["saveEntry"].isEnabled)
+        }
+        selectFieldContents(in: app)
+        app.typeText("12.34")
+        XCTAssertEqual(input.value as? String, "12.34")
+        let note = window.textFields["expenseNote"]
+        note.click()
+        app.typeText("Train ticket")
+        XCTAssertEqual(note.value as? String, "Train ticket")
+        XCUIApplication(bundleIdentifier: "com.apple.finder").activate()
+        XCTAssertTrue(note.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["accountBalance"].exists)
+        app.activate()
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        XCTAssertEqual(note.value as? String, "Train ticket")
+        window.buttons["saveEntry"].click()
+    }
+}
+
+extension XCUIElement {
+    fileprivate var valueDescription: String { (value as? String) ?? label }
+}

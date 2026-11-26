@@ -4,13 +4,29 @@ import VeyrandiCore
 
 @Suite("Ledger activity classification and manifest")
 struct LedgerActivityTests {
+    @Test("Report exclusion preserves the gross expense and its missing booking date")
+    func excludedExpense() throws {
+        let setup = try ActivitySetup()
+        let day = setup.day(3)
+        let event = try setup.event(.expense, "12.50", legs: [(setup.eur, "-12.50")], dates: setup.dates(day))
+        let excluded = try LedgerEvent(
+            id: event.id, metadata: event.metadata, dates: event.dates,
+            content: .init(
+                components: event.components, movements: event.movements,
+                annotations: .init(excludedFromReports: true)))
+        let book = try setup.book([excluded])
+        let range = try FinancialDateRange(start: day, end: day)
+        #expect(try book.grossActivity(in: range).totals.first?.expenses == Money("12.50", currency: .eur))
+        #expect(try book.grossActivity(in: range, dateBasis: .bankBooking).missingDateEvents.map(\.id) == [event.id])
+    }
+
     @Test("A component purpose and direction fall into one activity total", arguments: ClassificationRow.table)
     func classification(_ row: ClassificationRow) throws {
         let setup = try ActivitySetup()
         let day = setup.day(3)
         let amount = row.component ?? (row.signed.hasPrefix("-") ? String(row.signed.dropFirst()) : row.signed)
         let event = try setup.event(row.purpose, amount, legs: [(setup.eur, row.signed)], dates: setup.dates(day))
-        let activity = try setup.book([event]).activity(in: .init(start: day, end: day))
+        let activity = try setup.book([event]).grossActivity(in: .init(start: day, end: day))
         let total = try #require(activity.totals.first)
         #expect(activity.totals.count == 1)
         #expect(total.currency == .eur)
@@ -35,7 +51,7 @@ struct LedgerActivityTests {
             try setup.event(
                 .transferPrincipal, "20", legs: [(setup.eur, "-20"), (setup.otherEur, "20")], dates: setup.dates(day)),
         ]
-        let activity = try setup.book(events).activity(in: .init(start: day, end: day))
+        let activity = try setup.book(events).grossActivity(in: .init(start: day, end: day))
         let zero = try Money("0", currency: .eur)
         for total in activity.totals {
             #expect(total.expenses == zero)
@@ -54,7 +70,7 @@ struct LedgerActivityTests {
         let selected = [LedgerDateBasis.financial: 3, .eventLocal: 4, .bankBooking: 5, .bankValue: 6][basis] ?? 0
         for day in 3...6 {
             let range = try FinancialDateRange(start: setup.day(day), end: setup.day(day))
-            let activity = try book.activity(in: range, dateBasis: basis)
+            let activity = try book.grossActivity(in: range, dateBasis: basis)
             #expect(activity.includedEvents.map(\.id) == (day == selected ? [event.id] : []))
             #expect(activity.isComplete)
         }
@@ -67,7 +83,7 @@ struct LedgerActivityTests {
             try setup.event(.expense, "\($0)", legs: [(setup.eur, "-\($0)")], dates: setup.dates(setup.day($0)))
         }
         let range = try FinancialDateRange(start: setup.day(10), end: setup.day(12))
-        let activity = try setup.book(events).activity(in: range)
+        let activity = try setup.book(events).grossActivity(in: range)
         #expect(Set(activity.includedEvents.map(\.id)) == Set(events[1...3].map(\.id)))
         #expect(activity.totals.first?.expenses == (try Money("33", currency: .eur)))
     }
@@ -80,7 +96,7 @@ struct LedgerActivityTests {
             try setup.event(.expense, "20", legs: [(setup.usd, "-20")], dates: setup.dates(day), currency: .usd),
             try setup.event(.expense, "10", legs: [(setup.eur, "-10")], dates: setup.dates(day)),
         ]
-        let activity = try setup.book(events).activity(in: .init(start: day, end: day))
+        let activity = try setup.book(events).grossActivity(in: .init(start: day, end: day))
         #expect(activity.totals.map(\.currency) == [.eur, .usd])
         #expect(activity.totals.map(\.expenses) == [try Money("10", currency: .eur), try Money("20", currency: .usd)])
     }
@@ -99,7 +115,7 @@ struct LedgerActivityTests {
                 payloadDigest: "trash", expectedRevisions: [.init(target: target, revision: .initial)]),
             operations: [.trashEvents([trashed.id])], authorDeviceID: UUID())
         let removed = try book.applying(removal, at: Date(timeIntervalSince1970: 100)).book
-        let activity = try removed.activity(in: .init(start: day, end: day))
+        let activity = try removed.grossActivity(in: .init(start: day, end: day))
         #expect(activity.includedEvents.map(\.id) == [archived.id])
         #expect(activity.totals.first?.expenses == (try Money("10", currency: .eur)))
         #expect(Set(activity.inputs.map(\.reference.rawValue)) == Set([archived.id.rawValue, trashed.id.rawValue]))
@@ -112,10 +128,10 @@ struct LedgerActivityTests {
         let book = try setup.book([event])
         for period in [(3, 3), (20, 25)] {
             let range = try FinancialDateRange(start: setup.day(period.0), end: setup.day(period.1))
-            let booking = try book.activity(in: range, dateBasis: .bankBooking)
+            let booking = try book.grossActivity(in: range, dateBasis: .bankBooking)
             #expect(!booking.isComplete)
             #expect(booking.missingDateEvents.map(\.id) == [event.id])
-            #expect(try book.activity(in: range).isComplete)
+            #expect(try book.grossActivity(in: range).isComplete)
         }
     }
 
@@ -127,7 +143,7 @@ struct LedgerActivityTests {
         )
         let bare = try setup.event(.expense, "20", legs: [(setup.eur, "-20")], dates: setup.dates(setup.day(3)))
         let range = try FinancialDateRange(start: setup.day(1), end: setup.day(30))
-        let activity = try setup.book([full, bare]).activity(in: range, dateBasis: basis)
+        let activity = try setup.book([full, bare]).grossActivity(in: range, dateBasis: basis)
         let name = "\(basis.rawValue)Date"
         let fullDay = [LedgerDateBasis.financial: 3, .eventLocal: 4, .bankBooking: 5, .bankValue: 6][basis] ?? 0
         #expect(try manifestValues(activity, full) == [.date(name: name, value: setup.day(fullDay))])

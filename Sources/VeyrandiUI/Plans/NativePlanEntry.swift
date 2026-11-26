@@ -11,15 +11,15 @@
         let note: String
         let category: EntityID<VeyrandiCore.Category>?
 
-        init?(_ plan: NativePlan, book: LedgerBook?, hidden: Bool) {
-            guard let unpaid = try? NativePlanRecords.firstUnpaid(plan),
+        init?(_ plan: NativePlan, figures: NativePlanFigures, book: LedgerBook?, hidden: Bool) {
+            guard let unpaid = try? NativePlanRecords.firstUnpaid(plan, paidByStage: figures.paidByStage),
                 Self.unit(unpaid.left.currency, book: book) != nil
             else { return nil }
-            payment = .init(plan: plan.id, stage: unpaid.stage.id)
+            payment = .init(plan: plan.id, stage: unpaid.stage.id, refundable: unpaid.stage.refundable)
             amount = hidden ? nil : unpaid.left
             currency = unpaid.left.currency
             note = plan.name
-            category = plan.category
+            category = unpaid.stage.refundable ? nil : plan.category
         }
 
         static func unit(_ currency: Currency, book: LedgerBook?) -> ScopedReference<AccountUnit>? {
@@ -68,6 +68,7 @@
                 {
                     input.category = .init(spaceID: book.spaceID, id: category)
                 }
+                if payment?.refundable == true { input.category = nil }
                 input.planPayment = payment
             }
         }

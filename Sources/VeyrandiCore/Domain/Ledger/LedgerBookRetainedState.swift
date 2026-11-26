@@ -63,6 +63,11 @@ extension LedgerBook {
     }
 
     func validateExecution() throws {
+        let importedIDs = execution.importedReceipts.map(\.destinationResult.id.rawValue)
+        guard execution.purgedEventIDs.isDisjoint(with: events.map(\.id)),
+            execution.purgedOperationIDs.isDisjoint(with: journal.map(\.command.identity.operationID)),
+            execution.purgedOperationIDs.isDisjoint(with: importedIDs)
+        else { throw DomainValidationError.conflict }
         try validateReplayState()
         try validateImportedReceipts()
         let resultIDs = Set(journal.map(\.result.id) + execution.importedReceipts.map(\.destinationResult.id))
@@ -71,7 +76,8 @@ extension LedgerBook {
             try entry.group.metadata.require(spaceID: spaceID)
             let priorMembers = entry.group.members
             for prior in entry.priorEvents { try prior.metadata.require(spaceID: spaceID) }
-            guard resultIDs.contains(entry.group.removalCommand.id) else {
+            let removal = entry.group.removalCommand.id
+            guard resultIDs.contains(removal) || execution.purgedOperationIDs.contains(removal.rawValue) else {
                 throw DomainValidationError.missingReference("trash removal command")
             }
             let current = priorMembers.compactMap { member -> LedgerEvent? in
@@ -129,6 +135,7 @@ extension LedgerBook {
             case .account(let value): try value.metadata.require(spaceID: spaceID)
             case .unit(let value): try value.metadata.require(spaceID: spaceID)
             case .opening(let value): try value.metadata.require(spaceID: spaceID)
+            case .reconciliation(let value): try value.metadata.require(spaceID: spaceID)
             case .event(let value): try value.metadata.require(spaceID: spaceID)
             case .category, .tag, .place, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal,

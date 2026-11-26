@@ -15,6 +15,25 @@ struct NativeSyncPayloadWire: Codable {
             Self(format: currentFormat, command: .init(command), units: units.map(LedgerWireUnit.init)))
     }
 
+    static func requireConsistentReceipts(
+        local: [NativeSyncCommand], held: [NativeSyncCommand], incoming: [NativeSyncCommand]
+    ) throws {
+        var receipts = Dictionary(uniqueKeysWithValues: local.map { ($0.operationID, $0) })
+        for command in held + incoming {
+            guard let first = receipts[command.operationID] else {
+                receipts[command.operationID] = command
+                continue
+            }
+            guard first.order == command.order, first.committedAt == command.committedAt else {
+                throw NativeSyncError.operationConflict
+            }
+            if first.payload == command.payload { continue }
+            let firstCommand = try? decode(first.payload, known: [])
+            let nextCommand = try? decode(command.payload, known: [])
+            guard let firstCommand, firstCommand == nextCommand else { throw NativeSyncError.operationConflict }
+        }
+    }
+
     static func decode(_ data: Data, known: [AccountUnit]) throws -> LedgerCommand {
         let wire = try JSONDecoder().decode(Self.self, from: data)
         guard wire.format == currentFormat else { throw NativeSyncError.damaged }
