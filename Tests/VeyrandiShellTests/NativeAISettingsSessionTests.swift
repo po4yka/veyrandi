@@ -14,7 +14,9 @@ private actor MemoryPreferences: NativeAIPreferencesStore {
         value = next.withRevision(try expectedRevision.advanced())
         return value
     }
-    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { catalogs[provider] }
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? {
+        catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
+    }
     func saveCatalog(_ catalog: NativeAIModelCatalog) { catalogs[catalog.provider] = catalog }
     private var totals: [String: NativeAIUsageTotal] = [:]
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? {
@@ -41,11 +43,11 @@ private actor ScriptedService: NativeAIService {
     }
     func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
     func removeKey(_ provider: NativeAIProvider) { removed.append(provider) }
-    func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
         .init(
             provider: provider,
             models: ["gpt-6.1-terra", "gpt-6-astra"].map { .init(id: $0, displayName: $0) },
-            fetchedAt: instant)
+            fetchedAt: instant, credentialHandle: handle)
     }
     func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
         exchanged.append(code)

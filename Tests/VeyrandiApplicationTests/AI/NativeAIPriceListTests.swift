@@ -26,7 +26,7 @@ struct NativeAIPriceListTests {
         let catalog = NativeAIModelCatalog(
             provider: .openRouter,
             models: [.init(id: "a/b", displayName: "B", promptPriceUSD: "0.000002", completionPriceUSD: "0.00001")],
-            fetchedAt: fetched)
+            fetchedAt: fetched, credentialHandle: UUID())
         let listed = NativeAIPriceList.pricing(provider: .openRouter, model: "a/b", catalog: catalog)
         #expect(listed?.source == .modelList)
         #expect(listed?.listedAt == fetched)
@@ -87,7 +87,7 @@ private actor UsageStore: NativeAIPreferencesStore {
     private(set) var recorded: [NativeAIUsage] = []
     func read() -> NativeAIPreferences { .init() }
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { value }
-    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { nil }
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? { nil }
     func saveCatalog(_ catalog: NativeAIModelCatalog) {}
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {
@@ -106,8 +106,8 @@ private struct AnsweringService: NativeAIService {
     }
     func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
     func removeKey(_ provider: NativeAIProvider) {}
-    func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
-        .init(provider: provider, models: [], fetchedAt: instant)
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
+        .init(provider: provider, models: [], fetchedAt: instant, credentialHandle: handle)
     }
     func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
         .init(suffix: "1234")

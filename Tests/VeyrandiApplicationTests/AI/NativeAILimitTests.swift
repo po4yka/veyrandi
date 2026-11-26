@@ -22,7 +22,7 @@ private actor LimitStore: NativeAIPreferencesStore {
         return .init(monthlyLimitUSD: limit)
     }
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { value }
-    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { nil }
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? { nil }
     func saveCatalog(_ catalog: NativeAIModelCatalog) {}
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? {
         guard month == NativeAIUsageMonth(november15), let charge = spent[provider] else { return nil }
@@ -59,8 +59,8 @@ private actor ScriptedService: NativeAIService {
     }
     func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
     func removeKey(_ provider: NativeAIProvider) {}
-    func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
-        .init(provider: provider, models: [], fetchedAt: instant)
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
+        .init(provider: provider, models: [], fetchedAt: instant, credentialHandle: handle)
     }
     func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
         .init(suffix: "oaut")

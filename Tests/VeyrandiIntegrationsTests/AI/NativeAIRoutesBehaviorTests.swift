@@ -18,7 +18,9 @@ private actor RoutePreferences: NativeAIPreferencesStore {
         return value
     }
     func save(_ next: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { next }
-    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { catalogs[provider] }
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? {
+        catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
+    }
     func saveCatalog(_ catalog: NativeAIModelCatalog) { catalogs[catalog.provider] = catalog }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {}
@@ -60,9 +62,9 @@ private actor RecordingService: NativeAIService {
     }
     func account(_ provider: NativeAIProvider) throws -> NativeAIAccountFacts { throw NativeAIFailure.missingKey }
     func removeKey(_ provider: NativeAIProvider) {}
-    func catalog(_ provider: NativeAIProvider, at instant: Date) throws -> NativeAIModelCatalog {
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) throws -> NativeAIModelCatalog {
         catalogReads += 1
-        return .init(provider: provider, models: try list.get(), fetchedAt: instant)
+        return .init(provider: provider, models: try list.get(), fetchedAt: instant, credentialHandle: handle)
     }
     func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) throws -> NativeAIAccountFacts {
         throw NativeAIFailure.signInFailed
@@ -87,7 +89,7 @@ private let credential = NativeAICredentialStatus(
 private let anthropicCatalog = NativeAIModelCatalog(
     provider: .anthropic,
     models: [.init(id: "claude-haiku-5-5", displayName: "Claude Haiku 5.5", contextTokens: 200_000)],
-    fetchedAt: fetchedAt)
+    fetchedAt: fetchedAt, credentialHandle: credential.handle)
 
 private let openRouterCatalog = NativeAIModelCatalog(
     provider: .openRouter,
@@ -96,7 +98,7 @@ private let openRouterCatalog = NativeAIModelCatalog(
             id: "anthropic/claude-fable-5-1", displayName: "Claude Fable 5.1", requiresRetention: true,
             promptPriceUSD: "0.00001", completionPriceUSD: "0.00005")
     ],
-    fetchedAt: fetchedAt)
+    fetchedAt: fetchedAt, credentialHandle: credential.handle)
 
 private func preferences(
     route: NativeAIRoute, ready: [NativeAIProvider: String] = [:], reviewsBeforeSending: Bool = true
@@ -163,7 +165,8 @@ struct NativeAIRouterReadinessTests {
     @Test func listedModelWithoutAContextHasAnUnknownContextNotASmallOne() async {
         let value = preferences(route: .cloud(.openAI), ready: [.openAI: "gpt-6.1-terra"])
         let catalog = NativeAIModelCatalog(
-            provider: .openAI, models: [.init(id: "gpt-6.1-terra", displayName: "GPT")], fetchedAt: fetchedAt)
+            provider: .openAI, models: [.init(id: "gpt-6.1-terra", displayName: "GPT")], fetchedAt: fetchedAt,
+            credentialHandle: credential.handle)
         guard case .available(let info) = await router(value, catalogs: [catalog]).readiness(language: .english) else {
             Issue.record("A configured cloud route must be available")
             return
@@ -260,7 +263,10 @@ struct NativeAIRouterFailureTests {
 struct NativeAIRouterPricingTests {
     @Test func listedPricesComeFromTheModelListWithItsDate() async throws {
         let pricing = try #require(
-            await router(preferences(route: .off), catalogs: [openRouterCatalog]).pricing(
+            await router(
+                preferences(route: .off, ready: [.openRouter: "anthropic/claude-fable-5-1"]),
+                catalogs: [openRouterCatalog]
+            ).pricing(
                 model: "anthropic/claude-fable-5-1", provider: .openRouter))
         #expect(pricing.source == .modelList && pricing.listedAt == fetchedAt)
         #expect(pricing.promptUSDPerToken == Decimal(string: "0.00001", locale: Locale(identifier: "en_US_POSIX")))

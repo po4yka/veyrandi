@@ -108,9 +108,11 @@ public actor NativeAIClient: NativeAIService {
 
     public func removeKey(_ provider: NativeAIProvider) async throws { try await keys.remove(for: provider) }
 
-    public func catalog(_ provider: NativeAIProvider, at instant: Date) async throws -> NativeAIModelCatalog {
+    public func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws
+        -> NativeAIModelCatalog
+    {
         let adapter = Self.adapter(provider)
-        let key = try await storedKey(provider)
+        let key = try await storedKey(provider, matching: handle)
         var models: [NativeAIModelDescriptor] = []
         var cursor: String?
         for _ in 0..<Self.catalogPageLimit {
@@ -121,7 +123,7 @@ public actor NativeAIClient: NativeAIService {
             cursor = next
         }
         let unique = Dictionary(models.map { ($0.id, $0) }) { first, _ in first }
-        return .init(provider: provider, models: Array(unique.values), fetchedAt: instant)
+        return .init(provider: provider, models: Array(unique.values), fetchedAt: instant, credentialHandle: handle)
     }
 
     public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws

@@ -36,9 +36,9 @@ private actor SessionStore: NativeAIPreferencesStore {
         value = next.withRevision(try expectedRevision.advanced())
         return value
     }
-    func catalog(for provider: NativeAIProvider) throws -> NativeAIModelCatalog? {
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) throws -> NativeAIModelCatalog? {
         if faults.contains(.catalog) { throw StoreDown() }
-        return catalogs[provider]
+        return catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
     }
     func saveCatalog(_ catalog: NativeAIModelCatalog) throws {
         if faults.contains(.saveCatalog) { throw StoreDown() }
@@ -52,7 +52,7 @@ private actor SessionStore: NativeAIPreferencesStore {
 }
 
 private actor SessionService: NativeAIService {
-    private let models: [NativeAIProvider: [String]]
+    private var models: [NativeAIProvider: [String]]
     private var catalogFailure: NativeAIFailure?
     private(set) var connected: [NativeAIProvider] = []
     private(set) var removed: [NativeAIProvider] = []
@@ -64,6 +64,7 @@ private actor SessionService: NativeAIService {
 
     init(models: [NativeAIProvider: [String]] = [.openAI: ["gpt-6.1-terra", "gpt-6-astra"]]) { self.models = models }
 
+    func list(_ ids: [String], for provider: NativeAIProvider) { models[provider] = ids }
     func failCatalog(_ failure: NativeAIFailure?) { catalogFailure = failure }
     func holdNextConnect() { holdsConnect = true }
 
@@ -100,11 +101,11 @@ private actor SessionService: NativeAIService {
         return .init(suffix: "1234", limitUSD: "10", remainingUSD: "2.5")
     }
     func removeKey(_ provider: NativeAIProvider) { removed.append(provider) }
-    func catalog(_ provider: NativeAIProvider, at instant: Date) throws -> NativeAIModelCatalog {
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) throws -> NativeAIModelCatalog {
         if let catalogFailure { throw catalogFailure }
         return .init(
             provider: provider, models: (models[provider] ?? []).map { .init(id: $0, displayName: $0) },
-            fetchedAt: instant)
+            fetchedAt: instant, credentialHandle: handle)
     }
     func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
         exchanged.append(code)
@@ -146,7 +147,8 @@ struct NativeAISettingsSessionBehaviorTests {
         try await store.saveCatalog(
             .init(
                 provider: .anthropic, models: [.init(id: "claude-haiku-5-5", displayName: "Haiku")],
-                fetchedAt: november15))
+                fetchedAt: november15,
+                credentialHandle: try #require(session.preferences.credentials[.anthropic]).handle))
         await session.load()
         #expect(session.preferences.models[.anthropic] == "claude-sonnet-5-5")
         #expect(session.blocker(.anthropic) == .modelUnavailable)
@@ -177,6 +179,20 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(await service.removed == [.openAI])
         #expect(session.accounts[.openAI] == nil)
         #expect(session.failure == .keyStoreUnavailable)
+    }
+
+    @Test(arguments: [false, true])
+    func replacementKeyMustListTheSelectedModel(stillAvailable: Bool) async {
+        let (session, _, service) = session()
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
+        await session.chooseModel("gpt-6-astra", for: .openAI)
+        let original = session.preferences.credentials[.openAI]
+        if !stillAvailable { await service.list(["gpt-6.1-terra"], for: .openAI) }
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
+        #expect(session.preferences.credentials[.openAI]?.handle != original?.handle)
+        #expect(session.catalogs[.openAI]?.credentialHandle == session.preferences.credentials[.openAI]?.handle)
+        #expect(session.preferences.models[.openAI] == (stillAvailable ? "gpt-6-astra" : nil))
+        #expect(session.blocker(.openAI) == (stillAvailable ? nil : .modelUnavailable))
     }
 
     @Test func reviewChoiceIsSaved() async {
@@ -230,6 +246,7 @@ struct NativeAISettingsSessionBehaviorTests {
 
     @Test func refreshedCatalogIsSavedAndShown() async {
         let (session, store, _) = session()
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
         await session.refreshCatalog(.openAI)
         #expect(session.catalogs[.openAI]?.models.map(\.id) == ["gpt-6-astra", "gpt-6.1-terra"])
         #expect(session.catalogs[.openAI]?.fetchedAt == november15)
@@ -240,6 +257,7 @@ struct NativeAISettingsSessionBehaviorTests {
     @Test func catalogFailuresAreReportedAndKeepNoCatalog() async {
         let (session, store, service) = session()
         await service.failCatalog(.offline)
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
         await session.refreshCatalog(.openAI)
         #expect(session.failure == .offline)
         await service.failCatalog(nil)

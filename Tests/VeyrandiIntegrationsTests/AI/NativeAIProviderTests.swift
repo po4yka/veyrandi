@@ -4,9 +4,13 @@ import VeyrandiApplication
 
 @testable import VeyrandiIntegrations
 
+let testAIKeyHandle = UUID()
+
 actor NativeAIMemoryKeys: NativeAIKeyStore {
     private var keys: [NativeAIProvider: String]
-    init(_ keys: [NativeAIProvider: String] = [:]) { self.keys = keys }
+    init(_ keys: [NativeAIProvider: String] = [:]) {
+        self.keys = keys; self.handles = keys.mapValues { _ in testAIKeyHandle }
+    }
     private var handles: [NativeAIProvider: UUID] = [:]
     func key(for provider: NativeAIProvider, matching handle: UUID? = nil) -> String? {
         guard handle == nil || handles[provider] == handle else { return nil }
@@ -236,7 +240,7 @@ struct NativeAICatalogTests {
         }
         let pages = [page("claude-haiku-5-5", more: true), page("claude-sonnet-5-5", more: false)]
         let (client, transport, _) = client(pages)
-        let catalog = try await client.catalog(.anthropic, at: Date(timeIntervalSince1970: 0))
+        let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date(timeIntervalSince1970: 0))
         #expect(catalog.models.map(\.id) == ["claude-haiku-5-5", "claude-sonnet-5-5"])
         #expect(catalog.defaultModel == "claude-haiku-5-5")
         let requests = await transport.recorded()

@@ -62,7 +62,7 @@ public struct NativeAIMeteredService: NativeAIService {
         partial: (@Sendable (String) async -> Void)?
     ) async throws -> NativeAIStructuredResponse {
         let month = NativeAIUsageMonth(now())
-        let catalog = try? await store.catalog(for: provider)
+        let catalog = try? await store.catalog(for: provider, matching: request.credentialHandle)
         let pricing = NativeAIPriceList.pricing(provider: provider, model: request.model, catalog: catalog)
         let held = try await hold(request, provider: provider, pricing: pricing, month: month)
         let usageBefore = await keyUsage(provider)
@@ -136,8 +136,10 @@ public struct NativeAIMeteredService: NativeAIService {
 
     public func removeKey(_ provider: NativeAIProvider) async throws { try await base.removeKey(provider) }
 
-    public func catalog(_ provider: NativeAIProvider, at instant: Date) async throws -> NativeAIModelCatalog {
-        try await base.catalog(provider, at: instant)
+    public func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws
+        -> NativeAIModelCatalog
+    {
+        try await base.catalog(provider, handle: handle, at: instant)
     }
 
     public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws

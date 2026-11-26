@@ -140,7 +140,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         case .cloud(let provider):
             guard let cloud = value.cloud else { return .unavailable(.cloudNotConfigured) }
             let catalog: NativeAIModelCatalog
-            do { catalog = try await currentCatalog(provider) } catch {
+            do { catalog = try await currentCatalog(provider, handle: cloud.credential.handle) } catch {
                 return .unavailable(error)
             }
             guard let listed = catalog.models.first(where: { $0.id == cloud.model }) else {
@@ -154,11 +154,13 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     }
 
     private func currentCatalog(
-        _ provider: NativeAIProvider
+        _ provider: NativeAIProvider, handle: UUID
     ) async throws(NativeAnalysisFailure) -> NativeAIModelCatalog {
-        if let stored = try? await preferences.catalog(for: provider), !stored.isStale(at: now()) { return stored }
+        if let stored = try? await preferences.catalog(for: provider, matching: handle), !stored.isStale(at: now()) {
+            return stored
+        }
         do {
-            let fresh = try await service.catalog(provider, at: now())
+            let fresh = try await service.catalog(provider, handle: handle, at: now())
             try? await preferences.saveCatalog(fresh)
             return fresh
         } catch let failure as NativeAIFailure {
@@ -203,8 +205,9 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     }
 
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? {
-        NativeAIPriceList.pricing(
-            provider: provider, model: model, catalog: try? await preferences.catalog(for: provider))
+        let handle = await read().credentials[provider]?.handle
+        return NativeAIPriceList.pricing(
+            provider: provider, model: model, catalog: try? await preferences.catalog(for: provider, matching: handle))
     }
 
     public func current() async -> NativeCaptureCloudRoute? {
@@ -214,7 +217,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         guard let provider = value.route.provider.flatMap({ ready.contains($0) ? $0 : nil }) ?? ready.first,
             let model = value.models[provider], let credential = value.credentials[provider]
         else { return nil }
-        let catalog = try? await preferences.catalog(for: provider)
+        let catalog = try? await preferences.catalog(for: provider, matching: credential.handle)
         let listed = catalog?.models.first { $0.id == model }
         let recipient = NativeCaptureRecipient(
             name: provider.name, payer: provider.name, provider: provider, model: model,

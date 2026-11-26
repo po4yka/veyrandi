@@ -27,16 +27,20 @@ public final class NativeAISettingsSession {
         do {
             preferences = try await store.read()
             for provider in NativeAIProvider.allCases {
-                catalogs[provider] = try await store.catalog(for: provider)
+                let handle = preferences.credentials[provider]?.handle
+                let catalog = try await store.catalog(for: provider, matching: handle)
+                if preferences.credentials[provider]?.handle == handle { catalogs[provider] = catalog }
             }
             storeUnavailable = false
         } catch { storeUnavailable = true }
     }
 
     public func blocker(_ provider: NativeAIProvider) -> NativeAIFailure? {
-        if preferences.credentials[provider] == nil { return .missingKey }
+        guard let handle = preferences.credentials[provider]?.handle else { return .missingKey }
         guard let model = preferences.models[provider] else { return .modelUnavailable }
-        if let catalog = catalogs[provider], !catalog.models.contains(where: { $0.id == model }) {
+        guard let catalog = catalogs[provider], catalog.credentialHandle == handle,
+            catalog.models.contains(where: { $0.id == model })
+        else {
             return .modelUnavailable
         }
         return nil
@@ -44,8 +48,7 @@ public final class NativeAISettingsSession {
 
     @discardableResult
     public func use(_ route: NativeAIRoute) async -> Bool {
-        if let provider = route.provider, blocker(provider) != nil { return false }
-        return await update { $0.route = route }
+        await update(if: { _ in route.provider.flatMap { self.blocker($0) } == nil }, { $0.route = route })
     }
 
     @discardableResult
@@ -81,8 +84,8 @@ public final class NativeAISettingsSession {
     }
 
     public func chooseModel(_ id: String, for provider: NativeAIProvider) async {
-        guard catalogs[provider]?.models.contains(where: { $0.id == id }) == true else { return }
-        await update { $0.models[provider] = id }
+        guard let catalog = catalogs[provider], catalog.models.contains(where: { $0.id == id }) else { return }
+        await update(if: { $0.credentials[provider]?.handle == catalog.credentialHandle }, { $0.models[provider] = id })
     }
 
     @discardableResult
@@ -103,6 +106,7 @@ public final class NativeAISettingsSession {
                 if $0.route == .cloud(provider) { $0.route = .off }
             }
             if !saved { throw NativeAIFailure.keyStoreUnavailable }
+            self.catalogs[provider] = nil
         }
     }
 
@@ -147,20 +151,37 @@ public final class NativeAISettingsSession {
     ) async throws {
         accounts[provider] = facts
         let status = NativeAICredentialStatus(handle: handle, suffix: facts.suffix, origin: origin, validatedAt: now())
-        guard await update({ $0.credentials[provider] = status }) else {
+        var previousModel: String?
+        guard
+            await update({
+                previousModel = $0.models.removeValue(forKey: provider)
+                $0.credentials[provider] = status
+            })
+        else {
             try? await service.removeKey(provider)
             accounts[provider] = nil
             throw NativeAIFailure.keyStoreUnavailable
         }
-        if preferences.models[provider] == nil {
-            try? await loadCatalog(provider)
-            if let model = catalogs[provider]?.defaultModel { await update { $0.models[provider] = model } }
+        catalogs[provider] = nil
+        do {
+            try await loadCatalog(provider)
+        } catch {
+            failure = error as? NativeAIFailure ?? .serverError
+            return
         }
+        guard let catalog = catalogs[provider], catalog.credentialHandle == handle,
+            let model = previousModel ?? catalog.defaultModel, catalog.models.contains(where: { $0.id == model })
+        else { return }
+        await update(
+            if: { $0.credentials[provider]?.handle == handle && $0.models[provider] == nil },
+            { $0.models[provider] = model })
     }
 
     private func loadCatalog(_ provider: NativeAIProvider) async throws {
-        let catalog = try await service.catalog(provider, at: now())
+        guard let handle = preferences.credentials[provider]?.handle else { throw NativeAIFailure.missingKey }
+        let catalog = try await service.catalog(provider, handle: handle, at: now())
         try await store.saveCatalog(catalog)
+        guard preferences.credentials[provider]?.handle == handle else { throw NativeAIFailure.routeChanged }
         catalogs[provider] = catalog
     }
 
@@ -179,9 +200,12 @@ public final class NativeAISettingsSession {
     }
 
     @discardableResult
-    private func update(_ change: (inout NativeAIPreferences) -> Void) async -> Bool {
+    private func update(
+        if predicate: (NativeAIPreferences) -> Bool = { _ in true }, _ change: (inout NativeAIPreferences) -> Void
+    ) async -> Bool {
         for _ in 0..<2 {
             var value = preferences
+            guard predicate(value) else { return false }
             change(&value)
             do {
                 preferences = try await store.save(value, expectedRevision: preferences.revision)

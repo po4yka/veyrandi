@@ -128,7 +128,9 @@ struct NativeAIClientKeyTests {
     @Test func keyStoreFailureThatIsAProviderFailureIsKept() async {
         let (_, transport, _) = scripted([json([:])])
         let client = NativeAIClient(transport: transport, keys: LockedKeys(error: NativeAIFailure.keyRejected)) { _ in }
-        await #expect(throws: NativeAIFailure.keyRejected) { try await client.catalog(.anthropic, at: Date()) }
+        await #expect(throws: NativeAIFailure.keyRejected) {
+            try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date())
+        }
     }
 
     @Test(arguments: ["short", "sk-with space-1234", String(repeating: "k", count: 513)])
@@ -189,7 +191,9 @@ struct NativeAIClientKeyTests {
                 try await client.connect(key: "sk-replacement-0042", provider: provider, handle: UUID())
             }
             #expect(await keys.key(for: provider) == "sk-original-1234")
-            await #expect(throws: NativeAIFailure.invalidOutput) { try await client.catalog(provider, at: Date()) }
+            await #expect(throws: NativeAIFailure.invalidOutput) {
+                try await client.catalog(provider, handle: testAIKeyHandle, at: Date())
+            }
         }
     }
 
@@ -219,7 +223,7 @@ struct NativeAIClientCatalogPagingTests {
         ])
         let (client, transport, _) = scripted([first, second])
         let instant = Date(timeIntervalSince1970: 1_793_664_000)
-        let catalog = try await client.catalog(.anthropic, at: instant)
+        let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: instant)
         #expect(catalog.models.map(\.id) == ["claude-haiku-5-5", "claude-sonnet-5-5"])
         #expect(catalog.provider == .anthropic && catalog.fetchedAt == instant)
         let requests = await transport.recorded()
@@ -236,7 +240,7 @@ struct NativeAIClientCatalogPagingTests {
         }
         let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"])) { _ in
         }
-        let catalog = try await client.catalog(.anthropic, at: Date(timeIntervalSince1970: 0))
+        let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date(timeIntervalSince1970: 0))
         #expect(catalog.models.count == 10)
         #expect(await transport.recorded().count == 10)
     }
