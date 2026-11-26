@@ -118,6 +118,7 @@
                 Text.shell(title)
                 if let day = link.recordDate.map({ NativePlanText.day($0, locale: locale) }) {
                     switch link.reason {
+                    case .changedRecord: Text.shell("The source has changed since this fact was saved.")
                     case .removedRecord: Text.shell("The linked record of \(day) was removed.")
                     case .aboveRecord: Text.shell("The linked record of \(day) is now smaller than the linked amount.")
                     }

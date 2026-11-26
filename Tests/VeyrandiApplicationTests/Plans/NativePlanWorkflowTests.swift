@@ -162,31 +162,20 @@ struct NativePlanWorkflowTests {
         let first = NativePlanStage(name: "Booking", amount: try eur("120.50"))
         let second = NativePlanStage(name: "Balance", amount: try eur("200"))
         var plan = plan(stages: [free, first, second])
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == first.id)
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("120.50"))
-
-        let (ledger, event) = try expense("100.25", on: book)
-        let part = try #require(event.components.first)
-        plan.payments.append(
-            .init(event: event.id, component: part.id, amount: try eur("100.25"), stage: first.id))
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == first.id)
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("20.25"))
-
-        plan.payments.append(
-            .init(
-                event: event.id, component: part.id, amount: try eur("20.25"), stage: first.id,
-                role: .depositReturned))
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("20.25"))
-
-        let (_, other) = try expense("20.25", on: ledger)
-        let rest = try #require(other.components.first)
-        plan.payments.append(
-            .init(event: other.id, component: rest.id, amount: try eur("20.25"), stage: first.id))
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == second.id)
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("200"))
-
+        var paid: [EntityID<PaymentStage>: Money] = [:]
+        func unpaid() throws -> NativePlanRecords.UnpaidStage? {
+            try NativePlanRecords.firstUnpaid(plan, paidByStage: paid)
+        }
+        #expect(try unpaid()?.stage.id == first.id)
+        #expect(try unpaid()?.left == eur("120.50"))
+        paid[first.id] = try eur("100.25")
+        #expect(try unpaid()?.stage.id == first.id)
+        #expect(try unpaid()?.left == eur("20.25"))
+        paid[first.id] = try eur("120.50")
+        #expect(try unpaid()?.stage.id == second.id)
+        #expect(try unpaid()?.left == eur("200"))
         plan.stages = [free]
-        #expect(try NativePlanRecords.firstUnpaid(plan) == nil)
+        #expect(try unpaid() == nil)
     }
 
     @Test func aNewRecordPaysItsStageOnceAndARetryChangesNothing() throws {
@@ -234,11 +223,10 @@ struct NativePlanWorkflowTests {
         let first = NativePlanStage(name: "Booking", amount: try eur("100"))
         let second = NativePlanStage(name: "Balance", amount: try eur("200"))
         var plan = plan(stages: [first, second])
-        plan.payments.append(
-            .init(event: .init(), component: .init(), amount: try Money("50", currency: .usd), stage: first.id))
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("100"))
+        let paid = [first.id: try Money("50", currency: .usd)]
+        #expect(try NativePlanRecords.firstUnpaid(plan, paidByStage: paid)?.left == eur("100"))
         plan.waivedStages = [first.id]
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == second.id)
+        #expect(try NativePlanRecords.firstUnpaid(plan, paidByStage: paid)?.stage.id == second.id)
     }
 
     @Test func aSavedLinkConsumesWhatThePlanHoldsOnceOnARetry() throws {

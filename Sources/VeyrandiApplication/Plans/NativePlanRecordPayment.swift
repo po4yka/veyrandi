@@ -6,12 +6,14 @@ extension NativePlanRecords {
         public let left: Money
     }
 
-    public static func firstUnpaid(_ plan: NativePlan) throws -> UnpaidStage? {
+    public static func firstUnpaid(_ plan: NativePlan, paidByStage: [EntityID<PaymentStage>: Money]) throws
+        -> UnpaidStage?
+    {
         for stage in plan.stages where stage.amount.isPositive && !plan.waivedStages.contains(stage.id) {
             let currency = stage.amount.currency
-            let paid = try plan.payments
-                .filter { $0.role == .payment && $0.stage == stage.id && $0.amount.currency == currency }
-                .reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
+            let paid =
+                paidByStage[stage.id].flatMap { $0.currency == currency ? $0 : nil }
+                ?? Money(.zero, currency: currency)
             if paid.amount < stage.amount.amount {
                 return .init(stage: stage, left: try stage.amount.subtracting(paid))
             }

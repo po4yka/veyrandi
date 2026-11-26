@@ -320,6 +320,9 @@ struct NativePurchasePlanTests {
         let after = try NativePlanScenarioRun.evaluate(
             scenario, plan: plan, plans: [plan], read: fixture.read(ledger), market: market)
         #expect(after.end == before.end)
-        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == plan.stages[1].id)
+        let figures = try NativePlanAnalysis.evaluate(
+            plan, read: fixture.read(ledger), cutoff: fixture.day, rates: [], reporting: .eur)
+        #expect(
+            try NativePlanRecords.firstUnpaid(plan, paidByStage: figures.paidByStage)?.stage.id == plan.stages[1].id)
     }
 }

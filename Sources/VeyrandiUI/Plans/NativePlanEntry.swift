@@ -11,8 +11,8 @@
         let note: String
         let category: EntityID<VeyrandiCore.Category>?
 
-        init?(_ plan: NativePlan, book: LedgerBook?, hidden: Bool) {
-            guard let unpaid = try? NativePlanRecords.firstUnpaid(plan),
+        init?(_ plan: NativePlan, figures: NativePlanFigures, book: LedgerBook?, hidden: Bool) {
+            guard let unpaid = try? NativePlanRecords.firstUnpaid(plan, paidByStage: figures.paidByStage),
                 Self.unit(unpaid.left.currency, book: book) != nil
             else { return nil }
             payment = .init(plan: plan.id, stage: unpaid.stage.id, refundable: unpaid.stage.refundable)

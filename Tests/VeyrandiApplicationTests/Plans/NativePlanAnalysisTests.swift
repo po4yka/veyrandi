@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -122,5 +123,60 @@ struct NativePlanAnalysisTests {
         #expect(mixed.partial, "A missing rate never adds another currency as if it were converted.")
         #expect(try mixed.estimated == eur("1"))
         #expect(try portfolio([]).estimated == eur("0"))
+    }
+}
+
+struct NativePlanDatedDepositTests {
+    @Test func paymentsAndSettlementsUseTheirFinancialDatesAndLiveRecords() throws {
+        let data = try NativePlanDepositLinkTests()
+        let source = data.fixture
+        let tomorrow = try source.day.adding(days: 1)
+        let command = try NativeDeposit.prepare(
+            .returned, of: data.deposit, amount: source.eur("100"), on: tomorrow, book: data.ledger,
+            stamp: (source.device, source.later), operationID: UUID())
+        let ledger = try data.ledger.applying(command, at: source.later).book
+        let returned = try #require(ledger.events.first { $0.dates.financialDate == tomorrow })
+        let plan = try data.link(data.deposit, "400", .payment, to: data.plan)
+        let linked = try NativePlanRecords.link(
+            .init(returned, amount: source.eur("100"), stage: data.stage.id, role: .depositReturned),
+            plan: plan, plans: [plan], read: source.base.read(ledger),
+            context: .init(cutoff: tomorrow, timeZoneIdentifier: "UTC", deviceID: source.device, at: source.later)
+        ).plan
+        func figures(on day: FinancialDate, in book: LedgerBook) throws -> NativePlanFigures {
+            try NativePlanAnalysis.evaluate(
+                linked, read: source.base.read(book), cutoff: day, rates: [], reporting: .eur)
+        }
+        let before = try figures(on: source.day.adding(days: -1), in: ledger)
+        #expect(try before.paid == source.eur("0"))
+        #expect(before.paidByStage.isEmpty)
+        #expect(try NativePlanRecords.firstUnpaid(linked, paidByStage: before.paidByStage)?.left == source.eur("600"))
+        #expect(try before.exposure == source.eur("0"))
+        let now = try figures(on: source.day, in: ledger)
+        #expect(try now.paid == source.eur("400"))
+        #expect(try now.paidByStage[data.stage.id] == source.eur("400"))
+        #expect(try now.exposure == source.eur("400"))
+        #expect(try figures(on: tomorrow, in: ledger).exposure == source.eur("300"))
+        let trash = try LedgerCommand(
+            identity: .init(
+                payloadDigest: "trash return",
+                expectedRevisions: [
+                    .init(target: .event(source.reference(returned)), revision: returned.metadata.revision)
+                ]),
+            operations: [.trashEvents([returned.id])], authorDeviceID: source.device)
+        let after = try figures(on: tomorrow, in: ledger.applying(trash, at: source.later).book)
+        #expect(try after.exposure == source.eur("400"))
+        #expect(after.inactivePayments.map(\.reason) == [.removedRecord])
+    }
+
+    @Test func unconvertedDepositIsUnavailableInBothThePlanAndThePortfolio() throws {
+        let data = try NativePlanDepositLinkTests()
+        let plan = try data.link(data.deposit, "400", .payment, to: data.plan)
+        let summary = try NativePlanAnalysis.portfolio(
+            [plan], read: data.fixture.base.read(data.ledger), cutoff: data.fixture.day, rates: [], reporting: .usd)
+        let detail = try #require(summary.plans[plan.id])
+        #expect(detail.exposure == nil)
+        #expect(detail.stillToPay == nil)
+        #expect(summary.exposure == nil)
+        #expect(summary.partial)
     }
 }
