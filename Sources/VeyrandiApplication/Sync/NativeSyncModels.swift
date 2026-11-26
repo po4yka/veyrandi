@@ -242,9 +242,9 @@ public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
 public struct NativeSyncDeviceIdentity: Sendable {
     public let id: UUID?
     public let name: String
-    public let participant: @Sendable () async -> String?
+    public let participant: @Sendable () async throws -> String?
     public init(
-        id: UUID? = nil, name: String = "Device", participant: @escaping @Sendable () async -> String? = { nil }
+        id: UUID? = nil, name: String = "Device", participant: @escaping @Sendable () async throws -> String? = { nil }
     ) {
         self.id = id
         self.name = name

@@ -98,7 +98,7 @@ public struct NativeShareDirectory: Hashable, Sendable, Codable {
 }
 
 public protocol NativeSharingAuthority: Sendable {
-    func participants(spaceID: SpaceID) async throws -> [NativeShareParticipant]
+    func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> [NativeShareParticipant]
     func addParticipant(
         _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
     ) async throws -> (participantID: String, shareURL: URL)

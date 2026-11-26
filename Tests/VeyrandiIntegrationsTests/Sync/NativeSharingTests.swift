@@ -7,55 +7,6 @@ import VeyrandiUI
 
 @testable import VeyrandiIntegrations
 
-struct SharingDevice {
-    let ledger: SwiftDataLedgerRepository
-    let engine: NativeSyncEngine
-    let service: NativeSharingService
-    let keys = NativeSyncTestKeys()
-    let access: NativeSpaceAccessDisk
-    let state: NativeSyncStateDisk
-    let space: SpaceID
-    let directory: URL
-    let deviceID = UUID()
-
-    init(space: SpaceID, cloud: NativeSharingTestCloud, contact: String?) throws {
-        self.space = space
-        directory = FileManager.default.temporaryDirectory.appending(path: "sharing-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        access = NativeSpaceAccessDisk(root: directory)
-        state = NativeSyncStateDisk(root: directory)
-        ledger = try SwiftDataLedgerRepository(
-            storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space,
-            localOwner: LocalIdentity(displayName: "Synthetic person"), access: access, syncRoot: directory,
-            clock: { NativeSyncRecords.clock })
-        service = NativeSharingService(
-            services: .init(
-                authority: cloud, crypto: CryptoKitSyncCrypto(), keys: keys, state: state, access: access))
-        let transport: any NativeSyncTransport =
-            if let contact { NativeSharedZoneTransport(cloud: cloud, contact: contact) } else { cloud.zone }
-        engine = NativeSyncEngine(
-            spaceID: space,
-            services: .init(
-                ledger: ledger, transport: transport, crypto: CryptoKitSyncCrypto(), keys: keys, state: state,
-                access: service))
-    }
-
-    func commit(_ operations: [LedgerCommandOperation], at instant: Date) async throws {
-        let read = try await ledger.read(spaceID: space)
-        let command = try LedgerCommand(
-            identity: .init(operationID: UUID(), payloadDigest: UUID().uuidString, expectedRevisions: []),
-            operations: operations, authorDeviceID: deviceID)
-        _ = try await ledger.commit(command, expectedBasis: read.basis, at: instant)
-    }
-
-    func commit(_ command: LedgerCommand, at instant: Date) async throws {
-        _ = try await ledger.commit(command, expectedBasis: try await ledger.read(spaceID: space).basis, at: instant)
-    }
-
-    func book() async throws -> LedgerBook { try await ledger.read(spaceID: space).ledger }
-    func remove() { try? FileManager.default.removeItem(at: directory) }
-}
-
 @Suite("Members, invitations and enforced access")
 struct NativeSharingTests {
     private let records: NativeSyncRecords
@@ -864,5 +815,35 @@ extension NativeSharingTests {
         await #expect(throws: NativeSpaceAccessError.accessEnded) { try await member.commit(restore, at: afterRecord) }
         #expect(try await member.book().events.first { $0.id == record.id }?.metadata.state.isActive == false)
         owner.remove(); member.remove()
+    }
+}
+
+extension NativeSharingTests {
+    @Test func ownerAndEditorPublishTheirShareIdentitiesAndSeeEachOthersNames() async throws {
+        try await ownerBook()
+        #expect(try await owner.service.currentParticipantID(spaceID: records.space) == nil)
+        let editor = try await joined(.editor)
+        defer { owner.remove(); editor.remove() }
+        try await editor.commit([.event(try records.expense("12.50"))], at: later)
+        _ = try await editor.engine.sync(at: later)
+        try await owner.commit([.event(try records.expense("10.00"))], at: later)
+        let ownerStatus = try await owner.engine.sync(at: later)
+        let editorStatus = try await editor.engine.sync(at: later)
+        let ownerPage = try await owner.service.overview(spaceID: records.space, at: later)
+        let editorPage = try await editor.service.overview(spaceID: records.space, at: later)
+        let editorID = try #require(ownerStatus.authors[editor.deviceID])
+        let ownerID = try #require(editorStatus.authors[owner.deviceID])
+        #expect(editorID != ownerID)
+        #expect(ownerPage.members.first { $0.id == editorID }?.name == Self.person)
+        #expect(editorPage.members.first { $0.id == ownerID }?.name == "Synthetic owner")
+        #expect(!ownerPage.members.contains { $0.id == ownerID })
+        #expect(!editorPage.members.contains { $0.id == editorID })
+        #expect(editorPage.invitations.isEmpty)
+        let beforeFailure = await zone.change
+        await cloud.failNextParticipantLookup()
+        await #expect(throws: NativeSharingError.transport) { _ = try await editor.engine.sync(at: later) }
+        #expect(await zone.change == beforeFailure)
+        #expect(try await editor.engine.sync(at: later).authors[editor.deviceID] == editorID)
+        #expect(try await owner.book().events == editor.book().events)
     }
 }

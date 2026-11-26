@@ -164,7 +164,7 @@ enum NativeSyncComposition {
 
     private struct NativeSharingSyntheticAuthority: NativeSharingAuthority {
         let role: NativeSpaceRole?
-        func participants(spaceID: SpaceID) -> [NativeShareParticipant] { [] }
+        func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) -> [NativeShareParticipant] { [] }
         func addParticipant(
             _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
         ) throws -> (participantID: String, shareURL: URL) { throw NativeSharingError.notAllowed }

@@ -31,9 +31,10 @@
             try await .init(recordName: CKRecordNameZoneWideShare, zoneID: zone(spaceID, owner: owner))
         }
 
-        private func share(spaceID: SpaceID) async throws -> CKShare? {
+        private func share(spaceID: SpaceID, sharedZone: NativeSharedZone? = nil) async throws -> CKShare? {
             do {
-                return try await container.privateCloudDatabase.record(for: shareID(spaceID, owner: nil)) as? CKShare
+                return try await database(sharedZone: sharedZone).record(for: shareID(spaceID, owner: sharedZone))
+                    as? CKShare
             } catch  where CloudKitSyncTransport.isAbsent(error) {
                 return nil
             }
@@ -48,10 +49,14 @@
             return saved
         }
 
-        public func participants(spaceID: SpaceID) async throws -> [NativeShareParticipant] {
+        public func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws
+            -> [NativeShareParticipant]
+        {
             try await mapped {
-                guard let share = try await share(spaceID: spaceID) else { return [] }
-                return share.participants.compactMap(Self.person)
+                guard let share = try await share(spaceID: spaceID, sharedZone: sharedZone) else { return [] }
+                let current =
+                    sharedZone == nil ? share.owner.participantID : share.currentUserParticipant?.participantID
+                return share.participants.compactMap { Self.person($0, current: current) }
             }
         }
 
@@ -232,7 +237,7 @@
             }
         }
 
-        private static func person(_ participant: CKShare.Participant) -> NativeShareParticipant? {
+        private static func person(_ participant: CKShare.Participant, current: String?) -> NativeShareParticipant? {
             guard
                 let listed = listed(
                     role: participant.role, status: participant.acceptanceStatus, permission: participant.permission)
@@ -243,7 +248,8 @@
                     PersonNameComponentsFormatter.localizedString(from: $0, style: .default)
                 } ?? lookup?.emailAddress ?? lookup?.phoneNumber
             return .init(
-                id: participant.participantID, name: name, role: listed.role, accepted: listed.accepted)
+                id: participant.participantID, name: name, role: listed.role, accepted: listed.accepted,
+                isCurrentUser: participant.participantID == current)
         }
     }
 #endif

@@ -32,12 +32,15 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
 
     public func overview(spaceID: SpaceID, at instant: Date) async throws -> NativeSharingOverview {
         guard let record = try readAccess(spaceID) else { return .privateBook }
-        guard record.standing == .active, !record.isMember else {
+        guard record.standing == .active else {
             return .init(role: record.role, members: [], invitations: [])
         }
         return try await mapped {
-            try await reconcileGrants(spaceID: spaceID, at: instant)
-            let everyone = try await services.authority.participants(spaceID: spaceID)
+            if !record.isMember { try await reconcileGrants(spaceID: spaceID, at: instant) }
+            let everyone = try await services.authority.participants(spaceID: spaceID, sharedZone: record.sharedZone)
+            let others = everyone.filter { $0.accepted && !$0.isCurrentUser && (record.isMember || $0.role != .owner) }
+                .sorted { ($0.name ?? "") < ($1.name ?? "") }
+            if record.isMember { return .init(role: record.role, members: others, invitations: []) }
             let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
             let kit = try await services.keys.kit(spaceID: spaceID)
             let invitations = (directory?.grants ?? [:]).compactMap { id, grant -> NativeSharingOverview.Invitation? in
@@ -49,7 +52,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                     expiresAt: opened.expiresAt)
             }
             return .init(
-                role: record.role, members: everyone.filter(\.accepted).sorted { ($0.name ?? "") < ($1.name ?? "") },
+                role: record.role, members: others,
                 invitations: invitations.sorted { $0.expiresAt < $1.expiresAt })
         }
     }
@@ -100,7 +103,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                 let grant = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)?
                     .grants[invitationID], let opened = openOwnerPart(grant, id: invitationID, kit: kit)
             else { return }
-            let accepted = try await services.authority.participants(spaceID: spaceID)
+            let accepted = try await services.authority.participants(spaceID: spaceID, sharedZone: nil)
                 .contains { $0.id == opened.participantID && $0.accepted }
             guard !accepted else {
                 try await remove(participantID: opened.participantID, spaceID: spaceID, at: instant)
@@ -118,8 +121,8 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         guard NativeSpaceRole.invitable.contains(role) else { throw NativeSharingError.notAllowed }
         try await mapped {
             guard
-                try await services.authority.participants(spaceID: spaceID)
-                    .contains(where: { $0.id == participantID && $0.accepted })
+                try await services.authority.participants(spaceID: spaceID, sharedZone: nil)
+                    .contains(where: { $0.id == participantID && $0.accepted && $0.role != .owner })
             else { throw NativeSharingError.notAllowed }
             try await services.authority.setRole(role, participantID: participantID, spaceID: spaceID)
         }

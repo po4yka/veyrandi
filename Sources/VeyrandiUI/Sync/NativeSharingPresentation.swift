@@ -125,21 +125,26 @@
         @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
-            if let name = author {
+            if let member = author {
                 LabeledContent {
-                    Text(verbatim: name).foregroundStyle(Lumen.secondaryInk)
+                    if let name = member.name, !name.isEmpty {
+                        Text(verbatim: name)
+                    } else {
+                        Text.shell(NativeSharingText.role(member.role))
+                    }
                 } label: {
                     Text.shell("Added by")
                 }
+                .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.transaction.author")
             }
         }
 
-        private var author: String? {
+        private var author: NativeShareParticipant? {
             guard let sharing, let participant = NativeRecordAuthor.participant(of: event, sync: sync, ledger: ledger),
                 let member = sharing.overview.members.first(where: { $0.id == participant }), !member.isCurrentUser
             else { return nil }
-            return member.name
+            return member
         }
     }
 
@@ -162,7 +167,11 @@
         func body(content: Content) -> some View {
             let participant = NativeRecordAuthor.participant(of: event, sync: sync, ledger: ledger)
             content.task(id: participant) {
-                if participant != nil, sharing?.overview.members.isEmpty == true { await sharing?.load() }
+                guard let participant, let sharing, let status = sync?.status,
+                    participant != status.deviceID.flatMap({ status.authors[$0] }),
+                    !sharing.overview.members.contains(where: { $0.id == participant })
+                else { return }
+                await sharing.load()
             }
         }
     }
