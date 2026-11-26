@@ -119,14 +119,14 @@ final class MacLedger {
         } catch { record(error) }
     }
 
-    func sync() async {
+    func sync(choice: NativeRelatedChoice? = nil) async {
         guard !busy, !syncing, status.enabled, let repository, let engine else { return }
         syncing = true
         defer { syncing = false }
         repeat {
             syncAfterSave = false
             do {
-                status = try await engine.sync()
+                status = try await engine.sync(relatedChoice: choice)
                 syncFailure = nil
             } catch {
                 record(error)

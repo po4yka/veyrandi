@@ -48,6 +48,17 @@
             try Transport.envelope(record, object: object, spaceID: space, creator: nil, writer: nil)
         }
 
+        @Test func privateDocumentsUseTheAccountDefaultZoneEvenForASharedBook() {
+            for object in [NativeRelatedObject.purchases, .overview] {
+                let id = Transport.relatedID(object, zone: zone)
+                #expect(id.zoneID == CKRecordZone.default().zoneID)
+                #expect(id.recordName.contains(zone.zoneName))
+            }
+            for object in [NativeRelatedObject.life, .attachments, .blob(UUID())] {
+                #expect(Transport.relatedID(object, zone: zone).zoneID == zone)
+            }
+        }
+
         @Test func onlyTheSavedRecordIsAcknowledgedBeforeExistingCommandsAreCompared() throws {
             let saved = record()
             let known = record()

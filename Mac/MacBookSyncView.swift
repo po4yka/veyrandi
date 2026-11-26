@@ -31,7 +31,19 @@ struct MacBookSyncView: View {
                 } else {
                     enrollment
                 }
-                if let failure = ledger.syncFailure { Text(message(failure)) }
+                if let failure = ledger.syncFailure {
+                    Text(message(failure))
+                    if case .relatedConflict(let conflict) = failure {
+                        if conflict.canPublish {
+                            Button("Keep this device's version") {
+                                Task { await ledger.sync(choice: .init(conflict: conflict, keepLocal: true)) }
+                            }
+                        }
+                        Button("Keep the other device's version") {
+                            Task { await ledger.sync(choice: .init(conflict: conflict, keepLocal: false)) }
+                        }
+                    }
+                }
             } header: {
                 Label("iCloud sync", systemImage: "icloud").font(.title2.bold())
             }
@@ -90,8 +102,19 @@ struct MacBookSyncView: View {
         .disabled(confirmation != String(kit.text.suffix(6)))
     }
 
+    private func relatedTitle(_ object: NativeRelatedObject) -> LocalizedStringKey {
+        switch object {
+        case .life: "Life tools"
+        case .overview: "Overview"
+        case .purchases: "Purchases"
+        case .attachments, .blob: "Attachments"
+        }
+    }
+
     private func message(_ error: NativeSyncError) -> LocalizedStringKey {
         switch error {
+        case .relatedConflict(let conflict):
+            relatedTitle(conflict.object)
         case .wrongRecoveryKit, .otherBook: "Check the recovery kit and try again."
         case .accountUnavailable: "Sign in to iCloud and try again."
         case .bookOnThisDevice: "Select this book on the Mac before joining."

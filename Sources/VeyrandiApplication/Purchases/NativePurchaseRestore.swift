@@ -3,7 +3,14 @@ public import VeyrandiCore
 extension NativePurchaseBook {
     public func restoring(from source: SpaceID, using restored: LedgerRestoredBook) throws -> Self {
         guard restored.book.spaceID != source else { throw DomainValidationError.scopeMismatch }
-        let map = NativePurchaseRestoreMap(source: source, restored: restored)
+        return try mapping(NativeRelatedLinks(space: source, restoration: restored))
+    }
+
+    public func resolvingLinks(in book: LedgerBook) throws -> Self {
+        try mapping(NativeRelatedLinks(book: book))
+    }
+
+    private func mapping(_ map: NativeRelatedLinks) throws -> Self {
         let waits = try self.waits.map { try map.wait($0) }
         let reviews = self.reviews.compactMap { review -> NativePurchaseReview? in
             guard let event = map.id(review.event) else { return nil }
@@ -22,16 +29,7 @@ extension NativePurchaseBook {
     }
 }
 
-struct NativePurchaseRestoreMap {
-    let source: SpaceID
-    let restored: LedgerRestoredBook
-
-    func id<Entity: DomainEntity>(_ value: EntityID<Entity>) -> EntityID<Entity>? {
-        let reference = ScopedReference<Entity>(spaceID: source, id: value)
-        guard restored.identityBindings[EntityPointer(reference)] != nil else { return nil }
-        return try? restored.reference(for: reference).id
-    }
-
+extension NativeRelatedLinks {
     func wait(_ value: NativePurchaseWait) throws -> NativePurchaseWait {
         var start = try NativePurchaseWait(
             id: value.id, plan: value.plan, name: value.name, price: value.price,

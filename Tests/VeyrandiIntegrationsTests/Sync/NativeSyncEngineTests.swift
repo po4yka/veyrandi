@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+@testable import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
 
@@ -242,5 +243,137 @@ extension NativeSyncEngineTests {
         _ = try await owner.engine.sync()
         #expect(try await owner.book().events.first?.content.note == "Only in the restored book")
         #expect(try await source.book() == original)
+    }
+}
+
+struct NativeSyncRelatedTests {
+    private let records: NativeSyncRecords
+    private let cloud = NativeSyncTestCloud()
+    private let storage = NativeRelatedTestStorage()
+    private let bytes = Data("Synthetic attachment payload".utf8)
+    init() throws { records = try .init() }
+
+    private func device(_ account: String) throws -> NativeSyncTestDevice {
+        try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: transport(account))
+    }
+
+    private func transport(_ account: String) -> NativeRelatedTestTransport {
+        .init(storage: storage, account: account)
+    }
+
+    private func documents(_ device: NativeSyncTestDevice) async throws -> NativeRelatedDocuments {
+        try await NativeRelatedDocuments(
+            ledger: device.ledger, read: device.ledger.read(spaceID: device.space))
+    }
+
+    private func populate(_ device: NativeSyncTestDevice, event: LedgerEvent) async throws -> NativeAttachment {
+        let stores = try await documents(device)
+        var life = NativeLifeBook.empty
+        life.shoppingLists = [.init(name: "Synthetic supplies", currency: .eur, createdAt: records.start)]
+        _ = try await stores.life.save(life, expectedRevision: 0)
+        var purchases = NativePurchaseBook()
+        purchases.settings.smallPurchaseThreshold = try Money("15", currency: .eur)
+        purchases.update(.init(event: event.id))
+        _ = try await stores.purchases.save(purchases, expectedRevision: .initial)
+        let overview = try NativeOverviewState(scope: stores.scope, cashFlowMode: .flow)
+        _ = try await stores.overview.save(overview, expectedRevision: .initial)
+        return try await stores.attachments.add(
+            bytes, contentType: NativeAttachmentContent.pdf,
+            to: .event(event.id), at: records.start)
+    }
+
+    @Test func personalRecordsStayPrivateAndBookAttachmentsFetchOnlyOnDemand() async throws {
+        let owner = try device("owner"), replica = try device("owner"), member = try device("member")
+        defer { owner.remove(); replica.remove(); member.remove() }
+        let event = try records.expense("5")
+        try await owner.commit(records.setup + [.event(event)], at: records.start)
+        let attachment = try await populate(owner, event: event)
+        let kit = try await owner.engine.enable()
+        _ = try await owner.engine.sync()
+        try await replica.engine.join(kit)
+        _ = try await replica.engine.sync()
+        try await member.engine.join(kit)
+        _ = try await member.engine.sync()
+
+        let mine = try await documents(replica), theirs = try await documents(member)
+        #expect(try await mine.purchases.read().reviews.map(\.event) == [event.id])
+        #expect(try await mine.overview.read(scope: mine.scope).cashFlowMode == .flow)
+        #expect(try await theirs.purchases.read().settings.smallPurchaseThreshold == nil)
+        #expect(try await theirs.overview.read(scope: theirs.scope).cashFlowMode == .overTime)
+        #expect(try await theirs.life.read().shoppingLists.map(\.name) == ["Synthetic supplies"])
+        #expect(try await theirs.attachments.attachments(for: .event(event.id)) == [attachment])
+        let object = transport("member").id(.blob(attachment.id.rawValue), records.space)
+        let ciphertext = try #require(await storage.objects[object]?.1)
+        #expect(ciphertext.range(of: bytes) == nil)
+        #expect(await storage.downloads[object] == nil)
+        let reader = try SwiftDataAttachmentStore(
+            storeURL: member.directory.appending(path: NativeLocalBookStore.attachments.rawValue),
+            spaceID: member.space,
+            downloader: NativeRelatedAttachmentSource(transport: transport("member"), keys: member.keys))
+        #expect(try await reader.content(of: attachment.id) == bytes)
+        #expect(try await reader.content(of: attachment.id) == bytes)
+        #expect(await storage.downloads[object] == 1)
+    }
+}
+
+extension NativeSyncRelatedTests {
+    @Test func staleChoicePreservesBothVersionsUntilTheUserChoosesAgain() async throws {
+        let first = try device("owner"), second = try device("owner")
+        defer { first.remove(); second.remove() }
+        let event = try records.expense("9")
+        try await first.commit(records.setup + [.event(event)], at: records.start)
+        _ = try await populate(first, event: event)
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        try await second.engine.join(kit)
+        _ = try await second.engine.sync()
+        let firstDocs = try await documents(first), secondDocs = try await documents(second)
+        func rename(_ docs: NativeRelatedDocuments, to name: String) async throws {
+            var book = try await docs.life.read()
+            book.shoppingLists[0].name = name
+            _ = try await docs.life.save(book, expectedRevision: book.revision)
+        }
+        func conflict(after choice: NativeRelatedChoice?) async throws -> NativeRelatedConflict {
+            do {
+                _ = try await second.engine.sync(relatedChoice: choice)
+            } catch NativeSyncError.relatedConflict(let conflict) {
+                return conflict
+            }
+            throw DomainValidationError.invalidState("expected a conflict")
+        }
+        try await rename(firstDocs, to: "Device A")
+        try await rename(secondDocs, to: "Device B")
+        _ = try await first.engine.sync()
+        let rejected = try await conflict(after: nil)
+        try await rename(secondDocs, to: "Updated choice")
+        let fresh = try await conflict(after: .init(conflict: rejected, keepLocal: true))
+        #expect(fresh != rejected)
+        #expect(try await firstDocs.life.read().shoppingLists.first?.name == "Device A")
+        #expect(try await secondDocs.life.read().shoppingLists.first?.name == "Updated choice")
+        _ = try await second.engine.sync(relatedChoice: .init(conflict: fresh, keepLocal: true))
+        _ = try await first.engine.sync()
+        #expect(try await firstDocs.life.read().shoppingLists.first?.name == "Updated choice")
+        try await second.engine.disable()
+        let directory = NativeRelatedSyncDisk.directory(second.directory, space: second.space)
+        #expect(!FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    @Test func localSaveRejectsLinksWithoutALedgerOwner() async throws {
+        let owner = try device("owner")
+        defer { owner.remove() }
+        let stores = try await documents(owner)
+        let ownerID = EntityID<LedgerEvent>()
+        await #expect(throws: DomainValidationError.missingReference("related ledger record")) {
+            try await stores.attachments.add(
+                bytes, contentType: NativeAttachmentContent.pdf,
+                to: .event(ownerID), at: records.start)
+        }
+        var purchases = NativePurchaseBook()
+        purchases.update(.init(event: ownerID))
+        let pending = purchases
+        await #expect(throws: DomainValidationError.missingReference("related ledger record")) {
+            try await stores.purchases.save(pending, expectedRevision: .initial)
+        }
+        #expect(try await stores.purchases.read() == NativePurchaseBook())
     }
 }

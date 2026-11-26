@@ -183,6 +183,7 @@
                     {
                         _ = try await database.save(entry)
                     }
+                    try await Self.deletePersonalRecords(in: database, zone: zoneID)
                     do {
                         let result = try await database.modifyRecordZones(saving: [], deleting: [zoneID])
                         guard let outcome = result.deleteResults[zoneID] else { throw NativeSyncCopyFailure.unknown }
@@ -210,7 +211,7 @@
                         _ = try await database.recordZone(for: zoneID)
                         return true
                     } catch  where Self.isAbsent(error) {
-                        return false
+                        return try await !Self.personalRecords(in: database, zone: zoneID).isEmpty
                     }
                 }
             } catch { throw Self.copyFailure(for: error) }
@@ -230,7 +231,8 @@
             var own: String?
             let zoneID = try await activeZone(spaceID)
             let result = try await Self.collect(after: token) { current in
-                let changes = try await database.recordZoneChanges(inZoneWith: zoneID, since: current)
+                let changes = try await database.recordZoneChanges(
+                    inZoneWith: zoneID, since: current, desiredKeys: ["epoch", "format", "sealed", "sealedAsset"])
                 return ZonePage(
                     records: changes.modificationResultsByID.mapValues { $0.map(\.record) },
                     token: changes.changeToken, moreComing: changes.moreComing)
@@ -254,7 +256,7 @@
                 zoneName: "book-" + spaceID.rawValue.uuidString + "-" + generation, ownerName: owner)
         }
 
-        private func activeZone(_ spaceID: SpaceID) async throws -> CKRecordZone.ID {
+        func activeZone(_ spaceID: SpaceID) async throws -> CKRecordZone.ID {
             if let sharedZone { return .init(zoneName: sharedZone.name, ownerName: sharedZone.owner) }
             if let zone = verified.values.withLock({ $0[spaceID] }) { return zone }
             guard try await keyRecord(spaceID: spaceID) != nil, let zone = verified.values.withLock({ $0[spaceID] })

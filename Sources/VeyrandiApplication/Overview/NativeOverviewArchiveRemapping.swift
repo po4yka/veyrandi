@@ -38,3 +38,26 @@ public extension NativeOverviewState {
             blocks: blocks, cashFlowMode: cashFlowMode, trips: contexts, workInsight: workInsight)
     }
 }
+
+extension NativeOverviewState {
+    public func resolvingLinks(in book: LedgerBook, owner: EntityID<LocalIdentity>) throws -> Self {
+        guard scope.spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
+        let events = Set(book.events.map(\.id.rawValue))
+        let categories = Set(book.catalog.categories.map(\.id))
+        let kept = try trips.map { trip in
+            let links = trip.linkedEventIDs.intersection(events)
+            let extras = trip.extras
+            let sharing = try NativeTripSharing(
+                members: extras.sharing.members, payers: extras.sharing.payers.filter { links.contains($0.key) },
+                settlements: extras.sharing.settlements)
+            return try NativeOverviewTrip(
+                id: trip.id, definition: trip.definition, linkedEventIDs: links, isClosed: trip.isClosed,
+                extras: .init(
+                    travelCurrency: extras.travelCurrency, sharing: sharing,
+                    categoryPlan: extras.categoryPlan.filter { categories.contains($0.category) }))
+        }
+        return try .init(
+            scope: .init(ownerID: owner, spaceID: book.spaceID), blocks: blocks,
+            cashFlowMode: cashFlowMode, trips: kept, workInsight: workInsight)
+    }
+}

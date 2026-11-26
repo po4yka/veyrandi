@@ -3,7 +3,23 @@ public import VeyrandiCore
 extension NativeLifeBook {
     public func restoring(from source: SpaceID, using restored: LedgerRestoredBook) throws -> Self {
         guard restored.book.spaceID != source else { throw DomainValidationError.scopeMismatch }
-        let map = NativeLifeRestoreMap(source: source, restored: restored)
+        return try mapping(NativeRelatedLinks(space: source, restoration: restored))
+    }
+
+    public func resolvingLinks(in book: LedgerBook) throws -> Self {
+        var valid = try mapping(NativeRelatedLinks(book: book))
+        let units = Set(book.units.map(\.id))
+        for (index, list) in shoppingLists.enumerated() {
+            if let pending = list.pendingCheckout, units.contains(pending.unit),
+                !book.execution.purgedEventIDs.contains(pending.eventID)
+            {
+                valid.shoppingLists[index].pendingCheckout = pending
+            }
+        }
+        return valid
+    }
+
+    private func mapping(_ map: NativeRelatedLinks) throws -> Self {
         let book = Self(
             shoppingLists: shoppingLists.map(map.list), weekendWindows: weekendWindows.map(map.window),
             plans: plans.map(map.plan), planTemplates: planTemplates.map(map.template), jobs: jobs.map(map.job),
@@ -13,16 +29,7 @@ extension NativeLifeBook {
     }
 }
 
-struct NativeLifeRestoreMap {
-    let source: SpaceID
-    let restored: LedgerRestoredBook
-
-    func id<Entity: DomainEntity>(_ value: EntityID<Entity>) -> EntityID<Entity>? {
-        let reference = ScopedReference<Entity>(spaceID: source, id: value)
-        guard restored.identityBindings[EntityPointer(reference)] != nil else { return nil }
-        return try? restored.reference(for: reference).id
-    }
-
+extension NativeRelatedLinks {
     func list(_ value: NativeShoppingList) -> NativeShoppingList {
         var copy = value
         copy.items = value.items.map { item in

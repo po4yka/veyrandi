@@ -7,6 +7,7 @@ public actor NativeSyncEngine {
         let transport: any NativeSyncTransport
         let crypto: any NativeSyncCrypto
         let keys: any NativeSyncKeyStore
+        let related: (any NativeRelatedSync)?
         let state: any NativeSyncStateStore
         let access: (any NativeSyncAccessPreparing)?
         let device: NativeSyncDeviceIdentity
@@ -14,6 +15,7 @@ public actor NativeSyncEngine {
         public init(
             ledger: (any NativeSyncLedger)?, transport: any NativeSyncTransport, crypto: any NativeSyncCrypto,
             keys: any NativeSyncKeyStore, state: any NativeSyncStateStore,
+            related: (any NativeRelatedSync)? = nil,
             access: (any NativeSyncAccessPreparing)? = nil, device: NativeSyncDeviceIdentity = .init()
         ) {
             self.device = device
@@ -21,6 +23,7 @@ public actor NativeSyncEngine {
             self.transport = transport
             self.crypto = crypto
             self.keys = keys
+            self.related = related
             self.state = state
             self.access = access
         }
@@ -93,6 +96,7 @@ public actor NativeSyncEngine {
     public func disable() async throws { try await stopped() }
 
     func stopped() async throws {
+        try await services.related?.clearAnchors()
         try await services.keys.remove(spaceID: spaceID)
         try await services.state.remove(spaceID: spaceID, deletingBook: false)
     }
@@ -120,11 +124,13 @@ public actor NativeSyncEngine {
             })
     }
 
-    public func sync(at instant: Date = Date()) async throws -> NativeSyncStatus {
-        try await queue.run { try await self.synced(at: instant) }
+    public func sync(at instant: Date = Date(), relatedChoice: NativeRelatedChoice? = nil) async throws
+        -> NativeSyncStatus
+    {
+        try await queue.run { try await self.synced(at: instant, choice: relatedChoice) }
     }
 
-    private func synced(at instant: Date) async throws -> NativeSyncStatus {
+    private func synced(at instant: Date, choice: NativeRelatedChoice?) async throws -> NativeSyncStatus {
         guard var state = try await services.state.read(spaceID: spaceID) else { return .off }
         if let id = services.device.id { state.deviceID = id }
         try await requireAccount()
@@ -143,6 +149,7 @@ public actor NativeSyncEngine {
         }
         let ring = try await keyRing()
         if canUpload { state = try await upload(state, ring: ring) }
+        try await services.related?.exchange(keys: ring, canWriteBook: canUpload, choice: choice)
         state.lastSync = instant
         if canUpload { state = try await announce(state, ring: ring, at: instant) }
         try await saveWhileEnabled(state)

@@ -132,7 +132,7 @@ struct NativeSyncTestDevice {
 
     init(
         space: SpaceID, cloud: NativeSyncTestCloud, name: String = "Synthetic device", participant: String? = nil,
-        restoration: LedgerRestoredBook? = nil
+        restoration: LedgerRestoredBook? = nil, relatedTransport: (any NativeRelatedTransport)? = nil
     ) throws {
         self.space = space
         directory = FileManager.default.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)")
@@ -144,15 +144,17 @@ struct NativeSyncTestDevice {
             _ = try NativeLocalDataDisk.install(
                 restoration: restoration, descriptor: descriptor, root: directory, owner: owner)
         }
-        ledger = try SwiftDataLedgerRepository(
+        let repository = try SwiftDataLedgerRepository(
             storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space,
             localOwner: owner, syncRoot: directory,
             clock: { NativeSyncRecords.clock })
+        ledger = repository
         engine = NativeSyncEngine(
             spaceID: space,
             services: .init(
                 ledger: ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: keys,
                 state: NativeSyncStateDisk(root: directory),
+                related: relatedTransport.map { NativeRelatedSyncDisk(ledger: repository, transport: $0) },
                 device: .init(id: deviceID, name: name, participant: { participant })))
     }
 
@@ -210,5 +212,54 @@ struct NativeSyncRecords {
             content: .init(
                 components: event.components, movements: event.movements, annotations: .init(note: note)))
         return (edited, [.init(target: .event(.init(spaceID: space, id: event.id)), revision: event.metadata.revision)])
+    }
+}
+
+actor NativeRelatedTestStorage {
+    struct RecordID: Hashable {
+        let object: NativeRelatedObject
+        let space: SpaceID
+        let account: String?
+    }
+
+    var objects: [RecordID: (NativeRelatedVersion, Data)] = [:]
+    var downloads: [RecordID: Int] = [:]
+
+    func version(_ id: RecordID) -> NativeRelatedVersion? { objects[id]?.0 }
+
+    func fetch(_ id: RecordID, version: NativeRelatedVersion) throws -> Data {
+        guard let record = objects[id], record.0 == version else { throw NativeSyncError.operationConflict }
+        downloads[id, default: 0] += 1
+        return record.1
+    }
+
+    func save(_ data: Data, id: RecordID, epoch: Int, replacing tag: String?) throws -> NativeRelatedVersion {
+        guard objects[id]?.0.tag == tag else { throw NativeSyncError.operationConflict }
+        let version = NativeRelatedVersion(tag: UUID().uuidString, epoch: epoch)
+        objects[id] = (version, data)
+        return version
+    }
+}
+
+struct NativeRelatedTestTransport: NativeRelatedTransport {
+    let storage: NativeRelatedTestStorage
+    let account: String
+
+    func id(_ object: NativeRelatedObject, _ space: SpaceID) -> NativeRelatedTestStorage.RecordID {
+        .init(object: object, space: space, account: object.personal ? account : nil)
+    }
+
+    func version(_ object: NativeRelatedObject, in space: SpaceID) async throws -> NativeRelatedVersion? {
+        await storage.version(id(object, space))
+    }
+
+    func content(_ object: NativeRelatedObject, in space: SpaceID, version: NativeRelatedVersion) async throws -> Data {
+        try await storage.fetch(id(object, space), version: version)
+    }
+
+    func put(_ bytes: Data, object: NativeRelatedObject, in space: SpaceID, epoch: Int, replacing tag: String?)
+        async throws -> NativeRelatedVersion
+    {
+        try await storage.save(bytes, id: id(object, space), epoch: epoch, replacing: tag)
     }
 }

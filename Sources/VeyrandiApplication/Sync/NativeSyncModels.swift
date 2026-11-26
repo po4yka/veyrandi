@@ -3,6 +3,7 @@ public import VeyrandiCore
 
 public enum NativeSyncError: Error, Equatable, Sendable {
     case accountUnavailable
+    case relatedConflict(NativeRelatedConflict)
     case operationConflict
     case alreadyEnabled
     case notEnabled

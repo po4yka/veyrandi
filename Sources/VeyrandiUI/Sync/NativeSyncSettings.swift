@@ -16,8 +16,11 @@
         var body: some View {
             List {
                 if let failure = session.failure {
-                    Section { Text.shell(Self.message(failure)) }
-                        .accessibilityIdentifier("native.sync.failure")
+                    Section {
+                        Text.shell(Self.message(failure))
+                        if case .relatedConflict(let conflict) = failure { resolution(for: conflict) }
+                    }
+                    .accessibilityIdentifier("native.sync.failure")
                 }
                 if session.status.enabled { enabled } else { disabled }
                 if ProcessInfo.processInfo.isLowPowerModeEnabled, session.status.enabled {
@@ -44,6 +47,21 @@
             } message: {
                 Text.shell(
                     "The book stays on this device and in iCloud. To turn sync on again, you need the recovery kit.")
+            }
+        }
+
+        @ViewBuilder private func resolution(for conflict: NativeRelatedConflict) -> some View {
+            if conflict.canPublish {
+                Button {
+                    Task { await session.sync(choice: .init(conflict: conflict, keepLocal: true)) }
+                } label: {
+                    Text.shell("Keep this device's version")
+                }
+            }
+            Button {
+                Task { await session.sync(choice: .init(conflict: conflict, keepLocal: false)) }
+            } label: {
+                Text.shell("Keep the other device's version")
             }
         }
 
@@ -167,10 +185,13 @@
             }
         }
 
+    }
+
+    extension NativeSyncSettings {
         static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
             case .accountUnavailable, .cloudRecoveryKeyUnavailable, .cloudCopyRemoved, .transport, .storageFull,
-                .deviceRemoved, .keyReplaced, .operationConflict:
+                .deviceRemoved, .keyReplaced, .operationConflict, .relatedConflict:
                 iCloudMessage(failure)
             case .accessEnded: "You no longer have access to this space. This copy stays on this device."
             case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
@@ -185,8 +206,18 @@
             }
         }
 
+        private static func relatedTitle(_ object: NativeRelatedObject) -> LocalizedStringKey {
+            switch object {
+            case .life: "Life tools"
+            case .overview: "Overview"
+            case .purchases: "Purchases"
+            case .attachments, .blob: "Attachments"
+            }
+        }
+
         private static func iCloudMessage(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
+            case .relatedConflict(let conflict): relatedTitle(conflict.object)
             case .operationConflict: "A record changed on two devices"
             case .accountUnavailable: "Sign in to iCloud in Settings to sync."
             case .cloudRecoveryKeyUnavailable:

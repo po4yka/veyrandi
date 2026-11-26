@@ -88,7 +88,9 @@ extension NativeStoreConfiguration {
                         cancellations: cancellations, overview: services.overview, purchases: services.purchases,
                         life: services.life,
                         attachments: try SwiftDataAttachmentStore(
-                            storeURL: book.storeURL(.attachments, in: rootURL), spaceID: book.spaceID))))
+                            storeURL: book.storeURL(.attachments, in: rootURL), spaceID: book.spaceID,
+                            downloader: NativePersonalSyncComposition.attachmentSource(
+                                spaceID: book.spaceID, root: rootURL), ledger: services.ledger))))
         }
         let service = NativeDataSnapshotService(
             registry: registry, source: { try await resolver.source(spaceID: $0) },
@@ -176,6 +178,9 @@ extension NativeStoreConfiguration {
             statistics: try await store("statistics.sqlite") { try SwiftDataStatisticsStore(storeURL: $0) })
     }
 
+}
+
+extension NativeStoreConfiguration {
     @concurrent
     func open() async throws -> NativeLocalServices {
         try FileManager.default.createDirectory(
@@ -192,18 +197,7 @@ extension NativeStoreConfiguration {
             let url = book.storeURL(kind, in: rootURL)
             return try await NativeStoreLog.step(url.lastPathComponent) { try make(url) }
         }
-        let ledger = try await NativeStoreLog.step(ledgerFile) {
-            let ledger = try SwiftDataLedgerRepository(
-                storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
-                access: NativeSpaceAccessDisk(root: rootURL), attachmentsURL: book.storeURL(.attachments, in: rootURL),
-                syncRoot: rootURL)
-            let source = try await ledger.read(spaceID: activeSpaceID)
-            guard source.basis.storeID == book.storeID else { throw DomainValidationError.conflict }
-            if case .restored = book.location, !source.ledger.execution.purgedEventIDs.isEmpty {
-                _ = try await registry().importedSources(spaceID: book.spaceID)
-            }
-            return ledger
-        }
+        let ledger = try await openLedger(for: book)
         let reviews = try await store(.reviews) {
             try SwiftDataLedgerCommandReviewStore(storeURL: $0, spaceID: activeSpaceID)
         }
@@ -220,14 +214,33 @@ extension NativeStoreConfiguration {
             planningDrafts: try await store(.planningDrafts) {
                 try SwiftDataPlanningDraftStore(storeURL: $0, spaceID: activeSpaceID)
             }, executor: executor,
-            overview: try await store(.overview) { try SwiftDataOverviewStore(storeURL: $0) },
+            overview: try await store(.overview) { try SwiftDataOverviewStore(storeURL: $0, ledger: ledger) },
             purchases: try await store(.purchases) {
-                try SwiftDataPurchaseDecisionStore(storeURL: $0, spaceID: activeSpaceID)
+                try SwiftDataPurchaseDecisionStore(storeURL: $0, spaceID: activeSpaceID, ledger: ledger)
             },
-            life: try await store(.life) { try SwiftDataLifeBookStore(storeURL: $0, spaceID: activeSpaceID) },
+            life: try await store(.life) {
+                try SwiftDataLifeBookStore(storeURL: $0, spaceID: activeSpaceID, ledger: ledger)
+            },
             attachments: try? SwiftDataAttachmentStore(
-                storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)
+                storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID,
+                downloader: NativePersonalSyncComposition.attachmentSource(spaceID: activeSpaceID, root: rootURL),
+                ledger: ledger)
         )
+    }
+
+    private func openLedger(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
+        try await NativeStoreLog.step(activeURL.lastPathComponent) {
+            let ledger = try SwiftDataLedgerRepository(
+                storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
+                access: NativeSpaceAccessDisk(root: rootURL), attachmentsURL: book.storeURL(.attachments, in: rootURL),
+                syncRoot: rootURL)
+            let source = try await ledger.read(spaceID: activeSpaceID)
+            guard source.basis.storeID == book.storeID else { throw DomainValidationError.conflict }
+            if case .restored = book.location, !source.ledger.execution.purgedEventIDs.isEmpty {
+                _ = try await registry().importedSources(spaceID: book.spaceID)
+            }
+            return ledger
+        }
     }
 
     private func reviewedExecutor(

@@ -13,30 +13,39 @@ final class StoredOverviewState {
 
 public actor SwiftDataOverviewStore: NativeOverviewStore {
     private var container: ModelContainer?
+    private let linked: NativeRelatedLedger
     private let gate: LedgerStoreGate
     private let storeURL: URL
     private let storageAllowsSave: Bool
 
-    public init(storeURL: URL, storageAllowsSave: Bool = true) throws {
+    public init(storeURL: URL, storageAllowsSave: Bool = true, ledger: SwiftDataLedgerRepository? = nil) throws {
+        linked = .init(store: storeURL, ledger: ledger)
         gate = LedgerStoreGate.forStore(storeURL)
         self.storeURL = storeURL; self.storageAllowsSave = storageAllowsSave
     }
 
     public func read(scope: NativeOverviewScope) async throws -> NativeOverviewState {
-        try gate.criticalSection.withLock { _ in
+        try linked.withBook(scope.spaceID) { ledger in
             try gate.requireActive(spaceID: scope.spaceID)
-            return try Self.load(scope: scope, context: makeContext()).value
+            let stored = try Self.load(scope: scope, context: makeContext()).value
+            guard let ledger else { return stored }
+            return try stored.resolvingLinks(in: ledger, owner: scope.ownerID).replacing(revision: stored.revision)
         }
     }
 
     public func save(_ value: NativeOverviewState, expectedRevision: Revision) async throws -> NativeOverviewState {
-        try gate.criticalSection.withLock { _ in
+        try linked.withBook(value.scope.spaceID) { ledger in
             try gate.requireActive(spaceID: value.scope.spaceID)
             try Task.checkCancellation()
             let context = try makeContext()
             let current = try Self.load(scope: value.scope, context: context)
             guard value.revision == expectedRevision, current.value.revision == expectedRevision else {
                 throw DomainValidationError.conflict
+            }
+            if let ledger {
+                let valid = try value.resolvingLinks(in: ledger, owner: value.scope.ownerID).replacing(
+                    revision: value.revision)
+                guard valid == value else { throw DomainValidationError.missingReference("related ledger record") }
             }
             let accepted = try value.replacing(revision: expectedRevision.advanced())
             try Self.write(accepted, row: current.row, context: context)

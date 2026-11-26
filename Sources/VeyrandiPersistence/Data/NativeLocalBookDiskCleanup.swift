@@ -10,7 +10,10 @@ extension NativeLocalBook {
 
     func ownedFiles(in root: URL) -> [URL] {
         NativeLocalBookStore.allCases.flatMap { NativeLocalBookStore.files(of: storeURL($0, in: root)) }
-            + [directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename)]
+            + [
+                directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename),
+                NativeRelatedSyncDisk.directory(directoryURL(in: root), space: spaceID),
+            ]
     }
 }
 

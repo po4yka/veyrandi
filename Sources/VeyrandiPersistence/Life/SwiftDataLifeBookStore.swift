@@ -13,11 +13,15 @@ final class StoredLifeBook {
 
 public actor SwiftDataLifeBookStore: NativeLifeBookStore {
     private let container: ModelContainer
+    private let linked: NativeRelatedLedger
     private let gate: LedgerStoreGate
     private let key: String
     private let spaceID: SpaceID
 
-    public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
+    public init(
+        storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true, ledger: SwiftDataLedgerRepository? = nil
+    ) throws {
+        linked = .init(store: storeURL, ledger: ledger)
         gate = LedgerStoreGate.forStore(storeURL)
         key = spaceID.rawValue.uuidString
         self.spaceID = spaceID
@@ -34,20 +38,25 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
     }
 
     public func read() async throws -> NativeLifeBook {
-        try gate.criticalSection.withLock { _ in
+        try linked.withBook(spaceID) { ledger in
             try gate.requireActive(spaceID: spaceID)
-            return try load(makeContext()).value
+            let stored = try load(makeContext()).value
+            guard let ledger else { return stored }
+            return try stored.resolvingLinks(in: ledger).with(revision: stored.revision)
         }
     }
 
     public func save(_ book: NativeLifeBook, expectedRevision: Int) async throws -> NativeLifeBook {
-        try gate.criticalSection.withLock { _ in
+        try linked.withBook(spaceID) { ledger in
             try gate.requireActive(spaceID: spaceID)
             try Task.checkCancellation()
             let context = makeContext()
             let current = try load(context)
             guard book.revision == expectedRevision, current.value.revision == expectedRevision else {
                 throw DomainValidationError.conflict
+            }
+            if let ledger, try book.resolvingLinks(in: ledger).with(revision: book.revision) != book {
+                throw DomainValidationError.missingReference("related ledger record")
             }
             let accepted = book.with(revision: expectedRevision + 1)
             try accepted.validate()
