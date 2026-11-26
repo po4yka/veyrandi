@@ -114,6 +114,10 @@ Sort by financial day and stable source identity, sum each day, then emit end-of
 balances. This makes input order irrelevant and avoids an invented intraday order.
 Retain native currency paths; aggregate only with explicit reporting exchange rates.
 A forecast read rejects market observations after its cutoff.
+Apply a dated future opening at the start of its financial day. Earlier movements
+on that unit do not change its balance. Each end-of-day point carries coverage.
+A point before the opening has an unknown balance for that unit. From the
+opening day, the point includes its opening amount and effective movements.
 Keep conversion exact until a stated presentation boundary. Unknown openings,
 dates and rates remain missing coverage. Each path has explicit coverage; unavailable
 paths do not assert that their retained partial number is a known balance. Coverage whose actual lies outside the

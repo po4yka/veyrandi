@@ -1,8 +1,17 @@
 import Foundation
 
 enum ForecastRunCoverage {
-    static func native(currency: Currency, read: ForecastRead, gaps: Set<ForecastGap>) -> CalculationCoverage {
-        let selected = gaps.filter { gap in
+    static func at(_ date: FinancialDate, currency: Currency?, read: ForecastRead, gaps: Set<ForecastGap>)
+        -> CalculationCoverage
+    {
+        let unresolved = gaps.filter { gap in
+            if case .balance(let unit) = gap, let opening = read.records.futureOpenings[unit] {
+                return opening.date > date
+            }
+            return true
+        }
+        guard let currency else { return coverage(read: read, currency: nil, date: date, gaps: unresolved) }
+        let selected = unresolved.filter { gap in
             switch gap {
             case .conversion: return false
             case .balance(let unit): return read.records.units.contains { $0.id == unit.id && $0.currency == currency }
@@ -28,15 +37,11 @@ enum ForecastRunCoverage {
                 return covered.contains { $0.amounts.obligationMoney.currency == currency }
             }
         }
-        return coverage(read: read, currency: currency, gaps: Set(selected))
-    }
-
-    static func reporting(read: ForecastRead, gaps: Set<ForecastGap>) -> CalculationCoverage {
-        coverage(read: read, currency: nil, gaps: gaps)
+        return coverage(read: read, currency: currency, date: date, gaps: selected)
     }
 
     private static func coverage(
-        read: ForecastRead, currency: Currency?, gaps: Set<ForecastGap>
+        read: ForecastRead, currency: Currency?, date: FinancialDate, gaps: Set<ForecastGap>
     ) -> CalculationCoverage {
         guard !gaps.isEmpty else { return .complete }
         let knownBalance = read.records.units.contains { unit in
@@ -44,7 +49,7 @@ enum ForecastRunCoverage {
                 return false
             }
             let reference = ScopedReference(spaceID: read.basis.spaceID, id: unit.id)
-            guard case .anchored = read.records.startingBalances[reference] else { return false }
+            guard read.records.hasBalance(reference, on: date) else { return false }
             if let currency { return unit.currency == currency }
             return unit.currency == read.reportingCurrency
                 || read.records.rates.contains {

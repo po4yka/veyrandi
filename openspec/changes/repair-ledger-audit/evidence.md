@@ -3,3 +3,4 @@
 - Deposit settlement evidence: the plan deposit, workflow, refusal and analysis host filter passed 44 tests. The regression checks the original outgoing payment, incoming return, retained amount and recorded deposit entry.
 - Plan figures: 64 tests passed in seven plan and purchase suites, including dated settlements, missing exchange rates and record eligibility.
 - Sync regression cases check equal retries, conflicting payloads and a server-side insert race. The receiver validates the entire incoming page before it advances the checkpoint.
+- Forecast validation passed 38 host tests. Coverage includes future opening balances, dated movements and crossing the opening date without counting it twice.
