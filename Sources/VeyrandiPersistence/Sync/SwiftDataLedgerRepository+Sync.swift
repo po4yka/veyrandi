@@ -100,26 +100,21 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         for command in fresh + retry { orders[command.operationID] = command.order }
         let journal = Set(result.book.journal.map(\.command.identity.operationID))
         try save(
-            result.book, orders: orders.filter { journal.contains($0.key) }, record: current.record,
+            result.book, replacing: current.book, orders: orders.filter { journal.contains($0.key) }, record: current.record,
             identity: identity, isNew: current.identity == nil, in: context)
         return .init(rejected: result.rejected, replayed: !appendable)
     }
 
     nonisolated private func save(  // swiftlint:disable:this function_parameter_count
-        _ book: LedgerBook, orders: [UUID: UInt64], record: StoredLedgerSnapshot?,
+        _ book: LedgerBook, replacing old: LedgerBook, orders: [UUID: UInt64], record: StoredLedgerHead?,
         identity: StoredLocalLedgerIdentity, isNew: Bool, in context: ModelContext
     ) throws {
-        let encoded = try LedgerArchive.encode(book)
-        guard try LedgerArchive.decode(encoded, spaceID: spaceID) == book else {
-            throw LedgerPersistenceError.invalidArchive
-        }
-        let encodedOrders = try Self.encode(orders)
+        let header = record ?? StoredLedgerHead(spaceID: spaceID.rawValue)
         if isNew { context.insert(identity) }
-        if let record {
-            record.contents = encoded; record.orders = encodedOrders
-        } else {
-            context.insert(StoredLedgerSnapshot(spaceID: spaceID.rawValue, contents: encoded, orders: encodedOrders))
-        }
+        if record == nil { context.insert(header) }
+        try LedgerRows.write(book, replacing: old, header: header, in: context)
+        header.orders = try Self.encode(orders)
+        header.newestOrder = orders.values.max() ?? 0
         do {
             try Task.checkCancellation()
             try context.save()

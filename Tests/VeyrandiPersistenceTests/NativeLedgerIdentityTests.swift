@@ -11,23 +11,24 @@ struct NativeLedgerIdentityTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "ledger.store")
-        let schema = Schema([StoredLedgerSnapshot.self, StoredLocalLedgerIdentity.self])
+        let schema = LedgerRows.schema
         let configuration = ModelConfiguration(
             "LocalLedger", schema: schema, url: url, cloudKitDatabase: .none)
         let container = try ModelContainer(for: schema, configurations: [configuration])
         let context = ModelContext(container)
         context.autosaveEnabled = false
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
-        let encoded = try LedgerArchive.encode(book)
-        context.insert(StoredLedgerSnapshot(spaceID: fixture.space.rawValue, contents: encoded))
+        let header = StoredLedgerHead(spaceID: fixture.space.rawValue)
+        context.insert(header)
+        try LedgerRows.write(book, replacing: LedgerBook(spaceID: fixture.space), header: header, in: context)
         try context.save()
         let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         await #expect(throws: LedgerPersistenceError.invalidArchive) {
             try await repository.read(spaceID: fixture.space)
         }
-        let preserved = try context.fetch(FetchDescriptor<StoredLedgerSnapshot>())
+        let preserved = try context.fetch(FetchDescriptor<StoredLedgerHead>())
         #expect(preserved.count == 1)
-        #expect(preserved.first?.contents == encoded)
+        #expect(try LedgerRows.read(#require(preserved.first), in: context) == book)
         #expect(try context.fetch(FetchDescriptor<StoredLocalLedgerIdentity>()).isEmpty)
     }
     @Test func emptyReadPersistsActualOwnerAndStableStoreIdentity() async throws {
@@ -83,6 +84,36 @@ struct NativeLedgerIdentityTests {
         #expect(replay.application.replayed)
         #expect(replay.application.result == accepted.application.result)
         #expect(replay.read == accepted.read)
+    }
+
+    @Test func appendingACommandKeepsExistingRowsAndAddsOnlyItsChanges() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try directory()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "ledger.store")
+        let schema = LedgerRows.schema
+        let container = try ModelContainer(
+            for: schema,
+            configurations: [
+                ModelConfiguration("LocalLedger", schema: schema, url: url, cloudKitDatabase: .none)
+            ])
+        func rows() throws -> [PersistentIdentifier: Data] {
+            let records = try ModelContext(container).fetch(FetchDescriptor<StoredLedgerRecord>())
+            return Dictionary(uniqueKeysWithValues: records.map { ($0.persistentModelID, $0.payload) })
+        }
+        let repo = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let setup = try await repo.commit(
+            fixture.setup(), expectedBasis: repo.read(spaceID: fixture.space).basis, at: fixture.instant)
+        let before = try rows()
+        let result = try await repo.commit(
+            fixture.command("transfer", [.event(fixture.transfer())]), expectedBasis: setup.read.basis,
+            at: fixture.instant)
+        let after = try rows()
+        #expect(!before.isEmpty)
+        #expect(after.count == before.count + 3)
+        #expect(before.allSatisfy { after[$0.key] == $0.value })
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        #expect(try await reopened.read(spaceID: fixture.space) == result.read)
     }
 
     private func directory() throws -> URL {

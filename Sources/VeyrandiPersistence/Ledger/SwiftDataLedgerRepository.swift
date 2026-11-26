@@ -4,16 +4,6 @@ import Synchronization
 public import VeyrandiApplication
 public import VeyrandiCore
 
-@Model
-final class StoredLedgerSnapshot {
-    @Attribute(.unique) var spaceID: UUID
-    var contents: Data
-    var orders: Data
-    init(spaceID: UUID, contents: Data, orders: Data = Data()) {
-        self.spaceID = spaceID; self.contents = contents; self.orders = orders
-    }
-}
-
 public actor SwiftDataLedgerRepository: LedgerRepository {
     let spaceID: SpaceID
     private let localOwner: LocalIdentity
@@ -22,6 +12,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     let storageAllowsSave: Bool
     private let commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)?
     private let access: (any NativeSpaceAccessStore)?
+    private let cached = Mutex<(token: UUID, book: LedgerBook)?>(nil)
     private let container: ModelContainer
     let gate: LedgerStoreGate
     nonisolated let storeURL: URL
@@ -41,7 +32,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         self.storageAllowsSave = storageAllowsSave
         self.commitObserver = commitObserver
         self.access = access
-        let schema = Schema([StoredLedgerSnapshot.self, StoredLocalLedgerIdentity.self])
+        let schema = LedgerRows.schema
         let configuration = ModelConfiguration(
             "LocalLedger", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
@@ -99,21 +90,14 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         guard currentBasis == expectedBasis else { throw DomainValidationError.conflict }
         try requireTrustedFundingBasis(command, currentBasis: currentBasis)
         let application = try current.book.applying(command, at: instant)
-        let encoded = try LedgerArchive.encode(application.book)
-        guard try LedgerArchive.decode(encoded, spaceID: spaceID) == application.book else {
-            throw LedgerPersistenceError.invalidArchive
+        let header = current.record ?? StoredLedgerHead(spaceID: spaceID.rawValue)
+        guard header.newestOrder < NativeSyncCommand.maximumOrder else {
+            throw DomainValidationError.outOfRange("sync order")
         }
-        var orders = try Self.orders(current.record?.orders, journal: current.book.journal)
-        let newest = orders.values.max() ?? 0
-        guard newest < NativeSyncCommand.maximumOrder else { throw DomainValidationError.outOfRange("sync order") }
-        orders[command.identity.operationID] = newest + 1
-        let encodedOrders = try Self.encode(orders)
         if current.identity == nil { context.insert(identity) }
-        if let record = current.record {
-            record.contents = encoded; record.orders = encodedOrders
-        } else {
-            context.insert(StoredLedgerSnapshot(spaceID: spaceID.rawValue, contents: encoded, orders: encodedOrders))
-        }
+        if current.record == nil { context.insert(header) }
+        try LedgerRows.write(application.book, replacing: current.book, header: header, in: context)
+        header.newestOrder += 1
         do {
             try commitObserver?(.beforeSave)
             try Task.checkCancellation()
@@ -122,6 +106,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
             context.rollback()
             throw error
         }
+        cached.withLock { $0 = (header.token, application.book) }
         try commitObserver?(.afterSaveBeforeAcknowledgement)
         return try .init(application: application, read: engineRead(application.book, identity: identity))
     }
@@ -168,7 +153,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     }
 
     nonisolated func load(_ context: ModelContext) throws -> (
-        book: LedgerBook, record: StoredLedgerSnapshot?, identity: StoredLocalLedgerIdentity?
+        book: LedgerBook, record: StoredLedgerHead?, identity: StoredLocalLedgerIdentity?
     ) {
         let identifier = spaceID.rawValue
         let headers = try context.fetch(
@@ -177,11 +162,15 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         guard headers.count <= 1 else { throw LedgerPersistenceError.invalidArchive }
         let identity = headers.first
         try identity?.require(owner: localOwner, space: spaceID)
-        let descriptor = FetchDescriptor<StoredLedgerSnapshot>(predicate: #Predicate { $0.spaceID == identifier })
+        let descriptor = FetchDescriptor<StoredLedgerHead>(predicate: #Predicate { $0.spaceID == identifier })
         let records = try context.fetch(descriptor)
         guard records.count <= 1 else { throw LedgerPersistenceError.invalidArchive }
-        guard let record = records.first else { return (try LedgerBook(spaceID: spaceID), nil, identity) }
+        guard let record = records.first else { return (try LedgerRows.emptyBook(spaceID, in: context), nil, identity) }
         guard identity != nil else { throw LedgerPersistenceError.invalidArchive }
-        return (try LedgerArchive.decode(record.contents, spaceID: spaceID), record, identity)
+        let token = record.token
+        if let book = cached.withLock({ $0?.token == token ? $0?.book : nil }) { return (book, record, identity) }
+        let book = try LedgerRows.read(record, in: context)
+        cached.withLock { $0 = (token, book) }
+        return (book, record, identity)
     }
 }
