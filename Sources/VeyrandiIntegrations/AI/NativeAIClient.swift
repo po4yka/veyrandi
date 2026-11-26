@@ -73,9 +73,8 @@ public actor NativeAIClient: NativeAIService {
         }
         let response: SecureHTTPResponse
         do {
-            response = try await send(http, adapter: adapter, retryWith: provider == .chatGPTPlan ? nil : key) {
-                feed.yield($0)
-            }
+            response = try await send(
+                http, adapter: adapter, retryWith: provider == .chatGPTPlan ? nil : key, received: { feed.yield($0) })
         } catch {
             feed.finish(); reader.cancel()
             throw error
@@ -132,27 +131,33 @@ public actor NativeAIClient: NativeAIService {
     {
         let adapter = Self.adapter(provider)
         var models: [NativeAIModelDescriptor] = []
+        var seen = Set<String>()
+        var cursors: Set<String> = []
         var cursor: String?
         for _ in 0..<Self.catalogPageLimit {
             let key = try await storedKey(provider, matching: handle)
+            let pageCursor = cursor
+            let request = try adapter.catalogRequest(key: key.secret, after: pageCursor)
             let page = try adapter.parseCatalog(
-                await send(adapter.catalogRequest(key: key.secret, after: cursor), adapter: adapter, retryWith: key))
-            models += page.models
-            guard let next = page.next, next != cursor else { break }
+                await send(
+                    request, adapter: adapter, retryWith: key,
+                    renewedPlanRequest: { try adapter.catalogRequest(key: $0, after: pageCursor) }))
+            models.append(contentsOf: page.models.filter { seen.insert($0.id).inserted })
+            guard let next = page.next else {
+                return .init(
+                    provider: provider, models: models, fetchedAt: instant, credentialHandle: handle)
+            }
+            guard cursors.insert(next).inserted else { throw NativeAIFailure.incompleteCatalog }
             cursor = next
         }
-        var seen = Set<String>()
-        return .init(
-            provider: provider, models: models.filter { seen.insert($0.id).inserted }, fetchedAt: instant,
-            credentialHandle: handle)
+        throw NativeAIFailure.incompleteCatalog
     }
 
     public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws
         -> NativeAIAccountFacts
     {
         let adapter = OpenRouterChatAdapter()
-        let response = try await send(
-            adapter.exchangeRequest(code: code, verifier: verifier), adapter: adapter, checked: false)
+        let response = try await transmit(adapter.exchangeRequest(code: code, verifier: verifier))
         let key = try adapter.parseExchange(response)
         try Self.validate(key, for: .openRouter)
         try await keys.save(key, for: .openRouter, handle: handle)
@@ -195,19 +200,25 @@ public actor NativeAIClient: NativeAIService {
 extension NativeAIClient {
     private func send(
         _ request: SecureHTTPRequest, adapter: any NativeAIAdapter, retryWith credential: NativeAIStoredKey? = nil,
-        checked: Bool = true,
+        renewedPlanRequest: (@Sendable (String) throws -> SecureHTTPRequest)? = nil,
         received: (@Sendable (Data) -> Void)? = nil
     ) async throws -> SecureHTTPResponse {
         let response = try await transmit(request, received: received)
-        guard checked, !(200..<300).contains(response.status) else { return response }
+        guard !(200..<300).contains(response.status) else { return response }
         let failure = adapter.failure(status: response.status, body: OpenAIResponsesAdapter.object(response.data))
         guard let credential, failure.isTransient, let wait = Self.retryWait(response.headers["retry-after"]) else {
             throw failure
         }
         do { try await sleep(wait) } catch { throw NativeAIFailure.cancelled }
         let active = try await storedKey(adapter.provider, matching: credential.handle)
-        guard active.secret == credential.secret else { throw NativeAIFailure.missingKey }
-        let second = try await transmit(request, received: received)
+        let retryRequest: SecureHTTPRequest
+        if active.secret == credential.secret {
+            retryRequest = request
+        } else {
+            guard adapter.provider == .chatGPTPlan, let renewedPlanRequest else { throw NativeAIFailure.missingKey }
+            retryRequest = try renewedPlanRequest(active.secret)
+        }
+        let second = try await transmit(retryRequest, received: received)
         guard (200..<300).contains(second.status) else {
             throw adapter.failure(status: second.status, body: OpenAIResponsesAdapter.object(second.data))
         }
@@ -234,6 +245,9 @@ extension NativeAIClient {
         }
     }
 
+}
+
+extension NativeAIClient {
     static func retryWait(_ header: String?) -> Duration? {
         guard let header else { return .seconds(1) }
         guard let seconds = Int(header.trimmingCharacters(in: .whitespaces)), seconds >= 0 else { return nil }

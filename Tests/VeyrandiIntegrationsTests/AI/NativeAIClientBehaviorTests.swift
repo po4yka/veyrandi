@@ -254,34 +254,41 @@ struct NativeAIClientCatalogPagingTests {
         #expect(await transport.sends == 1)
     }
 
-    @Test func repeatedCursorStopsPagingAndDuplicatesAppearOnce() async throws {
-        let first = json(["data": [structured("claude-haiku-5-5")], "has_more": true, "last_id": "claude-haiku-5-5"])
-        let second = json([
-            "data": [structured("claude-haiku-5-5"), structured("claude-sonnet-5-5")], "has_more": true,
-            "last_id": "claude-haiku-5-5",
-        ])
-        let (client, transport, _) = scripted([first, second])
-        let instant = Date(timeIntervalSince1970: 1_793_664_000)
-        let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: instant)
-        #expect(catalog.models.map(\.id) == ["claude-haiku-5-5", "claude-sonnet-5-5"])
-        #expect(catalog.provider == .anthropic && catalog.fetchedAt == instant)
+    @Test func repeatedCursorNeverConfirmsAPartialCatalog() async {
+        func page(_ cursor: String) -> SecureHTTPResponse {
+            json(["data": [structured(cursor)], "has_more": true, "last_id": cursor])
+        }
+        let (client, transport, _) = scripted([page("first"), page("second"), page("first")])
+        await #expect(throws: NativeAIFailure.incompleteCatalog) {
+            try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date())
+        }
         let requests = await transport.recorded()
-        #expect(requests.count == 2)
-        #expect(requests[0].parameter("limit") == "100" && requests[0].parameter("after_id") == nil)
-        #expect(requests[1].parameter("after_id") == "claude-haiku-5-5")
+        #expect(requests.map { $0.parameter("after_id") } == [nil, "first", "second"])
     }
 
-    @Test func endlessCatalogStopsAtThePageLimit() async throws {
+    @Test(arguments: [false, true])
+    func onlyAFinalPageCanConfirmTheCatalogAtThePageLimit(hasMore: Bool) async throws {
         let counter = PageCounter()
         let transport = FXScriptedTransport { _ in
             let page = counter.next()
-            return json(["data": [structured("model-\(page)")], "has_more": true, "last_id": "model-\(page)"])
+            return json([
+                "data": [structured("model-\(page)"), structured("common")],
+                "has_more": page < NativeAIClient.catalogPageLimit || hasMore, "last_id": "model-\(page)",
+            ])
         }
-        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"])) { _ in
+        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "test-only"]))
+        let instant = Date(timeIntervalSince1970: 0)
+        if hasMore {
+            await #expect(throws: NativeAIFailure.incompleteCatalog) {
+                try await client.catalog(.anthropic, handle: testAIKeyHandle, at: instant)
+            }
+        } else {
+            let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: instant)
+            #expect(catalog.models.count == NativeAIClient.catalogPageLimit + 1)
+            #expect(catalog.models.filter { $0.id == "common" }.count == 1)
+            #expect(catalog.fetchedAt == instant && catalog.credentialHandle == testAIKeyHandle)
         }
-        let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date(timeIntervalSince1970: 0))
-        #expect(catalog.models.count == 10)
-        #expect(await transport.recorded().count == 10)
+        #expect(await transport.recorded().count == NativeAIClient.catalogPageLimit)
     }
 }
 

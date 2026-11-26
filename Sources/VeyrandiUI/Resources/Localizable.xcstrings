@@ -52611,6 +52611,23 @@
         }
       }
     },
+    "The model list is incomplete. Refresh the list to try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model list is incomplete. Refresh the list to try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список моделей загружен не полностью. Обновите его ещё раз."
+          }
+        }
+      }
+    },
     "The model list is not loaded yet." : {
       "extractionState" : "manual",
       "localizations" : {

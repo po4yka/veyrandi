@@ -101,7 +101,7 @@ public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
         case .cancelled: self = .cancelled
         case .overLimit: self = .cloudOverLimit
         case .limitUnchecked: self = .cloudLimitUnchecked
-        case .modelUnavailable, .noPermittedEndpoint, .requestRejected, .serverError, .routeChanged:
+        case .modelUnavailable, .incompleteCatalog, .noPermittedEndpoint, .requestRejected, .serverError, .routeChanged:
             self = .cloudUnavailable
         }
     }

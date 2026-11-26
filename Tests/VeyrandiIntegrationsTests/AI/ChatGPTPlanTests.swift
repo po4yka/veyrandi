@@ -64,6 +64,45 @@ struct ChatGPTPlanTests {
         func save(_ data: Data, as name: String) { records.withLock { $0[name] = data } }
     }
 
+    @Test(arguments: [false, true])
+    func catalogRetriesWithARenewedTokenOnlyForTheReviewedSession(switchAccount: Bool) async throws {
+        let storage = SessionStorage()
+        let record = ChatGPTPlanRecord(
+            handle: UUID(), client: "synthetic-client", subject: "example", label: "Example",
+            access: "initial-value", refresh: "first", idToken: "example-id",
+            scopes: ["chatgpt.tokens.use.direct"], expiry: .distantFuture)
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let network = FXScriptedTransport { request in
+            if request.url.lastPathComponent == "token" {
+                let reply = #"{"token_type":"Bearer","access_token":"renewed","expires_in":3600}"#
+                return .init(status: 200, data: Data(reply.utf8))
+            }
+            if request.headers["Authorization"] == "Bearer renewed" {
+                return .init(status: 200, data: Data(#"{"models":[]}"#.utf8))
+            }
+            return .init(status: 503, data: Data())
+        }
+        let session = ChatGPTPlanSession(transport: network, vault: storage)
+        let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: session) { _ in
+            var expired = record
+            expired.expiry = .distantPast
+            if switchAccount { expired.handle = UUID() }
+            storage.save(try JSONEncoder().encode(expired), as: "session")
+        }
+        if switchAccount {
+            await #expect(throws: NativeAIFailure.routeChanged) {
+                try await client.catalog(.chatGPTPlan, handle: record.handle, at: Date())
+            }
+            #expect(await network.recorded().map(\.url.lastPathComponent) == ["models"])
+        } else {
+            let catalog = try await client.catalog(.chatGPTPlan, handle: record.handle, at: Date())
+            #expect(catalog.credentialHandle == record.handle)
+            let requests = await network.recorded()
+            #expect(requests.map(\.url.lastPathComponent) == ["models", "token", "models"])
+            #expect(requests.compactMap { $0.headers["Authorization"] } == ["Bearer initial-value", "Bearer renewed"])
+        }
+    }
+
     @Test func restoredPlanUsesTheReviewedAccountFromModelSelectionThroughCompletion() async throws {
         let storage = SessionStorage()
         let record = ChatGPTPlanRecord(
@@ -79,7 +118,10 @@ struct ChatGPTPlanTests {
         let network = FXScriptedTransport { request in
             #expect(request.headers["Authorization"] == "Bearer plan-session")
             if request.url.path == "/v1/models" {
-                let catalog = #"{"models":[{"slug":"visible","display_name":"Visible","visibility":"list"}]}"#
+                let catalog = """
+                    {"models":[{"slug":"visible","display_name":"Visible","visibility":"list"},
+                    {"slug":"another","display_name":"Another","visibility":"list"}]}
+                    """
                 return .init(status: 200, data: Data(catalog.utf8), headers: [:])
             }
             #expect(request.url.path == "/v1/responses")
@@ -90,6 +132,7 @@ struct ChatGPTPlanTests {
         let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: session) { _ in }
         let catalog = try await client.catalog(.chatGPTPlan, handle: record.handle, at: Date())
         #expect(catalog.credentialHandle == record.handle)
+        #expect(catalog.models.map(\.id) == ["visible", "another"])
         let model = try #require(catalog.models.first)
         let request = NativeAIStructuredRequest(
             model: model.id, instructions: "Use the facts.", input: "Reviewed facts",

@@ -286,6 +286,17 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(session.failure == nil)
     }
 
+    @Test func incompleteRefreshPreservesTheLastCompleteCatalog() async throws {
+        let (session, store, service) = session()
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
+        let previous = try #require(session.catalogs[.openAI])
+        await service.failCatalog(.incompleteCatalog)
+        await session.refreshCatalog(.openAI)
+        #expect(session.failure == .incompleteCatalog)
+        #expect(session.catalogs[.openAI] == previous)
+        #expect(await store.catalogs[.openAI] == previous)
+    }
+
     @Test func catalogFailuresAreReportedAndKeepNoCatalog() async {
         let (session, store, service) = session()
         await service.failCatalog(.offline)
