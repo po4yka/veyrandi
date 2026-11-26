@@ -30,6 +30,7 @@
         @State private var runsOpen = false
         @Environment(\.nativeCaptureServices) private var capture
         @FocusState private var composing: Bool
+        @Environment(\.nativeRecordUndoBannerHeight) private var undoHeight
 
         private var language: NativeAnalysisLanguage {
             chosenLanguage ?? session?.language ?? (locale.language.languageCode == .russian ? .russian : .english)
@@ -271,14 +272,13 @@
                 }
                 Button(action: send) {
                     Image(systemName: "arrow.up.circle.fill").font(.largeTitle).symbolRenderingMode(.hierarchical)
-                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .disabled(!canSend)
                 .accessibilityLabel(Text.shell("Send"))
                 .accessibilityIdentifier("native.analysis.send")
             }
             .padding(.trailing, 4).padding(.vertical, 4).lumenFloating(.block)
-            .padding(.horizontal, 16).padding(.bottom, 8)
+            .padding(.horizontal, 16).padding(.bottom, 8 + undoHeight)
         }
 
     }
