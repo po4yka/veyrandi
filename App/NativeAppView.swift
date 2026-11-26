@@ -251,7 +251,8 @@ extension NativeAppView {
         try await configureData(
             value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
         try Task.checkCancellation()
-        let assistant = try NativeAIComposition.stack(preferences: preferences.aiPreferences, ledger: repository)
+        let assistant = try NativeAIComposition.stack(
+            preferences: preferences.aiPreferences, ledger: repository, keyNamespace: configuration.isolatedNamespace)
         aiSettings = assistant.settings; attachments = repository.attachments
         attachmentsUnavailable = repository.attachments == nil
         capture = assistant.capture; analysis = assistant.analysis

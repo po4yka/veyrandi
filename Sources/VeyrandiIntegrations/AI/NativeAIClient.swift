@@ -20,7 +20,7 @@ public actor NativeAIClient: NativeAIService {
         self.transport = transport; self.keys = keys; self.sleep = sleep
     }
 
-    public static func live(keys: any NativeAIKeyStore = NativeAIKeychain()) throws -> NativeAIClient {
+    public static func live(keys: any NativeAIKeyStore) throws -> NativeAIClient {
         NativeAIClient(
             transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys)
     }
@@ -106,7 +106,13 @@ public actor NativeAIClient: NativeAIService {
             await send(adapter.accountRequest(key: key), adapter: adapter, retry: false), key: key)
     }
 
-    public func removeKey(_ provider: NativeAIProvider) async throws { try await keys.remove(for: provider) }
+    public func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID> {
+        try await keys.handles(for: provider)
+    }
+
+    public func removeKey(_ provider: NativeAIProvider, handle: UUID) async throws {
+        try await keys.remove(for: provider, handle: handle)
+    }
 
     public func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws
         -> NativeAIModelCatalog

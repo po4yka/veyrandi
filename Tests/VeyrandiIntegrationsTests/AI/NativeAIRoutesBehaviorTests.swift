@@ -61,7 +61,8 @@ private actor RecordingService: NativeAIService {
         throw NativeAIFailure.keyRejected
     }
     func account(_ provider: NativeAIProvider) throws -> NativeAIAccountFacts { throw NativeAIFailure.missingKey }
-    func removeKey(_ provider: NativeAIProvider) {}
+    func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) {}
     func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) throws -> NativeAIModelCatalog {
         catalogReads += 1
         return .init(provider: provider, models: try list.get(), fetchedAt: instant, credentialHandle: handle)

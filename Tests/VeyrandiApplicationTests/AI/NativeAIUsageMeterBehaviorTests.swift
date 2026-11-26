@@ -60,7 +60,8 @@ private actor BaseService: NativeAIService {
         calls.append("account \(provider.rawValue)")
         return .init(suffix: "1234", limitUSD: "10", remainingUSD: "7.5")
     }
-    func removeKey(_ provider: NativeAIProvider) { calls.append("remove \(provider.rawValue)") }
+    func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) { calls.append("remove \(provider.rawValue)") }
     func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
         calls.append("catalog \(provider.rawValue)")
         return .init(
@@ -158,7 +159,7 @@ struct NativeAIMeteredServiceBehaviorTests {
             try await service.connect(key: "sk-bad", provider: .openAI, handle: UUID())
         }
         _ = try await service.account(.openRouter)
-        try await service.removeKey(.anthropic)
+        try await service.removeKey(.anthropic, handle: UUID())
         _ = try await service.catalog(.openAI, handle: handle, at: november15)
         _ = try await service.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(await base.calls.count == 7)

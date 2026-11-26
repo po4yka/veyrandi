@@ -19,7 +19,10 @@ actor NativeAIMemoryKeys: NativeAIKeyStore {
     func save(_ key: String, for provider: NativeAIProvider, handle: UUID) {
         keys[provider] = key; handles[provider] = handle
     }
-    func remove(for provider: NativeAIProvider) { keys[provider] = nil }
+    func handles(for provider: NativeAIProvider) -> Set<UUID> { Set([handles[provider]].compactMap { $0 }) }
+    func remove(for provider: NativeAIProvider, handle: UUID) {
+        if handles[provider] == handle { keys[provider] = nil; handles[provider] = nil }
+    }
 }
 
 final class ResponseQueue: @unchecked Sendable {
@@ -392,16 +395,24 @@ struct NativeAIClientTests {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
             let service = "dev.po4yka.veyrandi.tests.ai.\(UUID().uuidString.lowercased())"
-            let store = NativeAIKeychain(service: service, fileKeychain: try keychain.open())
-            #expect(try await store.key(for: .anthropic, matching: nil) == nil)
             let old = UUID(), current = UUID()
+            let store = NativeAIKeychain(service: service, fileKeychain: try keychain.open()) { _ in current }
+            #expect(try await store.key(for: .anthropic, matching: nil) == nil)
             try await store.save("sk-ant-first-1111", for: .anthropic, handle: old)
             try await store.save("sk-ant-second-2222", for: .anthropic, handle: current)
             #expect(try await store.key(for: .anthropic, matching: old) == nil)
             #expect(try await store.key(for: .anthropic, matching: current) == "sk-ant-second-2222")
             #expect(try await store.key(for: .anthropic, matching: nil) == "sk-ant-second-2222")
             #expect(try await store.key(for: .openAI, matching: nil) == nil)
-            try await store.remove(for: .anthropic)
+            #expect(try await store.handles(for: .anthropic) == [old, current])
+            let otherStore = NativeAIKeychain(service: service + ".example", fileKeychain: try keychain.open()) { _ in
+                old
+            }
+            try await otherStore.save("sk-ant-example-3333", for: .anthropic, handle: old)
+            try await store.remove(for: .anthropic, handle: old)
+            #expect(try await otherStore.key(for: .anthropic, matching: old) == "sk-ant-example-3333")
+            #expect(try await store.handles(for: .anthropic) == [current])
+            try await store.remove(for: .anthropic, handle: current)
             #expect(try await store.key(for: .anthropic, matching: nil) == nil)
             await #expect(throws: NativeAIFailure.keyRejected) {
                 try await store.save("short", for: .openAI, handle: UUID())

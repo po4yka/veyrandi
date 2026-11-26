@@ -150,7 +150,8 @@ public protocol NativeAIService: Sendable {
     ) async throws -> NativeAIStructuredResponse
     func connect(key: String, provider: NativeAIProvider, handle: UUID) async throws -> NativeAIAccountFacts
     func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts
-    func removeKey(_ provider: NativeAIProvider) async throws
+    func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID>
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) async throws
     func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws -> NativeAIModelCatalog
     func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws -> NativeAIAccountFacts
     func countInputTokens(_ request: NativeAIStructuredRequest, provider: NativeAIProvider) async throws -> Int?

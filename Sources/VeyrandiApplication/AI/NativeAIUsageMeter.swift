@@ -134,7 +134,12 @@ public struct NativeAIMeteredService: NativeAIService {
         try await base.account(provider)
     }
 
-    public func removeKey(_ provider: NativeAIProvider) async throws { try await base.removeKey(provider) }
+    public func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID> {
+        try await base.storedHandles(provider)
+    }
+    public func removeKey(_ provider: NativeAIProvider, handle: UUID) async throws {
+        try await base.removeKey(provider, handle: handle)
+    }
 
     public func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws
         -> NativeAIModelCatalog

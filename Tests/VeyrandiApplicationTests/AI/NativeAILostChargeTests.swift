@@ -41,7 +41,8 @@ private actor LostChargeService: NativeAIService {
         reads += 1
         return .init(suffix: "1234", usageUSD: usages.isEmpty ? nil : usages.removeFirst())
     }
-    func removeKey(_ provider: NativeAIProvider) {}
+    func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) {}
     func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
         .init(provider: provider, models: [], fetchedAt: instant, credentialHandle: handle)
     }

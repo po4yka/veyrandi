@@ -19,7 +19,8 @@ private struct LockedKeys: NativeAIKeyStore {
     let error: any Error
     func key(for provider: NativeAIProvider, matching handle: UUID?) throws -> String? { throw error }
     func save(_ key: String, for provider: NativeAIProvider, handle: UUID) throws { throw error }
-    func remove(for provider: NativeAIProvider) throws { throw error }
+    func handles(for provider: NativeAIProvider) throws -> Set<UUID> { throw error }
+    func remove(for provider: NativeAIProvider, handle: UUID) throws { throw error }
 }
 
 private struct KeychainLocked: Error {}
@@ -171,7 +172,7 @@ struct NativeAIClientKeyTests {
         let fresh = CloudCaptureExtractor(
             service: client, provider: provider, model: "model", credentialHandle: replacement)
         #expect(try await fresh.countInputTokens(input) == 11)
-        try await client.removeKey(provider)
+        try await client.removeKey(provider, handle: replacement)
         await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await fresh.extract(input) }
         await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await fresh.countInputTokens(input) }
         #expect(await transport.recorded().count == 3)
@@ -207,7 +208,9 @@ struct NativeAIClientKeyTests {
 
     @Test func removedKeyIsNoLongerSent() async throws {
         let (client, transport, keys) = scripted([json([:])])
-        try await client.removeKey(.anthropic)
+        let handle = UUID()
+        await keys.save("sk-ant-current-key", for: .anthropic, handle: handle)
+        try await client.removeKey(.anthropic, handle: handle)
         #expect(await keys.key(for: .anthropic) == nil)
         await #expect(throws: NativeAIFailure.missingKey) { try await client.account(.anthropic) }
         #expect(await transport.recorded().isEmpty)

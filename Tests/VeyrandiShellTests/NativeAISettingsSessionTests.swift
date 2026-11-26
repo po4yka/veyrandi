@@ -42,7 +42,8 @@ private actor ScriptedService: NativeAIService {
         return .init(suffix: String(key.suffix(4)))
     }
     func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
-    func removeKey(_ provider: NativeAIProvider) { removed.append(provider) }
+    func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) { removed.append(provider) }
     func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
         .init(
             provider: provider,
