@@ -22,6 +22,32 @@ private func client(_ responses: [SecureHTTPResponse]) -> (NativeAIClient, FXScr
 }
 
 struct NativeAIClientRetryTests {
+    enum Call: CaseIterable { case generate, stream, countTokens, catalog }
+
+    @Test(arguments: Call.allCases, [false, true])
+    func changedKeyDuringRetryWaitPreventsAnotherSend(call: Call, replace: Bool) async {
+        let initial = "synthetic-value"
+        let keys = NativeAIMemoryKeys([.anthropic: initial])
+        let overloaded = answer(["error": ["type": "overloaded_error"]], status: 529)
+        let transport = FXScriptedTransport { _ in overloaded }
+        let client = NativeAIClient(transport: transport, keys: keys) { _ in
+            if replace {
+                await keys.save(initial, for: .anthropic, handle: UUID())
+            } else {
+                await keys.remove(for: .anthropic, handle: testAIKeyHandle)
+            }
+        }
+        await #expect(throws: NativeAIFailure.missingKey) {
+            switch call {
+            case .generate: _ = try await client.generate(request, provider: .anthropic)
+            case .stream: _ = try await client.generate(request, provider: .anthropic) { _ in }
+            case .countTokens: _ = try await client.countInputTokens(request, provider: .anthropic)
+            case .catalog: _ = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date())
+            }
+        }
+        #expect(await transport.recorded().count == 1)
+    }
+
     @Test func aStreamThatIsRateLimitedTwiceReportsTheRateLimit() async {
         let limited = answer(["error": ["type": "rate_limit_error"]], status: 429)
         let (client, transport) = client([limited, limited])

@@ -3,8 +3,10 @@ import Security
 public import VeyrandiApplication
 import VeyrandiCore
 
+public typealias NativeAIStoredKey = (handle: UUID, secret: String)
+
 public protocol NativeAIKeyStore: Sendable {
-    func key(for provider: NativeAIProvider, matching handle: UUID?) async throws -> String?
+    func key(for provider: NativeAIProvider, matching handle: UUID?) async throws -> NativeAIStoredKey?
     func save(_ key: String, for provider: NativeAIProvider, handle: UUID) async throws
     func handles(for provider: NativeAIProvider) async throws -> Set<UUID>
     func remove(for provider: NativeAIProvider, handle: UUID) async throws
@@ -36,7 +38,7 @@ public actor NativeAIKeychain: NativeAIKeyStore {
         }
     #endif
 
-    public func key(for provider: NativeAIProvider, matching handle: UUID?) async throws -> String? {
+    public func key(for provider: NativeAIProvider, matching handle: UUID?) async throws -> NativeAIStoredKey? {
         guard let active = try await activeHandle(provider), handle == nil || handle == active else { return nil }
         var query = identity(provider)
         query[kSecAttrAccount] = active.uuidString
@@ -46,7 +48,7 @@ public actor NativeAIKeychain: NativeAIKeyStore {
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         return try mapped {
             guard try FXKeychainCredentials.found(status) else { return nil }
-            return try FXKeychainCredentials.token(result as? Data)
+            return (active, try FXKeychainCredentials.token(result as? Data))
         }
     }
 

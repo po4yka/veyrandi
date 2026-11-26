@@ -121,7 +121,8 @@ struct ChatGPTPlanTests {
         async let first = session.token(expected: record.handle)
         async let second = session.token(expected: record.handle)
         let results = try await [first, second]
-        #expect(results == ["renewed", "renewed"])
+        #expect(results.map { $0.handle } == [record.handle, record.handle])
+        #expect(results.map { $0.secret } == ["renewed", "renewed"])
         #expect(try await session.disconnect())
         #expect(try await session.account() == nil)
         let requests = await network.recorded()

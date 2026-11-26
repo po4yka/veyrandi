@@ -12,9 +12,9 @@ actor NativeAIMemoryKeys: NativeAIKeyStore {
         self.keys = keys; self.handles = keys.mapValues { _ in testAIKeyHandle }
     }
     private var handles: [NativeAIProvider: UUID] = [:]
-    func key(for provider: NativeAIProvider, matching handle: UUID? = nil) -> String? {
-        guard handle == nil || handles[provider] == handle else { return nil }
-        return keys[provider]
+    func key(for provider: NativeAIProvider, matching handle: UUID? = nil) -> NativeAIStoredKey? {
+        guard let active = handles[provider], handle == nil || active == handle else { return nil }
+        return keys[provider].map { (active, $0) }
     }
     func save(_ key: String, for provider: NativeAIProvider, handle: UUID) {
         keys[provider] = key; handles[provider] = handle
@@ -331,7 +331,7 @@ struct NativeAIReviewFixTests {
         let (client, _, keys) = client([json(["key": "sk-or-v1-minted"]), json([:], status: 500)], keys: [:])
         let facts = try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(facts.suffix == "nted")
-        #expect(await keys.key(for: .openRouter) == "sk-or-v1-minted")
+        #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-minted")
     }
 }
 
@@ -368,14 +368,14 @@ struct NativeAIClientTests {
         await #expect(throws: NativeAIFailure.keyRejected) {
             try await client.connect(key: "sk-new-key-0000", provider: .openAI, handle: UUID())
         }
-        #expect(await keys.key(for: .openAI) == "sk-test-1234")
+        #expect(await keys.key(for: .openAI)?.secret == "sk-test-1234")
     }
 
     @Test func acceptedKeyIsStoredAndShowsOnlyItsEnd() async throws {
         let (client, transport, keys) = client([json(["data": ["limit": 10, "limit_remaining": 7.5]])], keys: [:])
         let facts = try await client.connect(key: "  sk-or-v1-abcd  ", provider: .openRouter, handle: UUID())
         #expect(facts == .init(suffix: "abcd", limitUSD: "10", remainingUSD: "7.5"))
-        #expect(await keys.key(for: .openRouter) == "sk-or-v1-abcd")
+        #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-abcd")
         #expect(await transport.recorded().first?.url.absoluteString == "https://openrouter.ai/api/v1/key")
     }
 
@@ -384,7 +384,7 @@ struct NativeAIClientTests {
             [json(["key": "sk-or-v1-from-oauth"]), json(["data": ["limit": NSNull()]])], keys: [:])
         let facts = try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(facts.suffix == "auth")
-        #expect(await keys.key(for: .openRouter) == "sk-or-v1-from-oauth")
+        #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-from-oauth")
         let exchange = try #require(await transport.recorded().first)
         #expect(try body(exchange)["code_verifier"] as? String == "verifier-1")
     }
@@ -417,8 +417,8 @@ struct NativeAIClientTests {
             try await store.save("sk-ant-first-1111", for: .anthropic, handle: old)
             try await store.save("sk-ant-second-2222", for: .anthropic, handle: current)
             #expect(try await store.key(for: .anthropic, matching: old) == nil)
-            #expect(try await store.key(for: .anthropic, matching: current) == "sk-ant-second-2222")
-            #expect(try await store.key(for: .anthropic, matching: nil) == "sk-ant-second-2222")
+            #expect(try await store.key(for: .anthropic, matching: current)?.secret == "sk-ant-second-2222")
+            #expect(try await store.key(for: .anthropic, matching: nil)?.secret == "sk-ant-second-2222")
             #expect(try await store.key(for: .openAI, matching: nil) == nil)
             #expect(try await store.handles(for: .anthropic) == [old, current])
             let otherStore = NativeAIKeychain(service: service + ".example", fileKeychain: try keychain.open()) { _ in
@@ -426,7 +426,7 @@ struct NativeAIClientTests {
             }
             try await otherStore.save("sk-ant-example-3333", for: .anthropic, handle: old)
             try await store.remove(for: .anthropic, handle: old)
-            #expect(try await otherStore.key(for: .anthropic, matching: old) == "sk-ant-example-3333")
+            #expect(try await otherStore.key(for: .anthropic, matching: old)?.secret == "sk-ant-example-3333")
             #expect(try await store.handles(for: .anthropic) == [current])
             try await store.remove(for: .anthropic, handle: current)
             #expect(try await store.key(for: .anthropic, matching: nil) == nil)

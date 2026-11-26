@@ -107,10 +107,10 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
         return value.account
     }
 
-    func token(expected: UUID?) async throws -> String {
+    func token(expected: UUID?) async throws -> NativeAIStoredKey {
         guard let current = try record(), current.account.permitsUsage else { throw NativeAIFailure.permissionDenied }
         guard expected == nil || expected == current.handle else { throw NativeAIFailure.routeChanged }
-        if current.expiry.timeIntervalSinceNow > 90 { return current.access }
+        if current.expiry.timeIntervalSinceNow > 90 { return (current.handle, current.access) }
         let task: Task<ChatGPTPlanRecord, any Error>
         if let refreshTask {
             task = refreshTask
@@ -122,7 +122,7 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
         guard try record()?.handle == current.handle, renewed.handle == current.handle,
             renewed.account.permitsUsage
         else { throw NativeAIFailure.routeChanged }
-        return renewed.access
+        return (renewed.handle, renewed.access)
     }
 
     private func renew(_ current: ChatGPTPlanRecord) async throws -> ChatGPTPlanRecord {

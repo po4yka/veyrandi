@@ -76,11 +76,12 @@ enum NativeAIComposition {
         private let preferences: SwiftDataAIPreferencesStore
         private var keys: [NativeAIProvider: [UUID: String]] = [:]
         init(_ preferences: SwiftDataAIPreferencesStore) { self.preferences = preferences }
-        func key(for provider: NativeAIProvider, matching handle: UUID?) async throws -> String? {
+        func key(for provider: NativeAIProvider, matching handle: UUID?) async throws -> NativeAIStoredKey? {
             guard let active = try await preferences.read().credentials[provider]?.handle,
                 handle == nil || active == handle
             else { return nil }
-            return keys[provider]?[active]
+            guard let value = keys[provider]?[active] else { return nil }
+            return (active, value)
         }
         func save(_ key: String, for provider: NativeAIProvider, handle: UUID) {
             keys[provider, default: [:]][handle] = key

@@ -17,7 +17,7 @@ private actor FailingTransport: SecureHTTPTransport {
 
 private struct LockedKeys: NativeAIKeyStore {
     let error: any Error
-    func key(for provider: NativeAIProvider, matching handle: UUID?) throws -> String? { throw error }
+    func key(for provider: NativeAIProvider, matching handle: UUID?) throws -> NativeAIStoredKey? { throw error }
     func save(_ key: String, for provider: NativeAIProvider, handle: UUID) throws { throw error }
     func handles(for provider: NativeAIProvider) throws -> Set<UUID> { throw error }
     func remove(for provider: NativeAIProvider, handle: UUID) throws { throw error }
@@ -174,7 +174,7 @@ struct NativeAIClientKeyTests {
             [json(["data": [structured("claude-haiku-5-5")], "has_more": false])], keys: [:])
         let facts = try await client.connect(key: "sk-ant-new-0042", provider: .anthropic, handle: UUID())
         #expect(facts == .init(suffix: "0042"))
-        #expect(await keys.key(for: .anthropic) == "sk-ant-new-0042")
+        #expect(await keys.key(for: .anthropic)?.secret == "sk-ant-new-0042")
         let check = try #require(await transport.recorded().first)
         #expect(check.method == .get && check.url.absoluteString == "https://api.anthropic.com/v1/models?limit=1")
         #expect(check.headers["x-api-key"] == "sk-ant-new-0042" && check.body == nil)
@@ -217,7 +217,7 @@ struct NativeAIClientKeyTests {
             await #expect(throws: NativeAIFailure.invalidOutput) {
                 try await client.connect(key: "test-key-2", provider: provider, handle: UUID())
             }
-            #expect(await keys.key(for: provider) == "sk-original-1234")
+            #expect(await keys.key(for: provider)?.secret == "sk-original-1234")
             await #expect(throws: NativeAIFailure.invalidOutput) {
                 try await client.catalog(provider, handle: testAIKeyHandle, at: Date())
             }
@@ -244,6 +244,16 @@ struct NativeAIClientKeyTests {
 }
 
 struct NativeAIClientCatalogPagingTests {
+    @Test func keyRemovalAfterTheFirstPageStopsCatalogRequests() async {
+        let keys = NativeAIMemoryKeys([.anthropic: "test-only"])
+        let transport = RemovingKeyAfterPage(keys: keys)
+        let client = NativeAIClient(transport: transport, keys: keys)
+        await #expect(throws: NativeAIFailure.missingKey) {
+            try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date())
+        }
+        #expect(await transport.sends == 1)
+    }
+
     @Test func repeatedCursorStopsPagingAndDuplicatesAppearOnce() async throws {
         let first = json(["data": [structured("claude-haiku-5-5")], "has_more": true, "last_id": "claude-haiku-5-5"])
         let second = json([
@@ -272,6 +282,18 @@ struct NativeAIClientCatalogPagingTests {
         let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date(timeIntervalSince1970: 0))
         #expect(catalog.models.count == 10)
         #expect(await transport.recorded().count == 10)
+    }
+}
+
+private actor RemovingKeyAfterPage: SecureHTTPTransport {
+    let keys: NativeAIMemoryKeys
+    private(set) var sends = 0
+    init(keys: NativeAIMemoryKeys) { self.keys = keys }
+
+    func send(_ request: SecureHTTPRequest) async -> SecureHTTPResponse {
+        sends += 1
+        await keys.remove(for: .anthropic, handle: testAIKeyHandle)
+        return json(["data": [structured("first")], "has_more": true, "last_id": "first"])
     }
 }
 
