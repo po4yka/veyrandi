@@ -24,7 +24,13 @@
         static func personalRecords(in database: CKDatabase, zone: CKRecordZone.ID) async throws -> [CKRecord.ID] {
             let ids = [NativeRelatedObject.overview, .purchases].map { relatedID($0, zone: zone) }
             let results = try await database.records(for: ids, desiredKeys: [])
-            return try ids.filter { id in
+            return try presentRelatedIDs(ids, in: results)
+        }
+
+        static func presentRelatedIDs(
+            _ ids: [CKRecord.ID], in results: [CKRecord.ID: Result<CKRecord, any Error>]
+        ) throws -> [CKRecord.ID] {
+            try ids.filter { id in
                 guard let result = results[id] else { throw NativeSyncError.transport }
                 do { _ = try result.get(); return true } catch  where isAbsent(error) { return false }
             }
@@ -46,12 +52,16 @@
             let (database, id) = try await location(object, space)
             let keys = includeContent ? ["keyEpoch", "relatedAsset"] : ["keyEpoch"]
             let results = try await database.records(for: [id], desiredKeys: keys)
-            guard let result = results[id] else { throw NativeSyncError.transport }
+            return (database, id, try Self.relatedRecord(in: results[id]))
+        }
+
+        static func relatedRecord(in result: Result<CKRecord, any Error>?) throws -> CKRecord? {
+            guard let result else { throw NativeSyncError.transport }
             do {
                 let record = try result.get()
                 guard record.recordType == "RelatedLedgerData" else { throw NativeSyncError.damaged }
-                return (database, id, record)
-            } catch let error as CKError where error.code == .unknownItem { return (database, id, nil) }
+                return record
+            } catch let error as CKError where error.code == .unknownItem { return nil }
         }
 
         private static func relatedVersion(_ record: CKRecord) throws -> NativeRelatedVersion {
@@ -72,10 +82,23 @@
             guard let record, try Self.relatedVersion(record) == version else {
                 throw NativeSyncError.operationConflict
             }
+            return try Self.relatedContent(in: record)
+        }
+
+        static func relatedContent(in record: CKRecord) throws -> Data {
             guard let asset = record["relatedAsset"] as? CKAsset, let url = asset.fileURL,
-                let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= Self.relatedAssetLimit
+                let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= relatedAssetLimit
             else { throw NativeSyncError.damaged }
-            return try Data(contentsOf: url, options: .mappedIfSafe)
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            var data = Data()
+            while data.count <= size, let chunk = try handle.read(upToCount: min(1024 * 1024, size + 1 - data.count)),
+                !chunk.isEmpty
+            {
+                data.append(chunk)
+            }
+            guard data.count == size else { throw NativeSyncError.damaged }
+            return data
         }
 
         public func retireBlobs(
@@ -88,20 +111,17 @@
             guard !ids.isEmpty, ids.count <= 100 else { throw NativeSyncError.damaged }
             let blobs = ids.map { Self.relatedID(.blob($0), zone: id.zoneID) }
             let records = try await database.records(for: blobs, desiredKeys: [])
-            let present = try blobs.filter { id in
-                guard let result = records[id] else { throw NativeSyncError.transport }
-                do { _ = try result.get(); return true } catch  where Self.isAbsent(error) { return false }
-            }
+            let present = try Self.presentRelatedIDs(blobs, in: records)
             guard !present.isEmpty else { return manifest }
             current["cleanupStamp"] = UUID().uuidString
             let result = try await database.modifyRecords(
                 saving: [current], deleting: present, savePolicy: .ifServerRecordUnchanged, atomically: true)
-            guard let outcome = result.saveResults[id] else { throw NativeSyncError.transport }
+            let version = try Self.savedRelatedVersion(result.saveResults[id])
             for id in present {
                 guard let deleted = result.deleteResults[id] else { throw NativeSyncError.transport }
                 _ = try deleted.get()
             }
-            return try Self.relatedVersion(outcome.get())
+            return version
         }
 
         public func put(
@@ -111,18 +131,33 @@
             let (database, id, previous) = try await relatedRecord(object, space: space, includeContent: false)
             guard previous?.recordChangeTag == tag else { throw NativeSyncError.operationConflict }
             let record = previous ?? CKRecord(recordType: "RelatedLedgerData", recordID: id)
+            return try await Self.withRelatedAsset(bytes, epoch: epoch, on: record) {
+                let result = try await database.modifyRecords(
+                    saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: false)
+                return try Self.savedRelatedVersion(result.saveResults[id])
+            }
+        }
+
+        static func withRelatedAsset<Value>(
+            _ bytes: Data, epoch: Int, on record: CKRecord, save: () async throws -> Value
+        ) async throws -> Value {
+            guard epoch > 0 else { throw NativeSyncError.damaged }
             let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: file) }
             try bytes.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             record["keyEpoch"] = NSNumber(value: epoch)
             record["relatedAsset"] = CKAsset(fileURL: file)
-            let result = try await database.modifyRecords(
-                saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: false)
-            guard let outcome = result.saveResults[id] else { throw NativeSyncError.transport }
+            return try await save()
+        }
+
+        static func savedRelatedVersion(_ result: Result<CKRecord, any Error>?) throws -> NativeRelatedVersion {
+            guard let result else { throw NativeSyncError.transport }
             do {
-                return try Self.relatedVersion(outcome.get())
+                return try relatedVersion(result.get())
             } catch let error as CKError where error.code == .serverRecordChanged {
                 throw NativeSyncError.operationConflict
+            } catch let error as CKError {
+                throw uploadError(error)
             }
         }
     }
