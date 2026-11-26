@@ -20,7 +20,12 @@ public struct NativeDataOriginalSourceContext: Sendable {
     public let archiveID: UUID
     public let capturedAt: Date
     public let connectorBindings: [NativeDataConnectorBinding]
-    public init(archiveID: UUID, capturedAt: Date, connectorBindings: [NativeDataConnectorBinding]) {
+    public let eventBindings: [UUID: UUID]
+    public init(
+        archiveID: UUID, capturedAt: Date, connectorBindings: [NativeDataConnectorBinding],
+        eventBindings: [UUID: UUID] = [:]
+    ) {
+        self.eventBindings = eventBindings
         self.archiveID = archiveID; self.capturedAt = capturedAt; self.connectorBindings = connectorBindings
     }
 }
@@ -59,8 +64,17 @@ public extension NativeDataOriginalSource {
                 source: mapping.source, destination: try restored.reference(for: mapping.destination),
                 currency: mapping.currency)
         }
+        let targets = Dictionary(
+            uniqueKeysWithValues: restored.identityBindings.compactMap { identity, target in
+                identity.isTarget(LedgerEvent.self) ? (identity.rawValue, target.rawValue) : nil
+            })
+        let events = try eventBindings.mapValues { id in
+            guard let destination = targets[id] else { throw DomainValidationError.missingReference("restored event") }
+            return destination
+        }
         return try .init(
-            context: .init(archiveID: archiveID, capturedAt: capturedAt, connectorBindings: mappings),
+            context: .init(
+                archiveID: archiveID, capturedAt: capturedAt, connectorBindings: mappings, eventBindings: events),
             book: .init(source: source, connectors: connectors, inputs: inputs), preferences: preferences,
             evidence: .init(protectedRestores: protectedRestores, deliveryHistory: deliveryHistory))
     }

@@ -93,6 +93,44 @@ extension NativeEntryTests {
         attachLimitScreen("Cloud run with estimate and reported use", app: app)
     }
 
+    func testUnknownAnthropicPriceBlocksModelSelectionWithAMonthlyLimit() {
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-ai", "ready",
+            ])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("aiAnalysis", in: app)
+
+        let limit = app.buttons["native.ai.limit"]
+        for _ in 0..<6 where !limit.isHittable { app.swipeUp() }
+        limit.tap()
+        let field = app.textFields["native.ai.limit.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.tap()
+        field.typeText("1.00")
+        app.buttons["native.ai.limit.save"].tap()
+        XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout))
+
+        let route = app.buttons["native.ai.route.anthropic"]
+        for _ in 0..<6 where !route.isHittable { app.swipeDown() }
+        route.tap()
+        let key = app.secureTextFields["native.ai.key.field"]
+        XCTAssertTrue(key.waitForExistence(timeout: shellTimeout))
+        key.tap()
+        key.typeText("demo1234")
+        app.buttons["native.ai.key.save"].tap()
+        let stored = app.shellElement("native.ai.key.stored")
+        XCTAssertTrue(stored.waitForExistence(timeout: shellTimeout))
+        app.buttons["native.ai.model"].tap()
+        app.buttons["native.ai.model.claude-test-unpriced"].tap()
+
+        let reason = app.staticTexts["Choose a model with a known price to use your monthly limit."]
+        for _ in 0..<4 where !reason.isHittable { app.swipeUp() }
+        XCTAssertTrue(reason.isHittable)
+        XCTAssertFalse(app.buttons["native.ai.modelDetail.use"].exists)
+    }
+
     private func attachLimitScreen(_ name: String, app: XCUIApplication) {
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = name

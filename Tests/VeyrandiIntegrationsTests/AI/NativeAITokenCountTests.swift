@@ -6,7 +6,7 @@ import VeyrandiCore
 @testable import VeyrandiIntegrations
 
 private let request = NativeAIStructuredRequest(
-    model: "model-1", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
+    model: "gpt-6.1-terra", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
     schema: .object([.init("ok", .boolean)]), maxOutputTokens: 512)
 
 private func body(_ request: SecureHTTPRequest?) throws -> [String: Any] {
@@ -76,7 +76,8 @@ struct NativeAITokenCountTests {
 struct NativeAICaptureCountTests {
     @Test func textWithoutAmountsIsNotSentForACount() async throws {
         let (client, transport) = counting([count(321)])
-        let extractor = CloudCaptureExtractor(service: client, provider: .openAI, model: "gpt-6.1-terra")
+        let extractor = CloudCaptureExtractor(
+            service: client, provider: .openAI, model: "gpt-6.1-terra", credentialHandle: UUID())
         let input = try NativeCaptureInput(
             source: .text, text: "Nothing to record here", today: FinancialDate(year: 2026, month: 11, day: 3),
             localeIdentifier: "en_US")

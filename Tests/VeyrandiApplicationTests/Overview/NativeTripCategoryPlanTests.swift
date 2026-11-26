@@ -43,6 +43,41 @@ struct NativeTripCategoryPlanTests {
         #expect(read.planned == (try fixture.money("100.00")))
     }
 
+    @Test func sharedTripLinksKeepOnlyExistingExpensesPayersAndBudgetCategories() throws {
+        let (book, events) = try fixture.book([
+            .init(amount: "25", day: fixture.day(9, 26), category: fixture.eatingOut)
+        ])
+        let event = try #require(events.first)
+        let missing = UUID()
+        let food = try NativeTripCategoryBudget(category: fixture.eatingOut.id, planned: fixture.money("100"))
+        let absent = try NativeTripCategoryBudget(category: .init(), planned: fixture.money("20"))
+        let base = try trip(plan: [])
+        let shared = try NativeOverviewTrip(
+            definition: base.definition, linkedEventIDs: [event.rawValue, missing],
+            extras: .init(
+                sharing: try .init(members: ["You", "Ana"], payers: [event.rawValue: 1, missing: 0]),
+                categoryPlan: [food, absent]))
+        let scope = NativeOverviewScope(ownerID: .init(), spaceID: book.spaceID)
+        let original = try NativeOverviewState(scope: scope, trips: [shared])
+        let resolved = try original.resolvingLinks(in: book, owner: scope.ownerID)
+        let kept = try #require(resolved.trips.first)
+        #expect(kept.linkedEventIDs == [event.rawValue])
+        #expect(kept.extras.sharing.payers == [event.rawValue: 1])
+        #expect(kept.extras.categoryPlan == [food])
+
+        let restored = try LedgerRestore.rebuild(book, destination: SpaceID())
+        let copy = try resolved.restoring(using: restored, ownerID: scope.ownerID)
+        let copiedTrip = try #require(copy.trips.first)
+        let newEvent = try #require(restored.book.events.first?.id.rawValue)
+        let newCategory = try restored.reference(for: ScopedReference(spaceID: book.spaceID, id: food.category)).id
+        #expect(copiedTrip.linkedEventIDs == [newEvent])
+        #expect(copiedTrip.extras.sharing.payers == [newEvent: 1])
+        #expect(
+            copiedTrip.extras.categoryPlan == [
+                try NativeTripCategoryBudget(category: newCategory, planned: food.planned)
+            ])
+    }
+
     @Test("A category is planned once, in the trip budget currency, at entry precision")
     func planRules() throws {
         let food = fixture.eatingOut.id

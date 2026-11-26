@@ -99,9 +99,8 @@ extension SwiftDataLocalDataRegistry {
         guard !FileManager.default.fileExists(atPath: directory.path),
             directory.deletingLastPathComponent().resolvingSymlinksInPath().path == parent.path
         else { throw DomainValidationError.conflict }
-        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(
-            at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        try NativeBookDirectory.create(parent, withParents: true)
+        try NativeBookDirectory.create(directory, withParents: false)
         do {
             _ = try NativeLocalDataDisk.install(
                 book: LedgerBook(spaceID: book.spaceID), descriptor: book, root: root, owner: owner)

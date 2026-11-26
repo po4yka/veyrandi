@@ -111,7 +111,8 @@ public struct InvestmentActionProjection: Hashable, Sendable {
             snapshots: book.capital.snapshots)
         let candidate = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
-            openings: book.openings, events: book.events + (review.event.map { [$0] } ?? []), catalog: book.catalog,
+            openings: book.openings, events: book.events + (review.event.map { [$0] } ?? []),
+            reconciliations: book.reconciliations, catalog: book.catalog,
             planning: book.planning, capital: capital, execution: book.execution)
         let afterRead = try FinancialEngineRead(ledger: candidate, basis: read.basis)
         let after = try InvestmentEngine.evaluate(holding, read: afterRead, cutoff: review.cutoff, at: instant)

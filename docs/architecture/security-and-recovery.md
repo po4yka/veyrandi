@@ -63,7 +63,7 @@ Keychain so the person can show it again. The book key and kit use
 Keychain. A new device reads the book only with the kit; an Apple account alone
 does not open it. Losing the kit and every enrolled device loses the cloud copy.
 
-CloudKit sees: one zone per book, record counts, sizes and timing, record names
+CloudKit sees: one zone per copy generation, record counts, sizes and timing, record names
 (command identities), the key record, and the header fields. It does not see
 amounts, dates, names, notes, or any other record content. Not in this
 construction: key rotation, device revocation, shared books, attachments, and
@@ -87,8 +87,8 @@ removal. It is not a key
 rotation, so a device that ignores the flag can still read records sealed under
 the current key. A conflict choice applies the rejected operations again as a
 new command against the current revisions; the book refuses them when they no
-longer apply. Background sync uses a refresh task and a silent push from a
-`CKDatabaseSubscription` of the private database; the push has no content.
+longer apply. Background sync uses a refresh task and silent pushes from separate
+`CKDatabaseSubscription` registrations in the private and shared databases.
 Low Power Mode skips both.
 
 Automatic backup and file sync (2026-11-11): the nightly backup is the encrypted
@@ -98,6 +98,16 @@ not synchronizable). File sync writes the same format under one code to a folder
 that the person picks; the provider gets ciphertext only. The person shows the
 code once and enters it on the other device. A file that changed since this
 device wrote it is never overwritten without an explicit Replace.
+
+In backup settings, **Delete a backup** lets the person select one local backup
+or choose an exported backup in Files. The backup settings are also available
+when the device has no sync session. The confirmation shows the filename.
+Deleting a local backup also removes its recovery code from the device Keychain.
+The app first renames the file in its directory. If key removal fails, it restores
+the file when its key is still available. After an interruption it completes the
+pending deletion when it next opens the backup list.
+For Files, the app checks the backup format and verifies that the selected file
+still has the same contents before it deletes it.
 
 ## Space deletion and copies
 
@@ -112,17 +122,18 @@ starts on when sync is on. The scope is saved before the local deletion.
 | iCloud | Delete the book zone in the private database, only after the receipt exists | Confirmed, waiting, denied, other account, failed, unknown, or kept |
 | Other devices | Not reached; each keeps its own copy until the person deletes it there | The limit is stated before confirmation and in the result |
 
-The record names the iCloud account, because a zone is per account: another
-signed-in account has no zone, and that says nothing about the copy. Without a
-network at the time of the deletion, the first account that a request sees is
-taken as the owner. An interrupted request reads as unknown. A check reads iCloud and sends no delete
-request; a retry follows only when the copy remains. Retries need an explicit
-action and a space that this device no longer holds. This construction has no
-device registry and no device acknowledgement, so no outcome for other devices
-exists. A device that finds the zone gone keeps its records, shows that this
-account has no copy, and creates no zone until the person turns sync on again. That
-creates a new key, and an old retry could delete that new copy. CloudKit server
-retention and timing are Apple's and are not observed by the app.
+The enrollment stores the account and the random generation of the copy on the
+device. Turning sync off retains this binding. Local deletion moves the target
+into the deletion receipt before it clears the local binding. An offline request
+uses the enrolled target. Without a binding, review needs a current key record
+and a verified account. A retry cannot choose an account.
+
+The private default zone holds the wrapped key and provisioning phase for each
+book. Each new copy gets a custom zone named with its unique key salt. Deletion
+retires the matching key with its CloudKit change tag and deletes that exact
+zone. A check reads the key and the old zone in the original account. A
+replacement has a different zone and key. An unknown outcome requires a check
+before another delete request. Other devices keep their local records.
 
 ## Logical security records
 
@@ -251,7 +262,7 @@ observation is still necessary before this design can be accepted.
   person keeps a read-only local copy. The removal is rechecked at each sync, because an
   absent zone can also mean another signed-in account. Keys stay on the device until the
   book leaves it: a person cannot unlearn a key, so the rotation protects later records.
-- **Replaced key.** The key record of the zone holds the book key under the recovery
+- **Replaced key.** The private key record of the book holds the book key under the recovery
   kit. A device of the owner opens it before each sync. When it does not hold the
   key of the device, the iCloud copy was deleted and made again with a new key. The
   device uploads nothing and the person joins again with the new kit.

@@ -13,8 +13,8 @@ private actor LostChargeStore: NativeAIPreferencesStore {
     private(set) var unknown: [NativeAIProvider: (requests: Int, approximate: Decimal)] = [:]
     func read() -> NativeAIPreferences { .init() }
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { value }
-    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { nil }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) {}
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? { nil }
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog { catalog }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {}
     func recordUnknownCharge(
@@ -34,16 +34,21 @@ private actor LostChargeService: NativeAIService {
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) throws -> NativeAIStructuredResponse { throw failure }
     func countInputTokens(_ request: NativeAIStructuredRequest, provider: NativeAIProvider) -> Int? { nil }
-    func connect(key: String, provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) -> NativeAIAccountFacts {
+        .init(suffix: "1234")
+    }
     func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts {
         reads += 1
         return .init(suffix: "1234", usageUSD: usages.isEmpty ? nil : usages.removeFirst())
     }
-    func removeKey(_ provider: NativeAIProvider) {}
-    func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
-        .init(provider: provider, models: [], fetchedAt: instant)
+    func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) {}
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
+        .init(provider: provider, models: [], fetchedAt: instant, credentialHandle: handle)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts { .init(suffix: "oaut") }
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
+        .init(suffix: "oaut")
+    }
 }
 
 private func send(_ service: LostChargeService, _ store: LostChargeStore, provider: NativeAIProvider) async {

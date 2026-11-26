@@ -1309,3 +1309,160 @@ A bank import row SHALL have at most one record with financial effect across imp
 #### Scenario: Recover an undone import after reimport
 - **WHEN** the same source row was reimported after Undo import
 - **THEN** the old record cannot be restored while the new one is effective
+
+### Requirement: Anthropic model discovery
+
+The model list SHALL include eligible Anthropic models whose structured output capability reports support.
+
+#### Scenario: Catalog contains models with different capabilities
+
+- **WHEN** Anthropic lists models with supported, unsupported, and missing structured output capabilities
+- **THEN** only the supported models are available for selection.
+
+### Requirement: Credential changes during AI-assisted entry
+
+AI-assisted entry and Ask AI SHALL bind approval to the credential used to send the text. This includes a request to count tokens during AI-assisted entry.
+
+#### Scenario: Credential changes before transmission
+
+- **WHEN** the user reviews a cloud capture and the credential changes before generation or token counting
+- **THEN** no reviewed text is sent with the replacement credential and the user can review the current route.
+
+#### Scenario: Key replacement while Ask AI starts a reviewed request
+
+- **WHEN** the user approves an Ask AI request and the credential changes after the readiness check
+- **THEN** the request cannot use the replacement credential.
+
+### Requirement: Recoverable provider key changes
+
+If a change to the active credential fails to save, the previous credential SHALL remain usable. A successful removal SHALL disable its use.
+
+#### Scenario: Settings cannot save
+
+- **WHEN** the person replaces or removes an active key and the settings store rejects the write
+- **THEN** the previous account remains usable and the app reports the failure.
+
+### Requirement: Key recipient before validation
+
+Veyrandi SHALL reject a recognized key for another provider before transmission and show the destination of the check before the user submits a key.
+
+#### Scenario: Key belongs to another service
+
+- **WHEN** a person enters an identifiable Anthropic key on the OpenAI page
+- **THEN** the app sends no credential and identifies the input error.
+
+### Requirement: Provider model response validation
+
+A key check or catalog refresh SHALL accept only a valid model list response from its provider. A malformed response SHALL preserve the last accepted state.
+
+#### Scenario: Invalid response body
+
+- **WHEN** the model service returns an empty body or an invalid list with a successful HTTP status
+- **THEN** the app reports failure and keeps the previous credential or catalog.
+
+### Requirement: OpenAI model request compatibility
+
+The OpenAI model picker SHALL offer only models present in the account catalog with a verified request format for Responses and strict JSON output.
+
+#### Scenario: Model-specific request options
+
+- **WHEN** the provider returns models with different reasoning options
+- **THEN** each offered model uses compatible request options and other models are omitted.
+
+### Requirement: Model catalog ownership
+
+The list of models SHALL be bound to the credential used to fetch it. A late response for a replaced key SHALL NOT authorize selection or use with the new key.
+
+#### Scenario: Account replacement
+
+- **WHEN** a new key has access to a different set of models
+- **THEN** only the new account catalog can confirm or replace its previous model selection.
+
+### Requirement: Model availability in assisted entry
+
+Ask AI and assisted entry SHALL verify the selected model against a current catalog for the active key before offering or using the cloud route.
+
+#### Scenario: Selected model leaves the catalog
+
+- **WHEN** the selected model disappears before the user sends a reviewed cloud entry or asks to count tokens
+- **THEN** the app stops the request and keeps the input available.
+
+### Requirement: Credential checks on subsequent transmissions
+
+Each subsequent provider transmission SHALL use the credential approved for the original operation and stop if that credential is no longer active.
+
+#### Scenario: Credential checks on subsequent transmissions
+
+- **WHEN** a provider asks for a retry and the user removes or replaces the key
+- **THEN** the client stops before another send.
+
+### Requirement: Complete provider catalog pagination
+
+A paginated refresh SHALL succeed only when the provider reports the end of the list.
+
+#### Scenario: Complete provider catalog pagination
+
+- **WHEN** a continuation repeats or remains after the page limit
+- **THEN** the app reports an incomplete refresh and preserves the last complete catalog.
+
+### Requirement: Concurrent refresh for one credential
+
+A late refresh SHALL preserve a newer accepted catalog for the same credential. Consumers SHALL use the accepted catalog.
+
+#### Scenario: Concurrent refresh for one credential
+
+- **WHEN** an older refresh completes after a newer one
+- **THEN** the picker and routing use the newer result.
+
+### Requirement: Recoverable cleanup after key activation
+
+Once new credentials are active, a failure to remove the old secret SHALL preserve the new connection and allow cleanup to resume.
+
+#### Scenario: Recoverable cleanup after key activation
+
+- **WHEN** the old Keychain entry cannot be removed after the replacement settings are saved
+- **THEN** the app continues to configure the new account and can remove the unused secret later.
+
+### Requirement: Model selection under a spending limit
+
+The app SHALL use verified tariffs for supported models when available and explain an unknown price before selection with an active spending limit.
+
+#### Scenario: Model selection under a spending limit
+
+- **WHEN** a model has no verified price and a monthly limit is active
+- **THEN** the app prevents selection for that limit and identifies the missing price.
+
+### Requirement: Saved statement comparison
+A confirmed statement comparison SHALL preserve its cutoff, currency, statement value, ledger value and read generation with its optional adjustment.
+
+#### Scenario: Saved statement comparison
+- **WHEN** a user confirms a statement that matches the book
+- **THEN** the saved comparison survives reopening without a cash movement
+
+### Requirement: Causal ledger edits and comparisons
+
+The ledger SHALL accept a valid next revision across a backward clock change and allow a person to compare competing record values in either time order.
+
+#### Scenario: Earlier time on the next revision
+
+- **WHEN** the expected revision matches and the observed clock precedes the previous update
+- **THEN** the event retains a nondecreasing update time and the journal retains the supplied command time
+
+#### Scenario: Earlier competing edit
+
+- **WHEN** the rejected edit predates the accepted edit
+- **THEN** the conflict comparison supplies both versions
+
+### Requirement: Gross activity and linked operations
+
+The ledger SHALL include effective excluded records in gross period activity and exclude them from reports. A linked transfer SHALL commit both sides together. A refund allocation SHALL preserve exact coverage for each covered purchase.
+
+#### Scenario: Excluded expense
+
+- **WHEN** an effective expense is excluded from reports
+- **THEN** gross activity retains its movement and the report omits it
+
+#### Scenario: An incomplete pair
+
+- **WHEN** either side of a linked transfer fails validation
+- **THEN** neither book has a new transfer

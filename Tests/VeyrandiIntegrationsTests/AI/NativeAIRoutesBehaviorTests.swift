@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 import VeyrandiCore
+import VeyrandiPersistence
+import VeyrandiUI
 
 @testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
@@ -18,8 +20,13 @@ private actor RoutePreferences: NativeAIPreferencesStore {
         return value
     }
     func save(_ next: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { next }
-    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { catalogs[provider] }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) { catalogs[catalog.provider] = catalog }
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? {
+        catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
+    }
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog {
+        catalogs[catalog.provider] = catalog
+        return catalog
+    }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {}
 }
@@ -33,6 +40,7 @@ private actor RecordingService: NativeAIService {
     private let answer: Result<NativeAIStructuredResponse, NativeAIFailure>
     private let count: Result<Int?, NativeAIFailure>
     private let list: Result<[NativeAIModelDescriptor], NativeAIFailure>
+    private let duringCatalogRead: @Sendable () async throws -> Void
     private(set) var catalogReads = 0
     private(set) var generated: [SentRequest] = []
     private(set) var counted: [SentRequest] = []
@@ -40,9 +48,10 @@ private actor RecordingService: NativeAIService {
     init(
         answer: Result<NativeAIStructuredResponse, NativeAIFailure> = .failure(.serverError),
         count: Result<Int?, NativeAIFailure> = .success(nil),
-        list: Result<[NativeAIModelDescriptor], NativeAIFailure> = .success([])
+        list: Result<[NativeAIModelDescriptor], NativeAIFailure> = .success([]),
+        duringCatalogRead: @escaping @Sendable () async throws -> Void = {}
     ) {
-        self.answer = answer; self.count = count; self.list = list
+        self.answer = answer; self.count = count; self.list = list; self.duringCatalogRead = duringCatalogRead
     }
 
     func generate(
@@ -55,16 +64,18 @@ private actor RecordingService: NativeAIService {
         counted.append(.init(request: request, provider: provider))
         return try count.get()
     }
-    func connect(key: String, provider: NativeAIProvider) throws -> NativeAIAccountFacts {
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) throws -> NativeAIAccountFacts {
         throw NativeAIFailure.keyRejected
     }
     func account(_ provider: NativeAIProvider) throws -> NativeAIAccountFacts { throw NativeAIFailure.missingKey }
-    func removeKey(_ provider: NativeAIProvider) {}
-    func catalog(_ provider: NativeAIProvider, at instant: Date) throws -> NativeAIModelCatalog {
+    func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) {}
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws -> NativeAIModelCatalog {
         catalogReads += 1
-        return .init(provider: provider, models: try list.get(), fetchedAt: instant)
+        try await duringCatalogRead()
+        return .init(provider: provider, models: try list.get(), fetchedAt: instant, credentialHandle: handle)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) throws -> NativeAIAccountFacts {
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) throws -> NativeAIAccountFacts {
         throw NativeAIFailure.signInFailed
     }
 }
@@ -87,7 +98,7 @@ private let credential = NativeAICredentialStatus(
 private let anthropicCatalog = NativeAIModelCatalog(
     provider: .anthropic,
     models: [.init(id: "claude-haiku-5-5", displayName: "Claude Haiku 5.5", contextTokens: 200_000)],
-    fetchedAt: fetchedAt)
+    fetchedAt: fetchedAt, credentialHandle: credential.handle)
 
 private let openRouterCatalog = NativeAIModelCatalog(
     provider: .openRouter,
@@ -96,7 +107,7 @@ private let openRouterCatalog = NativeAIModelCatalog(
             id: "anthropic/claude-fable-5-1", displayName: "Claude Fable 5.1", requiresRetention: true,
             promptPriceUSD: "0.00001", completionPriceUSD: "0.00005")
     ],
-    fetchedAt: fetchedAt)
+    fetchedAt: fetchedAt, credentialHandle: credential.handle)
 
 private func preferences(
     route: NativeAIRoute, ready: [NativeAIProvider: String] = [:], reviewsBeforeSending: Bool = true
@@ -163,7 +174,8 @@ struct NativeAIRouterReadinessTests {
     @Test func listedModelWithoutAContextHasAnUnknownContextNotASmallOne() async {
         let value = preferences(route: .cloud(.openAI), ready: [.openAI: "gpt-6.1-terra"])
         let catalog = NativeAIModelCatalog(
-            provider: .openAI, models: [.init(id: "gpt-6.1-terra", displayName: "GPT")], fetchedAt: fetchedAt)
+            provider: .openAI, models: [.init(id: "gpt-6.1-terra", displayName: "GPT")], fetchedAt: fetchedAt,
+            credentialHandle: credential.handle)
         guard case .available(let info) = await router(value, catalogs: [catalog]).readiness(language: .english) else {
             Issue.record("A configured cloud route must be available")
             return
@@ -176,6 +188,50 @@ struct NativeAIRouterReadinessTests {
 struct NativeAIRouterModelCheckTests {
     private let chosen = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
     private let eightDaysLater = fetchedAt.addingTimeInterval(8 * 24 * 60 * 60)
+
+    @Test func aMonthlyLimitBlocksAnAlreadySelectedUnpricedModel() async {
+        let id = "claude-future"
+        var value = preferences(route: .cloud(.anthropic), ready: [.anthropic: id])
+        value.monthlyLimitUSD = 1
+        let catalog = NativeAIModelCatalog(
+            provider: .anthropic, models: [.init(id: id, displayName: "Future")],
+            fetchedAt: fetchedAt, credentialHandle: credential.handle)
+        let route = router(value, catalogs: [catalog])
+        #expect(await route.readiness(language: .english) == .unavailable(.limitUnchecked))
+        #expect(await route.current() == nil)
+    }
+
+    @Test @MainActor func aPlanModelCanBeSelectedAndUsedWithAnAPISpendingLimit() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "preferences.store"))
+        let handle = UUID()
+        let model = NativeAIModelDescriptor(id: "plan-only", displayName: "Plan model")
+        let catalog = NativeAIModelCatalog(
+            provider: .chatGPTPlan, models: [model], fetchedAt: fetchedAt, credentialHandle: handle)
+        let value = NativeAIPreferences(
+            credentials: [.chatGPTPlan: .init(handle: handle, suffix: "", origin: .signIn, validatedAt: fetchedAt)],
+            monthlyLimitUSD: 1)
+        _ = try await store.save(value, expectedRevision: value.revision)
+        _ = try await store.saveCatalog(catalog)
+        #expect(NativeAIPriceList.pricing(provider: .chatGPTPlan, model: model.id, catalog: catalog) == nil)
+        #expect(catalog.canEnforceLimit(value.monthlyLimitUSD, for: model.id))
+
+        let service = RecordingService()
+        let settings = NativeAISettingsSession(store: store, service: service) { fetchedAt }
+        await settings.load()
+        #expect(await settings.chooseModel(model.id, for: .chatGPTPlan))
+        #expect(await settings.use(.cloud(.chatGPTPlan)))
+        let router = NativeAIRouter(preferences: store, service: service, onDevice: OnDeviceModel()) { fetchedAt }
+        guard case .available(let info) = await router.readiness(language: .english) else {
+            Issue.record("A selected plan model must be available to Ask AI under an API spending limit")
+            return
+        }
+        #expect(info.modelID == model.id && info.provider == .chatGPTPlan)
+        #expect(await router.current() == nil)
+        #expect(await service.catalogReads == 0)
+    }
 
     @Test func retiredModelIsBlockedWithoutARead() async {
         let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-sonnet-5-5"])
@@ -196,6 +252,27 @@ struct NativeAIRouterModelCheckTests {
         #expect(info.modelID == "claude-haiku-5-5" && info.contextSize == 200_000)
         _ = await route.readiness(language: .english)
         #expect(await service.catalogReads == 1)
+    }
+
+    @Test @MainActor func routingAndSettingsUseTheCatalogAcceptedDuringARefresh() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "prefs.sqlite"))
+        _ = try await store.save(chosen, expectedRevision: .initial)
+        let newest = NativeAIModelCatalog(
+            provider: .anthropic, models: [], fetchedAt: fetchedAt.addingTimeInterval(1),
+            credentialHandle: credential.handle)
+        let service = RecordingService(list: .success(anthropicCatalog.models)) {
+            _ = try await store.saveCatalog(newest)
+        }
+        let route = NativeAIRouter(preferences: store, service: service, onDevice: OnDeviceModel()) { fetchedAt }
+        #expect(await route.readiness(language: .english) == .unavailable(.modelUnavailable))
+        let session = NativeAISettingsSession(store: store, service: service) { fetchedAt }
+        await session.load()
+        await session.refreshCatalog(.anthropic)
+        #expect(session.catalogs[.anthropic] == newest)
+        #expect(session.blocker(.anthropic) == .modelUnavailable)
     }
 
     @Test func modelThatTheNewListDropsIsBlocked() async {
@@ -243,7 +320,7 @@ struct NativeAIRouterFailureTests {
     private let ready = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
 
     @Test(arguments: [
-        (NativeAIFailure.missingKey, NativeAnalysisFailure.cloudNotConfigured),
+        (NativeAIFailure.missingKey, NativeAnalysisFailure.routeChanged),
         (.keyStoreUnavailable, .cloudNotConfigured), (.permissionDenied, .keyRejected), (.signInFailed, .keyRejected),
         (.spendLimit, .creditExhausted), (.overloaded, .rateLimited), (.timedOut, .timedOut), (.offline, .offline),
         (.refused, .refused), (.noPermittedEndpoint, .modelUnavailable), (.truncated, .invalidOutput),
@@ -260,7 +337,10 @@ struct NativeAIRouterFailureTests {
 struct NativeAIRouterPricingTests {
     @Test func listedPricesComeFromTheModelListWithItsDate() async throws {
         let pricing = try #require(
-            await router(preferences(route: .off), catalogs: [openRouterCatalog]).pricing(
+            await router(
+                preferences(route: .off, ready: [.openRouter: "anthropic/claude-fable-5-1"]),
+                catalogs: [openRouterCatalog]
+            ).pricing(
                 model: "anthropic/claude-fable-5-1", provider: .openRouter))
         #expect(pricing.source == .modelList && pricing.listedAt == fetchedAt)
         #expect(pricing.promptUSDPerToken == Decimal(string: "0.00001", locale: Locale(identifier: "en_US_POSIX")))
@@ -298,7 +378,7 @@ struct NativeAIRouterCaptureRouteTests {
             route.recipient
                 == .init(
                     name: "Anthropic", payer: "Anthropic", provider: .anthropic, model: "claude-haiku-5-5",
-                    retainsData: false,
+                    credential: credential, retainsData: false,
                     pricing: NativeAIPriceList.pricing(provider: .anthropic, model: "claude-haiku-5-5")))
         #expect(route.recipient.pricing?.source == .priceTable)
         #expect(!route.isDefault && !route.reviewsBeforeSending)
@@ -318,24 +398,41 @@ struct NativeAIRouterCaptureRouteTests {
         #expect(route.countTokens == nil)
     }
 
-    @Test func aModelOutsideTheModelListHasUnknownRetention() async throws {
+    @Test func aModelOutsideTheModelListCannotReceiveCapture() async {
         let value = preferences(route: .cloud(.openRouter), ready: [.openRouter: "anthropic/claude-fable-5-1"])
-        let route = try #require(await router(value).current())
-        #expect(route.recipient.retainsData == nil)
+        #expect(await router(value).current() == nil)
     }
 
-    @Test func chosenProviderThatIsNotReadyOffersTheReadyOne() async throws {
+    @Test func unavailableChosenProviderDoesNotSwitchTheRecipient() async {
         var value = preferences(route: .cloud(.openAI), ready: [.anthropic: "claude-haiku-5-5"])
         value.credentials[.openAI] = credential
-        let route = try #require(await router(value).current())
-        #expect(route.recipient.provider == .anthropic && !route.isDefault)
+        #expect(await router(value, catalogs: [anthropicCatalog]).current() == nil)
+    }
+
+    @Test(arguments: [false, true])
+    func captureRechecksAnExpiredCatalogBeforeOfferingTheModel(retired: Bool) async {
+        let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
+        let service = RecordingService(list: .success(retired ? [] : anthropicCatalog.models))
+        let routing = router(
+            value, catalogs: [anthropicCatalog], service: service, now: fetchedAt.addingTimeInterval(8 * 86_400))
+        #expect(await routing.current()?.recipient.provider == (retired ? nil : .anthropic))
+        #expect(await service.catalogReads == 1)
+    }
+
+    @Test func captureRetiresWhenAnExpiredCatalogCannotBeConfirmed() async {
+        let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
+        let service = RecordingService(list: .failure(.offline))
+        let routing = router(
+            value, catalogs: [anthropicCatalog], service: service, now: fetchedAt.addingTimeInterval(8 * 86_400))
+        #expect(await routing.current() == nil)
+        #expect(await service.catalogReads == 1)
     }
 
     @Test func routeCountsAndExtractsWithItsOwnProviderAndModel() async throws {
         let answer = response(#"{"passages":[\#(passage("coffee at Blue Bottle 4.50"))]}"#)
         let service = RecordingService(answer: .success(answer), count: .success(77))
         let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
-        let route = try #require(await router(value, service: service).current())
+        let route = try #require(await router(value, catalogs: [anthropicCatalog], service: service).current())
         let count = try #require(route.countTokens)
         #expect(try await count(captureInput()) == 77)
         let result = try await route.extractor.extract(captureInput())
@@ -354,7 +451,7 @@ struct NativeAIRouterCaptureRouteTests {
 
 struct CloudCaptureExtractorBehaviorTests {
     private func extractor(_ service: RecordingService) -> CloudCaptureExtractor {
-        CloudCaptureExtractor(service: service, provider: .openAI, model: "gpt-6.1-terra")
+        CloudCaptureExtractor(service: service, provider: .openAI, model: "gpt-6.1-terra", credentialHandle: UUID())
     }
 
     @Test func proposalNamesAndCategoriesTheParserItemAndKeepsItsAmount() async throws {
@@ -438,13 +535,13 @@ struct CloudCaptureExtractorBehaviorTests {
 }
 
 private func conversationInput(
-    provider: NativeAIProvider? = .anthropic, model: String = "claude-haiku-5-5"
+    provider: NativeAIProvider? = .anthropic, model: String = "claude-haiku-5-5", handle: UUID? = credential.handle
 ) throws -> NativeConversationInput {
     .init(
         question: "Why did I spend more?", language: .english,
         context: .init(thread: [], records: [], categories: []), values: [],
         window: try NativeSpendingWindow(cutoff: FinancialDate(year: 2026, month: 9, day: 24)), modelID: model,
-        provider: provider)
+        provider: provider, credentialHandle: provider == nil ? nil : handle)
 }
 
 struct NativeAILimitFailureTests {
@@ -469,6 +566,7 @@ struct NativeAIRouterConversationTests {
         #expect(selection.usage == usage)
         let sent = try #require(await service.generated.first)
         #expect(sent.provider == .anthropic && sent.request.schemaName == "conversation_reply")
+        #expect(sent.request.credentialHandle == credential.handle)
         #expect(await service.generated.count == 1)
     }
 
@@ -509,6 +607,19 @@ struct NativeAIRouterConversationTests {
             try await router(preferences(route: .onDevice), service: service).converse(conversationInput())
         }
         #expect(await service.generated.isEmpty)
+    }
+
+    @Test func changedCredentialRequiresAnotherReview() async {
+        let service = RecordingService(answer: .failure(.missingKey))
+        let subject = router(ready, service: service)
+        await #expect(throws: NativeAnalysisFailure.routeChanged) {
+            try await subject.converse(conversationInput(handle: UUID()))
+        }
+        #expect(await service.generated.isEmpty)
+        await #expect(throws: NativeAnalysisFailure.routeChanged) {
+            try await subject.converse(conversationInput())
+        }
+        #expect(await service.generated.count == 1)
     }
 
     @Test func deviceQuestionStaysOnTheDeviceModel() async {

@@ -10,6 +10,9 @@ public final class NativeLocalBooksSession {
     public private(set) var creationReview: NativeReviewedLocalBookCreation?
     public private(set) var isBusy = false
     public private(set) var failed = false
+    var transfers: (any NativeBookTransfers)? { registry as? any NativeBookTransfers }
+    var transferDevice: UUID? { ledger?.deviceID }
+    func refreshAfterTransfer() async { if let ledger { await ledger.load() } }
     private let registry: any NativeLocalDataRegistry
     private let ledger: NativeLedgerSession?
     private let onSelected: @MainActor (NativeLocalRegistryRead) async -> Void

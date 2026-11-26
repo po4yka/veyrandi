@@ -99,8 +99,11 @@ public struct NativeDataSnapshotService: Sendable {
         else {
             throw DomainValidationError.conflict
         }
+        let removed = Dictionary(
+            uniqueKeysWithValues: books.map { ($0.source.basis.spaceID, $0.source.ledger.execution.purgedEventIDs) })
         return try .init(
             capturedAt: instant, books: books, preferences: personal,
-            evidence: .init(protectedRestores: pending, deliveryHistory: history))
+            evidence: .init(
+                protectedRestores: pending, deliveryHistory: history.map { try $0.excludingEvents(removed) }))
     }
 }

@@ -323,7 +323,10 @@ expected registry revision, trusted principal, store, access and book
 generation. Original journals, receipts and analysis authority SHALL remain
 immutable imported provenance and SHALL NOT become an active replay journal,
 renewed consent or resumed dispatch. Removed financial effects and detailed
-history SHALL retain their exact meaning.
+history SHALL retain their exact meaning. At expiry, the local copy SHALL remove the expired
+event payload from source evidence and historical delivery facts. It SHALL retain
+unrelated records and receipt identities. The user SHALL control removal of
+existing backup files through a separate confirmed operation.
 
 #### Scenario: Original history is not execution authority
 - **WHEN** a restored book retains completed, cancelled or unknown source commands, drafts or analysis outcomes
@@ -400,3 +403,94 @@ File-provider work SHALL run away from the interface. A failed new bookmark SHAL
 
 - **WHEN** A provider is slow or a chosen folder cannot be retained
 - **THEN** The interface stays responsive and the accepted destination survives
+
+### Requirement: Payload-bound synchronized receipts
+A sync receiver SHALL compare repeated operation identities with the accepted command and surface a conflict for different content.
+
+#### Scenario: Payload-bound synchronized receipts
+- **WHEN** two devices send different commands with one identity
+- **THEN** the receiver reports the conflict
+
+### Requirement: Incremental ledger storage
+A single local command SHALL persist its changes atomically without rewriting the whole ledger archive.
+
+#### Scenario: Incremental ledger storage
+- **WHEN** one expense is added to a populated book
+- **THEN** the changed records and receipt survive a restart
+
+### Requirement: Expired ledger payload removal
+After the recovery period, local storage SHALL remove expired event payloads and owned attachments while preserving replay protection and preventing resurrection by sync.
+
+#### Scenario: Expired ledger payload removal
+- **WHEN** an expired removed event is encountered after restart
+- **THEN** its content is absent from new backups and a repeated command cannot restore it
+
+#### Scenario: Expired records from a restored book
+- **WHEN** an event from an imported book expires
+- **THEN** local source evidence and future backups omit its content while preserving unrelated records
+
+#### Scenario: Delete an existing backup
+- **WHEN** the user selects an existing managed or exported backup and confirms its filename
+- **THEN** the app deletes that selected backup and removes its locally managed recovery key if present
+- **AND** cancellation or a changed external file leaves the selected file intact
+
+### Requirement: Durable sync conflicts
+The ledger SHALL retain each rejected command through a failed sync-state write.
+
+#### Scenario: Interrupted merge
+- **WHEN** a local edit loses an offline conflict and the next sync-state write fails
+- **THEN** a retry shows the rejected edit and sends it to the other device
+
+### Requirement: Large encrypted commands
+A locally accepted command above the inline field limit SHALL sync as a complete authenticated record.
+
+#### Scenario: Large expense between small expenses
+- **WHEN** a device syncs two small expenses and one expense with a large note
+- **THEN** a second device receives all three with their exact contents
+
+### Requirement: Delete only the reviewed cloud copy
+Every destructive request and its confirmation SHALL refer to the original account and physical copy generation.
+
+#### Scenario: Replacement and account change
+- **WHEN** a device retries or checks a deletion after another device creates a replacement or the person changes account
+- **THEN** the replacement survives and absence on a different account cannot confirm deletion
+
+### Requirement: Missing cloud recovery key
+When an enrolled owner loses access to the cloud recovery key, sync SHALL retain local records and pending writes. It SHALL distinguish a surviving copy from a removed copy.
+
+#### Scenario: Cloud key returns
+- **WHEN** the cloud key disappears while the data zone remains and the owner has a pending edit
+- **THEN** the app reports the missing recovery key, sends no writes, and can send the edit when the key returns
+
+### Requirement: Silent updates for shared books
+The app SHALL register silent database subscriptions in both the private and shared CloudKit databases.
+
+#### Scenario: One subscription fails
+- **WHEN** registration fails for one database
+- **THEN** the app still attempts registration in the other database
+
+### Requirement: Visible shared record authors
+The app SHALL identify the current share participant and resolve accepted authors visible to that participant.
+
+#### Scenario: Owner and editor exchange records
+- **WHEN** the owner and an accepted editor sync a shared book
+- **THEN** each device can identify the other person's records and distinguish its own records
+
+### Requirement: Scoped storage and independent restore
+
+Local data services SHALL validate archive structure independent of JSON formatting, authorize each financial operation, and preserve readable source evidence. A restored personal book SHALL start sync with its own authority. Related book data SHALL travel only within its authorized scope.
+
+#### Scenario: Equivalent archive representation
+
+- **WHEN** current archive JSON uses different whitespace or key order
+- **THEN** restore validates the same structure, values and scope
+
+#### Scenario: Mixed permissions
+
+- **WHEN** a command includes an effect outside the current grant
+- **THEN** the store rejects the whole command
+
+#### Scenario: Restore into an independent book
+
+- **WHEN** the destination starts personal sync
+- **THEN** its new replica receives the destination data without obtaining source authority

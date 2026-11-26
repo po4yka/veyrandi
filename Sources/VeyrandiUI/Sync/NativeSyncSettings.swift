@@ -16,8 +16,11 @@
         var body: some View {
             LumenList {
                 if let failure = session.failure {
-                    Section { Text.shell(Self.message(failure)) }
-                        .accessibilityIdentifier("native.sync.failure")
+                    Section {
+                        Text.shell(Self.message(failure))
+                        if case .relatedConflict(let conflict) = failure { resolution(for: conflict) }
+                    }
+                    .accessibilityIdentifier("native.sync.failure")
                 }
                 if session.status.enabled { enabled } else { disabled }
                 if ProcessInfo.processInfo.isLowPowerModeEnabled, session.status.enabled {
@@ -44,6 +47,21 @@
             } message: {
                 Text.shell(
                     "The book stays on this device and in iCloud. To turn sync on again, you need the recovery kit.")
+            }
+        }
+
+        @ViewBuilder private func resolution(for conflict: NativeRelatedConflict) -> some View {
+            if conflict.canPublish {
+                Button {
+                    Task { await session.sync(choice: .init(conflict: conflict, keepLocal: true)) }
+                } label: {
+                    Text.shell("Keep this device's version")
+                }
+            }
+            Button {
+                Task { await session.sync(choice: .init(conflict: conflict, keepLocal: false)) }
+            } label: {
+                Text.shell("Keep the other device's version")
             }
         }
 
@@ -167,9 +185,13 @@
             }
         }
 
+    }
+
+    extension NativeSyncSettings {
         static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
-            case .accountUnavailable, .cloudCopyRemoved, .transport, .storageFull, .deviceRemoved, .keyReplaced:
+            case .accountUnavailable, .cloudRecoveryKeyUnavailable, .cloudCopyRemoved, .transport, .storageFull,
+                .deviceRemoved, .keyReplaced, .operationConflict, .relatedConflict:
                 iCloudMessage(failure)
             case .accessEnded: "You no longer have access to this space. This copy stays on this device."
             case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
@@ -180,13 +202,26 @@
             case .missingKey: "This device has no key for the book. Join again with the recovery kit."
             case .bookOnThisDevice: "This book is already on this device. Open it in On this device, then join there."
             case .notRebuildable:
-                "This book has records without their full history, for example from a restore, so it cannot sync."
+                "This book has records without their full history, so it cannot sync."
+            }
+        }
+
+        private static func relatedTitle(_ object: NativeRelatedObject) -> LocalizedStringKey {
+            switch object {
+            case .life: "Life tools"
+            case .overview: "Overview"
+            case .purchases: "Purchases"
+            case .attachments, .blob: "Attachments"
             }
         }
 
         private static func iCloudMessage(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
+            case .relatedConflict(let conflict): relatedTitle(conflict.object)
+            case .operationConflict: "A record changed on two devices"
             case .accountUnavailable: "Sign in to iCloud in Settings to sync."
+            case .cloudRecoveryKeyUnavailable:
+                "The iCloud recovery key is unavailable. Keep your recovery kit. Your changes are saved on this device."
             case .cloudCopyRemoved:
                 "This iCloud account has no copy of this book. Your records stay here. Turn sync off and on to resync."
             case .storageFull: "Your iCloud storage is full. Changes wait on this device until there is space."
@@ -297,6 +332,7 @@
 
     struct NativeSyncLink: View {
         @Environment(\.nativeSyncSession) private var session
+        @Environment(\.nativeAutomaticBackupSession) private var backup
 
         var body: some View {
             if let session {
@@ -311,6 +347,14 @@
                     }
                 }
                 .accessibilityIdentifier("native.settings.sync")
+            } else if let backup {
+                NavigationLink {
+                    List { NativeAutomaticBackupSection(session: backup) }
+                        .navigationTitle(Text.shell("Backup"))
+                } label: {
+                    Text.shell("Backup")
+                }
+                .accessibilityIdentifier("native.settings.backup")
             }
         }
     }

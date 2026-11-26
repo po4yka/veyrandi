@@ -20,7 +20,7 @@ public struct InvestmentOpeningProjection: Hashable, Sendable {
             snapshots: book.capital.snapshots)
         let candidate = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
-            openings: book.openings, events: book.events, catalog: book.catalog,
+            openings: book.openings, events: book.events, reconciliations: book.reconciliations, catalog: book.catalog,
             planning: book.planning, capital: capital, execution: book.execution)
         let after = try InvestmentEngine.evaluate(
             holding, read: .init(ledger: candidate, basis: read.basis), cutoff: review.cutoff, at: instant)

@@ -42,6 +42,15 @@ swift build --build-tests --verbose --jobs 4 --force-resolved-versions \
         tail -80 "$analysis_directory/host-build.log"
         exit 1
     }
+xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
+    -configuration Debug -destination 'generic/platform=macOS' \
+    -derivedDataPath "$analysis_directory/DerivedData" \
+    -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+    CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES \
+    build-for-testing >> "$analysis_directory/host-build.log" 2>&1 || {
+        tail -80 "$analysis_directory/host-build.log"
+        exit 1
+    }
 python3 tools/analysis_platforms.py "$analysis_directory/scope" \
     "$analysis_directory/build.log" "$analysis_directory/host-build.log"
 # Each platform runs at most the selected group width; platforms run sequentially.

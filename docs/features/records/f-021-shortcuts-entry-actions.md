@@ -23,4 +23,4 @@ Offer transaction tasks through system surfaces with the same validation rules. 
 
 ## Dependencies and decisions
 
-Depends on entry, drafts, permissions, and system integration. Decide per-surface availability and background execution. Query widgets and future dedicated Watch or Mac interfaces belong to their own planned platform features.
+Depends on entry, drafts, permissions, and system integration. Decide per-surface availability and background execution. Query widgets and the planned Watch interface and the native Mac interface belong to their own planned platform features.

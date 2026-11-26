@@ -172,16 +172,17 @@ public final class NativeCaptureSession {
                 phase = .input
                 return
             }
-            run(cloud.extractor, input)
+            run(cloud.extractor, input, reviewed: cloud)
         } else {
             run(services.onDevice, input)
         }
     }
 
-    public func send() {
-        guard let input = envelope?.input, let cloud else { return }
+    public func send(_ review: NativeCaptureEnvelope?) {
+        guard let review, review == envelope, let cloud else { return }
+        let input = review.input
         envelope = nil; pendingInput = nil; resetTokenCount()
-        run(cloud.extractor, input)
+        run(cloud.extractor, input, reviewed: cloud)
     }
 
     public func keepOnDevice(run now: Bool) {
@@ -191,9 +192,18 @@ public final class NativeCaptureSession {
         if now, let input { run(services.onDevice, input) }
     }
 
-    private func run(_ extractor: any NativeCaptureExtractor, _ input: NativeCaptureInput) {
+    private func run(
+        _ extractor: any NativeCaptureExtractor, _ input: NativeCaptureInput, reviewed: NativeCaptureCloudRoute? = nil
+    ) {
         start(.analyzing) { [ledger] in
-            let result = try await extractor.extract(input)
+            if let reviewed, try await !self.checkRoute(reviewed, input: input) { return }
+            let result: NativeCaptureResult
+            do {
+                result = try await extractor.extract(input)
+            } catch NativeCaptureFailure.cloudCredentialChanged {
+                try await self.reviewChangedRoute(input, current: self.services.cloud?.current())
+                return
+            }
             try Task.checkCancellation()
             await self.loadDefaults()
             try Task.checkCancellation()
@@ -314,16 +324,47 @@ extension NativeCaptureSession {
 public enum NativeCaptureTokenCount: Hashable, Sendable { case counting, counted(Int), failed }
 
 extension NativeCaptureSession {
+    private func checkRoute(_ reviewed: NativeCaptureCloudRoute, input: NativeCaptureInput) async throws -> Bool {
+        let current = await services.cloud?.current()
+        try Task.checkCancellation()
+        guard current?.recipient == reviewed.recipient, current?.isDefault == reviewed.isDefault,
+            current?.reviewsBeforeSending == reviewed.reviewsBeforeSending
+        else {
+            try reviewChangedRoute(input, current: current)
+            return false
+        }
+        return true
+    }
+
+    private func reviewChangedRoute(_ input: NativeCaptureInput, current: NativeCaptureCloudRoute?) throws {
+        try Task.checkCancellation()
+        resetTokenCount()
+        cloud = current
+        pendingInput = current == nil ? nil : input
+        envelope = current.map { NativeCaptureEnvelope(input: input, recipient: $0.recipient) }
+        failure = .capture(.cloudCredentialChanged)
+        phase = .input
+        if current == nil { route = .onDevice; resolvedCloud = false }
+    }
+
     public var canCountTokens: Bool { envelope != nil && cloud?.countTokens != nil }
 
-    public func countTokens() {
-        guard let input = envelope?.input, let count = cloud?.countTokens else { return }
+    public func countTokens(_ review: NativeCaptureEnvelope?) {
+        guard let review, review == envelope, let cloud, let count = cloud.countTokens else { return }
+        let input = review.input
         countTask?.cancel()
         tokenCount = .counting
         countTask = Task {
-            let value = try? await count(input)
-            guard !Task.isCancelled else { return }
-            self.tokenCount = value.map { .counted($0) } ?? .failed
+            do {
+                guard try await self.checkRoute(cloud, input: input) else { return }
+                let value = try await count(input)
+                try Task.checkCancellation()
+                self.tokenCount = value.map { .counted($0) } ?? .failed
+            } catch NativeCaptureFailure.cloudCredentialChanged {
+                try? await self.reviewChangedRoute(input, current: self.services.cloud?.current())
+            } catch {
+                if !Task.isCancelled { self.tokenCount = .failed }
+            }
         }
     }
 

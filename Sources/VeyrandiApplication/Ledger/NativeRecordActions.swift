@@ -44,6 +44,13 @@ public enum NativeRecordActions {
 
     private static func requireLinks(of restored: [LedgerEvent], in book: LedgerBook) throws {
         for event in restored {
+            let covered = Set(event.content.annotations.refundLinks.compactMap { $0.purchase?.id })
+            if !covered.isEmpty {
+                let active = book.events.filter { $0.metadata.state.isActive }.flatMap(\.components).map(\.id)
+                guard covered.isSubset(of: active) else {
+                    throw DomainValidationError.invalidState("linked record source")
+                }
+            }
             guard let source = event.content.annotations.settles else { continue }
             guard let value = book.events.first(where: { $0.id == source.id && $0.metadata.state.isActive }) else {
                 throw DomainValidationError.invalidState("linked record source")
@@ -136,7 +143,13 @@ public enum NativeRecordActions {
                 throw DomainValidationError.missingReference("selected record")
             }
             chosen[event.id] = event
-            for linked in book.linkedRecords(of: event.id) { chosen[linked.id] = linked }
+        }
+        let components = Set(chosen.values.flatMap(\.components).map(\.id))
+        for source in selected {
+            for linked in book.linkedRecords(of: source.id) {
+                let covered = Set(linked.content.annotations.refundLinks.compactMap { $0.purchase?.id })
+                if covered.isSubset(of: components) { chosen[linked.id] = linked }
+            }
         }
         let events = chosen.values.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let expected = events.map {

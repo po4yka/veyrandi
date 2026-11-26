@@ -18,6 +18,23 @@ extension NativeEntryTests {
         app.buttons["native.ai.key.save"].tap()
     }
 
+    func testOpenAIKeyFormIdentifiesItsHostAndRejectsAnAnthropicKey() {
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-ai", "ready",
+            ])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openAIPage("openai", in: app)
+        let destination = app.shellElement("native.ai.key.destination")
+        XCTAssertTrue(destination.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(destination.label.contains("api.openai.com"))
+        enterKey("sk-ant-api03-test-only", in: app)
+        let failure = app.shellElement("native.ai.failure")
+        XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(failure.label.contains("This key belongs to another provider."))
+        XCTAssertFalse(app.shellElement("native.ai.key.stored").exists)
+    }
+
     func testOwnKeyAndModelMakeOpenAITheRouteForEntry() async {
         let app = launchShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-ai", "ready"])

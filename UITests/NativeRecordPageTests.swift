@@ -418,3 +418,35 @@ final class NativeRecordPageTests: XCTestCase {
         done.tap()
     }
 }
+
+extension NativeRecordPageTests {
+    func testOneRefundCreditsTwoPurchases() async {
+        let app = launchShell(args)
+        await createAccount(app)
+        await createExpense("30", in: app)
+        await createExpense("60", in: app)
+        openFirstRecord(app)
+        openMore(app, action: "native.transaction.refund")
+        let amount = app.textFields["native.record.linked.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        let original = amount.value as? String
+        let add = app.buttons["native.record.refund.addPurchase"]
+        scrollTo(add, in: app)
+        add.tap()
+        let choice = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.record.refund.choice.")
+        ).firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout))
+        choice.tap()
+        let share = app.textFields.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.record.refund.coverage.")
+        ).firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: shellTimeout))
+        share.tap()
+        share.typeText("20")
+        app.buttons["native.record.linked.save"].tap()
+        let net = app.shellElement("native.transaction.refundNet")
+        XCTAssertTrue(net.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(net.label.contains("€20.00"), "\(original ?? "") · \(net.label)")
+    }
+}

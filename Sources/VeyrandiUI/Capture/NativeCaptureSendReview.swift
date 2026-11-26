@@ -19,7 +19,7 @@
                 .toolbar { cancel }
                 .safeAreaInset(edge: .bottom) {
                     NativeCaptureDock(enabled: true, identifier: "native.capture.send") {
-                        session.send()
+                        session.send(envelope)
                     } label: {
                         Label {
                             Text.shell("Send to \(envelope.recipient.name)")
@@ -35,6 +35,9 @@
 
         @ViewBuilder private var contents: some View {
             Section {
+                if session.failure == .capture(.cloudCredentialChanged) {
+                    NativeCaptureFailureText(failure: session.failure)
+                }
                 Text(sentence).font(.headline)
                     .accessibilityIdentifier("native.capture.send.sentence")
                 shareBar
@@ -66,6 +69,7 @@
                 } label: {
                     Text.shell("Recipient")
                 }
+                credentialRow
                 if let model = envelope.recipient.model {
                     LabeledContent {
                         Text(verbatim: model).foregroundStyle(Lumen.secondaryInk)
@@ -101,6 +105,16 @@
             }
         }
 
+        @ViewBuilder private var credentialRow: some View {
+            if let credential = envelope.recipient.credential {
+                LabeledContent {
+                    Text(verbatim: hidden ? "••••" : "••••" + credential.suffix)
+                } label: {
+                    Text.shell("API key")
+                }
+            }
+        }
+
         private var counted: Int? {
             if case .counted(let value) = session.tokenCount { return value }
             return nil
@@ -108,7 +122,7 @@
 
         @ViewBuilder private var countButton: some View {
             Button {
-                session.countTokens()
+                session.countTokens(envelope)
             } label: {
                 Text.shell("Count the tokens with \(envelope.recipient.name)")
             }

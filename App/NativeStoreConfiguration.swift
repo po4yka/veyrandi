@@ -41,14 +41,20 @@ struct NativeStoreConfiguration: Sendable {
     }
     var activeURL: URL { selectedBook?.ledgerURL(in: rootURL) ?? url }
 
+}
+
+extension NativeStoreConfiguration {
     @concurrent
-    func registry() async throws -> SwiftDataLocalDataRegistry {
-        try FileManager.default.createDirectory(
-            at: rootURL, withIntermediateDirectories: true,
-            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+    func registry(readOnly: Bool = false) async throws -> SwiftDataLocalDataRegistry {
+        if !readOnly {
+            try FileManager.default.createDirectory(
+                at: rootURL, withIntermediateDirectories: true,
+                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        }
         return try await NativeStoreLog.step("local-registry.sqlite") {
             try SwiftDataLocalDataRegistry(
-                rootURL: rootURL, currentLedgerURL: url, currentSpaceID: spaceID, owner: localOwner)
+                rootURL: rootURL, currentLedgerURL: url, currentSpaceID: spaceID, owner: localOwner,
+                storageAllowsSave: !readOnly)
         }
     }
 
@@ -82,7 +88,9 @@ struct NativeStoreConfiguration: Sendable {
                         cancellations: cancellations, overview: services.overview, purchases: services.purchases,
                         life: services.life,
                         attachments: try SwiftDataAttachmentStore(
-                            storeURL: book.storeURL(.attachments, in: rootURL), spaceID: book.spaceID))))
+                            storeURL: book.storeURL(.attachments, in: rootURL), spaceID: book.spaceID,
+                            downloader: NativePersonalSyncComposition.attachmentSource(
+                                spaceID: book.spaceID, root: rootURL), ledger: services.ledger))))
         }
         let service = NativeDataSnapshotService(
             registry: registry, source: { try await resolver.source(spaceID: $0) },
@@ -98,9 +106,9 @@ struct NativeStoreConfiguration: Sendable {
         return (resolver, service)
     }
 
-    static func current() throws -> Self {
+    static func current(readOnly: Bool = false) throws -> Self {
         let support = try FileManager.default.url(
-            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: !readOnly)
         #if DEBUG
             let args = ProcessInfo.processInfo.arguments
             if let index = args.firstIndex(of: "-native-test-store") {
@@ -112,13 +120,14 @@ struct NativeStoreConfiguration: Sendable {
                     url: root.appending(path: NativeLocalBookStore.ledger.rawValue),
                     spaceID: SpaceID(identity), deviceID: identity,
                     localOwner: LocalIdentity(
-                        id: .init(NativeLocalStoreIdentity.loadOrCreate(root: root).ownerID),
+                        id: .init(
+                            NativeLocalStoreIdentity.loadOrCreate(root: root, createIfMissing: !readOnly).ownerID),
                         displayName: "Synthetic local owner"), isolatedNamespace: identity)
             }
         #endif
         return try stored(
             root: support.appending(path: "Veyrandi/local", directoryHint: .isDirectory), ownerName: "Personal",
-            isolated: false)
+            isolated: false, createIfMissing: !readOnly)
     }
 
     static func demonstration(beside personal: Self) throws -> Self {
@@ -129,6 +138,13 @@ struct NativeStoreConfiguration: Sendable {
     static func discardDemonstration(beside personal: Self) async throws {
         let root = demonstrationRoot(beside: personal)
         guard FileManager.default.fileExists(atPath: root.path) else { return }
+        let example = try demonstration(beside: personal)
+        let keys = NativeAIKeychain(namespace: example.isolatedNamespace) { _ in nil }
+        for provider in NativeAIProvider.allCases {
+            for handle in try await keys.handles(for: provider) {
+                try await keys.remove(for: provider, handle: handle)
+            }
+        }
         try FileManager.default.removeItem(at: root)
     }
 
@@ -136,8 +152,10 @@ struct NativeStoreConfiguration: Sendable {
         personal.rootURL.appending(path: "example", directoryHint: .isDirectory)
     }
 
-    private static func stored(root: URL, ownerName: String, isolated: Bool) throws -> Self {
-        let identity = try NativeLocalStoreIdentity.loadOrCreate(root: root)
+    private static func stored(root: URL, ownerName: String, isolated: Bool, createIfMissing: Bool = true) throws
+        -> Self
+    {
+        let identity = try NativeLocalStoreIdentity.loadOrCreate(root: root, createIfMissing: createIfMissing)
         return try .init(
             url: root.appending(path: NativeLocalBookStore.ledger.rawValue), spaceID: SpaceID(identity.spaceID),
             deviceID: identity.deviceID,
@@ -160,6 +178,9 @@ struct NativeStoreConfiguration: Sendable {
             statistics: try await store("statistics.sqlite") { try SwiftDataStatisticsStore(storeURL: $0) })
     }
 
+}
+
+extension NativeStoreConfiguration {
     @concurrent
     func open() async throws -> NativeLocalServices {
         try FileManager.default.createDirectory(
@@ -176,14 +197,7 @@ struct NativeStoreConfiguration: Sendable {
             let url = book.storeURL(kind, in: rootURL)
             return try await NativeStoreLog.step(url.lastPathComponent) { try make(url) }
         }
-        let ledger = try await NativeStoreLog.step(ledgerFile) {
-            let ledger = try SwiftDataLedgerRepository(
-                storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
-                access: NativeSpaceAccessDisk(root: rootURL))
-            let source = try await ledger.read(spaceID: activeSpaceID)
-            guard source.basis.storeID == book.storeID else { throw DomainValidationError.conflict }
-            return ledger
-        }
+        let ledger = try await openLedger(for: book)
         let reviews = try await store(.reviews) {
             try SwiftDataLedgerCommandReviewStore(storeURL: $0, spaceID: activeSpaceID)
         }
@@ -200,14 +214,33 @@ struct NativeStoreConfiguration: Sendable {
             planningDrafts: try await store(.planningDrafts) {
                 try SwiftDataPlanningDraftStore(storeURL: $0, spaceID: activeSpaceID)
             }, executor: executor,
-            overview: try await store(.overview) { try SwiftDataOverviewStore(storeURL: $0) },
+            overview: try await store(.overview) { try SwiftDataOverviewStore(storeURL: $0, ledger: ledger) },
             purchases: try await store(.purchases) {
-                try SwiftDataPurchaseDecisionStore(storeURL: $0, spaceID: activeSpaceID)
+                try SwiftDataPurchaseDecisionStore(storeURL: $0, spaceID: activeSpaceID, ledger: ledger)
             },
-            life: try await store(.life) { try SwiftDataLifeBookStore(storeURL: $0, spaceID: activeSpaceID) },
+            life: try await store(.life) {
+                try SwiftDataLifeBookStore(storeURL: $0, spaceID: activeSpaceID, ledger: ledger)
+            },
             attachments: try? SwiftDataAttachmentStore(
-                storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)
+                storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID,
+                downloader: NativePersonalSyncComposition.attachmentSource(spaceID: activeSpaceID, root: rootURL),
+                ledger: ledger)
         )
+    }
+
+    private func openLedger(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
+        try await NativeStoreLog.step(activeURL.lastPathComponent) {
+            let ledger = try SwiftDataLedgerRepository(
+                storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
+                access: NativeSpaceAccessDisk(root: rootURL), attachmentsURL: book.storeURL(.attachments, in: rootURL),
+                syncRoot: rootURL)
+            let source = try await ledger.read(spaceID: activeSpaceID)
+            guard source.basis.storeID == book.storeID else { throw DomainValidationError.conflict }
+            if case .restored = book.location, !source.ledger.execution.purgedEventIDs.isEmpty {
+                _ = try await registry().importedSources(spaceID: book.spaceID)
+            }
+            return ledger
+        }
     }
 
     private func reviewedExecutor(

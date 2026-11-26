@@ -85,14 +85,19 @@ struct NativeAccountManagementTests {
             deviceID: fixture.device, operationID: UUID(), at: later)
         #expect(check.ledger == (try Money("500", currency: .eur)))
         #expect(check.difference == (try Money("-19.50", currency: .eur)))
-        let command = try #require(check.command)
+        let command = check.command
         let adjusted = try book.applying(command, at: later).book
         #expect(
             try adjusted.balance(for: unit, asOf: fixture.day).basis == .anchored(try Money("480.50", currency: .eur)))
         let same = try NativeAccountManagement.reconcile(
             unit, asOf: fixture.day, statement: Money("480.50", currency: .eur), book: adjusted,
             deviceID: fixture.device, operationID: UUID(), at: later)
-        #expect(same.difference.isZero && same.command == nil)
+        let matched = try adjusted.applying(same.command, at: later)
+        #expect(same.difference.isZero)
+        #expect(matched.book.events == adjusted.events)
+        #expect(matched.book.reconciliations.count == 2)
+        #expect(matched.book.reconciliations.last?.adjustment == nil)
+        #expect(try matched.book.applying(same.command, at: later).replayed)
     }
 
     @Test func reorderPutsTheAccountsInTheChosenOrder() throws {

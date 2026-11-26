@@ -240,7 +240,9 @@
                     if !summary.assigned.amount.isZero { summaryFigure("Assigned", summary.assigned) }
                     if !summary.stillToPay.amount.isZero { summaryFigure("Still to pay", summary.stillToPay) }
                     if !summary.shortage.amount.isZero { summaryFigure("Shortage", summary.shortage) }
-                    if !summary.exposure.amount.isZero { summaryFigure("Refundable exposure", summary.exposure) }
+                    if let exposure = summary.exposure, !exposure.amount.isZero {
+                        summaryFigure("Refundable exposure", exposure)
+                    }
                     Group {
                         if summary.partial {
                             Text.shell("\(summary.count) plans · Partial")

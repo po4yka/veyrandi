@@ -93,7 +93,7 @@ public enum NativeRecordMetadataPreparation {
                 annotations: .init(
                     note: note.isEmpty ? nil : note, conversionRates: annotations.conversionRates,
                     transferTopology: annotations.transferTopology, excludedFromReports: input.excludedFromReports,
-                    place: annotations.place, settles: annotations.settles)))
+                    place: annotations.place, settles: annotations.settles, refundLinks: annotations.refundLinks)))
     }
 
     private static func digest(

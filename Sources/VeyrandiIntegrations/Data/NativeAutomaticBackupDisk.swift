@@ -11,6 +11,7 @@ public protocol NativeBackupCodeVault: Sendable {
 public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
     private let directory: URL
     private let codes: any NativeBackupCodeVault
+    private var removals: [UUID: Task<Void, any Error>] = [:]
 
     public init(directory: URL, codes: any NativeBackupCodeVault) {
         self.directory = directory; self.codes = codes
@@ -28,9 +29,17 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
         try JSONEncoder().encode(settings).write(to: settingsURL, options: Self.writeOptions)
     }
 
-    public func backups() throws -> [NativeAutomaticBackup] {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
-        return names.compactMap { name -> NativeAutomaticBackup? in
+    public func backups() async throws -> [NativeAutomaticBackup] {
+        for pending in try entries(staged: true) { try await remove(pending.id) }
+        return try entries(staged: false)
+    }
+
+    private func entries(staged: Bool) throws -> [NativeAutomaticBackup] {
+        guard FileManager.default.fileExists(atPath: directory.path) else { return [] }
+        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        return names.compactMap { item -> NativeAutomaticBackup? in
+            guard item.hasSuffix(".deleting") == staged else { return nil }
+            let name = staged ? String(item.dropLast(".deleting".count)) : item
             let parts = name.split(separator: "_")
             guard name.hasSuffix(".backup"), parts.count == 2, let millis = Int64(parts[0]),
                 let id = UUID(uuidString: String(parts[1].dropLast(".backup".count)))
@@ -59,8 +68,34 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
     public func recoveryCode(for id: UUID) async throws -> NativeBackupRecoveryCode? { try await codes.code(id: id) }
 
     public func remove(_ id: UUID) async throws {
-        for backup in try backups() where backup.id == id { try FileManager.default.removeItem(at: backup.url) }
-        try await codes.remove(id: id)
+        if let running = removals[id] { return try await running.value }
+        let task = Task { try await finishRemoval(id) }
+        removals[id] = task
+        defer { removals[id] = nil }
+        try await task.value
+    }
+
+    private func finishRemoval(_ id: UUID) async throws {
+        let active = try entries(staged: false).filter { $0.id == id }
+        let pending = try entries(staged: true).filter { $0.id == id }
+        guard let backup = (active + pending).first else { return }
+        guard active.count + pending.count == 1 else { throw NativeBackupProtectionError.invalidEnvelope }
+        let staged = backup.url.appendingPathExtension("deleting")
+        let source = pending.isEmpty ? backup.url : staged
+        let values = try source.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+        guard values.isRegularFile == true, values.isSymbolicLink == false else {
+            throw NativeBackupProtectionError.invalidEnvelope
+        }
+        if pending.isEmpty { try FileManager.default.moveItem(at: source, to: staged) }
+        do {
+            try await codes.remove(id: id)
+        } catch {
+            if try await codes.code(id: id) != nil {
+                try FileManager.default.moveItem(at: staged, to: backup.url)
+                throw error
+            }
+        }
+        try FileManager.default.removeItem(at: staged)
     }
 
     private func prepareDirectory() throws {

@@ -4,12 +4,25 @@ import VeyrandiApplication
 
 @testable import VeyrandiIntegrations
 
+let testAIKeyHandle = UUID()
+
 actor NativeAIMemoryKeys: NativeAIKeyStore {
     private var keys: [NativeAIProvider: String]
-    init(_ keys: [NativeAIProvider: String] = [:]) { self.keys = keys }
-    func key(for provider: NativeAIProvider) -> String? { keys[provider] }
-    func save(_ key: String, for provider: NativeAIProvider) { keys[provider] = key }
-    func remove(for provider: NativeAIProvider) { keys[provider] = nil }
+    init(_ keys: [NativeAIProvider: String] = [:]) {
+        self.keys = keys; self.handles = keys.mapValues { _ in testAIKeyHandle }
+    }
+    private var handles: [NativeAIProvider: UUID] = [:]
+    func key(for provider: NativeAIProvider, matching handle: UUID? = nil) -> NativeAIStoredKey? {
+        guard let active = handles[provider], handle == nil || active == handle else { return nil }
+        return keys[provider].map { (active, $0) }
+    }
+    func save(_ key: String, for provider: NativeAIProvider, handle: UUID) {
+        keys[provider] = key; handles[provider] = handle
+    }
+    func handles(for provider: NativeAIProvider) -> Set<UUID> { Set([handles[provider]].compactMap { $0 }) }
+    func remove(for provider: NativeAIProvider, handle: UUID) {
+        if handles[provider] == handle { keys[provider] = nil; handles[provider] = nil }
+    }
 }
 
 final class ResponseQueue: @unchecked Sendable {
@@ -28,7 +41,7 @@ private let schema = NativeJSONSchema.object([
 ])
 
 private let request = NativeAIStructuredRequest(
-    model: "model-1", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
+    model: "gpt-6.1-terra", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
     schema: schema, maxOutputTokens: 512)
 
 private let storedKeys: [NativeAIProvider: String] = [
@@ -72,7 +85,7 @@ struct NativeAIRequestShapeTests {
         #expect(!http.url.absoluteString.contains("sk-test"))
         let value = try body(http)
         #expect(value["store"] as? Bool == false)
-        #expect(value["model"] as? String == "model-1")
+        #expect(value["model"] as? String == request.model)
         let format = try #require((value["text"] as? [String: Any])?["format"] as? [String: Any])
         #expect(format["type"] as? String == "json_schema" && format["strict"] as? Bool == true)
         let root = try #require(format["schema"] as? [String: Any])
@@ -194,14 +207,17 @@ struct NativeAICatalogTests {
     @Test func openAICatalogKeepsTextModelsWithoutShutdown() throws {
         let listed: [[String: Any]] = [
             ["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"], ["id": "gpt-6-audio"],
-            ["id": "gpt-4o-old", "shutdown_date": "2026-12-01"], ["id": "text-embedding-3"], ["id": "dall-e-3"],
+            ["id": "gpt-4o-2024-05-13"], ["id": "gpt-5.4-pro"], ["id": "gpt-5.5-pro"], ["id": "gpt-6.1-terra-unknown"],
+            ["id": "gpt-5-pro-2025-10-06"], ["id": "gpt-4o-2024-08-06"],
+            ["id": "gpt-4o", "shutdown_date": "2026-12-01"], ["id": "text-embedding-3"], ["id": "dall-e-3"],
         ]
-        let models = try OpenAIResponsesAdapter().parseCatalog(json(["data": listed])).models.map(\.id)
-        #expect(models == ["gpt-6.1-terra", "gpt-6-astra"])
+        let models = try OpenAIResponsesAdapter().parseCatalog(json(["object": "list", "data": listed])).models.map(
+            \.id)
+        #expect(models == ["gpt-6.1-terra", "gpt-6-astra", "gpt-5-pro-2025-10-06", "gpt-4o-2024-08-06"])
     }
 
     @Test func anthropicCatalogKeepsStructuredModelsAndMarksRetention() throws {
-        let structured = ["structured_outputs": true]
+        let structured = ["structured_outputs": ["supported": true]]
         let value: [String: Any] = [
             "data": [
                 [
@@ -209,7 +225,8 @@ struct NativeAICatalogTests {
                     "capabilities": structured,
                 ],
                 ["id": "claude-fable-5-1", "display_name": "Claude Fable 5.1", "capabilities": structured],
-                ["id": "claude-2", "capabilities": ["structured_outputs": false]],
+                ["id": "claude-unreported", "capabilities": [:]],
+                ["id": "claude-2", "capabilities": ["structured_outputs": ["supported": false]]],
             ],
             "has_more": true, "last_id": "claude-2",
         ]
@@ -222,12 +239,13 @@ struct NativeAICatalogTests {
     @Test func clientPagesTheAnthropicCatalog() async throws {
         func page(_ id: String, more: Bool) -> SecureHTTPResponse {
             json([
-                "data": [["id": id, "capabilities": ["structured_outputs": true]]], "has_more": more, "last_id": id,
+                "data": [["id": id, "capabilities": ["structured_outputs": ["supported": true]]]],
+                "has_more": more, "last_id": id,
             ])
         }
         let pages = [page("claude-haiku-5-5", more: true), page("claude-sonnet-5-5", more: false)]
         let (client, transport, _) = client(pages)
-        let catalog = try await client.catalog(.anthropic, at: Date(timeIntervalSince1970: 0))
+        let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date(timeIntervalSince1970: 0))
         #expect(catalog.models.map(\.id) == ["claude-haiku-5-5", "claude-sonnet-5-5"])
         #expect(catalog.defaultModel == "claude-haiku-5-5")
         let requests = await transport.recorded()
@@ -247,18 +265,32 @@ struct NativeAICatalogTests {
 }
 
 struct NativeAIReviewFixTests {
-    @Test func reasoningModelsUseLowEffortAndOlderModelsNone() throws {
-        let modern = NativeAIStructuredRequest(
-            model: "gpt-6.1-terra", instructions: "x", input: "{}", schemaName: "s", schema: schema)
-        let older = NativeAIStructuredRequest(
-            model: "gpt-4o", instructions: "x", input: "{}", schemaName: "s", schema: schema)
+    @Test(arguments: [
+        ("gpt-6.1-terra", "low"), ("gpt-5-pro", "high"), ("gpt-5.5", "low"),
+        ("gpt-4o", nil as String?),
+    ])
+    func openAIUsesSupportedReasoningForGenerationAndCounting(model: String, effort: String?) throws {
+        let request = NativeAIStructuredRequest(
+            model: model, instructions: "x", input: "{}", schemaName: "s", schema: schema)
         let adapter = OpenAIResponsesAdapter()
-        #expect(
-            try body(adapter.generation(modern, key: "sk-test-1234"))["reasoning"] as? [String: String] == [
-                "effort": "low"
-            ])
-        #expect(try body(adapter.generation(older, key: "sk-test-1234"))["reasoning"] == nil)
-        #expect(modern.maxOutputTokens == NativeAIStructuredRequest.outputTokens)
+        let generation = try adapter.generation(request, key: "sk-test-1234")
+        let count = try #require(try adapter.countRequest(request, key: "sk-test-1234"))
+        for http in [generation, count] {
+            let sent = try body(http)
+            #expect(sent["reasoning"] as? [String: String] == effort.map { ["effort": $0] })
+            let format = (sent["text"] as? [String: Any])?["format"] as? [String: Any]
+            #expect(format?["strict"] as? Bool == true)
+        }
+        #expect(request.maxOutputTokens == NativeAIStructuredRequest.outputTokens)
+    }
+
+    @Test(arguments: ["gpt-4o-2024-05-13", "gpt-5.4-pro", "gpt-5.5-pro-2026-04-23", "gpt-6.1-terra-unknown"])
+    func incompatibleOpenAIModelsCannotGenerateOrCount(model: String) {
+        let request = NativeAIStructuredRequest(
+            model: model, instructions: "x", input: "{}", schemaName: "s", schema: schema)
+        let adapter = OpenAIResponsesAdapter()
+        #expect(throws: NativeAIFailure.modelUnavailable) { try adapter.generation(request, key: "sk-test-1234") }
+        #expect(throws: NativeAIFailure.modelUnavailable) { try adapter.countRequest(request, key: "sk-test-1234") }
     }
 
     @Test func openRouterCatalogDropsRouterAliasesAndUnknownCapability() throws {
@@ -297,9 +329,9 @@ struct NativeAIReviewFixTests {
 
     @Test func signInKeyIsKeptWhenTheLimitReadFails() async throws {
         let (client, _, keys) = client([json(["key": "sk-or-v1-minted"]), json([:], status: 500)], keys: [:])
-        let facts = try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1")
+        let facts = try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(facts.suffix == "nted")
-        #expect(await keys.key(for: .openRouter) == "sk-or-v1-minted")
+        #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-minted")
     }
 }
 
@@ -334,25 +366,25 @@ struct NativeAIClientTests {
     @Test func rejectedReplacementKeepsThePreviousKey() async throws {
         let (client, _, keys) = client([json(["error": ["code": "invalid_api_key"]], status: 401)])
         await #expect(throws: NativeAIFailure.keyRejected) {
-            try await client.connect(key: "sk-new-key-0000", provider: .openAI)
+            try await client.connect(key: "sk-new-key-0000", provider: .openAI, handle: UUID())
         }
-        #expect(await keys.key(for: .openAI) == "sk-test-1234")
+        #expect(await keys.key(for: .openAI)?.secret == "sk-test-1234")
     }
 
     @Test func acceptedKeyIsStoredAndShowsOnlyItsEnd() async throws {
         let (client, transport, keys) = client([json(["data": ["limit": 10, "limit_remaining": 7.5]])], keys: [:])
-        let facts = try await client.connect(key: "  sk-or-v1-abcd  ", provider: .openRouter)
+        let facts = try await client.connect(key: "  sk-or-v1-abcd  ", provider: .openRouter, handle: UUID())
         #expect(facts == .init(suffix: "abcd", limitUSD: "10", remainingUSD: "7.5"))
-        #expect(await keys.key(for: .openRouter) == "sk-or-v1-abcd")
+        #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-abcd")
         #expect(await transport.recorded().first?.url.absoluteString == "https://openrouter.ai/api/v1/key")
     }
 
     @Test func signInExchangeStoresTheReturnedKey() async throws {
         let (client, transport, keys) = client(
             [json(["key": "sk-or-v1-from-oauth"]), json(["data": ["limit": NSNull()]])], keys: [:])
-        let facts = try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1")
+        let facts = try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(facts.suffix == "auth")
-        #expect(await keys.key(for: .openRouter) == "sk-or-v1-from-oauth")
+        #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-from-oauth")
         let exchange = try #require(await transport.recorded().first)
         #expect(try body(exchange)["code_verifier"] as? String == "verifier-1")
     }
@@ -360,7 +392,7 @@ struct NativeAIClientTests {
     @Test func rejectedSignInCodeStoresNothing() async {
         let (client, _, keys) = client([json([:], status: 403)], keys: [:])
         await #expect(throws: NativeAIFailure.signInFailed) {
-            try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1")
+            try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         }
         #expect(await keys.key(for: .openRouter) == nil)
     }
@@ -379,15 +411,28 @@ struct NativeAIClientTests {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
             let service = "dev.po4yka.veyrandi.tests.ai.\(UUID().uuidString.lowercased())"
-            let store = NativeAIKeychain(service: service, fileKeychain: try keychain.open())
-            #expect(try await store.key(for: .anthropic) == nil)
-            try await store.save("sk-ant-first-1111", for: .anthropic)
-            try await store.save("sk-ant-second-2222", for: .anthropic)
-            #expect(try await store.key(for: .anthropic) == "sk-ant-second-2222")
-            #expect(try await store.key(for: .openAI) == nil)
-            try await store.remove(for: .anthropic)
-            #expect(try await store.key(for: .anthropic) == nil)
-            await #expect(throws: NativeAIFailure.keyRejected) { try await store.save("short", for: .openAI) }
+            let old = UUID(), current = UUID()
+            let store = NativeAIKeychain(service: service, fileKeychain: try keychain.open()) { _ in current }
+            #expect(try await store.key(for: .anthropic, matching: nil) == nil)
+            try await store.save("sk-ant-first-1111", for: .anthropic, handle: old)
+            try await store.save("sk-ant-second-2222", for: .anthropic, handle: current)
+            #expect(try await store.key(for: .anthropic, matching: old) == nil)
+            #expect(try await store.key(for: .anthropic, matching: current)?.secret == "sk-ant-second-2222")
+            #expect(try await store.key(for: .anthropic, matching: nil)?.secret == "sk-ant-second-2222")
+            #expect(try await store.key(for: .openAI, matching: nil) == nil)
+            #expect(try await store.handles(for: .anthropic) == [old, current])
+            let otherStore = NativeAIKeychain(service: service + ".example", fileKeychain: try keychain.open()) { _ in
+                old
+            }
+            try await otherStore.save("sk-ant-example-3333", for: .anthropic, handle: old)
+            try await store.remove(for: .anthropic, handle: old)
+            #expect(try await otherStore.key(for: .anthropic, matching: old)?.secret == "sk-ant-example-3333")
+            #expect(try await store.handles(for: .anthropic) == [current])
+            try await store.remove(for: .anthropic, handle: current)
+            #expect(try await store.key(for: .anthropic, matching: nil) == nil)
+            await #expect(throws: NativeAIFailure.keyRejected) {
+                try await store.save("short", for: .openAI, handle: UUID())
+            }
         }
     }
 #endif

@@ -3,6 +3,8 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
+private let approvedKey = UUID()
+
 private struct CloudRouteFixture {
     let read: FinancialEngineRead
     let unit: AccountUnit
@@ -43,7 +45,8 @@ private struct CloudRouteFixture {
                     issuedAt: now.addingTimeInterval(-60), expiresAt: now.addingTimeInterval(3600))))
         let reference =
             try credential
-            ? CredentialReference(serviceID: cloud.serviceID, owner: owner, authentication: .userAPIKey) : nil
+            ? CredentialReference(
+                handle: approvedKey, serviceID: cloud.serviceID, owner: owner, authentication: .userAPIKey) : nil
         let provider = try ProviderProfile(
             serviceID: cloud.serviceID, label: cloud.name, route: cloud.route, credential: reference)
         let profile = try AIProfile(provider: provider.id, modelID: model, funding: payer)
@@ -91,8 +94,8 @@ private actor CloudHistory: NativeAnalysisHistoryStore {
     func save(_ record: NativeAnalysisRecord, expectedRevision: Revision?) throws -> NativeAnalysisRecord { record }
 }
 
-private func info(_ provider: NativeAIProvider, _ model: String) -> NativeAnalysisModelInfo {
-    .init(modelID: model, contextSize: 200_000, runtime: provider.name + " API", provider: provider, keyHandle: UUID())
+private func info(_ provider: NativeAIProvider, _ model: String, key: UUID = approvedKey) -> NativeAnalysisModelInfo {
+    .init(modelID: model, contextSize: 200_000, runtime: provider.name + " API", provider: provider, keyHandle: key)
 }
 
 struct NativeAnalysisCloudRouteTests {
@@ -105,6 +108,7 @@ struct NativeAnalysisCloudRouteTests {
         let prepared = try await fixture.service(reporting: info(provider, model))
             .prepare(fixture.request(provider: provider, model: model))
         #expect(prepared.model.provider == provider)
+        #expect(try prepared.conversationInput.request().credentialHandle == approvedKey)
     }
 
     @Test func theRunKeepsTheEstimateAtThePricesOfItsReview() async throws {
@@ -157,6 +161,9 @@ struct NativeAnalysisCloudRouteTests {
     @Test func aRouteChangedBeforePreparationIsNotUsed() async throws {
         let fixture = try CloudRouteFixture()
         let request = try fixture.request(provider: .openAI, model: "gpt-6.1-terra")
+        await #expect(throws: NativeAnalysisFailure.routeChanged) {
+            try await fixture.service(reporting: info(.openAI, "gpt-6.1-terra", key: UUID())).prepare(request)
+        }
         await #expect(throws: NativeAnalysisFailure.routeChanged) {
             try await fixture.service(reporting: info(.anthropic, "gpt-6.1-terra")).prepare(request)
         }

@@ -41,12 +41,14 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
             "NativeLocalRegistry", schema: schema, url: registryURL, allowsSave: storageAllowsSave,
             cloudKitDatabase: .none)
         container = try ModelContainer(for: schema, configurations: [configuration])
-        Self.retireDeletedBooks(in: container, root: root, registryURL: registryURL)
+        if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: registryURL) }
+        try Self.retireDeletedBooks(in: container, root: root, registryURL: registryURL)
     }
     public func read() async throws -> NativeLocalRegistryRead {
         try LedgerStoreGate.withOrderedStores([initialURL, registryURL]) {
             let context = makeContext()
             if let stored = try load(context) { return stored.value.read }
+            guard storageAllowsSave else { throw LedgerPersistenceError.readOnly }
             let source = try initialRead()
             let descriptor = try NativeLocalBook(
                 spaceID: initialSpace, storeID: source.basis.storeID, name: owner.displayName,
@@ -118,7 +120,9 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
         guard let record = records.first else { return nil }
         let wire = try JSONDecoder().decode(NativeLocalRegistryWire.self, from: record.contents)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
-        guard try encoder.encode(wire) == record.contents else { throw LedgerPersistenceError.invalidArchive }
+        guard try NativeStoredJSON.matches(record.contents, encoded: encoder.encode(wire)) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
         let value = try wire.value()
         guard value.read.basis.principal == owner.id else { throw DomainValidationError.scopeMismatch }
         return (record, value)

@@ -61,8 +61,12 @@ public struct NativeAIMeteredService: NativeAIService {
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
         partial: (@Sendable (String) async -> Void)?
     ) async throws -> NativeAIStructuredResponse {
+        if provider == .chatGPTPlan {
+            if let partial { return try await base.generate(request, provider: provider, partial: partial) }
+            return try await base.generate(request, provider: provider)
+        }
         let month = NativeAIUsageMonth(now())
-        let catalog = try? await store.catalog(for: provider)
+        let catalog = try? await store.catalog(for: provider, matching: request.credentialHandle)
         let pricing = NativeAIPriceList.pricing(provider: provider, model: request.model, catalog: catalog)
         let held = try await hold(request, provider: provider, pricing: pricing, month: month)
         let usageBefore = await keyUsage(provider)
@@ -124,22 +128,33 @@ public struct NativeAIMeteredService: NativeAIService {
         try await base.countInputTokens(request, provider: provider)
     }
 
-    public func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
-        try await base.connect(key: key, provider: provider)
+    public func connect(key: String, provider: NativeAIProvider, handle: UUID) async throws
+        -> NativeAIAccountFacts
+    {
+        try await base.connect(key: key, provider: provider, handle: handle)
     }
 
     public func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
         try await base.account(provider)
     }
 
-    public func removeKey(_ provider: NativeAIProvider) async throws { try await base.removeKey(provider) }
-
-    public func catalog(_ provider: NativeAIProvider, at instant: Date) async throws -> NativeAIModelCatalog {
-        try await base.catalog(provider, at: instant)
+    public func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID> {
+        try await base.storedHandles(provider)
+    }
+    public func removeKey(_ provider: NativeAIProvider, handle: UUID) async throws {
+        try await base.removeKey(provider, handle: handle)
     }
 
-    public func exchangeOpenRouterCode(_ code: String, verifier: String) async throws -> NativeAIAccountFacts {
-        try await base.exchangeOpenRouterCode(code, verifier: verifier)
+    public func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws
+        -> NativeAIModelCatalog
+    {
+        try await base.catalog(provider, handle: handle, at: instant)
+    }
+
+    public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws
+        -> NativeAIAccountFacts
+    {
+        try await base.exchangeOpenRouterCode(code, verifier: verifier, handle: handle)
     }
 }
 

@@ -17,8 +17,10 @@ private actor MeterStore: NativeAIPreferencesStore {
     }
     func read() -> NativeAIPreferences { .init() }
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { value }
-    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { catalogs[provider] }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) {}
+    func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? {
+        catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
+    }
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog { catalog }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) throws {
         if recordFails { throw DomainValidationError.conflict }
@@ -49,7 +51,7 @@ private actor BaseService: NativeAIService {
         calls.append("count \(provider.rawValue)")
         return 77
     }
-    func connect(key: String, provider: NativeAIProvider) throws -> NativeAIAccountFacts {
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) throws -> NativeAIAccountFacts {
         calls.append("connect \(provider.rawValue)")
         guard key == "sk-good-1234" else { throw NativeAIFailure.keyRejected }
         return .init(suffix: "1234")
@@ -58,19 +60,24 @@ private actor BaseService: NativeAIService {
         calls.append("account \(provider.rawValue)")
         return .init(suffix: "1234", limitUSD: "10", remainingUSD: "7.5")
     }
-    func removeKey(_ provider: NativeAIProvider) { calls.append("remove \(provider.rawValue)") }
-    func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
+    func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) { calls.append("remove \(provider.rawValue)") }
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) -> NativeAIModelCatalog {
         calls.append("catalog \(provider.rawValue)")
-        return .init(provider: provider, models: [.init(id: "gpt-6.1-terra", displayName: "Terra")], fetchedAt: instant)
+        return .init(
+            provider: provider, models: [.init(id: "gpt-6.1-terra", displayName: "Terra")], fetchedAt: instant,
+            credentialHandle: handle)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts {
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) -> NativeAIAccountFacts {
         calls.append("exchange \(code)")
         return .init(suffix: "oaut")
     }
 }
 
+private let handle = UUID()
 private let request = NativeAIStructuredRequest(
-    model: "gpt-6.1-terra", instructions: "", input: "", schemaName: "s", schema: .object([.init("ok", .boolean)]))
+    model: "gpt-6.1-terra", instructions: "", input: "", schemaName: "s", schema: .object([.init("ok", .boolean)]),
+    credentialHandle: handle)
 
 private let novemberKey = NativeAIUsageMonth(november15).key
 
@@ -81,6 +88,17 @@ private func utc() throws -> Calendar {
 }
 
 struct NativeAIMeteredServiceBehaviorTests {
+    @Test func planUsageDoesNotCreateAnAPICharge() async throws {
+        let store = MeterStore()
+        let base = BaseService(usage: .init(inputTokens: 10, outputTokens: 4))
+        let service = NativeAIMeteredService(base, store: store)
+        let result = try await service.generate(request, provider: .chatGPTPlan)
+        #expect(result.usage?.inputTokens == 10)
+        #expect(result.usage?.chargeUSD == nil)
+        #expect(await store.recorded.isEmpty)
+        #expect(NativeAIProvider.chatGPTPlan.recipients(model: request.model) == ["openai"])
+    }
+
     @Test func answerWithoutUsageIsNotRecorded() async throws {
         let store = MeterStore()
         let service = NativeAIMeteredService(BaseService(usage: nil), store: store) { november15 }
@@ -97,7 +115,7 @@ struct NativeAIMeteredServiceBehaviorTests {
                     id: "gpt-6.1-terra", displayName: "Terra", promptPriceUSD: "0.000002",
                     completionPriceUSD: "0.00001")
             ],
-            fetchedAt: november15)
+            fetchedAt: november15, credentialHandle: handle)
         let store = MeterStore(catalogs: [catalog])
         let base = BaseService(usage: .init(inputTokens: 100, outputTokens: 10))
         let service = NativeAIMeteredService(base, store: store) { november15 }
@@ -147,14 +165,14 @@ struct NativeAIMeteredServiceBehaviorTests {
         let store = MeterStore()
         let service = NativeAIMeteredService(base, store: store) { november15 }
         _ = try await service.countInputTokens(request, provider: .anthropic)
-        _ = try await service.connect(key: "sk-good-1234", provider: .openAI)
+        _ = try await service.connect(key: "sk-good-1234", provider: .openAI, handle: UUID())
         await #expect(throws: NativeAIFailure.keyRejected) {
-            try await service.connect(key: "sk-bad", provider: .openAI)
+            try await service.connect(key: "sk-bad", provider: .openAI, handle: UUID())
         }
         _ = try await service.account(.openRouter)
-        try await service.removeKey(.anthropic)
-        _ = try await service.catalog(.openAI, at: november15)
-        _ = try await service.exchangeOpenRouterCode("code-1", verifier: "verifier-1")
+        try await service.removeKey(.anthropic, handle: UUID())
+        _ = try await service.catalog(.openAI, handle: handle, at: november15)
+        _ = try await service.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(await base.calls.count == 7)
         #expect(await store.recorded.isEmpty)
     }

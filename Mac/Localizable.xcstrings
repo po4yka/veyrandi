@@ -1,0 +1,556 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Счёт"
+          }
+        }
+      }
+    },
+    "Account name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название счёта"
+          }
+        }
+      }
+    },
+    "Amount": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сумма"
+          }
+        }
+      }
+    },
+    "Balance unavailable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остаток недоступен"
+          }
+        }
+      }
+    },
+    "Book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книга"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмена"
+          }
+        }
+      }
+    },
+    "Changes waiting to sync": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменения, ожидающие отправки"
+          }
+        }
+      }
+    },
+    "Check the recovery kit and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте комплект восстановления и повторите попытку."
+          }
+        }
+      }
+    },
+    "Could not open the book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть книгу"
+          }
+        }
+      }
+    },
+    "Could not save. Check the book and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить. Проверьте книгу и повторите попытку."
+          }
+        }
+      }
+    },
+    "Could not sync. Check the connection and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось синхронизировать книгу. Проверьте подключение и повторите попытку."
+          }
+        }
+      }
+    },
+    "Create account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать счёт"
+          }
+        }
+      }
+    },
+    "Currency": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Валюта"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        }
+      }
+    },
+    "Enter a positive amount with valid currency precision.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите положительную сумму с допустимым для валюты числом знаков после запятой."
+          }
+        }
+      }
+    },
+    "Enter a valid opening balance.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте начальный остаток и число знаков после запятой."
+          }
+        }
+      }
+    },
+    "Expense": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расход"
+          }
+        }
+      }
+    },
+    "Free some storage and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Освободите место и повторите попытку."
+          }
+        }
+      }
+    },
+    "Hide book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыть книгу"
+          }
+        }
+      }
+    },
+    "Join book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключить книгу"
+          }
+        }
+      }
+    },
+    "Journal": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Журнал"
+          }
+        }
+      }
+    },
+    "Last 6 characters": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние 6 символов"
+          }
+        }
+      }
+    },
+    "Last sync": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последняя синхронизация"
+          }
+        }
+      }
+    },
+    "New expense": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый расход"
+          }
+        }
+      }
+    },
+    "No expenses": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расходов пока нет"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заметка"
+          }
+        }
+      }
+    },
+    "Opening balance": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начальный остаток"
+          }
+        }
+      }
+    },
+    "Opening book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открытие книги"
+          }
+        }
+      }
+    },
+    "Overview": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обзор"
+          }
+        }
+      }
+    },
+    "Reconnect with the current recovery kit.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключитесь снова с действующим комплектом восстановления."
+          }
+        }
+      }
+    },
+    "Recovery kit from the other device": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комплект восстановления с другого устройства"
+          }
+        }
+      }
+    },
+    "Retry": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить"
+          }
+        }
+      }
+    },
+    "Review conflicting changes on your iPhone.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте конфликтующие изменения на iPhone."
+          }
+        }
+      }
+    },
+    "Save expense": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить расход"
+          }
+        }
+      }
+    },
+    "Save this recovery kit in a safe place. You need it to open the book on another device.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраните комплект восстановления в безопасном месте. Он понадобится, чтобы открыть книгу на другом устройстве."
+          }
+        }
+      }
+    },
+    "Select this book on the Mac before joining.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала выберите эту книгу на Mac."
+          }
+        }
+      }
+    },
+    "Set up your account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройка счёта"
+          }
+        }
+      }
+    },
+    "Show book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать книгу"
+          }
+        }
+      }
+    },
+    "Show recovery kit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать комплект восстановления"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите в iCloud и повторите попытку."
+          }
+        }
+      }
+    },
+    "Some iCloud records cannot be read.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать некоторые записи в iCloud."
+          }
+        }
+      }
+    },
+    "Sync now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать сейчас"
+          }
+        }
+      }
+    },
+    "The book could not be found in iCloud.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось найти книгу в iCloud."
+          }
+        }
+      }
+    },
+    "The iCloud recovery key is unavailable. Keep your recovery kit. Your changes are saved on this device.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ восстановления в iCloud недоступен. Сохраните комплект восстановления. Ваши изменения сохранены на этом устройстве."
+          }
+        }
+      }
+    },
+    "This book cannot be rebuilt from its command history.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось восстановить книгу из журнала операций."
+          }
+        }
+      }
+    },
+    "This build needs an iCloud provisioning profile to sync.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для синхронизации нужна сборка с профилем iCloud."
+          }
+        }
+      }
+    },
+    "This device no longer has access.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У этого устройства больше нет доступа."
+          }
+        }
+      }
+    },
+    "Turn off": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выключить"
+          }
+        }
+      }
+    },
+    "Turn off iCloud sync on this Mac?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выключить синхронизацию iCloud на этом Mac?"
+          }
+        }
+      }
+    },
+    "Turn off on this Mac": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выключить на этом Mac"
+          }
+        }
+      }
+    },
+    "Turn on iCloud sync": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить синхронизацию iCloud"
+          }
+        }
+      }
+    },
+    "Use the same Apple Account on both devices. Veyrandi encrypts records before upload.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используйте один Аккаунт Apple на обоих устройствах. Veyrandi шифрует записи перед отправкой."
+          }
+        }
+      }
+    },
+    "Veyrandi": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veyrandi"
+          }
+        }
+      }
+    },
+    "Your book stays on this Mac and in iCloud. Keep your recovery kit to reconnect.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книга сохранится на этом Mac и в iCloud. Для повторного подключения понадобится комплект восстановления."
+          }
+        }
+      }
+    },
+    "iCloud sync": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизация iCloud"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

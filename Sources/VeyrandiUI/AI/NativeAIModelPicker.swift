@@ -35,7 +35,7 @@
                         } else {
                             Text.shell("The model list is not loaded yet.")
                         }
-                        Text.shell("Only models with structured output are listed.")
+                        if provider != .chatGPTPlan { Text.shell("Only models with structured output are listed.") }
                         Text.shell("A listed model can still be unavailable to your account.")
                         if let failure = session.failure { NativeAIFailureText(failure: failure) }
                     }

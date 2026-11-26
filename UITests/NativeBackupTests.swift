@@ -293,7 +293,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(account.label.contains("Backup source"))
     }
 
-    func createVerifiedLocalBackup(in app: XCUIApplication, accountName: String = "Backup source") async {
+    private func openBackupSettings(_ identifier: String, in app: XCUIApplication, accountName: String) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()
         app.shellElement("native.setup.continue").tap()
@@ -310,11 +310,15 @@ final class NativeBackupTests: XCTestCase {
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let data = app.buttons["native.settings.data"]
-        for _ in 0..<5 where !data.isHittable { app.swipeUp() }
-        XCTAssertTrue(data.waitForExistence(timeout: shellTimeout))
-        guard data.exists else { return }
-        data.tap()
+        let destination = app.buttons[identifier]
+        for _ in 0..<5 where !destination.isHittable { app.swipeUp() }
+        XCTAssertTrue(destination.waitForExistence(timeout: shellTimeout))
+        guard destination.exists else { return }
+        destination.tap()
+    }
+
+    func createVerifiedLocalBackup(in app: XCUIApplication, accountName: String = "Backup source") async {
+        await openBackupSettings("native.settings.data", in: app, accountName: accountName)
         XCTAssertTrue(app.buttons["native.data.backup.new"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.data.backup.new"].tap()
         XCTAssertTrue(app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout))
@@ -498,5 +502,35 @@ extension NativeBackupTests {
         XCTAssertTrue(app.shellElement("native.data.restore.scope").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Original failed copy"].exists)
         XCTAssertFalse(app.shellElement("native.data.restore.saved").exists)
+    }
+}
+
+extension NativeBackupTests {
+    func testDeletingAManagedBackupRequiresConfirmationForItsFile() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await openBackupSettings("native.settings.backup", in: app, accountName: "Synthetic backup")
+        let create = app.buttons["native.backup.now"]
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        create.tap()
+        let entry = app.buttons["native.backup.delete.open"]
+        let ready = await waitForNativeAction(entry, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        entry.tap()
+        let copy = app.buttons["native.backup.delete.managed"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: shellTimeout))
+        copy.tap()
+        let alert = app.alerts.firstMatch
+        let confirm = alert.buttons["native.backup.delete.confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            alert.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", ".backup")).firstMatch.exists)
+        alert.buttons["native.backup.delete.cancel"].firstMatch.tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(copy.exists)
+        copy.tap()
+        confirm.tap()
+        XCTAssertTrue(copy.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.backup.delete.choose"].exists)
     }
 }

@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="veyrandi-project-") as directory:
     scratch = pathlib.Path(directory) / CHECKOUT_NAME
     scratch.mkdir()
     for name in ("project.yml", "Package.swift", "App", "Sources", "Tests", "UITests", "E2ETests",
-                 "SnapshotTests", "Widgets", "Share", "config"):
+                 "SnapshotTests", "Widgets", "Share", "Mac", "MacUITests", "config"):
         source = root / name
         if source.is_dir():
             shutil.copytree(source, scratch / name)
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix="veyrandi-project-") as directory:
     if xcodegen.returncode:
         raise SystemExit(f"xcodegen generate failed:\n{(xcodegen.stderr or xcodegen.stdout).strip()}")
     for name in ("project.pbxproj", "xcshareddata/xcschemes/Veyrandi.xcscheme",
-                 "xcshareddata/xcschemes/VeyrandiStoreKit.xcscheme"):
+                 "xcshareddata/xcschemes/VeyrandiStoreKit.xcscheme", "xcshareddata/xcschemes/VeyrandiMac.xcscheme"):
         tracked = root / "Veyrandi.xcodeproj" / name
         generated = scratch / "Veyrandi.xcodeproj" / name
         if write:

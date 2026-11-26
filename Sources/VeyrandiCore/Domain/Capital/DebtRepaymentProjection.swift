@@ -33,7 +33,8 @@ public struct DebtRepaymentProjection: Hashable, Sendable {
             policy: review.source.policy, repayment: review.source.repayment, payoff: review.source.payoff)
         let candidate = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
-            openings: book.openings, events: book.events + [review.event], catalog: book.catalog,
+            openings: book.openings, events: book.events + [review.event], reconciliations: book.reconciliations,
+            catalog: book.catalog,
             planning: book.planning,
             capital: .init(
                 debts: book.capital.debts.map { $0.debt.id == next.debt.id ? next : $0 },

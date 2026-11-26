@@ -9,6 +9,10 @@ struct NativeLocalStoreIdentityTests {
     func freshRootKeepsItsIdentity() throws {
         let root = temporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }
+        #expect(throws: LedgerPersistenceError.readOnly) {
+            try NativeLocalStoreIdentity.loadOrCreate(root: root, createIfMissing: false)
+        }
+        #expect(!FileManager.default.fileExists(atPath: root.path))
         let created = try NativeLocalStoreIdentity.loadOrCreate(root: root)
         #expect(Set([created.spaceID, created.deviceID, created.ownerID]).count == 3)
         #expect(try NativeLocalStoreIdentity.loadOrCreate(root: root) == created)

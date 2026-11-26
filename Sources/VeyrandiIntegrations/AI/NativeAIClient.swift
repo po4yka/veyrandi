@@ -5,6 +5,10 @@ public actor NativeAIClient: NativeAIService {
     static let longestRetryWait: Duration = .seconds(10)
     static let catalogPageLimit = 10
 
+    private static let livePlan = Result {
+        ChatGPTPlanSession(transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)))
+    }
+    let plan: ChatGPTPlanSession
     private let transport: any SecureHTTPTransport
     private let keys: any NativeAIKeyStore
     private let sleep: @Sendable (Duration) async throws -> Void
@@ -15,18 +19,22 @@ public actor NativeAIClient: NativeAIService {
 
     init(
         transport: any SecureHTTPTransport, keys: any NativeAIKeyStore,
-        sleep: @escaping @Sendable (Duration) async throws -> Void
+        plan: ChatGPTPlanSession? = nil, sleep: @escaping @Sendable (Duration) async throws -> Void
     ) {
+        self.plan = plan ?? ChatGPTPlanSession(transport: transport)
         self.transport = transport; self.keys = keys; self.sleep = sleep
     }
 
-    public static func live(keys: any NativeAIKeyStore = NativeAIKeychain()) throws -> NativeAIClient {
+    public static func live(keys: any NativeAIKeyStore) throws -> NativeAIClient {
         NativeAIClient(
-            transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys)
+            transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys,
+            plan: try livePlan.get()
+        ) { try await Task.sleep(for: $0) }
     }
 
     static func adapter(_ provider: NativeAIProvider, model: String? = nil) -> any NativeAIAdapter {
         switch provider {
+        case .chatGPTPlan: OpenAIResponsesAdapter(provider: .chatGPTPlan)
         case .openAI: OpenAIResponsesAdapter()
         case .anthropic: AnthropicMessagesAdapter()
         case .openRouter: OpenRouterChatAdapter(requested: model)
@@ -36,10 +44,11 @@ public actor NativeAIClient: NativeAIService {
     public func generate(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) async throws -> NativeAIStructuredResponse {
+        if provider == .chatGPTPlan { return try await generate(request, provider: provider) { _ in } }
         let adapter = Self.adapter(provider, model: request.model)
-        let key = try await storedKey(provider)
-        let http = try adapter.generation(request, key: key)
-        return try await adapter.parseGeneration(send(http, adapter: adapter, retry: true))
+        let key = try await storedKey(provider, matching: request.credentialHandle)
+        let http = try adapter.generation(request, key: key.secret)
+        return try await adapter.parseGeneration(send(http, adapter: adapter, retryWith: key))
     }
 
     public func generate(
@@ -47,8 +56,9 @@ public actor NativeAIClient: NativeAIService {
         partial: @escaping @Sendable (String) async -> Void
     ) async throws -> NativeAIStructuredResponse {
         let adapter = Self.adapter(provider, model: request.model)
-        let key = try await storedKey(provider)
-        let http = try adapter.streamGeneration(request, key: key)
+        if provider == .chatGPTPlan && request.credentialHandle == nil { throw NativeAIFailure.routeChanged }
+        let key = try await storedKey(provider, matching: request.credentialHandle)
+        let http = try adapter.streamGeneration(request, key: key.secret)
         let (chunks, feed) = AsyncStream<Data>.makeStream()
         let reader = Task {
             var events = NativeAIEventStream()
@@ -63,7 +73,8 @@ public actor NativeAIClient: NativeAIService {
         }
         let response: SecureHTTPResponse
         do {
-            response = try await send(http, adapter: adapter, retry: true) { feed.yield($0) }
+            response = try await send(
+                http, adapter: adapter, retryWith: provider == .chatGPTPlan ? nil : key, received: { feed.yield($0) })
         } catch {
             feed.finish(); reader.cancel()
             throw error
@@ -82,78 +93,132 @@ public actor NativeAIClient: NativeAIService {
     ) async throws -> Int? {
         guard provider.countsTokens else { return nil }
         let adapter = Self.adapter(provider, model: request.model)
-        let key = try await storedKey(provider)
-        guard let http = try adapter.countRequest(request, key: key) else { return nil }
-        return try adapter.parseCount(await send(http, adapter: adapter, retry: true))
+        let key = try await storedKey(provider, matching: request.credentialHandle)
+        guard let http = try adapter.countRequest(request, key: key.secret) else { return nil }
+        return try adapter.parseCount(await send(http, adapter: adapter, retryWith: key))
     }
 
-    public func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
+    public func connect(key: String, provider: NativeAIProvider, handle: UUID) async throws
+        -> NativeAIAccountFacts
+    {
+        guard provider != .chatGPTPlan else { throw NativeAIFailure.permissionDenied }
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
+        try Self.validate(key, for: provider)
         let adapter = Self.adapter(provider)
         let facts = try adapter.parseAccount(
-            await send(adapter.accountRequest(key: key), adapter: adapter, retry: false), key: key)
-        try await keys.save(key, for: provider)
+            await send(adapter.accountRequest(key: key), adapter: adapter), key: key)
+        try await keys.save(key, for: provider, handle: handle)
         return facts
     }
 
     public func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
         let adapter = Self.adapter(provider)
-        let key = try await storedKey(provider)
+        let key = try await storedKey(provider).secret
         return try adapter.parseAccount(
-            await send(adapter.accountRequest(key: key), adapter: adapter, retry: false), key: key)
+            await send(adapter.accountRequest(key: key), adapter: adapter), key: key)
     }
 
-    public func removeKey(_ provider: NativeAIProvider) async throws { try await keys.remove(for: provider) }
+    public func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID> {
+        try await keys.handles(for: provider)
+    }
 
-    public func catalog(_ provider: NativeAIProvider, at instant: Date) async throws -> NativeAIModelCatalog {
+    public func removeKey(_ provider: NativeAIProvider, handle: UUID) async throws {
+        try await keys.remove(for: provider, handle: handle)
+    }
+
+    public func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws
+        -> NativeAIModelCatalog
+    {
         let adapter = Self.adapter(provider)
-        let key = try await storedKey(provider)
         var models: [NativeAIModelDescriptor] = []
+        var seen = Set<String>()
+        var cursors: Set<String> = []
         var cursor: String?
         for _ in 0..<Self.catalogPageLimit {
+            let key = try await storedKey(provider, matching: handle)
+            let pageCursor = cursor
+            let request = try adapter.catalogRequest(key: key.secret, after: pageCursor)
             let page = try adapter.parseCatalog(
-                await send(adapter.catalogRequest(key: key, after: cursor), adapter: adapter, retry: true))
-            models += page.models
-            guard let next = page.next, next != cursor else { break }
+                await send(
+                    request, adapter: adapter, retryWith: key,
+                    renewedPlanRequest: { try adapter.catalogRequest(key: $0, after: pageCursor) }))
+            models.append(contentsOf: page.models.filter { seen.insert($0.id).inserted })
+            guard let next = page.next else {
+                return .init(
+                    provider: provider, models: models, fetchedAt: instant, credentialHandle: handle)
+            }
+            guard cursors.insert(next).inserted else { throw NativeAIFailure.incompleteCatalog }
             cursor = next
         }
-        let unique = Dictionary(models.map { ($0.id, $0) }) { first, _ in first }
-        return .init(provider: provider, models: Array(unique.values), fetchedAt: instant)
+        throw NativeAIFailure.incompleteCatalog
     }
 
-    public func exchangeOpenRouterCode(_ code: String, verifier: String) async throws -> NativeAIAccountFacts {
+    public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws
+        -> NativeAIAccountFacts
+    {
         let adapter = OpenRouterChatAdapter()
-        let response = try await send(
-            adapter.exchangeRequest(code: code, verifier: verifier), adapter: adapter, retry: false, checked: false)
+        let response = try await transmit(adapter.exchangeRequest(code: code, verifier: verifier))
         let key = try adapter.parseExchange(response)
-        try await keys.save(key, for: .openRouter)
-        let account = try? await send(adapter.accountRequest(key: key), adapter: adapter, retry: false)
+        try Self.validate(key, for: .openRouter)
+        try await keys.save(key, for: .openRouter, handle: handle)
+        let account = try? await send(adapter.accountRequest(key: key), adapter: adapter)
         return account.flatMap { try? adapter.parseAccount($0, key: key) }
             ?? .init(suffix: OpenRouterChatAdapter.suffix(key))
     }
 
-    private func storedKey(_ provider: NativeAIProvider) async throws -> String {
-        let stored: String?
-        do { stored = try await keys.key(for: provider) } catch let error as NativeAIFailure { throw error } catch {
+    private static func validate(_ key: String, for provider: NativeAIProvider) throws {
+        guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
+        let owner: NativeAIProvider
+        if key.hasPrefix("sk-ant-") {
+            owner = .anthropic
+        } else if key.hasPrefix("sk-or-") {
+            owner = .openRouter
+        } else if ["sk-proj-", "sk-svcacct-", "sk-admin-"].contains(where: key.hasPrefix) {
+            owner = .openAI
+        } else {
+            return
+        }
+        guard provider == owner else { throw NativeAIFailure.keyProviderMismatch }
+    }
+
+    private func storedKey(
+        _ provider: NativeAIProvider, matching handle: UUID? = nil
+    ) async throws -> NativeAIStoredKey {
+        if provider == .chatGPTPlan { return try await plan.token(expected: handle) }
+        let stored: NativeAIStoredKey?
+        do { stored = try await keys.key(for: provider, matching: handle) } catch let error as NativeAIFailure {
+            throw error
+        } catch {
             throw NativeAIFailure.keyStoreUnavailable
         }
         guard let stored else { throw NativeAIFailure.missingKey }
         return stored
     }
 
+}
+
+extension NativeAIClient {
     private func send(
-        _ request: SecureHTTPRequest, adapter: any NativeAIAdapter, retry: Bool, checked: Bool = true,
+        _ request: SecureHTTPRequest, adapter: any NativeAIAdapter, retryWith credential: NativeAIStoredKey? = nil,
+        renewedPlanRequest: (@Sendable (String) throws -> SecureHTTPRequest)? = nil,
         received: (@Sendable (Data) -> Void)? = nil
     ) async throws -> SecureHTTPResponse {
         let response = try await transmit(request, received: received)
-        guard checked, !(200..<300).contains(response.status) else { return response }
+        guard !(200..<300).contains(response.status) else { return response }
         let failure = adapter.failure(status: response.status, body: OpenAIResponsesAdapter.object(response.data))
-        guard retry, failure.isTransient, let wait = Self.retryWait(response.headers["retry-after"]) else {
+        guard let credential, failure.isTransient, let wait = Self.retryWait(response.headers["retry-after"]) else {
             throw failure
         }
         do { try await sleep(wait) } catch { throw NativeAIFailure.cancelled }
-        let second = try await transmit(request, received: received)
+        let active = try await storedKey(adapter.provider, matching: credential.handle)
+        let retryRequest: SecureHTTPRequest
+        if active.secret == credential.secret {
+            retryRequest = request
+        } else {
+            guard adapter.provider == .chatGPTPlan, let renewedPlanRequest else { throw NativeAIFailure.missingKey }
+            retryRequest = try renewedPlanRequest(active.secret)
+        }
+        let second = try await transmit(retryRequest, received: received)
         guard (200..<300).contains(second.status) else {
             throw adapter.failure(status: second.status, body: OpenAIResponsesAdapter.object(second.data))
         }
@@ -180,6 +245,9 @@ public actor NativeAIClient: NativeAIService {
         }
     }
 
+}
+
+extension NativeAIClient {
     static func retryWait(_ header: String?) -> Duration? {
         guard let header else { return .seconds(1) }
         guard let seconds = Int(header.trimmingCharacters(in: .whitespaces)), seconds >= 0 else { return nil }

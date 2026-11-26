@@ -573,25 +573,25 @@
     },
     "ipados-adaptive": {
       "files_sha256": {
-        "SKILL.md": "7f26bd4c32f4cf121cee57e7cedbb5193521373c92e3246a1cbfbe609e87fa38"
+        "SKILL.md": "b9e542ce80234962138549eea9c9a4e2bb94477a37b4e5752029d682c733e217"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "aeee8a2f31e006392a708c555d4b4665dbe265933d55e190f8d4293e4cdd59dc"
+      "tree_sha256": "982b7efdf85e2dd4be9ec2b44c01a406436cf032848a2f184e05dca634fdf3c2"
     },
     "macos-readiness": {
       "files_sha256": {
-        "SKILL.md": "e8bb33d60af9f06ca7f7b093fc5f2d517258cc4d04234b0753373a3914e6fd87"
+        "SKILL.md": "8ed00e7c53fe5623099f33a2aaa70a26a1f38deb0d257b3e54c316add50bd532"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "7f0d25a6b97f7bd72d7321ee3671defb00678ef37d5f9db22226562024c948c7"
+      "tree_sha256": "f2f8f95b2f1c87d73c8f89c0574335e5ef11f0607fba452685cc0f3c3f41f6b3"
     },
     "ios-charts": {
       "files_sha256": {

@@ -218,14 +218,15 @@ enum NativeAskAISuggestionText {
                 Text.shell("Model")
             }
             LabeledContent {
-                Text(verbatim: detail.recipients.first?.name ?? say("Nothing left this device")).foregroundStyle(
-                    Lumen.secondaryInk)
+                Text(verbatim: detail.recipients.first?.recipientName ?? say("Nothing left this device"))
+                    .foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Sent to")
             }
             LabeledContent {
                 switch detail.payer {
                 case .nobody: Text.shell("No charge")
+                case .yourAccount(.chatGPTPlan): Text.shell("Your ChatGPT plan")
                 case .yourAccount(let provider): Text.shell("Your \(provider.name) account")
                 }
             } label: {

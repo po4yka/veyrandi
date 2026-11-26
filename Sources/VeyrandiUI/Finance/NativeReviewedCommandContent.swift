@@ -78,6 +78,10 @@
             case .opening(let value):
                 money(value.amount)
                 date(value.date)
+            case .reconciliation(let record):
+                Text.shell("Reconciliation")
+                date(record.cutoff)
+                money(record.statement)
             case .event(let value): event(value)
             case .category, .tag, .place, .rule, .template, .counterparty, .reorderCategories, .reorderAccounts:
                 NativeCatalogCommandContent(operation: operation)

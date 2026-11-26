@@ -50,7 +50,9 @@ enum NativeRestoreIntentDisk {
         guard let bytes = record.protectedInput else { return nil }
         guard bytes.count <= NativeBackupLimits.retainedBytes else { throw LedgerPersistenceError.invalidArchive }
         let wire = try JSONDecoder().decode(NativeProtectedRestoreWire.self, from: bytes)
-        guard try encoder.encode(wire) == bytes else { throw LedgerPersistenceError.invalidArchive }
+        guard try NativeStoredJSON.matches(bytes, encoded: encoder.encode(wire)) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
         let intent = try wire.value()
         guard intent.identity.operationID.uuidString == record.operationKey,
             intent.registryBasis.storeID == record.registryStoreID,

@@ -49,6 +49,18 @@ struct NativeAutomaticBackupSessionTests {
         #expect(!session.busy)
     }
 
+    @Test func removingTheSelectedBackupRefreshesTheListAndKeepsTheOtherCode() async throws {
+        let (session, _) = session()
+        await session.backUpNow()
+        let earlier = try #require(session.backups.first)
+        await session.backUpNow()
+        let latest = try #require(session.backups.first)
+        #expect(await session.remove(earlier))
+        #expect(session.backups == [latest])
+        #expect(await session.recoveryCode(for: earlier) == nil)
+        #expect(await session.recoveryCode(for: latest) != nil)
+    }
+
     @Test("A failed backup sets the failure and keeps earlier backups")
     func backUpNowFailure() async {
         let store = SessionBackupStore()

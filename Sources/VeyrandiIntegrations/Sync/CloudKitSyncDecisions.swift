@@ -19,8 +19,9 @@
             }
             var acknowledged: Set<UUID> = []
             for (id, outcome) in results {
-                let exists = (try? outcome.get()) != nil || outcome.failureCode == .serverRecordChanged
-                if exists, let operation = UUID(uuidString: id.recordName) { acknowledged.insert(operation) }
+                if case .success = outcome, let operation = UUID(uuidString: id.recordName) {
+                    acknowledged.insert(operation)
+                }
             }
             return acknowledged
         }
@@ -32,11 +33,15 @@
             return .transport
         }
 
-        static func keyCreation(_ result: Result<CKRecord, any Error>?) throws {
+        @discardableResult
+        static func keyCreation(_ result: Result<CKRecord, any Error>?) throws -> CKRecord {
             guard let result else { throw NativeSyncError.transport }
-            guard case .failure(let error) = result else { return }
-            if (error as? CKError)?.code == .serverRecordChanged { throw NativeSyncError.alreadyEnabled }
-            throw NativeSyncError.transport
+            switch result {
+            case .success(let record): return record
+            case .failure(let error):
+                if (error as? CKError)?.code == .serverRecordChanged { throw NativeSyncError.alreadyEnabled }
+                throw NativeSyncError.transport
+            }
         }
 
         static func restarting<Token, Value>(
@@ -85,13 +90,36 @@
             return (names[0], names[1])
         }
 
+        static func setCiphertext(_ data: Data, on record: CKRecord, staging: URL) throws {
+            if data.count <= NativeSyncEnvelope.inlineLimit {
+                record["sealed"] = data
+                return
+            }
+            try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+            let url = staging.appending(path: UUID().uuidString)
+            try data.write(to: url, options: .completeFileProtectionUntilFirstUserAuthentication)
+            record["sealedAsset"] = CKAsset(fileURL: url)
+        }
+
         static func envelope(
             _ record: CKRecord, object: UUID, spaceID: SpaceID, creator: String?, writer: String?
-        ) -> NativeSyncEnvelope {
+        ) throws -> NativeSyncEnvelope {
             let format = record["format"] as? String ?? ""
             let epoch = record["epoch"] as? Int ?? 0
             let header = NativeSyncHeader(spaceID: spaceID, objectID: object, epoch: epoch, format: format)
-            guard let sealed = record["sealed"] as? Data,
+            let ciphertext: Data?
+            if let asset = record["sealedAsset"] as? CKAsset {
+                guard format == NativeSyncHeader.format, record["sealed"] == nil else {
+                    return .unreadable(header: header)
+                }
+                guard let url = asset.fileURL else { throw NativeSyncError.transport }
+                ciphertext = try Data(contentsOf: url, options: .mappedIfSafe)
+            } else if let data = record["sealed"] as? Data, data.count <= NativeSyncEnvelope.inlineLimit {
+                ciphertext = data
+            } else {
+                ciphertext = nil
+            }
+            guard let sealed = ciphertext,
                 let envelope = try? NativeSyncEnvelope(header: header, sealed: sealed, creator: creator, writer: writer)
             else { return .unreadable(header: header) }
             return envelope
@@ -110,7 +138,9 @@
             role: CKShare.ParticipantRole, status: CKShare.ParticipantAcceptanceStatus,
             permission: CKShare.ParticipantPermission
         ) -> (role: NativeSpaceRole, accepted: Bool)? {
-            guard role != .owner, status != .removed, let held = self.role(permission) else { return nil }
+            guard status != .removed else { return nil }
+            if role == .owner { return (.owner, status == .accepted) }
+            guard let held = self.role(permission) else { return nil }
             return (held, status == .accepted)
         }
 

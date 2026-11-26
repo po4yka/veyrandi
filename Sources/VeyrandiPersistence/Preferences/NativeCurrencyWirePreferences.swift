@@ -37,18 +37,19 @@ struct NativeCurrencyWirePreferences: Codable {
     let feed: Feed?
     let revision: UInt64
 
-    init(_ value: NativeCurrencyPreferences) {
+    init(_ value: NativeCurrencyPreferences, includeFacts: Bool = true) {
         format = "veyrandi-currency"
         reportingCurrency = value.reportingCurrency?.code
-        facts = value.facts.map(Fact.init)
+        facts = includeFacts ? value.facts.map(Fact.init) : []
         feed = value.feedState.map(Feed.init)
         revision = value.revision.rawValue
     }
 
-    func value() throws -> NativeCurrencyPreferences {
+    func value(facts storedFacts: [NativeManualRateFact]? = nil) throws -> NativeCurrencyPreferences {
         guard format == "veyrandi-currency" else { throw LedgerPersistenceError.invalidArchive }
         return try .init(
             reportingCurrency: reportingCurrency.map { try Currency(code: $0) },
-            facts: facts.map { try $0.value() }, feedState: feed.map { try $0.value() }, revision: .init(revision))
+            facts: storedFacts ?? facts.map { try $0.value() }, feedState: feed.map { try $0.value() },
+            revision: .init(revision))
     }
 }

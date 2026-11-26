@@ -6,7 +6,7 @@ public enum NativeAccountManagement {
     public struct Reconciliation: Hashable, Sendable {
         public let ledger: Money
         public let difference: Money
-        public let command: LedgerCommand?
+        public let command: LedgerCommand
     }
 
     // swiftlint:disable function_parameter_count
@@ -65,12 +65,15 @@ public enum NativeAccountManagement {
     ) throws -> Reconciliation {
         try unit.require(spaceID: book.spaceID)
         let check = try book.reconcile(unit: unit, asOf: cutoff, statement: statement, at: instant)
-        let command = try book.reconciliationAdjustment(check, at: instant).map { event in
-            try Self.command(
-                "reconcile \(unit.id.rawValue.uuidString) \(statement.amount.canonicalString)", [.event(event)],
-                expected: [], book: book, deviceID: deviceID, operationID: operationID, at: instant)
-        }
-        return .init(ledger: check.ledger, difference: try check.difference, command: command)
+        let difference = try check.difference
+        let record = try VeyrandiCore.Reconciliation(
+            id: .init(operationID), metadata: check.metadata, basis: check.basis,
+            adjustment: difference.isZero ? nil : .init(spaceID: book.spaceID, id: .init(operationID)))
+        let command = try Self.command(
+            "reconcile \(unit.id.rawValue.uuidString) \(statement.amount.canonicalString) \(cutoff)",
+            [.reconciliation(record)], expected: [], book: book, deviceID: deviceID, operationID: operationID,
+            at: instant)
+        return .init(ledger: check.ledger, difference: difference, command: command)
     }
 
     public static func reorder(

@@ -21,7 +21,7 @@ public struct NativePlanCostFigures: Hashable, Sendable {
 }
 
 public struct NativeInactiveLink: Hashable, Sendable, Identifiable {
-    public enum Reason: Hashable, Sendable { case removedRecord, aboveRecord }
+    public enum Reason: Hashable, Sendable { case removedRecord, aboveRecord, changedRecord }
     public let id: UUID
     public let amount: Money
     public let reason: Reason
@@ -35,7 +35,7 @@ public struct NativePlanFigures: Hashable, Sendable {
     public let assigned: Money
     public let extra: Money
     public let shortage: Money?
-    public let exposure: Money
+    public let exposure: Money?
     public let paidByStage: [EntityID<PaymentStage>: Money]
     public let nextAction: NativePlanNextAction?
     public let inactivePayments: [NativeInactiveLink]
@@ -48,7 +48,7 @@ public struct NativePlanPortfolio: Hashable, Sendable {
     public let stillToPay: Money
     public let assigned: Money
     public let shortage: Money
-    public let exposure: Money
+    public let exposure: Money?
     public let partial: Bool
     public let plans: [UUID: NativePlanFigures]
 }
@@ -70,8 +70,9 @@ public enum NativePlanAnalysis {
         return .init(
             count: counted.count, estimated: try sum(\.cost.cash), paid: try sum(\.paid),
             stillToPay: try sum(\.stillToPay), assigned: try sum(\.assigned), shortage: try sum(\.shortage),
-            exposure: try sum(\.exposure),
-            partial: counted.contains { !$0.cost.complete || !$0.inactivePayments.isEmpty }, plans: figures)
+            exposure: counted.contains { $0.exposure == nil } ? nil : try sum(\.exposure),
+            partial: counted.contains { !$0.cost.complete || !$0.inactivePayments.isEmpty || $0.exposure == nil },
+            plans: figures)
     }
 
     public static func evaluate(
@@ -84,16 +85,29 @@ public enum NativePlanAnalysis {
         let estimate = try NativePlanProjection.evaluate(
             plan, option: plan.selectedOption, context: context, read: read)
         let cost = try costFigures(plan, estimate: estimate, currency: reporting)
+        let (held, unused) = try outstanding(plan, read: read, cutoff: cutoff, selected: selected, context: context)
+        let selectedPayments = try NativePlanPaymentRead(
+            plan: plan, ledger: read.ledger, cutoff: cutoff, unused: unused)
         let actual = try PlanActualEngine.evaluate(
             .init(
                 estimate: estimate, ledger: read.ledger,
-                records: NativePlanProjection.actualRecords(plan, spaceID: read.ledger.spaceID)),
+                records: NativePlanProjection.actualRecords(
+                    plan, payments: selectedPayments, spaceID: read.ledger.spaceID)),
             context: context, current: read.basis)
         let paid = try money(actual.value?.grossPaid, currency: reporting) ?? Money(.zero, currency: reporting)
-        let (held, unused) = try outstanding(plan, read: read, cutoff: cutoff, selected: selected, context: context)
-        let inactive = inactivePayments(plan, gaps: actual.gaps, consumption: unused, ledger: read.ledger)
+        let inactive = selectedPayments.inactive
+        let exposure: Money?
+        if !plan.stages.contains(where: { stage in
+            stage.refundable && selectedPayments.payments.contains { $0.stage == stage.id }
+        }) {
+            exposure = Money(.zero, currency: reporting)
+        } else if actual.gaps.contains(where: { $0.hasPrefix("deposit exposure FX ") }) {
+            exposure = nil
+        } else {
+            exposure = try money(actual.value?.refundableExposure, currency: reporting)
+        }
         let still: Money?
-        if let cash = cost.cash, inactive.isEmpty {
+        if let cash = cost.cash, inactive.isEmpty, exposure != nil {
             let left = try cash.subtracting(paid)
             still = left.amount.isNegative ? Money(.zero, currency: reporting) : left
         } else {
@@ -102,37 +116,12 @@ public enum NativePlanAnalysis {
         let assigned = still.map { $0.amount < held.amount ? $0 : held } ?? held
         let extra = try held.subtracting(assigned)
         let shortage = try still.map { try $0.subtracting(assigned) }
-        let paidByStage = try stagePayments(plan, without: Set(inactive.map(\.id)))
+        let paidByStage = try stagePayments(selectedPayments.payments)
         return .init(
             cost: cost, paid: paid, stillToPay: still, assigned: assigned, extra: extra, shortage: shortage,
-            exposure: try exposure(plan, context: context, currency: reporting), paidByStage: paidByStage,
+            exposure: exposure, paidByStage: paidByStage,
             nextAction: nextAction(plan, cost: cost, still: still, paidByStage: paidByStage, today: cutoff),
             inactivePayments: inactive)
-    }
-
-    private static func inactivePayments(
-        _ plan: NativePlan, gaps: [String], consumption: Set<EntityID<EventComponent>>, ledger: LedgerBook
-    ) -> [NativeInactiveLink] {
-        var reasons: [UUID: NativeInactiveLink.Reason] = [:]
-        let kinds: [(String, NativeInactiveLink.Reason)] = [
-            ("plan link to a removed record ", .removedRecord), ("plan link above the record amount ", .aboveRecord),
-        ]
-        for gap in gaps {
-            for (prefix, reason) in kinds where gap.hasPrefix(prefix) {
-                if let id = UUID(uuidString: String(gap.dropFirst(prefix.count))) { reasons[id] = reason }
-            }
-        }
-        return plan.payments.compactMap { payment in
-            let event = ledger.events.first { $0.id == payment.event }
-            let removed = event.map { !$0.metadata.state.hasFinancialEffect } ?? true
-            let unused = payment.role == .payment && consumption.contains(payment.component)
-            guard
-                let reason = reasons[payment.id.rawValue] ?? (unused ? (removed ? .removedRecord : .aboveRecord) : nil)
-            else { return nil }
-            return .init(
-                id: payment.id.rawValue, amount: payment.amount, reason: reason,
-                recordDate: event?.dates.financialDate)
-        }
     }
 
     private static func money(_ quantity: ExactQuantity?, currency: Currency) throws -> Money? {
@@ -200,35 +189,13 @@ public enum NativePlanAnalysis {
         return (try money(total, currency: context.reportingCurrency) ?? zero, Set(unused))
     }
 
-    private static func stagePayments(
-        _ plan: NativePlan, without inactive: Set<UUID>
-    ) throws -> [EntityID<PaymentStage>: Money] {
+    private static func stagePayments(_ payments: [NativePlanPayment]) throws -> [EntityID<PaymentStage>: Money] {
         var paid: [EntityID<PaymentStage>: Money] = [:]
-        for payment in plan.payments where payment.role == .payment && !inactive.contains(payment.id.rawValue) {
+        for payment in payments where payment.role == .payment {
             guard let stage = payment.stage else { continue }
             paid[stage] = try paid[stage]?.adding(payment.amount) ?? payment.amount
         }
         return paid
-    }
-
-    private static func exposure(
-        _ plan: NativePlan, context: FinancialCalculationContext, currency: Currency
-    ) throws -> Money {
-        var total = MoneyCalculations.quantity(Money(.zero, currency: currency))
-        for stage in plan.stages where stage.refundable {
-            let links = plan.payments.filter { $0.stage == stage.id }
-            func sum(_ role: NativePlanPaymentRole) throws -> Money {
-                try links.filter { $0.role == role }.reduce(Money(.zero, currency: stage.amount.currency)) {
-                    try $0.adding($1.amount)
-                }
-            }
-            let amounts = try DepositExposureAmounts(
-                paid: sum(.payment), returned: sum(.depositReturned), retained: sum(.depositRetained),
-                disputed: Money(.zero, currency: stage.amount.currency))
-            guard let converted = try context.converted(amounts.outstanding) else { continue }
-            total = try total.adding(converted)
-        }
-        return try money(total, currency: currency) ?? Money(.zero, currency: currency)
     }
 
     private static func nextAction(

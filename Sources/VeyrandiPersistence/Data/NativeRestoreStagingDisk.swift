@@ -19,8 +19,7 @@ enum NativeRestoreStagingDisk {
             }
         }
         if !FileManager.default.fileExists(atPath: directory.path) {
-            try FileManager.default.createDirectory(
-                at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+            try NativeBookDirectory.create(directory, withParents: false)
         }
         let proof = directory.appending(path: proofFilename)
         try binding.write(to: proof, options: .atomic)
@@ -46,6 +45,10 @@ enum NativeRestoreStagingDisk {
             throw DomainValidationError.conflict
         }
         for file in files {
+            if file.lastPathComponent == NativeLocalBookStore.attachments.rawValue {
+                try requireDirectory(file)
+                continue
+            }
             let values = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
             guard values.isRegularFile == true, values.isSymbolicLink == false else {
                 throw DomainValidationError.conflict

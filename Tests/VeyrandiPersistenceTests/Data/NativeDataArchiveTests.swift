@@ -53,6 +53,13 @@ struct NativeDataArchiveTests {
             evidence: .init(protectedRestores: [], deliveryHistory: []))
         let encoded = try NativeDataArchiveCodec.encode(archive)
         let decoded = try NativeDataArchiveCodec.decode(encoded)
+        let object = try JSONSerialization.jsonObject(with: encoded)
+        let spaced = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted])
+        #expect(try NativeDataArchiveCodec.decode(spaced) == archive)
+        let extra = Data("{\"unexpected\":true,".utf8) + encoded.dropFirst()
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try NativeDataArchiveCodec.decode(extra) }
+        let repeated = Data("{\"format\":\"veyrandi-native-data\",".utf8) + encoded.dropFirst()
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try NativeDataArchiveCodec.decode(repeated) }
         #expect(decoded == archive)
         #expect(decoded.books.first?.source.basis == read.basis)
         #expect(decoded.books.first?.inputs.commandReviews.first == review)
@@ -79,7 +86,19 @@ struct NativeDataArchiveTests {
         let next = try NativeDataArchive(
             capturedAt: now, books: [nextBook], preferences: preferences,
             evidence: .init(protectedRestores: [], deliveryHistory: []))
-        #expect(try NativeDataArchiveCodec.decode(NativeDataArchiveCodec.encode(next)) == next)
+        let packed = try NativeDataArchiveCodec.encode(next)
+        #expect(try NativeDataArchiveCodec.decode(packed) == next)
+        var objectWithHistory = try #require(JSONSerialization.jsonObject(with: packed) as? [String: Any])
+        var books = try #require(objectWithHistory["books"] as? [[String: Any]])
+        var packedHistory = try #require(books[0]["importedSources"] as? [String: Any])
+        let expanded = try #require(packedHistory["expandedBytes"] as? Int)
+        let base64 = try #require(packedHistory["data"] as? String)
+        #expect(base64.utf8.count < expanded)
+        packedHistory["expandedBytes"] = expanded - 1
+        books[0]["importedSources"] = packedHistory
+        objectWithHistory["books"] = books
+        let damaged = try JSONSerialization.data(withJSONObject: objectWithHistory)
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try NativeDataArchiveCodec.decode(damaged) }
         #expect(next.books.first?.inputs.commandReviews.isEmpty == true)
         #expect(next.books.first?.importedSources.first?.inputs.commandReviews == [review])
         #expect(next.books.first?.source.ledger.journal.isEmpty == true)

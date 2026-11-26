@@ -15,21 +15,26 @@
 
         private var container: CKContainer { CKContainer(identifier: identifier) }
 
-        private func database(zoneOwner: String?) -> CKDatabase {
-            zoneOwner == nil ? container.privateCloudDatabase : container.sharedCloudDatabase
+        private func database(sharedZone: NativeSharedZone?) -> CKDatabase {
+            sharedZone == nil ? container.privateCloudDatabase : container.sharedCloudDatabase
         }
 
-        private func zone(_ spaceID: SpaceID, owner: String?) -> CKRecordZone.ID {
-            .init(zoneName: "book-" + spaceID.rawValue.uuidString, ownerName: owner ?? CKCurrentUserDefaultName)
+        private func zone(_ spaceID: SpaceID, owner: NativeSharedZone?) async throws -> CKRecordZone.ID {
+            if let owner { return .init(zoneName: owner.name, ownerName: owner.owner) }
+            guard let entry = try await CloudKitSyncTransport.entry(spaceID, in: container.privateCloudDatabase),
+                let key = try CloudKitSyncTransport.key(in: entry)
+            else { throw CKError(.zoneNotFound) }
+            return CloudKitSyncTransport.zone(spaceID, generation: key.generation)
         }
 
-        private func shareID(_ spaceID: SpaceID, owner: String?) -> CKRecord.ID {
-            .init(recordName: CKRecordNameZoneWideShare, zoneID: zone(spaceID, owner: owner))
+        private func shareID(_ spaceID: SpaceID, owner: NativeSharedZone?) async throws -> CKRecord.ID {
+            try await .init(recordName: CKRecordNameZoneWideShare, zoneID: zone(spaceID, owner: owner))
         }
 
-        private func share(spaceID: SpaceID) async throws -> CKShare? {
+        private func share(spaceID: SpaceID, sharedZone: NativeSharedZone? = nil) async throws -> CKShare? {
             do {
-                return try await container.privateCloudDatabase.record(for: shareID(spaceID, owner: nil)) as? CKShare
+                return try await database(sharedZone: sharedZone).record(for: shareID(spaceID, owner: sharedZone))
+                    as? CKShare
             } catch  where CloudKitSyncTransport.isAbsent(error) {
                 return nil
             }
@@ -44,10 +49,14 @@
             return saved
         }
 
-        public func participants(spaceID: SpaceID) async throws -> [NativeShareParticipant] {
+        public func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws
+            -> [NativeShareParticipant]
+        {
             try await mapped {
-                guard let share = try await share(spaceID: spaceID) else { return [] }
-                return share.participants.compactMap(Self.person)
+                guard let share = try await share(spaceID: spaceID, sharedZone: sharedZone) else { return [] }
+                let current =
+                    sharedZone == nil ? share.owner.participantID : share.currentUserParticipant?.participantID
+                return share.participants.compactMap { Self.person($0, current: current) }
             }
         }
 
@@ -68,7 +77,7 @@
                 if let existing = try await share(spaceID: spaceID) {
                     current = existing
                 } else {
-                    current = CKShare(recordZoneID: zone(spaceID, owner: nil))
+                    current = try await CKShare(recordZoneID: zone(spaceID, owner: nil))
                 }
                 current.publicPermission = .none
                 guard !current.participants.contains(where: { Self.isSamePerson($0, person) }) else {
@@ -114,11 +123,12 @@
             }
         }
 
-        public func directory(spaceID: SpaceID, zoneOwner: String?) async throws -> NativeShareDirectory? {
-            let id = CKRecord.ID(recordName: Self.directoryName, zoneID: zone(spaceID, owner: zoneOwner))
+        public func directory(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> NativeShareDirectory? {
             return try await mapped {
                 do {
-                    let record = try await database(zoneOwner: zoneOwner).record(for: id)
+                    let id = try await CKRecord.ID(
+                        recordName: Self.directoryName, zoneID: zone(spaceID, owner: sharedZone))
+                    let record = try await database(sharedZone: sharedZone).record(for: id)
                     guard let body = record["body"] as? Data else { throw NativeSharingError.transport }
                     var directory = try JSONDecoder().decode(NativeShareDirectory.self, from: body)
                     directory.serverVersion = Self.version(of: record)
@@ -130,7 +140,7 @@
         }
 
         public func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) async throws {
-            let id = CKRecord.ID(recordName: Self.directoryName, zoneID: zone(spaceID, owner: nil))
+            let id = try await CKRecord.ID(recordName: Self.directoryName, zoneID: zone(spaceID, owner: nil))
             try await mapped {
                 let record =
                     try directory.serverVersion.map(Self.record(version:))
@@ -170,17 +180,18 @@
             }
         }
 
-        public func accept(shareURL: URL) async throws -> String {
+        public func accept(shareURL: URL) async throws -> NativeSharedZone {
             try await mapped {
                 let share = try await container.accept(try await metadata(shareURL))
-                return share.recordID.zoneID.ownerName
+                let zone = share.recordID.zoneID
+                return .init(owner: zone.ownerName, name: zone.zoneName)
             }
         }
 
-        public func currentRole(spaceID: SpaceID, zoneOwner: String) async throws -> NativeSpaceRole? {
+        public func currentRole(spaceID: SpaceID, sharedZone: NativeSharedZone) async throws -> NativeSpaceRole? {
             try await mapped {
                 do {
-                    let share = try await container.sharedCloudDatabase.record(for: shareID(spaceID, owner: zoneOwner))
+                    let share = try await container.sharedCloudDatabase.record(for: shareID(spaceID, owner: sharedZone))
                     guard let person = (share as? CKShare)?.currentUserParticipant else { return nil }
                     return Self.held(status: person.acceptanceStatus, permission: person.permission)
                 } catch  where CloudKitSyncTransport.isAbsent(error) {
@@ -189,10 +200,11 @@
             }
         }
 
-        public func leave(spaceID: SpaceID, zoneOwner: String) async throws {
+        public func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) async throws {
             try await mapped {
                 do {
-                    _ = try await container.sharedCloudDatabase.deleteRecord(withID: shareID(spaceID, owner: zoneOwner))
+                    _ = try await container.sharedCloudDatabase.deleteRecord(
+                        withID: shareID(spaceID, owner: sharedZone))
                 } catch  where CloudKitSyncTransport.isAbsent(error) {
                     return
                 }
@@ -225,7 +237,7 @@
             }
         }
 
-        private static func person(_ participant: CKShare.Participant) -> NativeShareParticipant? {
+        private static func person(_ participant: CKShare.Participant, current: String?) -> NativeShareParticipant? {
             guard
                 let listed = listed(
                     role: participant.role, status: participant.acceptanceStatus, permission: participant.permission)
@@ -236,7 +248,8 @@
                     PersonNameComponentsFormatter.localizedString(from: $0, style: .default)
                 } ?? lookup?.emailAddress ?? lookup?.phoneNumber
             return .init(
-                id: participant.participantID, name: name, role: listed.role, accepted: listed.accepted)
+                id: participant.participantID, name: name, role: listed.role, accepted: listed.accepted,
+                isCurrentUser: participant.participantID == current)
         }
     }
 #endif

@@ -60,7 +60,7 @@ extension DomainValidationError {
 }
 
 extension LedgerEvent {
-    var isBilateralSide: Bool {
+    public var isBilateralSide: Bool {
         if case .bilateralSide = content.annotations.transferTopology { return true }
         return false
     }

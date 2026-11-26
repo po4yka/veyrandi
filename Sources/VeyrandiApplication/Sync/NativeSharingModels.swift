@@ -98,19 +98,19 @@ public struct NativeShareDirectory: Hashable, Sendable, Codable {
 }
 
 public protocol NativeSharingAuthority: Sendable {
-    func participants(spaceID: SpaceID) async throws -> [NativeShareParticipant]
+    func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> [NativeShareParticipant]
     func addParticipant(
         _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
     ) async throws -> (participantID: String, shareURL: URL)
     func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) async throws
     func removeParticipant(_ participantID: String, spaceID: SpaceID) async throws
-    func directory(spaceID: SpaceID, zoneOwner: String?) async throws -> NativeShareDirectory?
+    func directory(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> NativeShareDirectory?
     func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) async throws
 
     func preview(shareURL: URL) async throws -> NativeSharePreview
-    func accept(shareURL: URL) async throws -> String
-    func currentRole(spaceID: SpaceID, zoneOwner: String) async throws -> NativeSpaceRole?
-    func leave(spaceID: SpaceID, zoneOwner: String) async throws
+    func accept(shareURL: URL) async throws -> NativeSharedZone
+    func currentRole(spaceID: SpaceID, sharedZone: NativeSharedZone) async throws -> NativeSpaceRole?
+    func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) async throws
 }
 
 public struct NativeSharingInvitationLink: Hashable, Sendable {

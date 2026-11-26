@@ -29,6 +29,7 @@ enum LedgerWireOperation: Codable {
     case debt(LedgerWireDebtPlan)
     case investmentAsset(LedgerWireInvestmentAsset), investmentHolding(LedgerWireInvestmentHolding)
     case reviewedInvestmentOpening(LedgerWireReviewedInvestmentOpening)
+    case reconciliation(LedgerWireReconciliation)
     case reviewedInvestmentTrade(LedgerWireReviewedInvestmentTrade)
     case reviewedInvestmentReversal(LedgerWireReviewedInvestmentReversal)
     case reviewedInvestmentAction(LedgerWireReviewedInvestmentAction)
@@ -53,6 +54,7 @@ enum LedgerWireOperation: Codable {
         switch value {
         case .account(let record): self = .account(.init(record))
         case .unit(let record): self = .unit(.init(record))
+        case .reconciliation(let record): self = .reconciliation(.init(record))
         case .opening(let record): self = .opening(.init(record))
         case .event(let record): self = .event(.init(record))
         case .category(let record): self = .category(.init(record))
@@ -95,6 +97,7 @@ enum LedgerWireOperation: Codable {
         switch self {
         case .account(let record): return try .account(record.value())
         case .unit(let record): return try .unit(record.value())
+        case .reconciliation(let record): return try .reconciliation(record.value(units: units))
         case .opening(let record): return try .opening(record.value(units: units))
         case .event(let record): return try .event(record.value(units: units))
         case .category(let record): return try .category(record.value())

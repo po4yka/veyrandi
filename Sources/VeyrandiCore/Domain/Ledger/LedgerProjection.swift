@@ -21,7 +21,7 @@ public struct LedgerActivity: Hashable, Sendable {
 }
 
 extension LedgerBook {
-    public func activity(
+    public func grossActivity(
         in period: FinancialDateRange, dateBasis: LedgerDateBasis = .financial
     ) throws -> LedgerActivity {
         var totals: [Currency: LedgerActivityAccumulator] = [:]
@@ -139,12 +139,15 @@ extension LedgerBook {
         }
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
         let magnitude = try difference.isNegative ? difference.negated() : difference
-        let component = try EventComponent(metadata: metadata, purpose: .reconciliation, amount: magnitude)
+        let eventID = reconciliation.adjustment?.id ?? .init(reconciliation.id.rawValue)
+        let component = try EventComponent(
+            id: .init(eventID.rawValue), metadata: metadata, purpose: .reconciliation, amount: magnitude)
         let movement = try AccountMovement(
-            metadata: metadata, component: .init(spaceID: spaceID, id: component.id),
+            id: .init(eventID.rawValue), metadata: metadata, component: .init(spaceID: spaceID, id: component.id),
             unit: unit, amount: difference)
         return try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: reconciliation.cutoff, recordedAt: instant),
+            id: eventID, metadata: metadata,
+            dates: DateRoles(financialDate: reconciliation.cutoff, recordedAt: instant),
             content: .init(components: [component], movements: [movement]))
     }
 }

@@ -10,7 +10,11 @@ extension NativeLocalBook {
 
     func ownedFiles(in root: URL) -> [URL] {
         NativeLocalBookStore.allCases.flatMap { NativeLocalBookStore.files(of: storeURL($0, in: root)) }
-            + [directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename)]
+            + [
+                directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename),
+                NativeRelatedSyncDisk.directory(directoryURL(in: root), space: spaceID),
+                NativeRelatedSyncDisk.personalOwnerFile(directoryURL(in: root), space: spaceID),
+            ]
     }
 }
 
@@ -23,7 +27,7 @@ enum NativeLocalBookDiskCleanup {
             else {
                 throw DomainValidationError.scopeMismatch
             }
-            guard directory.resolvingSymlinksInPath() == directory.standardizedFileURL else {
+            guard directory.resolvingSymlinksInPath().path == directory.standardizedFileURL.path else {
                 throw DomainValidationError.scopeMismatch
             }
             try observer?(directory)
@@ -33,11 +37,12 @@ enum NativeLocalBookDiskCleanup {
         case .current:
             for url in book.ownedFiles(in: root) {
                 guard url.deletingLastPathComponent() == root,
-                    url.resolvingSymlinksInPath() == url.standardizedFileURL
+                    url.resolvingSymlinksInPath().path == url.standardizedFileURL.path
                 else { throw DomainValidationError.scopeMismatch }
                 try observer?(url)
                 if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
             }
         }
+        try LedgerTransferDecision.retire(book.spaceID, in: root)
     }
 }

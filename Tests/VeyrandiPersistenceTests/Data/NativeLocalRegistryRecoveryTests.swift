@@ -125,3 +125,97 @@ struct RegistryRecoveryFixture {
             currentSpaceID: source.basis.spaceID, owner: owner, commitObserver: observer)
     }
 }
+struct NativePairedTransferTests {
+    @Test func durableDecisionSurvivesInterruptedWritesAndBindsBothAuthorities() async throws {
+        let fixture = try await RegistryRecoveryFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.disk.directory) }
+        let registry = try fixture.registry()
+        _ = try await registry.restore(fixture.review, at: Date())
+        let books = try await registry.transferBooks(at: Date())
+        #expect(books.count == 2)
+        let first = books[0], second = books[1]
+        let from = try #require(first.read.ledger.units.first)
+        let targetUnit = try #require(second.read.ledger.units.first(where: { $0.currency == from.currency }))
+        let date = try #require(first.read.ledger.openings.last?.date)
+        let money = try Money("12.34", currency: from.currency)
+        let transfer = try NativeBookTransfer(
+            source: .init(read: first.read, unit: from, authority: first.authority),
+            destination: .init(read: second.read, unit: targetUnit, authority: second.authority),
+            amount: money, received: money, date: date, device: UUID(), at: Date())
+        let oneBook = try SwiftDataLedgerRepository(
+            storeURL: first.book.ledgerURL(in: fixture.disk.directory),
+            spaceID: first.book.spaceID, localOwner: fixture.owner)
+        await #expect(throws: DomainValidationError.invalidState("bilateral transfer requires both books")) {
+            try await oneBook.commit(transfer.outgoing.command, expectedBasis: first.read.basis, at: Date())
+        }
+        let failed = try fixture.registry { if $0 == .beforeSave { throw RegistryRecoveryFault.beforeSave } }
+        await #expect(throws: RegistryRecoveryFault.beforeSave) {
+            try await failed.commitTransfer(transfer, at: Date())
+        }
+        let unaccepted = try await fixture.registry().transferBooks(at: Date())
+        #expect(unaccepted.map { $0.read.basis } == books.map { $0.read.basis })
+        let access = NativeSpaceAccessDisk(root: fixture.disk.directory)
+        try access.save(.init(spaceID: second.book.spaceID, role: .viewer, issuedAt: Date()))
+        await #expect(throws: NativeSpaceAccessError.notAllowed) {
+            try await registry.commitTransfer(transfer, at: Date())
+        }
+        try access.save(.init(spaceID: second.book.spaceID, role: .editor, issuedAt: Date()))
+        await #expect(throws: DomainValidationError.conflict) {
+            try await registry.commitTransfer(transfer, at: Date())
+        }
+        try access.remove(spaceID: second.book.spaceID)
+        let lost = try fixture.registry {
+            if $0 == .afterSaveBeforeAcknowledgement { throw RegistryRecoveryFault.lostAcknowledgement }
+        }
+        await #expect(throws: RegistryRecoveryFault.lostAcknowledgement) {
+            try await lost.commitTransfer(transfer, at: Date())
+        }
+        try await fixture.registry().commitTransfer(transfer, at: Date())
+        let reopened = try await fixture.registry().transferBooks(at: Date())
+        #expect(reopened.map { $0.read.ledger.events.count } == books.map { $0.read.ledger.events.count + 1 })
+        let posted = try reopened.map { try #require($0.read.ledger.events.last) }
+        try transfer.correlation.requireSideEvents(source: posted[0], destination: posted[1])
+        try await verifyLocalSides(reopened, transfer: transfer, fixture: fixture)
+        try await verifyDeletion(reopened, transfer: transfer, fixture: fixture)
+    }
+
+    private func verifyDeletion(
+        _ books: [NativeTransferBook], transfer: NativeBookTransfer, fixture: RegistryRecoveryFixture
+    ) async throws {
+        let registry = try fixture.registry()
+        let selected = try await registry.read().selectedSpaceID
+        let removed = try #require(books.first { $0.book.spaceID == selected })
+        let other = try #require(books.first { $0.book.spaceID != selected })
+        let review = try await registry.prepareDeletion(
+            source: removed.read.basis, replacementSpaceID: other.book.spaceID)
+        #expect(try await registry.delete(review, at: Date()).cleanup == .complete)
+        let url = fixture.disk.directory.appending(path: "book-transfers").appending(
+            path: transfer.correlation.id.rawValue.uuidString)
+        let receipt = try String(contentsOf: url, encoding: .utf8)
+        #expect(!receipt.contains(removed.book.spaceID.rawValue.uuidString))
+        #expect(receipt.contains(other.book.spaceID.rawValue.uuidString))
+        #expect(try await registry.transferBooks(at: Date()).first?.read == other.read)
+        let last = try await registry.prepareDeletion(source: other.read.basis, replacementSpaceID: nil)
+        #expect(try await registry.delete(last, at: Date()).cleanup == .complete)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+
+    private func verifyLocalSides(
+        _ reopened: [NativeTransferBook], transfer: NativeBookTransfer, fixture: RegistryRecoveryFixture
+    ) async throws {
+        for item in reopened {
+            let repo = try SwiftDataLedgerRepository(
+                storeURL: item.book.ledgerURL(in: fixture.disk.directory),
+                spaceID: item.book.spaceID, localOwner: fixture.owner)
+            let materialized = try await repo.read(spaceID: item.book.spaceID)
+            #expect(materialized == item.read)
+            #expect(try await repo.read(spaceID: item.book.spaceID) == materialized)
+            let exported = try await repo.syncCommands(spaceID: item.book.spaceID).map(\.command.operationID)
+            let (here, other) =
+                item.book.spaceID == transfer.outgoing.basis.spaceID
+                ? (transfer.outgoing, transfer.incoming) : (transfer.incoming, transfer.outgoing)
+            #expect(exported.contains(here.command.identity.operationID))
+            #expect(!exported.contains(other.command.identity.operationID))
+        }
+    }
+}

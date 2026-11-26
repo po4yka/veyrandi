@@ -133,6 +133,7 @@ public struct NativeDataOriginalSource: Hashable, Sendable {
     public let source: FinancialEngineRead
     public let inputs: NativeDataRetainedInputs
     public let connectors: NativeConnectorProvenance
+    public let eventBindings: [UUID: UUID]
     public let connectorBindings: [NativeDataConnectorBinding]
     public let preferences: NativeDataPersonalPreferences
     public let protectedRestores: [NativePendingRestoreEvidence]
@@ -148,6 +149,10 @@ public struct NativeDataOriginalSource: Hashable, Sendable {
         try evidence.requireOriginalDelivery(source: book.source)
         self.archiveID = context.archiveID
         self.capturedAt = context.capturedAt
+        guard Set(context.eventBindings.values).count == context.eventBindings.count,
+            Set(context.eventBindings.keys).isSubset(of: Set(book.source.ledger.events.map { $0.id.rawValue }))
+        else { throw DomainValidationError.invalidValue("restore event bindings") }
+        self.eventBindings = context.eventBindings
         self.connectorBindings = context.connectorBindings
         self.source = book.source
         self.inputs = book.inputs

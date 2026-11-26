@@ -7,7 +7,7 @@ struct LedgerBookProjectionTests {
     @Test("Empty financial activity is complete")
     func emptyActivity() throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
-        let result = try LedgerBook(spaceID: SpaceID()).activity(in: .init(start: day, end: day))
+        let result = try LedgerBook(spaceID: SpaceID()).grossActivity(in: .init(start: day, end: day))
         #expect(result.isComplete)
         #expect(result.totals.isEmpty)
     }
@@ -29,12 +29,12 @@ struct LedgerBookProjectionTests {
             content: .init(components: [refundPart], movements: [refundMove]))
         let book = try LedgerBook(
             spaceID: fixture.metadata.spaceID, accounts: [account], units: [fixture.unit], events: [event, refund])
-        let financial = try book.activity(in: .init(start: day, end: day))
+        let financial = try book.grossActivity(in: .init(start: day, end: day))
         let total = try #require(financial.totals.first)
         #expect(total.expenses == (try Money("20", currency: .eur)))
         #expect(total.refunds == (try Money("5", currency: .eur)))
         #expect(total.netSpending == (try Money("15", currency: .eur)))
-        let bank = try book.activity(in: .init(start: day, end: day), dateBasis: .bankBooking)
+        let bank = try book.grossActivity(in: .init(start: day, end: day), dateBasis: .bankBooking)
         #expect(!bank.isComplete)
         #expect(bank.missingDateEvents.map(\.id) == [event.id])
         #expect(bank.totals.first?.netSpending == (try Money("-5", currency: .eur)))

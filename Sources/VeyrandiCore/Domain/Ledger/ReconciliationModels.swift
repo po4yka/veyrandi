@@ -1,3 +1,5 @@
+import Foundation
+
 public enum LedgerDateBasis: String, CaseIterable, Hashable, Sendable {
     case financial, eventLocal, bankBooking, bankValue
 }
@@ -49,5 +51,54 @@ public struct Reconciliation: Hashable, DomainEntity {
         self.metadata = metadata
         self.basis = basis
         self.adjustment = adjustment
+    }
+}
+
+extension Reconciliation {
+    func targets(in space: SpaceID) throws -> [LedgerEntityReference] {
+        try metadata.require(spaceID: space)
+        return [.reconciliation(.init(spaceID: space, id: id))] + (adjustment.map { [.event($0)] } ?? [])
+    }
+}
+
+extension LedgerCommandWorkingRead {
+    mutating func acceptReconciliation(_ record: Reconciliation, at instant: Date) throws {
+        guard record.metadata.state.isActive, !reconciliations.contains(where: { $0.id == record.id }) else {
+            throw DomainValidationError.conflict
+        }
+        let event = try sourceBook.reconciliationAdjustment(record, at: instant)
+        guard event?.id == record.adjustment?.id else {
+            throw DomainValidationError.invalidValue("reconciliation adjustment")
+        }
+        if let event {
+            guard !events.contains(where: { $0.id == event.id }) else { throw DomainValidationError.conflict }
+            try updateEvent(event, at: instant)
+        }
+        let stamped = try rebasedMetadata(record.metadata, previous: nil, at: instant)
+        reconciliations.append(
+            try .init(id: record.id, metadata: stamped, basis: record.basis, adjustment: record.adjustment))
+    }
+}
+
+extension LedgerBook {
+    func validateReconciliations() throws {
+        guard !reconciliations.isEmpty else { return }
+        try PlanningValidation.unique(reconciliations.map(\.id))
+        try PlanningValidation.unique(reconciliations.compactMap(\.adjustment))
+        let unitIndex = Dictionary(uniqueKeysWithValues: units.map { ($0.id, $0) })
+        let eventIDs = Set(events.map(\.id)).union(execution.purgedEventIDs)
+        for record in reconciliations {
+            try record.metadata.require(spaceID: spaceID)
+            guard let unit = unitIndex[record.accountUnit.id] else {
+                throw DomainValidationError.missingReference("reconciliation unit")
+            }
+            try record.ledger.require(currency: unit.currency)
+            if let adjustment = record.adjustment, !eventIDs.contains(adjustment.id) {
+                throw DomainValidationError.missingReference("reconciliation adjustment")
+            }
+            guard try record.difference.isZero == (record.adjustment == nil) else {
+                throw DomainValidationError.invalidValue("reconciliation adjustment")
+            }
+        }
     }
 }

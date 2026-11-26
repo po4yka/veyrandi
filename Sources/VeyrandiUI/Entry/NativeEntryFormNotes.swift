@@ -67,7 +67,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
-            if let book = entry.ledger.book, let draft = entry.draft,
+            if let book = entry.ledger.book, let draft = entry.draft, draft.purpose != .depositExposure,
                 let today = NativeFinancialDay.current(referenceDate)
             {
                 let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book, today: today)

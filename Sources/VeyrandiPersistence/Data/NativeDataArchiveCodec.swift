@@ -6,7 +6,9 @@ public enum NativeDataArchiveCodec {
     public static func encode(_ archive: NativeDataArchive) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        let bytes = try encoder.encode(NativeDataWireArchive(archive))
+        let wire = try NativeDataWireArchive(archive)
+        try wire.validateExpandedSize()
+        let bytes = try encoder.encode(wire)
         guard bytes.count <= NativeBackupLimits.archiveBytes else { throw NativeBackupProtectionError.tooLarge }
         return bytes
     }
@@ -16,7 +18,9 @@ public enum NativeDataArchiveCodec {
             let wire = try JSONDecoder().decode(NativeDataWireArchive.self, from: bytes)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys]
-            guard try encoder.encode(wire) == bytes else { throw LedgerPersistenceError.invalidArchive }
+            guard try NativeStoredJSON.matches(bytes, encoded: encoder.encode(wire)) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
             return try wire.value()
         } catch let error as DomainValidationError { throw error } catch {
             throw LedgerPersistenceError.invalidArchive

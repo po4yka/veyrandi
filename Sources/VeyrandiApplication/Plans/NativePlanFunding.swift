@@ -164,24 +164,6 @@ public enum NativePlanRecords {
         public let command: LedgerCommand?
     }
 
-    public static func candidates(
-        plan: NativePlan, book: NativeLifeBook, read: LedgerBook, role: NativePlanPaymentRole, today: FinancialDate
-    ) -> [NativeWaitCandidate] {
-        let candidates = read.events.compactMap { NativeWishlist.confirmed($0.id, read: read, today: today) }
-            .sorted { ($0.day, $0.event.rawValue.uuidString) > ($1.day, $1.event.rawValue.uuidString) }
-        guard role == .payment else { return Array(candidates.prefix(50)) }
-        let links = book.plans.flatMap(\.payments).filter { $0.role == .payment }
-        return Array(
-            candidates.filter { candidate in
-                guard
-                    let taken = try? links.filter({ $0.event == candidate.event })
-                        .reduce(Money(.zero, currency: candidate.amount.currency), { try $0.adding($1.amount) })
-                else { return false }
-                return taken.amount < candidate.amount.amount
-            }
-            .prefix(50))
-    }
-
     public struct Request: Hashable, Sendable {
         public let event: LedgerEvent
         public let amount: Money
@@ -202,6 +184,7 @@ public enum NativePlanRecords {
         _ request: Request, plan: NativePlan, plans: [NativePlan], read: FinancialEngineRead,
         context: NativePlanFundingContext
     ) throws -> Link {
+        guard request.event.dates.financialDate <= context.cutoff else { throw DomainValidationError.conflict }
         let next = try planWithLink(request, plan: plan, plans: plans, read: read, instant: context.instant)
         let command =
             request.role == .payment
@@ -216,32 +199,28 @@ public enum NativePlanRecords {
         _ request: Request, plan: NativePlan, plans: [NativePlan], read: FinancialEngineRead, instant: Date
     ) throws -> NativePlan {
         let (event, amount, stage, role) = (request.event, request.amount, request.stage, request.role)
-        guard read.ledger.events.contains(event), event.metadata.state.isActive,
-            let active = Optional(event.components.filter { $0.metadata.state.isActive }),
-            let part = active.first(where: { $0.purpose == .expense && $0.amount.isPositive }) ?? active.first
-        else { throw DomainValidationError.conflict }
+        guard read.ledger.events.contains(event), event.metadata.state.isActive else {
+            throw DomainValidationError.conflict
+        }
         try amount.requirePositive()
-        try amount.require(currency: part.amount.currency)
-        var next = plan
-        if role == .payment {
-            let taken = plans.flatMap(\.payments).filter { $0.role == .payment && $0.component == part.id }
-            let total = try taken.reduce(amount) { try $0.adding($1.amount) }
-            guard total.amount <= part.amount.amount else {
-                throw DomainValidationError.outOfRange("plan actual allocation")
-            }
-        } else if let stage {
+        try amount.requireEntryPrecision()
+        if let stage = plan.stages.first(where: { $0.id == stage }) {
+            try amount.require(currency: stage.amount.currency)
+        }
+        if role != .payment {
+            guard let stage else { throw DomainValidationError.missingReference("deposit outcome stage") }
             guard plan.stages.first(where: { $0.id == stage })?.refundable == true else {
                 throw DomainValidationError.invalidValue("deposit outcome stage")
             }
-            let links = plan.payments.filter { $0.stage == stage }
-            let paid = try links.filter { $0.role == .payment }.reduce(Money(.zero, currency: amount.currency)) {
-                try $0.adding($1.amount)
-            }
-            let settled = try links.filter { $0.role != .payment }.reduce(amount) { try $0.adding($1.amount) }
-            guard settled.amount <= paid.amount else { throw DomainValidationError.outOfRange("deposit exposure") }
-        } else {
-            throw DomainValidationError.missingReference("deposit outcome stage")
         }
+        guard let part = component(in: event, plan: plan, stage: stage, role: role) else {
+            throw DomainValidationError.invalidValue("plan payment component")
+        }
+        try amount.require(currency: part.amount.currency)
+        let left = try remaining(
+            for: part, event: event, plan: plan, plans: plans, stage: stage, role: role, book: read.ledger)
+        guard amount.amount <= left.amount else { throw DomainValidationError.outOfRange("plan actual allocation") }
+        var next = plan
         next.payments.append(
             .init(event: event.id, component: part.id, amount: amount, stage: stage, role: role))
         next.updatedAt = max(instant, plan.createdAt)

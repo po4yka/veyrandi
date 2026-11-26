@@ -58,7 +58,8 @@ enum NativeBackgroundSync {
             try Task.checkCancellation()
             let repository = try SwiftDataLedgerRepository(
                 storeURL: configuration.activeURL, spaceID: spaceID, localOwner: base.localOwner,
-                access: NativeSpaceAccessDisk(root: base.rootURL))
+                access: NativeSpaceAccessDisk(root: base.rootURL),
+                attachmentsURL: book.storeURL(.attachments, in: base.rootURL), syncRoot: base.rootURL)
             let before = try await repository.read(spaceID: spaceID).basis
             let engine = NativeSyncComposition.engine(
                 spaceID: spaceID, repository: repository, configuration: configuration)

@@ -67,8 +67,16 @@
                     .disabled(session.isLoading || session.isRunning)
                     .accessibilityIdentifier("native.analysis.cloudRoute")
                     Label {
-                        Text.shell(
-                            "Your question and the data scope go to \(provider.name). You pay with your own account.")
+                        if provider == .chatGPTPlan {
+                            Text.shell("Veyrandi sends the selected data to OpenAI using your ChatGPT plan.")
+                        } else {
+                            Text.shell(
+                                """
+                                Your question and the data scope go to \(provider.name). \
+                                You pay with your own account.
+                                """
+                            )
+                        }
                     } icon: {
                         Image(systemName: NativeDataPath.cloud.symbol)
                     }
@@ -143,6 +151,8 @@
             case .cloudNotConfigured:
                 "The chosen provider needs a key and a model. Finish it in Settings > AI analysis."
             case .modelUnavailable: "This model is no longer in the list of the provider. Choose another model."
+            case .planLimitReached: "Your ChatGPT usage limit was reached. Manage usage in ChatGPT."
+            case .planUsageUnavailable: "ChatGPT plan access is unavailable. Check the connection in AI settings."
             case .modelListOutdated:
                 "The model list could not be updated, so this model is not confirmed. Check the connection."
             case .keyRejected: "Key rejected. Replace the key in Settings > AI analysis."
@@ -186,6 +196,8 @@
 
         private static func requestKey(_ failure: NativeAnalysisFailure) -> LocalizedStringKey? {
             switch failure {
+            case .planLimitReached: "Your ChatGPT usage limit was reached. Manage usage in ChatGPT."
+            case .planUsageUnavailable: "ChatGPT plan access is unavailable. Check the connection in AI settings."
             case .modelListOutdated:
                 "The model list could not be updated, so this model is not confirmed. Check the connection."
             case .refused, .guardrail: "The model declined this request. No records changed."

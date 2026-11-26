@@ -10,13 +10,11 @@ shared business and persistence contracts.
 
 Veyrandi planned feature catalog: 200 features. Updated 2026-10-11.
 
-All entries have status **Planned**. Inclusion records the desired functional
-scope; it does not mean implemented, tested, or selected for the first release.
+The catalog records the target scope. Each feature description gives its implementation status.
 Each feature has one stable ID and one description. Gaps between ID ranges are
 reserved; do not renumber existing IDs. Estimates and the final first-release
 subset are not set. The [delivery plan](../architecture/delivery-plan.md) defines
-staged implementation. Companion platforms are future scope and need separate
-approval.
+staged implementation. F-087 documents the native Mac development app.
 
 Use the tables to find a feature. Each description gives its purpose, scope,
 observable acceptance checks, dependencies, selected defaults, and feasibility
@@ -160,7 +158,7 @@ need concrete evidence before activation.
 | F-084 | [Home Screen and Lock Screen widgets](experience/f-084-home-lock-widgets.md) | Keep a selected financial question visible outside the main app. |
 | F-085 | [System entry, queries, and search](experience/f-085-system-entry-search.md) | Expose small approved actions through native system surfaces. |
 | F-086 | [Future Watch companion](experience/f-086-watch-companion.md) | Plan a small wrist-based financial task after the iOS data and interaction contracts are stable. |
-| F-087 | [Future Mac companion](experience/f-087-mac-companion.md) | Plan desktop access to approved financial tasks without assuming a phone interface is a native desktop product. |
+| F-087 | [Native Mac ledger](experience/f-087-mac-companion.md) | Review balances, enter expenses and sync a personal book with iPhone. |
 | F-088 | [Purchases, entitlements, and Family Sharing](experience/f-088-purchases-entitlements.md) | Make optional paid access understandable without mixing it with financial-data sharing. |
 | F-089 | [Permissions and service status](experience/f-089-permissions-service-status.md) | Show what each optional service needs and let the user control its access. |
 
@@ -198,7 +196,7 @@ need concrete evidence before activation.
 | F-114 | [Optional credit monitoring](experience-additions/f-114-credit-monitoring.md) | Plan optional access to externally supplied credit information and changes over time, separate from manually tracked credit-card balances. |
 | F-115 | [Encrypted file sync in user-owned storage](experience-additions/f-115-user-owned-encrypted-file-sync.md) | Offer an optional sync model in which the user controls the cloud location that stores the encrypted financial file. |
 | F-116 | [External identity and account sessions](experience-additions/f-116-external-identity-and-sessions.md) | Plan identity and remote-account access controls for optional external services, separate from the device's application lock. |
-| F-117 | [Future browser access](experience-additions/f-117-future-browser-access.md) | Describe future access from a desktop browser, distinct from the planned native desktop companion. |
+| F-117 | [Future browser access](experience-additions/f-117-future-browser-access.md) | Describe future access from a desktop browser, distinct from the native Mac ledger. |
 | F-118 | [Scheduled financial report delivery](experience-additions/f-118-scheduled-report-delivery.md) | Plan optional delivery of periodic financial reports, separate from an export that the user requests once. |
 | F-119 | [Optional identity breach alerts](experience-additions/f-119-identity-breach-alerts.md) | Let the user check selected contact identifiers against externally reported breaches and understand available recovery steps. |
 

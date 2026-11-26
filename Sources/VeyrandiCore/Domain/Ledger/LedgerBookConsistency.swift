@@ -22,12 +22,12 @@ extension LedgerBook {
     }
 
     func validateRevisionRecords() throws {
-        var committed: [EntityID<CommandResult>: [LedgerEntityReference]] = [:]
+        var committed: [EntityID<CommandResult>: Set<LedgerEntityReference>] = [:]
         for record in journal {
-            if case .committed(let targets) = record.result.outcome { committed[record.result.id] = targets }
+            if case .committed(let targets) = record.result.outcome { committed[record.result.id] = Set(targets) }
         }
         for receipt in execution.importedReceipts {
-            committed[receipt.destinationResult.id] = receipt.targetBindings.map(\.destination)
+            committed[receipt.destinationResult.id] = Set(receipt.targetBindings.map(\.destination))
         }
         var revisionKeys = Set<RevisionKey>()
         var commandKeys = Set<CommandTargetKey>()
@@ -57,6 +57,8 @@ extension LedgerBook {
         var targets = Set(command.operations.compactMap(\.directTarget))
         for operation in command.operations {
             switch operation {
+            case .reconciliation(let record):
+                if let event = record.adjustment { targets.insert(.event(event)) }
             case .trashEvents(let ids):
                 for id in ids { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
             default: break

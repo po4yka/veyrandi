@@ -1,0 +1,58 @@
+import Foundation
+import Security
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiIntegrations
+import VeyrandiPersistence
+
+struct MacBookStore: Sendable {
+    let root: URL
+    let deviceID: UUID
+    let owner: LocalIdentity
+    let registry: SwiftDataLocalDataRegistry
+    let cloudAvailable: Bool
+
+    @concurrent static func open() async throws -> Self {
+        let support = try FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        var root = support.appending(path: "Veyrandi/Personal", directoryHint: .isDirectory)
+        var available = hasCloudEntitlement
+        #if DEBUG
+            if let key = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] {
+                guard let id = UUID(uuidString: key) else { throw DomainValidationError.invalidValue("test book") }
+                root = support.appending(path: "Veyrandi/UITests").appending(path: id.uuidString)
+                available = false
+            }
+        #endif
+        let identity = try NativeLocalStoreIdentity.loadOrCreate(root: root)
+        let owner = try LocalIdentity(id: .init(identity.ownerID), displayName: "Personal")
+        let registry = try SwiftDataLocalDataRegistry(
+            rootURL: root, currentLedgerURL: root.appending(path: "ledger.sqlite"),
+            currentSpaceID: SpaceID(identity.spaceID), owner: owner)
+        return Self(
+            root: root, deviceID: identity.deviceID, owner: owner, registry: registry, cloudAvailable: available)
+    }
+
+    private static var hasCloudEntitlement: Bool {
+        guard let task = SecTaskCreateFromSelf(nil),
+            let services = SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-services" as CFString, nil)
+                as? [String],
+            let containers = SecTaskCopyValueForEntitlement(
+                task, "com.apple.developer.icloud-container-identifiers" as CFString, nil) as? [String]
+        else { return false }
+        return services.contains("CloudKit") && containers.contains(CloudKitSyncTransport.containerIdentifier)
+    }
+
+    @concurrent func repository(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
+        try SwiftDataLedgerRepository(
+            storeURL: book.ledgerURL(in: root), spaceID: book.spaceID, localOwner: owner,
+            access: NativeSpaceAccessDisk(root: root), attachmentsURL: book.storeURL(.attachments, in: root),
+            syncRoot: root)
+    }
+
+    func engine(for space: SpaceID, repository: SwiftDataLedgerRepository?) -> NativeSyncEngine? {
+        guard cloudAvailable else { return nil }
+        return NativePersonalSyncComposition.engine(
+            spaceID: space, repository: repository, root: root, deviceID: deviceID, name: "Mac")
+    }
+}

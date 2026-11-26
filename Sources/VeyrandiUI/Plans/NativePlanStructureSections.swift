@@ -177,8 +177,14 @@
                 if let shortage = figures.shortage, !shortage.amount.isZero {
                     NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage")
                 }
-                if !figures.exposure.amount.isZero {
-                    NativePlanFigureRow(title: "Refundable exposure", value: figures.exposure, id: "exposure")
+                if let exposure = figures.exposure, !exposure.amount.isZero {
+                    NativePlanFigureRow(title: "Refundable exposure", value: exposure, id: "exposure")
+                } else if figures.exposure == nil {
+                    LabeledContent {
+                        Text.shell("Unavailable")
+                    } label: {
+                        Text.shell("Refundable exposure")
+                    }
                 }
                 if !figures.extra.amount.isZero {
                     NativePlanFigureRow(title: "Held above the need", value: figures.extra, id: "extra")
@@ -190,15 +196,15 @@
                         Text.shell("Assign money")
                     }
                     .accessibilityIdentifier("native.plan.funding").nativeWriteControl()
-                    recordActions
+                    recordActions(figures)
                 }
             } footer: {
                 Text.shell("Assigning money moves nothing. Expected income and credit are not counted.")
             }
         }
 
-        @ViewBuilder private var recordActions: some View {
-            let seed = NativePlanEntrySeed(plan, book: ledger.book, hidden: hidden)
+        @ViewBuilder private func recordActions(_ figures: NativePlanFigures) -> some View {
+            let seed = NativePlanEntrySeed(plan, figures: figures, book: ledger.book, hidden: hidden)
             Button {
                 if let seed { recording = seed } else { sheet = .record(nil, .payment) }
             } label: {

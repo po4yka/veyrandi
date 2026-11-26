@@ -109,6 +109,7 @@ extension LedgerBook {
         let bySource = Dictionary(grouping: settlements) { $0.content.annotations.settles?.id }
         let ordered = bySource.sorted { String(describing: $0.key?.rawValue) < String(describing: $1.key?.rawValue) }
         for (id, linked) in ordered {
+            if let id, execution.purgedEventIDs.contains(id) { continue }
             guard let deposit = events.first(where: { $0.id == id }) else {
                 throw DomainValidationError.invalidState("deposit source")
             }

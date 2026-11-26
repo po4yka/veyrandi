@@ -31,7 +31,7 @@ extension NativeSyncEngine {
         let account = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
         let record = DeviceRecord(
             id: state.deviceID, name: services.device.name, lastSync: instant, account: account,
-            participant: await services.device.participant())
+            participant: try await services.device.participant())
         let header = NativeSyncHeader(
             spaceID: spaceID, objectID: record.id, epoch: epoch, format: NativeSyncHeader.deviceFormat)
         let envelope = try services.crypto.seal(try JSONEncoder().encode(record), header: header, key: key)

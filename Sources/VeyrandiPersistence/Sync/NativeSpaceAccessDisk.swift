@@ -24,17 +24,22 @@ public struct NativeSpaceAccessDisk: NativeSpaceAccessStore {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .secondsSince1970
         encoder.outputFormatting = [.sortedKeys]
-        try encoder.encode(record).write(
-            to: file(record.spaceID), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        let url = file(record.spaceID)
+        try LedgerStoreGate.withOrderedStores([url]) {
+            try encoder.encode(record).write(
+                to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
     }
 
     public func remove(spaceID: SpaceID) throws {
         let url = file(spaceID)
-        guard FileManager.default.fileExists(atPath: url.path) else { return }
-        try FileManager.default.removeItem(at: url)
+        try LedgerStoreGate.withOrderedStores([url]) {
+            guard FileManager.default.fileExists(atPath: url.path) else { return }
+            try FileManager.default.removeItem(at: url)
+        }
     }
 
-    private func file(_ spaceID: SpaceID) -> URL {
+    func file(_ spaceID: SpaceID) -> URL {
         directory.appending(path: spaceID.rawValue.uuidString + ".json")
     }
 }
