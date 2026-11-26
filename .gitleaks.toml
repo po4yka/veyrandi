@@ -17,3 +17,11 @@ condition = "AND"
 paths = ['''^Tests/VeyrandiIntegrationsTests/AI/NativeAIProviderTests\.swift$''']
 regexTarget = "secret"
 regexes = ['''^sk-or-v1-minted$''']
+
+# These fixed replacements exercise key rotation and malformed model replies.
+[[allowlists]]
+description = "Two historical replacement values in the AI client tests"
+condition = "AND"
+paths = ['''^Tests/VeyrandiIntegrationsTests/AI/NativeAIClientBehaviorTests\.swift$''']
+regexTarget = "secret"
+regexes = ['''^sk-replacement-(1234|0042)$''']

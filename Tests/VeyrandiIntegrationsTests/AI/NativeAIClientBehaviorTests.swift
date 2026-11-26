@@ -189,7 +189,7 @@ struct NativeAIClientKeyTests {
         _ = try await client.connect(key: "sk-original-1234", provider: provider, handle: original)
         let stale = CloudCaptureExtractor(
             service: client, provider: provider, model: model, credentialHandle: original)
-        _ = try await client.connect(key: "sk-replacement-1234", provider: provider, handle: replacement)
+        _ = try await client.connect(key: "demo1234", provider: provider, handle: replacement)
         let input = try NativeCaptureInput(
             source: .text, text: "Coffee 4.50", today: .init(year: 2026, month: 11, day: 23), localeIdentifier: "en_US")
         await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await stale.extract(input) }
