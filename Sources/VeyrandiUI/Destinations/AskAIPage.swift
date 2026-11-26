@@ -221,8 +221,7 @@
                     NativeConversationTurn(
                         record: record, openEvidence: { evidence = $0 },
                         openPreview: { previewRun = record.prepared.request.run.id }, scope: turnScope,
-                        askAgain: last && !busy ? { askAgain(record) } : nil
-                    ).id(record.prepared.request.run.id)
+                        askAgain: last && !busy ? { askAgain(record) } : nil)
                     if record.prepared.request.run.id == session.turns.last?.prepared.request.run.id,
                         let recovery = session.recovery, let failure = record.failure
                     {
@@ -230,6 +229,7 @@
                             .disabled(busy)
                     }
                 }
+                .lumenSectionID(record.prepared.request.run.id)
             }
         }
 

@@ -100,7 +100,7 @@
             ScrollViewReader { proxy in
                 LumenForm {
                     if inlineFeedback {
-                        Section { feedback.id(Self.feedbackID) }
+                        Section { feedback }.lumenSectionID(Self.feedbackID)
                     }
                     if let pending {
                         NativeInvestmentMetadataFacts(

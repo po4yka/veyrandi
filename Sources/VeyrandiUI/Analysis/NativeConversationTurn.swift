@@ -27,8 +27,7 @@
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+                .lumenOpenRows()
                 .accessibilityIdentifier("native.analysis.turn.question.\(runID)")
             if let answer = record.answer {
                 VStack(alignment: .leading, spacing: 12) {
