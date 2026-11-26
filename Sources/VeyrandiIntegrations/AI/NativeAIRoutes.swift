@@ -147,7 +147,9 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         case .cloud(let provider):
             guard let cloud = value.cloud else { return .unavailable(.cloudNotConfigured) }
             let listed: NativeAIModelDescriptor
-            do { listed = try await checkedModel(cloud).model } catch { return .unavailable(error) }
+            do { listed = try await checkedModel(cloud, limit: value.monthlyLimitUSD).model } catch {
+                return .unavailable(error)
+            }
             return .available(
                 .init(
                     modelID: cloud.model, contextSize: listed.contextTokens,
@@ -157,10 +159,11 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     }
 
     private func checkedModel(
-        _ cloud: NativeAICloudSelection
+        _ cloud: NativeAICloudSelection, limit: Decimal?
     ) async throws(NativeAnalysisFailure) -> (model: NativeAIModelDescriptor, catalog: NativeAIModelCatalog) {
         let catalog = try await currentCatalog(cloud.provider, handle: cloud.credential.handle)
         guard let model = catalog.models.first(where: { $0.id == cloud.model }) else { throw .modelUnavailable }
+        guard catalog.canEnforceLimit(limit, for: model.id) else { throw .limitUnchecked }
         return (model, catalog)
     }
 
@@ -227,7 +230,8 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         let candidates = value.route.provider.map { [$0] } ?? NativeAIProvider.allCases
         for provider in candidates where provider != .chatGPTPlan {
             guard let model = value.models[provider], let credential = value.credentials[provider],
-                let checked = try? await checkedModel(.init(provider: provider, model: model, credential: credential))
+                let checked = try? await checkedModel(
+                    .init(provider: provider, model: model, credential: credential), limit: value.monthlyLimitUSD)
             else { continue }
             return captureRoute(
                 value, provider: provider, model: checked.model, credential: credential, catalog: checked.catalog)

@@ -68,7 +68,9 @@
 
         private var useSection: some View {
             Section {
-                if selected {
+                if session.blocker(provider, model: model.id) == .limitUnchecked {
+                    NativeAIFailureText(failure: .limitUnchecked)
+                } else if selected {
                     Label {
                         Text.shell("This model is in use")
                     } icon: {
@@ -78,13 +80,12 @@
                 } else {
                     Button {
                         Task {
-                            await session.chooseModel(model.id, for: provider)
-                            dismiss()
+                            if await session.chooseModel(model.id, for: provider) { dismiss() }
                         }
                     } label: {
                         Text.shell("Use this model")
                     }
-                    .disabled(session.busy != nil)
+                    .disabled(session.busy != nil || session.blocker(provider, model: model.id) != nil)
                     .accessibilityIdentifier("native.ai.modelDetail.use")
                 }
             }

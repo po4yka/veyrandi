@@ -13496,6 +13496,23 @@
         }
       }
     },
+    "Choose a model with a known price to use your monthly limit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a model with a known price to use your monthly limit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для месячного лимита выберите модель с известной ценой."
+          }
+        }
+      }
+    },
     "Choose a remaining space" : {
       "localizations" : {
         "en" : {

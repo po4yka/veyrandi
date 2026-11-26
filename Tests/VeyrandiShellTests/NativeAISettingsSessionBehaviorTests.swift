@@ -164,6 +164,25 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(await session.use(.cloud(.anthropic)) == false)
     }
 
+    @Test func modelSelectionHonorsTheCurrentMonthlyLimit() async throws {
+        let known = "claude-sonnet-5-5", unknown = "claude-future"
+        let (session, store, _) = session(.init(models: [.anthropic: [known, unknown]]))
+        #expect(await session.connect(key: "sk-good-1234", provider: .anthropic))
+        #expect(await session.chooseModel(known, for: .anthropic))
+        try await store.write { $0.monthlyLimitUSD = 1 }
+        #expect(await session.chooseModel(unknown, for: .anthropic) == false)
+        #expect(session.preferences.models[.anthropic] == known)
+        #expect(session.blocker(.anthropic, model: unknown) == .limitUnchecked)
+        #expect(session.blocker(.anthropic) == nil)
+        #expect(await session.setMonthlyLimit(nil))
+        #expect(await session.chooseModel(unknown, for: .anthropic))
+        #expect(await session.setMonthlyLimit(1))
+        #expect(session.blocker(.anthropic) == .limitUnchecked)
+        #expect(await session.use(.cloud(.anthropic)) == false)
+        #expect(await session.chooseModel(known, for: .anthropic))
+        #expect(await session.use(.cloud(.anthropic)))
+    }
+
     @Test func keyWithoutAListedDefaultModelWaitsForAModelChoice() async {
         let (session, _, _) = session(.init(models: [.anthropic: ["claude-sonnet-5-5"]]))
         #expect(await session.connect(key: "sk-good-1234", provider: .anthropic))

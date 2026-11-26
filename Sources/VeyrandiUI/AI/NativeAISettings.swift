@@ -383,6 +383,7 @@
                 switch session.blocker(provider) {
                 case .missingKey: Text.shell("Add a key to use this provider.")
                 case .modelUnavailable: Text.shell("Choose a model to use this provider.")
+                case .limitUnchecked: NativeAIFailureText(failure: .limitUnchecked)
                 default: Text.shell("You pay the provider with your own account.")
                 }
             }
@@ -403,6 +404,7 @@
         private static var messages: [NativeAIFailure: LocalizedStringKey] {
             [
                 .missingKey: "Add a key first.",
+                .limitUnchecked: "Choose a model with a known price to use your monthly limit.",
                 .keyProviderMismatch: "This key belongs to another provider. Check the selected provider.",
                 .keyRejected: "The provider did not accept the key. Check it and try again.",
                 .permissionDenied: "The provider did not accept the key. Check it and try again.",

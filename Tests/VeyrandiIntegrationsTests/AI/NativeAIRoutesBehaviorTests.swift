@@ -189,6 +189,50 @@ struct NativeAIRouterModelCheckTests {
     private let chosen = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
     private let eightDaysLater = fetchedAt.addingTimeInterval(8 * 24 * 60 * 60)
 
+    @Test func aMonthlyLimitBlocksAnAlreadySelectedUnpricedModel() async {
+        let id = "claude-future"
+        var value = preferences(route: .cloud(.anthropic), ready: [.anthropic: id])
+        value.monthlyLimitUSD = 1
+        let catalog = NativeAIModelCatalog(
+            provider: .anthropic, models: [.init(id: id, displayName: "Future")],
+            fetchedAt: fetchedAt, credentialHandle: credential.handle)
+        let route = router(value, catalogs: [catalog])
+        #expect(await route.readiness(language: .english) == .unavailable(.limitUnchecked))
+        #expect(await route.current() == nil)
+    }
+
+    @Test @MainActor func aPlanModelCanBeSelectedAndUsedWithAnAPISpendingLimit() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "preferences.store"))
+        let handle = UUID()
+        let model = NativeAIModelDescriptor(id: "plan-only", displayName: "Plan model")
+        let catalog = NativeAIModelCatalog(
+            provider: .chatGPTPlan, models: [model], fetchedAt: fetchedAt, credentialHandle: handle)
+        let value = NativeAIPreferences(
+            credentials: [.chatGPTPlan: .init(handle: handle, suffix: "", origin: .signIn, validatedAt: fetchedAt)],
+            monthlyLimitUSD: 1)
+        _ = try await store.save(value, expectedRevision: value.revision)
+        _ = try await store.saveCatalog(catalog)
+        #expect(NativeAIPriceList.pricing(provider: .chatGPTPlan, model: model.id, catalog: catalog) == nil)
+        #expect(catalog.canEnforceLimit(value.monthlyLimitUSD, for: model.id))
+
+        let service = RecordingService()
+        let settings = NativeAISettingsSession(store: store, service: service) { fetchedAt }
+        await settings.load()
+        #expect(await settings.chooseModel(model.id, for: .chatGPTPlan))
+        #expect(await settings.use(.cloud(.chatGPTPlan)))
+        let router = NativeAIRouter(preferences: store, service: service, onDevice: OnDeviceModel()) { fetchedAt }
+        guard case .available(let info) = await router.readiness(language: .english) else {
+            Issue.record("A selected plan model must be available to Ask AI under an API spending limit")
+            return
+        }
+        #expect(info.modelID == model.id && info.provider == .chatGPTPlan)
+        #expect(await router.current() == nil)
+        #expect(await service.catalogReads == 0)
+    }
+
     @Test func retiredModelIsBlockedWithoutARead() async {
         let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-sonnet-5-5"])
         let service = RecordingService()

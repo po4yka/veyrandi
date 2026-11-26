@@ -182,7 +182,10 @@ enum NativeAIComposition {
                 let model: [String: Any] = [
                     "id": "claude-haiku-5-5", "display_name": "Claude Haiku 5.5", "capabilities": structured,
                 ]
-                return ["data": [model], "has_more": false]
+                let unpriced: [String: Any] = [
+                    "id": "claude-test-unpriced", "display_name": "Test model", "capabilities": structured,
+                ]
+                return ["data": [model, unpriced], "has_more": false]
             case (_, "/api/v1/key"): return ["data": ["limit": 10, "limit_remaining": 9.5]]
             default:
                 let model: [String: Any] = [

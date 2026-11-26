@@ -21,6 +21,23 @@ struct NativeAIPriceListTests {
         #expect(NativeAIPriceList.pricing(provider: .openRouter, model: "openai/gpt-6.1-terra") == nil)
     }
 
+    @Test(arguments: [
+        ("gpt-6.2-astra", 8, 40, 16, 60),
+        ("gpt-6.2-sol", 2, 10, 4, 15),
+    ])
+    func currentOpenAIModelsUseTheCorrectTier(
+        model: String, input: Int, output: Int, longInput: Int, longOutput: Int
+    ) throws {
+        let pricing = try #require(NativeAIPriceList.pricing(provider: .openAI, model: model))
+        let million = Decimal(1_000_000)
+        let standard = pricing.rates(inputTokens: 272_000)
+        let long = pricing.rates(inputTokens: 272_001)
+        #expect(standard.prompt * million == Decimal(input))
+        #expect(standard.completion * million == Decimal(output))
+        #expect(long.prompt * million == Decimal(longInput))
+        #expect(long.completion * million == Decimal(longOutput))
+    }
+
     @Test func modelListPricesComeBeforeTheTable() {
         let fetched = Date(timeIntervalSince1970: 100)
         let catalog = NativeAIModelCatalog(

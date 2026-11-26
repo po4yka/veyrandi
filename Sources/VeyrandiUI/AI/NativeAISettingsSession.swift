@@ -46,15 +46,15 @@ public final class NativeAISettingsSession {
         } catch { storeUnavailable = true }
     }
 
-    public func blocker(_ provider: NativeAIProvider) -> NativeAIFailure? {
+    public func blocker(_ provider: NativeAIProvider, model requestedModel: String? = nil) -> NativeAIFailure? {
         guard let handle = preferences.credentials[provider]?.handle else { return .missingKey }
-        guard let model = preferences.models[provider] else { return .modelUnavailable }
+        guard let model = requestedModel ?? preferences.models[provider] else { return .modelUnavailable }
         guard let catalog = catalogs[provider], catalog.credentialHandle == handle,
             catalog.models.contains(where: { $0.id == model })
         else {
             return .modelUnavailable
         }
-        return nil
+        return catalog.canEnforceLimit(preferences.monthlyLimitUSD, for: model) ? nil : .limitUnchecked
     }
 
     @discardableResult
@@ -94,9 +94,12 @@ public final class NativeAISettingsSession {
         await update { $0.reviewsBeforeSending = value }
     }
 
-    public func chooseModel(_ id: String, for provider: NativeAIProvider) async {
-        guard let catalog = catalogs[provider], catalog.models.contains(where: { $0.id == id }) else { return }
-        await update(if: { $0.credentials[provider]?.handle == catalog.credentialHandle }, { $0.models[provider] = id })
+    @discardableResult
+    public func chooseModel(_ id: String, for provider: NativeAIProvider) async -> Bool {
+        guard let handle = preferences.credentials[provider]?.handle else { return false }
+        return await update(
+            if: { $0.credentials[provider]?.handle == handle && self.blocker(provider, model: id) == nil },
+            { $0.models[provider] = id })
     }
 
     public func refreshCatalog(_ provider: NativeAIProvider) async {
@@ -168,7 +171,10 @@ public final class NativeAISettingsSession {
             let model = previousModel ?? catalog.defaultModel, catalog.models.contains(where: { $0.id == model })
         else { return }
         await update(
-            if: { $0.credentials[provider]?.handle == handle && $0.models[provider] == nil },
+            if: {
+                $0.credentials[provider]?.handle == handle && $0.models[provider] == nil
+                    && self.blocker(provider, model: model) == nil
+            },
             { $0.models[provider] = model })
     }
 

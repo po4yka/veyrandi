@@ -5,7 +5,7 @@ Status: Implemented without live-key checks (OpenSpec changes `add-byok-cloud-ai
 Implemented on 2026-11-03:
 
 - The data review counts input tokens with OpenAI (`POST /v1/responses/input_tokens`) or Anthropic (`POST /v1/messages/count_tokens`) only when the person asks, because the count sends the same request. OpenRouter has no count endpoint, so its estimate stays the UTF-8 byte bound.
-- `NativeAIPriceList` keeps the standard prices of OpenAI and Anthropic text models, read from the provider price pages on 2026-11-03, with long-context prices (OpenAI above 272,000 input tokens, Claude Haiku 5.5 above 100,000). Model-list prices come first. Batch, flex, fast mode, cache, and regional prices do not apply to these requests.
+- `NativeAIPriceList` keeps the standard prices of OpenAI and Anthropic text models, last checked on 2026-11-26, with long-context prices (OpenAI above 272,000 input tokens, Claude Haiku 5.5 above 100,000). Model-list prices come first. Batch, flex, fast mode, cache, and regional prices do not apply to these requests. With a monthly limit, the app requires a known price before it can select or use a cloud model. [OpenAI API pricing](https://developers.openai.com/api/docs/pricing) and [Claude API pricing](https://platform.claude.com/docs/en/about-claude/pricing).
 - Without a reported charge, the charge of the reported tokens is calculated at the dated prices and labeled as calculated. Reasoning tokens are in the reported output tokens.
 - Each answer is added to a monthly total per provider on this device, shown on the provider page. The provider account stays the record of the charge.
 - Not verified: the live count responses, and the price table against a real invoice.

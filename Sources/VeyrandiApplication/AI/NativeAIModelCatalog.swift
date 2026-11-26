@@ -36,6 +36,11 @@ public struct NativeAIModelCatalog: Hashable, Sendable, Codable {
 
     public func isStale(at instant: Date) -> Bool { instant.timeIntervalSince(fetchedAt) > Self.freshness }
 
+    public func canEnforceLimit(_ limit: Decimal?, for model: String) -> Bool {
+        provider == .chatGPTPlan || limit == nil
+            || NativeAIPriceList.pricing(provider: provider, model: model, catalog: self) != nil
+    }
+
     public var defaultModel: String? {
         provider.defaultModel.flatMap { id in models.contains { $0.id == id } ? id : nil }
     }
