@@ -31,6 +31,15 @@ extension XCTestCase {
         return false
     }
 
+    func waitForImage(of element: XCUIElement, timeout: TimeInterval = 5, _ met: (UIImage) -> Bool) -> Bool {
+        let deadline = Date(timeIntervalSinceNow: timeout)
+        while Date() < deadline {
+            if element.exists, met(element.screenshot().image) { return true }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2))
+        }
+        return false
+    }
+
     func revealLazyRow(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let window = app.windows.firstMatch
         func clear() -> Bool {

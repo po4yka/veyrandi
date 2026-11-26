@@ -9,6 +9,7 @@ extension XCTestCase {
         XCTAssertTrue(composer.waitForExistence(timeout: shellTimeout))
         composer.tap()
         composer.typeText(text)
+        XCTAssertTrue(waitForValue(text, of: composer))
         let send = app.buttons["native.analysis.send"]
         XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
         send.tap()

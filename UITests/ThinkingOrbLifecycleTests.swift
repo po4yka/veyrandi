@@ -24,7 +24,8 @@ final class ThinkingOrbLifecycleTests: XCTestCase {
         let paused = row.screenshot().image
         XCUIDevice.shared.press(.home)
         app.activate()
-        XCTAssertTrue(waitForSettled([row], timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        _ = waitForImage(of: row) { ScreenshotDifference.changedPixels(paused, $0) == 0 }
         XCTAssertEqual(
             ScreenshotDifference.changedPixels(paused, row.screenshot().image), 0,
             "A paused phase must survive the background.")
@@ -32,7 +33,7 @@ final class ThinkingOrbLifecycleTests: XCTestCase {
         XCTAssertTrue(isMoving(row))
         XCUIDevice.shared.press(.home)
         app.activate()
-        XCTAssertTrue(waitForSettled([row], timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue(isMoving(row), "An active orb must resume after the scene becomes active.")
     }
 
@@ -44,7 +45,7 @@ final class ThinkingOrbLifecycleTests: XCTestCase {
         app.swipeUp()
         app.swipeDown()
         app.swipeDown()
-        XCTAssertTrue(waitForSettled([row], timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue(isMoving(row), "An orb must resume when it scrolls back into view.")
     }
 
@@ -59,7 +60,7 @@ final class ThinkingOrbLifecycleTests: XCTestCase {
     @MainActor
     private func patternRow(in app: XCUIApplication) -> XCUIElement {
         let row = app.descendants(matching: .any)["orb.pattern.working"]
-        XCTAssertTrue(waitForSettled([row], timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
         return row
     }
 
