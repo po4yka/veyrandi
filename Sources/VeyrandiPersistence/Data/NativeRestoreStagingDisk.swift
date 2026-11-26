@@ -19,8 +19,7 @@ enum NativeRestoreStagingDisk {
             }
         }
         if !FileManager.default.fileExists(atPath: directory.path) {
-            try FileManager.default.createDirectory(
-                at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+            try NativeBookDirectory.create(directory, withParents: false)
         }
         let proof = directory.appending(path: proofFilename)
         try binding.write(to: proof, options: .atomic)

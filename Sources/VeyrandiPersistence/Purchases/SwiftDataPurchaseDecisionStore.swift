@@ -27,7 +27,9 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
         let gate = gate
         container = try gate.criticalSection.withLock { _ in
             try gate.requireActive(spaceID: spaceID)
-            return try ModelContainer(for: schema, configurations: [configuration])
+            let opened = try ModelContainer(for: schema, configurations: [configuration])
+            if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: storeURL) }
+            return opened
         }
     }
 

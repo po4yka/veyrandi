@@ -97,7 +97,7 @@ extension SwiftDataLocalDataRegistry {
 
     private func install(_ review: NativeReviewedLocalRestore, binding: Data, owned: inout [URL]) throws {
         let parent = root.appending(path: "books", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+        try NativeBookDirectory.create(parent, withParents: true)
         for (original, destination) in zip(review.archive.books, review.destinations) {
             let directory = destination.book.directoryURL(in: root)
             guard directory.deletingLastPathComponent().resolvingSymlinksInPath() == parent

@@ -28,6 +28,15 @@ struct NativeLocalBookCreationRecoveryTests {
         let review = try await registry.prepareCreation(name: "Synthetic short-lived book")
         let accepted = try await registry.create(review, at: Date())
         let created = try await basis(of: review.book, fixture: fixture)
+        #if os(iOS)
+            let url = review.book.ledgerURL(in: fixture.disk.directory)
+            for path in [url.path, url.path + "-wal", url.path + "-shm"]
+            where FileManager.default.fileExists(atPath: path) {
+                let protection = try #require(
+                    FileManager.default.attributesOfItem(atPath: path)[.protectionKey] as? FileProtectionType)
+                #expect(protection != .none)
+            }
+        #endif
         let removal = try await registry.prepareDeletion(source: created, replacementSpaceID: nil)
         let removed = try await registry.delete(removal, at: Date())
         #expect(removed.registry.books.isEmpty)
