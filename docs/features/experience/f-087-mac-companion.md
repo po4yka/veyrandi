@@ -1,28 +1,20 @@
-# F-087 — Future Mac companion
+# F-087 — Native Mac ledger
 
-Status: The native Mac development app supports local account setup, overview, expense entry, and opt-in encrypted sync with a personal iPhone book. A live iCloud round trip needs a provisioned device pair. Trends and the menu-bar summary remain planned.
+The native Mac development app supports account setup, balance review and expense entry.
+Historical trends and a menu-bar summary remain planned.
 
-## Purpose
+## Use the ledger
 
-Plan desktop access to approved financial tasks without assuming a phone interface is a native desktop product.
-
-## Scope
-
-- Consider a native overview, historical trends, entry, and a menu-bar summary.
-- Plan commands, keyboard focus, windows, pointer use, and resizable layouts.
-- Use the same source amounts and rules as the selected iOS flows.
-- Show account, space, sync, and entitlement states explicitly.
-- Protect private values in desktop previews and shared screens.
+- Create an account with its currency and opening balance, or join an existing personal book with its recovery kit.
+- Use Overview to see the selected account balance. Use **⇧⌘N** to enter an expense and Journal to review it.
+- Open another window with **⌘N** to keep the balance visible while entering expenses. Hiding the book covers all windows.
+- Enable **iCloud sync** to exchange encrypted records with the iPhone app. Offline expenses stay in the local journal until sync succeeds.
 
 ## Acceptance
 
-- A future desktop view identifies its source period and produces totals consistent with the matching iOS contract.
-- A stale or unavailable service shows its state without replacing local records or exposing locked information.
+The desktop UI tests exercise expense validation, two-window updates, the privacy cover
+and relaunch. Separate SwiftData stores and the production encryption engine reproduced
+bidirectional delivery without duplicates in a local integration test. A live CloudKit
+round trip on a provisioned Mac and iPhone remains open.
 
-## Dependencies, defaults and gates
-
-Later Mac scope supports the same authorized financial tasks with native multi-window navigation and optional menu-bar summary. Reuse shared domain/E2EE contracts. The VeyrandiMac scheme exercises window ownership and local persistence. Distribution requires separate acceptance.
-
-Use the [product baseline](../../product-decisions.md),
-[domain model](../../domain-model.md), and
-[security and recovery](../../architecture/security-and-recovery.md) as applicable.
+[Run on Mac](../../../README.md#run-on-mac) · [Mac ledger tests](../../testing.md#mac-ledger) · [Security and recovery](../../architecture/security-and-recovery.md)

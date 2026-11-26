@@ -14,8 +14,12 @@ that resource goes next.
 > are prohibited. Keep this warning and rule in `README.md`, `AGENTS.md`, and
 > `CLAUDE.md` until that publication is confirmed.
 
-An Apple application for iPhone and iPad by **po4yka**. The bundle ID is `dev.po4yka.veyrandi`.
-The product name is **Veyrandi**. The repository name is `veyrandi`.
+Veyrandi by **po4yka** has two native SwiftUI app targets. The first release is planned for iPhone and iPad.
+
+| Xcode scheme | Destination | Bundle ID |
+| --- | --- | --- |
+| `Veyrandi` | iPhone and iPad, iOS/iPadOS 26 or later | `dev.po4yka.veyrandi` |
+| `VeyrandiMac` | My Mac, macOS 26 or later | `dev.po4yka.veyrandi.mac` |
 
 The repository contains a native SwiftUI application shell, portable SwiftPM
 modules, tests, local validation tools, and shared agent skills. The planned
@@ -42,9 +46,19 @@ or **Sync and backup** on iPhone and join with that kit. The apps must use the s
 Account, CloudKit container, and environment. A Mac can switch back to its original book
 in the sync panel.
 
-For a local development build without an iCloud profile, pass
-`VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=-`
-to the Mac scheme with xcodebuild. This build supports local entry.
+For sync, both app IDs need a provisioning profile for `iCloud.dev.po4yka.veyrandi`.
+To try the local ledger without a profile, run these commands from the repository root:
+
+```sh
+build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac \
+  -configuration Debug -destination 'platform=macOS' -jobs 4 \
+  -derivedDataPath .local-output/mac-local \
+  VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build
+open .local-output/mac-local/Build/Products/Debug/Veyrandi.app
+```
+
+The local build keeps books in the app sandbox and shows the profile requirement in the sync panel.
+See [Mac ledger tests](docs/testing.md#mac-ledger) for the desktop tests and live iCloud acceptance step.
 
 ## Start
 
@@ -82,7 +96,7 @@ Run `python3 tools/verify-native-icons.py --index` to check native icon artifact
 the specification. The tool generates under the CI checkout name `veyrandi`, so
 the project does not depend on the name of a clone or worktree directory.
 
-For all unit, UI, e2e, and screenshot tests, use a dedicated iPhone 17 Simulator
+For the iOS phone unit, UI, e2e, and screenshot lanes, use a dedicated iPhone 17 Simulator
 with the exact iOS 27.0 runtime in `config/snapshot-environments.json`.
 Use a separate dedicated iPhone Duo with iOS 27.1 for display and pose acceptance.
 Earlier rendering profiles retain their original toolchain requirements.
@@ -154,7 +168,7 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 
 `swift run veyrandi` exercises the ledger and the capture parser from the terminal in a
 local book folder, with JSON in and out; see [the CLI skill](.agents/skills/veyrandi-cli/SKILL.md).
-`./tools/test-ios.sh` runs all layers. Its optional argument selects `unit`, `ui`,
+`./tools/test-ios.sh` runs the iOS and iPadOS lanes. Its optional argument selects `unit`, `ui`,
 `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
 lane runs twelve adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
@@ -168,7 +182,7 @@ mandatory service boundary tests; an omitted capability test proves no generatio
 
 Unit tests cover business models; UI, e2e and screenshot tests cover the current
 shell. Financial workflows, storage and external services need their own observed
-acceptance. The Mac scheme has its own desktop UI test. Watch support is planned.
+acceptance. The `VeyrandiMac` scheme runs its own desktop UI tests. Watch support is planned.
 
 ## Project guide
 

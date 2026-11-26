@@ -53,7 +53,9 @@ Project-authored diffs passed `git diff --check`. Unmodified vendored upstream
 Markdown retains its original whitespace and can emit whitespace warnings in a
 full historical diff. The recorded hashes cover the original upstream bytes.
 
-## Remaining gates
+## Remaining gates at initial setup
+
+For the current Mac app and its desktop checks, see [Mac ledger tests](testing.md#mac-ledger).
 
 - Only the iOS app exists. iPad is enabled in its device family; tablet runtime
   checks, a native Mac app, and a Watch app are future work.

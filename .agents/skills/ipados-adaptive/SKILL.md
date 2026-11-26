@@ -60,8 +60,8 @@ to avoid resizing. Every screen must work at every window size the system allows
 ## Menu bar, keyboard, and pointer
 
 - The iPad menu bar shows the app's top-level menus, in the same order as on Mac.
-  Add commands with `.commands { CommandMenu(...) }` and `CommandGroup`. The same
-  commands become the Mac menu bar on a future Mac route.
+  Add commands with `.commands { CommandMenu(...) }` and `CommandGroup`. The native Mac target registers its own commands in
+  `Mac/VeyrandiMacApp.swift`.
 - On iPadOS 27 and macOS 27, the menu bar hides most menu item symbol images.
   Write each command name so that it is clear without an icon. Use
   `.labelStyle(.titleAndIcon)` only for an item that is an object, not an action.
@@ -97,7 +97,7 @@ tablet-sized render or screenshot does not prove iPad interaction.
 - `swiftui-expert-skill` and `swiftui-pro` (`references/resizability.md`) for
   adaptive SwiftUI code.
 - `ios-accessibility` for focus, keyboard, and larger text checks.
-- `macos-readiness` for code that a future Mac route must share.
+- `macos-readiness` for code shared with the native Mac target.
 
 ## Sources
 

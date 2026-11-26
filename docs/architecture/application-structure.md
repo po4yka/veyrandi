@@ -10,39 +10,21 @@ and [journey registry](../journeys/README.md) own functional scope. The
 
 ## Current structure and platform scope
 
-The current application opens `AppShell` through `App/VeyrandiApp.swift`.
-Core contains product identity. UI contains the app shell, the summary card,
-and typography. The shell is one native `TabView` with the five destinations
-below: a tab bar on iPhone and a sidebar on iPad. Each destination has its own
-navigation stack, and each root states that its section is not available yet.
-A root shows no figure, chart, or sample record.
+The `Veyrandi` scheme opens `NativeFirstLaunchView` from [VeyrandiApp.swift](../../App/VeyrandiApp.swift).
+Its universal target supports iPhone and iPad from iOS 26. The five destinations
+below describe the mobile interface. EN and RU are the first-release languages.
 
-The shell keeps the selected destination, every stack, the open sheet, and the
-Hide amounts flag in memory only. A relaunch starts on Overview with amounts
-shown. The app declares one scene (`UIApplicationSupportsMultipleScenes` is
-`false` in `App/Info.plist`), so an iPad offers one window and all state belongs to it. A later change
-that enables several windows creates the shell state for each scene. The space avatar opens the Settings sheet, whose only row is the Hide
-amounts switch. The space menu under the large title lists the one in-memory
-space and a Settings command. Add, Search on Transactions, and the Ask AI page
-are refusal-only hosts: each states that its feature is not available yet and
-creates or finds nothing. Spaces cannot be switched. Financial storage and
-financial screens are not present. No automated lane drives an iPad, and
-tablet-sized renders do not prove iPad interaction.
-[Package.swift](../../Package.swift) and [project.yml](../../project.yml)
-define the actual module and app graph.
+The `VeyrandiMac` scheme opens [VeyrandiMacApp.swift](../../Mac/VeyrandiMacApp.swift)
+on macOS 26 or later. Its SwiftUI `WindowGroup` shares the selected ledger across windows.
+Each [MacLedgerWindow](../../Mac/MacLedgerWindow.swift) owns its navigation, account selection,
+and entry form. The sidebar opens Overview and Journal. Hiding the book or switching
+to another app covers every book window and hides its financial accessibility values.
 
-The existing iOS target is universal, with iPhone and iPad device families and
-an iOS 26 deployment floor. The iOS 27 visual reference in the design baseline
-does not change that floor. Newer controls require availability checks.
-
-The confirmed first release includes iPhone and iPad with EN and RU interfaces.
-The application bundle declares both languages through `App/InfoPlist.xcstrings`:
-the system takes the language of the process, and of its own controls, from the
-languages that the bundle declares, so strings in a package catalog alone leave
-a Russian launch in English.
-Keep the universal graph and validate adaptive interactions on both. macOS and
-watchOS remain future stages. The [product decisions](../product-decisions.md)
-record markets, complete target scope and conditional routes.
+[MacBookStore](../../Mac/MacBookStore.swift) opens the selected book in the Mac sandbox.
+Joining an iPhone book with its recovery kit keeps the original Mac book in the registry.
+[Package.swift](../../Package.swift) owns the shared modules and
+[project.yml](../../project.yml) owns both native targets. The first release targets
+iPhone and iPad. Watch support is planned.
 
 ## Five destinations
 

@@ -9,7 +9,8 @@
 > `CLAUDE.md` until that publication is confirmed.
 
 Veyrandi is an iOS-first Swift/SwiftUI finance app by `po4yka`, bundle prefix
-`dev.po4yka`. The first release targets iPhone and iPad. The native Mac development target supports a local ledger.
+`dev.po4yka`. The first release targets iPhone and iPad. The native Mac development
+target supports local expense entry and opt-in encrypted personal book sync.
 Watch is a future target. Implement the current request only.
 
 ## Simplicity standard
@@ -110,7 +111,9 @@ main actor; honor cancellation. Add a module or interface only for a current use
 `Package.swift` owns shared modules; `project.yml` owns the Xcode graph. Change
 the graph there first, then run `python3 tools/verify-project.py --write`.
 
-The deployment target is iOS 26.0 with the iOS 27 SDK. Gate newer APIs with
+The deployment targets are iOS 26.0 and macOS 26.0. Use the native Mac scheme
+and desktop test command in [testing.md](docs/testing.md#mac-ledger) for Mac UI changes.
+The iOS app builds with the iOS 27 SDK. Gate newer APIs with
 `#available` or `@available`; do not add gates or fallbacks for iOS 26.0 APIs.
 Screens are light, translucent, and uncluttered. Use the three surface layers of
 `DESIGN.md` section 9: the light behind the page, the veil for content, and

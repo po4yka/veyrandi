@@ -76,7 +76,9 @@ Sources: [Maestro CLI requirements](https://docs.maestro.dev/maestro-cli/how-to-
 [Uber snapshot project](https://github.com/uber/ios-snapshot-test-case),
 [Prefire setup](https://github.com/BarredEwe/Prefire/blob/main/README.md).
 
-## Platform and evidence limits
+## Platform and evidence limits at the research date
+
+For the current native Mac target and its desktop UI tests, see [Mac ledger](testing.md#mac-ledger).
 
 Compilation, app execution, image comparison, and system delivery have separate
 evidence requirements. A passing check in one layer does not prove the others.

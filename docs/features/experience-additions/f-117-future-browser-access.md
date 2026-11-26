@@ -4,7 +4,7 @@ Status: Planned.
 
 ## Purpose
 
-Describe future access from a desktop browser, distinct from the planned native desktop companion.
+Describe future access from a desktop browser, distinct from the native Mac ledger.
 
 ## Scope
 

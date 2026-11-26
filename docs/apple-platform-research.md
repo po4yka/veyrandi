@@ -112,7 +112,8 @@ Xcode 27 profiles and runtime requirements are in `testing.md` and `ci.md`.
 These observations prove tool availability only. The setup handoff must
 separately report project generation, host tests, Simulator build, Simulator
 tests, and any visual inspection. Signing, physical-device testing, store
-delivery, Mac runtime support, and Watch runtime support remain separate gates.
+delivery, and Watch runtime support require separate checks. Current Mac desktop coverage
+is documented in [Mac ledger tests](testing.md#mac-ledger).
 
 Web sources were retrieved on the research date. Version and membership
 details can change; verify them again when updating the toolchain or preparing

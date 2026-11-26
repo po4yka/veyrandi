@@ -149,7 +149,7 @@ Use these procedures for distinct design and investigation tasks:
   section 11 owns the iPad decisions, and section 9 owns the iPad surfaces.
 - When a change adds platform-specific code or discusses a Mac app, use
   [macos-readiness](../.agents/skills/macos-readiness/SKILL.md). It keeps shared
-  code portable and describes the native local ledger boundary.
+  code portable and describes the Mac window, local store, and personal sync boundaries.
 - For a chart, a compact chart tile, a share strip, a budget bar, or a ring, use
   [ios-charts](../.agents/skills/ios-charts/SKILL.md). DESIGN.md sections 4 and 5
   own the chart forms.
