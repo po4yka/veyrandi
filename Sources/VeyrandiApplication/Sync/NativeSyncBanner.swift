@@ -24,7 +24,7 @@ public enum NativeSyncBanner: Hashable, Sendable {
         case .keyReplaced: return .keyReplaced
         case .missingKey: return .keyMissing
         case .cloudCopyRemoved: return .copyRemoved
-        case .notRebuildable: return .cannotSync
+        case .notRebuildable, .operationConflict: return .cannotSync
         case .transport where waiting > 0: return .offline(waiting: waiting)
         default: return nil
         }

@@ -67,6 +67,11 @@
         }
 
         public func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID> {
+            guard let first = envelopes.first else { return [] }
+            let immutable = first.header.format == NativeSyncHeader.format
+            guard envelopes.allSatisfy({ ($0.header.format == NativeSyncHeader.format) == immutable }) else {
+                throw NativeSyncError.damaged
+            }
             let records = envelopes.map { envelope in
                 let record = CKRecord(
                     recordType: Self.envelopeType,
@@ -78,7 +83,8 @@
             }
             do {
                 let result = try await database.modifyRecords(
-                    saving: records, deleting: [], savePolicy: .allKeys, atomically: false)
+                    saving: records, deleting: [], savePolicy: immutable ? .ifServerRecordUnchanged : .allKeys,
+                    atomically: false)
                 return try Self.acknowledged(result.saveResults)
             } catch { throw Self.uploadError(error) }
         }

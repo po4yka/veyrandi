@@ -19,8 +19,9 @@
             }
             var acknowledged: Set<UUID> = []
             for (id, outcome) in results {
-                let exists = (try? outcome.get()) != nil || outcome.failureCode == .serverRecordChanged
-                if exists, let operation = UUID(uuidString: id.recordName) { acknowledged.insert(operation) }
+                if case .success = outcome, let operation = UUID(uuidString: id.recordName) {
+                    acknowledged.insert(operation)
+                }
             }
             return acknowledged
         }

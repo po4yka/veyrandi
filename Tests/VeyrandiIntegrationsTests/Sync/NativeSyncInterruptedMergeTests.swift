@@ -93,3 +93,49 @@ struct NativeSyncCommitTimeTests {
         #expect(received == sent)
     }
 }
+
+struct NativeSyncIdentityTests {
+    @Test func aRemoteCommandCannotAcknowledgeDifferentLocalContentWithTheSameIdentity() async throws {
+        let records = try NativeSyncRecords()
+        let cloud = NativeSyncTestCloud()
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { first.remove(); second.remove() }
+        let command = try await first.commit(records.setup, at: records.start)
+        let alternate = try LedgerCommand(
+            identity: command.identity, operations: [.account(records.account)], authorDeviceID: command.authorDeviceID)
+        let initialRead = try await second.ledger.read(spaceID: records.space)
+        _ = try await second.ledger.commit(alternate, expectedBasis: initialRead.basis, at: records.start)
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        try await second.engine.join(kit)
+        let before = try await second.book()
+        for _ in 0..<2 {
+            await #expect(throws: NativeSyncError.operationConflict) { _ = try await second.engine.sync() }
+            #expect(try await second.engine.status().waitingCommands == 1)
+            #expect(try await second.book() == before)
+        }
+        #expect(try await first.book().units == [records.unit])
+    }
+
+    @Test func aPageOrHeldReceiptCannotHideAnotherCommandWithTheSameIdentity() async throws {
+        let records = try NativeSyncRecords()
+        let cloud = NativeSyncTestCloud()
+        let source = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        let target = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { source.remove(); target.remove() }
+        try await source.commit(records.setup, at: records.start)
+        let original = try #require(try await source.ledger.syncCommands(spaceID: records.space).first?.command)
+        let changed = NativeSyncCommand(
+            operationID: original.operationID, order: original.order, committedAt: original.committedAt,
+            payload: Data([1]))
+        for (page, held) in [([original, changed], []), ([original], [changed])] {
+            await #expect(throws: NativeSyncError.operationConflict) {
+                _ = try await target.ledger.merge(page, held: held, spaceID: records.space)
+            }
+            #expect(try await target.book().journal.isEmpty)
+        }
+        _ = try await target.ledger.merge([original, original], held: [], spaceID: records.space)
+        #expect(try await target.book().journal.count == 1)
+    }
+}

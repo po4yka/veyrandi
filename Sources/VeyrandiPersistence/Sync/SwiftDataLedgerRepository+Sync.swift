@@ -72,6 +72,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         guard (incoming + held).allSatisfy({ $0.order <= NativeSyncCommand.maximumOrder }) else {
             throw NativeSyncError.damaged
         }
+        try NativeSyncPayloadWire.requireConsistentReceipts(local: local, held: held, incoming: incoming)
         let fresh = Self.unique(incoming.filter { !known.contains($0.operationID) }).sorted(
             by: NativeSyncCommand.precedes)
         guard !fresh.isEmpty else { return .init(rejected: held.map(\.operationID), replayed: false) }

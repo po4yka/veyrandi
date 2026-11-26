@@ -260,7 +260,7 @@ extension NativeSyncEngine {
         let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
         let known = Set(local.map(\.operationID))
         let fresh = incoming.filter { !known.contains($0.operationID) }
-        let merge = try await ledger().merge(fresh, held: state.held, spaceID: spaceID)
+        let merge = try await ledger().merge(incoming, held: state.held, spaceID: spaceID)
         state.uploaded.formUnion(incoming.map(\.operationID))
         state.received.formUnion(fresh.map(\.operationID))
         state = record(merge.rejected, in: state, candidates: local + fresh + state.held)

@@ -34,7 +34,7 @@
             Transport.envelope(record, object: object, spaceID: space, creator: nil, writer: nil)
         }
 
-        @Test func aSavedRecordAndARecordThatICloudAlreadyHasAreAcknowledged() throws {
+        @Test func onlyTheSavedRecordIsAcknowledgedBeforeExistingCommandsAreCompared() throws {
             let saved = record()
             let known = record()
             let refused = record()
@@ -43,10 +43,7 @@
                 known.recordID: .failure(CKError(.serverRecordChanged)),
                 refused.recordID: .failure(CKError(.networkFailure)),
             ])
-            #expect(
-                acknowledged == [
-                    UUID(uuidString: saved.recordID.recordName), UUID(uuidString: known.recordID.recordName),
-                ])
+            #expect(acknowledged == [try #require(UUID(uuidString: saved.recordID.recordName))])
         }
 
         @Test func aRecordThatFailedStaysOutSoTheEngineSendsItAgain() throws {
