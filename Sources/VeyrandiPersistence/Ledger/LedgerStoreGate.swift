@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import Synchronization
+import VeyrandiApplication
 import VeyrandiCore
 
 final class LedgerStoreGate: Sendable {
