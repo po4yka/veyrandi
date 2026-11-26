@@ -41,6 +41,9 @@ struct NativeStoreConfiguration: Sendable {
     }
     var activeURL: URL { selectedBook?.ledgerURL(in: rootURL) ?? url }
 
+}
+
+extension NativeStoreConfiguration {
     @concurrent
     func registry(readOnly: Bool = false) async throws -> SwiftDataLocalDataRegistry {
         if !readOnly {

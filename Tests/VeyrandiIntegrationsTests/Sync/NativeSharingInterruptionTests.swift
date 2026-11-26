@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
@@ -120,4 +121,37 @@ struct NativeSharingInterruptionTests {
         let granted = try CryptoKitSyncCrypto().open(try #require(grant.keys[2]), with: link.secret)
         #expect(await other.keys.epochKeys(spaceID: records.space)[2] == granted)
     }
+}
+
+struct SharedCommandPermissionTests {
+    @Test("A mixed create and trash restore checks both permissions")
+    func mixedRestoreRequiresBothPermissions() async throws {
+        let records = try NativeSyncRecords()
+        let owner = try SharingDevice(
+            space: records.space, cloud: NativeSharingTestCloud(zone: NativeSyncTestCloud()), contact: nil)
+        let now = records.start
+        defer { owner.remove() }
+        try await owner.commit(records.setup, at: now)
+        let event = try records.expense("12.50")
+        try await owner.commit([.event(event)], at: now)
+        let target = LedgerEntityReference.event(.init(spaceID: records.space, id: event.id))
+        let remove = try LedgerCommand(
+            identity: .init(payloadDigest: "remove", expectedRevisions: [.init(target: target, revision: .initial)]),
+            operations: [.trashEvents([event.id])], authorDeviceID: owner.deviceID)
+        try await owner.commit(remove, at: now)
+        let before = try await owner.book()
+        let group = try #require(before.trash.first?.group.id)
+        let revision = try #require(before.events.first?.metadata.revision)
+        let mixed = try LedgerCommand(
+            identity: .init(payloadDigest: "mixed", expectedRevisions: [.init(target: target, revision: revision)]),
+            operations: [.event(records.expense("2.00")), .restore(group)], authorDeviceID: owner.deviceID)
+        #expect(try before.requiredPermissions(for: mixed) == [.create, .restoreEvent])
+        try owner.access.save(.init(spaceID: records.space, role: .viewer, issuedAt: now))
+        await #expect(throws: NativeSpaceAccessError.notAllowed) { try await owner.commit(mixed, at: now) }
+        #expect(try await owner.book() == before)
+        try owner.access.save(.init(spaceID: records.space, role: .editor, issuedAt: now))
+        try await owner.commit(mixed, at: now)
+        #expect(try await owner.book().events.filter { $0.metadata.state.hasFinancialEffect }.count == 2)
+    }
+
 }

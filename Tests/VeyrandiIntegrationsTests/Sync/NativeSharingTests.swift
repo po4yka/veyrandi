@@ -94,32 +94,6 @@ struct NativeSharingTests {
         return device
     }
 
-    @Test("A mixed create and trash restore checks both permissions")
-    func mixedRestoreRequiresBothPermissions() async throws {
-        defer { owner.remove() }
-        try await owner.commit(records.setup, at: now)
-        let event = try records.expense("12.50")
-        try await owner.commit([.event(event)], at: now)
-        let target = LedgerEntityReference.event(.init(spaceID: records.space, id: event.id))
-        let remove = try LedgerCommand(
-            identity: .init(payloadDigest: "remove", expectedRevisions: [.init(target: target, revision: .initial)]),
-            operations: [.trashEvents([event.id])], authorDeviceID: owner.deviceID)
-        try await owner.commit(remove, at: now)
-        let before = try await owner.book()
-        let group = try #require(before.trash.first?.group.id)
-        let revision = try #require(before.events.first?.metadata.revision)
-        let mixed = try LedgerCommand(
-            identity: .init(payloadDigest: "mixed", expectedRevisions: [.init(target: target, revision: revision)]),
-            operations: [.event(records.expense("2.00")), .restore(group)], authorDeviceID: owner.deviceID)
-        #expect(try before.requiredPermissions(for: mixed) == [.create, .restoreEvent])
-        try owner.access.save(.init(spaceID: records.space, role: .viewer, issuedAt: now))
-        await #expect(throws: NativeSpaceAccessError.notAllowed) { try await owner.commit(mixed, at: now) }
-        #expect(try await owner.book() == before)
-        try owner.access.save(.init(spaceID: records.space, role: .editor, issuedAt: now))
-        try await owner.commit(mixed, at: now)
-        #expect(try await owner.book().events.filter { $0.metadata.state.hasFinancialEffect }.count == 2)
-    }
-
     @Test("A viewer cannot commit to the ledger, and the book does not change")
     func viewerCommitDenied() async throws {
         try await ownerBook()

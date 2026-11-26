@@ -41,29 +41,33 @@ struct NativeSyncRows {
                 try Self.insertMarker(row.key, into: &file.retired)
                 continue
             }
-            guard file.state != nil, let slash = row.key.firstIndex(of: "/") else {
-                throw LedgerPersistenceError.invalidArchive
-            }
-            let kind = row.key[..<slash]
-            switch kind {
-            case "held":
-                file.state?.held.append(try decoder.decode(NativeSyncStateWire.Command.self, from: row.contents))
-            case "conflict":
-                file.state?.conflicts.append(try decoder.decode(NativeSyncStateWire.Conflict.self, from: row.contents))
-            default:
-                guard let id = UUID(uuidString: String(row.key.suffix(from: row.key.index(after: slash)))) else {
-                    throw LedgerPersistenceError.invalidArchive
-                }
-                switch kind {
-                case "uploaded": file.state?.uploaded.append(id)
-                case "received": file.state?.received.append(id)
-                case "unreadable": file.state?.unreadable.append(id)
-                case "dismissed": file.state?.dismissed.append(id)
-                default: throw LedgerPersistenceError.invalidArchive
-                }
-            }
+            try Self.readStateRow(row, decoder: decoder, file: &file)
         }
         return file
+    }
+
+    private static func readStateRow(_ row: StoredSyncRow, decoder: JSONDecoder, file: inout SyncFile) throws {
+        guard file.state != nil, let slash = row.key.firstIndex(of: "/") else {
+            throw LedgerPersistenceError.invalidArchive
+        }
+        let kind = row.key[..<slash]
+        switch kind {
+        case "held":
+            file.state?.held.append(try decoder.decode(NativeSyncStateWire.Command.self, from: row.contents))
+        case "conflict":
+            file.state?.conflicts.append(try decoder.decode(NativeSyncStateWire.Conflict.self, from: row.contents))
+        default:
+            guard let id = UUID(uuidString: String(row.key.suffix(from: row.key.index(after: slash)))) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            switch kind {
+            case "uploaded": file.state?.uploaded.append(id)
+            case "received": file.state?.received.append(id)
+            case "unreadable": file.state?.unreadable.append(id)
+            case "dismissed": file.state?.dismissed.append(id)
+            default: throw LedgerPersistenceError.invalidArchive
+            }
+        }
     }
 
     func save(_ file: SyncFile) throws {

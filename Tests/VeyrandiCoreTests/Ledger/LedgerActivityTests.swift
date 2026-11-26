@@ -12,7 +12,8 @@ struct LedgerActivityTests {
         let excluded = try LedgerEvent(
             id: event.id, metadata: event.metadata, dates: event.dates,
             content: .init(
-                components: event.components, movements: event.movements, annotations: .init(excludedFromReports: true)))
+                components: event.components, movements: event.movements,
+                annotations: .init(excludedFromReports: true)))
         let book = try setup.book([excluded])
         let range = try FinancialDateRange(start: day, end: day)
         #expect(try book.grossActivity(in: range).totals.first?.expenses == Money("12.50", currency: .eur))
