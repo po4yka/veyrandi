@@ -592,6 +592,15 @@ No bar has a glow or a light of its own.
 | `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | Valid |
 | `npm run spec:check` | 0 | Passed |
 
+After the merge of `refs/heads/main` into the branch (main changed other parts of
+`NativeSharingPresentation.swift`; the merge had no conflict):
+
+| Command | Exit code | Result |
+| --- | --- | --- |
+| `./tools/lint.sh` | 2 | One finding, not of this slice: `Sources/VeyrandiUI/AI/NativeAISettings.swift` has 401 lines (`file_length`). The file is the same on `refs/heads/main`. No finding in the files of the slice |
+| `./tools/analyze.sh --changed-since HEAD^2` | 0 | Passed |
+| `./tools/test-ios.sh ui VeyrandiUITests/NativeSharedAccessTests VeyrandiUITests/NativeEntryTests/testATagProposalAppliesOnlyAfterApply VeyrandiUITests/NativeEntryTests/testQuestionShowsACheckedAnswerEvidenceAndADurableHistory` | 0 | 5 of 5 tests passed |
+
 No test value and no test file changed.
 
 ### Independent review
