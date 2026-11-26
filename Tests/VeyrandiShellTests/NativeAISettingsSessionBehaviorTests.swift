@@ -56,6 +56,7 @@ private actor SessionService: NativeAIService {
     private var models: [NativeAIProvider: [String]]
     private var handles: [NativeAIProvider: Set<UUID>] = [:]
     private var catalogFailure: NativeAIFailure?
+    private var removalFailure: UUID?
     private(set) var connected: [NativeAIProvider] = []
     private(set) var removed: [NativeAIProvider] = []
     private(set) var accountReads: [NativeAIProvider] = []
@@ -68,6 +69,7 @@ private actor SessionService: NativeAIService {
 
     func list(_ ids: [String], for provider: NativeAIProvider) { models[provider] = ids }
     func failCatalog(_ failure: NativeAIFailure?) { catalogFailure = failure }
+    func failRemoval(of handle: UUID?) { removalFailure = handle }
     func holdNextConnect() { holdsConnect = true }
 
     func waitUntilHeld() async {
@@ -104,7 +106,8 @@ private actor SessionService: NativeAIService {
         return .init(suffix: "1234", limitUSD: "10", remainingUSD: "2.5")
     }
     func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { handles[provider, default: []] }
-    func removeKey(_ provider: NativeAIProvider, handle: UUID) {
+    func removeKey(_ provider: NativeAIProvider, handle: UUID) throws {
+        guard handle != removalFailure else { throw NativeAIFailure.keyStoreUnavailable }
         handles[provider]?.remove(handle); removed.append(provider)
     }
     func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) throws -> NativeAIModelCatalog {
@@ -200,6 +203,29 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(session.catalogs[.openAI]?.credentialHandle == session.preferences.credentials[.openAI]?.handle)
         #expect(session.preferences.models[.openAI] == (stillAvailable ? "gpt-6-astra" : nil))
         #expect(session.blocker(.openAI) == (stillAvailable ? nil : .modelUnavailable))
+    }
+
+    @Test func cleanupFailureAfterActivationKeepsTheNewAccountAndCanBeRetried() async throws {
+        let (session, store, service) = session()
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
+        await session.chooseModel("gpt-6-astra", for: .openAI)
+        #expect(await session.use(.cloud(.openAI)))
+        let old = try #require(session.preferences.credentials[.openAI]?.handle)
+        await service.failRemoval(of: old)
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
+        let active = try #require(session.preferences.cloud?.credential.handle)
+        #expect(active != old)
+        #expect(session.preferences.cloud?.model == "gpt-6-astra")
+        #expect(session.catalogs[.openAI]?.credentialHandle == active)
+        #expect(session.failure == nil && session.blocker(.openAI) == nil)
+        let reopened = NativeAISettingsSession(store: store, service: service)
+        await reopened.load()
+        #expect(!reopened.storeUnavailable && reopened.blocker(.openAI) == nil)
+        #expect(await service.storedHandles(.openAI) == [old, active])
+        await service.failRemoval(of: nil)
+        await reopened.load()
+        #expect(await service.storedHandles(.openAI) == [active])
+        #expect(reopened.preferences.cloud?.credential.handle == active)
     }
 
     @Test func loadRetiresOrphansAndPreservesTheActiveHandle() async throws {

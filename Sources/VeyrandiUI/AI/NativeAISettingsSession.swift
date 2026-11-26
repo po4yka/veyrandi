@@ -33,12 +33,12 @@ public final class NativeAISettingsSession {
                 let handle = preferences.credentials[provider]?.handle
                 let catalog = try await store.catalog(for: provider, matching: handle)
                 if preferences.credentials[provider]?.handle == handle { catalogs[provider] = catalog }
-                let stored = try await service.storedHandles(provider)
+                guard let stored = try? await service.storedHandles(provider) else { continue }
                 let candidates = stored.subtracting(Self.connectingHandles)
                 if !candidates.isEmpty {
                     let active = try await store.read().credentials[provider]?.handle
                     for handle in candidates where handle != active {
-                        try await service.removeKey(provider, handle: handle)
+                        try? await service.removeKey(provider, handle: handle)
                     }
                 }
             }
@@ -156,7 +156,7 @@ public final class NativeAISettingsSession {
             throw storeUnavailable ? NativeAIFailure.keyStoreUnavailable : .routeChanged
         }
         accounts[provider] = facts
-        if let previous { try await service.removeKey(provider, handle: previous) }
+        if let previous { try? await service.removeKey(provider, handle: previous) }
         catalogs[provider] = nil
         do {
             try await loadCatalog(provider)
