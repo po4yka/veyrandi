@@ -134,8 +134,13 @@
             }
         }
 
+        private var showsCategory: Bool {
+            guard let draft = entry.draft, draft.purpose != .depositExposure else { return false }
+            return draft.kind != .transfer || draft.category != nil
+        }
+
         @ViewBuilder private var rest: some View {
-            if entry.draft?.kind != .transfer || entry.draft?.category != nil {
+            if showsCategory {
                 NativeEntryCategoryPicker(entry: entry)
             }
             if entry.inputMode != .amountFirst { NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) }
@@ -178,7 +183,7 @@
 
         private var templatableDraft: NativeEntryDraft? {
             guard let draft = entry.draft, draft.original == nil, draft.prepared == nil else { return nil }
-            return draft.kind == .expense || draft.kind == .income ? draft : nil
+            return draft.purpose == .expense || draft.purpose == .income ? draft : nil
         }
 
         private func openTemplateEditor(_ draft: NativeEntryDraft) {

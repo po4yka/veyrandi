@@ -12,7 +12,7 @@ public enum NativeEntryDuplicate {
         let amount = Money(value, currency: draft.foreignCurrency ?? unit.currency)
         let excluded = Set([draft.original?.id, draft.repeatedEvent?.id].compactMap { $0 })
         func same(_ component: EventComponent) -> Bool {
-            guard component.purpose == draft.kind.purpose, component.amount == amount else { return false }
+            guard component.purpose == draft.purpose, component.amount == amount else { return false }
             return draft.counterparty == nil || component.counterparty == draft.counterparty
         }
         return book.events.first { event in

@@ -206,7 +206,8 @@
         private var candidates: [NativeWaitCandidate] {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate), let life = life?.book
             else { return [] }
-            return NativePlanRecords.candidates(plan: plan, book: life, read: book, role: role, today: today)
+            return NativePlanRecords.candidates(
+                plan: plan, book: life, read: book, stage: selectedStage, role: role, today: today)
         }
 
         private var title: LocalizedStringKey {
@@ -269,8 +270,8 @@
             else { return false }
             if let pendingLink { return await write(pendingLink) }
             guard let chosen, let event = read.ledger.events.first(where: { $0.id == chosen }),
-                let part = event.components.first,
-                let money = try? LocalizedMoneyInput.parse(amount, currency: part.amount.currency, locale: locale)
+                let candidate = candidates.first(where: { $0.event == chosen }),
+                let money = try? LocalizedMoneyInput.parse(amount, currency: candidate.amount.currency, locale: locale)
             else {
                 message = "Enter a valid amount."
                 return false

@@ -17,6 +17,9 @@ public enum NativeEntryPreparation {
         _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, read: FinancialEngineRead, deviceID: UUID, instant: Date
     ) throws -> NativeEntryPrepared {
         let book = read.ledger
+        guard draft.planPayment == nil || draft.kind == .expense else {
+            throw DomainValidationError.invalidState("plan payment kind")
+        }
         guard draft.prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }
         guard draft.spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
         if !draft.ruleChoiceConfirmed, try NativeRuleSuggestion.resolve(draft, in: book) == .conflict {
@@ -100,7 +103,7 @@ public enum NativeEntryPreparation {
         place: ScopedReference<Place>?, book: LedgerBook, metadata: RecordMetadata
     ) throws -> LedgerEventContent {
         let component = try EventComponent(
-            id: draft.componentID, metadata: metadata, purpose: draft.kind.purpose, amount: amounts.amount,
+            id: draft.componentID, metadata: metadata, purpose: draft.purpose, amount: amounts.amount,
             counterparty: draft.counterparty)
         let ref = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         var components = [component]
@@ -190,11 +193,14 @@ public enum NativeEntryPreparation {
         return [split]
     }
 
+}
+
+extension NativeEntryPreparation {
     private static func payloadDigest(
         _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, deviceID: UUID, instant: Date
     ) throws -> String {
         let values: [String] = [
-            draft.spaceID.rawValue.uuidString, draft.eventID.rawValue.uuidString, draft.kind.rawValue,
+            draft.spaceID.rawValue.uuidString, draft.eventID.rawValue.uuidString, draft.purpose.rawValue,
             draft.source?.id.rawValue.uuidString ?? "", draft.destination?.id.rawValue.uuidString ?? "",
             draft.category?.id.rawValue.uuidString ?? "", draft.classificationID.rawValue.uuidString,
             draft.counterparty?.id.rawValue.uuidString ?? "",

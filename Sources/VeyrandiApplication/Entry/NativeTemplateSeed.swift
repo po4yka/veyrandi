@@ -7,7 +7,7 @@ public enum NativeTemplateSeed {
     public static func template(
         from draft: NativeEntryDraft, amount: Money?, in book: LedgerBook, at instant: Date
     ) throws -> EntryTemplate? {
-        guard draft.kind == .expense || draft.kind == .income,
+        guard draft.purpose == .expense || draft.purpose == .income,
             let currency = draft.foreignCurrency ?? book.units.first(where: { $0.id == draft.source?.id })?.currency
                 ?? draft.amountCurrency
         else { return nil }

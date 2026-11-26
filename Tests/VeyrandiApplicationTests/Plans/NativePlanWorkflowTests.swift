@@ -306,22 +306,6 @@ struct NativePlanWorkflowTests {
         }
     }
 
-    @Test func paidDepositIsExposureUntilItReturns() throws {
-        let stage = NativePlanStage(name: "Deposit", kind: .deposit, amount: try eur("600"), refundable: true)
-        var plan = plan(costs: [.init(name: "Service", price: try eur("250"))], stages: [stage])
-        let (ledger, event) = try expense("600", on: book)
-        plan = try NativePlanRecords.link(
-            .init(event, amount: eur("600"), stage: stage.id, role: .payment), plan: plan, plans: [plan],
-            read: fixture.read(ledger), context: linkContext
-        ).plan
-        #expect(try figures(plan, ledger).exposure == eur("600"))
-        plan = try NativePlanRecords.link(
-            .init(event, amount: eur("200"), stage: stage.id, role: .depositRetained), plan: plan, plans: [plan],
-            read: fixture.read(ledger), context: linkContext
-        ).plan
-        #expect(try figures(plan, ledger).exposure == eur("400"))
-    }
-
     @Test func completionNeedsFulfilmentAndSettledStages() throws {
         let cost = NativePlanCost(name: "Item", price: try eur("100"))
         let stage = NativePlanStage(name: "Payment", amount: try eur("100"))

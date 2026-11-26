@@ -25,8 +25,10 @@ extension NativePlanRecords {
     ) throws -> Link {
         guard let plan = plans.first(where: { $0.id == payment.plan }),
             let record = read.ledger.events.first(where: { $0.id == event && $0.metadata.state.isActive }),
-            let part = record.components.first(where: { $0.metadata.state.isActive }), part.purpose == .expense,
-            plan.stages.first(where: { $0.id == payment.stage })?.amount.currency == part.amount.currency
+            let stageRecord = plan.stages.first(where: { $0.id == payment.stage }),
+            stageRecord.refundable == payment.refundable,
+            let part = component(in: record, plan: plan, stage: payment.stage, role: .payment),
+            stageRecord.amount.currency == part.amount.currency
         else { throw DomainValidationError.conflict }
         let stage = payment.stage
         var next = plan
