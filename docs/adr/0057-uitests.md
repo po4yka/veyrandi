@@ -65,6 +65,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### UI test fixtures
 
+- A test starts in the prepared book that it checks. Typing the first-run setup and earlier records through the interface cost most of the time of the lane and checked nothing that the setup tests do not check. A test that checks a setup flow itself keeps it in the interface. `launchAcceptedShell` is the prepared shell fixture book; the e2e bundle keeps the real setup as `launchSetUpShell`. (`UITests/ShellPreparedBook.swift`)
 - A menu picker shows its choice in its accessibility value or after its title in its label. The `shows` helper checks both forms. (`UITests/NativeSettingsScopeTests.swift`)
 - iCloud is synthetic in this test. The test observes only the local access states, not real CloudKit sharing. (`UITests/NativeSharedAccessTests.swift`)
 - The contrast check measures only the pixels of the money glyphs. A dark row label would hide a low-contrast gray value if the check measured the whole row. (`UITests/NativeSubscriptionFactsContrast.swift`)

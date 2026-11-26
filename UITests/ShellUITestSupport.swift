@@ -391,7 +391,7 @@ extension XCTestCase {
         return app
     }
 
-    func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
+    func launchSetUpShell(_ arguments: [String]) async -> XCUIApplication {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
         guard await chooseSetupCurrency("EUR", in: app) else { return app }
         let account = app.textFields["native.setup.account"]

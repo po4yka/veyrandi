@@ -5,7 +5,7 @@ final class AppLifecycleTests: XCTestCase {
     private static let titles = ["Overview", "Transactions", "Planning", "Capital", "Analytics"]
 
     func testShellSurvivesBackgroundResumeAndProcessRelaunch() async {
-        let app = await launchAcceptedShell(ShellLaunch.english)
+        let app = await launchSetUpShell(ShellLaunch.english)
 
         assertShell(in: app, checkpoint: "Cold launch")
 
