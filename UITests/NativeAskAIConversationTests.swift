@@ -156,6 +156,8 @@ extension NativeEntryTests {
         )
         .firstMatch
         XCTAssertTrue(waitForSettled([review]))
+        for _ in 0..<4 where !review.isHittable { app.swipeUp() }
+        XCTAssertTrue(review.isHittable)
         review.tap()
         let apply = app.buttons["native.analysis.preview.apply"]
         XCTAssertTrue(apply.waitForExistence(timeout: shellTimeout))
