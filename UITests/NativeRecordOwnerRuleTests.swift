@@ -68,9 +68,7 @@ extension NativeRecordPageTests {
     }
 
     func testForeignRefundMovesTheCreditedAmount() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createExpense("100", in: app, currency: "USD", rate: "0.5")
+        let app = launchRecordBook(.recordSource.expense("100", account: "Record source", currency: "USD", rate: "0.5"))
         openFirstRecord(app)
         openMore(app, action: "native.transaction.refund")
         let credited = app.textFields["native.record.refund.credited"]

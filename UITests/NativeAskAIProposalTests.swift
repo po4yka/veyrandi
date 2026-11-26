@@ -11,13 +11,8 @@ extension NativeEntryTests {
     private func launchWithRecordAndTag(_ extra: [String] = ["-native-test-analysis", "ready"]) async
         -> XCUIApplication
     {
-        let app = launchPreparedShell(.entrySource.capturedExample, ShellLaunch.english + extra)
+        let app = launchPreparedShell(.entrySource.capturedExample.tag("Trip"), ShellLaunch.english + extra)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("catalog", in: app)
-        await createCoreCatalogItem("Trip", button: "native.catalog.tag.new", in: app)
-        app.navigationBars.buttons.firstMatch.tap()
-        closeShellSheet(in: app)
         return app
     }
 

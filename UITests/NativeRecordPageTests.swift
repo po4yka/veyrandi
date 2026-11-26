@@ -53,12 +53,7 @@ final class NativeRecordPageTests: XCTestCase {
     }
 
     func testTagsRowSavesAndSurvivesRelaunch() async {
-        let app = launchRecordBook(.recordSource.expense("60"))
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("catalog", in: app)
-        await createCoreCatalogItem("Work", button: "native.catalog.tag.new", in: app)
-        app.navigationBars.buttons.firstMatch.tap()
-        closeShellSheet(in: app)
+        let app = launchRecordBook(.recordSource.tag("Work").expense("60"))
         openFirstRecord(app)
 
         let row = app.buttons["native.transaction.tags"]
@@ -317,66 +312,11 @@ final class NativeRecordPageTests: XCTestCase {
         }
     }
 
-    func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Record source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-
     func attach(_ app: XCUIApplication, _ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
-    }
-
-    func createExpense(
-        _ value: String, in app: XCUIApplication, currency: String? = nil, rate: String? = nil
-    ) async {
-        app.shellElement("shell.toolbar.add").tap()
-        XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.manual"].tap()
-        app.shellElement("native.entry.account").tap()
-        app.buttons["Record source · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText(value)
-        let inputDone = app.buttons["native.entry.inputDone"]
-        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
-        inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        if let currency, let rate {
-            app.shellElement("native.entry.currency").tap()
-            let choice = app.shellElement("native.entry.currency.\(currency)")
-            XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout))
-            choice.tap()
-            app.shellElement("native.entry.rateLevel").tap()
-            let field = app.textFields["native.entry.rate"]
-            XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
-            field.tap(); field.typeText(rate)
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-            XCTAssertTrue(app.shellElement("native.entry.accountAmount").waitForExistence(timeout: shellTimeout))
-        }
-        let save = app.shellElement("native.entry.save")
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        let done = app.buttons["native.entry.done"]
-        if !done.waitForExistence(timeout: shellTimeout) { attach(app, "Entry after Save") }
-        XCTAssertTrue(done.exists)
-        done.tap()
     }
 }
 
