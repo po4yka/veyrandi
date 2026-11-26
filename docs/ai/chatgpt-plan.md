@@ -1,4 +1,4 @@
-# ChatGPT plan access for planned AI analysis
+# ChatGPT plan access for Ask AI
 
 The integration uses a Safari browser sheet and an HTTP listener bound to the
 device loopback address. It supports one connected account for text in Ask AI.
@@ -41,9 +41,9 @@ sign-ins can change its port while retaining its scheme, host, and path. It does
 not document a custom scheme or universal-link alternative for native iOS.
 Website identity documentation requires registered callbacks and describes a
 different integration contract. The reviewed SDK example uses Electron and
-Node.js; it does not establish a Swift SDK or approved iOS adapter. Native
-callback support and application access require confirmation before implementation
-or a subscription-support claim. [Plan authorization](https://developers.openai.com/siwc/token-sharing-open-source/sign-in),
+Node.js. Veyrandi implements the loopback flow with native Apple APIs. The
+implementation checks record which steps ran on iOS and which steps need a
+live OpenAI account. [Plan authorization](https://developers.openai.com/siwc/token-sharing-open-source/sign-in),
 [website identity](https://developers.openai.com/siwc/website),
 [implementation article](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt).
 
@@ -100,14 +100,12 @@ generic failure. [Sessions](https://developers.openai.com/siwc/token-sharing-ope
 [UI guidance](https://developers.openai.com/siwc/ui-ux-guidelines),
 [recovery](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery).
 
-## Planned catalog and unresolved decisions
+## Scope in Veyrandi
 
-F-184 to F-187 and J-094 to J-097 cover eligibility, isolated authorization,
-approved inference, and explicit alternatives. Implementation needs confirmed
-native callback support, application registration/access, secure credential
-storage, current model entitlement, compatible input paths, and privacy review.
-The [product decisions](../product-decisions.md) exclude an operator server.
-Any native route must work within that boundary; otherwise it stays unavailable
-with the manual alternative. No SDK, provider quota, or paid dependency is selected.
-Local financial records and deterministic calculations remain usable when this
-optional connection is unavailable.
+In AI analysis settings, select ChatGPT, connect an account, choose a model
+and select **Use ChatGPT for Ask AI**. Review the question and the selected
+financial context before sending. OpenAI receives the approved text directly
+from the device. The [product decisions](../product-decisions.md) exclude an
+operator server. Receipt capture, voice input and import do not use this
+connection. Disconnect in AI analysis settings to stop using the account on
+this device.
