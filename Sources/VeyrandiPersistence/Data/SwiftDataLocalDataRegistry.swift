@@ -118,7 +118,9 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
         guard let record = records.first else { return nil }
         let wire = try JSONDecoder().decode(NativeLocalRegistryWire.self, from: record.contents)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
-        guard try encoder.encode(wire) == record.contents else { throw LedgerPersistenceError.invalidArchive }
+        guard try NativeStoredJSON.matches(record.contents, encoded: encoder.encode(wire)) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
         let value = try wire.value()
         guard value.read.basis.principal == owner.id else { throw DomainValidationError.scopeMismatch }
         return (record, value)

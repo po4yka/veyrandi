@@ -16,7 +16,9 @@ public enum NativeDataArchiveCodec {
             let wire = try JSONDecoder().decode(NativeDataWireArchive.self, from: bytes)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys]
-            guard try encoder.encode(wire) == bytes else { throw LedgerPersistenceError.invalidArchive }
+            guard try NativeStoredJSON.matches(bytes, encoded: encoder.encode(wire)) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
             return try wire.value()
         } catch let error as DomainValidationError { throw error } catch {
             throw LedgerPersistenceError.invalidArchive

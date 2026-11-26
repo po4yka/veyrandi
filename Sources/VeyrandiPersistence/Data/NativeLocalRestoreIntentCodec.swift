@@ -8,7 +8,9 @@ public struct NativeLocalRestoreIntentCodec: NativeLocalRestoreIntentEncoding {
     }
     public func decode(_ bytes: Data, archive: NativeDataArchive) throws -> NativeReviewedLocalRestore {
         let wire = try JSONDecoder().decode(NativeLocalRestoreIntentWire.self, from: bytes)
-        guard try Self.encoder.encode(wire) == bytes else { throw LedgerPersistenceError.invalidArchive }
+        guard try NativeStoredJSON.matches(bytes, encoded: Self.encoder.encode(wire)) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
         return try wire.value(archive: archive)
     }
     public func digest(_ review: NativeReviewedLocalRestore) throws -> Data {

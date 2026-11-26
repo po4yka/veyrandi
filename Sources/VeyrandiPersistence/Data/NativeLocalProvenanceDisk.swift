@@ -63,7 +63,7 @@ enum NativeLocalProvenanceDisk {
         let value = try JSONDecoder().decode(NativeLocalProvenanceWire.self, from: bytes)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         guard value.format == "veyrandi-native-imported-sources", value.spaceID == book.spaceID.rawValue,
-            value.storeID == book.storeID, try encoder.encode(value) == bytes
+            value.storeID == book.storeID, try NativeStoredJSON.matches(bytes, encoded: encoder.encode(value))
         else { throw LedgerPersistenceError.invalidArchive }
         let sources = try value.sources.map { try $0.value() }
         guard Set(sources.map(\.archiveID)).count == sources.count else {

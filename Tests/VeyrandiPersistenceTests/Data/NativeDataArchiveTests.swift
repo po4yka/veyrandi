@@ -53,6 +53,13 @@ struct NativeDataArchiveTests {
             evidence: .init(protectedRestores: [], deliveryHistory: []))
         let encoded = try NativeDataArchiveCodec.encode(archive)
         let decoded = try NativeDataArchiveCodec.decode(encoded)
+        let object = try JSONSerialization.jsonObject(with: encoded)
+        let spaced = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted])
+        #expect(try NativeDataArchiveCodec.decode(spaced) == archive)
+        let extra = Data("{\"unexpected\":true,".utf8) + encoded.dropFirst()
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try NativeDataArchiveCodec.decode(extra) }
+        let repeated = Data("{\"format\":\"veyrandi-native-data\",".utf8) + encoded.dropFirst()
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try NativeDataArchiveCodec.decode(repeated) }
         #expect(decoded == archive)
         #expect(decoded.books.first?.source.basis == read.basis)
         #expect(decoded.books.first?.inputs.commandReviews.first == review)

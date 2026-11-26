@@ -17,7 +17,7 @@ public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
             guard let size, size <= 4 * 1024 else { throw LedgerPersistenceError.invalidArchive }
             let bytes = try Data(contentsOf: url)
             let value = try JSONDecoder().decode(Self.self, from: bytes)
-            guard value.format == format, try encoder.encode(value) == bytes else {
+            guard value.format == format, try NativeStoredJSON.matches(bytes, encoded: encoder.encode(value)) else {
                 throw LedgerPersistenceError.invalidArchive
             }
             return value
