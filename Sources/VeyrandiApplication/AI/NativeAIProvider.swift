@@ -118,7 +118,7 @@ public protocol NativeAIPreferencesStore: Sendable {
     func read() async throws -> NativeAIPreferences
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) async throws -> NativeAIPreferences
     func catalog(for provider: NativeAIProvider, matching handle: UUID?) async throws -> NativeAIModelCatalog?
-    func saveCatalog(_ catalog: NativeAIModelCatalog) async throws
+    func saveCatalog(_ catalog: NativeAIModelCatalog) async throws -> NativeAIModelCatalog
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) async throws -> NativeAIUsageTotal?
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws
     func hold(

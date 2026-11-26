@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 import VeyrandiCore
+import VeyrandiPersistence
+import VeyrandiUI
 
 @testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
@@ -21,7 +23,10 @@ private actor RoutePreferences: NativeAIPreferencesStore {
     func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? {
         catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
     }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) { catalogs[catalog.provider] = catalog }
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog {
+        catalogs[catalog.provider] = catalog
+        return catalog
+    }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {}
 }
@@ -35,6 +40,7 @@ private actor RecordingService: NativeAIService {
     private let answer: Result<NativeAIStructuredResponse, NativeAIFailure>
     private let count: Result<Int?, NativeAIFailure>
     private let list: Result<[NativeAIModelDescriptor], NativeAIFailure>
+    private let duringCatalogRead: @Sendable () async throws -> Void
     private(set) var catalogReads = 0
     private(set) var generated: [SentRequest] = []
     private(set) var counted: [SentRequest] = []
@@ -42,9 +48,10 @@ private actor RecordingService: NativeAIService {
     init(
         answer: Result<NativeAIStructuredResponse, NativeAIFailure> = .failure(.serverError),
         count: Result<Int?, NativeAIFailure> = .success(nil),
-        list: Result<[NativeAIModelDescriptor], NativeAIFailure> = .success([])
+        list: Result<[NativeAIModelDescriptor], NativeAIFailure> = .success([]),
+        duringCatalogRead: @escaping @Sendable () async throws -> Void = {}
     ) {
-        self.answer = answer; self.count = count; self.list = list
+        self.answer = answer; self.count = count; self.list = list; self.duringCatalogRead = duringCatalogRead
     }
 
     func generate(
@@ -63,8 +70,9 @@ private actor RecordingService: NativeAIService {
     func account(_ provider: NativeAIProvider) throws -> NativeAIAccountFacts { throw NativeAIFailure.missingKey }
     func storedHandles(_ provider: NativeAIProvider) -> Set<UUID> { [] }
     func removeKey(_ provider: NativeAIProvider, handle: UUID) {}
-    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) throws -> NativeAIModelCatalog {
+    func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws -> NativeAIModelCatalog {
         catalogReads += 1
+        try await duringCatalogRead()
         return .init(provider: provider, models: try list.get(), fetchedAt: instant, credentialHandle: handle)
     }
     func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) throws -> NativeAIAccountFacts {
@@ -200,6 +208,27 @@ struct NativeAIRouterModelCheckTests {
         #expect(info.modelID == "claude-haiku-5-5" && info.contextSize == 200_000)
         _ = await route.readiness(language: .english)
         #expect(await service.catalogReads == 1)
+    }
+
+    @Test @MainActor func routingAndSettingsUseTheCatalogAcceptedDuringARefresh() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "prefs.sqlite"))
+        _ = try await store.save(chosen, expectedRevision: .initial)
+        let newest = NativeAIModelCatalog(
+            provider: .anthropic, models: [], fetchedAt: fetchedAt.addingTimeInterval(1),
+            credentialHandle: credential.handle)
+        let service = RecordingService(list: .success(anthropicCatalog.models)) {
+            _ = try await store.saveCatalog(newest)
+        }
+        let route = NativeAIRouter(preferences: store, service: service, onDevice: OnDeviceModel()) { fetchedAt }
+        #expect(await route.readiness(language: .english) == .unavailable(.modelUnavailable))
+        let session = NativeAISettingsSession(store: store, service: service) { fetchedAt }
+        await session.load()
+        await session.refreshCatalog(.anthropic)
+        #expect(session.catalogs[.anthropic] == newest)
+        #expect(session.blocker(.anthropic) == .modelUnavailable)
     }
 
     @Test func modelThatTheNewListDropsIsBlocked() async {

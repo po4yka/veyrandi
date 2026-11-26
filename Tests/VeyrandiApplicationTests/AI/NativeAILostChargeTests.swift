@@ -14,7 +14,7 @@ private actor LostChargeStore: NativeAIPreferencesStore {
     func read() -> NativeAIPreferences { .init() }
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { value }
     func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? { nil }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) {}
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog { catalog }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {}
     func recordUnknownCharge(

@@ -69,7 +69,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         }
     }
 
-    public func saveCatalog(_ catalog: NativeAIModelCatalog) async throws {
+    public func saveCatalog(_ catalog: NativeAIModelCatalog) async throws -> NativeAIModelCatalog {
         try gate.criticalSection.withLock { _ in
             let context = makeContext()
             let preferenceRow = try row(Self.preferencesID, in: context)
@@ -79,13 +79,21 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
             guard current?.credentials[catalog.provider]?.handle == catalog.credentialHandle else {
                 throw DomainValidationError.conflict
             }
+            let existing = try row(Self.catalogID(catalog.provider), in: context)
+            if let existing, let stored = try? JSONDecoder().decode(NativeAIModelCatalog.self, from: existing.contents),
+                stored.provider == catalog.provider, stored.credentialHandle == catalog.credentialHandle,
+                stored.fetchedAt >= catalog.fetchedAt
+            {
+                return stored
+            }
             let bytes = try JSONEncoder().encode(catalog)
-            if let row = try row(Self.catalogID(catalog.provider), in: context) {
-                row.contents = bytes
+            if let existing {
+                existing.contents = bytes
             } else {
                 context.insert(StoredAIPreferences(id: Self.catalogID(catalog.provider), contents: bytes))
             }
             do { try context.save() } catch { context.rollback(); throw error }
+            return catalog
         }
     }
 

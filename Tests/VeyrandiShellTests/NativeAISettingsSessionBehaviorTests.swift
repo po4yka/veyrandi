@@ -40,9 +40,10 @@ private actor SessionStore: NativeAIPreferencesStore {
         if faults.contains(.catalog) { throw StoreDown() }
         return catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
     }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) throws {
+    func saveCatalog(_ catalog: NativeAIModelCatalog) throws -> NativeAIModelCatalog {
         if faults.contains(.saveCatalog) { throw StoreDown() }
         catalogs[catalog.provider] = catalog
+        return catalog
     }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) throws -> NativeAIUsageTotal? {
         if faults.contains(.usage) { throw StoreDown() }
@@ -149,7 +150,7 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(await session.connect(key: "sk-good-1234", provider: .anthropic))
         await session.chooseModel("claude-sonnet-5-5", for: .anthropic)
         #expect(session.blocker(.anthropic) == nil)
-        try await store.saveCatalog(
+        _ = try await store.saveCatalog(
             .init(
                 provider: .anthropic, models: [.init(id: "claude-haiku-5-5", displayName: "Haiku")],
                 fetchedAt: november15,

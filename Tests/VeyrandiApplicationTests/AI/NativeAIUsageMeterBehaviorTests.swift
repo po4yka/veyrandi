@@ -20,7 +20,7 @@ private actor MeterStore: NativeAIPreferencesStore {
     func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? {
         catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
     }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) {}
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog { catalog }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) throws {
         if recordFails { throw DomainValidationError.conflict }

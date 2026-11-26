@@ -23,7 +23,7 @@ private actor LimitStore: NativeAIPreferencesStore {
     }
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { value }
     func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? { nil }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) {}
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog { catalog }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? {
         guard month == NativeAIUsageMonth(november15), let charge = spent[provider] else { return nil }
         var total = NativeAIUsageTotal()

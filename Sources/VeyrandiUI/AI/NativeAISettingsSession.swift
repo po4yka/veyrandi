@@ -175,9 +175,9 @@ public final class NativeAISettingsSession {
     private func loadCatalog(_ provider: NativeAIProvider) async throws {
         guard let handle = preferences.credentials[provider]?.handle else { throw NativeAIFailure.missingKey }
         let catalog = try await service.catalog(provider, handle: handle, at: now())
-        try await store.saveCatalog(catalog)
+        let accepted = try await store.saveCatalog(catalog)
         guard preferences.credentials[provider]?.handle == handle else { throw NativeAIFailure.routeChanged }
-        catalogs[provider] = catalog
+        catalogs[provider] = accepted
     }
 
     @discardableResult

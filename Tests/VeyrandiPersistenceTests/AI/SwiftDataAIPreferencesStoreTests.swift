@@ -69,7 +69,7 @@ struct SwiftDataAIPreferencesStoreTests {
         let catalog = NativeAIModelCatalog(
             provider: .anthropic, models: [.init(id: "claude-haiku-5-5", displayName: "Claude Haiku 5.5")],
             fetchedAt: Date(timeIntervalSince1970: 0), credentialHandle: credential.handle)
-        try await store.saveCatalog(catalog)
+        #expect(try await store.saveCatalog(catalog) == catalog)
         #expect(try await store.catalog(for: .anthropic, matching: credential.handle) == catalog)
         #expect(try await store.catalog(for: .openAI, matching: credential.handle) == nil)
         #expect(catalog.isStale(at: Date(timeIntervalSince1970: 8 * 24 * 3600)))
@@ -79,9 +79,27 @@ struct SwiftDataAIPreferencesStoreTests {
         #expect(try await store.catalog(for: .anthropic, matching: credential.handle) == nil)
         let fresh = NativeAIModelCatalog(
             provider: .anthropic, models: [], fetchedAt: Date(), credentialHandle: replacement.handle)
-        try await store.saveCatalog(fresh)
+        #expect(try await store.saveCatalog(fresh) == fresh)
         await #expect(throws: DomainValidationError.conflict) { try await store.saveCatalog(catalog) }
         #expect(try await store.catalog(for: .anthropic, matching: replacement.handle) == fresh)
+    }
+
+    @Test func anEarlierOrConcurrentCatalogCannotRestoreARemovedModel() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let reader = try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "ai.sqlite"))
+        let key = NativeAICredentialStatus(suffix: "1234", origin: .pasted, validatedAt: Date())
+        _ = try await store.save(.init(credentials: [.anthropic: key]), expectedRevision: .initial)
+        let newest = NativeAIModelCatalog(
+            provider: .anthropic, models: [], fetchedAt: Date(), credentialHandle: key.handle)
+        #expect(try await store.saveCatalog(newest) == newest)
+        for instant in [newest.fetchedAt.addingTimeInterval(-1), newest.fetchedAt] {
+            let late = NativeAIModelCatalog(
+                provider: .anthropic, models: [.init(id: "removed", displayName: "Removed")],
+                fetchedAt: instant, credentialHandle: key.handle)
+            #expect(try await reader.saveCatalog(late) == newest)
+            #expect(try await store.catalog(for: .anthropic, matching: key.handle) == newest)
+        }
     }
 
     @Test func usageTotalsAddUpPerProviderAndMonthWithExactCharges() async throws {

@@ -17,7 +17,10 @@ private actor MemoryPreferences: NativeAIPreferencesStore {
     func catalog(for provider: NativeAIProvider, matching handle: UUID?) -> NativeAIModelCatalog? {
         catalogs[provider].flatMap { $0.credentialHandle == handle ? $0 : nil }
     }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) { catalogs[catalog.provider] = catalog }
+    func saveCatalog(_ catalog: NativeAIModelCatalog) -> NativeAIModelCatalog {
+        catalogs[catalog.provider] = catalog
+        return catalog
+    }
     private var totals: [String: NativeAIUsageTotal] = [:]
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? {
         totals[provider.rawValue + month.key]

@@ -172,8 +172,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         }
         do {
             let fresh = try await service.catalog(provider, handle: handle, at: now())
-            try? await preferences.saveCatalog(fresh)
-            return fresh
+            return try await preferences.saveCatalog(fresh)
         } catch let failure as NativeAIFailure {
             switch failure {
             case .keyRejected, .keyProviderMismatch, .permissionDenied, .missingKey:
