@@ -190,10 +190,11 @@ public actor NativeSyncEngine {
         var state = current
         guard let epoch = ring.keys.max(), let key = ring[epoch] else { throw NativeSyncError.missingKey }
         let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
-        let waiting = try (local + state.held).filter { !state.uploaded.contains($0.operationID) }
-            .sorted(by: NativeSyncCommand.precedes).map { try seal($0, key: key, epoch: epoch) }
+        let waiting = (local + state.held).filter { !state.uploaded.contains($0.operationID) }
+            .sorted(by: NativeSyncCommand.precedes)
         var batch: [NativeSyncEnvelope] = []
-        for envelope in waiting {
+        for command in waiting {
+            let envelope = try seal(command, key: key, epoch: epoch)
             if isFull(batch, adding: envelope) {
                 state = try await send(batch, in: state)
                 batch = []

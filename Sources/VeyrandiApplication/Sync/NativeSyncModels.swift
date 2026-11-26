@@ -93,14 +93,16 @@ public struct NativeSyncHeader: Hashable, Sendable {
 }
 
 public struct NativeSyncEnvelope: Hashable, Sendable {
-    public static let maximumSize = 700_000
+    public static let inlineLimit = 700_000
     public let header: NativeSyncHeader
     public let sealed: Data
     public let creator: String?
     public let writer: String?
 
     public init(header: NativeSyncHeader, sealed: Data, creator: String? = nil, writer: String? = nil) throws {
-        guard sealed.count <= Self.maximumSize else { throw NativeSyncError.damaged }
+        guard header.format == NativeSyncHeader.format || sealed.count <= Self.inlineLimit else {
+            throw NativeSyncError.damaged
+        }
         self.header = header
         self.sealed = sealed
         self.creator = creator

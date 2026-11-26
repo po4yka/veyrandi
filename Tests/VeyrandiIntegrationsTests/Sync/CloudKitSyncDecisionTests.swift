@@ -30,8 +30,8 @@
             return CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: items])
         }
 
-        private func envelope(_ record: CKRecord, _ object: UUID) -> NativeSyncEnvelope {
-            Transport.envelope(record, object: object, spaceID: space, creator: nil, writer: nil)
+        private func envelope(_ record: CKRecord, _ object: UUID) throws -> NativeSyncEnvelope {
+            try Transport.envelope(record, object: object, spaceID: space, creator: nil, writer: nil)
         }
 
         @Test func aSavedRecordAndARecordThatICloudAlreadyHasAreAcknowledged() throws {
@@ -118,7 +118,7 @@
                     ? Page(records: [first.recordID: .success(first)], token: 8, moreComing: true)
                     : Page(records: [second.recordID: .success(second)], token: 9, moreComing: false)
             } envelope: {
-                envelope($0, $1)
+                try envelope($0, $1)
             }
             #expect(asked == [7, 8])
             #expect(result.token == 9)
@@ -136,7 +136,7 @@
                     records: [key.recordID: .success(key), other.recordID: .success(other)], token: 1,
                     moreComing: false)
             } envelope: {
-                envelope($0, $1)
+                try envelope($0, $1)
             }
             #expect(result.envelopes.isEmpty)
             #expect(result.token == 1)
@@ -151,7 +151,7 @@
                         records: [good.recordID: .success(good), lost.recordID: .failure(CKError(.networkFailure))],
                         token: 2, moreComing: false)
                 } envelope: {
-                    envelope($0, $1)
+                    try envelope($0, $1)
                 }
             }
         }
@@ -163,7 +163,7 @@
                     guard token == 1 else { throw CKError(.networkUnavailable) }
                     return Page(records: [first.recordID: .success(first)], token: 2, moreComing: true)
                 } envelope: {
-                    envelope($0, $1)
+                    try envelope($0, $1)
                 }
             }
         }
@@ -174,7 +174,7 @@
                 _ = try await Transport.collect(after: 1) { _ -> Page in
                     throw CKError(code)
                 } envelope: {
-                    envelope($0, $1)
+                    try envelope($0, $1)
                 }
             }
         }
@@ -198,7 +198,7 @@
                     if token != nil { throw CKError(.changeTokenExpired) }
                     return Page(records: [:], token: 1, moreComing: false)
                 } envelope: {
-                    envelope($0, $1)
+                    try envelope($0, $1)
                 }.token.map(String.init) ?? "none"
             }
             #expect(asked == [5, nil])
@@ -227,27 +227,43 @@
             #expect(runs == 1)
         }
 
-        @Test func aRecordBecomesAnEnvelopeWithItsHeaderFields() {
+        @Test func aRecordBecomesAnEnvelopeWithItsHeaderFields() throws {
             let source = record()
             let object = UUID()
-            let result = Transport.envelope(source, object: object, spaceID: space, creator: "a", writer: "b")
+            let result = try Transport.envelope(source, object: object, spaceID: space, creator: "a", writer: "b")
             #expect(result.header == NativeSyncHeader(spaceID: space, objectID: object, epoch: 3, format: "command-1"))
             #expect(result.sealed == Data([1, 2, 3]))
             #expect(result.creator == "a")
             #expect(result.writer == "b")
         }
 
-        @Test func aRecordWithMissingOrOversizedFieldsIsUnreadableAndNotSkipped() {
+        @Test func largeCiphertextUsesOneAssetAndAnUnavailableFileCanRetry() throws {
+            let id = UUID()
+            let source = record(id.uuidString)
+            source["format"] = NativeSyncHeader.format
+            source["sealed"] = nil
+            let bytes = Data(repeating: 9, count: NativeSyncEnvelope.inlineLimit + 1)
+            let staging = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: staging) }
+            try Transport.setCiphertext(bytes, on: source, staging: staging)
+            #expect(source["sealed"] == nil)
+            #expect(try envelope(source, id).sealed == bytes)
+            let asset = try #require(source["sealedAsset"] as? CKAsset)
+            try FileManager.default.removeItem(at: #require(asset.fileURL))
+            #expect(throws: (any Error).self) { try envelope(source, id) }
+        }
+
+        @Test func aRecordWithMissingOrOversizedFieldsIsUnreadableAndNotSkipped() throws {
             let object = UUID()
             let empty = CKRecord(
                 recordType: "SyncEnvelope", recordID: .init(recordName: object.uuidString, zoneID: zone))
             let header = NativeSyncHeader(spaceID: space, objectID: object, epoch: 0, format: "")
-            #expect(envelope(empty, object) == .unreadable(header: header))
+            #expect(try envelope(empty, object) == .unreadable(header: header))
 
             let large = record(object.uuidString)
-            large["sealed"] = Data(count: NativeSyncEnvelope.maximumSize + 1)
+            large["sealed"] = Data(count: NativeSyncEnvelope.inlineLimit + 1)
             let largeHeader = NativeSyncHeader(spaceID: space, objectID: object, epoch: 3, format: "command-1")
-            #expect(envelope(large, object) == .unreadable(header: largeHeader))
+            #expect(try envelope(large, object) == .unreadable(header: largeHeader))
         }
 
         @Test func thePlaceholderOfTheCurrentUserBecomesTheRealAccountName() {

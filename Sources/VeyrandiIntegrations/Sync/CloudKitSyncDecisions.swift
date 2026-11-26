@@ -85,13 +85,36 @@
             return (names[0], names[1])
         }
 
+        static func setCiphertext(_ data: Data, on record: CKRecord, staging: URL) throws {
+            if data.count <= NativeSyncEnvelope.inlineLimit {
+                record["sealed"] = data
+                return
+            }
+            try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+            let url = staging.appending(path: UUID().uuidString)
+            try data.write(to: url, options: .completeFileProtectionUntilFirstUserAuthentication)
+            record["sealedAsset"] = CKAsset(fileURL: url)
+        }
+
         static func envelope(
             _ record: CKRecord, object: UUID, spaceID: SpaceID, creator: String?, writer: String?
-        ) -> NativeSyncEnvelope {
+        ) throws -> NativeSyncEnvelope {
             let format = record["format"] as? String ?? ""
             let epoch = record["epoch"] as? Int ?? 0
             let header = NativeSyncHeader(spaceID: spaceID, objectID: object, epoch: epoch, format: format)
-            guard let sealed = record["sealed"] as? Data,
+            let ciphertext: Data?
+            if let asset = record["sealedAsset"] as? CKAsset {
+                guard format == NativeSyncHeader.format, record["sealed"] == nil else {
+                    return .unreadable(header: header)
+                }
+                guard let url = asset.fileURL else { throw NativeSyncError.transport }
+                ciphertext = try Data(contentsOf: url, options: .mappedIfSafe)
+            } else if let data = record["sealed"] as? Data, data.count <= NativeSyncEnvelope.inlineLimit {
+                ciphertext = data
+            } else {
+                ciphertext = nil
+            }
+            guard let sealed = ciphertext,
                 let envelope = try? NativeSyncEnvelope(header: header, sealed: sealed, creator: creator, writer: writer)
             else { return .unreadable(header: header) }
             return envelope

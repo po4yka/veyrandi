@@ -181,3 +181,27 @@ struct NativeSyncEngineTests {
         #expect(try await first.book() == before)
     }
 }
+struct NativeSyncLargeCommandTests {
+    @Test func largeCommandBetweenTwoExpensesTransfersIntact() async throws {
+        let records = try NativeSyncRecords()
+        let cloud = NativeSyncTestCloud()
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { first.remove(); second.remove() }
+        try await first.commit(records.setup, at: records.start)
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        let note = String(repeating: "x", count: 710_000)
+        for (index, text) in ["Before", note, "After"].enumerated() {
+            try await first.commit(
+                [.event(try records.expense("1.00", note: text))],
+                at: records.start.addingTimeInterval(Double(index + 1)))
+        }
+        #expect(try await first.engine.sync().waitingCommands == 0)
+        try await second.engine.join(kit)
+        let received = try await second.engine.sync()
+        #expect(received.damaged == 0 && received.conflicts.isEmpty)
+        #expect(try await second.book().events == first.book().events)
+        #expect(try await second.book().events.count == 3)
+    }
+}

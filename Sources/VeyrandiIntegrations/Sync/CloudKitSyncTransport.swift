@@ -67,13 +67,16 @@
         }
 
         public func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID> {
-            let records = envelopes.map { envelope in
+            let staging = FileManager.default.temporaryDirectory.appending(
+                path: UUID().uuidString, directoryHint: .isDirectory)
+            defer { try? FileManager.default.removeItem(at: staging) }
+            let records = try envelopes.map { envelope in
                 let record = CKRecord(
                     recordType: Self.envelopeType,
                     recordID: .init(recordName: envelope.header.objectID.uuidString, zoneID: zone(spaceID)))
                 record["format"] = envelope.header.format
                 record["epoch"] = envelope.header.epoch
-                record["sealed"] = envelope.sealed
+                try Self.setCiphertext(envelope.sealed, on: record, staging: staging)
                 return record
             }
             do {
@@ -144,7 +147,7 @@
                     own = try await container.userRecordID().recordName
                 }
                 let accounts = Self.accounts(creator: creator, writer: writer, own: own)
-                return Self.envelope(
+                return try Self.envelope(
                     record, object: object, spaceID: spaceID, creator: accounts.creator, writer: accounts.writer)
             }
             return (result.envelopes, try result.token.map(Self.encodeToken))
