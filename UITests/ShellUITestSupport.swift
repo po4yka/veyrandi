@@ -416,7 +416,7 @@ extension XCTestCase {
         continueAfterFailure = false
         let bundleIdentifier = "dev.po4yka.veyrandi"
         let app = XCUIApplication(bundleIdentifier: bundleIdentifier)
-        app.launchArguments = arguments
+        app.launchArguments = arguments + ["-native-test-no-animation"]
         app.launch()
         addTeardownBlock { app.terminate() }
         waitForFullScreenWindow(of: app)

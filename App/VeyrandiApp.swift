@@ -11,6 +11,9 @@ struct VeyrandiApp: App {
     init() {
         #if DEBUG
             NativeAutomationTesting.submitThenEnd()
+            if ProcessInfo.processInfo.arguments.contains("-native-test-no-animation") {
+                UIView.setAnimationsEnabled(false)
+            }
         #endif
     }
 
