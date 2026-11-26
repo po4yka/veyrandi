@@ -30,6 +30,9 @@ final class NativePreferenceRestartTests: XCTestCase {
         setShellSwitch(reveal("native.settings.appSwitcher", in: app), to: "1")
         setShellSwitch(reveal("native.settings.lock", in: app), to: "1")
         choose("After 5 minutes", in: "native.settings.lockTiming", app: app)
+        XCTAssertTrue(
+            waitForShell(
+                reveal("native.settings.lockTiming", in: app), property: "value", equals: "After 5 minutes"))
 
         app.terminate(); app.launch()
         let unlock = app.shellElement("native.lock.unlock")
