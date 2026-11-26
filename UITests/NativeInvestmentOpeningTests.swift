@@ -54,8 +54,10 @@ final class NativeInvestmentOpeningTests: XCTestCase {
 
     private func verifyOpeningCorrection(arguments: [String], inspectInput: Bool = false) async {
         let store = UUID().uuidString, args = arguments + ["-native-test-store", store]
-        let app = launchPreparedShell(.investmentCash, store: store, arguments)
-        guard await createHolding(in: app, inspectInput: inspectInput) else { return }
+        let app = launchPreparedShell(
+            inspectInput ? NativeTestBook.investmentCash : .investmentCash.holding("Correctable holding"), store: store,
+            arguments)
+        if inspectInput { guard await createHolding(in: app, inspectInput: true) else { return } }
         openHolding(in: app)
         if !inspectInput {
             assertValue("native.investment.currentQuantity", includes: "10", in: app)
@@ -134,9 +136,9 @@ extension NativeInvestmentOpeningTests {
 
     private func assertRetainedOpeningReview(_ arguments: [String]) async {
         let store = UUID().uuidString, args = arguments + ["-native-test-store", store]
-        let app = launchPreparedShell(.investmentCash, store: store, arguments)
-        guard await createHolding(in: app) else { return }
-        app.terminate(); app.launchArguments = args + ["-native-test-review-save-failure"]; app.launch()
+        let app = launchPreparedShell(
+            .investmentCash.holding("Correctable holding"), store: store,
+            arguments + ["-native-test-review-save-failure"])
         guard await reviewCorrectedOpening(in: app) else { return }
         let failedSave = app.buttons["native.investment.opening.save"]
         let saveReady = await waitForNativeAction(failedSave, in: app)

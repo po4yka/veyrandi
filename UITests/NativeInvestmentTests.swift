@@ -22,29 +22,9 @@ final class NativeInvestmentTests: XCTestCase {
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
         let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
-        let app = launchPreparedShell(.investmentCash, store: store, ShellLaunch.english)
+        let app = launchPreparedShell(.investmentCash.holding("Synthetic shares"), store: store, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.investment.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
-        create.tap()
-        await enter("Synthetic shares", field: "native.investment.name", in: app)
-        await enter("shares", field: "native.investment.unitName", in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
-        await enter("10", field: "native.investment.quantity", in: app)
-        await enter("50", field: "native.investment.ownership", in: app)
-        let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
-        await enter("100", field: "native.investment.cost", in: app)
-        let ownerReady = await waitForNativeAction(app.buttons["native.investment.save"], in: app)
-        XCTAssertTrue(ownerReady); guard ownerReady else { return }
-        attach(app, named: "Investment opening10 full cost100 ownership50 percent EN")
-        app.buttons["native.investment.save"].tap()
-        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.investment.done"].tap()
         assertCash(in: app, root: .capital)
-        app.terminate(); app.launchArguments = args; app.launch()
-        shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
         lifeReveal(row, in: app)
@@ -95,25 +75,8 @@ final class NativeInvestmentTests: XCTestCase {
         assertValue("native.investment.currentValue", includes: "€125.00", in: app)
     }
     func testHoldingProvidesReviewedTradeRouteAfterRealNoncashOwnerCreation() async {
-        let app = launchPreparedShell(.investmentCash, ShellLaunch.english)
+        let app = launchPreparedShell(.investmentCash.holding("Trade holding"), ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.investment.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
-        create.tap()
-        await enter("Trade holding", field: "native.investment.name", in: app)
-        await enter("shares", field: "native.investment.unitName", in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
-        await enter("10", field: "native.investment.quantity", in: app)
-        await enter("50", field: "native.investment.ownership", in: app)
-        let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
-        await enter("100", field: "native.investment.cost", in: app)
-        let ready = await waitForNativeAction(app.buttons["native.investment.save"], in: app)
-        XCTAssertTrue(ready); guard ready else { return }
-        app.buttons["native.investment.save"].tap()
-        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.investment.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
         lifeReveal(row, in: app)
@@ -133,23 +96,12 @@ final class NativeInvestmentTests: XCTestCase {
     }
     func testReviewedBuyAndSellKeepExactCashQuantityBasisAndRelaunch() async {
         let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
-        let app = launchPreparedShell(.investmentCash, store: store, ShellLaunch.english)
+        let book = NativeTestBook.investmentCash.holding(
+            .init(
+                name: "Trade holding", unit: "shares", currency: "EUR", quantity: "10", ownership: "50",
+                cost: "100", account: nil, daysAgo: 1))
+        let app = launchPreparedShell(book, store: store, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.investment.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
-        await enter("Trade holding", field: "native.investment.name", in: app)
-        await enter("shares", field: "native.investment.unitName", in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
-        await enter("10", field: "native.investment.quantity", in: app)
-        await enter("50", field: "native.investment.ownership", in: app)
-        let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
-        await enter("100", field: "native.investment.cost", in: app)
-        guard choosePriorDay(in: app) else { return }
-        app.buttons["native.investment.save"].tap()
-        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.investment.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
         lifeReveal(row, in: app)
@@ -170,27 +122,6 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
         assertValue("native.investment.currentCost", includes: "€132.00", in: app)
-    }
-
-    private func choosePriorDay(in app: XCUIApplication) -> Bool {
-        let date = app.shellElement("native.investment.date")
-        reach(date, in: app); date.tap()
-        guard let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else {
-            XCTFail("The prior financial day could not be computed"); return false
-        }
-        if Calendar.current.component(.day, from: Date()) == 1 {
-            let previous = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "previous month"))
-                .firstMatch
-            XCTAssertTrue(previous.waitForExistence(timeout: shellTimeout)); previous.tap()
-        }
-        let day = String(Calendar.current.component(.day, from: yesterday))
-        let formatter = DateFormatter(); formatter.locale = Locale(identifier: "en_US"); formatter.dateFormat = "MMMM d"
-        let choice = app.buttons.matching(
-            NSPredicate(format: "label == %@ OR label CONTAINS %@", day, formatter.string(from: yesterday))
-        ).firstMatch
-        XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout)); guard choice.exists else { return false }
-        choice.tap(); app.staticTexts["New investment holding"].firstMatch.tap()
-        return true
     }
 
     private func recordTrade(
@@ -226,14 +157,6 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(ready); if ready { done.tap() }
     }
 
-    private func enter(_ text: String, field: String, in app: XCUIApplication) async {
-        let target = app.textFields[field]
-        reach(target, in: app); target.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); target.typeText(text)
-        let done = app.buttons["native.investment.inputDone"]
-        let ready = await waitForNativeAction(done, in: app)
-        XCTAssertTrue(ready); if ready { done.tap() }
-    }
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
         if !target.exists { for _ in 0..<6 where !target.exists { app.swipeDown() } }
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)
@@ -312,29 +235,9 @@ extension NativeInvestmentTests {
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
         let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
-        let app = launchPreparedShell(.investmentCash, store: store, ShellLaunch.english)
+        let app = launchPreparedShell(.investmentCash.holding("Synthetic shares"), store: store, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.investment.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
-        create.tap()
-        await enter("Synthetic shares", field: "native.investment.name", in: app)
-        await enter("shares", field: "native.investment.unitName", in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
-        await enter("10", field: "native.investment.quantity", in: app)
-        await enter("50", field: "native.investment.ownership", in: app)
-        let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
-        await enter("100", field: "native.investment.cost", in: app)
-        let ownerReady = await waitForNativeAction(app.buttons["native.investment.save"], in: app)
-        XCTAssertTrue(ownerReady); guard ownerReady else { return }
-        attach(app, named: "Investment opening10 full cost100 ownership50 percent EN")
-        app.buttons["native.investment.save"].tap()
-        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.investment.done"].tap()
         assertCash(in: app, root: .capital)
-        app.terminate(); app.launchArguments = args; app.launch()
-        shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
         lifeReveal(row, in: app)

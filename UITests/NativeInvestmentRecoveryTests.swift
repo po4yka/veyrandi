@@ -24,10 +24,8 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
     func testDiscardedAssetDetailsReviewKeepsInputAndLeavesNoUnfinishedChange() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
-        guard await createHolding(in: app) else { return }
-        app.terminate(); app.launchArguments = ShellLaunch.english + store + ["-native-test-review-save-failure"]
-        app.launch()
+        let app = launchPreparedShell(
+            .recoveryHolding, store: store[1], ShellLaunch.english + ["-native-test-review-save-failure"])
         openHolding(in: app)
         let edit = app.buttons["native.investment.asset.edit"]
         reach(edit, in: app); edit.tap()
@@ -59,9 +57,8 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
     private func assertRetainedAssetDetails(_ language: [String]) async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
-        guard await createHolding(in: app) else { return }
-        app.terminate(); app.launchArguments = language + store + ["-native-test-review-save-failure"]; app.launch()
+        let failure = language + ["-native-test-review-save-failure"]
+        let app = launchPreparedShell(.recoveryHolding, store: store[1], failure)
         openHolding(in: app)
         let edit = app.buttons["native.investment.asset.edit"]
         reach(edit, in: app); edit.tap()
@@ -116,9 +113,8 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
     private func assertRetainedTrade(_ language: [String], _ trade: TradeCase = .purchase) async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
-        guard await createHolding(in: app) else { return }
-        app.terminate(); app.launchArguments = language + store + ["-native-test-review-save-failure"]; app.launch()
+        let failure = language + ["-native-test-review-save-failure"]
+        let app = launchPreparedShell(.recoveryHolding, store: store[1], failure)
         openHolding(in: app)
         let open = app.buttons["native.investment.trade." + trade.side]
         reach(open, in: app); open.tap()
@@ -209,50 +205,6 @@ extension NativeInvestmentRecoveryTests {
         XCTAssertGreaterThan(text.trimmingCharacters(in: .whitespaces).count, 0, "\(id) has no VoiceOver text")
     }
 
-    private func createHolding(in app: XCUIApplication) async -> Bool {
-        shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.investment.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
-        let done = "native.investment.inputDone"
-        await type("Editable asset", into: "native.investment.name", done: done, in: app)
-        await type("shares", into: "native.investment.unitName", done: done, in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
-        await type("10", into: "native.investment.quantity", done: done, in: app)
-        await type("50", into: "native.investment.ownership", done: done, in: app)
-        let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
-        await type("100", into: "native.investment.cost", done: done, in: app)
-        guard choosePriorDay(in: app) else { return false }
-        guard await tap("native.investment.save", in: app) else { return false }
-        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.investment.done"].tap()
-        return true
-    }
-
-    private func choosePriorDay(in app: XCUIApplication) -> Bool {
-        let date = app.shellElement("native.investment.date")
-        reach(date, in: app); date.tap()
-        guard let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else {
-            XCTFail("The prior financial day could not be computed"); return false
-        }
-        if Calendar.current.component(.day, from: Date()) == 1 {
-            let previous = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "previous month"))
-                .firstMatch
-            XCTAssertTrue(previous.waitForExistence(timeout: shellTimeout)); previous.tap()
-        }
-        let day = String(Calendar.current.component(.day, from: yesterday))
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "MMMM d"
-        let choice = app.buttons.matching(
-            NSPredicate(format: "label == %@ OR label CONTAINS %@", day, formatter.string(from: yesterday))
-        ).firstMatch
-        XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout)); guard choice.exists else { return false }
-        choice.tap(); app.staticTexts["New investment holding"].firstMatch.tap()
-        return true
-    }
-
     private func openHolding(in app: XCUIApplication) {
         shellTabButton(.capital, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
@@ -325,4 +277,11 @@ extension NativeInvestmentRecoveryTests {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name; screenshot.lifetime = .keepAlways; add(screenshot)
     }
+}
+
+extension NativeTestBook {
+    static let recoveryHolding = NativeTestBook.investmentCash.holding(
+        .init(
+            name: "Editable asset", unit: "shares", currency: "EUR", quantity: "10", ownership: "50", cost: "100",
+            account: nil, daysAgo: 1))
 }

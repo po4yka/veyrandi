@@ -52,9 +52,13 @@ final class NativeCapitalRecordsTests: XCTestCase {
 
     func testHoldingLinkedAccountAndNetWorthChoiceSurviveRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchPreparedShell(.investmentCash, store: store[1], ShellLaunch.english)
+        let book = NativeTestBook.investmentCash.holding(
+            .init(
+                name: "Split holding", unit: "shares", currency: "EUR", quantity: "10", ownership: "100",
+                cost: "100", account: "Investment cash", daysAgo: 1))
+        let app = launchPreparedShell(book, store: store[1], ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
-        guard await createHolding(in: app, linked: true) else { return }
+        guard openHoldingTrades(in: app) else { return }
         let linked = app.shellElement("native.investment.linkedAccount")
         lifeReveal(linked, in: app)
         lifeWaitLabel(linked, contains: "Investment cash", "The holding names its linked account.")
@@ -278,7 +282,14 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeTap(app.buttons["native.investment.action.done"], in: app, inSheet: true)
     }
 
-    private func createHolding(in app: XCUIApplication, linked: Bool = false) async -> Bool {
+    private func openHoldingTrades(in app: XCUIApplication) -> Bool {
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
+            .firstMatch
+        lifeReveal(row, in: app); row.tap()
+        return app.buttons["native.investment.trade.buy"].waitForExistence(timeout: shellTimeout)
+    }
+
+    private func createHolding(in app: XCUIApplication) async -> Bool {
         let create = revealRootMoreItem("native.investment.new", in: app)
         create.tap()
         let done = "native.investment.inputDone"
@@ -293,11 +304,6 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeReveal(known, in: app, inSheet: true); setShellSwitch(known, to: "1")
         await enter("100", field: "native.investment.cost", done: done, in: app)
         guard choosePriorDay(in: app) else { return false }
-        if linked {
-            let account = app.shellElement("native.investment.account")
-            lifeReveal(account, in: app, inSheet: true)
-            account.tap(); app.buttons["Investment cash"].firstMatch.tap()
-        }
         app.buttons["native.investment.save"].tap()
         XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.investment.done"].tap()

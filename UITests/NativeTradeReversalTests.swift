@@ -3,8 +3,12 @@ import XCTest
 @MainActor
 final class NativeTradeReversalTests: XCTestCase {
     func testRecordedBuyReversesWithReasonAndStaysInTradeHistory() async {
-        let app = launchPreparedShell(.investmentCash, ShellLaunch.english)
-        guard await createHolding(in: app) else { return }
+        let book = NativeTestBook.investmentCash.holding(
+            .init(
+                name: "Reversal holding", unit: "shares", currency: "EUR", quantity: "10", ownership: "50",
+                cost: "100", account: nil, daysAgo: 1))
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        guard openHolding(in: app) else { return }
         XCTAssertFalse(
             app.shellElement("native.investment.trade.history").waitForExistence(timeout: 2),
             "A new holding has no trade history.")
@@ -82,52 +86,13 @@ final class NativeTradeReversalTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "15", in: app)
     }
 
-    private func createHolding(in app: XCUIApplication) async -> Bool {
+    private func openHolding(in app: XCUIApplication) -> Bool {
         shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.investment.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
-        let done = "native.investment.inputDone"
-        await enter("Reversal holding", field: "native.investment.name", done: done, in: app)
-        await enter("shares", field: "native.investment.unitName", done: done, in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
-        await enter("10", field: "native.investment.quantity", done: done, in: app)
-        await enter("50", field: "native.investment.ownership", done: done, in: app)
-        let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
-        await enter("100", field: "native.investment.cost", done: done, in: app)
-        guard choosePriorDay(in: app) else { return false }
-        app.buttons["native.investment.save"].tap()
-        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.investment.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
         lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         return app.buttons["native.investment.trade.buy"].waitForExistence(timeout: shellTimeout)
-    }
-
-    private func choosePriorDay(in app: XCUIApplication) -> Bool {
-        let date = app.shellElement("native.investment.date")
-        reach(date, in: app); date.tap()
-        guard let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else {
-            XCTFail("The prior financial day could not be computed"); return false
-        }
-        if Calendar.current.component(.day, from: Date()) == 1 {
-            let previous = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "previous month"))
-                .firstMatch
-            XCTAssertTrue(previous.waitForExistence(timeout: shellTimeout)); previous.tap()
-        }
-        let day = String(Calendar.current.component(.day, from: yesterday))
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "MMMM d"
-        let choice = app.buttons.matching(
-            NSPredicate(format: "label == %@ OR label CONTAINS %@", day, formatter.string(from: yesterday))
-        ).firstMatch
-        XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout)); guard choice.exists else { return false }
-        choice.tap(); app.staticTexts["New investment holding"].firstMatch.tap()
-        return true
     }
 
     private func enter(_ text: String, field: String, done: String, in app: XCUIApplication) async {
