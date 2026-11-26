@@ -6,7 +6,9 @@ public enum NativeDataArchiveCodec {
     public static func encode(_ archive: NativeDataArchive) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        let bytes = try encoder.encode(NativeDataWireArchive(archive))
+        let wire = try NativeDataWireArchive(archive)
+        try wire.validateExpandedSize()
+        let bytes = try encoder.encode(wire)
         guard bytes.count <= NativeBackupLimits.archiveBytes else { throw NativeBackupProtectionError.tooLarge }
         return bytes
     }

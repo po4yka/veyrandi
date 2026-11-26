@@ -51,20 +51,20 @@ struct NativeDataWireBook: Codable {
     let source: NativeDataWireRead
     let inputs: NativeDataWireInputs
     let connectors: NativeConnectorProvenanceWire
-    let importedSources: [NativeDataWireOrigin]
+    let importedSources: NativePackedOrigins
     let attachments: [NativeDataAttachmentWire]
     init(_ value: NativeDataBookSnapshot) throws {
         source = try .init(value.source)
         inputs = .init(value.inputs)
         connectors = .init(value.connectors)
-        importedSources = try value.importedSources.map(NativeDataWireOrigin.init)
+        importedSources = try NativePackedOrigins(value.importedSources)
         attachments = value.attachments.map(NativeDataAttachmentWire.init)
     }
     func value() throws -> NativeDataBookSnapshot {
         let read = try source.value()
         return try .init(
             source: read, connectors: connectors.value(), inputs: inputs.value(spaceID: read.basis.spaceID),
-            importedSources: importedSources.map { try $0.value() },
+            importedSources: importedSources.sources(),
             attachments: attachments.map { try $0.value(spaceID: read.basis.spaceID) })
     }
 }
@@ -86,8 +86,18 @@ struct NativeDataWireArchive: Codable {
         protectedRestores = value.protectedRestores.map(NativePendingRestoreEvidenceWire.init)
         deliveryHistory = try value.deliveryHistory.map(NativeDataDeliveryHistoryWire.init)
     }
+    func validateExpandedSize() throws {
+        var remaining = NativeBackupLimits.retainedBytes
+        for book in books {
+            let count = book.importedSources.expandedBytes
+            guard (0...remaining).contains(count) else { throw NativeBackupProtectionError.tooLarge }
+            remaining -= count
+        }
+    }
+
     func value() throws -> NativeDataArchive {
         guard format == "veyrandi-native-data" else { throw LedgerPersistenceError.invalidArchive }
+        try validateExpandedSize()
         return try .init(
             id: id, capturedAt: capturedAt, books: books.map { try $0.value() }, preferences: preferences.value(),
             evidence: .init(

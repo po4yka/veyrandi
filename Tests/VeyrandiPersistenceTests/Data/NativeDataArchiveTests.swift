@@ -86,7 +86,19 @@ struct NativeDataArchiveTests {
         let next = try NativeDataArchive(
             capturedAt: now, books: [nextBook], preferences: preferences,
             evidence: .init(protectedRestores: [], deliveryHistory: []))
-        #expect(try NativeDataArchiveCodec.decode(NativeDataArchiveCodec.encode(next)) == next)
+        let packed = try NativeDataArchiveCodec.encode(next)
+        #expect(try NativeDataArchiveCodec.decode(packed) == next)
+        var objectWithHistory = try #require(JSONSerialization.jsonObject(with: packed) as? [String: Any])
+        var books = try #require(objectWithHistory["books"] as? [[String: Any]])
+        var history = try #require(books[0]["importedSources"] as? [String: Any])
+        let expanded = try #require(history["expandedBytes"] as? Int)
+        let base64 = try #require(history["data"] as? String)
+        #expect(base64.utf8.count < expanded)
+        history["expandedBytes"] = expanded - 1
+        books[0]["importedSources"] = history
+        objectWithHistory["books"] = books
+        let damaged = try JSONSerialization.data(withJSONObject: objectWithHistory)
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try NativeDataArchiveCodec.decode(damaged) }
         #expect(next.books.first?.inputs.commandReviews.isEmpty == true)
         #expect(next.books.first?.importedSources.first?.inputs.commandReviews == [review])
         #expect(next.books.first?.source.ledger.journal.isEmpty == true)

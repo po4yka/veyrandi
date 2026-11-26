@@ -6,7 +6,7 @@ private struct NativeLocalProvenanceWire: Codable {
     let format: String
     let spaceID: UUID
     let storeID: UUID
-    let sources: [NativeDataWireOrigin]
+    let sources: NativePackedOrigins
 }
 
 enum NativeLocalProvenanceDisk {
@@ -19,7 +19,7 @@ enum NativeLocalProvenanceDisk {
     private static func write(_ sources: [NativeDataOriginalSource], book: NativeLocalBook, url: URL) throws {
         let value = NativeLocalProvenanceWire(
             format: "veyrandi-native-imported-sources", spaceID: book.spaceID.rawValue,
-            storeID: book.storeID, sources: try sources.map(NativeDataWireOrigin.init))
+            storeID: book.storeID, sources: try NativePackedOrigins(sources))
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         let bytes = try encoder.encode(value)
         guard bytes.count <= NativeBackupLimits.retainedBytes else { throw LedgerPersistenceError.invalidArchive }
@@ -65,7 +65,7 @@ enum NativeLocalProvenanceDisk {
         guard value.format == "veyrandi-native-imported-sources", value.spaceID == book.spaceID.rawValue,
             value.storeID == book.storeID, try NativeStoredJSON.matches(bytes, encoded: encoder.encode(value))
         else { throw LedgerPersistenceError.invalidArchive }
-        let sources = try value.sources.map { try $0.value() }
+        let sources = try value.sources.sources()
         guard Set(sources.map(\.archiveID)).count == sources.count else {
             throw DomainValidationError.duplicateIdentity
         }
