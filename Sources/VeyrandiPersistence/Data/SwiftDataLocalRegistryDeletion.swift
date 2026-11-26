@@ -89,7 +89,12 @@ extension SwiftDataLocalDataRegistry {
         try retireCreationAndRestoreReceipts(book, contents: &next, at: instant)
         next.deletions.append(state)
         retained.record.contents = try encode(next)
-        do { try observer?(.beforeSave); try Task.checkCancellation(); try context.save() } catch {
+        do {
+            try LedgerStoreGate.announceDeletion(book.spaceID, in: root)
+            try observer?(.beforeSave)
+            try Task.checkCancellation()
+            try context.save()
+        } catch {
             context.rollback(); throw error
         }
         retireMountedStores(book)

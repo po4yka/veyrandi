@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import Synchronization
 import VeyrandiCore
@@ -6,8 +7,15 @@ final class LedgerStoreGate: Sendable {
     private static let registry = Mutex<[URL: LedgerStoreGate]>([:])
     let criticalSection: StoreCriticalSection
 
+    private let registryRoot: URL
+
     private init(url: URL) {
         criticalSection = StoreCriticalSection(url: url)
+        let directory = url.deletingLastPathComponent()
+        let parent = directory.deletingLastPathComponent()
+        registryRoot =
+            parent.lastPathComponent == "books" && UUID(uuidString: directory.lastPathComponent) != nil
+            ? parent.deletingLastPathComponent() : directory
     }
     private let retiredSpaces = Mutex<Set<SpaceID>>([])
 
@@ -16,9 +24,29 @@ final class LedgerStoreGate: Sendable {
     }
 
     func requireActive(spaceID: SpaceID) throws {
-        guard !retiredSpaces.withLock({ $0.contains(spaceID) }) else {
-            throw DomainValidationError.invalidState("retired local book")
+        let retired = DomainValidationError.invalidState("retired local book")
+        if retiredSpaces.withLock({ $0.contains(spaceID) }) { throw retired }
+        var status = stat()
+        guard lstat(Self.deletionNotice(spaceID, in: registryRoot).path, &status) == 0 else {
+            let code = errno
+            if code == ENOENT { return }
+            throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
         }
+        let registry = try NativeDeferredDeliveryDisk.registryContents(root: registryRoot)
+        if registry.deletions.contains(where: { $0.receipt.deletedSpaceID == spaceID }) {
+            retire(spaceID: spaceID)
+            throw retired
+        }
+    }
+
+    static func announceDeletion(_ space: SpaceID, in root: URL) throws {
+        try Data().write(
+            to: deletionNotice(space, in: root),
+            options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    private static func deletionNotice(_ space: SpaceID, in root: URL) -> URL {
+        root.appending(path: "retired-book-" + space.rawValue.uuidString)
     }
 
     static func withOrderedStores<Result: Sendable>(_ sourceURLs: [URL], body: () throws -> Result) throws -> Result {

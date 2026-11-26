@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import Testing
 import VeyrandiCore
@@ -91,6 +92,51 @@ struct VeyrandiCLITests {
     }
 
     extension VeyrandiCLITests {
+        @Test func deletionStopsACommitFromAProcessThatAlreadyOpenedTheLedger() async throws {
+            let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let (ledger, book) = try Book.open(folder)
+            let read = try await ledger.read(spaceID: book.spaceID)
+            let owner = try LocalIdentity(id: read.basis.principal, displayName: "Local owner")
+            let registry = try SwiftDataLocalDataRegistry(
+                rootURL: folder, currentLedgerURL: folder.appending(path: "ledger.sqlite"),
+                currentSpaceID: book.spaceID,
+                owner: owner, cleanupObserver: { _ in throw CocoaError(.fileWriteNoPermission) })
+            let review = try await registry.prepareDeletion(source: read.basis, replacementSpaceID: nil)
+            let account = try Account(
+                metadata: .init(spaceID: book.spaceID, createdAt: Date()), name: "Late", type: .bank)
+            let command = try LedgerCommand(
+                identity: .init(payloadDigest: "late"), operations: [.account(account)], authorDeviceID: UUID())
+
+            let process = Process(), input = Pipe(), errors = Pipe()
+            let products = Bundle(for: CLIProductLocator.self).bundleURL.deletingLastPathComponent()
+            process.executableURL = products.appending(path: "veyrandi")
+            process.arguments = ["commit", "--book", folder.path]
+            process.standardInput = input
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = errors
+            let probe = dup(input.fileHandleForReading.fileDescriptor)
+            try #require(probe >= 0)
+            defer { close(probe) }
+            try input.fileHandleForWriting.write(contentsOf: Data([0x20]))
+            try process.run()
+            defer { if process.isRunning { process.terminate() } }
+            var pending = pollfd(fd: probe, events: Int16(POLLIN), revents: 0)
+            let deadline = ContinuousClock.now + .seconds(15)
+            while poll(&pending, 1, 0) > 0 && ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try #require(
+                poll(&pending, 1, 0) == 0, "The writer reads stdin after it opens the book and reads its basis.")
+            #expect(try await registry.delete(review, at: Date()).cleanup == .deferred)
+            try input.fileHandleForWriting.write(contentsOf: NativeLedgerJSON.encode(command))
+            try input.fileHandleForWriting.close()
+            process.waitUntilExit()
+            let message = try #require(
+                String(bytes: errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8))
+            #expect(process.terminationStatus != 0 && message.contains("retired local book"))
+        }
+
         @Test("Every commit acknowledged by concurrent CLI processes survives reopening")
         func concurrentProcessesKeepAllAcceptedAccounts() async throws {
             let products = Bundle(for: CLIProductLocator.self).bundleURL.deletingLastPathComponent()

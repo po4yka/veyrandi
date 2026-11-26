@@ -57,6 +57,23 @@ extension NativeBookStoreRetirementTests {
         #expect(LedgerStoreGate.forStore(opened) === first)
     }
 
+    @Test func aFailedDeletionKeepsTheBookWritable() async throws {
+        let fixture = try await NativeCaptureFixture.make()
+        defer { fixture.dispose() }
+        let source = try await fixture.disk.repository.read(spaceID: fixture.space)
+        let folder = fixture.disk.directory
+        let identity = try LocalIdentity(id: source.basis.principal, displayName: "Synthetic capture owner")
+        let registry = try SwiftDataLocalDataRegistry(
+            rootURL: folder, currentLedgerURL: folder.appending(path: "ledger.sqlite"), currentSpaceID: fixture.space,
+            owner: identity, commitObserver: { if $0 == .beforeSave { throw BookStoreRetirementFault.cleanup } })
+        let review = try await registry.prepareDeletion(source: source.basis, replacementSpaceID: nil)
+        await #expect(throws: BookStoreRetirementFault.cleanup) { try await registry.delete(review, at: Date()) }
+        let life = try SwiftDataLifeBookStore(
+            storeURL: folder.appending(path: NativeLocalBookStore.life.rawValue), spaceID: fixture.space)
+        let original = try await life.read()
+        #expect(try await life.save(original, expectedRevision: original.revision).revision == original.revision + 1)
+    }
+
     @Test("After a restart with deferred cleanup, the stores of the deleted book stay refused")
     func deferredCleanupKeepsTheBookRetiredAfterARestart() async throws {
         let fixture = try await NativeCaptureFixture.make()
