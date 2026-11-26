@@ -28,7 +28,18 @@
             Section {
                 routeRow(session, .off, title: "Off", detail: "Ask AI and cloud analysis are off.")
                 routeRow(session, .onDevice, title: "On this iPhone", detail: "Nothing leaves this iPhone.")
-                providerRows(session)
+                ForEach(NativeAIProvider.allCases, id: \.self) { provider in
+                    NavigationLink {
+                        if provider == .chatGPTPlan {
+                            ChatGPTPlanPage(session: session)
+                        } else {
+                            NativeAIRoutePage(session: session, provider: provider)
+                        }
+                    } label: {
+                        NativeAIRouteLabel(provider: provider, active: session.preferences.route == .cloud(provider))
+                    }
+                    .accessibilityIdentifier("native.ai.route.\(provider.rawValue)")
+                }
             } header: {
                 Text.shell("Analysis route")
             } footer: {
@@ -55,32 +66,13 @@
                     """)
             }
             Section {
-                NavigationLink {
-                    NativeAnalysisRunsPage()
-                } label: {
-                    Text.shell("Analysis runs")
-                }
-                .accessibilityIdentifier("native.ai.runs")
+                NavigationLink(destination: NativeAnalysisRunsPage()) { Text.shell("Analysis runs") }
+                    .accessibilityIdentifier("native.ai.runs")
             } header: {
                 Text.shell("History")
             }
             if session.storeUnavailable {
                 Text.shell("AI settings could not be saved. Try again.").foregroundStyle(.secondary)
-            }
-        }
-
-        private func providerRows(_ session: NativeAISettingsSession) -> some View {
-            ForEach(NativeAIProvider.allCases, id: \.self) { provider in
-                NavigationLink {
-                    if provider == .chatGPTPlan {
-                        ChatGPTPlanPage(session: session)
-                    } else {
-                        NativeAIRoutePage(session: session, provider: provider)
-                    }
-                } label: {
-                    NativeAIRouteLabel(provider: provider, active: session.preferences.route == .cloud(provider))
-                }
-                .accessibilityIdentifier("native.ai.route.\(provider.rawValue)")
             }
         }
 
@@ -291,6 +283,9 @@
             .autocorrectionDisabled()
             .textContentType(.password)
             .accessibilityIdentifier("native.ai.key.field")
+            Text.shell("This key will be sent to \(provider.apiHost) for verification.")
+                .font(.footnote)
+                .accessibilityIdentifier("native.ai.key.destination")
             Button {
                 Task {
                     if await session.connect(key: key, provider: provider) { key = ""; replacing = false }
@@ -408,6 +403,7 @@
         private static var messages: [NativeAIFailure: LocalizedStringKey] {
             [
                 .missingKey: "Add a key first.",
+                .keyProviderMismatch: "This key belongs to another provider. Check the selected provider.",
                 .keyRejected: "The provider did not accept the key. Check it and try again.",
                 .permissionDenied: "The provider did not accept the key. Check it and try again.",
                 .creditExhausted: "The credit of this account is used up. Add credit with the provider.",

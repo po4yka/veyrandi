@@ -22,9 +22,13 @@ public struct NativeAIModelCatalog: Hashable, Sendable, Codable {
     public static let freshness: TimeInterval = 7 * 24 * 60 * 60
     public let provider: NativeAIProvider
     public let models: [NativeAIModelDescriptor]
+    public let credentialHandle: UUID
     public let fetchedAt: Date
 
-    public init(provider: NativeAIProvider, models: [NativeAIModelDescriptor], fetchedAt: Date) {
+    public init(
+        provider: NativeAIProvider, models: [NativeAIModelDescriptor], fetchedAt: Date, credentialHandle: UUID
+    ) {
+        self.credentialHandle = credentialHandle
         self.provider = provider
         self.models = provider == .chatGPTPlan ? models : models.sorted { $0.id < $1.id }
         self.fetchedAt = fetchedAt

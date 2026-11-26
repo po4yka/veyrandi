@@ -5,9 +5,6 @@ import VeyrandiApplication
 @testable import VeyrandiIntegrations
 
 private let schema = NativeJSONSchema.object([.init("a", .array(.string))])
-private let request = NativeAIStructuredRequest(
-    model: "model-1", instructions: "Answer.", input: #"{"facts":[]}"#, schemaName: "answer", schema: schema,
-    maxOutputTokens: 512)
 private let keys: [NativeAIProvider: String] = [
     .openAI: "sk-test-1234", .anthropic: "sk-ant-5678", .openRouter: "sk-or-9012",
 ]
@@ -35,6 +32,9 @@ private func stream(
     let transport = FXScriptedTransport { _ in response }
     let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys(keys)) { _ in }
     let log = TextLog()
+    let request = NativeAIStructuredRequest(
+        model: provider == .openAI ? "gpt-6.1-terra" : "model-1", instructions: "Answer.", input: #"{"facts":[]}"#,
+        schemaName: "answer", schema: schema, maxOutputTokens: 512)
     let answer = try await client.generate(request, provider: provider) { await log.add($0) }
     let sent = try #require(await transport.recorded().first?.body)
     let body = try #require(try JSONSerialization.jsonObject(with: sent) as? [String: Any])

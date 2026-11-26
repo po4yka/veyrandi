@@ -50,6 +50,16 @@ extension NativeAIAdapter {
         return body
     }
 
+    func decodeModelList<T: Decodable>(_ type: T.Type, from response: SecureHTTPResponse) throws -> T {
+        guard (200..<300).contains(response.status) else {
+            throw failure(status: response.status, body: Self.object(response.data))
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        guard let page = try? decoder.decode(type, from: response.data) else { throw NativeAIFailure.invalidOutput }
+        return page
+    }
+
     static func suffix(_ key: String) -> String { String(key.suffix(4)) }
 
     static func text(_ value: Any?) -> String? {

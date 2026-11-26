@@ -19,7 +19,8 @@ private struct LockedKeys: NativeAIKeyStore {
     let error: any Error
     func key(for provider: NativeAIProvider, matching handle: UUID?) throws -> String? { throw error }
     func save(_ key: String, for provider: NativeAIProvider, handle: UUID) throws { throw error }
-    func remove(for provider: NativeAIProvider) throws { throw error }
+    func handles(for provider: NativeAIProvider) throws -> Set<UUID> { throw error }
+    func remove(for provider: NativeAIProvider, handle: UUID) throws { throw error }
 }
 
 private struct KeychainLocked: Error {}
@@ -128,7 +129,9 @@ struct NativeAIClientKeyTests {
     @Test func keyStoreFailureThatIsAProviderFailureIsKept() async {
         let (_, transport, _) = scripted([json([:])])
         let client = NativeAIClient(transport: transport, keys: LockedKeys(error: NativeAIFailure.keyRejected)) { _ in }
-        await #expect(throws: NativeAIFailure.keyRejected) { try await client.catalog(.anthropic, at: Date()) }
+        await #expect(throws: NativeAIFailure.keyRejected) {
+            try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date())
+        }
     }
 
     @Test(arguments: ["short", "sk-with space-1234", String(repeating: "k", count: 513)])
@@ -141,8 +144,34 @@ struct NativeAIClientKeyTests {
         #expect(await keys.key(for: .anthropic) == nil)
     }
 
+    @Test(arguments: [
+        (NativeAIProvider.anthropic, "sk-ant-fixture"), (.openAI, "sk-proj-fixture"),
+        (.openAI, "sk-svcacct-fixture"), (.openAI, "sk-admin-fixture"), (.openRouter, "sk-or-v1-fixture"),
+    ])
+    func knownForeignKeyNeverLeavesTheDevice(owner: NativeAIProvider, key: String) async {
+        for provider in NativeAIProvider.allCases where provider != owner {
+            let (client, transport, keys) = scripted([], keys: [:])
+            let rejection: NativeAIFailure = provider == .chatGPTPlan ? .permissionDenied : .keyProviderMismatch
+            await #expect(throws: rejection) {
+                try await client.connect(key: " " + key + " ", provider: provider, handle: UUID())
+            }
+            #expect(await transport.recorded().isEmpty)
+            #expect(await keys.key(for: provider) == nil)
+        }
+    }
+
+    @Test(arguments: [NativeAIProvider.openAI, .anthropic, .openRouter])
+    func unrecognizedFormatIsVerifiedOnlyAtTheDisplayedHost(provider: NativeAIProvider) async throws {
+        let (client, transport, _) = scripted([json([:], status: 401)], keys: [:])
+        await #expect(throws: NativeAIFailure.keyRejected) {
+            try await client.connect(key: "future-format-0042", provider: provider, handle: UUID())
+        }
+        #expect(await transport.recorded().map { $0.url.host() } == [provider.apiHost])
+    }
+
     @Test func acceptedAnthropicKeyIsCheckedWithAFreeModelRead() async throws {
-        let (client, transport, keys) = scripted([json(["data": [structured("claude-haiku-5-5")]])], keys: [:])
+        let (client, transport, keys) = scripted(
+            [json(["data": [structured("claude-haiku-5-5")], "has_more": false])], keys: [:])
         let facts = try await client.connect(key: "sk-ant-new-0042", provider: .anthropic, handle: UUID())
         #expect(facts == .init(suffix: "0042"))
         #expect(await keys.key(for: .anthropic) == "sk-ant-new-0042")
@@ -153,11 +182,13 @@ struct NativeAIClientKeyTests {
 
     @Test(arguments: [NativeAIProvider.openAI, .anthropic])
     func captureNeverSendsWithAReplacedOrRemovedKey(provider: NativeAIProvider) async throws {
-        let (client, transport, _) = scripted([json(["data": []]), json(["data": []]), json(["input_tokens": 11])])
+        let empty = provider == .openAI ? json(["object": "list", "data": []]) : json(["has_more": false, "data": []])
+        let (client, transport, _) = scripted([empty, empty, json(["input_tokens": 11])])
         let original = UUID(), replacement = UUID()
+        let model = try #require(provider.defaultModel)
         _ = try await client.connect(key: "sk-original-1234", provider: provider, handle: original)
         let stale = CloudCaptureExtractor(
-            service: client, provider: provider, model: "model", credentialHandle: original)
+            service: client, provider: provider, model: model, credentialHandle: original)
         _ = try await client.connect(key: "sk-replacement-1234", provider: provider, handle: replacement)
         let input = try NativeCaptureInput(
             source: .text, text: "Coffee 4.50", today: .init(year: 2026, month: 11, day: 23), localeIdentifier: "en_US")
@@ -165,25 +196,47 @@ struct NativeAIClientKeyTests {
         await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await stale.countInputTokens(input) }
         #expect(await transport.recorded().count == 2)
         let fresh = CloudCaptureExtractor(
-            service: client, provider: provider, model: "model", credentialHandle: replacement)
+            service: client, provider: provider, model: model, credentialHandle: replacement)
         #expect(try await fresh.countInputTokens(input) == 11)
-        try await client.removeKey(provider)
+        try await client.removeKey(provider, handle: replacement)
         await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await fresh.extract(input) }
         await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await fresh.countInputTokens(input) }
         #expect(await transport.recorded().count == 3)
+    }
+
+    @Test(arguments: [NativeAIProvider.openAI, .anthropic])
+    func malformedModelListsCannotReplaceAKeyOrBecomeACatalog(provider: NativeAIProvider) async {
+        let envelope: [String: Any] = provider == .openAI ? ["object": "list"] : ["has_more": false]
+        let invalidPages = [
+            SecureHTTPResponse(status: 200, data: Data("<html>".utf8)),
+            json(envelope), json(envelope.merging(["data": ["invalid"]]) { $1 }),
+            json(envelope.merging(["data": [["id": "valid"], ["display_name": "Missing ID"]]]) { $1 }),
+        ]
+        for page in invalidPages {
+            let (client, _, keys) = scripted([page, page], keys: [provider: "sk-original-1234"])
+            await #expect(throws: NativeAIFailure.invalidOutput) {
+                try await client.connect(key: "test-key-2", provider: provider, handle: UUID())
+            }
+            #expect(await keys.key(for: provider) == "sk-original-1234")
+            await #expect(throws: NativeAIFailure.invalidOutput) {
+                try await client.catalog(provider, handle: testAIKeyHandle, at: Date())
+            }
+        }
     }
 
     @Test func accountReadsTheStoredKeyAndNeverRetries() async throws {
         let (client, transport, _) = scripted([json([:], status: 529)])
         await #expect(throws: NativeAIFailure.overloaded) { try await client.account(.anthropic) }
         #expect(await transport.recorded().count == 1)
-        let (ready, _, _) = scripted([json(["data": []])])
+        let (ready, _, _) = scripted([json(["has_more": false, "data": []])])
         #expect(try await ready.account(.anthropic) == .init(suffix: "5678"))
     }
 
     @Test func removedKeyIsNoLongerSent() async throws {
         let (client, transport, keys) = scripted([json([:])])
-        try await client.removeKey(.anthropic)
+        let handle = UUID()
+        await keys.save("sk-ant-current-key", for: .anthropic, handle: handle)
+        try await client.removeKey(.anthropic, handle: handle)
         #expect(await keys.key(for: .anthropic) == nil)
         await #expect(throws: NativeAIFailure.missingKey) { try await client.account(.anthropic) }
         #expect(await transport.recorded().isEmpty)
@@ -199,7 +252,7 @@ struct NativeAIClientCatalogPagingTests {
         ])
         let (client, transport, _) = scripted([first, second])
         let instant = Date(timeIntervalSince1970: 1_793_664_000)
-        let catalog = try await client.catalog(.anthropic, at: instant)
+        let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: instant)
         #expect(catalog.models.map(\.id) == ["claude-haiku-5-5", "claude-sonnet-5-5"])
         #expect(catalog.provider == .anthropic && catalog.fetchedAt == instant)
         let requests = await transport.recorded()
@@ -216,7 +269,7 @@ struct NativeAIClientCatalogPagingTests {
         }
         let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"])) { _ in
         }
-        let catalog = try await client.catalog(.anthropic, at: Date(timeIntervalSince1970: 0))
+        let catalog = try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date(timeIntervalSince1970: 0))
         #expect(catalog.models.count == 10)
         #expect(await transport.recorded().count == 10)
     }
@@ -270,30 +323,30 @@ struct AnthropicMessagesAdapterBehaviorTests {
         }
     }
 
-    @Test func catalogWithoutDataOrMoreHasNoModelsAndNoNextPage() throws {
-        let page = try adapter.parseCatalog(json(["has_more": false, "last_id": "claude-2"]))
-        #expect(page.models.isEmpty && page.next == nil)
+    @Test func retiredModelsAreFiltered() throws {
         let retired = try adapter.parseCatalog(
             json([
                 "data": [
                     [
                         "id": "claude-3", "lifecycle": "retired",
                         "capabilities": ["structured_outputs": ["supported": true]],
-                    ],
-                    ["capabilities": ["structured_outputs": ["supported": true]]],
-                ]
+                    ]
+                ],
+                "has_more": false,
             ]))
-        #expect(retired.models.isEmpty)
+        #expect(retired.models.isEmpty && retired.next == nil)
     }
 
     @Test func listedModelWithoutANameUsesItsIdentifier() throws {
-        let page = try adapter.parseCatalog(json(["data": [structured("claude-mythos-5-1")]]))
+        let page = try adapter.parseCatalog(json(["has_more": false, "data": [structured("claude-mythos-5-1")]]))
         let model = try #require(page.models.first)
         #expect(model.displayName == "claude-mythos-5-1" && model.contextTokens == nil && model.requiresRetention)
     }
 
     @Test func accountCheckShowsOnlyTheKeyEndAndFailsOnRejection() throws {
-        #expect(try adapter.parseAccount(json([:]), key: "sk-ant-abcdef") == .init(suffix: "cdef"))
+        #expect(
+            try adapter.parseAccount(json(["data": [], "has_more": false]), key: "sk-ant-abcdef")
+                == .init(suffix: "cdef"))
         #expect(throws: NativeAIFailure.permissionDenied) {
             try adapter.parseAccount(json([:], status: 403), key: "sk-ant-abcdef")
         }

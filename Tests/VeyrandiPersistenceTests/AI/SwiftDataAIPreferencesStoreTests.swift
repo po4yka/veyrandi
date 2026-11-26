@@ -61,16 +61,27 @@ struct SwiftDataAIPreferencesStoreTests {
         #expect(try await store.hold(estimate, provider: .openAI, month: month, limit: limit))
     }
 
-    @Test func catalogsAreStoredPerProvider() async throws {
+    @Test func onlyTheCurrentCredentialCanReadAndReplaceItsCatalog() async throws {
         let (store, folder) = try store()
         defer { try? FileManager.default.removeItem(at: folder) }
+        let credential = NativeAICredentialStatus(suffix: "1234", origin: .pasted, validatedAt: Date())
+        var saved = try await store.save(.init(credentials: [.anthropic: credential]), expectedRevision: .initial)
         let catalog = NativeAIModelCatalog(
             provider: .anthropic, models: [.init(id: "claude-haiku-5-5", displayName: "Claude Haiku 5.5")],
-            fetchedAt: Date(timeIntervalSince1970: 0))
+            fetchedAt: Date(timeIntervalSince1970: 0), credentialHandle: credential.handle)
         try await store.saveCatalog(catalog)
-        #expect(try await store.catalog(for: .anthropic) == catalog)
-        #expect(try await store.catalog(for: .openAI) == nil)
+        #expect(try await store.catalog(for: .anthropic, matching: credential.handle) == catalog)
+        #expect(try await store.catalog(for: .openAI, matching: credential.handle) == nil)
         #expect(catalog.isStale(at: Date(timeIntervalSince1970: 8 * 24 * 3600)))
+        let replacement = NativeAICredentialStatus(suffix: "1234", origin: .pasted, validatedAt: Date())
+        saved.credentials[.anthropic] = replacement
+        _ = try await store.save(saved, expectedRevision: saved.revision)
+        #expect(try await store.catalog(for: .anthropic, matching: credential.handle) == nil)
+        let fresh = NativeAIModelCatalog(
+            provider: .anthropic, models: [], fetchedAt: Date(), credentialHandle: replacement.handle)
+        try await store.saveCatalog(fresh)
+        await #expect(throws: DomainValidationError.conflict) { try await store.saveCatalog(catalog) }
+        #expect(try await store.catalog(for: .anthropic, matching: replacement.handle) == fresh)
     }
 
     @Test func usageTotalsAddUpPerProviderAndMonthWithExactCharges() async throws {

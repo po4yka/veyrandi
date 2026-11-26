@@ -35,8 +35,10 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         try gate.criticalSection.withLock { _ in
             try Task.checkCancellation()
             let context = makeContext()
-            let row = try row(Self.preferencesID, in: context)
-            let current = try row.map { try JSONDecoder().decode(AIWirePreferences.self, from: $0.contents).value() }
+            let preferencesRow = try row(Self.preferencesID, in: context)
+            let current = try preferencesRow.map {
+                try JSONDecoder().decode(AIWirePreferences.self, from: $0.contents).value()
+            }
             guard value.revision == expectedRevision, (current?.revision ?? .initial) == expectedRevision else {
                 throw DomainValidationError.conflict
             }
@@ -44,8 +46,12 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
             let wire = AIWirePreferences(accepted)
             _ = try wire.value()
             let bytes = try JSONEncoder().encode(wire)
-            if let row {
-                row.contents = bytes
+            for provider in NativeAIProvider.allCases
+            where current?.credentials[provider]?.handle != accepted.credentials[provider]?.handle {
+                if let catalogRow = try row(Self.catalogID(provider), in: context) { context.delete(catalogRow) }
+            }
+            if let preferencesRow {
+                preferencesRow.contents = bytes
             } else {
                 context.insert(StoredAIPreferences(id: Self.preferencesID, contents: bytes))
             }
@@ -54,18 +60,25 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         }
     }
 
-    public func catalog(for provider: NativeAIProvider) async throws -> NativeAIModelCatalog? {
+    public func catalog(for provider: NativeAIProvider, matching handle: UUID?) async throws -> NativeAIModelCatalog? {
         try gate.criticalSection.withLock { _ in
             guard let row = try row(Self.catalogID(provider), in: makeContext()) else { return nil }
             let catalog = try JSONDecoder().decode(NativeAIModelCatalog.self, from: row.contents)
             guard catalog.provider == provider else { throw LedgerPersistenceError.invalidArchive }
-            return catalog
+            return catalog.credentialHandle == handle ? catalog : nil
         }
     }
 
     public func saveCatalog(_ catalog: NativeAIModelCatalog) async throws {
         try gate.criticalSection.withLock { _ in
             let context = makeContext()
+            let preferenceRow = try row(Self.preferencesID, in: context)
+            let current = try preferenceRow.map {
+                try JSONDecoder().decode(AIWirePreferences.self, from: $0.contents).value()
+            }
+            guard current?.credentials[catalog.provider]?.handle == catalog.credentialHandle else {
+                throw DomainValidationError.conflict
+            }
             let bytes = try JSONEncoder().encode(catalog)
             if let row = try row(Self.catalogID(catalog.provider), in: context) {
                 row.contents = bytes

@@ -25,7 +25,7 @@ public actor NativeAIClient: NativeAIService {
         self.transport = transport; self.keys = keys; self.sleep = sleep
     }
 
-    public static func live(keys: any NativeAIKeyStore = NativeAIKeychain()) throws -> NativeAIClient {
+    public static func live(keys: any NativeAIKeyStore) throws -> NativeAIClient {
         NativeAIClient(
             transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys,
             plan: try livePlan.get()
@@ -102,7 +102,7 @@ public actor NativeAIClient: NativeAIService {
     {
         guard provider != .chatGPTPlan else { throw NativeAIFailure.permissionDenied }
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
+        try Self.validate(key, for: provider)
         let adapter = Self.adapter(provider)
         let facts = try adapter.parseAccount(
             await send(adapter.accountRequest(key: key), adapter: adapter, retry: false), key: key)
@@ -117,11 +117,19 @@ public actor NativeAIClient: NativeAIService {
             await send(adapter.accountRequest(key: key), adapter: adapter, retry: false), key: key)
     }
 
-    public func removeKey(_ provider: NativeAIProvider) async throws { try await keys.remove(for: provider) }
+    public func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID> {
+        try await keys.handles(for: provider)
+    }
 
-    public func catalog(_ provider: NativeAIProvider, at instant: Date) async throws -> NativeAIModelCatalog {
+    public func removeKey(_ provider: NativeAIProvider, handle: UUID) async throws {
+        try await keys.remove(for: provider, handle: handle)
+    }
+
+    public func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws
+        -> NativeAIModelCatalog
+    {
         let adapter = Self.adapter(provider)
-        let key = try await storedKey(provider)
+        let key = try await storedKey(provider, matching: handle)
         var models: [NativeAIModelDescriptor] = []
         var cursor: String?
         for _ in 0..<Self.catalogPageLimit {
@@ -132,7 +140,9 @@ public actor NativeAIClient: NativeAIService {
             cursor = next
         }
         var seen = Set<String>()
-        return .init(provider: provider, models: models.filter { seen.insert($0.id).inserted }, fetchedAt: instant)
+        return .init(
+            provider: provider, models: models.filter { seen.insert($0.id).inserted }, fetchedAt: instant,
+            credentialHandle: handle)
     }
 
     public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws
@@ -142,10 +152,26 @@ public actor NativeAIClient: NativeAIService {
         let response = try await send(
             adapter.exchangeRequest(code: code, verifier: verifier), adapter: adapter, retry: false, checked: false)
         let key = try adapter.parseExchange(response)
+        try Self.validate(key, for: .openRouter)
         try await keys.save(key, for: .openRouter, handle: handle)
         let account = try? await send(adapter.accountRequest(key: key), adapter: adapter, retry: false)
         return account.flatMap { try? adapter.parseAccount($0, key: key) }
             ?? .init(suffix: OpenRouterChatAdapter.suffix(key))
+    }
+
+    private static func validate(_ key: String, for provider: NativeAIProvider) throws {
+        guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }
+        let owner: NativeAIProvider
+        if key.hasPrefix("sk-ant-") {
+            owner = .anthropic
+        } else if key.hasPrefix("sk-or-") {
+            owner = .openRouter
+        } else if ["sk-proj-", "sk-svcacct-", "sk-admin-"].contains(where: key.hasPrefix) {
+            owner = .openAI
+        } else {
+            return
+        }
+        guard provider == owner else { throw NativeAIFailure.keyProviderMismatch }
     }
 
     private func storedKey(_ provider: NativeAIProvider, matching handle: UUID? = nil) async throws -> String {
@@ -160,6 +186,9 @@ public actor NativeAIClient: NativeAIService {
         return stored
     }
 
+}
+
+extension NativeAIClient {
     private func send(
         _ request: SecureHTTPRequest, adapter: any NativeAIAdapter, retry: Bool, checked: Bool = true,
         received: (@Sendable (Data) -> Void)? = nil

@@ -55482,6 +55482,40 @@
         }
       }
     },
+    "This key belongs to another provider. Check the selected provider." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key belongs to another provider. Check the selected provider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это ключ другого провайдера. Проверьте, какого провайдера вы выбрали."
+          }
+        }
+      }
+    },
+    "This key will be sent to %@ for verification." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key will be sent to %@ for verification."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для проверки ключ будет отправлен на %@."
+          }
+        }
+      }
+    },
     "This license could not be opened." : {
       "extractionState" : "manual",
       "localizations" : {

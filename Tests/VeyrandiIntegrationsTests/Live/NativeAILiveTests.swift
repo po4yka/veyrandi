@@ -68,7 +68,7 @@ import Testing
             NativeAILive.check(selection)
             let usage = try #require(selection.usage, "The provider reported no usage")
             #expect((usage.inputTokens ?? 0) > 0 && (usage.outputTokens ?? 0) > 0)
-            let catalog = try await client.catalog(live.provider, at: Date())
+            let catalog = try await client.catalog(live.provider, handle: handle, at: Date())
             #expect(catalog.models.contains { $0.id == live.model }, "The live catalog lists the model")
             if live.provider.countsTokens {
                 let request = NativeAIStructuredRequest(

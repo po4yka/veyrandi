@@ -88,7 +88,8 @@ struct ChatGPTPlanTests {
         }
         let session = ChatGPTPlanSession(transport: network, vault: storage)
         let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: session) { _ in }
-        let catalog = try await client.catalog(.chatGPTPlan, at: Date())
+        let catalog = try await client.catalog(.chatGPTPlan, handle: record.handle, at: Date())
+        #expect(catalog.credentialHandle == record.handle)
         let model = try #require(catalog.models.first)
         let request = NativeAIStructuredRequest(
             model: model.id, instructions: "Use the facts.", input: "Reviewed facts",

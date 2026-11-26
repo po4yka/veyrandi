@@ -129,6 +129,13 @@ struct NativeStoreConfiguration: Sendable {
     static func discardDemonstration(beside personal: Self) async throws {
         let root = demonstrationRoot(beside: personal)
         guard FileManager.default.fileExists(atPath: root.path) else { return }
+        let example = try demonstration(beside: personal)
+        let keys = NativeAIKeychain(namespace: example.isolatedNamespace) { _ in nil }
+        for provider in NativeAIProvider.allCases {
+            for handle in try await keys.handles(for: provider) {
+                try await keys.remove(for: provider, handle: handle)
+            }
+        }
         try FileManager.default.removeItem(at: root)
     }
 
