@@ -1,8 +1,9 @@
 # Storage and sync
 
-Status: local SwiftData ledger acceptance is implemented and tested. Personal
-iCloud sync of the ledger is implemented and tested with synthetic devices; it is
-not observed on real devices yet. Shared-write behavior remains proposed.
+The app stores financial records in SwiftData and syncs them through encrypted
+CloudKit records. Local tests exercise personal sync, shared-book permissions,
+conflicts and recovery with synthetic devices. A live exchange between two
+Apple accounts still needs device verification.
 The [product decisions](../product-decisions.md) and
 [security and recovery contract](security-and-recovery.md) set the accepted scope.
 
@@ -100,10 +101,11 @@ Backups state their space, record, settings, and attachment coverage. Validate
 the complete current-format input and preview effects before a restore command.
 Keep backup recovery separate from synchronization and provider reconnection.
 An unavailable attachment leaves the financial record readable with a clear gap.
-Synchronization requires application-level encryption of financial contents and
-attachments before upload, independent of Advanced Data Protection. Key grants,
-device authorization and user-held recovery follow [security and recovery](security-and-recovery.md).
-That requirement is accepted; no implemented encryption guarantee is claimed.
+The app encrypts ledger commands, Life data and attachments before upload.
+Attachment lists carry metadata. The app fetches the encrypted body when a person
+opens the attachment. Overview and Purchases use the person's private database.
+Key grants, device authorization and user-held recovery follow
+[security and recovery](security-and-recovery.md).
 
 Retention and deletion are scoped policies with authority checks. A local reset,
 uninstall, sync opt-out, or participant removal is not proof that cloud records,
