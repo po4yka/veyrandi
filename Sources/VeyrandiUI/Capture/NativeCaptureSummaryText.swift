@@ -12,7 +12,7 @@ struct NativeCaptureSummaryText {
         let text = Localizer(locale: locale)
         guard !summary.entries.isEmpty else {
             var empty = AttributedString(text("No drafts left."))
-            empty.foregroundColor = .secondary
+            empty.foregroundColor = Lumen.secondaryInk
             return empty
         }
         var result = connective(countPhrase(text) + ": ")
@@ -69,7 +69,7 @@ struct NativeCaptureSummaryText {
 
     private func connective(_ value: String) -> AttributedString {
         var span = AttributedString(value)
-        span.foregroundColor = .secondary
+        span.foregroundColor = Lumen.secondaryInk
         return span
     }
 
@@ -87,7 +87,7 @@ struct NativeCaptureSummaryText {
             guard let range = rest.range(of: token) else { continue }
             if range.lowerBound > rest.startIndex {
                 var glue = AttributedString(String(rest[rest.startIndex..<range.lowerBound]))
-                glue.foregroundColor = .secondary
+                glue.foregroundColor = Lumen.secondaryInk
                 result.append(glue)
             }
             result.append(parts[index])

@@ -19,7 +19,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     ruleSection
                     changeSection
                     if failed { Text.shell("Check the amount, the currency, and the category.") }

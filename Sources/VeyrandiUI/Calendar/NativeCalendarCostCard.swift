@@ -47,7 +47,7 @@
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Localizer(locale: locale)("Subscriptions in \(monthName)"))
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                         OverviewAmount(money: cost.isComplete ? cost.total : nil, prominent: true)
                             .accessibilityIdentifier("native.calendar.cost.total")
                     }
@@ -68,7 +68,7 @@
                         NativePlannedAmountRow {
                             Text(verbatim: hidden ? Localizer(locale: locale)("Subscription") : gap.name)
                         } amount: {
-                            Text.shell("No price").foregroundStyle(.secondary)
+                            Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -81,7 +81,7 @@
             NativePlannedAmountRow {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: hidden ? Localizer(locale: locale)("Subscription") : row.name)
-                    Text(verbatim: rowDetail(row)).font(.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: rowDetail(row)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             } amount: {
                 OverviewAmount(money: row.amount)
@@ -108,14 +108,14 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Next 12 months").font(.subheadline).foregroundStyle(.secondary)
+                    Text.shell("Next 12 months").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                     OverviewAmount(money: plan.isComplete ? plan.total : nil)
                         .accessibilityIdentifier("native.calendar.forecast.total")
-                    Text(verbatim: text.caption(plan)).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: text.caption(plan)).font(.caption).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)
                 if hidden {
-                    Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(.secondary)
+                    Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 } else if plan.isComplete {
                     NativeSubscriptionPlanReadout(plan: plan, mode: .month, month: month, subscription: nil)
                     NativeRadialPlanChart(
@@ -124,7 +124,7 @@
                         summary: text.summary(plan, mode: .month))
                 } else {
                     Text.shell("Some planned charges have no price. The plot and the total need every price.")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .accessibilityElement(children: .contain)

@@ -20,7 +20,7 @@
         private var list: NativeShoppingList? { life?.book?.shoppingLists.first { $0.id == listID } }
 
         var body: some View {
-            List {
+            LumenList {
                 if let list {
                     NativeShoppingEstimateSection(list: list)
                     if let pending = list.pendingCheckout { pendingSection(pending) }

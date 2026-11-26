@@ -12,7 +12,7 @@
         @State private var order: NativeCatalogOrderRoute?
 
         var body: some View {
-            List {
+            LumenList {
                 Section {
                     Text(verbatim: state.space.name)
                 }

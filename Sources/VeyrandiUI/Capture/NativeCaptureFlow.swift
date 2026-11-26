@@ -157,7 +157,7 @@
                 } icon: {
                     Image(systemName: NativeDataPath.cloud.symbol)
                 }
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.capture.path.cloud")
             } else {
                 Label {
@@ -165,7 +165,7 @@
                 } icon: {
                     Image(systemName: NativeDataPath.device.symbol)
                 }
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.capture.path.device")
             }
         }
@@ -193,7 +193,7 @@
         var body: some View {
             if let failure {
                 Text.shell(message(failure))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.capture.failure")
             }
         }

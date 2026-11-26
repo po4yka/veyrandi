@@ -20,7 +20,7 @@
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
 
         var body: some View {
-            List {
+            LumenList {
                 if let habit, let today {
                     let summary = ledger.financialRead.flatMap {
                         try? NativeHabitRecords.summary(habit, read: $0, cutoff: today)
@@ -69,6 +69,7 @@
         private func count(_ title: LocalizedStringKey, _ value: Int?, id: String) -> some View {
             LabeledContent {
                 Text(verbatim: value.map { $0.formatted(.number.locale(locale)) } ?? "\u{2014}").monospacedDigit()
+                    .foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell(title)
             }
@@ -85,7 +86,7 @@
                         sheet = .slot(slot)
                     } label: {
                         LabeledContent {
-                            Text.shell(Self.title(habit.outcome(on: slot)))
+                            Text.shell(Self.title(habit.outcome(on: slot))).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: NativeLifeFormat.day(slot))
                         }

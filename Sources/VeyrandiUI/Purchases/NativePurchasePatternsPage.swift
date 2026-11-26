@@ -16,15 +16,12 @@
         @State private var invalid = false
 
         var body: some View {
-            List {
-                Group {
-                    leadSection
-                    groupsSection
-                    smallSection
-                    settingsSection
-                    tiersSection
-                }
-                .lumenListRows()
+            LumenList {
+                leadSection
+                groupsSection
+                smallSection
+                settingsSection
+                tiersSection
             }
             .navigationTitle(Text.shell("Spending patterns"))
             .toolbarTitleDisplayMode(.inline)

@@ -48,7 +48,7 @@
             Group {
                 if hidden {
                     LabeledContent {
-                        Text.shell("Amounts are hidden")
+                        Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Category")
                     }
@@ -78,7 +78,7 @@
                         Text.shell(
                             "The original category is archived. Keep it for this record or choose an active category."
                         )
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.entry.category.archived")
                     }
                 }

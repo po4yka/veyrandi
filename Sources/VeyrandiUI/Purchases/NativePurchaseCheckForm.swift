@@ -64,7 +64,7 @@
         var body: some View {
             let check = self.check
             NavigationStack {
-                Form {
+                LumenForm {
                     inputSection
                     NativePartsSection(enabled: $inParts, fields: $parts)
                     if let check {

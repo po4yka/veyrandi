@@ -17,14 +17,14 @@
         }
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     ForEach($rows) { $row in
                         HStack {
                             TextField(text: $row.from) { Text.shell("Price from") }
                                 .keyboardType(.decimalPad)
                                 .accessibilityIdentifier("native.purchases.tiers.from")
-                            Text(verbatim: currency.code).foregroundStyle(.secondary)
+                            Text(verbatim: currency.code).foregroundStyle(Lumen.secondaryInk)
                             Stepper(value: $row.days, in: 1...365) { Text.shell("\(row.days) days") }
                                 .fixedSize()
                                 .accessibilityIdentifier("native.purchases.tiers.days")

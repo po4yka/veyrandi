@@ -12,7 +12,7 @@
         private var catalog: NativeAIModelCatalog? { session.catalogs[provider] }
 
         var body: some View {
-            Form {
+            LumenForm {
                 capabilitySection
                 NativeAIRecipientSection(provider: provider, model: model.id, retainsData: model.requiresRetention)
                 useSection
@@ -26,13 +26,13 @@
             Section {
                 if model.displayName != model.id {
                     LabeledContent {
-                        Text(verbatim: model.id)
+                        Text(verbatim: model.id).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Model")
                     }
                 }
                 LabeledContent {
-                    Text.shell("Supported")
+                    Text.shell("Supported").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Structured output")
                 }
@@ -99,13 +99,13 @@
         var body: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: provider.name)
+                    Text(verbatim: provider.name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Recipient")
                 }
                 if let author = model.flatMap({ provider.upstreamAuthor(model: $0) }) {
                     LabeledContent {
-                        Text(verbatim: author)
+                        Text(verbatim: author).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Model provider")
                     }
@@ -113,6 +113,7 @@
                 }
                 LabeledContent {
                     Text.shell(provider == .openRouter ? "Your OpenRouter account" : "Your API account")
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Paid by")
                 }

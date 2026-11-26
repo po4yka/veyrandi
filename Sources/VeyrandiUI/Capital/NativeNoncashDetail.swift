@@ -17,11 +17,11 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 if let position, let day = NativeFinancialDay.current(referenceDate) {
                     content(position, day: day)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").lumenOpenRows()
                 }
             }
             .navigationTitle(Text(verbatim: hidden ? "" : position?.definition.name ?? ""))
@@ -99,7 +99,7 @@
                             OverviewAmount(money: value.value)
                         }
                         Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : value.source)
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         if value == current {
                             Text.shell("Current valuation").font(.footnote.weight(.semibold))
                         } else if position.replaced(value) {
@@ -139,7 +139,7 @@
             Text.shell(value.definition.direction == .asset ? "Asset" : "Liability")
             LabeledContent {
                 Text(verbatim: NativePortfolioText.percent(value.definition.ownership, locale: locale))
-                    .monospacedDigit()
+                    .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Ownership")
             }
@@ -162,13 +162,14 @@
                 .accessibilityIdentifier("native.noncash.review.value")
                 if let date = NativeFinancialDay.display(latest.date) {
                     LabeledContent {
-                        Text(date, format: .dateTime.day().month().year())
+                        Text(date, format: .dateTime.day().month().year()).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Date")
                     }
                 }
                 LabeledContent {
                     Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : latest.source)
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Source")
                 }

@@ -17,13 +17,13 @@
         private var value: Decimal? { NativeAILimit.parse(text) }
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     TextField(text: $text, prompt: Text.shell("No limit")) { Text.shell("Limit in US dollars") }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.ai.limit.field")
                     LabeledContent {
-                        Text(verbatim: dollars(session.monthSpentUSD))
+                        Text(verbatim: dollars(session.monthSpentUSD)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Counted this month")
                     }

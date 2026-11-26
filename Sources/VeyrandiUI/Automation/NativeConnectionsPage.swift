@@ -6,7 +6,7 @@
         @Environment(\.nativePurchases) private var purchases
 
         var body: some View {
-            Form {
+            LumenForm {
                 capture
                 Section {
                     NavigationLink {
@@ -62,7 +62,7 @@
                 }
                 .accessibilityIdentifier("native.connections.messages")
                 LabeledContent {
-                    Text.shell("On")
+                    Text.shell("On").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Share sheet")
                 }

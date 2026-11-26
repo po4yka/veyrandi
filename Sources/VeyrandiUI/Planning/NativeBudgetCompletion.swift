@@ -14,7 +14,7 @@
         @Environment(\.locale) private var displayLocale
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     Text.shell("Budget saved").accessibilityIdentifier("native.budget.saved")
                     if let plan = acceptedPlan { summary(plan) }
@@ -48,13 +48,14 @@
                 LabeledContent {
                     Text(
                         verbatim: NativePlanningOwnerLabel.text(
-                            plan.budget.definition.name, kind: .budget, hidden: hidden, locale: displayLocale))
+                            plan.budget.definition.name, kind: .budget, hidden: hidden, locale: displayLocale)
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Name")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.saved.name")
                 LabeledContent {
-                    Text(verbatim: plan.budget.definition.currency.code)
+                    Text(verbatim: plan.budget.definition.currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Currency")
                 }

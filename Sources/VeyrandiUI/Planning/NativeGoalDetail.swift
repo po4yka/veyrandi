@@ -22,34 +22,30 @@
         }
 
         var body: some View {
-            List {
-                Group {
-                    if let source {
-                        terms(source)
-                        progress
-                        if source.goal.metadata.state.isActive {
-                            NativeOwnerImageSection(owner: .goal(source.goal.id), image: source.goal.image)
-                        }
-                        if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
-                            Section {
-                                Button {
-                                    open(source)
-                                } label: {
-                                    Text.shell("Assign cash")
-                                }
-                                .accessibilityIdentifier("native.goal.assign").nativeWriteControl()
-                            }
-                            NativeGoalContributionSection(source: source) { amount, month in
-                                open(source, amount: amount, month: month)
-                            }
-                        }
-                    } else {
-                        Text.shell("Unavailable").foregroundStyle(Color.primary)
+            LumenList {
+                if let source {
+                    terms(source)
+                    progress
+                    if source.goal.metadata.state.isActive {
+                        NativeOwnerImageSection(owner: .goal(source.goal.id), image: source.goal.image)
                     }
+                    if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
+                        Section {
+                            Button {
+                                open(source)
+                            } label: {
+                                Text.shell("Assign cash")
+                            }
+                            .accessibilityIdentifier("native.goal.assign").nativeWriteControl()
+                        }
+                        NativeGoalContributionSection(source: source) { amount, month in
+                            open(source, amount: amount, month: month)
+                        }
+                    }
+                } else {
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
-                .lumenListRows()
             }
-            .lumenPage()
             .accessibilityIdentifier("native.goal.detail")
             .navigationTitle(
                 Text(

@@ -42,7 +42,7 @@
             }
             if let source = quote.source {
                 LabeledContent {
-                    Text(verbatim: source)
+                    Text(verbatim: source).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Source")
                 }
@@ -61,7 +61,8 @@
             }
             if let confidence = quote.confidence {
                 LabeledContent {
-                    Text.shell(LocalizedStringKey(NativePlanText.confidence(confidence)))
+                    Text.shell(LocalizedStringKey(NativePlanText.confidence(confidence))).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Confidence")
                 }
@@ -69,7 +70,8 @@
             }
             if plan.priority != .normal {
                 LabeledContent {
-                    Text.shell(LocalizedStringKey(NativePlanText.priority(plan.priority)))
+                    Text.shell(LocalizedStringKey(NativePlanText.priority(plan.priority))).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Priority")
                 }
@@ -192,7 +194,7 @@
             if let value = cost.cash { NativePlanFigureRow(title: "Estimated", value: value, id: "estimated") }
             if !cost.complete {
                 Text.shell("Partial: a price or a rate is missing.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.plan.partial")
             }
         }

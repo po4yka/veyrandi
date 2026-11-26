@@ -33,7 +33,7 @@
                             periodRows(plan)
                             NativeBudgetRemoveSection(budgetID: budgetID)
                         } else {
-                            Text.shell("Unavailable").foregroundStyle(Color.primary)
+                            Text.shell("Unavailable").foregroundStyle(Color.primary).lumenOpenRows()
                         }
                     }
                     .lumenListRows()

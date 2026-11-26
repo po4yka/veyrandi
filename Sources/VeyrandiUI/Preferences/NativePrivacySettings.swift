@@ -37,14 +37,14 @@
                     Text.shell(
                         "Restarting the app always locks it. System authentication restores your page and draft."
                     )
-                    .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     .announcesAuthenticationStatus(session.status)
                     NativeAuthenticationStatus(status: session.status)
                         .accessibilityIdentifier("native.settings.authenticationStatus")
                 }
             } footer: {
                 Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
-                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                    .foregroundStyle(Lumen.secondaryInk)
             }
             Section {
                 NavigationLink {

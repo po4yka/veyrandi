@@ -58,7 +58,8 @@
                 NativeRateFeedPage()
             } label: {
                 LabeledContent {
-                    Text.shell(value.feed.map { LocalizedStringKey($0.provenance) } ?? "Off")
+                    Text.shell(value.feed.map { LocalizedStringKey($0.provenance) } ?? "Off").foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Rate feed")
                 }
@@ -168,7 +169,7 @@
                         Text(day, format: .dateTime.year().month().day())
                     }
                 }
-                .font(.caption).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                .font(.caption).foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
         }
@@ -181,12 +182,12 @@
     private struct NativeManualRateHistory: View {
         let value: NativeCurrencyPreferences
         var body: some View {
-            List {
+            LumenList {
                 ForEach(value.facts, id: \.basis.id) { fact in
                     VStack(alignment: .leading, spacing: 6) {
                         NativeManualRateSummary(basis: fact.basis)
                         Text.shell(value.activeRates.contains(fact.basis) ? "Active" : "Replaced")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             }

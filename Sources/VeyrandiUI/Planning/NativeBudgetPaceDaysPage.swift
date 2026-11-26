@@ -45,9 +45,14 @@
                 switch phase {
                 case .loaded(let pace): NativeBudgetPaceDaysList(pace: pace)
                 case .loading: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-                case .unavailable: List { Text.shell("Unavailable") }
+                case .unavailable:
+                    List {
+                        Group { Text.shell("Unavailable") }
+                            .lumenOpenRows()
+                    }
                 }
             }
+            .lumenPage()
             .navigationTitle(Text.shell("Cumulative spending")).toolbarTitleDisplayMode(.inline)
             .task(
                 id: LoadKey(

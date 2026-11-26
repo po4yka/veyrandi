@@ -166,15 +166,18 @@
         var body: some View {
             List {
                 if hidden {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").lumenOpenRows()
                 } else if spendingDays.isEmpty {
-                    Text.shell("No spending in this period")
+                    Text.shell("No spending in this period").lumenOpenRows()
                 } else {
-                    Section {
-                        ForEach(spendingDays) { day in row(day) }
-                    } header: {
-                        Text(verbatim: OverviewPresentation.period(pace.period, locale: locale))
+                    Group {
+                        Section {
+                            ForEach(spendingDays) { day in row(day) }
+                        } header: {
+                            Text(verbatim: OverviewPresentation.period(pace.period, locale: locale))
+                        }
                     }
+                    .lumenListRows()
                 }
             }
             .navigationTitle(Text.shell("Cumulative spending")).toolbarTitleDisplayMode(.inline)

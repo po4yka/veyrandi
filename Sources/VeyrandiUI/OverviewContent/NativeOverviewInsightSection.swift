@@ -15,7 +15,7 @@
         @Environment(\.colorSchemeContrast) private var contrast
         @State private var creating = false
         private var enabledInk: AnyShapeStyle {
-            content?.value == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(ShellTint.ink(for: palette))
+            content?.value == nil ? AnyShapeStyle(Lumen.secondaryInk) : AnyShapeStyle(ShellTint.ink(for: palette))
         }
         private var buttonShape: ButtonBorderShape {
             textSize.isAccessibilitySize ? .roundedRectangle(radius: Lumen.innerRadius) : .capsule
@@ -257,24 +257,21 @@
         @State private var removalRevision: Revision?
         @State private var failed = false
         var body: some View {
-            List {
-                Group {
-                    if let value = content?.value, let work = value.workInsight {
-                        Section { NativeOverviewWorkValues(work: work, sentence: true) }
-                        basis(work)
-                        Button(role: .destructive) {
-                            removalRevision = value.revision
-                            removing = true
-                        } label: {
-                            Text.shell("Remove insight")
-                        }
-                        .accessibilityIdentifier("native.overview.insight.remove").nativeWriteControl()
-                    } else {
-                        Text.shell("No saved work equivalent")
+            LumenList {
+                if let value = content?.value, let work = value.workInsight {
+                    Section { NativeOverviewWorkValues(work: work, sentence: true) }
+                    basis(work)
+                    Button(role: .destructive) {
+                        removalRevision = value.revision
+                        removing = true
+                    } label: {
+                        Text.shell("Remove insight")
                     }
-                    if failed { Text.shell("The change could not be saved. Try again.") }
+                    .accessibilityIdentifier("native.overview.insight.remove").nativeWriteControl()
+                } else {
+                    Text.shell("No saved work equivalent")
                 }
-                .lumenListRows()
+                if failed { Text.shell("The change could not be saved. Try again.") }
             }
             .navigationTitle(Text.shell("Work equivalent"))
             .toolbarTitleDisplayMode(.inline)
@@ -305,7 +302,6 @@
                 }
             }
             .accessibilityIdentifier("native.overview.insight.detail")
-            .lumenPage()
         }
         private func basis(_ work: NativeOverviewWorkInsight) -> some View {
             Section {

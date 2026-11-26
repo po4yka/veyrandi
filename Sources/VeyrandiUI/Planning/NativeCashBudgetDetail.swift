@@ -38,7 +38,7 @@
     extension NativeCashBudgetDetail {
         @ViewBuilder var body: some View {
             let captured = evaluation
-            List {
+            LumenList {
                 if let source {
                     terms(source)
                     fundingSummary(captured?.funding)
@@ -77,13 +77,13 @@
         private func terms(_ source: NativeCashBudgetSource) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: source.category.name)
+                    Text(verbatim: source.category.name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Category")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.categoryValue")
                 LabeledContent {
-                    Text(verbatim: source.plan.budget.definition.currency.code)
+                    Text(verbatim: source.plan.budget.definition.currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Currency")
                 }
@@ -233,7 +233,7 @@
                 }
                 ForEach(pool.excluded) { account in
                     LabeledContent {
-                        Text.shell("Not counted")
+                        Text.shell("Not counted").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text(verbatim: account.name)
                     }

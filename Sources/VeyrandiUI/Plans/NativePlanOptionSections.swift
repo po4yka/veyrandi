@@ -24,7 +24,7 @@
                     } label: {
                         if option.id == plan.selectedOption {
                             LabeledContent {
-                                Text.shell("Selected")
+                                Text.shell("Selected").foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: option.name)
                             }

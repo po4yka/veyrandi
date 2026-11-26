@@ -49,14 +49,14 @@
                 Text(verbatim: text.name(row.name))
                 if !row.isOnce {
                     Text(verbatim: text.schedule(row.current.recurrence.terms.settings.schedule))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 if let next = row.next {
                     Text(verbatim: "\(text.date(next.dueDate)) · \(text.amount(next))")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 if let word = stateWord {
-                    Text(verbatim: word).font(.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: word).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

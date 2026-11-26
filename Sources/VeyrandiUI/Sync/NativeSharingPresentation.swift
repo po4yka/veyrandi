@@ -174,7 +174,7 @@
         var body: some View {
             if let banner = NativeSyncBanner(status: session.status, failure: session.failure) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Image(systemName: symbol(banner)).foregroundStyle(.secondary)
+                    Image(systemName: symbol(banner)).foregroundStyle(Lumen.secondaryInk)
                     message(banner).frame(maxWidth: .infinity, alignment: .leading)
                     Button {
                         details = true
@@ -242,7 +242,7 @@
                         message
                         if waiting > 0, !access.canWrite {
                             Text.shell("Changes not delivered: \(waiting)")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                                 .accessibilityIdentifier("native.access.waiting")
                         }
                     }

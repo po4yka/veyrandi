@@ -13,7 +13,7 @@
                     NavigationLink(value: ledger.spaceID.overviewRoute(.workInsight)) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text.shell("Work-time comparison")
-                            Text.shell("Uses your own jobs and pay").font(.caption).foregroundStyle(.secondary)
+                            Text.shell("Uses your own jobs and pay").font(.caption).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .accessibilityIdentifier("native.planning.workComparison")

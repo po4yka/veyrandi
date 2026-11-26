@@ -7,13 +7,13 @@
     struct NativeDataDeliveryEvidence: View {
         let records: [NativeDataDeliveryHistory]
         var body: some View {
-            List {
+            LumenList {
                 Text.shell("Retained evidence cannot resume a file or execute a financial change.")
                 ForEach(Array(records.enumerated()), id: \.offset) { _, record in
                     Section {
                         Text(verbatim: record.identity.artifactID.uuidString).font(.footnote.monospaced())
                         LabeledContent {
-                            Text(record.identity.capturedAt, style: .date)
+                            Text(record.identity.capturedAt, style: .date).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Captured at")
                         }
@@ -89,7 +89,7 @@
                 Text.shell("Amounts are hidden")
             } else {
                 LabeledContent {
-                    Text(output.byteCount, format: .number)
+                    Text(output.byteCount, format: .number).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Output bytes")
                 }

@@ -11,7 +11,7 @@
                     NativeDiagnosticsPage(store: store)
                 } label: {
                     LabeledContent {
-                        Text.shell(enabled ? "On" : "Off")
+                        Text.shell(enabled ? "On" : "Off").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Diagnostics")
                     }
@@ -29,7 +29,7 @@
         @State private var failed = false
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     Toggle(isOn: Binding(get: { enabled }, set: set)) { Text.shell("Keep diagnostics") }
                         .accessibilityIdentifier("native.settings.diagnostics.toggle")
@@ -41,7 +41,7 @@
                     Section {
                         if reports.isEmpty {
                             Text.shell("No reports. A report comes after a crash or a hang.")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Lumen.secondaryInk)
                         }
                         ForEach(reports) { report in
                             NavigationLink {
@@ -82,6 +82,7 @@
                     .font(.caption.monospaced()).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading).padding()
             }
+            .lumenPage()
             .navigationTitle(Text(report.receivedAt, format: .dateTime.day().month().hour().minute()))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {

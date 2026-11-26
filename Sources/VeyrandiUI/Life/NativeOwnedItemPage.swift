@@ -19,7 +19,7 @@
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
 
         var body: some View {
-            List {
+            LumenList {
                 if let item, let today {
                     detailsSection(item)
                     purchaseSection(item, today: today)
@@ -47,13 +47,14 @@
             Section {
                 LabeledContent {
                     Text(verbatim: NativeLifeFormat.decimal(item.quantity, locale: locale)).monospacedDigit()
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Quantity")
                 }
                 .accessibilityElement(children: .combine)
                 if let acquired = item.acquired {
                     LabeledContent {
-                        Text(verbatim: NativeLifeFormat.day(acquired))
+                        Text(verbatim: NativeLifeFormat.day(acquired)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Acquired")
                     }
@@ -133,14 +134,14 @@
         @ViewBuilder
         private func warrantyDetails(_ warranty: NativeWarranty) -> some View {
             LabeledContent {
-                Text(verbatim: NativeLifeFormat.day(warranty.starts))
+                Text(verbatim: NativeLifeFormat.day(warranty.starts)).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Starts")
             }
             .accessibilityElement(children: .combine)
             if let expires = warranty.expires {
                 LabeledContent {
-                    Text(verbatim: NativeLifeFormat.day(expires))
+                    Text(verbatim: NativeLifeFormat.day(expires)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Last covered day")
                 }

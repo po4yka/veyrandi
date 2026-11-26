@@ -51,7 +51,7 @@
                     Text.shell(
                         "The current records of \(current.name) stay on this device as \(recoveryName(current))."
                     )
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

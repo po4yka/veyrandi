@@ -47,7 +47,7 @@
 
         var body: some View {
             ScrollViewReader { proxy in
-                Form {
+                LumenForm {
                     if !session.access.isEmpty { statusSection }
                     offersSection
                     if session.isOffered { actionsSection }
@@ -78,7 +78,7 @@
                                 Text.shell("Purchase")
                             }
                             if access.ownership == .familyShared {
-                                Text.shell("Shared by your family").font(.footnote).foregroundStyle(.secondary)
+                                Text.shell("Shared by your family").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                             }
                         }
                     }
@@ -106,7 +106,7 @@
                     ProgressView()
                 case .loading, .ready:
                     if session.offers.isEmpty {
-                        Text.shell("Nothing is for sale yet.").foregroundStyle(.secondary)
+                        Text.shell("Nothing is for sale yet.").foregroundStyle(Lumen.secondaryInk)
                             .accessibilityIdentifier("native.access.empty")
                     }
                     ForEach(session.offers) { offer in
@@ -161,7 +161,7 @@
         let offer: NativeAccessOffer
 
         var body: some View {
-            Form {
+            LumenForm {
                 detailsSection
                 Section {
                     Button {
@@ -190,25 +190,27 @@
                 }
                 if let period = offer.period {
                     LabeledContent {
-                        Text(verbatim: period)
+                        Text(verbatim: period).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Period")
                     }
                 }
                 LabeledContent {
-                    Text.shell(offer.renews ? "Renews automatically" : "Does not renew")
+                    Text.shell(offer.renews ? "Renews automatically" : "Does not renew").foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Renewal")
                 }
                 if let trial = offer.trial {
                     LabeledContent {
-                        Text(verbatim: trial)
+                        Text(verbatim: trial).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Free trial")
                     }
                 }
                 LabeledContent {
-                    Text.shell(offer.isFamilyShareable ? "Included" : "Not included")
+                    Text.shell(offer.isFamilyShareable ? "Included" : "Not included").foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Family Sharing")
                 }

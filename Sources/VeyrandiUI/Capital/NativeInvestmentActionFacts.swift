@@ -17,7 +17,7 @@
                         ? Localizer(locale: locale)("Investment holding") : value.review.asset.asset.definition.name)
                 if let date = NativeFinancialDay.display(value.review.action.date) {
                     LabeledContent {
-                        Text(date, format: .dateTime.day().month().year())
+                        Text(date, format: .dateTime.day().month().year()).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Date")
                     }
@@ -25,6 +25,7 @@
                 if let reason = value.review.reason {
                     LabeledContent {
                         Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : reason)
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Correction reason")
                     }

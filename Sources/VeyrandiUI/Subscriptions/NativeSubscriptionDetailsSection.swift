@@ -18,7 +18,7 @@
         var body: some View {
             Section {
                 LabeledContent {
-                    Text.shell(profile.kind.label)
+                    Text.shell(profile.kind.label).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Subscription type")
                 }
@@ -70,7 +70,7 @@
         @ViewBuilder private var usage: some View {
             if let answer = profile.usage, let date = NativeFinancialDay.display(answer.day) {
                 LabeledContent {
-                    Text(date, format: .dateTime.day().month().year())
+                    Text(date, format: .dateTime.day().month().year()).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell(answer.inUse ? "In use" : "Not used")
                 }
@@ -125,7 +125,7 @@
                     Text(verbatim: url.host() ?? url.absoluteString)
                 }
             } else {
-                Text.shell("No website is saved.").foregroundStyle(.secondary)
+                Text.shell("No website is saved.").foregroundStyle(Lumen.secondaryInk)
             }
         }
 

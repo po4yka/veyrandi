@@ -19,7 +19,7 @@
                 if let moved = wait.movedToGoal {
                     LabeledContent {
                         Text(verbatim: NativePurchaseText(locale: locale, hidden: hidden).money(moved.amount))
-                            .monospacedDigit()
+                            .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Moved to goal")
                     }

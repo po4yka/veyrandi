@@ -94,7 +94,7 @@
                             ? "This answer used an earlier scope."
                             : "Records changed after this answer. It keeps its original values."
                     )
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     if let askAgain {
                         Button(action: askAgain) { Text.shell("Ask again") }
                             .buttonStyle(.actionCapsule)

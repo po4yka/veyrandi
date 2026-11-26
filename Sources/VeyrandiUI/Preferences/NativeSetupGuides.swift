@@ -71,7 +71,7 @@
         static func page(_ guide: NativeSetupGuide) -> some View { NativeSetupGuidePage(guide: guide) }
 
         var body: some View {
-            Form {
+            LumenForm {
                 ForEach(NativeSetupGuide.allCases) { guide in
                     NavigationLink {
                         NativeSetupGuidePage(guide: guide)
@@ -94,13 +94,13 @@
         let guide: NativeSetupGuide
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in
                         Label {
                             Text.shell(step)
                         } icon: {
-                            Text(verbatim: "\(index + 1)").monospacedDigit().foregroundStyle(.secondary)
+                            Text(verbatim: "\(index + 1)").monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 }

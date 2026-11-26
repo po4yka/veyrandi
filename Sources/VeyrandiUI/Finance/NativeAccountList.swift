@@ -40,7 +40,8 @@
                                     HStack {
                                         NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
                                         Image(systemName: "chevron.forward")
-                                            .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                                            .font(.caption).foregroundStyle(Lumen.secondaryInk).accessibilityHidden(
+                                                true)
                                     }
                                     .frame(minHeight: 44).contentShape(Rectangle())
                                 }
@@ -188,7 +189,7 @@
                     Text.shell("Balance as of")
                     Text(date, format: .dateTime.year().month().day())
                 }
-                .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.account.balanceDate")
             }

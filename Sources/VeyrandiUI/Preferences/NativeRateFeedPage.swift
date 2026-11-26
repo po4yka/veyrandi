@@ -9,7 +9,7 @@
         @State private var pending: NativeRateFeed?
 
         var body: some View {
-            Form {
+            LumenForm {
                 if let session, let value = session.value {
                     Section {
                         choice(nil, current: value.feed)
@@ -55,7 +55,7 @@
                     VStack(alignment: .leading) {
                         Text.shell(feed.map { LocalizedStringKey($0.provenance) } ?? "Off")
                         if let feed {
-                            Text(verbatim: feed.currency.code).font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: feed.currency.code).font(.caption).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     Spacer()
@@ -73,14 +73,15 @@
             Section {
                 if let updated = state.updatedAt {
                     LabeledContent {
-                        Text(updated, format: .dateTime.day().month().hour().minute())
+                        Text(updated, format: .dateTime.day().month().hour().minute()).foregroundStyle(
+                            Lumen.secondaryInk)
                     } label: {
                         Text.shell("Updated")
                     }
                     .accessibilityIdentifier("native.settings.rateFeed.updated")
                 }
                 LabeledContent {
-                    Text(verbatim: String(state.rates.count)).monospacedDigit()
+                    Text(verbatim: String(state.rates.count)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Rates")
                 }

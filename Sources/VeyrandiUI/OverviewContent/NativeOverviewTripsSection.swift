@@ -13,7 +13,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var creating = false
         private var enabledInk: AnyShapeStyle {
-            content?.value == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(ShellTint.ink(for: palette))
+            content?.value == nil ? AnyShapeStyle(Lumen.secondaryInk) : AnyShapeStyle(ShellTint.ink(for: palette))
         }
         private var buttonShape: ButtonBorderShape {
             textSize.isAccessibilitySize ? .roundedRectangle(radius: Lumen.innerRadius) : .capsule
@@ -212,29 +212,25 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var creating = false
         var body: some View {
-            List {
-                Group {
-                    ForEach(content?.value?.trips ?? []) { trip in
-                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .trip(tripID: trip.id))) {
-                            VStack(alignment: .leading) {
-                                if hidden { Text.shell("Trip or event") } else { Text(verbatim: trip.definition.name) }
-                                NativeOverviewDateRange(period: trip.definition.dates).font(.caption).foregroundStyle(
-                                    OverviewColors.secondaryLabel)
-                                if trip.isClosed { Text.shell("Closed").font(.caption) }
-                            }
+            LumenList {
+                ForEach(content?.value?.trips ?? []) { trip in
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .trip(tripID: trip.id))) {
+                        VStack(alignment: .leading) {
+                            if hidden { Text.shell("Trip or event") } else { Text(verbatim: trip.definition.name) }
+                            NativeOverviewDateRange(period: trip.definition.dates).font(.caption).foregroundStyle(
+                                OverviewColors.secondaryLabel)
+                            if trip.isClosed { Text.shell("Closed").font(.caption) }
                         }
                     }
-                    Button {
-                        creating = true
-                    } label: {
-                        Text.shell("New trip or event")
-                    }
-                    .disabled(content?.value == nil)
-                    .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
                 }
-                .lumenListRows()
+                Button {
+                    creating = true
+                } label: {
+                    Text.shell("New trip or event")
+                }
+                .disabled(content?.value == nil)
+                .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
             }
-            .lumenPage()
             .navigationTitle(Text.shell("Trips and events"))
             .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil) }
         }

@@ -25,7 +25,7 @@
 
         var body: some View {
             ScrollViewReader { proxy in
-                Form {
+                LumenForm {
                     switch kind {
                     case .appearance: NativeAppearanceSettings()
                     case .entryMode:

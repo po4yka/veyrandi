@@ -7,7 +7,7 @@
         public init(session: NativeDataDeletionSession) { self.session = session }
         public var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     if session.canDisclose, let accepted = session.accepted {
                         savedResult(accepted)
                     } else if session.canDisclose, session.unknown {

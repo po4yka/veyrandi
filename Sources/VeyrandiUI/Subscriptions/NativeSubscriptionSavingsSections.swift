@@ -49,7 +49,7 @@
                 Section {
                     ForEach(model.reminders.prefix(10)) { reminder in
                         LabeledContent {
-                            Text(verbatim: text.day(reminder.remindOn))
+                            Text(verbatim: text.day(reminder.remindOn)).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: reminder.name)
                             Text.shell("Charge on \(text.day(reminder.charge))")

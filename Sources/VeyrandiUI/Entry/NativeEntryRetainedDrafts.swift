@@ -44,7 +44,7 @@
                     }
                     if let limit, entry.retained.count > limit {
                         NavigationLink {
-                            List {
+                            LumenList {
                                 NativeEntryRetainedDrafts(entry: entry, hidden: hidden, select: select)
                             }
                             .navigationTitle(Text.shell("All drafts"))
@@ -92,7 +92,7 @@
                     } else {
                         Text.shell(LocalizedStringKey(draft.kind.rawValue.capitalized))
                         Text(verbatim: draft.note.isEmpty ? untitled : draft.note).lineLimit(2).foregroundStyle(
-                            .secondary)
+                            Lumen.secondaryInk)
                     }
                 }
                 Spacer(minLength: 8)
@@ -102,7 +102,7 @@
                     } icon: {
                         Image(systemName: source.symbol)
                     }
-                    .font(.caption).foregroundStyle(.secondary).labelStyle(.titleAndIcon)
+                    .font(.caption).foregroundStyle(Lumen.secondaryInk).labelStyle(.titleAndIcon)
                     .accessibilityIdentifier("native.entry.draft.source")
                 }
             }

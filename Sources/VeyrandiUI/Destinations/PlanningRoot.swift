@@ -263,7 +263,7 @@
             if otherSubscriptions > 0 {
                 NavigationLink(value: ShellRoute.subscriptions(root: .planning, spaceID: ledger.spaceID.rawValue)) {
                     LabeledContent {
-                        Text(otherSubscriptions, format: .number)
+                        Text(otherSubscriptions, format: .number).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Paused, ending and ended")
                     }

@@ -55,7 +55,7 @@
                     Text(
                         verbatim: hidden
                             ? Localizer(locale: locale)("Amounts are hidden") : asset.asset.definition.unitName
-                    )
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Quantity unit")
                 }

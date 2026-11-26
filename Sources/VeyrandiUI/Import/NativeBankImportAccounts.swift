@@ -31,7 +31,7 @@
                             Text.shell("Account type")
                         }
                         LabeledContent {
-                            Text(verbatim: plan.currency?.code ?? "")
+                            Text(verbatim: plan.currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Currency")
                         }
@@ -90,14 +90,14 @@
                 Section {
                     if !preview.createdGroups.isEmpty {
                         LabeledContent {
-                            Text(preview.createdGroups, format: .list(type: .and))
+                            Text(preview.createdGroups, format: .list(type: .and)).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("New groups")
                         }
                     }
                     ForEach(preview.createdCategories) { plan in
                         LabeledContent {
-                            Text(verbatim: plan.group ?? "")
+                            Text(verbatim: plan.group ?? "").foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: plan.name)
                         }

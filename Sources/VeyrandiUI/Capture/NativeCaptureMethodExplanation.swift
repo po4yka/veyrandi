@@ -57,7 +57,7 @@
                     VStack(alignment: .leading, spacing: 2) {
                         Text.shell(method.title)
                         if let note = note(state) {
-                            Text.shell(note).font(.footnote).foregroundStyle(.secondary)
+                            Text.shell(note).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                                 .accessibilityIdentifier("native.entry.capture.\(source.rawValue).state")
                         }
                     }
@@ -85,7 +85,7 @@
         let openText: (() -> Void)?
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     Label {
                         Text.shell(cause)

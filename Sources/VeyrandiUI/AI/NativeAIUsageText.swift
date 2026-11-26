@@ -42,7 +42,7 @@
                     Text.shell("The provider did not report a charge. See your provider account.")
                 }
             }
-            .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+            .font(.footnote).foregroundStyle(Lumen.secondaryInk).monospacedDigit()
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("native.ai.usage")
         }
@@ -64,13 +64,13 @@
                     Text.shell("No estimate: this model has no dated price.")
                 }
             }
-            .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+            .font(.footnote).foregroundStyle(Lumen.secondaryInk).monospacedDigit()
             .accessibilityIdentifier("native.analysis.turn.estimate")
             if let usage = record.usage {
                 NativeAIUsageText(usage: usage)
             } else {
                 Text.shell("Use not reported. The charge is unknown; see your provider account.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.ai.usage")
             }
         }
@@ -88,7 +88,7 @@
             let output = NativeAIStructuredRequest.outputTokens
             if let inputTokens {
                 Text.shell("Counted input tokens: \(inputTokens)")
-                    .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk).monospacedDigit()
                     .accessibilityIdentifier("native.ai.counted")
             }
             Group {
@@ -100,7 +100,7 @@
                     Text.shell("No prices are known for this model. Your provider account shows the charge.")
                 }
             }
-            .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+            .font(.footnote).foregroundStyle(Lumen.secondaryInk).monospacedDigit()
             .accessibilityIdentifier("native.ai.estimate")
         }
 

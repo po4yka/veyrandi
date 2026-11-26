@@ -23,6 +23,7 @@
                 if !hidden, let totals = try? NativeWaitDecisions.notSpent(session.book.waits), !totals.isEmpty {
                     LabeledContent {
                         Text(verbatim: totals.map(text.money).formatted(.list(type: .and))).monospacedDigit()
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Not spent (estimate)")
                     }
@@ -30,6 +31,7 @@
                 if let moved = movedToGoals {
                     LabeledContent {
                         Text(verbatim: moved.map(text.money).formatted(.list(type: .and))).monospacedDigit()
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Moved to goals")
                     }
@@ -69,7 +71,7 @@
                         Spacer()
                         Text(verbatim: text.money(wait.price)).monospacedDigit()
                     }
-                    status(wait).font(.footnote).foregroundStyle(.secondary)
+                    status(wait).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .accessibilityIdentifier("native.purchases.wait.\(wait.id.uuidString)")

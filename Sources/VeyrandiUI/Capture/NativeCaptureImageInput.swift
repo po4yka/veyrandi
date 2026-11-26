@@ -18,7 +18,7 @@
         @State private var processing: Task<Void, Never>?
 
         var body: some View {
-            Form {
+            LumenForm {
                 if let imageData, let image = UIImage(data: imageData) {
                     cropSection(image)
                 } else {

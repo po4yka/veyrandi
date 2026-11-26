@@ -13,10 +13,10 @@
         @State private var entries: [NativeInboxEntry]?
 
         var body: some View {
-            List {
+            LumenList {
                 if let entries {
                     if entries.isEmpty {
-                        Text.shell("No notifications").foregroundStyle(.secondary)
+                        Text.shell("No notifications").foregroundStyle(Lumen.secondaryInk)
                     }
                     ForEach(entries) { entry in
                         Button {
@@ -56,7 +56,7 @@
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: symbol)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Lumen.secondaryInk)
                     .frame(width: 32, height: 32)
                     .background(.quaternary, in: Circle())
                     .accessibilityHidden(true)
@@ -65,10 +65,10 @@
                         Text(verbatim: entry.title).font(.subheadline.weight(.semibold))
                         Spacer(minLength: 8)
                         Text(entry.date, format: .relative(presentation: .named)).font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Lumen.secondaryInk)
                     }
                     if hidden {
-                        Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(.secondary)
+                        Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                     } else {
                         Text(verbatim: entry.body).font(.subheadline)
                     }

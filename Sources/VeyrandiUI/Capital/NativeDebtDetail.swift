@@ -40,7 +40,7 @@
         private var isActive: Bool { source?.debt.metadata.state.isActive == true }
 
         var body: some View {
-            List {
+            LumenList {
                 if let source {
                     timelineSection
                     summary(source)
@@ -56,7 +56,7 @@
                     }
                     settlements(source)
                 } else {
-                    Text.shell("Unavailable").foregroundStyle(Color.primary)
+                    Text.shell("Unavailable").foregroundStyle(Color.primary).lumenOpenRows()
                 }
             }
             .navigationTitle(Text.shell("Personal debts")).toolbarTitleDisplayMode(.inline)

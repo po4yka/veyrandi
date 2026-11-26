@@ -60,7 +60,7 @@
 
         private func track(_ title: LocalizedStringKey, _ ratio: Double) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text.shell(title).font(.footnote).foregroundStyle(.secondary)
+                Text.shell(title).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color(uiColor: .tertiarySystemFill))
@@ -122,7 +122,7 @@
                                 .frame(height: 56 * drawingRatio(week.spending.value, of: largest))
                         }
                         .frame(width: 16, height: 56)
-                        Text(verbatim: String(week.firstDay)).font(.caption2).foregroundStyle(.secondary)
+                        Text(verbatim: String(week.firstDay)).font(.caption2).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             }

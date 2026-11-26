@@ -67,6 +67,7 @@
                     if let change = comparison.change {
                         LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(change, signed: true)).monospacedDigit()
+                                .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Difference")
                         }

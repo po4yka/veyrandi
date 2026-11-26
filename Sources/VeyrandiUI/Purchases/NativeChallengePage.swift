@@ -16,7 +16,7 @@
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
         var body: some View {
-            List {
+            LumenList {
                 if let challenge, let read = ledger.financialRead,
                     let today = NativeFinancialDay.current(referenceDate)
                 {
@@ -24,7 +24,8 @@
                     Section {
                         Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                         NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
-                        let expenses = (try? NativeChallenges.expenses(challenge, ledger: book, through: today)) ?? []
+                        let expenses =
+                            (try? NativeChallenges.expenses(challenge, ledger: book, through: today)) ?? []
                         NavigationLink {
                             NativeOverviewSourceRecords(eventIDs: Set(expenses.map(\.event)), title: "Source records")
                         } label: {

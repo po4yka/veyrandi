@@ -85,7 +85,7 @@
                     Text.shell("As of \(date.formatted(.dateTime.day().month()))")
                 }
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
         }
 
         @ViewBuilder private func completion(_ capital: NativeOverviewCapital) -> some View {
@@ -113,7 +113,7 @@
 
         private func figure(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool) -> some View {
             VStack(alignment: .leading, spacing: 2) {
-                Text.shell(key).font(.footnote).foregroundStyle(.secondary)
+                Text.shell(key).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 OverviewAmount(money: money, estimated: estimated)
             }
             .accessibilityElement(children: .combine)
@@ -133,7 +133,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     scope
                     missingSection
                     convertedSection

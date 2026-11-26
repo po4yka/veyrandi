@@ -10,13 +10,13 @@
         @State private var failed = false
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
-                    if grants.isEmpty { Text.shell("No tokens").foregroundStyle(.secondary) }
+                    if grants.isEmpty { Text.shell("No tokens").foregroundStyle(Lumen.secondaryInk) }
                     ForEach(grants) { grant in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: grant.name)
-                            Text.shell(state(grant)).font(.footnote).foregroundStyle(.secondary)
+                            Text.shell(state(grant)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         }
                         .swipeActions {
                             if grant.revokedAt == nil {
@@ -91,7 +91,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     tokenForm
                 }
                 .navigationTitle(Text.shell("New token")).toolbarTitleDisplayMode(.inline)

@@ -152,7 +152,7 @@
                         value: ShellRoute.purchaseDecisions(root: .analytics, spaceID: ledger.spaceID.rawValue)
                     ) {
                         LabeledContent {
-                            Text(verbatim: "\(due)").monospacedDigit()
+                            Text(verbatim: "\(due)").monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Reviews to answer")
                         }

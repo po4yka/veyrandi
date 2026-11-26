@@ -14,7 +14,7 @@
         private var isMember: Bool { sharing?.access?.isMember == true }
 
         var body: some View {
-            List {
+            LumenList {
                 if let failure = session.failure {
                     Section { Text.shell(Self.message(failure)) }
                         .accessibilityIdentifier("native.sync.failure")
@@ -95,7 +95,7 @@
                 }
                 if let last = session.status.lastSync {
                     LabeledContent {
-                        Text(last, format: .relative(presentation: .named))
+                        Text(last, format: .relative(presentation: .named)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Last sync")
                     }
@@ -157,7 +157,7 @@
                         VStack(alignment: .leading, spacing: 4) {
                             Text.shell("A record changed on two devices")
                             Text(conflict.committedAt, format: .dateTime.day().month().hour().minute())
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .accessibilityIdentifier("native.sync.conflict")
@@ -206,7 +206,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         Text(verbatim: kit.text)
                             .font(.body.monospaced())
@@ -257,7 +257,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         TextField(text: $text, axis: .vertical) { Text.shell("Recovery kit") }
                             .font(.body.monospaced())
@@ -304,7 +304,8 @@
                     NativeSyncSettings(session: session)
                 } label: {
                     LabeledContent {
-                        Text.shell(session.status.enabled ? "Turned on" : "Turned off")
+                        Text.shell(session.status.enabled ? "Turned on" : "Turned off").foregroundStyle(
+                            Lumen.secondaryInk)
                     } label: {
                         Text.shell("Sync and backup")
                     }

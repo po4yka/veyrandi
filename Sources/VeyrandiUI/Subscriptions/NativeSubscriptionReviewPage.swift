@@ -37,7 +37,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 if let model, let book = ledger.book {
                     NativeSubscriptionDecisionSection(points: model.decisions, accounts: book.accounts)
                     NativeSubscriptionChargeCheckSection(checks: model.checks)

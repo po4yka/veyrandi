@@ -9,7 +9,7 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            List {
+            LumenList {
                 if let session { NativeAnalysisHistorySection(session: session) }
             }
             .navigationTitle(Text.shell("Analysis runs"))
@@ -72,7 +72,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 if let delivery {
                     NativeAnalysisDeliverySection(
                         delivery: delivery, headerIdentifier: "native.analysis.history.detail",
@@ -134,7 +134,7 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            List {
+            LumenList {
                 if let session {
                     if session.trashed.isEmpty { Text.shell("Trash is empty") }
                     ForEach(session.trashed, id: \.record.prepared.request.run.id) { item in
@@ -147,7 +147,7 @@
                                 .lineLimit(2)
                                 let until = item.until.formatted(.dateTime.day().month().year().locale(locale))
                                 Text.shell("Deleted for good after \(until)")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.caption).foregroundStyle(Lumen.secondaryInk)
                             }
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("native.analysis.trash.run.\(id.rawValue)")
@@ -177,10 +177,10 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         LabeledContent {
-                            Text.shell("The app you choose")
+                            Text.shell("The app you choose").foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Recipient")
                         }
@@ -194,9 +194,9 @@
                                     the evidence.
                                     """
                             )
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         }
-                        Text.shell("No key and no unchecked text.").font(.footnote).foregroundStyle(.secondary)
+                        Text.shell("No key and no unchecked text.").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     }
                     if let text = NativeAnalysisExport.text(record, hidden: hidden, locale: locale) {
                         ShareLink(item: text) { Text.shell("Export") }

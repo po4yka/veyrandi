@@ -11,7 +11,7 @@
         @Environment(ShellState.self) private var shell
 
         var body: some View {
-            List {
+            LumenList {
                 if ledger.spaceID.rawValue == spaceID, let book = ledger.book {
                     if book.trash.isEmpty {
                         Text.shell("Trash is empty")
@@ -64,7 +64,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 if let entry {
                     ForEach(entry.priorEvents, id: \.id) { event in
                         NativeTransactionRow(event: event)

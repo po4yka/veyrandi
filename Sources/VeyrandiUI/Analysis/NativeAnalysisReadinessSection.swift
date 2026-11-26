@@ -14,7 +14,7 @@
                 if session.runCount > 0, let openRuns {
                     Button(action: openRuns) {
                         Text.shell("Analysis runs · \(session.runCount)")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                             .frame(minHeight: 44, alignment: .leading)
                     }
                     .accessibilityIdentifier("native.analysis.runs")
@@ -38,7 +38,7 @@
                         Text.shell(LocalizedStringKey(reason.readinessKey))
                             .accessibilityIdentifier("native.analysis.readiness")
                         if reason.statesRoutePromise, session.recovery == nil {
-                            Text.shell("Veyrandi did not switch routes.").foregroundStyle(.secondary)
+                            Text.shell("Veyrandi did not switch routes.").foregroundStyle(Lumen.secondaryInk)
                         }
                         if let recovery = reason.recovery(attempt: 1) {
                             NativeAnalysisRecoveryButton(recovery: recovery, failure: reason, action: recover)
@@ -159,7 +159,7 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(key)
                     if failure.statesRoutePromise {
-                        Text.shell("Veyrandi did not switch routes.").foregroundStyle(.secondary)
+                        Text.shell("Veyrandi did not switch routes.").foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 .accessibilityElement(children: .combine)

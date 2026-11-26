@@ -19,7 +19,8 @@
                     Text(
                         verbatim: hidden
                             ? Localizer(locale: locale)("Amounts are hidden")
-                            : spaceName ?? Localizer(locale: locale)("Unavailable"))
+                            : spaceName ?? Localizer(locale: locale)("Unavailable")
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Space")
                 }
@@ -27,7 +28,8 @@
                     Text(
                         verbatim: hidden
                             ? Localizer(locale: locale)("Amounts are hidden")
-                            : value.asset.asset.definition.unitName)
+                            : value.asset.asset.definition.unitName
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Quantity unit")
                 }
@@ -63,7 +65,7 @@
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".ownership")
                 LabeledContent {
-                    Text(verbatim: currency.code)
+                    Text(verbatim: currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Cost currency")
                 }

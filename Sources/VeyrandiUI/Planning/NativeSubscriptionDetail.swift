@@ -24,7 +24,7 @@
             }
         }
         var body: some View {
-            List {
+            LumenList {
                 if let owner {
                     NativeTitleChip(
                         chip: .init(

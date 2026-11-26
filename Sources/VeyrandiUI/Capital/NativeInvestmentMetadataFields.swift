@@ -12,6 +12,7 @@
                 Stepper(value: $input.quantityPrecision, in: 0...38) {
                     LabeledContent {
                         Text(verbatim: input.quantityPrecision.formatted(.number.locale(locale))).monospacedDigit()
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Quantity precision").fixedSize(horizontal: false, vertical: true)
                     }

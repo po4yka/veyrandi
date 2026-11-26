@@ -66,7 +66,7 @@
         @ViewBuilder private var saveControls: some View {
             if accountPage && selectedUnavailable {
                 Text.shell("The default account is unavailable. Choose an active account.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
             Button {
                 Task {
@@ -95,7 +95,7 @@
                         ? "Entry defaults could not be opened. Manual entry remains available."
                         : "Entry defaults could not be saved. Your selections remain available."
                 )
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Lumen.secondaryInk)
                 Button {
                     Task { await load() }
                 } label: {

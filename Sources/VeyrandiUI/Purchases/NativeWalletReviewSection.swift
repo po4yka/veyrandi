@@ -16,7 +16,8 @@
                     ForEach(pending) { capture in
                         VStack(alignment: .leading, spacing: 6) {
                             LabeledContent {
-                                Text(verbatim: text.money(capture.amount)).monospacedDigit()
+                                Text(verbatim: text.money(capture.amount)).monospacedDigit().foregroundStyle(
+                                    Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: capture.merchant)
                                 Text.shell("\(text.instant(capture.capturedAt)) · Not confirmed")
@@ -75,7 +76,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     accountSection.disabled(recorded != nil)
                     if failed { Text.shell("Could not save the expense. Check the account and try again.") }
                     if recorded != nil {

@@ -19,7 +19,7 @@
         @State private var shownCode: String?
 
         var body: some View {
-            Form {
+            LumenForm {
                 folderSection
                 if session.folder != nil {
                     fileSection
@@ -70,13 +70,15 @@
         private var fileSection: some View {
             Section {
                 LabeledContent {
-                    Text.shell(statusText).accessibilityIdentifier("native.fileSync.status")
+                    Text.shell(statusText).accessibilityIdentifier("native.fileSync.status").foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("File")
                 }
                 if let state = session.state {
                     LabeledContent {
-                        Text(state.uploadedAt, format: .dateTime.day().month().hour().minute())
+                        Text(state.uploadedAt, format: .dateTime.day().month().hour().minute()).foregroundStyle(
+                            Lumen.secondaryInk)
                     } label: {
                         Text.shell("Uploaded from this device")
                     }

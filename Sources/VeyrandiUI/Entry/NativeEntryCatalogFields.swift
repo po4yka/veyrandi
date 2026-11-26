@@ -11,7 +11,7 @@
         var body: some View {
             if amountsHidden {
                 LabeledContent {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Payee and tags")
                 }
@@ -84,7 +84,7 @@
                         Text.shell("Matching rules suggest these details:")
                         ForEach((try? NativeRuleSuggestion.effectiveRules(draft, in: book)) ?? [], id: \.id) { rule in
                             LabeledContent {
-                                Text(rule.rank, format: .number)
+                                Text(rule.rank, format: .number).foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Priority")
                             }

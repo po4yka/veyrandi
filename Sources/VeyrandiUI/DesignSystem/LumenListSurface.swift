@@ -65,9 +65,9 @@
                             row.lumenListRow(.init(index: index, count: rows.count))
                         }
                     } header: {
-                        section.header
+                        section.header.foregroundStyle(Lumen.secondaryInk)
                     } footer: {
-                        section.footer
+                        section.footer.foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             }
@@ -99,6 +99,22 @@
             } else {
                 row.swipeActions(edge: .trailing) { trailing }.swipeActions(edge: .leading) { leading }
             }
+        }
+    }
+
+    struct LumenForm<Content: View>: View {
+        @ViewBuilder let content: Content
+
+        var body: some View {
+            Form { content.lumenListRows() }.lumenPage()
+        }
+    }
+
+    struct LumenList<Content: View>: View {
+        @ViewBuilder let content: Content
+
+        var body: some View {
+            List { content.lumenListRows() }.lumenPage()
         }
     }
 

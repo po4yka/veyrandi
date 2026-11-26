@@ -41,7 +41,7 @@
                 VStack(spacing: 2) {
                     Text(verbatim: String(day.date.day)).font(.body.monospacedDigit())
                     Text(verbatim: amountText).font(.caption2).lineLimit(1).minimumScaleFactor(0.5)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Lumen.secondaryInk)
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(
@@ -51,7 +51,7 @@
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(day.isFuture ? Color.secondary : Color.primary)
+            .foregroundStyle(day.isFuture ? Lumen.secondaryInk : Color.primary)
             .accessibilityLabel(label)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("native.calendar.day.\(day.date.day)")

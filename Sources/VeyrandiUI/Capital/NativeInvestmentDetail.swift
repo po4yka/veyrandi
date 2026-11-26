@@ -47,7 +47,7 @@
         }
         var body: some View {
             let evaluated = calculation
-            return List {
+            return LumenList {
                 if let source, let asset {
                     ownerSection(source, asset: asset, evaluation: evaluated)
                     if source.position.metadata.state.isActive {
@@ -83,7 +83,7 @@
                     priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
                     NativePriceHistory(asset: asset)
                 } else {
-                    Text.shell("Unavailable").foregroundStyle(Color.primary)
+                    Text.shell("Unavailable").foregroundStyle(Color.primary).lumenOpenRows()
                 }
             }
             .navigationTitle(Text.shell("Investment holding")).toolbarTitleDisplayMode(.inline)

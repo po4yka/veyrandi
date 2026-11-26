@@ -20,7 +20,7 @@
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
 
         var body: some View {
-            List {
+            LumenList {
                 if let job, let today {
                     summarySection(job, today: today)
                     termsSection(job)
@@ -29,7 +29,7 @@
                     hoursSection(job, today: today)
                     actionsSection(job)
                 } else {
-                    Text.shell("This record is no longer available.")
+                    Text.shell("This record is no longer available.").lumenOpenRows()
                 }
             }
             .navigationTitle(Text(verbatim: job?.name ?? ""))
@@ -89,7 +89,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: NativeWorkText.pay(terms, hidden: hidden, locale: locale))
                             Text.shell("From \(NativeLifeFormat.day(terms.starts))")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(Lumen.secondaryInk)
                         }
                         .frame(minHeight: 44, alignment: .leading)
                     }
@@ -116,7 +116,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: NativeWorkText.span(shift.details))
                             if !shift.corrections.isEmpty {
-                                Text.shell("Corrected").font(.caption).foregroundStyle(.secondary)
+                                Text.shell("Corrected").font(.caption).foregroundStyle(Lumen.secondaryInk)
                             }
                         }
                         .frame(minHeight: 44, alignment: .leading)
@@ -244,7 +244,7 @@
                         .accessibilityIdentifier("native.life.hours.value")
                     if !hidden, let rate = NativeWorkText.rate(net, locale: locale) {
                         Text.shell("At \(rate) net pay an hour")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 .accessibilityElement(children: .combine)

@@ -14,7 +14,7 @@
         @State private var customizing = false
 
         var body: some View {
-            Form {
+            LumenForm {
                 if let localBooks { SettingsSpacesSection(session: localBooks) }
                 privacyQuickAction
                 catalogLinks
@@ -29,7 +29,7 @@
                     }
                     if let book = ledger.book {
                         NavigationLink {
-                            Form { NativeEntrySettings(page: .account(book.spaceID)) }
+                            LumenForm { NativeEntrySettings(page: .account(book.spaceID)) }
                                 .navigationTitle(Text.shell("Default account"))
                                 .toolbarTitleDisplayMode(.inline).settingsSheetClose()
                         } label: {
@@ -192,7 +192,7 @@
                     .accessibilityIdentifier("shell.settings.amounts")
             } footer: {
                 Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
-                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                    .foregroundStyle(Lumen.secondaryInk)
             }
         }
 

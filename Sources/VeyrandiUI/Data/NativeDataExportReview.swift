@@ -44,7 +44,7 @@
             if case .protectedBackup = delivery.prepared.payload {
                 let attachments = delivery.prepared.archive.books.flatMap(\.attachments)
                 LabeledContent {
-                    Text(attachments.count, format: .number)
+                    Text(attachments.count, format: .number).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Attachments")
                 }
@@ -54,7 +54,8 @@
                     LabeledContent {
                         Text(
                             attachments.reduce(Int64(0)) { $0 + Int64($1.attachment.attachment.descriptor.byteCount) },
-                            format: .byteCount(style: .file))
+                            format: .byteCount(style: .file)
+                        ).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Attachment size")
                     }

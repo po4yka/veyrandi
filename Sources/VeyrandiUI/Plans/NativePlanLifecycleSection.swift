@@ -54,6 +54,7 @@
                 ForEach(Array(plan.history.enumerated()), id: \.offset) { _, entry in
                     LabeledContent {
                         Text(verbatim: entry.changedAt.formatted(.dateTime.day().month().year().locale(locale)))
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell(LocalizedStringKey(NativePlanText.status(entry.status)))
                         if let reason = entry.reason { Text(verbatim: reason) }
@@ -87,7 +88,7 @@
             if let check, !check.canComplete {
                 Text.shell("Completion needs each required cost done and each required stage paid or waived.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.plan.status.blocked")
             }
         }

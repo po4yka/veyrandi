@@ -34,7 +34,7 @@
             return List {
                 if let titleChip { NativeTitleChip(chip: titleChip) }
                 if events.isEmpty {
-                    Text.shell("No matching records").lumenListRow(.only)
+                    Text.shell("No matching records").lumenOpenRows()
                 }
                 ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
                     NavigationLink(
@@ -47,6 +47,7 @@
                     .lumenListRow(.init(index: index, count: events.count))
                 }
             }
+            .lumenPage()
             .navigationTitle(Text.shell(LocalizedStringKey(title))).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.overview.sources")
         }
@@ -61,34 +62,30 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         var body: some View {
-            List {
-                Group {
-                    Text(
-                        verbatim: OverviewPresentation.period(
-                            weekly ? snapshot.week.period : snapshot.query.period, locale: locale
-                        )
+            LumenList {
+                Text(
+                    verbatim: OverviewPresentation.period(
+                        weekly ? snapshot.week.period : snapshot.query.period, locale: locale
                     )
-                    ForEach(
-                        (weekly ? snapshot.week.days : snapshot.days).filter { $0.canSelect && !$0.eventIDs.isEmpty },
-                        id: \.date
-                    ) { day in
-                        if weekly {
-                            NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day.date))) {
-                                dayLabel(day)
-                            }
-                        } else {
-                            Button {
-                                snapshots?.selectedDay = day.date
-                                dismiss()
-                            } label: {
-                                dayLabel(day)
-                            }
+                )
+                ForEach(
+                    (weekly ? snapshot.week.days : snapshot.days).filter { $0.canSelect && !$0.eventIDs.isEmpty },
+                    id: \.date
+                ) { day in
+                    if weekly {
+                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day.date))) {
+                            dayLabel(day)
+                        }
+                    } else {
+                        Button {
+                            snapshots?.selectedDay = day.date
+                            dismiss()
+                        } label: {
+                            dayLabel(day)
                         }
                     }
                 }
-                .lumenListRows()
             }
-            .lumenPage()
             .navigationTitle(Text.shell(weekly ? "Week" : "Daily expense")).toolbarTitleDisplayMode(.inline)
         }
 
@@ -250,30 +247,26 @@
     struct NativeOverviewUpcomingList: View {
         let snapshot: NativeOverviewSnapshot
         var body: some View {
-            List {
-                Group {
-                    Text.shell("Next 14 days")
-                    NativeOverviewUpcomingSummary(items: snapshot.upcoming)
-                    Text.shell("Schedule estimates do not confirm payment.")
-                    Section {
-                        ForEach(snapshot.upcoming.filter { $0.kind != .recorded }, id: \.id) {
-                            NativeOverviewUpcomingRow(item: $0)
-                        }
-                    } header: {
-                        Text.shell("Scheduled payments").foregroundStyle(Lumen.secondaryInk)
+            LumenList {
+                Text.shell("Next 14 days")
+                NativeOverviewUpcomingSummary(items: snapshot.upcoming)
+                Text.shell("Schedule estimates do not confirm payment.")
+                Section {
+                    ForEach(snapshot.upcoming.filter { $0.kind != .recorded }, id: \.id) {
+                        NativeOverviewUpcomingRow(item: $0)
                     }
-                    Section {
-                        Text.shell("Recorded future operations are already included in the ledger.")
-                        ForEach(snapshot.upcoming.filter { $0.kind == .recorded }, id: \.id) {
-                            NativeOverviewUpcomingRow(item: $0)
-                        }
-                    } header: {
-                        Text.shell("Recorded future operations").foregroundStyle(Lumen.secondaryInk)
-                    }
+                } header: {
+                    Text.shell("Scheduled payments").foregroundStyle(Lumen.secondaryInk)
                 }
-                .lumenListRows()
+                Section {
+                    Text.shell("Recorded future operations are already included in the ledger.")
+                    ForEach(snapshot.upcoming.filter { $0.kind == .recorded }, id: \.id) {
+                        NativeOverviewUpcomingRow(item: $0)
+                    }
+                } header: {
+                    Text.shell("Recorded future operations").foregroundStyle(Lumen.secondaryInk)
+                }
             }
-            .lumenPage()
             .navigationTitle(Text.shell("Upcoming")).toolbarTitleDisplayMode(.inline)
         }
     }

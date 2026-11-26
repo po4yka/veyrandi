@@ -24,7 +24,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 LabeledContent {
-                    Text(verbatim: text.percent(row)).monospacedDigit()
+                    Text(verbatim: text.percent(row)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: text.shareTitle(row, month: month))

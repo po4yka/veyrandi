@@ -19,7 +19,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: Date())
                     }
@@ -90,7 +90,7 @@
                             Text.shell(domain.titleKey)
                             if let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(Date()) {
                                 Text.shell(domain.countKey(domain.count(read: read, cutoff: cutoff, rates: rates)))
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.caption).foregroundStyle(Lumen.secondaryInk)
                             }
                         }
                     }
@@ -144,7 +144,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         NativeConversationQuestionText(question: prepared.request.conversation.question)
                     } header: {
@@ -179,12 +179,13 @@
             if let provider = prepared.model.provider {
                 Section {
                     LabeledContent {
-                        Text(verbatim: provider.name + " · " + prepared.model.modelID)
+                        Text(verbatim: provider.name + " · " + prepared.model.modelID).foregroundStyle(
+                            Lumen.secondaryInk)
                     } label: {
                         Text.shell("Recipient")
                     }
                     LabeledContent {
-                        Text.shell("Your own account")
+                        Text.shell("Your own account").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Paid by")
                     }
@@ -206,12 +207,14 @@
                     Text.shell("Account balances and spending by category")
                 }
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit()
+                    Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit().foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Records: date, amount, category, tags, account and counterparty")
                 }
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversation.categories.count)).monospacedDigit()
+                    Text(verbatim: String(prepared.conversation.categories.count)).monospacedDigit().foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Category names")
                 }
@@ -225,7 +228,8 @@
                 names(
                     "Planned payments: next payment", prepared.conversation.planned.map(\.name), id: "planned")
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversation.thread.count)).monospacedDigit()
+                    Text(verbatim: String(prepared.conversation.thread.count)).monospacedDigit().foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Earlier turns of this thread")
                 }
@@ -239,7 +243,7 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(title)
                     Text(verbatim: names.joined(separator: ", "))
-                        .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.analysis.review.\(id)")

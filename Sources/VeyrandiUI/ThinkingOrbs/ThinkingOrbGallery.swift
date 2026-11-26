@@ -14,7 +14,7 @@
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         text("Development preview only")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                         controls
                         statusExample
                         Divider()
