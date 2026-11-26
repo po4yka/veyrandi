@@ -51,4 +51,8 @@ Six Shell classes (ShellNavigationTests, ShellPrivacyTests, ShellToolbarTests, S
 | 4 | 34 | 1 | 1454 | 14 min | 250 to 850 |
 | 8 (parent lane) | 104 | 63 | not recorded | not recorded | about 850 |
 
-The failure in both clone runs is `ShellSheetTests/testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable`: the clone gives no VoiceOver speech ("actual utterance: \"\"", nine no-speech observations). It passes on one device. The Mac was not quiet in any measurement, so a larger count on a quiet Mac is not measured. At four workers the effective speed-up was about 1.8 times one device, so the complete lane does not reach 30 to 45 minutes on this evidence.
+The failure in both clone runs is `ShellSheetTests/testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable`: the clone gives no VoiceOver speech ("actual utterance: \"\"", nine no-speech observations). It passes on one device, and it passed on a clone in the final run below. The Mac was not quiet in any measurement, so a larger count on a quiet Mac is not measured. At four workers the effective speed-up was about 1.8 times one device, so the complete lane does not reach 30 to 45 minutes on this evidence.
+
+## Final Shell and Launch run
+
+All 17 iPhone Shell and Launch classes at 78e9d238 on four clones: 74 tests, 0 failed, 3740 s of test time in 32 min of testing (about 1.9 times one device). Tests over 60 s are listed in the report to the parent session.

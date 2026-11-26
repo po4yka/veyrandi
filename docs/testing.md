@@ -165,9 +165,9 @@ that changes a system setting or the orientation changes only its own clone.
 Four is the measured default on the reference Mac (14 cores, 48 GB) while other
 sessions also run builds and Simulators. On 2026-11-27, three and four clones
 passed every Shell class test except one, and eight clones failed 63 of 104 tests
-at a load average near 850. A clone gives no VoiceOver speech, so
+at a load average near 850. A clone can give no VoiceOver speech, so
 `ShellSheetTests/testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable`
-fails on a clone. Run it again on the dedicated Simulator alone before you report
+can fail on a clone. Run it again on the dedicated Simulator alone before you report
 a failure of it in a complete run.
 
 The `ui` and `all` lanes first run `tools/stage-ui-fixtures.py`. It boots the
