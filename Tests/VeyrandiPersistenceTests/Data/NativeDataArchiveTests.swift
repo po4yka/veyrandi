@@ -90,12 +90,12 @@ struct NativeDataArchiveTests {
         #expect(try NativeDataArchiveCodec.decode(packed) == next)
         var objectWithHistory = try #require(JSONSerialization.jsonObject(with: packed) as? [String: Any])
         var books = try #require(objectWithHistory["books"] as? [[String: Any]])
-        var history = try #require(books[0]["importedSources"] as? [String: Any])
-        let expanded = try #require(history["expandedBytes"] as? Int)
-        let base64 = try #require(history["data"] as? String)
+        var packedHistory = try #require(books[0]["importedSources"] as? [String: Any])
+        let expanded = try #require(packedHistory["expandedBytes"] as? Int)
+        let base64 = try #require(packedHistory["data"] as? String)
         #expect(base64.utf8.count < expanded)
-        history["expandedBytes"] = expanded - 1
-        books[0]["importedSources"] = history
+        packedHistory["expandedBytes"] = expanded - 1
+        books[0]["importedSources"] = packedHistory
         objectWithHistory["books"] = books
         let damaged = try JSONSerialization.data(withJSONObject: objectWithHistory)
         #expect(throws: LedgerPersistenceError.invalidArchive) { try NativeDataArchiveCodec.decode(damaged) }
