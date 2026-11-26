@@ -19,13 +19,23 @@ observed acceptance, replay, rollback and two-instance serialization checks are
 recorded in `openspec/changes/archive/2026-11-15-complete-native-ui-inventory/evidence.md`.
 Each commit saves changed ledger rows, the command receipt and the book header in
 one transaction. A repository checks the header token before it reuses a read.
+Receipt and revision rows can use lossless compression. Their full logical
+contents remain available for replay and history. Manual exchange rates retain
+individual rows in correction order. The sync store updates individual receipt
+and pending-command rows when their contents change.
 When a trash group reaches 30 days, the next writable access removes its ledger
 payloads. Event and operation identities prevent a late replay. Opening the book
 also retires the corresponding local attachments. The next backup excludes the
 removed content from the book and its retained source history. Deleting an
-existing backup requires a separate file selection and confirmation.
+existing backup requires a separate file selection and confirmation. Backups
+store imported source history in compressed blocks. The decoder checks both the
+size of each expanded block and the total expanded history before restoring it.
 
-The host app is the only financial writer; this is not an interprocess lock.
+The app coordinates access to each store URL across processes. Operations that
+need more than one store acquire the URLs in stable order. The records App Intent
+opens an existing identity, registry and ledger for reading. Writable app sessions
+perform trash maintenance for the selected book and its related stores.
+The CLI creates its own book identity under the same file coordination rules.
 Domain values, commands, and read projections must not
 depend on `ModelContext` or persistence model objects. The adapter owns mapping,
 context lifetime, save policy, and error translation. This proposal does not

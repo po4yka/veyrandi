@@ -161,8 +161,9 @@ currency in a new draft, raw money and conversion inputs are cleared for fresh
 input; no conversion is inferred. Contradictory categories or account units require review, and the merge gives the same
 result for every input order. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
-An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
-and reconciliation still include it. Explicit exclusion wins over every other report selection. An event accepted from a reviewed draft is excluded when the draft review or the matched rule action sets the exclusion (`DraftReviewDetails.annotations(applying:)`); neither source can switch the other off.
+An event flagged as excluded from reports adds no report row and no report gap.
+Gross activity, balances, deficits and reconciliation still include it. Gross
+activity also identifies a missing booking date for such an event. Explicit exclusion wins over every other report selection. An event accepted from a reviewed draft is excluded when the draft review or the matched rule action sets the exclusion (`DraftReviewDetails.annotations(applying:)`); neither source can switch the other off.
 An event names at most one place through `LedgerEventAnnotations.place`, a reference in the space of the event. The place is a saved entry of the ledger catalog: a name, an optional map position and an optional address. A report grouped by place gives one group for each referenced place and one for rows without a place, with the same expense, refund, and net spending rules as the totals; two places with one name are two groups.
 
 All editable fields, date roles, components, evidence links, and classifications
