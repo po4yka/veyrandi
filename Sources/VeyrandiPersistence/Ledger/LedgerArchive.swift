@@ -31,6 +31,7 @@ struct LedgerWireBook: Codable {
     let units: [LedgerWireUnit]
     let openings: [LedgerWireOpening]
     let events: [LedgerWireEvent]
+    let reconciliations: [LedgerWireReconciliation]
     let categories: [LedgerWireCategory]
     let tags: [LedgerWireTag]
     let places: [LedgerWirePlace]
@@ -58,6 +59,7 @@ struct LedgerWireBook: Codable {
         format = "veyrandi-local-ledger"; space = value.spaceID.rawValue; generation = value.generation.rawValue
         accounts = value.accounts.map(LedgerWireAccount.init); units = value.units.map(LedgerWireUnit.init)
         openings = value.openings.map(LedgerWireOpening.init); events = value.events.map(LedgerWireEvent.init)
+        reconciliations = value.reconciliations.map(LedgerWireReconciliation.init)
         categories = value.catalog.categories.map(LedgerWireCategory.init)
         tags = value.catalog.tags.map(LedgerWireTag.init)
         places = value.catalog.places.map(LedgerWirePlace.init)
@@ -91,6 +93,7 @@ struct LedgerWireBook: Codable {
             spaceID: .init(space), generation: .init(generation), accounts: accounts.map { try $0.value() },
             units: decodedUnits, openings: openings.map { try $0.value(units: lookup) },
             events: events.map { try $0.value(units: lookup) },
+            reconciliations: reconciliations.map { try $0.value(units: lookup) },
             catalog: .init(
                 categories: categories.map { try $0.value() }, counterparties: counterparties.map { try $0.value() },
                 tags: tags.map { try $0.value() }, rules: rules.map { try $0.value() },

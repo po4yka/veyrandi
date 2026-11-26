@@ -57,6 +57,8 @@ extension LedgerBook {
         var targets = Set(command.operations.compactMap(\.directTarget))
         for operation in command.operations {
             switch operation {
+            case .reconciliation(let record):
+                if let event = record.adjustment { targets.insert(.event(event)) }
             case .trashEvents(let ids):
                 for id in ids { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
             default: break

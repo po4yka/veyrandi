@@ -207,7 +207,8 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
 
     private static func sameRecords(_ lhs: LedgerBook, _ rhs: LedgerBook) -> Bool {
         lhs.accounts == rhs.accounts && lhs.units == rhs.units && lhs.openings == rhs.openings
-            && lhs.events == rhs.events && lhs.catalog == rhs.catalog && lhs.planning == rhs.planning
+            && lhs.events == rhs.events && lhs.reconciliations == rhs.reconciliations
+            && lhs.catalog == rhs.catalog && lhs.planning == rhs.planning
             && lhs.capital == rhs.capital && lhs.trash == rhs.trash && lhs.revisions == rhs.revisions
     }
 }

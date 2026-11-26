@@ -18,6 +18,16 @@ extension LedgerRestoreMapper {
         return try .init(
             id: id(value.id), metadata: metadata(value.metadata), unit: unit, amount: value.amount, date: value.date)
     }
+    func reconciliation(_ value: Reconciliation) throws -> Reconciliation {
+        guard let unit = units[value.accountUnit.id] else {
+            throw DomainValidationError.missingReference("restore reconciliation unit")
+        }
+        return try .init(
+            id: id(value.id), metadata: metadata(value.metadata),
+            basis: .init(
+                unit: unit, cutoff: value.cutoff, statement: value.statement, ledger: value.ledger,
+                ledgerGeneration: value.basis.ledgerGeneration), adjustment: value.adjustment.map(reference))
+    }
     func category(_ value: Category) throws -> Category {
         try .init(
             id: id(value.id), metadata: metadata(value.metadata), name: value.name,

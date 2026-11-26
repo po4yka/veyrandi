@@ -5,6 +5,7 @@ public struct LedgerBook: Hashable, Sendable {
     public let units: [AccountUnit]
     public let openings: [AccountOpening]
     public let events: [LedgerEvent]
+    public let reconciliations: [Reconciliation]
     public let catalog: LedgerCatalog
     public let planning: PlanningCatalog
     public let capital: LedgerCapitalCatalog
@@ -16,7 +17,8 @@ public struct LedgerBook: Hashable, Sendable {
     public init(
         spaceID: SpaceID, generation: Revision = .initial, accounts: [Account] = [],
         units: [AccountUnit] = [], openings: [AccountOpening] = [], events: [LedgerEvent] = [],
-        catalog: LedgerCatalog = .init(), planning: PlanningCatalog = .init(), capital: LedgerCapitalCatalog = .init(),
+        reconciliations: [Reconciliation] = [], catalog: LedgerCatalog = .init(), planning: PlanningCatalog = .init(),
+        capital: LedgerCapitalCatalog = .init(),
         execution: LedgerExecutionState = .init()
     ) throws {
         self.spaceID = spaceID
@@ -25,6 +27,7 @@ public struct LedgerBook: Hashable, Sendable {
         self.units = units
         self.openings = openings
         self.events = events
+        self.reconciliations = reconciliations
         self.catalog = catalog
         self.planning = planning
         self.capital = capital

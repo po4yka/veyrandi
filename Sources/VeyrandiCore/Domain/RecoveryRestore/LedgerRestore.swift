@@ -46,7 +46,8 @@ public enum LedgerRestore {
             importedReceipts: receipts)
         let book = try LedgerBook(
             spaceID: destination, accounts: accounts, units: units, openings: openings, events: events,
-            catalog: catalog, planning: planning, capital: capital, execution: execution)
+            reconciliations: source.reconciliations.map(mapper.reconciliation), catalog: catalog, planning: planning,
+            capital: capital, execution: execution)
         return .init(book: book, identityBindings: mapper.bindings)
     }
 }

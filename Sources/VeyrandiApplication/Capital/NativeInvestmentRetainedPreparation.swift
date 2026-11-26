@@ -81,7 +81,8 @@ public enum NativeInvestmentRetainedPreparation {
             snapshots: book.capital.snapshots)
         _ = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
-            openings: book.openings, events: book.events, catalog: book.catalog, planning: book.planning,
+            openings: book.openings, events: book.events, reconciliations: book.reconciliations, catalog: book.catalog,
+            planning: book.planning,
             capital: capital, execution: book.execution)
     }
     private static func requireCurrent(_ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead) throws {

@@ -170,32 +170,31 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dismiss) private var dismiss
         @State private var statementText = ""
+        @State private var pending: (command: LedgerCommand, basis: CalculationReadBasis, at: Date)?
         @State private var date = Date()
         @State private var failed = false
 
         private var reference: ScopedReference<AccountUnit> { .init(spaceID: unit.metadata.spaceID, id: unit.id) }
 
-        private var check: NativeAccountManagement.Reconciliation? {
+        private var check: Reconciliation? {
             guard let book = ledger.book, let day = NativeFinancialDay.from(date),
                 let statement = try? LocalizedMoneyInput.parse(statementText, currency: unit.currency, locale: locale)
             else { return nil }
-            return try? NativeAccountManagement.reconcile(
-                reference, asOf: day, statement: statement, book: book, deviceID: ledger.deviceID,
-                operationID: UUID(), at: NativeFinancialDay.instant(referenceDate))
+            return try? book.reconcile(
+                unit: reference, asOf: day, statement: statement, at: NativeFinancialDay.instant(referenceDate))
         }
 
         var body: some View {
             NavigationStack {
                 Form {
-                    Section {
-                        DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
-                        TextField(text: $statementText) { Text.shell("Statement balance") }
-                            .keyboardType(.decimalPad).monospacedDigit()
-                            .accessibilityIdentifier("native.account.reconcile.statement")
-                    } footer: {
-                        Text(verbatim: unit.currency.code)
+                    inputSection
+                    if let check, let difference = try? check.difference, !hidden {
+                        checkSection(balance: check.ledger, difference: difference)
                     }
-                    if let check, !hidden { checkSection(check) }
+                    if let book = ledger.book, !hidden {
+                        NativeReconciliationHistory(
+                            records: book.reconciliations.filter { $0.accountUnit == reference })
+                    }
                     if failed {
                         Text.shell(
                             ledger.failure == .unknownOutcome
@@ -217,9 +216,13 @@
                         Button {
                             Task { await save() }
                         } label: {
-                            if check?.command == nil { Text.shell("Done") } else { Text.shell("Record adjustment") }
+                            if (try? check?.difference.isZero) != false {
+                                Text.shell("Done")
+                            } else {
+                                Text.shell("Record adjustment")
+                            }
                         }
-                        .disabled(check == nil || ledger.isSaving)
+                        .disabled((check == nil && pending == nil) || ledger.isSaving)
                         .accessibilityIdentifier("native.account.reconcile.save")
                     }
                 }
@@ -227,25 +230,37 @@
             .onAppear { date = NativeFinancialDay.instant(referenceDate) }
         }
 
-        private func checkSection(_ check: NativeAccountManagement.Reconciliation) -> some View {
+        private var inputSection: some View {
+            Section {
+                DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
+                TextField(text: $statementText) { Text.shell("Statement balance") }
+                    .keyboardType(.decimalPad).monospacedDigit()
+                    .accessibilityIdentifier("native.account.reconcile.statement")
+            } footer: {
+                Text(verbatim: unit.currency.code)
+            }
+            .disabled(pending != nil)
+        }
+
+        private func checkSection(balance: Money, difference: Money) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: Localizer(locale: locale).money(check.ledger)).monospacedDigit()
+                    Text(verbatim: Localizer(locale: locale).money(balance)).monospacedDigit()
                 } label: {
                     Text.shell("Book balance")
                 }
                 LabeledContent {
-                    Text(verbatim: Localizer(locale: locale).money(check.difference)).monospacedDigit()
+                    Text(verbatim: Localizer(locale: locale).money(difference)).monospacedDigit()
                         .accessibilityIdentifier("native.account.reconcile.difference")
                 } label: {
                     Label {
                         Text.shell("Difference")
                     } icon: {
-                        Image(systemName: check.difference.isZero ? "checkmark.circle" : "equal.circle")
+                        Image(systemName: difference.isZero ? "checkmark.circle" : "equal.circle")
                     }
                 }
             } footer: {
-                if check.difference.isZero {
+                if difference.isZero {
                     Text.shell("The book matches the statement.")
                 } else {
                     Text.shell("Record adjustment adds one record for the difference.")
@@ -255,15 +270,25 @@
 
         private func save() async {
             guard !ledger.isSaving else { return }
-            guard let check else { return }
-            guard let command = check.command else { dismiss(); return }
-            guard let read = ledger.financialRead else { failed = true; return }
-            if await ledger.commitOnce(
-                command, expectedBasis: read.basis, at: NativeFinancialDay.instant(referenceDate))
-            {
+            if pending == nil {
+                guard let check, let read = ledger.financialRead else { return }
+                let stamp = NativeFinancialDay.instant(referenceDate)
+                do {
+                    let review = try NativeAccountManagement.reconcile(
+                        reference, asOf: check.cutoff, statement: check.statement, book: read.ledger,
+                        deviceID: ledger.deviceID, operationID: UUID(), at: stamp)
+                    pending = (review.command, read.basis, stamp)
+                } catch {
+                    failed = true
+                    return
+                }
+            }
+            guard let pending else { return }
+            if await ledger.commitOnce(pending.command, expectedBasis: pending.basis, at: pending.at) {
                 dismiss()
             } else {
                 failed = true
+                if ledger.failure != .unknownOutcome { self.pending = nil }
             }
         }
     }

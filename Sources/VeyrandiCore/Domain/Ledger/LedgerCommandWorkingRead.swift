@@ -7,6 +7,7 @@ struct LedgerCommandWorkingRead {
     var units: [AccountUnit]
     var openings: [AccountOpening]
     var events: [LedgerEvent]
+    var reconciliations: [Reconciliation]
     var trash: [LedgerTrashEntry]
     var categories: [Category]
     var tags: [Tag]
@@ -37,6 +38,7 @@ struct LedgerCommandWorkingRead {
         units = book.units
         openings = book.openings
         events = book.events
+        reconciliations = book.reconciliations
         trash = book.trash
         tags = book.catalog.tags
         places = book.catalog.places
@@ -61,6 +63,7 @@ struct LedgerCommandWorkingRead {
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
+        case .reconciliation(let ref): reconciliations.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category, .tag, .place, .rule, .template, .counterparty: catalogMetadata(for: target)
         case .subscription, .repeatingPayment, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
@@ -90,6 +93,7 @@ struct LedgerCommandWorkingRead {
         case .place(let value): try updatePlace(value, at: instant)
         case .rule(let value): try updateRule(value, at: instant)
         case .template(let value): try updateTemplate(value, at: instant)
+        case .reconciliation(let record): try acceptReconciliation(record, at: instant)
         case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
         case .reorderAccounts(let ids): try reorderAccounts(ids, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:

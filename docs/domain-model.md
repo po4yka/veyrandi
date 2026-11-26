@@ -111,7 +111,10 @@ basis; they do not claim a reconciled historical balance. A backward estimate
 requires explicit complete-history coverage and an inferred label. Editing an
 opening amount or day is allowed, previews affected balances, and replaces the
 basis exactly once. A reconciliation adjustment is a new event, not an automatic
-opening edit. A reconciliation compares a statement with the financial-date balance and keeps the ledger generation it read; an adjustment proposal is refused as a conflict once the book generation has changed. Future openings do not establish today's balance.
+opening edit. A reconciliation compares a statement with the financial-date balance and keeps the ledger generation it read; an adjustment proposal is refused as a conflict once the book generation has changed. Confirmation saves the cutoff, currency, statement amount, ledger amount, and captured generation.
+When the balances differ, the same command saves the adjustment and its reference.
+The account keeps this comparison when later activity changes its balance.
+Future openings do not establish today's balance.
 
 Negative balances are permitted for every account unit. Show the signed value,
 deficit, and funding shortage. Default funding eligibility includes active cash,

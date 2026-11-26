@@ -5,6 +5,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case unit(AccountUnit)
     case opening(AccountOpening)
     case event(LedgerEvent)
+    case reconciliation(Reconciliation)
     case category(Category)
     case tag(Tag)
     case place(Place)
@@ -43,6 +44,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         switch self {
         case .account(let value): .account(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .unit(let value): .unit(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .reconciliation(let value): .reconciliation(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .opening(let value): .opening(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .event(let value): .event(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .category(let value): .category(.init(spaceID: value.metadata.spaceID, id: value.id))
