@@ -105,15 +105,17 @@
         @Environment(\.nativeSyncSession) private var sync
 
         var body: some View {
-            VStack(spacing: 0) {
-                if let session, let access = session.access {
-                    NativeSpaceAccessBanner(
-                        access: access, bookName: session.bookName, waiting: sync?.status.waitingCommands ?? 0
-                    ) {
-                        Task { await session.acknowledgeChange() }
+            LumenFloatingGroup {
+                VStack(spacing: 0) {
+                    if let session, let access = session.access {
+                        NativeSpaceAccessBanner(
+                            access: access, bookName: session.bookName, waiting: sync?.status.waitingCommands ?? 0
+                        ) {
+                            Task { await session.acknowledgeChange() }
+                        }
                     }
+                    if let sync { NativeSyncRootBanner(session: sync) }
                 }
-                if let sync { NativeSyncRootBanner(session: sync) }
             }
         }
     }
@@ -184,11 +186,11 @@
                     .accessibilityIdentifier("native.syncBanner.details")
                 }
                 .font(.subheadline)
-                .padding(.horizontal, 16).padding(.vertical, 8)
-                // swiftlint:disable:next native_surface_material
-                .background(.bar)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .lumenFloating(.block)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.syncBanner")
+                .padding(.horizontal, 16).padding(.bottom, 8)
                 .sheet(isPresented: $details) {
                     NavigationStack {
                         NativeSyncSettings(session: session)
@@ -254,12 +256,12 @@
                 }
                 .font(.subheadline)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // swiftlint:disable:next native_surface_material
-                .background(.bar)
+                .lumenFloating(.block)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.access.banner")
+                .padding(.horizontal, 16).padding(.bottom, 8)
             }
         }
 

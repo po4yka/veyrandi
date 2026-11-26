@@ -255,8 +255,7 @@
                     .lineLimit(1...5)
                     .focused($composing)
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .padding(.leading, 16).padding(.vertical, 12)
                     .disabled(session == nil || !ready)
                     .accessibilityIdentifier("native.analysis.composer")
                 if capture?.transcriber != nil {
@@ -272,14 +271,14 @@
                 }
                 Button(action: send) {
                     Image(systemName: "arrow.up.circle.fill").font(.largeTitle).symbolRenderingMode(.hierarchical)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .disabled(!canSend)
                 .accessibilityLabel(Text.shell("Send"))
                 .accessibilityIdentifier("native.analysis.send")
             }
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            // swiftlint:disable:next native_surface_material
-            .background(.bar)
+            .padding(.trailing, 4).padding(.vertical, 4).lumenFloating(.block)
+            .padding(.horizontal, 16).padding(.bottom, 8)
         }
 
     }

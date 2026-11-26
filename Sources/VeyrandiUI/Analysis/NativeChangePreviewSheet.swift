@@ -8,6 +8,7 @@
         let record: NativeAnalysisRecord
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativePalette) private var palette
         @State private var rows: [NativeChangeRow]
         @State private var results: [String: NativeChangeResult]?
         @State private var applying = false
@@ -37,45 +38,48 @@
                 .lumenSheet()
                 .navigationTitle(Text.shell("Review changes"))
                 .toolbarTitleDisplayMode(.inline)
-                .safeAreaInset(edge: .bottom) { footer }
+                .toolbar {
+                    if results == nil {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text.shell("Cancel")
+                            }
+                            .disabled(applying)
+                            .accessibilityIdentifier("native.analysis.preview.cancel")
+                        }
+                    }
+                }
+                .safeAreaBar(edge: .bottom) { footer }
             }
             .presentationDetents([.large])
             .interactiveDismissDisabled(applying)
         }
 
         private var footer: some View {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { footerButtons }
-                VStack(spacing: 8) { footerButtons }
+            Group {
+                if results != nil {
+                    Button {
+                        dismiss()
+                    } label: {
+                        actionLabel(Text.shell("Done"))
+                    }
+                    .accessibilityIdentifier("native.analysis.preview.done")
+                } else {
+                    Button(action: apply) {
+                        actionLabel(Text.shell("Apply \(included) changes"))
+                    }
+                    .disabled(applying || included == 0)
+                    .accessibilityIdentifier("native.analysis.preview.apply")
+                }
             }
-            .padding(16)
-            // swiftlint:disable:next native_surface_material
-            .background(.bar)
+            .buttonStyle(.glassProminent).padding()
         }
 
-        @ViewBuilder private var footerButtons: some View {
-            if results != nil {
-                Button {
-                    dismiss()
-                } label: {
-                    Text.shell("Done").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("native.analysis.preview.done")
-            } else {
-                Button {
-                    dismiss()
-                } label: {
-                    Text.shell("Cancel").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered).disabled(applying)
-                .accessibilityIdentifier("native.analysis.preview.cancel")
-                Button(action: apply) {
-                    Text.shell("Apply \(included) changes").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent).disabled(applying || included == 0)
-                .accessibilityIdentifier("native.analysis.preview.apply")
-            }
+        private func actionLabel(_ text: Text) -> some View {
+            text.font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
 
         private func apply() {
