@@ -126,8 +126,8 @@ final class NativeBudgetVisibleEdit {
             ordinary: UIApplication.shared.preferredContentSizeCategory == .large
                 && !arguments.contains("-UIPreferredContentSizeCategoryName")
                 && app.launchEnvironment["UIPreferredContentSizeCategoryName"] == nil,
-            english: arguments.count == 6 && arguments.starts(with: ShellLaunch.english)
-                && arguments[4] == "-native-test-store" && UUID(uuidString: arguments[5]) != nil
+            english: arguments.filter { ["-AppleLanguages", "-AppleLocale"].contains($0) }.count == 2
+                && arguments.starts(with: ShellLaunch.english)
                 && app.launchEnvironment["AppleLanguages"] == nil && app.launchEnvironment["AppleLocale"] == nil,
             dark: darkCanvas && XCUIDevice.shared.appearance == .dark)
     }

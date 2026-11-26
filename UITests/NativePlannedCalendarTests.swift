@@ -3,8 +3,8 @@ import XCTest
 @MainActor
 final class NativePlannedCalendarTests: XCTestCase {
     func testAgendaAndPlannedViewOpenTheirSourcesAndHideAmounts() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app)
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Source", opening: "1000"), ShellLaunch.english)
         shellTabButton(.planning, in: app).tap()
         createRule(in: app)
 
@@ -54,8 +54,8 @@ final class NativePlannedCalendarTests: XCTestCase {
     }
 
     func testSelectingAnEmptyDayShowsItsMessage() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app)
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Source", opening: "1000"), ShellLaunch.english)
         shellTabButton(.planning, in: app).tap()
         let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.calendar.tile."))
         XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: shellTimeout))
@@ -67,9 +67,9 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.planning.agenda.empty").exists)
     }
 
-    func testStoredWeekStartMovesTheWeekStrip() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app)
+    func testStoredWeekStartMovesTheWeekStrip() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         for (choice, weekday) in [("Monday", 2), ("Sunday", 1)] {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
             openSettingsPage("interface", in: app)
@@ -176,19 +176,4 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
     }
 
-    private func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("1000")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
-    }
 }

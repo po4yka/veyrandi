@@ -3,8 +3,8 @@ import XCTest
 @MainActor
 final class NativePurchasePlanFlowTests: XCTestCase {
     func testBuyNowFromAddOpensTheFilledFormAndTheRecordConfirmsThePlan() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(in: app)
+        let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
 
         openShellSheet(from: "shell.toolbar.add", in: app)
         let chooser = app.collectionViews["native.entry.chooser"]
@@ -64,8 +64,8 @@ final class NativePurchasePlanFlowTests: XCTestCase {
     }
 
     func testSavedPartsBecomePlanPaymentsAndRecordPaymentOpensTheFirst() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(in: app)
+        let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
 
         selectShellRoot(.planning, in: app)
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
@@ -122,21 +122,4 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         amount.tap(); amount.typeText(price)
     }
 
-    private func createAccount(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Checking")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        _ = waitForNativeKeyboard(in: app)
-        opening.typeText("2000")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
 }

@@ -242,23 +242,9 @@ final class NativePlanningContrastTests: XCTestCase {
     private func createBackingAccount(
         arguments: [String] = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
     ) async -> XCUIApplication {
-        let app = launchShell(arguments)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap()
-        name.typeText("Contrast backing")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return app }
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        if ready { save.tap() }
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        let book = NativeTestBook(currency: "EUR").account("Contrast backing", opening: "500")
+        let app = launchShell(arguments + book.launchArguments)
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         return app
     }
 

@@ -41,10 +41,9 @@ final class NativePurchaseSheetTests: XCTestCase {
     }
 
     func testFundingFromASkippedWaitCountsAsMoved() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(in: app)
+        let book = NativeTestBook(currency: "EUR").account("Goal backing", opening: "500").goal("Trip", target: "300")
+        let app = launchPreparedShell(book, ShellLaunch.english)
         selectShellRoot(.planning, in: app)
-        await createGoal(in: app)
         tap(app.buttons["native.purchases.open"], in: app)
         await skipWait(in: app)
         tap(app.shellElement("native.purchases.wait.goal"), in: app)
@@ -93,40 +92,6 @@ final class NativePurchaseSheetTests: XCTestCase {
         stays(decide)
         tap(app.buttons["Skip"], in: app)
         stays(decide)
-    }
-
-    private func createAccount(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Goal backing")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        _ = waitForNativeKeyboard(in: app)
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-
-    private func createGoal(in app: XCUIApplication) async {
-        chooseRootMoreItem("native.goal.new", in: app)
-        let name = app.textFields["native.goal.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Trip")
-        guard await NativeGoalInputReflow.selectEuros(name: "Trip", in: app, test: self) else { return }
-        let amount = app.textFields["native.goal.amount"]
-        amount.tap(); amount.typeText("300")
-        let save = app.buttons["native.goal.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.goal.done"].tap()
     }
 
     func testHiddenCommitmentRowsMaskTheirAmounts() async {

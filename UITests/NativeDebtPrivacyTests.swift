@@ -9,9 +9,11 @@ final class NativeDebtPrivacyTests: XCTestCase {
         await assertHiddenReview(principal: "120", expectedCash: "380.00")
     }
     private func assertHiddenReview(principal: String, expectedCash: String) async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await setup(app)
+        let book = NativeTestBook(currency: "EUR")
+            .account("Debt source", opening: "500")
+            .debt("Personal loan", principal: "100")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         shellTabButton(.overview, in: app).tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let hidden = app.switches["shell.settings.amounts"]
@@ -72,38 +74,5 @@ final class NativeDebtPrivacyTests: XCTestCase {
         let settlements = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.settlement."))
         XCTAssertEqual(settlements.count, 1)
-    }
-    private func setup(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Debt source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setupReady = await waitForNativeAction(
-            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); guard setupReady else { return }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.debt.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
-        create.tap()
-        let name = app.textFields["native.debt.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Personal loan")
-        app.shellElement("native.debt.direction").tap(); app.buttons["Money I owe"].firstMatch.tap()
-        app.shellElement("native.debt.currency").tap(); app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.debt.accrual").tap(); app.buttons["Interest-free"].firstMatch.tap()
-        let principal = app.textFields["native.debt.principal"]
-        principal.tap()
-        XCTAssertTrue(app.keyboards.keys["1"].waitForExistence(timeout: shellTimeout))
-        principal.typeText("100")
-        let ownerReady = await waitForNativeAction(app.buttons["native.debt.save"], in: app)
-        XCTAssertTrue(ownerReady); guard ownerReady else { return }
-        app.buttons["native.debt.save"].tap()
-        XCTAssertTrue(app.shellElement("native.debt.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.debt.done"].tap()
     }
 }

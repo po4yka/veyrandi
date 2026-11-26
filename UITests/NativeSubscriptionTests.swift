@@ -2,19 +2,9 @@ import XCTest
 
 @MainActor
 final class NativeSubscriptionTests: XCTestCase {
-    func testSubscriptionOwnerCreationIsReachableFromAcceptedPlanningSpace() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Subscription cash")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+    func testSubscriptionOwnerCreationIsReachableFromAcceptedPlanningSpace() {
+        let book = NativeTestBook(currency: "EUR").account("Subscription cash", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
         shellTabButton(.planning, in: app).tap()
         let create = revealRootMoreItem("native.subscription.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
@@ -29,9 +19,9 @@ final class NativeSubscriptionTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await setup(app)
+        let book = NativeTestBook(currency: "EUR").account("Subscription cash", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         let (amount, _) = try await createAnnualOwner(app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
@@ -70,9 +60,9 @@ final class NativeSubscriptionTests: XCTestCase {
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
     }
     func testArchivedSubscriptionStaysReadOnlyAcrossRelaunchUntilItIsRestored() async throws {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await setup(app)
+        let book = NativeTestBook(currency: "EUR").account("Subscription cash", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         _ = try await createAnnualOwner(app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
@@ -107,9 +97,9 @@ final class NativeSubscriptionTests: XCTestCase {
     private func categoryJourney(
         _ language: [String], years: String, done: String, name: String, dark: String? = nil
     ) async throws {
-        let args = language + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await setup(app)
+        let book = NativeTestBook(currency: "EUR").account("Subscription cash", opening: "500")
+        let app = launchPreparedShell(book, language)
+        let args = app.launchArguments
         if let dark {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
             openSettingsPage("appearance", in: app)
@@ -217,16 +207,6 @@ final class NativeSubscriptionTests: XCTestCase {
         app.buttons[years].firstMatch.tap()
         capture(app, name: "Annual subscription original120 editor")
         return (amount, doneInput)
-    }
-    private func setup(_ app: XCUIApplication) async {
-        guard await chooseSetupCurrency("EUR", in: app) else { return }
-        let name = app.textFields["native.setup.account"]
-        name.tap(); name.typeText("Subscription cash")
-        guard await typeSetupOpening("500", in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
     private func openOwner(_ app: XCUIApplication, fromList: Bool = false) {
         shellTabButton(.planning, in: app).tap()

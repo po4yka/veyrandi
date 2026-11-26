@@ -3,8 +3,9 @@ import XCTest
 @MainActor
 final class NativePlanningDraftTests: XCTestCase {
     func testIncompleteBudgetPausesReopensAndSavesCorrectedInputOnce() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Planning source", opening: "500"), ShellLaunch.english)
+        let args = app.launchArguments
         guard await pauseIncompleteBudget(in: app) else { return }
         let name = app.textFields["native.budget.name"]
         let limit = app.textFields["native.budget.limit"]
@@ -45,8 +46,9 @@ final class NativePlanningDraftTests: XCTestCase {
         XCTAssertTrue(retained.label.contains("500.00"))
     }
     func testDeniedAndStaleDraftWritesKeepThePausedDraftUntilItIsDiscarded() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Planning source", opening: "500"), ShellLaunch.english)
+        let args = app.launchArguments
         guard await pauseIncompleteBudget(in: app) else { return }
         let limit = app.textFields["native.budget.limit"]
         let failure = app.staticTexts["Draft could not be kept. Keep this form open and try again."]
@@ -104,19 +106,6 @@ final class NativePlanningDraftTests: XCTestCase {
     }
 
     private func pauseIncompleteBudget(in app: XCUIApplication) async -> Bool {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Planning source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return false }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setupReady = await waitForNativeAction(
-            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); guard setupReady else { return false }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
         let newBudget = revealRootMoreItem("native.budget.new", in: app)
         XCTAssertTrue(newBudget.waitForExistence(timeout: shellTimeout)); guard newBudget.exists else { return false }

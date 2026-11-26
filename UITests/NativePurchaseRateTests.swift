@@ -131,10 +131,7 @@ final class NativePurchaseRateTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Dollars")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        _ = waitForNativeKeyboard(in: app)
-        opening.typeText("100")
+        guard await typeSetupOpening("100", in: app) else { return app }
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
