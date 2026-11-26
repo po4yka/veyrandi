@@ -195,7 +195,9 @@ enum NativeSyncComposition {
             holdsCopy = false
             throw NativeSyncCopyFailure.unknown
         }
-        func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) -> Bool { holdsCopy }
+        func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) -> Bool {
+            holdsCopy
+        }
     }
 #endif
 

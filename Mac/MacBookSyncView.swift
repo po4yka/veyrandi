@@ -95,6 +95,8 @@ struct MacBookSyncView: View {
         case .wrongRecoveryKit, .otherBook: "Check the recovery kit and try again."
         case .accountUnavailable: "Sign in to iCloud and try again."
         case .bookOnThisDevice: "Select this book on the Mac before joining."
+        case .cloudRecoveryKeyUnavailable:
+            "The iCloud recovery key is unavailable. Keep your recovery kit. Your changes are saved on this device."
         case .notEnabled, .cloudCopyRemoved: "The book could not be found in iCloud."
         case .missingKey, .keyReplaced, .alreadyEnabled: "Reconnect with the current recovery kit."
         case .notRebuildable: "This book cannot be rebuilt from its command history."

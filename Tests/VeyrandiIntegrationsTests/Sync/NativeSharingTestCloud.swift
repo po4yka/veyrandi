@@ -132,7 +132,9 @@ struct NativeSharedZoneTransport: NativeSyncTransport {
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
         throw NativeSyncCopyFailure.denied
     }
-    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool {
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) async throws
+        -> Bool
+    {
         await cloud.hasAccess(contact: contact)
     }
 }

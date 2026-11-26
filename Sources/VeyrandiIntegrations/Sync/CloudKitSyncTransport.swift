@@ -194,12 +194,14 @@
             } catch { throw Self.copyFailure(for: error) }
         }
 
-        public func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool {
+        public func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool)
+            async throws -> Bool
+        {
             let zoneID = Self.zone(spaceID, generation: target.generation, owner: target.account)
             do {
                 return try await database.configuredWith(configuration: Self.boundedRequest) { database in
                     guard try await accountIdentity() == target.account else { throw NativeSyncCopyFailure.denied }
-                    if let entry = try await Self.entry(spaceID, in: database),
+                    if includingRecoveryKey, let entry = try await Self.entry(spaceID, in: database),
                         try Self.key(in: entry)?.generation == target.generation
                     {
                         return true

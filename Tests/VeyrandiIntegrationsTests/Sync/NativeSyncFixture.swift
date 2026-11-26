@@ -8,10 +8,13 @@ import VeyrandiPersistence
 actor NativeSyncTestCloud: NativeSyncTransport {
     private(set) var key: NativeSyncKeyRecord?
     private var envelopes: [UUID: (envelope: NativeSyncEnvelope, change: Int)] = [:]
-    private var change = 0
+    private(set) var change = 0
+    private var zoneGeneration: String?
+    func setRecoveryRecord(_ record: NativeSyncKeyRecord?) { key = record }
     var available = true
     var failCreate = false
 
+    func removeDataZone() { hasZone = false; envelopes.removeAll() }
     private(set) var hasZone = true
     private(set) var deleteRequests = 0
     private var deleteFailures: [NativeSyncCopyFailure] = []
@@ -40,9 +43,10 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         guard let key else { throw NativeSyncError.notEnabled }
         try await deleteCloudCopy(spaceID: spaceID, target: .init(account: account, generation: key.generation))
     }
-    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) throws -> Bool {
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) throws -> Bool {
         if let holdsFailure { throw holdsFailure }
-        return hasZone && key?.generation == target.generation
+        return (hasZone && zoneGeneration == target.generation)
+            || (includingRecoveryKey && key?.generation == target.generation)
     }
     private(set) var account = "account-a"
     func signIn(_ value: String) { account = value }
@@ -54,11 +58,12 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         createLandsBeforeFailure = landing
     }
     func accountAvailable() -> Bool { available }
-    func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? { key }
+    func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? { hasZone ? key : nil }
     func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) throws {
         guard !failCreate || createLandsBeforeFailure else { throw NativeSyncError.transport }
         guard key == nil else { throw NativeSyncError.alreadyEnabled }
         key = record
+        zoneGeneration = record.generation
         hasZone = true
         if failCreate { throw NativeSyncError.transport }
     }

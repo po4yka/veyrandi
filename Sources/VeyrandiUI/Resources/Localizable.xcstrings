@@ -52235,6 +52235,40 @@
         }
       }
     },
+    "The iCloud recovery key is unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud recovery key is unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ восстановления в iCloud недоступен"
+          }
+        }
+      }
+    },
+    "The iCloud recovery key is unavailable. Keep your recovery kit. Your changes are saved on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud recovery key is unavailable. Keep your recovery kit. Your changes are saved on this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ восстановления в iCloud недоступен. Сохраните комплект восстановления. Ваши изменения сохранены на этом устройстве."
+          }
+        }
+      }
+    },
     "The image" : {
       "extractionState" : "manual",
       "localizations" : {

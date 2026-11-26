@@ -166,7 +166,8 @@ public actor NativeSyncCopyDeletionService {
             throw NativeSyncCopyFailure.denied
         }
         deletion.iCloud =
-            try await services.transport.holdsCloudCopy(spaceID: receipt.deletedSpaceID, target: target)
+            try await services.transport.holdsCloudCopy(
+                spaceID: receipt.deletedSpaceID, target: target, includingRecoveryKey: true)
             ? .waiting : .confirmed
         guard try await services.transport.accountIdentity() == target.account else {
             throw NativeSyncCopyFailure.denied
