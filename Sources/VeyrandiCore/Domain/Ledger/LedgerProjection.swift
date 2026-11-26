@@ -21,7 +21,7 @@ public struct LedgerActivity: Hashable, Sendable {
 }
 
 extension LedgerBook {
-    public func activity(
+    public func grossActivity(
         in period: FinancialDateRange, dateBasis: LedgerDateBasis = .financial
     ) throws -> LedgerActivity {
         var totals: [Currency: LedgerActivityAccumulator] = [:]
