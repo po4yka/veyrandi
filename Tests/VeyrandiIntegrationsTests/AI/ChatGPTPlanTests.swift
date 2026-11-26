@@ -64,6 +64,44 @@ struct ChatGPTPlanTests {
         func save(_ data: Data, as name: String) { records.withLock { $0[name] = data } }
     }
 
+    @Test func restoredPlanUsesTheReviewedAccountFromModelSelectionThroughCompletion() async throws {
+        let storage = SessionStorage()
+        let record = ChatGPTPlanRecord(
+            handle: UUID(), client: "synthetic-client", subject: "example", label: "Example",
+            access: "plan-session", refresh: "", idToken: "example-id",
+            scopes: ["chatgpt.tokens.use.direct"], expiry: .distantFuture)
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let reply = #"{"text":"Reviewed facts."}"#
+        let message = ["type": "message", "content": [["type": "output_text", "text": reply]]] as [String: Any]
+        let event =
+            ["type": "response.completed", "response": ["status": "completed", "output": [message]]] as [String: Any]
+        let completed = try JSONSerialization.data(withJSONObject: event)
+        let network = FXScriptedTransport { request in
+            #expect(request.headers["Authorization"] == "Bearer plan-session")
+            if request.url.path == "/v1/models" {
+                let catalog = #"{"models":[{"slug":"visible","display_name":"Visible","visibility":"list"}]}"#
+                return .init(status: 200, data: Data(catalog.utf8), headers: [:])
+            }
+            #expect(request.url.path == "/v1/responses")
+            let stream = Data("data: ".utf8) + completed + Data("\n\n".utf8)
+            return .init(status: 200, data: stream, headers: ["content-type": "text/event-stream"])
+        }
+        let session = ChatGPTPlanSession(transport: network, vault: storage)
+        let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: session) { _ in }
+        let catalog = try await client.catalog(.chatGPTPlan, at: Date())
+        let model = try #require(catalog.models.first)
+        let request = NativeAIStructuredRequest(
+            model: model.id, instructions: "Use the facts.", input: "Reviewed facts",
+            schemaName: "answer", schema: .object([.init("text", .string)]), credentialHandle: record.handle)
+        let answer = try await client.generate(request, provider: .chatGPTPlan)
+        #expect(answer.json == Data(reply.utf8))
+        _ = try await session.disconnect()
+        await #expect(throws: NativeAIFailure.permissionDenied) {
+            try await client.generate(request, provider: .chatGPTPlan)
+        }
+        #expect(await network.recorded().count == 2)
+    }
+
     @Test func concurrentRenewalUsesOneGrantAndDisconnectRevokesItsReplacement() async throws {
         let storage = SessionStorage()
         let record = ChatGPTPlanRecord(

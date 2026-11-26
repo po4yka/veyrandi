@@ -7,4 +7,4 @@
 ## 2. Validate
 
 - [x] 2.1 Run automated contract and native checks.
-- [ ] 2.2 Verify real sign-in and a structured answer on a test device.
+The PR excludes a live OpenAI account test. The simulator checks use a synthetic session for the request and response.
