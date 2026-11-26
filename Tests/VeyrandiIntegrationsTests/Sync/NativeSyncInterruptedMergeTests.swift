@@ -93,3 +93,47 @@ struct NativeSyncCommitTimeTests {
         #expect(received == sent)
     }
 }
+
+private actor RefuseConflictState: NativeSyncStateStore {
+    let disk: NativeSyncStateDisk
+    init(_ disk: NativeSyncStateDisk) { self.disk = disk }
+    func read(spaceID: SpaceID) async throws -> NativeSyncState? { try await disk.read(spaceID: spaceID) }
+    func save(_ state: NativeSyncState, spaceID: SpaceID) async throws {
+        guard state.conflicts.isEmpty else { throw NativeSyncError.transport }
+        try await disk.save(state, spaceID: spaceID)
+    }
+    func remove(spaceID: SpaceID) async throws { try await disk.remove(spaceID: spaceID) }
+}
+
+extension NativeSyncInterruptedMergeTests {
+    @Test func losingLocalEditSurvivesFailureToSaveTheConflict() async throws {
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { first.remove(); second.remove() }
+        try await first.commit(records.setup, at: records.start)
+        try await first.commit([.event(try records.expense("12.50"))], at: records.start.addingTimeInterval(1))
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        try await second.engine.join(kit)
+        _ = try await second.engine.sync()
+        let original = try #require(try await second.book().events.first)
+        let (winner, expected) = try records.edit(original, note: "First edit")
+        let (loser, _) = try records.edit(original, note: "Second edit")
+        try await first.commit([.event(winner)], expected: expected, at: records.start.addingTimeInterval(10))
+        let pending = try await second.commit(
+            [.event(loser)], expected: expected, at: records.start.addingTimeInterval(20))
+        _ = try await first.engine.sync()
+        let interrupted = NativeSyncEngine(
+            spaceID: records.space,
+            services: .init(
+                ledger: second.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: second.keys,
+                state: RefuseConflictState(second.state), device: .init(id: second.deviceID)))
+        await #expect(throws: NativeSyncError.transport) { try await interrupted.sync() }
+        #expect(try await second.book().events.first?.content.note == "First edit")
+        let retry = try await second.engine.sync()
+        let conflict = try #require(retry.conflicts.first)
+        #expect(conflict.operationID == pending.identity.operationID && conflict.origin == .thisDevice)
+        #expect(try await second.engine.versions(of: conflict).records.first?.rejected?.content.note == "Second edit")
+        #expect(try await first.engine.sync().conflicts.first?.operationID == pending.identity.operationID)
+    }
+}

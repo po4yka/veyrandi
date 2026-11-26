@@ -117,7 +117,7 @@ public struct NativeSyncEnvelope: Hashable, Sendable {
     public static func unreadable(header: NativeSyncHeader) -> Self { .init(unchecked: header) }
 }
 
-public struct NativeSyncCommand: Hashable, Sendable {
+public struct NativeSyncCommand: Codable, Hashable, Sendable {
     public let operationID: UUID
     public let order: UInt64
     public let committedAt: Date
@@ -173,10 +173,11 @@ public struct NativeSyncConflictVersions: Hashable, Sendable {
 }
 
 public struct NativeSyncMerge: Hashable, Sendable {
-    public let rejected: [UUID]
+    public let held: [NativeSyncCommand]
+    public var rejected: [UUID] { held.map(\.operationID) }
     public let replayed: Bool
-    public init(rejected: [UUID], replayed: Bool) {
-        self.rejected = rejected
+    public init(held: [NativeSyncCommand], replayed: Bool) {
+        self.held = held
         self.replayed = replayed
     }
 }

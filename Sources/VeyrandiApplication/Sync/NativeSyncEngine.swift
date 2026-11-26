@@ -263,7 +263,7 @@ extension NativeSyncEngine {
         let merge = try await ledger().merge(fresh, held: state.held, spaceID: spaceID)
         state.uploaded.formUnion(incoming.map(\.operationID))
         state.received.formUnion(fresh.map(\.operationID))
-        state = record(merge.rejected, in: state, candidates: local + fresh + state.held)
+        state = record(merge.held, in: state)
         let waiting = missing.filter { state.keyWaits[$0, default: 0] < Self.keyWaitLimit }
         for epoch in waiting { state.keyWaits[epoch, default: 0] += 1 }
         for epoch in missing.subtracting(waiting) { state.keyWaits[epoch] = Self.keyWaitLimit }
@@ -272,13 +272,9 @@ extension NativeSyncEngine {
         return state
     }
 
-    private func record(
-        _ rejected: [UUID], in current: NativeSyncState, candidates: [NativeSyncCommand]
-    ) -> NativeSyncState {
+    private func record(_ rejected: [NativeSyncCommand], in current: NativeSyncState) -> NativeSyncState {
         var state = current
-        var commands: [UUID: NativeSyncCommand] = [:]
-        for command in candidates { commands[command.operationID] = command }
-        state.held = Set(rejected).compactMap { commands[$0] }.sorted(by: NativeSyncCommand.precedes)
+        state.held = rejected
         let previous = Dictionary(state.conflicts.map { ($0.operationID, $0) }, uniquingKeysWith: { first, _ in first })
         state.conflicts = state.held.map { command in
             previous[command.operationID]

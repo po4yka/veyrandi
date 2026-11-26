@@ -9,6 +9,7 @@ final class StoredLedgerSnapshot {
     @Attribute(.unique) var spaceID: UUID
     var contents: Data
     var orders: Data
+    var rejectedCommands = Data()
     init(spaceID: UUID, contents: Data, orders: Data = Data()) {
         self.spaceID = spaceID; self.contents = contents; self.orders = orders
     }
