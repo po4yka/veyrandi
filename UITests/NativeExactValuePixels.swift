@@ -253,6 +253,13 @@ extension NativeExactValuePixels {
             XCTAttachment(string: readings.joined(separator: "\n")), name: name + " pixel contrast of each text")
     }
 
+    static func veilContrast(_ image: CGImage) throws -> Double {
+        let ratios = try textLines(in: image).map {
+            try XCTUnwrap(ShellPixelContrast.inkRatio(rgba: try rgba($0)), "Each text line must be measurable.")
+        }
+        return try XCTUnwrap(ratios.min(), "The text must have a line that Vision can read.")
+    }
+
     private static func textLines(in image: CGImage) -> [CGImage] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
