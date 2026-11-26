@@ -9,7 +9,7 @@ public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
     public let deviceID: UUID
     public let ownerID: UUID
 
-    public static func loadOrCreate(root: URL) throws -> Self {
+    public static func loadOrCreate(root: URL, createIfMissing: Bool = true) throws -> Self {
         let url = root.appending(path: filename)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         if FileManager.default.fileExists(atPath: url.path) {
@@ -22,6 +22,7 @@ public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
             }
             return value
         }
+        guard createIfMissing else { throw LedgerPersistenceError.readOnly }
         try FileManager.default.createDirectory(
             at: root, withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])

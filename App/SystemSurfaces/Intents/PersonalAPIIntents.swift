@@ -68,18 +68,18 @@ struct ReadRecordsAPIIntent: AppIntent {
     }
 
     static func openBook() async throws -> LedgerBook {
-        let base = try NativeStoreConfiguration.current()
+        let base = try NativeStoreConfiguration.current(readOnly: true)
         guard base.isolatedNamespace == nil else { throw DomainValidationError.scopeMismatch }
-        let registry = try await base.registry().read()
+        let registry = try await base.registry(readOnly: true).read()
         guard let book = registry.books.first(where: { $0.spaceID == registry.selectedSpaceID }) else {
             throw DomainValidationError.scopeMismatch
         }
         var selected = base
         selected.selectedBook = book
+        try NativeSpaceAccessDisk(root: base.rootURL).require(.read, spaceID: book.spaceID, at: Date())
         let repository = try SwiftDataLedgerRepository(
             storeURL: selected.activeURL, spaceID: book.spaceID, localOwner: base.localOwner,
-            access: NativeSpaceAccessDisk(root: base.rootURL),
-            attachmentsURL: book.storeURL(.attachments, in: base.rootURL), syncRoot: base.rootURL)
+            allowsWrites: false, storageAllowsSave: false)
         return try await repository.read(spaceID: book.spaceID).ledger
     }
 }

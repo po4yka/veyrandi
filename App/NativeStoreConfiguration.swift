@@ -42,13 +42,16 @@ struct NativeStoreConfiguration: Sendable {
     var activeURL: URL { selectedBook?.ledgerURL(in: rootURL) ?? url }
 
     @concurrent
-    func registry() async throws -> SwiftDataLocalDataRegistry {
-        try FileManager.default.createDirectory(
-            at: rootURL, withIntermediateDirectories: true,
-            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+    func registry(readOnly: Bool = false) async throws -> SwiftDataLocalDataRegistry {
+        if !readOnly {
+            try FileManager.default.createDirectory(
+                at: rootURL, withIntermediateDirectories: true,
+                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        }
         return try await NativeStoreLog.step("local-registry.sqlite") {
             try SwiftDataLocalDataRegistry(
-                rootURL: rootURL, currentLedgerURL: url, currentSpaceID: spaceID, owner: localOwner)
+                rootURL: rootURL, currentLedgerURL: url, currentSpaceID: spaceID, owner: localOwner,
+                storageAllowsSave: !readOnly)
         }
     }
 
@@ -98,9 +101,9 @@ struct NativeStoreConfiguration: Sendable {
         return (resolver, service)
     }
 
-    static func current() throws -> Self {
+    static func current(readOnly: Bool = false) throws -> Self {
         let support = try FileManager.default.url(
-            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: !readOnly)
         #if DEBUG
             let args = ProcessInfo.processInfo.arguments
             if let index = args.firstIndex(of: "-native-test-store") {
@@ -112,13 +115,14 @@ struct NativeStoreConfiguration: Sendable {
                     url: root.appending(path: NativeLocalBookStore.ledger.rawValue),
                     spaceID: SpaceID(identity), deviceID: identity,
                     localOwner: LocalIdentity(
-                        id: .init(NativeLocalStoreIdentity.loadOrCreate(root: root).ownerID),
+                        id: .init(
+                            NativeLocalStoreIdentity.loadOrCreate(root: root, createIfMissing: !readOnly).ownerID),
                         displayName: "Synthetic local owner"), isolatedNamespace: identity)
             }
         #endif
         return try stored(
             root: support.appending(path: "Veyrandi/local", directoryHint: .isDirectory), ownerName: "Personal",
-            isolated: false)
+            isolated: false, createIfMissing: !readOnly)
     }
 
     static func demonstration(beside personal: Self) throws -> Self {
@@ -143,8 +147,10 @@ struct NativeStoreConfiguration: Sendable {
         personal.rootURL.appending(path: "example", directoryHint: .isDirectory)
     }
 
-    private static func stored(root: URL, ownerName: String, isolated: Bool) throws -> Self {
-        let identity = try NativeLocalStoreIdentity.loadOrCreate(root: root)
+    private static func stored(root: URL, ownerName: String, isolated: Bool, createIfMissing: Bool = true) throws
+        -> Self
+    {
+        let identity = try NativeLocalStoreIdentity.loadOrCreate(root: root, createIfMissing: createIfMissing)
         return try .init(
             url: root.appending(path: NativeLocalBookStore.ledger.rawValue), spaceID: SpaceID(identity.spaceID),
             deviceID: identity.deviceID,

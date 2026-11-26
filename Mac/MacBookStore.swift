@@ -44,7 +44,10 @@ struct MacBookStore: Sendable {
     }
 
     @concurrent func repository(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
-        try SwiftDataLedgerRepository(storeURL: book.ledgerURL(in: root), spaceID: book.spaceID, localOwner: owner)
+        try SwiftDataLedgerRepository(
+            storeURL: book.ledgerURL(in: root), spaceID: book.spaceID, localOwner: owner,
+            access: NativeSpaceAccessDisk(root: root), attachmentsURL: book.storeURL(.attachments, in: root),
+            syncRoot: root)
     }
 
     func engine(for space: SpaceID, repository: SwiftDataLedgerRepository?) -> NativeSyncEngine? {
