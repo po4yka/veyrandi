@@ -9,6 +9,7 @@ public struct LedgerBook: Hashable, Sendable {
     public let catalog: LedgerCatalog
     public let planning: PlanningCatalog
     public let capital: LedgerCapitalCatalog
+    var amountBounds = LedgerAmountBounds()
     public let execution: LedgerExecutionState
     public var journal: [LedgerCommandRecord] { execution.journal }
     public var trash: [LedgerTrashEntry] { execution.trash }
@@ -42,7 +43,7 @@ public struct LedgerBook: Hashable, Sendable {
         }
         for opening in openings { try opening.metadata.require(spaceID: spaceID) }
         for event in events { try event.metadata.require(spaceID: spaceID) }
-        try validateRead()
+        amountBounds = try validateRead()
     }
 
     public func balance(

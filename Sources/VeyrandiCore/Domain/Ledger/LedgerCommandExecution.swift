@@ -2,6 +2,12 @@ public import Foundation
 
 extension LedgerBook {
     public func applying(_ command: LedgerCommand, at instant: Date = Date()) throws -> LedgerCommandApplication {
+        try applying(command, at: instant, validateCompleteBook: false)
+    }
+
+    func applying(_ command: LedgerCommand, at instant: Date, validateCompleteBook: Bool) throws
+        -> LedgerCommandApplication
+    {
         guard !execution.purgedOperationIDs.contains(command.identity.operationID) else {
             throw DomainValidationError.conflict
         }
@@ -9,6 +15,7 @@ extension LedgerBook {
             guard prior.command == command else { throw DomainValidationError.conflict }
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
+        if !validateCompleteBook, let added = try appendingPlainExpense(command, at: instant) { return added }
         try validateBatch(command, at: instant)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }

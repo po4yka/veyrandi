@@ -270,24 +270,10 @@ extension SwiftDataLedgerRepository {
     static func apply(
         _ commands: [NativeSyncCommand], to start: LedgerBook, after newest: UInt64
     ) throws -> (book: LedgerBook, rejected: [UUID]) {
-        var book = start
-        var rejected: [UUID] = []
-        var newest = newest
-        for command in commands {
-            guard command.order <= NativeSyncCommand.maximumOrder,
-                command.order <= newest + NativeSyncCommand.maximumOrderGap
-            else {
-                rejected.append(command.operationID)
-                continue
-            }
-            do {
-                let decoded = try NativeSyncPayloadWire.decode(command.payload, known: book.units)
-                guard decoded.identity.operationID == command.operationID else { throw NativeSyncError.damaged }
-                book = try book.applying(decoded, at: command.committedAt).book
-                newest = max(newest, command.order)
-            } catch { rejected.append(command.operationID) }
-        }
-        return (book, rejected)
+        var replay = LedgerCommandReplay(book: start, newest: newest)
+        for command in commands { replay.append(command) }
+        replay.flush()
+        return (replay.book, replay.rejected)
     }
 
     private static func replay(local: [NativeSyncCommand], adding incoming: [NativeSyncCommand], current: LedgerBook)

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
-import VeyrandiCore
+@testable import VeyrandiCore
 @testable import VeyrandiPersistence
 
 struct NativeSyncMergeOrderTests {
@@ -457,4 +457,148 @@ private func savedConflict(
     let state = NativeSyncState(held: [receipt, unknown])
     try await store.save(state, spaceID: fixture.space)
     return state
+}
+
+struct NativeExpenseReplayTests {
+    @Test func expenseRunsMatchSerialReplayAcrossEditsTrashDuplicatesAndConflicts() throws {
+        let fixture = try NativeLedgerFixture()
+        let account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let events = try (0..<5).map { _ in try expense(fixture) }
+        let initial = try events.map { try fixture.command("record", [.event($0)], detailed: true) }
+        let target = LedgerEntityReference.event(.init(spaceID: fixture.space, id: events[0].id))
+        let change = try fixture.command(
+            "correct", [.event(events[0])],
+            identity: .init(
+                payloadDigest: "correct", expectedRevisions: [.init(target: target, revision: .initial)]),
+            detailed: true)
+        let stale = try fixture.command(
+            "stale", [.event(events[0])],
+            identity: .init(
+                payloadDigest: "stale", expectedRevisions: [.init(target: target, revision: .initial)]))
+        let remove = try fixture.command(
+            "trash", [.trashEvents([events[0].id])],
+            identity: .init(
+                payloadDigest: "trash", expectedRevisions: [.init(target: target, revision: .init(1))]))
+        let duplicate = try fixture.command("same item, new operation", [.event(events[4])])
+        let inputs = initial + [change, stale, remove, initial[4], initial[1], duplicate]
+        try assertSerialEquality(inputs, from: account, fixture: fixture, rejected: [stale, duplicate])
+    }
+
+    @Test func aSharedComponentAmongNewExpensesRejectsJustTheInvalidRecord() throws {
+        let fixture = try NativeLedgerFixture()
+        let account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let first = try expense(fixture)
+        let overlap = try LedgerEvent(metadata: first.metadata, dates: first.dates, content: first.content)
+        let accepted = try fixture.command("one", [.event(first)])
+        let conflict = try fixture.command("overlap", [.event(overlap)])
+        let last = try fixture.command("three", [.event(expense(fixture))])
+        try assertSerialEquality([accepted, conflict, last], from: account, fixture: fixture, rejected: [conflict])
+    }
+
+    @Test func reopenedBooksKeepExactBoundsAndTheOriginalRetryReceipt() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try SyncOrderFolder()
+        defer { folder.remove() }
+        let first = try folder.repository("expense", fixture)
+        let setup = try await first.commit(
+            fixture.setup(), expectedBasis: first.read(spaceID: fixture.space).basis, at: fixture.instant)
+        let large = try fixture.command(
+            "large", [.event(expense(fixture, amount: "1000000000000000000000000000000000000"))])
+        let accepted = try await first.commit(large, expectedBasis: setup.read.basis, at: fixture.instant)
+        let reopened = try folder.repository("expense", fixture)
+        let retry = try await reopened.commit(large, expectedBasis: setup.read.basis, at: fixture.instant)
+        #expect(retry.application.replayed && retry.read == accepted.read)
+        let fraction = try fixture.command("fraction", [.event(expense(fixture, amount: "0.01"))])
+        await #expect(throws: DomainValidationError.precisionLoss) {
+            try await reopened.commit(fraction, expectedBasis: accepted.read.basis, at: fixture.instant)
+        }
+        #expect(try await reopened.read(spaceID: fixture.space) == accepted.read)
+        let whole = try fixture.command("whole", [.event(expense(fixture, amount: "1"))])
+        let expected = try accepted.read.ledger.applying(whole, at: fixture.instant, validateCompleteBook: true)
+        let result = try await reopened.commit(whole, expectedBasis: accepted.read.basis, at: fixture.instant)
+        #expect(result.application == expected)
+        #expect(try await first.read(spaceID: fixture.space) == result.read)
+    }
+
+    @Test func appendingExpensesPreservesRefundAllocationsAndPairedTransferSides() throws {
+        let fixture = try NativeLedgerFixture()
+        let destination = try NativeLedgerFixture()
+        var account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let other = try LedgerBook(spaceID: destination.space).applying(destination.setup(), at: fixture.instant).book
+        let purchase = try expense(fixture)
+        account = try account.applying(fixture.command("record", [.event(purchase)]), at: fixture.instant).book
+        let amount = try Money("0.50", currency: .eur)
+        let refund = try NativePurchaseRefund.prepare(
+            of: purchase, amount: amount, on: fixture.day, read: fixture.read(account),
+            stamp: (fixture.device, fixture.instant))
+        let transfer = try NativeBookTransfer(
+            source: .init(read: fixture.read(account), unit: fixture.sourceUnit, authority: nil),
+            destination: .init(read: destination.read(other), unit: destination.sourceUnit, authority: nil),
+            amount: amount, received: amount, date: fixture.day, device: fixture.device, at: fixture.instant)
+        #expect(refund.independentExpense == nil)
+        #expect(transfer.outgoing.command.independentExpense == nil)
+        let fresh = try (0..<2).map { _ in try fixture.command("ordinary", [.event(expense(fixture))]) }
+        let commands = [refund, transfer.outgoing.command] + fresh
+        try assertSerialEquality(commands, from: account, fixture: fixture, rejected: [])
+        for command in commands { account = try account.applying(command, at: fixture.instant).book }
+        #expect(try NativePurchaseRefund.remaining(of: purchase, in: account) == Money("0.75", currency: .eur))
+        let side = try #require(account.events.first { $0.id == transfer.outgoing.event.id })
+        try transfer.correlation.requireSideEvents(source: side, destination: transfer.incoming.event)
+    }
+
+    @Test func anIndependentExpenseCannotReuseAPurgedEventOrOperation() throws {
+        let fixture = try NativeLedgerFixture()
+        let event = try expense(fixture)
+        let original = try fixture.command("first", [.event(event)])
+        let survivor = try fixture.command("second", [.event(expense(fixture))])
+        var book = try LedgerBook(spaceID: fixture.space)
+        for command in [try fixture.setup(), original, survivor] {
+            book = try book.applying(command, at: fixture.instant).book
+        }
+        let removal = try fixture.command(
+            "remove", [.trashEvents([event.id])],
+            identity: .init(
+                payloadDigest: "remove",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: fixture.space, id: event.id)), revision: .initial)
+                ]))
+        let removed = try book.applying(removal, at: fixture.instant).book
+        let cutoff = try #require(removed.trash.first).group.purgeAfter
+        let purged = try removed.purgingExpiredTrash(at: cutoff)
+        let redelivery = try fixture.command("reuse event", [.event(event)])
+        let fresh = try fixture.command("fresh", [.event(expense(fixture))])
+        try assertSerialEquality(
+            [original, redelivery, fresh], from: purged, fixture: fixture, rejected: [original, redelivery])
+    }
+
+    private func assertSerialEquality(
+        _ inputs: [LedgerCommand], from start: LedgerBook, fixture: NativeLedgerFixture, rejected: [LedgerCommand]
+    ) throws {
+        var expected = start
+        var refused: [UUID] = []
+        let wire = try inputs.enumerated().map { index, command in
+            let instant = fixture.instant.addingTimeInterval(Double(index + 1))
+            do { expected = try expected.applying(command, at: instant, validateCompleteBook: true).book } catch {
+                refused.append(command.identity.operationID)
+            }
+            return try NativeSyncCommand(
+                operationID: command.identity.operationID, order: UInt64(index + 2), committedAt: instant,
+                payload: NativeSyncPayloadWire.encode(command, units: start.units))
+        }
+        let replayed = try SwiftDataLedgerRepository.apply(wire, to: start, after: 1)
+        #expect(refused == rejected.map(\.identity.operationID))
+        #expect(replayed.rejected == refused)
+        #expect(replayed.book == expected)
+    }
+
+    private func expense(_ fixture: NativeLedgerFixture, amount: String = "1.25") throws -> LedgerEvent {
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let part = try EventComponent(metadata: metadata, purpose: .expense, amount: Money(amount, currency: .eur))
+        let movement = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: fixture.space, id: part.id),
+            unit: fixture.sourceUnit, amount: part.amount.negated())
+        return try .init(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
+            content: .init(components: [part], movements: [movement]))
+    }
 }
