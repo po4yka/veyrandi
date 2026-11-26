@@ -8,6 +8,24 @@ Use [domain rules](domain-model.md), [owner decisions](product-decisions.md), an
 [storage and sync](architecture/storage-and-sync.md) together. The whole catalog
 has a model boundary; create physical records only when a delivery slice needs them.
 
+## Current storage owners
+
+`LedgerBook` and `LedgerCommand` define which financial records an accepted
+write can keep and synchronize. The table identifies the current owner of each
+record below. “Planned storage” means the logical model has no durable write
+path for that record.
+
+| Record | Current storage or calculation |
+| --- | --- |
+| `Reconciliation` | **Persisted in the book.** The reconciliation command records the statement comparison and can post its reviewed adjustment in the same write. The book retains both for history and sync. [Reconciliation model](../Sources/VeyrandiCore/Domain/Ledger/ReconciliationModels.swift) · [Stored representation](../Sources/VeyrandiPersistence/Ledger/LedgerWireReconciliation.swift) |
+| `InstallmentAgreement` | **Planned storage.** Core checks the link between purchase cost and principal obligations. The installment engine divides principal among supplied payment dates and adds interest and fees. [Agreement](../Sources/VeyrandiCore/Domain/Capital/Installments.swift) · [Schedule](../Sources/VeyrandiCore/Domain/Capital/InstallmentEngine.swift) |
+| `DepositAgreement` and `DepositTerms` | **Planned storage** for interest-bearing agreements and dated terms. Core calculates projected interest from these inputs. The native security-deposit workflow already records payments, returns and retained amounts as ledger events. [Interest calculation](../Sources/VeyrandiCore/Domain/Capital/DepositEngine.swift) · [Security-deposit commands](../Sources/VeyrandiApplication/Ledger/NativeDeposit.swift) |
+| `CardStatement` and card reserves | **Planned storage** for statements, reserve bindings and reserve links. The card funding engine validates a proposed allocation and returns updated funding data or a reserve summary. The book already retains accepted debt settlements. [Statement and settlements](../Sources/VeyrandiCore/Domain/Capital/DebtSettlements.swift) · [Card funding](../Sources/VeyrandiCore/Domain/Planning/CardFundingEngine.swift) |
+| `ManualTaxRule` | **Planned storage.** Core calculates a tax estimate from a supplied rule, date and amount. [Tax calculation](../Sources/VeyrandiCore/Domain/Life/ManualTaxCalculation.swift) |
+| `CounterpartyAlias` | **Planned storage** for reviewed aliases. The book catalog persists counterparties. [Alias model](../Sources/VeyrandiCore/Domain/Ledger/ClassificationModels.swift) · [Catalog and commands](../Sources/VeyrandiCore/Domain/Ledger/LedgerCommand.swift) |
+| `SourceEvidence`, `EvidenceLink`, `ImportBatch` and `MatchDecision` | **Planned storage** for these Core records. An accepted native bank import persists events with stable bank-row IDs and a command receipt. The connector store separately retains connection settings and mutation receipts. [Import command](../Sources/VeyrandiApplication/Import/NativeImportCommand.swift) · [Connector records](../Sources/VeyrandiPersistence/Connectors/ConnectorWireState.swift) |
+| `CalculationSnapshot` | **Derived from a completed calculation.** Analysis history persists captured facts, their snapshot IDs and the read basis to reconstruct analysis inputs. The capital catalog separately persists `CapitalSnapshot` for net-worth history. [Analysis reconstruction](../Sources/VeyrandiApplication/Analysis/NativeAnalysisValidation.swift) · [Stored analysis record](../Sources/VeyrandiPersistence/Analysis/AnalysisWireRecord.swift) · [Capital catalog](../Sources/VeyrandiCore/Domain/Capital/DebtLedgerModels.swift) |
+
 ## Identity and record form
 
 Each durable entity has a random stable ID that can be created offline. Entity
