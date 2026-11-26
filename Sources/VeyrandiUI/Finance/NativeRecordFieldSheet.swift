@@ -24,7 +24,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     NativeRecordCommitFailure(commit: commit) {
                         if field == .tags {
                             save(.tags(tags))

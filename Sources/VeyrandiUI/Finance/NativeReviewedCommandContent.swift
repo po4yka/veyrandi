@@ -179,6 +179,7 @@
             if let target = value.allocationTarget {
                 LabeledContent {
                     Text(verbatim: NativePortfolioText.percent(target, locale: locale)).monospacedDigit()
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Allocation target")
                 }

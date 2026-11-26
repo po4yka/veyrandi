@@ -9,7 +9,7 @@
         @State private var selection: NativeReviewedLedgerCommand?
 
         var body: some View {
-            List {
+            LumenList {
                 if ledger.reviewStorageUnavailable {
                     Text.shell("Saved reviews could not be opened. Your records are kept.")
                 }
@@ -23,7 +23,7 @@
                         VStack(alignment: .leading) {
                             Text.shell("Review unfinished changes")
                             Text(review.preparedAt, format: .dateTime.year().month().day().hour().minute())
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(Lumen.secondaryInk)
                         }
                     }.accessibilityIdentifier("native.review.\(review.operationID.uuidString)")
                 }
@@ -104,7 +104,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     outcome
                     Button {
                         Task { await ledger.load() }

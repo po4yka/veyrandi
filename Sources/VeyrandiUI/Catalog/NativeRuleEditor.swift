@@ -7,6 +7,7 @@
     struct NativeRuleEditor: View {
         let value: ClassificationRule?
         let id: UUID
+        @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -23,7 +24,7 @@
         }
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     if submission?.saved == true {
                         Text.shell("Saved").accessibilityIdentifier("native.rules.saved")
                         Button {
@@ -56,7 +57,7 @@
                         failureMessage
                     }
                 }
-                .safeAreaInset(edge: .bottom) { reviewFooter }
+                .safeAreaBar(edge: .bottom) { reviewFooter }
                 .navigationTitle(Text.shell("Rule")).toolbarTitleDisplayMode(.inline)
                 .toolbar { controls }
             }
@@ -126,10 +127,11 @@
                 Button {
                     Task { await prepare() }
                 } label: {
-                    Text.shell("Review").frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell("Review").font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.actionCapsule).disabled(!input.canReview || source == nil)
-                .accessibilityIdentifier("native.rules.review").padding().background(.background)
+                .buttonStyle(.glassProminent).disabled(!input.canReview || source == nil)
+                .accessibilityIdentifier("native.rules.review").padding()
             }
         }
         @ToolbarContentBuilder private var controls: some ToolbarContent {

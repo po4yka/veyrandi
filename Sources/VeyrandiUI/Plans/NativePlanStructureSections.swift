@@ -113,7 +113,7 @@
             .foregroundStyle(.primary)
             .disabled(!writable)
             .accessibilityIdentifier("native.plan.stage.\(stage.name)")
-            if let note = stage.bookingNote { Text(verbatim: note).foregroundStyle(.secondary) }
+            if let note = stage.bookingNote { Text(verbatim: note).foregroundStyle(Lumen.secondaryInk) }
             if stage.refundable, writable, figures?.paidByStage[stage.id] != nil {
                 Button {
                     sheet = .record(stage.id, .depositRetained)
@@ -151,17 +151,17 @@
                 let cash = figures.cost.cash, total.currency == cash.currency
             {
                 if total.amount > cash.amount {
-                    Text.shell("The stages add up to more than the estimate.").foregroundStyle(.secondary)
+                    Text.shell("The stages add up to more than the estimate.").foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.plan.stage.over")
                 } else if total.amount < cash.amount {
-                    Text.shell("Part of the estimate has no stage yet.").foregroundStyle(.secondary)
+                    Text.shell("Part of the estimate has no stage yet.").foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.plan.stage.rest")
                 }
             }
             if let target = plan.targetDate,
                 let late = plan.stages.first(where: { $0.dueDate.map { $0 > target } == true })
             {
-                Text.shell("A payment is due after the event: \(late.name).").foregroundStyle(.secondary)
+                Text.shell("A payment is due after the event: \(late.name).").foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.plan.stage.late")
             }
         }

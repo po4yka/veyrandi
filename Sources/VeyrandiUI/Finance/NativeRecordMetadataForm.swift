@@ -33,7 +33,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     if saved { completion } else if pending != nil { review } else { fields }
                     if invalid || failure != nil { recovery }
                 }
@@ -76,7 +76,7 @@
                     }
                     if hidden {
                         LabeledContent {
-                            Text.shell("Amounts are hidden")
+                            Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Note")
                         }

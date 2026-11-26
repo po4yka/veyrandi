@@ -6,7 +6,7 @@
         @Environment(\.nativeStatisticsSession) private var statistics
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     NavigationLink {
                         NativePurchaseDecisionsPage()
@@ -28,6 +28,7 @@
                         } label: {
                             LabeledContent {
                                 Text(verbatim: String(statistics.value?.facts.count ?? 0)).monospacedDigit()
+                                    .foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Saved facts")
                             }
@@ -38,6 +39,7 @@
                         } label: {
                             LabeledContent {
                                 Text(verbatim: String(statistics.value?.sources.count ?? 0)).monospacedDigit()
+                                    .foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Sources")
                             }

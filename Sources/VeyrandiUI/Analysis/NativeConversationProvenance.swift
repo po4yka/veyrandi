@@ -81,7 +81,7 @@ enum NativeAskAISuggestionText {
                     verbatim: NativeAnalysisProvenanceText.line(
                         records: records, provider: record.prepared.model.provider, say: Localizer(locale: locale)))
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.updatesFrequently)
             .accessibilityIdentifier("native.analysis.turn.provenance.\(runID.rawValue.uuidString)")
@@ -141,7 +141,7 @@ enum NativeAskAISuggestionText {
 
         private func row(_ title: LocalizedStringKey, _ value: String) -> some View {
             LabeledContent {
-                Text(verbatim: value)
+                Text(verbatim: value).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell(title)
             }
@@ -181,12 +181,13 @@ enum NativeAskAISuggestionText {
                     Text(
                         verbatim: detail.accounts.map {
                             NativeAnalysisAccountPresentation.name($0, hidden: hidden, locale: locale)
-                        }.joined(separator: ", "))
+                        }.joined(separator: ", ")
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Accounts")
                 }
                 LabeledContent {
-                    Text.shell("Turn \(detail.turn) of \(detail.turns)")
+                    Text.shell("Turn \(detail.turn) of \(detail.turns)").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Conversation")
                 }
@@ -202,7 +203,8 @@ enum NativeAskAISuggestionText {
                 LabeledContent {
                     Text(
                         verbatim: NativeFinancialDay.display(detail.details.cutoff)?.formatted(
-                            .dateTime.day().month().year().locale(locale)) ?? "")
+                            .dateTime.day().month().year().locale(locale)) ?? ""
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Data as of")
                 }
@@ -210,12 +212,14 @@ enum NativeAskAISuggestionText {
             LabeledContent {
                 Text(
                     verbatim: detail.recipients.first.map { $0.name + " · " + detail.details.modelID }
-                        ?? say("Apple on-device model"))
+                        ?? say("Apple on-device model")
+                ).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Model")
             }
             LabeledContent {
-                Text(verbatim: detail.recipients.first?.name ?? say("Nothing left this device"))
+                Text(verbatim: detail.recipients.first?.name ?? say("Nothing left this device")).foregroundStyle(
+                    Lumen.secondaryInk)
             } label: {
                 Text.shell("Sent to")
             }

@@ -382,18 +382,14 @@
         let kind: DashboardBlockKind
         @Environment(ShellState.self) private var shell
         var body: some View {
-            List {
-                Group {
-                    Text.shell("Add source data to see this block.")
-                    Button {
-                        shell.selection = destination
-                    } label: {
-                        Text.shell("Open section")
-                    }.buttonStyle(.actionCapsule)
-                }
-                .lumenListRows()
+            LumenList {
+                Text.shell("Add source data to see this block.")
+                Button {
+                    shell.selection = destination
+                } label: {
+                    Text.shell("Open section")
+                }.buttonStyle(.actionCapsule)
             }
-            .lumenPage()
             .navigationTitle(Text.shell(LocalizedStringKey(kind.overviewKey)))
         }
 

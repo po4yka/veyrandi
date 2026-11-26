@@ -14,7 +14,7 @@
         @State private var image: UIImage?
 
         var body: some View {
-            List {
+            LumenList {
                 header
                 account
                 if let image, !hidden {
@@ -63,9 +63,9 @@
                     .font(.title3)
                     .accessibilityIdentifier("native.capture.summary")
                 Text.shell("Checked items are saved. An item that needs a decision starts unchecked.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 Text.shell("Selected \(session.selected.count) of \(session.cards.count)")
-                    .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
+                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.capture.selected")
                 if session.savedCount > 0 {
                     Group {
@@ -103,7 +103,7 @@
                             Text.shell("Keep the image with the record")
                             Spacer()
                             Image(systemName: session.keepsImage ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(session.keepsImage ? Color.accentColor : Color.secondary)
+                                .foregroundStyle(session.keepsImage ? Color.accentColor : Lumen.secondaryInk)
                                 .accessibilityHidden(true)
                         }
                         .contentShape(Rectangle())
@@ -191,7 +191,7 @@
                 .disabled(session.busy || session.isLocked(card))
                 Text(quote)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Lumen.secondaryInk)
                 ForEach(issues, id: \.self) { issue in
                     Label {
                         Text.shell(message(issue))
@@ -209,19 +209,19 @@
             Toggle(isOn: checked) {
                 VStack(alignment: .leading, spacing: 2) {
                     if card.item.name.isEmpty {
-                        Text.shell("No description").foregroundStyle(.secondary)
+                        Text.shell("No description").foregroundStyle(Lumen.secondaryInk)
                     } else {
                         Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(card.item.name) : card.item.name)
                     }
                     HStack(spacing: 6) {
                         amount
-                        Text(verbatim: "·").foregroundStyle(.secondary).accessibilityHidden(true)
-                        Text(verbatim: day).foregroundStyle(.secondary)
+                        Text(verbatim: "·").foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
+                        Text(verbatim: day).foregroundStyle(Lumen.secondaryInk)
                         if card.item.kind == .income {
-                            Text.shell("Income").foregroundStyle(.secondary)
+                            Text.shell("Income").foregroundStyle(Lumen.secondaryInk)
                         }
                         if card.planned {
-                            Text.shell("Planned").foregroundStyle(.secondary)
+                            Text.shell("Planned").foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .font(.subheadline)
@@ -343,7 +343,7 @@
 
         private var quote: AttributedString {
             var value = AttributedString(Localizer(locale: locale)("From:") + " ")
-            value.foregroundColor = .secondary
+            value.foregroundColor = Lumen.secondaryInk
             var passage = AttributedString(hidden ? NativeCaptureVoiceInput.masked(card.item.quote) : card.item.quote)
             passage.foregroundColor = .primary
             passage.backgroundColor = tint.opacity(0.14)

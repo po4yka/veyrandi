@@ -21,7 +21,8 @@
                             present(.review(purchase))
                         } label: {
                             LabeledContent {
-                                Text(verbatim: text.money(purchase.amount)).monospacedDigit()
+                                Text(verbatim: text.money(purchase.amount)).monospacedDigit().foregroundStyle(
+                                    Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: purchase.title)
                                 Text(verbatim: text.day(purchase.day))
@@ -110,11 +111,13 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     if let binding = Binding($review) {
                         Picker(selection: binding.answer) {
                             Text.shell("Not answered").tag(NativeWorthAnswer?.none)
-                            ForEach(NativeWorthAnswer.allCases, id: \.self) { Text.shell($0.label).tag(Optional($0)) }
+                            ForEach(NativeWorthAnswer.allCases, id: \.self) {
+                                Text.shell($0.label).tag(Optional($0))
+                            }
                         } label: {
                             Text.shell("Was it worth it?")
                         }

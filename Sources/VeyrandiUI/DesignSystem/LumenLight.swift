@@ -109,20 +109,26 @@
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
         @State private var covered = false
+        @State private var inSheet = false
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
 
         func body(content: Content) -> some View {
             let animated = LumenLoop.runs(
-                onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered,
+                onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet,
                 reduceMotion: reduceMotion, lowPower: lowPower)
             content
                 .scrollContentBackground(.hidden)
                 .background {
-                    Lumen.page.ignoresSafeArea()
-                    Light(mood: mood, animated: animated, scroll: scroll)
-                        .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)
-                        .animation(Motion.settle(Motion.reduced), value: onScreen)
-                    LumenCoverProbe { covered = $0 }
+                    Group {
+                        if !inSheet {
+                            Lumen.page.ignoresSafeArea()
+                            Light(mood: mood, animated: animated, scroll: scroll)
+                                .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)
+                                .animation(Motion.settle(Motion.reduced), value: onScreen)
+                        }
+                        LumenCoverProbe(onChange: { covered = $0 }, onSheet: { inSheet = $0 })
+                    }
+                    .accessibilityHidden(true)
                 }
                 .onScrollGeometryChange(for: Double.self) { geometry in
                     min(max((geometry.contentOffset.y + geometry.contentInsets.top) / LumenScroll.range, 0), 1)
@@ -149,25 +155,53 @@
 
     private struct LumenCoverProbe: UIViewRepresentable {
         let onChange: (Bool) -> Void
+        let onSheet: (Bool) -> Void
 
         func makeUIView(context: Context) -> Probe {
             let probe = Probe()
             probe.isUserInteractionEnabled = false
             probe.isAccessibilityElement = false
             probe.onChange = onChange
+            probe.onSheet = onSheet
             return probe
         }
 
         func updateUIView(_ probe: Probe, context: Context) {
             probe.onChange = onChange
+            probe.onSheet = onSheet
         }
 
         final class Probe: UIView {
             var onChange: ((Bool) -> Void)?
+            var onSheet: ((Bool) -> Void)?
+
+            override var accessibilityIdentifier: String? {
+                get { nil }
+                set { _ = newValue }
+            }
 
             override func tintColorDidChange() {
                 super.tintColorDidChange()
                 onChange?(tintAdjustmentMode == .dimmed)
+            }
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                if window != nil { onSheet?(isInSheet) }
+            }
+
+            private var isInSheet: Bool {
+                var responder = next
+                while let current = responder {
+                    if let controller = current as? UIViewController {
+                        guard controller.presentingViewController != nil else { return false }
+                        var top = controller
+                        while let parent = top.parent { top = parent }
+                        return ![.fullScreen, .overFullScreen].contains(top.modalPresentationStyle)
+                    }
+                    responder = current.next
+                }
+                return false
             }
         }
     }

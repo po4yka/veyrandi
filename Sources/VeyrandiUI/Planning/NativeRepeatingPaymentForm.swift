@@ -84,7 +84,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     formContent
                 }
                 .scrollDismissesKeyboard(.interactively)

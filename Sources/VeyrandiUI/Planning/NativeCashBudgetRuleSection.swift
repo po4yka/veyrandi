@@ -29,7 +29,7 @@
                 if rule.kind == .recurring {
                     Stepper(value: $rule.everyCycles, in: 1...999) {
                         LabeledContent {
-                            Text(rule.everyCycles, format: .number)
+                            Text(rule.everyCycles, format: .number).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Every number of cycles")
                         }
@@ -42,7 +42,7 @@
                 }
                 Stepper(value: $rule.priority, in: 0...1000) {
                     LabeledContent {
-                        Text(rule.priority, format: .number)
+                        Text(rule.priority, format: .number).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Funding priority")
                     }

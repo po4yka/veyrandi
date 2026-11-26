@@ -25,7 +25,7 @@
                     .accessibilityIdentifier("native.investment.trade.date")
                 if let date = NativeFinancialDay.display(input.source.position.basis.asOf) {
                     LabeledContent {
-                        Text(date, style: .date)
+                        Text(date, style: .date).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Position date")
                     }

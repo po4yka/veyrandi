@@ -28,7 +28,7 @@
         @State private var keptCode = false
 
         var body: some View {
-            List {
+            LumenList {
                 NativeDataRestoreLink()
                 if let delivery = session.delivery {
                     if delivery.state == .awaitingReview {
@@ -240,7 +240,8 @@
                 Text.shell("Analysis history and personal settings")
                 NativeDataExportAttachments(delivery: delivery)
                 LabeledContent {
-                    Text(delivery.prepared.archive.protectedRestores.count, format: .number)
+                    Text(delivery.prepared.archive.protectedRestores.count, format: .number).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Pending restores")
                 }

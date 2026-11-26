@@ -277,13 +277,15 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | Modifier | Use |
 | --- | --- |
 | `LumenRootBackdrop` (in `rootChrome`), `LumenBackdrop` | The light: the aurora behind a root |
-| `lumenPage()` | The page color and the neutral light behind a pushed page or the Settings cover; no screen uses it until its stage 2 slice |
-| `lumenSheet()` | A sheet with no light: it removes the opaque background of a form or a list, and the sections use `lumenListRows` |
+| `lumenPage()` | The page color and the neutral light behind a pushed page or the Settings cover. In a sheet it shows no light and no page color: the page finds the presentation of its view controller, so a page that a sheet also shows needs no second modifier |
+| `LumenForm`, `LumenList` | A form or a list on the veil: the sections use `lumenListRows`, and the container uses `lumenPage()`. Use them for each form and list of a pushed page, the Settings cover, and a sheet |
+| `lumenSheet()` | A sheet with no light, for a list that states its rows itself: it removes the opaque background of a form or a list |
 | `lumenCard(padding:hue:)` | A veil card with the lit edge; `hue` adds the wash |
-| `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column |
+| `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column. A section header and a section footer get the secondary ink |
 | `lumenListRow(_:separate:)` with `LumenRowPlace` | One row on its part of the section veil, for a long list of records |
 | `lumenSwipeRow` | A row with swipe actions on its part of the section veil |
-| `lumenOpenRows()` | Rows on the open page, with no surface and no separator |
+| `lumenOpenRows()` | Rows on the open page, with no surface and no separator. In `lumenListRows` such a row has no place in the veil of its section |
+| `lumenSectionID(_:)` | The id of a section that is a scroll target. `lumenListRows` builds each section again, and a plain `.id` on the section is lost |
 | `lumenFloating(cornerRadius:)`, `lumenFloating(in:)` | Liquid Glass behind an element that floats; put no glass control on it |
 | `lumenFloating(_:)` with `LumenFloatingForm` | The form of a custom glass element: `.line` is a capsule, and `.block` is a rounded rectangle with the row radius |
 | `LumenFloatingGroup` | One glass container for floating elements that are adjacent |

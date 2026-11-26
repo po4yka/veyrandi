@@ -11,7 +11,7 @@
         @FocusState private var focused: Bool
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     TextField(
                         text: limited($session.text), prompt: Text.shell("Coffee 4.50, lunch 12 yesterday"),

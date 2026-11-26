@@ -20,7 +20,7 @@
             if let session {
                 content(session).task { await session.load() }
             } else {
-                Text.shell("AI settings could not be opened.")
+                Text.shell("AI settings could not be opened.").lumenOpenRows()
             }
         }
 
@@ -72,7 +72,7 @@
                 Text.shell("History")
             }
             if session.storeUnavailable {
-                Text.shell("AI settings could not be saved. Try again.").foregroundStyle(.secondary)
+                Text.shell("AI settings could not be saved. Try again.").foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -87,7 +87,7 @@
                     if route == .onDevice { ThinkingOrbMark() }
                     VStack(alignment: .leading, spacing: 2) {
                         Text.shell(title).foregroundStyle(Color.primary)
-                        Text.shell(detail).font(.footnote).foregroundStyle(.secondary)
+                        Text.shell(detail).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     }
                     Spacer()
                     if session.preferences.route == route {
@@ -148,8 +148,8 @@
 
         private func row(_ title: LocalizedStringKey, _ reason: LocalizedStringKey, id: String) -> some View {
             VStack(alignment: .leading, spacing: 2) {
-                Text.shell(title).foregroundStyle(.secondary)
-                Text.shell(reason).font(.footnote).foregroundStyle(.secondary)
+                Text.shell(title).foregroundStyle(Lumen.secondaryInk)
+                Text.shell(reason).font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
             .accessibilityHint(Text.shell("Not available"))
@@ -165,7 +165,7 @@
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: provider.name)
-                    Text(facts).font(.footnote).foregroundStyle(.secondary)
+                    Text(facts).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 if active { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
@@ -196,7 +196,7 @@
         private var working: Bool { session.busy != nil }
 
         var body: some View {
-            Form {
+            LumenForm {
                 keySection
                 if credential != nil { modelSection }
                 usageSection
@@ -243,20 +243,22 @@
 
         @ViewBuilder private func storedKey(_ credential: NativeAICredentialStatus) -> some View {
             LabeledContent {
-                Text(verbatim: hidden ? "••••" : "••••" + credential.suffix).monospaced()
+                Text(verbatim: hidden ? "••••" : "••••" + credential.suffix).monospaced().foregroundStyle(
+                    Lumen.secondaryInk)
             } label: {
                 Text.shell(credential.origin == .signIn ? "Signed in" : "API key")
             }
             .accessibilityIdentifier("native.ai.key.stored")
             LabeledContent {
-                Text(credential.validatedAt, format: .dateTime.year().month().day().hour().minute())
+                Text(credential.validatedAt, format: .dateTime.year().month().day().hour().minute()).foregroundStyle(
+                    Lumen.secondaryInk)
             } label: {
                 Text.shell("Key checked")
             }
             .accessibilityIdentifier("native.ai.key.checked")
             if let account = session.accounts[provider], let remaining = account.remainingUSD {
                 LabeledContent {
-                    Text(verbatim: hidden ? "••••" : "$" + remaining)
+                    Text(verbatim: hidden ? "••••" : "$" + remaining).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Credit left on this key")
                 }
@@ -328,7 +330,7 @@
                     NativeAIModelPicker(session: session, provider: provider)
                 } label: {
                     LabeledContent {
-                        Text(verbatim: session.preferences.models[provider] ?? "")
+                        Text(verbatim: session.preferences.models[provider] ?? "").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Model")
                     }
@@ -349,7 +351,7 @@
                 if let total = session.totals[provider] {
                     NativeAIUsageTotalText(total: total)
                 } else {
-                    Text.shell("No requests this month.").foregroundStyle(.secondary)
+                    Text.shell("No requests this month.").foregroundStyle(Lumen.secondaryInk)
                 }
             } header: {
                 Text.shell("This month on this iPhone")

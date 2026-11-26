@@ -157,7 +157,7 @@
                     Text.shell("\(NativeOverviewInputText.number(value.months, locale: locale)) months of saving")
                     if !hidden {
                         Text.shell("At \(text.money(value.perMonth)) a month, the last 3 months")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             case .unavailable(let reason): gap(reason)
@@ -171,7 +171,7 @@
                     Text.shell("\(value.goal): \(value.days) days later")
                     if !hidden {
                         Text.shell("At \(text.money(value.perDay)) a day")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             case .unavailable(let reason): gap(reason)
@@ -186,7 +186,7 @@
                 } else {
                     VStack(alignment: .trailing) {
                         Text.shell("\(NativeOverviewInputText.number(value, locale: locale)) hours")
-                        Text.shell("Shown in money terms").font(.caption).foregroundStyle(.secondary)
+                        Text.shell("Shown in money terms").font(.caption).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             case .unavailable(let reason): gap(reason)
@@ -249,13 +249,15 @@
                     if !hidden {
                         Text.shell("Pay now \(text.money(price)) · In parts \(text.money(preview.totalPaid))")
                         LabeledContent {
-                            Text(verbatim: text.money(preview.extraCost)).monospacedDigit()
+                            Text(verbatim: text.money(preview.extraCost)).monospacedDigit().foregroundStyle(
+                                Lumen.secondaryInk)
                         } label: {
                             Text.shell("Extra cost")
                         }
                         ForEach(Array(preview.payments.enumerated()), id: \.offset) { _, payment in
                             LabeledContent {
-                                Text(verbatim: text.money(payment.total)).monospacedDigit()
+                                Text(verbatim: text.money(payment.total)).monospacedDigit().foregroundStyle(
+                                    Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: text.day(payment.day))
                             }

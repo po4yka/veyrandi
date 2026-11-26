@@ -30,7 +30,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     switch level {
                     case .postpone: postpone
                     case .record: record

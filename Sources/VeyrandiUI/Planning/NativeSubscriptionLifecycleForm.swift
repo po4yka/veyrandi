@@ -43,10 +43,10 @@
 
         var body: some View {
             NavigationStack {
-                Form { formContents }
+                LumenForm { formContents }
                     .accessibilityIdentifier("native.subscription.lifecycle.form")
                     .id(submission?.saved == true ? "saved" : submission?.pending == nil ? "editor" : "review")
-                    .safeAreaInset(edge: .bottom) { footer }
+                    .safeAreaBar(edge: .bottom) { footer }
                     .navigationTitle(Text.shell(LocalizedStringKey(choice.rawValue))).toolbarTitleDisplayMode(.inline)
                     .toolbar {
                         if submission?.saved != true {
@@ -140,7 +140,8 @@
                             }
                         } else {
                             LabeledContent {
-                                Text(verbatim: NativePlanText.day(cancelDay, locale: locale))
+                                Text(verbatim: NativePlanText.day(cancelDay, locale: locale)).foregroundStyle(
+                                    Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Last day")
                             }
@@ -222,11 +223,11 @@
                         )
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette)).frame(
                             maxWidth: .infinity, minHeight: 44)
-                    }.buttonStyle(.borderedProminent).disabled(
+                    }.buttonStyle(.glassProminent).disabled(
                         ledger.isSaving || ledger.isLoading || submission?.isSubmitting == true
                     )
                     .accessibilityIdentifier("native.subscription.lifecycle.save")
-                }.padding().background(.background)
+                }.padding()
             }
         }
         private var cancelDay: FinancialDate {

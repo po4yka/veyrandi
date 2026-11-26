@@ -9,7 +9,7 @@
         @Environment(\.locale) private var locale
         @State private var editor: NativeCatalogEditorRoute?
         var body: some View {
-            List {
+            LumenList {
                 Section { Text(verbatim: shell.space.name) }
                 if let book = ledger.book {
                     if book.catalog.templates.isEmpty { Text.shell("No templates in this space yet.") }
@@ -25,7 +25,8 @@
                     } label: {
                         Text.shell("Add a template")
                     }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.new").nativeWriteControl()
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.new")
+                    .nativeWriteControl()
                     Text.shell("A template fills a new record. You confirm each record.")
                 } else {
                     Text.shell("Could not load records")
@@ -55,7 +56,7 @@
                     HStack {
                         Text.shell(value.candidate.purpose == .income ? "Income" : "Expense")
                         Text(verbatim: value.currency.code)
-                    }.foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                    }.foregroundStyle(Lumen.secondaryInk)
                     if let amount = value.candidate.amount {
                         Text(verbatim: Localizer(locale: locale).money(amount)).monospacedDigit()
                     } else {
@@ -75,7 +76,7 @@
         @State private var editor: NativeCatalogEditorRoute?
         @State private var using: EntryTemplate?
         var body: some View {
-            Form {
+            LumenForm {
                 if let value = ledger.book?.catalog.templates.first(where: { $0.id == id }) {
                     if !hidden { Text(verbatim: value.name) }
                     NativeTemplateCommandContent(value: value)
@@ -92,10 +93,11 @@
                     } label: {
                         Text.shell("Edit")
                     }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.edit").nativeWriteControl()
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.edit")
+                    .nativeWriteControl()
                     Text.shell("A template fills a new record. You confirm each record.")
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").lumenOpenRows()
                 }
             }
             .navigationTitle(Text.shell("Template")).toolbarTitleDisplayMode(.inline)

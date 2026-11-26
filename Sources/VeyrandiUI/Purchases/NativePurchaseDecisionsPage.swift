@@ -12,7 +12,7 @@
         @State private var focused = false
 
         var body: some View {
-            List {
+            LumenList {
                 if let purchases, purchases.loaded {
                     Section {
                         Button {

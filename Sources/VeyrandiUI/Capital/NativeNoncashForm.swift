@@ -82,7 +82,7 @@
             NavigationStack {
                 Group {
                     if saved {
-                        Form {
+                        LumenForm {
                             Text.shell("Saved").accessibilityIdentifier("native.noncash.saved")
                             Button {
                                 dismiss()
@@ -127,7 +127,7 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 if let pending {
                     NativeNoncashFacts(
                         value: pending.owner, locale: locale, corrected: pending.corrected,
@@ -138,7 +138,7 @@
                 if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }
             }
             .accessibilityIdentifier("native.noncash.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     Task { await advance() }
                 } label: {
@@ -146,10 +146,10 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && !ready))
                 .accessibilityIdentifier(retained ? "native.noncash.save" : "native.noncash.review")
-                .padding().background(.background)
+                .padding()
             }
         }
 

@@ -53,7 +53,7 @@
                 Image(systemName: NativeSubscriptionStateText.symbol(state)).accessibilityHidden(true)
             }
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Lumen.secondaryInk)
             .accessibilityIdentifier("native.subscription.state")
         }
     }
@@ -142,14 +142,14 @@
                 .accessibilityIdentifier("native.subscription.comingUp.charge")
             case .trialEnds(let day):
                 LabeledContent {
-                    Text(verbatim: NativePlanText.day(day, locale: locale))
+                    Text(verbatim: NativePlanText.day(day, locale: locale)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Trial ends")
                 }
                 .accessibilityElement(children: .combine)
             case .accessEnds(let day):
                 LabeledContent {
-                    Text(verbatim: NativePlanText.day(day, locale: locale))
+                    Text(verbatim: NativePlanText.day(day, locale: locale)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Access ends")
                 }
@@ -170,7 +170,7 @@
         @State private var editor: SubscriptionEditorRoute?
 
         var body: some View {
-            List {
+            LumenList {
                 Section {
                     Button {
                         start = nil
@@ -219,7 +219,7 @@
                                     verbatim: NativeSubscriptionStateText.word(
                                         NativeSubscriptionStatus.state(plan, on: today), locale: locale)
                                 )
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(Lumen.secondaryInk)
                             }
                         }
                         .accessibilityIdentifier(
@@ -247,7 +247,7 @@
         @State private var failed = false
 
         var body: some View {
-            List {
+            LumenList {
                 if let book = ledger.book, let plan = plan(in: book) {
                     if failed { Text.shell("Could not save") }
                     linkedCharges(plan, in: book)

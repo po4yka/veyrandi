@@ -12,7 +12,7 @@
         @State private var creating: NativeLifeCreation?
 
         var body: some View {
-            List {
+            LumenList {
                 if let book = life?.book {
                     Section {
                         Toggle(isOn: $includeArchived) { Text.shell("Include archived") }
@@ -24,13 +24,13 @@
                     habitSection(book)
                     ownedSection(book)
                 } else if life?.failure == .load {
-                    Text.shell("Life tools could not be loaded.")
+                    Text.shell("Life tools could not be loaded.").lumenOpenRows()
                     Button {
                         Task { await life?.load() }
                     } label: {
                         Text.shell("Retry").frame(minHeight: 44)
                     }
-                    .accessibilityIdentifier("native.life.retry")
+                    .accessibilityIdentifier("native.life.retry").lumenOpenRows()
                 } else {
                     ProgressView()
                 }
@@ -153,7 +153,7 @@
         private func empty(_ sentence: LocalizedStringKey) -> some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text.shell("No records yet.")
-                Text.shell(sentence).font(.footnote).foregroundStyle(.secondary)
+                Text.shell(sentence).font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
         }
@@ -162,7 +162,7 @@
             NavigationLink(value: route) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: name)
-                    if archived { Text.shell("Archived").font(.caption).foregroundStyle(.secondary) }
+                    if archived { Text.shell("Archived").font(.caption).foregroundStyle(Lumen.secondaryInk) }
                 }
             }
         }

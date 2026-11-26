@@ -53,7 +53,7 @@
             }
         }
         var body: some View {
-            List {
+            LumenList {
                 if session.canDisclose {
                     if let accepted = session.accepted {
                         NativeDataRestoreResult(session: session, accepted: accepted)

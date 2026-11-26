@@ -38,7 +38,8 @@
         private var sources: some View {
             VStack(spacing: 0) {
                 LabeledContent {
-                    Text.shell("\(story.coveredDays) of \(story.monthDays) days").monospacedDigit()
+                    Text.shell("\(story.coveredDays) of \(story.monthDays) days").monospacedDigit().foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Days covered")
                 }
@@ -124,7 +125,7 @@
 
         func body(content: Content) -> some View {
             content.tracking(VeyrandiTypography.tracking(.summary, scale: scale))
-                .font(VeyrandiTypography.font(.summary)).foregroundStyle(.secondary)
+                .font(VeyrandiTypography.font(.summary)).foregroundStyle(Lumen.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -138,7 +139,7 @@
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     title
-                    Text.shell("\(count) records").font(.footnote).foregroundStyle(.secondary)
+                    Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 OverviewAmount(money: OverviewPresentation.money(amount))

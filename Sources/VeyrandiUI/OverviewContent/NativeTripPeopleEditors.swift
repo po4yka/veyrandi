@@ -16,7 +16,7 @@
         private var members: [String] { sharing.members }
 
         var body: some View {
-            List {
+            LumenList {
                 Section {
                     if members.isEmpty { Text.shell("Only you") }
                     ForEach(Array(members.enumerated()), id: \.offset) { index, member in
@@ -88,7 +88,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 ForEach(records, id: \.id) { event in
                     Picker(selection: binding(event.id.rawValue)) {
                         ForEach(Array((trip?.extras.sharing.members ?? []).enumerated()), id: \.offset) { index, name in

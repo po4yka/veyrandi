@@ -19,7 +19,7 @@
                     let waits = NativeWaitDecisions.open(purchases.book.waits)
                     if waits.isEmpty {
                         Text.shell("Nothing is waiting. Check a purchase before you buy.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Lumen.secondaryInk)
                             .accessibilityIdentifier("native.purchases.waiting.empty")
                     }
                     ForEach(waits.prefix(3)) { wait in
@@ -27,7 +27,7 @@
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: wait.name)
-                                    status(wait).font(.footnote).foregroundStyle(.secondary)
+                                    status(wait).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                                 }
                                 Spacer()
                                 Text(verbatim: text.money(wait.price)).monospacedDigit()
@@ -58,6 +58,7 @@
                 if let totals = try? NativeWaitDecisions.notSpent(purchases.book.waits), !totals.isEmpty {
                     LabeledContent {
                         Text(verbatim: totals.map(text.money).formatted(.list(type: .and))).monospacedDigit()
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Not spent (estimate)")
                     }
@@ -69,6 +70,7 @@
                 {
                     LabeledContent {
                         Text(verbatim: moved.map(text.money).formatted(.list(type: .and))).monospacedDigit()
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Moved to goals")
                     }

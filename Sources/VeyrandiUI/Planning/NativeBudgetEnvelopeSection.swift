@@ -151,9 +151,17 @@
             return name
         }
 
+        private static func label(_ name: String) -> some View {
+            Label {
+                Text(verbatim: name).foregroundStyle(Color.primary)
+            } icon: {
+                Image(systemName: "circle").foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
+            }
+        }
+
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     Section {
                         TextField(text: $typed) { Text.shell("New category") }
                             .accessibilityIdentifier("native.budget.envelope.category.new")
@@ -173,11 +181,7 @@
                         Button {
                             choose(option.id); dismiss()
                         } label: {
-                            Label {
-                                Text(verbatim: option.name).foregroundStyle(Color.primary)
-                            } icon: {
-                                Image(systemName: "circle").foregroundStyle(.secondary).accessibilityHidden(true)
-                            }
+                            Self.label(option.name)
                         }
                         .accessibilityIdentifier("native.budget.envelope.category." + option.id.rawValue.uuidString)
                     }

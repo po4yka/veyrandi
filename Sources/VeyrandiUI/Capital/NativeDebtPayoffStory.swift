@@ -16,11 +16,11 @@
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
 
         var body: some View {
-            List {
+            LumenList {
                 if let source {
                     if let payoff = source.payoff { story(payoff) } else { empty(source) }
                 } else {
-                    Text.shell("Unavailable").foregroundStyle(Color.primary)
+                    Text.shell("Unavailable").foregroundStyle(Color.primary).lumenOpenRows()
                 }
             }
             .navigationTitle(Text.shell("Repayment plan")).toolbarTitleDisplayMode(.inline)
@@ -136,17 +136,16 @@
                     .accessibilityHidden(true)
                 title().font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("native.debt.story.title")
-                caption().font(.subheadline).foregroundStyle(.secondary)
+                caption().font(.subheadline).foregroundStyle(Lumen.secondaryInk)
             }
             .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
-            .padding(16)
-            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 26))
+            .lumenCard(padding: 16)
             .accessibilityElement(children: .combine)
         }
 
         private func paragraph(_ text: Text) -> some View {
             text.tracking(VeyrandiTypography.tracking(.summary, scale: scale))
-                .font(VeyrandiTypography.font(.summary)).foregroundStyle(.secondary)
+                .font(VeyrandiTypography.font(.summary)).foregroundStyle(Lumen.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
 

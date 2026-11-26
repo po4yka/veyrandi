@@ -36,7 +36,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 if let plan {
                     NativePlanUndoRow(undo: $undo)
                     facts(plan)
@@ -266,7 +266,7 @@
         }
 
         private var list: some View {
-            List {
+            LumenList {
                 if candidates.isEmpty {
                     Text.shell("A bought item needs a confirmed purchase.")
                         .accessibilityIdentifier("native.plan.bought.none")

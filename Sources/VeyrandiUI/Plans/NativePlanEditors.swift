@@ -49,7 +49,7 @@
         }
 
         private var form: some View {
-            Form {
+            LumenForm {
                 content
                 if let message {
                     Text.shell(message).foregroundStyle(Color("OverviewNegative", bundle: .module))

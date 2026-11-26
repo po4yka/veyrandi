@@ -26,7 +26,7 @@
                 }
                 if !result.complete {
                     Text.shell("Partial: a date, a price, a balance, or a rate is missing.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.plan.scenario.partial")
                 }
             } header: {

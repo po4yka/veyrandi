@@ -17,7 +17,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     if let deposit, let book = ledger.book,
                         let state = try? NativeDeposit.state(of: deposit, in: book)
                     {

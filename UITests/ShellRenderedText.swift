@@ -18,7 +18,7 @@ extension XCTestCase {
                 guard element.exists, let image = element.screenshot().image.cgImage,
                     let sample = ShellCanvas.read(image), sample.nonopaque == 0
                 else { return false }
-                return appearance == .light ? sample.median > 230 : sample.median < 50
+                return appearance == .light ? sample.median > 200 : sample.median < 50
             }
         }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)

@@ -45,7 +45,7 @@
         var body: some View { NavigationStack { editor } }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 if hidden {
                     Text.shell("Amounts are hidden")
                     Button {
@@ -214,7 +214,7 @@
             .sorted { $0.uuidString < $1.uuidString }
         }
         var body: some View {
-            List {
+            LumenList {
                 ForEach(ledger.book?.events.filter { $0.metadata.state.hasFinancialEffect } ?? [], id: \.id) { event in
                     if textSize.isAccessibilitySize {
                         VStack(alignment: .leading, spacing: 8) {

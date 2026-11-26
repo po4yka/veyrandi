@@ -13,7 +13,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     if submission?.saved == true {
                         Text.shell("Saved")
                         Button {

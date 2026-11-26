@@ -23,7 +23,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 if found.isEmpty {
                     Text.shell("No repeating charges found. A charge needs at least three similar payments.")
                 } else {
@@ -75,7 +75,7 @@
                                 $0.formatted(.dateTime.locale(locale).day().month())
                             }, format: .list(type: .and)
                         )
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         if item.candidate.uncertain { Text.shell("The price varied.").font(.footnote) }
                     }
                 }

@@ -22,7 +22,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     if !listening && !question.isEmpty { questionSection } else { stageSection }
                 }
                 .safeAreaInset(edge: .bottom) { dock }
@@ -74,7 +74,7 @@
                             ThinkingOrb(
                                 state: .listening, size: .regular, isActive: !reduceMotion, voice: recorder.voice)
                         } else {
-                            Image(systemName: "mic").font(.system(size: micSize)).foregroundStyle(.secondary)
+                            Image(systemName: "mic").font(.system(size: micSize)).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .accessibilityHidden(true)
@@ -82,12 +82,12 @@
                         TimelineView(.periodic(from: started, by: 1)) { context in
                             let seconds = Duration.seconds(context.date.timeIntervalSince(started).rounded(.down))
                             Text(seconds, format: .time(pattern: .minuteSecond))
-                                .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                                .font(.caption).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     if recorder.transcript.isEmpty {
                         Text.shell("Ask about this scope")
-                            .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            .font(.callout).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(.center)
                     } else {
                         Text(live).frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("native.analysis.voice.live")
@@ -222,7 +222,7 @@
             let volatilePart = hidden ? NativeCaptureVoiceInput.masked(recorder.volatileText) : recorder.volatileText
             var text = AttributedString(finalPart)
             var provisional = AttributedString(volatilePart)
-            provisional.foregroundColor = .secondary
+            provisional.foregroundColor = Lumen.secondaryInk
             text.append(provisional)
             guard !hidden, onDevice else { return text }
             let plain = finalPart + volatilePart

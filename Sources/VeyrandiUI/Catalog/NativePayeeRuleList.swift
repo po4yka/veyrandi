@@ -10,7 +10,7 @@
         @State private var payee: NativeCatalogEditorRoute?
         @State private var rule: RuleRoute?
         var body: some View {
-            List {
+            LumenList {
                 Section { Text(verbatim: shell.space.name) }
                 payeeSection
                 ruleSection

@@ -25,7 +25,7 @@
                 .accessibilityIdentifier("native.budget.cycle")
                 Stepper(value: $interval, in: 1...1000) {
                     LabeledContent {
-                        Text(interval, format: .number)
+                        Text(interval, format: .number).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Interval")
                     }
@@ -40,7 +40,7 @@
             .accessibilityIdentifier("native.budget.horizon")
             if repeats {
                 Text.shell("Complete cycles may end after the selected horizon.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }

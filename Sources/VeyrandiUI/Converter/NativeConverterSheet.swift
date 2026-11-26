@@ -22,7 +22,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         TextField(text: $amount) { Text.shell("Amount") }
                             .keyboardType(.decimalPad)
@@ -147,7 +147,7 @@
                     Text(verbatim: "1 \(value.original.currency.code) ≈ \(rateText) \(value.converted.currency.code)")
                         .monospacedDigit()
                 }
-                caption.font(.caption).foregroundStyle(.secondary)
+                caption.font(.caption).foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
         }

@@ -18,7 +18,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     startSection
                     servicesSection
                 }
@@ -99,7 +99,7 @@
                     Label {
                         VStack(alignment: .leading) {
                             Text.shell(LocalizedStringKey(service.name))
-                            Text.shell(service.kind.label).font(.footnote).foregroundStyle(.secondary)
+                            Text.shell(service.kind.label).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         }
                     } icon: {
                         Image(systemName: service.symbol)

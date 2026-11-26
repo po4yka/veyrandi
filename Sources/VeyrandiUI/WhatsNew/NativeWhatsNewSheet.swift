@@ -8,7 +8,7 @@
         var lastSeen: String?
 
         var body: some View {
-            List {
+            LumenList {
                 let notes = NativeReleaseNotes.notes(after: lastSeen, through: version)
                 if notes.isEmpty {
                     Text.shell("This version has no changes to list.")
@@ -19,7 +19,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text.shell(LocalizedStringKey(note.titleKey)).font(.headline)
                             Text.shell(LocalizedStringKey(note.detailKey)).font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .accessibilityElement(children: .combine)

@@ -15,6 +15,7 @@
             Section {
                 LabeledContent {
                     Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : spaceName ?? "")
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Space")
                 }
@@ -33,13 +34,14 @@
                 row("Quantity unit", asset.asset.definition.unitName, id: prefix + ".unitName")
                 LabeledContent {
                     Text(verbatim: asset.asset.definition.quantityPrecision.formatted(.number.locale(locale)))
-                        .monospacedDigit()
+                        .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Quantity precision")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".precision")
                 LabeledContent {
                     Text(verbatim: asset.manualFreshnessDays.formatted(.number.locale(locale))).monospacedDigit()
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Price freshness, days")
                 }
@@ -63,7 +65,7 @@
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".selectedPrice")
                 LabeledContent {
-                    Text(verbatim: quote.basis.unitPrice.currency.code)
+                    Text(verbatim: quote.basis.unitPrice.currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Price currency")
                 }
@@ -71,7 +73,7 @@
         }
         private func row(_ title: LocalizedStringKey, _ value: String?, id: String) -> some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell(title).font(.subheadline).foregroundStyle(.secondary)
+                Text.shell(title).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let value {

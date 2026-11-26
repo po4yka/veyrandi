@@ -12,7 +12,7 @@
         }
 
         var body: some View {
-            Form {
+            LumenForm {
                 if !reviews.isEmpty {
                     Section {
                         ForEach(reviews) { review in
@@ -21,6 +21,7 @@
                             } label: {
                                 LabeledContent {
                                     Text.shell(review.paused ? "Paused" : NativeAIReviewText.cadence(review.cadence))
+                                        .foregroundStyle(Lumen.secondaryInk)
                                 } label: {
                                     Text(verbatim: review.name)
                                 }
@@ -68,7 +69,7 @@
         private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
         var body: some View {
-            Form {
+            LumenForm {
                 TextField(text: $name) { Text.shell("Name") }
                     .accessibilityIdentifier("native.ai.review.name")
                 Picker(selection: $cadence) {
@@ -137,7 +138,7 @@
         }
 
         var body: some View {
-            Form {
+            LumenForm {
                 if let review, let period {
                     facts(review, period: period)
                     Section {
@@ -189,14 +190,15 @@
         private func facts(_ review: NativeAIReviewPolicy, period: NativeAIReviewPeriod) -> some View {
             Section {
                 LabeledContent {
-                    Text.shell(NativeAIReviewText.cadence(review.cadence))
+                    Text.shell(NativeAIReviewText.cadence(review.cadence)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Cadence")
                 }
                 LabeledContent {
                     Text(
                         verbatim: NativeFinancialDay.display(period.start)?.formatted(
-                            .dateTime.day().month().locale(locale)) ?? "")
+                            .dateTime.day().month().locale(locale)) ?? ""
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Current period from")
                 }

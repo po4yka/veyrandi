@@ -75,7 +75,7 @@
         private var rejectedIsMine: Bool { conflict.origin == .thisDevice }
 
         var body: some View {
-            List {
+            LumenList {
                 versionsContent
                 if let failure = session.failure { Text.shell(NativeSyncSettings.message(failure)) }
             }

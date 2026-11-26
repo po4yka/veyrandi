@@ -38,7 +38,7 @@
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: challenge.name).font(.headline)
                 Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 if let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) {
                     NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
                     days(challenge, book: read.ledger, today: today)
@@ -63,7 +63,7 @@
                 let avoided = states.filter { $0.state == .avoided }.count
                 let consumed = states.filter { $0.state == .consumed }.count
                 Text.shell("Days without spending: \(avoided). Days with spending: \(consumed).")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
@@ -124,12 +124,14 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     periodSection
                     categoriesSection
                     payeesSection
                     tagsSection
-                    if failed { Text.shell("Enter a name, choose a category, a payee, or a tag, and an allowance.") }
+                    if failed {
+                        Text.shell("Enter a name, choose a category, a payee, or a tag, and an allowance.")
+                    }
                 }
                 .navigationTitle(Text.shell(original == nil ? "Add challenge" : "Edit challenge"))
                 .toolbarTitleDisplayMode(.inline)

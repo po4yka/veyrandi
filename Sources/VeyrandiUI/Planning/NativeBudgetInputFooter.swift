@@ -24,12 +24,12 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(saveUnavailable)
                 .accessibilityHint(Text(verbatim: reason ?? ""))
                 .accessibilityIdentifier("native.budget.save")
             }
-            .padding().background(.background)
+            .padding()
         }
     }
 #endif

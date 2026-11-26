@@ -97,7 +97,7 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 Section {
                     TextField(text: nameText) { Text.shell("Name") }
                         .focused($focused, equals: "native.debt.name").accessibilityIdentifier("native.debt.name")
@@ -140,7 +140,7 @@
                 if failed { failureRows }
             }
             .accessibilityIdentifier("native.debt.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     Task { await save() }
                 } label: {
@@ -148,12 +148,12 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(
                     busy || ledger.isLoading || ledger.isSaving
                         || (pending == nil && (principal == nil || composed == nil))
                 )
-                .accessibilityIdentifier("native.debt.save").padding().background(.background)
+                .accessibilityIdentifier("native.debt.save").padding()
             }
         }
 
@@ -232,7 +232,7 @@
                 })
         }
         private var completion: some View {
-            Form {
+            LumenForm {
                 Text.shell("Debt saved").accessibilityIdentifier("native.debt.saved")
                 Button {
                     dismiss()

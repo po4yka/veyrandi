@@ -27,7 +27,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     if saved {
                         Text.shell("Checkout recorded").accessibilityFocused($outcomeFocused)
                             .accessibilityIdentifier("native.life.checkout.saved")

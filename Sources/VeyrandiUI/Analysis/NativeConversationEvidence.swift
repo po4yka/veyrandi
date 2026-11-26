@@ -19,7 +19,7 @@
 
         var body: some View {
             HStack(spacing: 4) {
-                Text(verbatim: String(number)).monospacedDigit().foregroundStyle(.secondary)
+                Text(verbatim: String(number)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 name
             }
             .lineLimit(1).font(.footnote)
@@ -55,7 +55,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     ForEach(Array(item.shown.enumerated()), id: \.offset) { _, evidence in
                         switch evidence {
                         case .value(let value): valueSection(value)

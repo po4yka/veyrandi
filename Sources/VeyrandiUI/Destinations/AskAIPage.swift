@@ -134,7 +134,7 @@
         }
 
         private var content: some View {
-            List {
+            LumenList {
                 if let session {
                     NativeAnalysisReadinessSection(
                         session: session, language: languageChoice, recover: recover, openRuns: { runsOpen = true })
@@ -165,7 +165,7 @@
                         }
                     }
                 } else {
-                    Text.shell("Analysis could not be opened.")
+                    Text.shell("Analysis could not be opened.").lumenOpenRows()
                 }
             }
         }
@@ -178,8 +178,8 @@
                     Text.shell(period.title)
                     Text(verbatim: "·").accessibilityHidden(true)
                     Text.shell("Accounts: \(units.count)")
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                        .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
             }
@@ -229,7 +229,7 @@
                             .disabled(busy)
                     }
                 }
-                .id(record.prepared.request.run.id)
+                .lumenSectionID(record.prepared.request.run.id)
             }
         }
 
@@ -263,7 +263,7 @@
                     Button {
                         composing = false; voiceSheet = true
                     } label: {
-                        Image(systemName: "mic").font(.title3).foregroundStyle(.secondary)
+                        Image(systemName: "mic").font(.title3).foregroundStyle(Lumen.secondaryInk)
                             .frame(minWidth: 44, minHeight: 44)
                     }
                     .disabled(session == nil || !ready || busy)

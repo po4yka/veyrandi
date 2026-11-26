@@ -29,7 +29,7 @@
         ]
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     ForEach(Self.record) { row($0) }
                 } header: {

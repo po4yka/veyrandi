@@ -41,7 +41,7 @@
         var body: some View {
             NavigationStack {
                 ScrollViewReader { proxy in
-                    Form {
+                    LumenForm {
                         if saved {
                             Text.shell("Account saved").accessibilityIdentifier("native.accountCorrection.saved")
                             Button {
@@ -101,13 +101,14 @@
                 TextField(text: nameText) { Text.shell("Account name") }
                     .focused($focused, equals: "name").id("name")
                 LabeledContent {
-                    Text.shell(LocalizedStringKey(source.account.type.rawValue.capitalized))
+                    Text.shell(LocalizedStringKey(source.account.type.rawValue.capitalized)).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Account type")
                 }
                 Text.shell("An account with financial history keeps its type.").font(.footnote)
                 LabeledContent {
-                    Text(verbatim: source.opening.amount.currency.code)
+                    Text(verbatim: source.opening.amount.currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Currency")
                 }

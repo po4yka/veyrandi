@@ -115,7 +115,7 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
                     Text(
@@ -123,13 +123,13 @@
                             input.budget.target.name, kind: .budget, hidden: hidden, locale: displayLocale))
                     periodTerms
                     LabeledContent {
-                        Text(verbatim: currency?.code ?? "")
+                        Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Currency")
                     }
                     sourcePicker
                     LabeledContent {
-                        Text(verbatim: inputLocale.decimalSeparator ?? ".")
+                        Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Decimal separator")
                     }
@@ -144,18 +144,18 @@
                         Text.shell("Reviewed day")
                     }
                     LabeledContent {
-                        Text(verbatim: input.timeZoneIdentifier)
+                        Text(verbatim: input.timeZoneIdentifier).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Financial timezone")
                     }
                     Text.shell("Assignments reserve received cash without moving it.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }.disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.assignment.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     save()
                 } label: {
@@ -163,9 +163,9 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil))
-                .accessibilityIdentifier("native.budget.cash.assignment.confirm").padding().background(.background)
+                .accessibilityIdentifier("native.budget.cash.assignment.confirm").padding()
             }
         }
 
@@ -224,8 +224,10 @@
         }
 
         private var completion: some View {
-            Form {
-                Section { Text.shell("Cash assigned").accessibilityIdentifier("native.budget.cash.assignment.saved") }
+            LumenForm {
+                Section {
+                    Text.shell("Cash assigned").accessibilityIdentifier("native.budget.cash.assignment.saved")
+                }
                 Section {
                     Button {
                         dismiss()
@@ -243,7 +245,7 @@
         private var periodTerms: some View {
             Group {
                 LabeledContent {
-                    Text(verbatim: input.budget.category.name)
+                    Text(verbatim: input.budget.category.name).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Category")
                 }

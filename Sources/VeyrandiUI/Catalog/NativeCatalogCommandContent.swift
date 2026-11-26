@@ -14,7 +14,8 @@
                 LabeledContent {
                     Text.shell(
                         value.applicability == .both
-                            ? "Income and expense" : value.applicability == .income ? "Income" : "Expense")
+                            ? "Income and expense" : value.applicability == .income ? "Income" : "Expense"
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Applies to")
                 }

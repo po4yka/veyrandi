@@ -27,11 +27,11 @@
                         .foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(saveUnavailable)
                 .accessibilityIdentifier("native.entry.save")
             }
-            .padding().background(.background)
+            .padding()
         }
 
         var toolbarContent: some ToolbarContent {

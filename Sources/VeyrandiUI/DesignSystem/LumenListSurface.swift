@@ -59,19 +59,57 @@
                 content.lumenListRow(.only, separate: true)
             } else {
                 ForEach(sections: content) { section in
-                    Section {
-                        let rows = section.content
-                        ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                            row.lumenListRow(.init(index: index, count: rows.count))
+                    let rebuilt = Section {
+                        let rows = Self.placed(section.content)
+                        ForEach(rows, id: \.key) { row in
+                            if let place = row.place { row.view.lumenListRow(place) } else { row.view }
                         }
                     } header: {
-                        section.header
+                        section.header.foregroundStyle(Lumen.secondaryInk)
                     } footer: {
-                        section.footer
+                        section.footer.foregroundStyle(Lumen.secondaryInk)
+                    }
+                    if let target = section.containerValues.lumenSectionID {
+                        rebuilt.id(target)
+                    } else {
+                        rebuilt
                     }
                 }
             }
         }
+    }
+
+    private struct LumenPlacedRow {
+        struct Key: Hashable {
+            let id: Subview.ID
+            let repeated: Int
+        }
+
+        let key: Key
+        let view: Subview
+        let place: LumenRowPlace?
+    }
+
+    extension LumenListRowsModifier {
+        fileprivate static func placed(_ rows: SubviewsCollection) -> [LumenPlacedRow] {
+            let count = rows.count(where: { !$0.containerValues.lumenOpenRow })
+            var seen: [Subview.ID: Int] = [:]
+            var index = 0
+            return rows.map { row in
+                let repeated = seen[row.id, default: 0]
+                seen[row.id] = repeated + 1
+                let open = row.containerValues.lumenOpenRow
+                defer { if !open { index += 1 } }
+                return LumenPlacedRow(
+                    key: .init(id: row.id, repeated: repeated), view: row,
+                    place: open ? nil : .init(index: index, count: count))
+            }
+        }
+    }
+
+    extension ContainerValues {
+        @Entry fileprivate var lumenOpenRow = false
+        @Entry fileprivate var lumenSectionID: AnyHashable?
     }
 
     private struct LumenSwipeRowModifier<Leading: View, Trailing: View>: ViewModifier {
@@ -102,6 +140,22 @@
         }
     }
 
+    struct LumenForm<Content: View>: View {
+        @ViewBuilder let content: Content
+
+        var body: some View {
+            Form { content.lumenListRows() }.lumenPage()
+        }
+    }
+
+    struct LumenList<Content: View>: View {
+        @ViewBuilder let content: Content
+
+        var body: some View {
+            List { content.lumenListRows() }.lumenPage()
+        }
+    }
+
     extension View {
         func lumenSwipeRow(
             _ place: LumenRowPlace?, separate: Bool = false, @ViewBuilder leading: () -> some View,
@@ -124,7 +178,11 @@
         }
 
         func lumenOpenRows() -> some View {
-            listRowBackground(Color.clear).listRowSeparator(.hidden)
+            listRowBackground(Color.clear).listRowSeparator(.hidden).containerValue(\.lumenOpenRow, true)
+        }
+
+        func lumenSectionID(_ id: some Hashable) -> some View {
+            self.id(id).containerValue(\.lumenSectionID, AnyHashable(id))
         }
     }
 #endif

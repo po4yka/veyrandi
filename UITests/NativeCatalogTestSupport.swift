@@ -108,7 +108,7 @@ extension XCTestCase {
         let screenshot = element.screenshot()
         let pixels = XCTAttachment(screenshot: screenshot)
         pixels.name = "Native entry failure text pixels"; pixels.lifetime = .keepAlways; add(pixels)
-        let ratio = try NativeExactValuePixels.contrast(XCTUnwrap(screenshot.image.cgImage))
+        let ratio = try NativeExactValuePixels.veilContrast(XCTUnwrap(screenshot.image.cgImage))
         let reading = XCTAttachment(string: "Actual failure text contrast: \(ratio); floor: 4.5")
         reading.name = "Native entry failure text contrast"; reading.lifetime = .keepAlways; add(reading)
         XCTAssertGreaterThanOrEqual(ratio, 4.5, "Meaningful entry feedback must meet DESIGN.md.")

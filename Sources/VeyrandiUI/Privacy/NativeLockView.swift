@@ -94,7 +94,7 @@
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("native.lock.title")
                 Text("Unlock to continue", bundle: VeyrandiTypography.localizationBundle)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Lumen.secondaryInk)
                 authenticationControl
                 NativeAuthenticationStatus(status: session.status)
                     .multilineTextAlignment(.center)

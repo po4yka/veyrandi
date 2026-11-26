@@ -87,7 +87,6 @@
                     ProgressView()
                 }
             }
-            .background(Color(uiColor: UIColor.systemGroupedBackground))
             .onChange(of: presentationOptions, initial: true) { _, options in
                 configurePresentation(options)
             }
@@ -136,7 +135,7 @@
         }
 
         private func chooser(_ entry: NativeEntrySession) -> some View {
-            List {
+            LumenList {
                 Section { Text(verbatim: shell.space.name) }
                 draftFailure(entry)
                 Section {

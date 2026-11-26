@@ -89,9 +89,9 @@
         }
         private var editor: some View {
             ScrollViewReader { proxy in
-                Form {
+                LumenForm {
                     if inlineFeedback {
-                        Section { reviewFeedback }.id(Self.feedbackID)
+                        Section { reviewFeedback }.lumenSectionID(Self.feedbackID)
                     }
                     if let pending {
                         NativeInvestmentOpeningFacts(
@@ -106,7 +106,7 @@
                     }
                 }
                 .accessibilityIdentifier("native.investment.opening.form")
-                .safeAreaInset(edge: .bottom) {
+                .safeAreaBar(edge: .bottom) {
                     VStack(spacing: 8) {
                         if !inlineFeedback {
                             VStack(alignment: .leading, spacing: 12) { reviewFeedback }
@@ -114,7 +114,6 @@
                         }
                         if !usesToolbarSave { inputActions }
                     }
-                    .background(.background)
                 }
                 .onChange(of: inlineFeedback) { _, shown in
                     if shown { proxy.scrollTo(Self.feedbackID, anchor: .top) }
@@ -173,7 +172,7 @@
                 .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .disabled(
                 busy || ledger.isSaving || ledger.isLoading || unsupported || (pending == nil && parsed == nil)
             )
@@ -196,7 +195,7 @@
         }
 
         private var completion: some View {
-            Form {
+            LumenForm {
                 Text.shell("Opening corrected").accessibilityIdentifier("native.investment.opening.saved")
                 if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
                     NativeInvestmentOpeningFacts(

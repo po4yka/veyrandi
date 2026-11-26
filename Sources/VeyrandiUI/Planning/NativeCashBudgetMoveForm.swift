@@ -97,7 +97,7 @@
         @ViewBuilder private var stackContent: some View {
             Group {
                 if saved {
-                    Form {
+                    LumenForm {
                         Section {
                             Text.shell("Funding moved").accessibilityIdentifier("native.budget.cash.move.saved")
                         }
@@ -145,11 +145,11 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 Section {
                     amountField
                     LabeledContent {
-                        Text(verbatim: periodTitle(input.period.definition.dates))
+                        Text(verbatim: periodTitle(input.period.definition.dates)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("From period")
                     }
@@ -162,7 +162,7 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.move.form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     confirm()
                 } label: {
@@ -170,9 +170,9 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && refused))
-                .accessibilityIdentifier("native.budget.cash.move.confirm").padding().background(.background)
+                .accessibilityIdentifier("native.budget.cash.move.confirm").padding()
             }
         }
 

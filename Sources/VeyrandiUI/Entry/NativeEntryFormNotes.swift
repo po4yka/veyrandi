@@ -55,7 +55,7 @@
                 } icon: {
                     Image(systemName: "exclamationmark.triangle")
                 }
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.entry.duplicate")
                 .id(match.id)
             }

@@ -34,9 +34,9 @@
                 }
                 .padding(16)
             }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle(title).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.story.page")
+            .lumenPage()
+            .navigationTitle(title).toolbarTitleDisplayMode(.inline)
             .task(id: input) { await load() }
         }
 
@@ -84,7 +84,7 @@
 
         var body: some View {
             Text.shell(key).tracking(VeyrandiTypography.tracking(.summary, scale: scale))
-                .font(VeyrandiTypography.font(.summary)).foregroundStyle(.secondary)
+                .font(VeyrandiTypography.font(.summary)).foregroundStyle(Lumen.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -102,11 +102,10 @@
                     Text(date, format: .dateTime.month(.wide).year()).font(.largeTitle.bold())
                         .accessibilityAddTraits(.isHeader)
                 }
-                caption.font(.subheadline).foregroundStyle(.secondary)
+                caption.font(.subheadline).foregroundStyle(Lumen.secondaryInk)
             }
             .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
-            .padding(16)
-            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 26))
+            .lumenCard(padding: 16)
             .accessibilityElement(children: .combine)
         }
 

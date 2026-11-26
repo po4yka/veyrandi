@@ -86,7 +86,7 @@
             }
         }
         private var unavailableScope: some View {
-            Form {
+            LumenForm {
                 Text.shell("Unavailable")
                 Button {
                     dismiss()
@@ -98,9 +98,9 @@
         }
         private var editor: some View {
             ScrollViewReader { proxy in
-                Form {
+                LumenForm {
                     if inlineFeedback {
-                        Section { feedback }.id(Self.feedbackID)
+                        Section { feedback }.lumenSectionID(Self.feedbackID)
                     }
                     if let pending {
                         NativeInvestmentMetadataFacts(
@@ -110,7 +110,7 @@
                     }
                 }
                 .accessibilityIdentifier("native.investment.asset.form")
-                .safeAreaInset(edge: .bottom) {
+                .safeAreaBar(edge: .bottom) {
                     VStack(spacing: 8) {
                         if !inlineFeedback {
                             VStack(alignment: .leading, spacing: 12) { feedback }.padding(.horizontal)
@@ -125,12 +125,12 @@
                             .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                             .frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.glassProminent)
                         .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && !hasInput))
                         .accessibilityIdentifier(
                             retained ? "native.investment.asset.save" : "native.investment.asset.review")
                     }
-                    .padding().background(.background)
+                    .padding()
                 }
                 .onChange(of: inlineFeedback) { _, shown in
                     if shown { proxy.scrollTo(Self.feedbackID, anchor: .top) }
@@ -159,7 +159,7 @@
             }
         }
         private var completion: some View {
-            Form {
+            LumenForm {
                 Text.shell("Asset details saved").accessibilityIdentifier("native.investment.asset.saved")
                 if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
                     NativeInvestmentMetadataFacts(value: pending, locale: locale, spaceName: spaceName, accepted: true)

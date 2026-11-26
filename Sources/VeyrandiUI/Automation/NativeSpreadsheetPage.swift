@@ -22,7 +22,7 @@
         }
 
         var body: some View {
-            Form {
+            LumenForm {
                 folderSection
                 if folder != nil {
                     Section {
@@ -37,7 +37,8 @@
                             LabeledContent {
                                 Text(
                                     Date(timeIntervalSince1970: lastDate),
-                                    format: .dateTime.day().month().hour().minute())
+                                    format: .dateTime.day().month().hour().minute()
+                                ).foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: lastFile)
                             }

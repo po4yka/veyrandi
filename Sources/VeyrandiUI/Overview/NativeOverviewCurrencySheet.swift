@@ -10,7 +10,7 @@
         @State private var initialized = false
         var body: some View {
             NavigationStack {
-                Form { NativeCurrencySettings(onEdit: { editor = $0 }) }
+                LumenForm { NativeCurrencySettings(onEdit: { editor = $0 }) }
                     .navigationTitle(Text.shell("Currency and rates"))
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {

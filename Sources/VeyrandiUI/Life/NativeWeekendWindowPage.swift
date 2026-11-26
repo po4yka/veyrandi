@@ -16,7 +16,7 @@
         private func details(_ window: NativeWeekendWindow) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: NativeLifeFormat.range(window.dates))
+                    Text(verbatim: NativeLifeFormat.range(window.dates)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Dates")
                 }
@@ -33,7 +33,7 @@
                 .accessibilityElement(children: .combine)
                 if let goal = NativeLifeGoals.name(window.goal, in: ledger.book) {
                     LabeledContent {
-                        Text(verbatim: goal)
+                        Text(verbatim: goal).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Goal")
                     }
@@ -42,7 +42,7 @@
                 }
                 if let habit = life?.book?.habits.first(where: { $0.id == window.habit }) {
                     LabeledContent {
-                        Text(verbatim: habit.name)
+                        Text(verbatim: habit.name).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Habit")
                     }
@@ -55,7 +55,7 @@
         private var window: NativeWeekendWindow? { life?.book?.weekendWindows.first { $0.id == windowID } }
 
         var body: some View {
-            List {
+            LumenList {
                 if let window {
                     details(window)
                     spendingSection(window)

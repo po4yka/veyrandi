@@ -14,7 +14,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     editableSections
                     if content?.failed == true {
                         VStack(alignment: .leading) {

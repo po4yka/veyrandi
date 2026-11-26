@@ -3,7 +3,7 @@
 
     struct NativeShortcutsRecipePage: View {
         var body: some View {
-            List {
+            LumenList {
                 Section {
                     Text.shell("Say “Check a purchase in Veyrandi”, or run the Check a purchase action in Shortcuts.")
                     Text.shell("The check opens with the item and price. Nothing is saved until you decide.")
@@ -38,7 +38,8 @@
 
         private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(verbatim: "\(number).").monospacedDigit().foregroundStyle(.secondary).accessibilityHidden(true)
+                Text(verbatim: "\(number).").monospacedDigit().foregroundStyle(Lumen.secondaryInk).accessibilityHidden(
+                    true)
                 Text.shell(text)
             }
         }

@@ -29,9 +29,9 @@ Slice order: the contrast gate and the design system first, then the screens in 
 
 ## 5. Other pages, sheets, and the Settings cover
 
-- [ ] 5.1 Apply the neutral light and the veil to the other pushed pages and to the Settings cover; verify with the affected analysis lane and captures
-- [ ] 5.2 Apply the section veil to the sheets and forms, and replace each docked save strip that has an opaque background with the one glass action; verify that no sheet has a second glass element
-- [ ] 5.3 Put whole-screen empty and error states on the open page; verify with captures of an empty root and an empty block
+- [x] 5.1 Apply the neutral light and the veil to the other pushed pages and to the Settings cover; verify with the affected analysis lane and captures
+- [x] 5.2 Apply the section veil to the sheets and forms, and replace each docked save strip that has an opaque background with the one glass action; verify that no sheet has a second glass element
+- [x] 5.3 Put whole-screen empty and error states on the open page; verify with captures of an empty root and an empty block
 
 ## 6. Edge bars
 

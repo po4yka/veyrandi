@@ -76,7 +76,8 @@ public struct HeroFigure: View {
         var styled = parts
         for (role, range) in parts.runs[HeroRoleAttribute.self] {
             styled[range].font = role == .symbol ? symbol : figure
-            styled[range].foregroundColor = role == .symbol ? Color.secondary : Color.primary
+            styled[range].foregroundColor =
+                role == .symbol ? Color("ShellSecondaryLabel", bundle: .module) : Color.primary
             styled[range].tracking = role == .symbol ? 0 : tracking
         }
         if let sign = styled.characters.firstIndex(where: { $0 == "+" || $0 == "\u{2212}" }) {

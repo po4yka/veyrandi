@@ -35,7 +35,7 @@
                 NativeLifeAmountField(
                     title: "Estimated unit price \u{00B7} optional", text: $price, identifier: "native.life.item.price")
                 LabeledContent {
-                    Text(verbatim: list.currency.code)
+                    Text(verbatim: list.currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Currency")
                 }

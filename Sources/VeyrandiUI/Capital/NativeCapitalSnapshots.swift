@@ -103,7 +103,7 @@
                     }
                 }
                 Text.shell(snapshot.origin == .monthEnd ? "Month end" : "Saved")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 if stale {
                     Text.shell("Later records changed this figure.").font(.footnote)
                 }

@@ -27,11 +27,19 @@
                     NativeSubscriptionCostsContent(
                         data: data, scope: .init(root: root, spaceID: ledger.spaceID.rawValue))
                 case .loading: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-                case .unavailable: List { Text.shell("Unavailable") }
+                case .unavailable:
+                    List {
+                        Group { Text.shell("Unavailable") }
+                            .lumenOpenRows()
+                    }
                 case .invalidRecords:
-                    List { Text.shell("A subscription record is not valid, so the plan cannot be calculated.") }
+                    List {
+                        Group { Text.shell("A subscription record is not valid, so the plan cannot be calculated.") }
+                            .lumenOpenRows()
+                    }
                 }
             }
+            .lumenPage()
             .navigationTitle(Text.shell("Subscription costs"))
             .toolbarTitleDisplayMode(.inline)
             .task(id: request?.key) { await load() }
@@ -135,39 +143,43 @@
 
         var body: some View {
             List {
-                Section {
-                    lead.listRowBackground(Color.clear).listRowSeparator(.hidden)
-                        .listRowInsets(.init(top: 8, leading: 0, bottom: 8, trailing: 0))
-                }
-                if !hidden, mode == .month, let selected = month.flatMap(plan.month), !selected.charges.isEmpty {
+                Group {
                     Section {
-                        NativeSubscriptionMonthCharges(month: selected, scope: scope)
-                    } header: {
-                        Text(verbatim: text.localized("Charges in \(text.monthName(selected.start))")).foregroundStyle(
-                            OverviewColors.secondaryLabel)
+                        lead.listRowBackground(Color.clear).listRowSeparator(.hidden)
+                            .listRowInsets(.init(top: 8, leading: 0, bottom: 8, trailing: 0))
                     }
-                }
-                if !hidden, mode == .subscription, let selected = selectedRow {
-                    Section {
-                        NavigationLink(value: scope.route(to: selected.subscriptionID)) {
-                            Text(verbatim: text.localized("Open \(selected.name)"))
+                    if !hidden, mode == .month, let selected = month.flatMap(plan.month), !selected.charges.isEmpty {
+                        Section {
+                            NativeSubscriptionMonthCharges(month: selected, scope: scope)
+                        } header: {
+                            Text(verbatim: text.localized("Charges in \(text.monthName(selected.start))"))
+                                .foregroundStyle(OverviewColors.secondaryLabel)
                         }
-                        .accessibilityIdentifier("native.chart.subscriptionPlan.open")
+                    }
+                    if !hidden, mode == .subscription, let selected = selectedRow {
+                        Section {
+                            NavigationLink(value: scope.route(to: selected.subscriptionID)) {
+                                Text(verbatim: text.localized("Open \(selected.name)"))
+                            }
+                            .accessibilityIdentifier("native.chart.subscriptionPlan.open")
+                        }
+                    }
+                    NativeSubscriptionCostViews(
+                        data: data, selectedMonth: month, selectMonth: selectMonth, excluded: $excluded)
+                    rowsSection
+                    NativeSubscriptionTypeSection(plan: plan)
+                    if !plan.otherCurrency.isEmpty {
+                        Section {
+                            NativeSubscriptionOtherCurrencyRows(rows: plan.otherCurrency, scope: scope)
+                        } header: {
+                            Text.shell("In another currency").foregroundStyle(OverviewColors.secondaryLabel)
+                        } footer: {
+                            Text.shell(
+                                "These subscriptions are not converted. They stay out of the plot and the total.")
+                        }
                     }
                 }
-                NativeSubscriptionCostViews(
-                    data: data, selectedMonth: month, selectMonth: selectMonth, excluded: $excluded)
-                rowsSection
-                NativeSubscriptionTypeSection(plan: plan)
-                if !plan.otherCurrency.isEmpty {
-                    Section {
-                        NativeSubscriptionOtherCurrencyRows(rows: plan.otherCurrency, scope: scope)
-                    } header: {
-                        Text.shell("In another currency").foregroundStyle(OverviewColors.secondaryLabel)
-                    } footer: {
-                        Text.shell("These subscriptions are not converted. They stay out of the plot and the total.")
-                    }
-                }
+                .lumenListRows()
             }
             .accessibilityIdentifier("native.chart.subscriptionPlan")
             .onChange(of: mode) {

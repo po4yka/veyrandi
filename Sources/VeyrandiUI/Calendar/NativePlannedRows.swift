@@ -79,8 +79,8 @@
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused(focus, equals: group.date)
                     .accessibilityIdentifier("native.planned.day.\(NativeSubscriptionPlan.dayKey(group.date))")
+                    .id(group.date)
                 }
-                .id(group.date)
             }
         }
 
@@ -91,7 +91,7 @@
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: text.name(item))
                         if let detail = text.detail(item, today: today) {
-                            Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
+                            Text(verbatim: detail).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 } amount: {
@@ -137,8 +137,10 @@
         var body: some View {
             let names = Self.names(firstWeekday: firstWeekday, locale: locale)
             ForEach(names.indices, id: \.self) { index in
-                Text(verbatim: names[index]).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
-                    .accessibilityHidden(true)
+                Text(verbatim: names[index]).font(.caption).foregroundStyle(Lumen.secondaryInk).frame(
+                    maxWidth: .infinity
+                )
+                .accessibilityHidden(true)
             }
         }
     }
@@ -167,7 +169,7 @@
                         HStack(alignment: .bottom) {
                             if day.items.count > 1 {
                                 Text(verbatim: "+\(day.items.count - 1)").font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Lumen.secondaryInk)
                             }
                             Spacer(minLength: 0)
                             number
@@ -203,7 +205,8 @@
                 .font(.caption.weight(.medium).monospacedDigit())
                 .foregroundStyle(
                     isToday
-                        ? AnyShapeStyle(.background) : isDisabled ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary)
+                        ? AnyShapeStyle(.background)
+                        : isDisabled ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Lumen.secondaryInk)
                 )
                 .padding(.horizontal, isToday ? 4 : 0)
                 .background { if isToday { Capsule().fill(.tint) } }

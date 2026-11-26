@@ -27,7 +27,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     assumptions
                     NativeCapitalGrowthResultSection(result: result, years: years)
                 }

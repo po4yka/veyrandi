@@ -38,7 +38,7 @@
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(lines.indices, id: \.self) { Text.shell(lines[$0]) }
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             .accessibilityElement(children: .combine)
         }
     }

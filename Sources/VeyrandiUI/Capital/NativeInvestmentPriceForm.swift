@@ -72,7 +72,7 @@
             }
         }
         private var editor: some View {
-            Form {
+            LumenForm {
                 Section {
                     Text(
                         verbatim: hidden
@@ -113,7 +113,7 @@
             }
         }
         private func review(_ pending: NativeInvestmentPricePrepared) -> some View {
-            Form {
+            LumenForm {
                 Text(
                     verbatim: hidden
                         ? Localizer(locale: locale)("Investment holding") : pending.owner.asset.definition.name
@@ -164,7 +164,7 @@
                 set: { if let date = NativeFinancialDay.from($0) { input.date = date } })
         }
         private var completion: some View {
-            Form {
+            LumenForm {
                 Text.shell("Price saved").accessibilityIdentifier("native.investment.price.saved")
                 Button {
                     dismiss()

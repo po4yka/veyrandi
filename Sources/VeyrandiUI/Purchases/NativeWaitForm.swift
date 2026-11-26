@@ -26,7 +26,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     itemSection
                     noteSection
                     if let rate = tier?.missingRate {

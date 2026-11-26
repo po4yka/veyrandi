@@ -12,17 +12,17 @@
             if !hidden {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Draft, not checked")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        .font(.caption.weight(.semibold)).foregroundStyle(Lumen.secondaryInk)
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .overlay(Capsule().strokeBorder(.secondary.opacity(0.5)))
                         .accessibilityIdentifier("native.analysis.provisional.draft")
                     ForEach(Array(sentences.enumerated()), id: \.offset) { index, sentence in
                         Text(verbatim: sentence)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Lumen.secondaryInk)
                             .accessibilityIdentifier("native.analysis.provisional.\(index)")
                     }
                     Text.shell("Amounts show after the check.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.analysis.provisional.note")
                 }
                 .padding(.bottom, 4)

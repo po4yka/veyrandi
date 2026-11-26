@@ -117,7 +117,7 @@
 
         var body: some View {
             NavigationStack {
-                List {
+                LumenList {
                     Section {
                         ForEach(Array(transfers.enumerated()), id: \.offset) { _, transfer in
                             row(transfer)

@@ -154,7 +154,6 @@
             )
             let controller = UIHostingController(rootView: content(environment))
             controller.modalPresentationStyle = .pageSheet
-            controller.view.backgroundColor = .systemGroupedBackground
             host = controller
             options = nil
             configure(initialOptions)

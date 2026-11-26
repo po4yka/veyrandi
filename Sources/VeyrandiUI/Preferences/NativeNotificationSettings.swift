@@ -98,7 +98,7 @@
                 LabeledContent {
                     Text(clock(schedule.time), format: .dateTime.hour().minute())
                         .environment(\.timeZone, .gmt)
-                        .accessibilityIdentifier("native.settings.pendingDailyTime")
+                        .accessibilityIdentifier("native.settings.pendingDailyTime").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Pending daily time")
                 }

@@ -54,7 +54,7 @@
             _ eventIDs: Set<EntityID<LedgerEvent>>?, title: String, category: OverviewRoute.CategorySelector? = nil
         ) -> some View {
             if let eventIDs {
-                NativeOverviewSourceRecords(eventIDs: eventIDs, title: title, category: category).lumenPage()
+                NativeOverviewSourceRecords(eventIDs: eventIDs, title: title, category: category)
             } else {
                 NativeOverviewRouteUnavailable()
             }

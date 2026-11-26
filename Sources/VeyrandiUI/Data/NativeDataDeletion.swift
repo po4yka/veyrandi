@@ -55,7 +55,7 @@
             session.deletesCloudCopy ? "Delete this space here and in iCloud?" : "Delete this local space?"
         }
         private var content: some View {
-            List {
+            LumenList {
                 if session.canDisclose {
                     if let review = session.review { reviewedScope(review) } else { chooseScope }
                     cleanup

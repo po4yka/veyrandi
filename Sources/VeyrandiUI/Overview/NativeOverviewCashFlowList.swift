@@ -9,17 +9,13 @@
         @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
-            List {
-                Group {
-                    NativeOverviewCashFlowTotals(snapshot: snapshot)
-                    categoryRows
-                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .periodRecords)) {
-                        Text.shell("Show operations")
-                    }
+            LumenList {
+                NativeOverviewCashFlowTotals(snapshot: snapshot)
+                categoryRows
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .periodRecords)) {
+                    Text.shell("Show operations")
                 }
-                .lumenListRows()
             }
-            .lumenPage()
             .navigationTitle(Text.shell("Cash flow")).toolbarTitleDisplayMode(.inline)
         }
 

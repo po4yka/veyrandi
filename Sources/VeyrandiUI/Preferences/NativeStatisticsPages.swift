@@ -32,7 +32,7 @@
         @State private var pending: (source: NativeStatisticalSource, geography: String)?
 
         var body: some View {
-            Form {
+            LumenForm {
                 if let session, let value = session.value {
                     ForEach(NativeStatisticalSource.allCases, id: \.self) { source in
                         section(source, state: value.state(source), session: session)
@@ -116,7 +116,7 @@
             }
             if let table = state.table {
                 LabeledContent {
-                    Text(verbatim: String(table.year)).monospacedDigit()
+                    Text(verbatim: String(table.year)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Year of the data")
                 }
@@ -156,7 +156,7 @@
         @State private var loaded = false
 
         var body: some View {
-            Form {
+            LumenForm {
                 if let session, let value = session.value {
                     inputs(value)
                     facts(value, session: session)
@@ -225,14 +225,14 @@
                 }
                 ForEach(otherCurrency, id: \.source) { state in
                     if value.profile != nil {
-                        otherCurrencyLine(state).foregroundStyle(.secondary)
+                        otherCurrencyLine(state).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 ForEach(Array(facts.enumerated()), id: \.offset) { _, item in
                     VStack(alignment: .leading, spacing: 4) {
                         NativeIncomeFactText(fact: item.fact, table: item.table)
                         Text(verbatim: "\(item.table.source.localizedPublisher), \(item.table.year)")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         Button {
                             Task { await session.retain(item.fact, from: item.table) }
                         } label: {
@@ -287,16 +287,16 @@
         @Environment(\.nativeStatisticsSession) private var session
 
         var body: some View {
-            List {
+            LumenList {
                 if let session, let value = session.value {
                     if value.facts.isEmpty { Text.shell("No saved facts") }
                     ForEach(value.facts.sorted { $0.savedAt > $1.savedAt }) { fact in
                         VStack(alignment: .leading, spacing: 4) {
                             NativeIncomeFactText(fact: fact.fact, source: fact.source, geography: fact.geography)
                             Text(verbatim: "\(fact.source.localizedPublisher), \(fact.year)")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                             Text.shell("Saved \(fact.savedAt.formatted(date: .abbreviated, time: .omitted))")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                             if value.isOld(fact) {
                                 Text.shell("The source has changed since this fact was saved.")
                                     .font(.footnote)

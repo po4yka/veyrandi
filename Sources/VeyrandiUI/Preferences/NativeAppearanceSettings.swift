@@ -17,7 +17,7 @@
                 }
                 Section {
                     LabeledContent {
-                        Text.shell("Default")
+                        Text.shell("Default").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("App icon")
                     }

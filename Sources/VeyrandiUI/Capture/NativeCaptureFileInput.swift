@@ -11,7 +11,7 @@
         @State private var picking = false
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     Button {
                         picking = true

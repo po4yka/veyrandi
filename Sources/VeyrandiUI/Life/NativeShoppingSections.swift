@@ -18,7 +18,7 @@
                         title: "Known subtotal", value: estimate.knownSubtotal, identifier: "native.life.list.known")
                     ForEach(list.items.filter { estimate.unknownPrices.contains($0.id) }) { item in
                         LabeledContent {
-                            Text.shell("Price unknown")
+                            Text.shell("Price unknown").foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: item.name)
                         }
@@ -46,12 +46,12 @@
             Button(action: toggle) {
                 HStack(spacing: 12) {
                     Image(systemName: item.inBasket ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(item.inBasket ? Color.accentColor : Color.secondary)
+                        .foregroundStyle(item.inBasket ? Color.accentColor : Lumen.secondaryInk)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: item.name).foregroundStyle(Color.primary)
                         Text(verbatim: item.quantity.decimalValue.formatted(.number.locale(locale)) + " " + item.unit)
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
                     }
                     Spacer(minLength: 8)
                     price.fixedSize()
@@ -78,13 +78,13 @@
         @ViewBuilder private var price: some View {
             if let price = item.unitPrice {
                 if hidden {
-                    Text.shell("Amounts are hidden").font(.footnote).foregroundStyle(.secondary)
+                    Text.shell("Amounts are hidden").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 } else {
                     Text(verbatim: Localizer(locale: locale).money(price)).monospacedDigit()
                         .foregroundStyle(Color.primary)
                 }
             } else {
-                Text.shell("Price unknown").font(.footnote).foregroundStyle(.secondary)
+                Text.shell("Price unknown").font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
@@ -100,7 +100,7 @@
                 ForEach(list.checkouts.reversed()) { checkout in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: NativeLifeFormat.day(checkout.date))
-                        state(checkout.state).font(.footnote).foregroundStyle(.secondary)
+                        state(checkout.state).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     }
                     .accessibilityElement(children: .combine)
                     NativeLifeMoneyRow(title: "Actual checkout", value: checkout.amount)

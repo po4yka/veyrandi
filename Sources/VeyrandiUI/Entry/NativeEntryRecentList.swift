@@ -48,7 +48,7 @@
                         .disabled(entry.busy || entry.draftReadState != .ready)
                     }
                 } header: {
-                    Text.shell("Repeat recent").foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                    Text.shell("Repeat recent").foregroundStyle(Lumen.secondaryInk)
                 }
             } else if case .failure = result {
                 Section { Text.shell("Recent records could not be opened. Manual entry remains available.") }
@@ -85,7 +85,7 @@
                         for: .init(spaceID: operation.source.metadata.spaceID, id: operation.source.id),
                         in: book, hidden: hidden, locale: locale))
                         ?? Localizer(locale: locale)("Unavailable")
-                ).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                ).foregroundStyle(Lumen.secondaryInk)
             }
         }
 

@@ -40,11 +40,11 @@
                         field("Lowest", text: $fields.lowest, id: "native.subscription.lowest", money: true)
                         field("Highest", text: $fields.highest, id: "native.subscription.highest", money: true)
                         Text.shell("Renewals show the charge amount as an estimate.").font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 Text.shell("Forecasts and declared access do not record a payment.").font(.footnote).foregroundStyle(
-                    .secondary)
+                    Lumen.secondaryInk)
             }
             Section {
                 termFields
@@ -60,7 +60,7 @@
                 .accessibilityIdentifier("native.subscription.cycle")
                 Stepper(value: $fields.interval, in: 1...1000) {
                     LabeledContent {
-                        Text(fields.interval, format: .number)
+                        Text(fields.interval, format: .number).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Interval")
                     }
@@ -77,7 +77,8 @@
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
                     .focused(focus, equals: "native.subscription.timezone")
                 if fields.original != nil {
-                    Text.shell("Earlier dated terms remain in history.").font(.footnote).foregroundStyle(.secondary)
+                    Text.shell("Earlier dated terms remain in history.").font(.footnote).foregroundStyle(
+                        Lumen.secondaryInk)
                 }
             } header: {
                 Text.shell("Renewal schedule")
@@ -109,7 +110,7 @@
                 if fields.cycle == .monthly || fields.cycle == .yearly {
                     Stepper(value: $fields.scheduleDay, in: 1...31) {
                         LabeledContent {
-                            Text(fields.scheduleDay, format: .number)
+                            Text(fields.scheduleDay, format: .number).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Day of month")
                         }
@@ -118,7 +119,7 @@
                 if fields.cycle == .yearly {
                     Stepper(value: $fields.scheduleMonth, in: 1...12) {
                         LabeledContent {
-                            Text(fields.scheduleMonth, format: .number)
+                            Text(fields.scheduleMonth, format: .number).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Month")
                         }
@@ -153,7 +154,7 @@
                     date("Access ends", path: \.accessEnd, id: "native.subscription.access.end")
                 }
                 Text.shell("Declared access is a service fact, not proof of payment.").font(.footnote).foregroundStyle(
-                    .secondary)
+                    Lumen.secondaryInk)
             }
         }
         private func date(

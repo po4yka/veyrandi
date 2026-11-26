@@ -19,7 +19,7 @@
                 projectedFacts
                 if let date = NativeFinancialDay.display(value.review.trade.terms.date) {
                     LabeledContent {
-                        Text(date, style: .date)
+                        Text(date, style: .date).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Date")
                     }
@@ -42,7 +42,8 @@
                     Text(
                         verbatim: hidden
                             ? Localizer(locale: locale)("Amounts are hidden")
-                            : spaceName ?? Localizer(locale: locale)("Unavailable"))
+                            : spaceName ?? Localizer(locale: locale)("Unavailable")
+                    ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Space")
                 }
@@ -56,7 +57,8 @@
                     Text.shell("Trade side")
                 }
                 LabeledContent {
-                    Text(verbatim: hidden ? Localizer(locale: locale)("Account") : value.account.name)
+                    Text(verbatim: hidden ? Localizer(locale: locale)("Account") : value.account.name).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Account")
                 }
@@ -75,7 +77,7 @@
                 if let lot = value.review.source.records.lots.first(where: { $0.id == selection.lot.id }) {
                     if let date = NativeFinancialDay.display(lot.basis.acquired) {
                         LabeledContent {
-                            Text(date, style: .date)
+                            Text(date, style: .date).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Lot acquired")
                         }

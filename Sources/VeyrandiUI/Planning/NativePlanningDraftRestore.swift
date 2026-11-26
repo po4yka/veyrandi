@@ -34,7 +34,7 @@
 
         private func reviewPage(_ model: NativePlanningDraftSession) -> some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     reviewFacts(model)
                     NativePlanningDraftFailure(recovery: model)
                     reviewActions(model)

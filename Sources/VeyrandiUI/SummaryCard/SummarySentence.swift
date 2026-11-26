@@ -46,7 +46,7 @@ public struct SummarySentence: View {
     }
 
     private func paragraph(_ chip: Text) -> some View {
-        sentence(chip).tracking(tracking).font(font).foregroundStyle(.secondary)
+        sentence(chip).tracking(tracking).font(font).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
             .lineHeight(.multiple(factor: 1.2))
             .fixedSize(horizontal: false, vertical: true)
     }

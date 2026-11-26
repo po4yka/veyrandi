@@ -47,6 +47,7 @@
                 if let review = session.creationReview {
                     LabeledContent {
                         Text(verbatim: hidden ? Localizer(locale: locale)("Local space") : review.book.name)
+                            .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Name")
                     }
@@ -82,7 +83,8 @@
                                 ?? Localizer(locale: locale)("Unavailable")
                         )
                         .accessibilityIdentifier(
-                            "native.localBooks.selection.name.\(target.spaceID.rawValue.uuidString)")
+                            "native.localBooks.selection.name.\(target.spaceID.rawValue.uuidString)"
+                        ).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Name")
                     }
@@ -108,7 +110,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 NativeDataRestoreLink()
                 NativeDataDeletionPendingCopies()
                 if let value = session.value {

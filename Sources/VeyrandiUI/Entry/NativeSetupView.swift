@@ -56,7 +56,7 @@
         }
 
         private var currencies: some View {
-            List {
+            LumenList {
                 if currencyFailed {
                     Text.shell("The reporting currency could not be saved. Your choice is kept. Try again.")
                 }
@@ -86,7 +86,7 @@
             .disabled(savingCurrency)
             .accessibilityIdentifier("native.setup.currency")
             .navigationTitle(Text.shell("Currency"))
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 primary(
                     "Continue", identifier: "native.setup.continue", enabled: currency != nil && !savingCurrency,
                     reason: currency == nil ? "Choose a currency." : nil
@@ -104,8 +104,7 @@
                     HStack {
                         Text(verbatim: code)
                         Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? code).foregroundStyle(
-                            .secondary,
-                        )
+                            Lumen.secondaryInk)
                         Spacer()
                         if currency?.code == code {
                             Image(systemName: "checkmark")
@@ -123,7 +122,7 @@
         }
 
         private var accountForm: some View {
-            Form {
+            LumenForm {
                 Section {
                     TextField(text: $name) { Text.shell("Account name") }
                         .accessibilityIdentifier("native.setup.account")
@@ -135,7 +134,7 @@
                         Text.shell("Account type")
                     }
                     LabeledContent {
-                        Text(verbatim: currency?.code ?? "")
+                        Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Currency")
                     }
@@ -171,7 +170,7 @@
             .onChange(of: opening) { pending = nil }
             .onChange(of: date) { pending = nil }
             .onChange(of: accountType) { pending = nil }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 primary(
                     "Create account", identifier: "native.setup.save", enabled: canSave, reason: saveBlockedReason
                 ) {
@@ -215,7 +214,7 @@
         ) -> some View {
             VStack(spacing: 8) {
                 if !enabled, let reason {
-                    Text.shell(reason).font(.footnote).foregroundStyle(.secondary)
+                    Text.shell(reason).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("\(identifier).reason")
                 }
                 Button(action: action) {
@@ -223,10 +222,10 @@
                         .foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
-                .buttonStyle(.borderedProminent).disabled(!enabled)
+                .buttonStyle(.glassProminent).disabled(!enabled)
                 .accessibilityIdentifier(identifier)
             }
-            .padding().background(.background)
+            .padding()
         }
 
         private var balanceLabel: Text {

@@ -68,7 +68,7 @@
         }
 
         private var completion: some View {
-            Form {
+            LumenForm {
                 Text.shell(saved).accessibilityIdentifier("\(identifier).saved")
                 Button {
                     dismiss()
@@ -80,7 +80,7 @@
         }
 
         private var editor: some View {
-            Form {
+            LumenForm {
                 if let prepared {
                     review(prepared)
                     if hidden {
@@ -107,7 +107,7 @@
             }
             .scrollDismissesKeyboard(.interactively)
             .accessibilityIdentifier("\(identifier).form")
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 Button {
                     Task { await advance() }
                 } label: {
@@ -115,13 +115,13 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(
                     busy || ledger.isSaving || ledger.isLoading || (prepared == nil && !canReview)
                         || (prepared != nil && hidden && !confirmed)
                 )
                 .accessibilityIdentifier(prepared == nil ? "\(identifier).review" : "\(identifier).save")
-                .padding().background(.background)
+                .padding()
             }
         }
 

@@ -28,7 +28,8 @@
                     NativeEntryCurrencyLevel(entry: entry, account: unit.currency)
                 } label: {
                     LabeledContent {
-                        Text(verbatim: (draft.foreignCurrency ?? unit.currency).code)
+                        Text(verbatim: (draft.foreignCurrency ?? unit.currency).code).foregroundStyle(
+                            Lumen.secondaryInk)
                     } label: {
                         Text.shell("Currency")
                     }
@@ -62,7 +63,8 @@
             .accessibilityIdentifier("native.entry.rateLevel")
             if !hidden, let moved = moved(draft, foreign: foreign, basis: basis) {
                 LabeledContent {
-                    Text(verbatim: Localizer(locale: locale).money(moved)).monospacedDigit()
+                    Text(verbatim: Localizer(locale: locale).money(moved)).monospacedDigit().foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Account amount")
                 }
@@ -88,7 +90,7 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 Section {
                     ForEach(codes, id: \.self) { code in
                         Button {
@@ -164,7 +166,7 @@
         }
 
         var body: some View {
-            Form {
+            LumenForm {
                 Section {
                     LabeledContent {
                         TextField(text: text) { Text.shell("Rate") }

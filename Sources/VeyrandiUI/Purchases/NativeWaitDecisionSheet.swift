@@ -19,7 +19,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
+                LumenForm {
                     Section {
                         LabeledContent {
                             Text(verbatim: text.money(current.price)).monospacedDigit()
@@ -27,13 +27,13 @@
                             Text(verbatim: current.name)
                         }
                         LabeledContent {
-                            Text(verbatim: text.instant(current.endsAt))
+                            Text(verbatim: text.instant(current.endsAt)).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Wait ends")
                         }
                         if let start = current.desireAtStart {
                             LabeledContent {
-                                Text(verbatim: String(start))
+                                Text(verbatim: String(start)).foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Desire at the start")
                             }
@@ -115,7 +115,7 @@
         @ViewBuilder private var outcome: some View {
             if let variance, !hidden {
                 LabeledContent {
-                    Text(verbatim: text.signed(variance)).monospacedDigit()
+                    Text(verbatim: text.signed(variance)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Difference from the last price")
                 }
@@ -141,7 +141,8 @@
                         decide(.bought(event: candidate.event))
                     } label: {
                         LabeledContent {
-                            Text(verbatim: text.money(candidate.amount)).monospacedDigit()
+                            Text(verbatim: text.money(candidate.amount)).monospacedDigit().foregroundStyle(
+                                Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: candidate.payee ?? text.day(candidate.day))
                             Text(verbatim: text.day(candidate.day))

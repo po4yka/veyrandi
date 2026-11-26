@@ -81,7 +81,7 @@
         }
 
         @ViewBuilder private var stackContent: some View {
-            Form {
+            LumenForm {
                 NativeRecordCommitFailure(commit: commit) { confirm() }
                 Section {
                     NativeTransactionRow(event: event)
@@ -301,7 +301,7 @@
         @ViewBuilder private func noteRow(_ index: Int) -> some View {
             if hidden {
                 LabeledContent {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Note")
                 }
@@ -327,8 +327,10 @@
 
         var body: some View {
             NavigationStack {
-                List {
-                    NativeRecordCommitFailure(commit: commit) { Task { await finish(commit.retry(ledger: ledger)) } }
+                LumenList {
+                    NativeRecordCommitFailure(commit: commit) {
+                        Task { await finish(commit.retry(ledger: ledger)) }
+                    }
                     Section {
                         NativeTransactionRow(event: event)
                         Text.shell("The original returns as it was.")

@@ -8,7 +8,7 @@
         @State private var sheet: NativePurchaseSheet?
 
         var body: some View {
-            List {
+            LumenList {
                 if let purchases, purchases.loaded {
                     NativeCommitmentsSection(session: purchases) { sheet = $0 }
                     if purchases.failed {

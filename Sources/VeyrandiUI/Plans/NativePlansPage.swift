@@ -25,17 +25,19 @@
         @AccessibilityFocusState private var filtersFocused: Bool
 
         var body: some View {
-            List {
+            LumenList {
                 if let book = life?.book {
                     NativePlanUndoRow(undo: $undo)
                     content(book)
                 } else if life?.failure == .load {
                     Text.shell("Plans could not be opened.").accessibilityIdentifier("native.plans.failed")
+                        .lumenOpenRows()
                     Button {
                         Task { await life?.load() }
                     } label: {
                         Text.shell("Retry")
                     }
+                    .lumenOpenRows()
                 } else {
                     ProgressView()
                 }
@@ -246,7 +248,7 @@
                             Text.shell("\(summary.count) plans")
                         }
                     }
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -280,7 +282,7 @@
                             details(plan)
                         }
                     }
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -301,7 +303,7 @@
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(title).font(.headline)
-                    if let detail { Text.shell(detail).foregroundStyle(.secondary) }
+                    if let detail { Text.shell(detail).foregroundStyle(Lumen.secondaryInk) }
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier(id)

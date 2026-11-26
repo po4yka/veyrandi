@@ -32,7 +32,7 @@
         private var isBusy: Bool { submission?.isSubmitting != false || submission?.pending != nil }
 
         var body: some View {
-            List {
+            LumenList {
                 if let occurrence {
                     facts(occurrence)
                     payments(occurrence)
@@ -88,17 +88,17 @@
                 }
                 .accessibilityIdentifier("native.occurrence.status")
                 LabeledContent {
-                    Text(verbatim: text.amount(occurrence))
+                    Text(verbatim: text.amount(occurrence)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Amount")
                 }
                 LabeledContent {
-                    Text(verbatim: text.date(occurrence.dueDate))
+                    Text(verbatim: text.date(occurrence.dueDate)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Due date")
                 }
                 if occurrence.clampedFromDay != nil {
-                    Text.shell("Moved to the last day of the month").font(.footnote).foregroundStyle(.secondary)
+                    Text.shell("Moved to the last day of the month").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

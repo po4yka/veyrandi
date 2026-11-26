@@ -37,7 +37,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
         var body: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: version)
+                    Text(verbatim: version).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Version")
                 }
@@ -107,7 +107,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
         ]
 
         var body: some View {
-            Form {
+            LumenForm {
                 ForEach(Array(Self.sections.enumerated()), id: \.offset) { _, section in
                     Section {
                         ForEach(Array(section.1.enumerated()), id: \.offset) { _, line in Text.shell(line) }
@@ -135,6 +135,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                 }
                 .font(.footnote).frame(maxWidth: .infinity, alignment: .leading).padding()
             }
+            .lumenPage()
             .navigationTitle(Text(verbatim: license.name)).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.settings.about.licenseText")
         }

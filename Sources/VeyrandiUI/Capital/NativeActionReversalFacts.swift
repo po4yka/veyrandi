@@ -17,6 +17,7 @@
                         ? Localizer(locale: locale)("Investment holding") : value.asset.asset.definition.name)
                 LabeledContent {
                     Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : value.review.reason)
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Correction reason")
                 }

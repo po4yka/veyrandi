@@ -30,7 +30,8 @@
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: point.name).font(.headline)
                         sentence(point).font(.subheadline)
-                        Text.shell("Decide by \(text.day(point.decideBy))").font(.footnote).foregroundStyle(.secondary)
+                        Text.shell("Decide by \(text.day(point.decideBy))").font(.footnote).foregroundStyle(
+                            Lumen.secondaryInk)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -76,7 +77,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: check.name).font(.headline)
                             Text.shell("Expected on \(text.day(check.slot))")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                             result(check.result).font(.subheadline)
                         }
                         .accessibilityElement(children: .combine)

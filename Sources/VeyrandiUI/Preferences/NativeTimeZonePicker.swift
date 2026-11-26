@@ -41,7 +41,7 @@ enum NativeTimeZoneName {
         var body: some View {
             VStack(alignment: .trailing) {
                 Text(verbatim: NativeTimeZoneName.name(identifier, locale: locale))
-                Text(verbatim: identifier).font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: identifier).font(.caption).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
@@ -54,7 +54,7 @@ enum NativeTimeZoneName {
         @State private var names: [String: String] = [:]
 
         var body: some View {
-            List {
+            LumenList {
                 ForEach(
                     NativeTimeZoneName.identifiers.filter {
                         NativeTimeZoneName.matches($0, name: names[$0] ?? $0, query: query)
@@ -67,7 +67,7 @@ enum NativeTimeZoneName {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(verbatim: names[identifier] ?? identifier)
-                                Text(verbatim: identifier).font(.caption).foregroundStyle(.secondary)
+                                Text(verbatim: identifier).font(.caption).foregroundStyle(Lumen.secondaryInk)
                             }
                             Spacer()
                             if zone == identifier { Image(systemName: "checkmark") }

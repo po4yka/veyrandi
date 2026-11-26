@@ -17,7 +17,8 @@
                                 verbatim: hidden
                                     ? Localizer(locale: locale)("Amounts are hidden")
                                     : lot.quantity.decimalValue.formatted(
-                                        .number.locale(locale).precision(.fractionLength(0...38))))
+                                        .number.locale(locale).precision(.fractionLength(0...38)))
+                            ).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Available quantity")
                         }

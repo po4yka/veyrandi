@@ -74,9 +74,9 @@
         }
         private var editor: some View {
             ScrollViewReader { proxy in
-                Form {
+                LumenForm {
                     if inlineFeedback {
-                        Section { feedback }.id(Self.feedbackID)
+                        Section { feedback }.lumenSectionID(Self.feedbackID)
                     }
                     if let pending {
                         NativeInvestmentTradeFacts(value: pending, locale: locale, spaceName: spaceName)
@@ -85,14 +85,14 @@
                     }
                 }
                 .accessibilityIdentifier("native.investment.trade.form")
-                .safeAreaInset(edge: .bottom) {
+                .safeAreaBar(edge: .bottom) {
                     VStack(spacing: 8) {
                         if !inlineFeedback {
                             VStack(alignment: .leading, spacing: 12) { feedback }.padding(.horizontal)
                         }
                         saveButton
                     }
-                    .padding().background(.background)
+                    .padding()
                 }
                 .onChange(of: inlineFeedback) { _, shown in
                     if shown { proxy.scrollTo(Self.feedbackID, anchor: .top) }
@@ -127,7 +127,7 @@
                     .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .disabled(
                 busy || ledger.isSaving || ledger.isLoading
                     || (pending == nil
@@ -139,7 +139,7 @@
             )
         }
         private var completion: some View {
-            Form {
+            LumenForm {
                 Text.shell("Trade saved").accessibilityIdentifier("native.investment.trade.saved")
                 if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
                     NativeInvestmentTradeFacts(value: pending, locale: locale, spaceName: spaceName)

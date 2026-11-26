@@ -63,7 +63,7 @@
 
         var body: some View {
             ScrollViewReader { proxy in
-                List {
+                LumenList {
                     switch mode {
                     case .recorded: recorded
                     case .planned: plannedSections
@@ -114,9 +114,9 @@
                     NativeCalendarDaySection(day: day, book: ledger.book, leave: leave)
                 }
             } else if failed {
-                Text.shell("The report could not be calculated. Check its source and period.")
+                Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
             } else if input == nil {
-                Text.shell("Choose a reporting currency and a valid report period.")
+                Text.shell("Choose a reporting currency and a valid report period.").lumenOpenRows()
             } else {
                 ProgressView()
             }
@@ -148,7 +148,7 @@
                 } else {
                     Section {
                         Text.shell("Planned payments are not paid yet")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                             .listRowBackground(Color.clear)
                     }
                     NativePlannedDaySections(
@@ -167,7 +167,7 @@
                     .accessibilityIdentifier("native.calendar.subscription.add").nativeWriteControl()
                 }
             } else if plannedFailed {
-                Text.shell("The report could not be calculated. Check its source and period.")
+                Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
             } else {
                 ProgressView()
             }
@@ -203,7 +203,7 @@
             text: NativePlannedText
         ) -> some View {
             VStack(alignment: .leading, spacing: 1) {
-                Text.shell(title).font(.footnote).foregroundStyle(.secondary)
+                Text.shell(title).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 Text(verbatim: text.figure(items, on: data.today)).font(.subheadline.weight(.semibold))
             }
         }
