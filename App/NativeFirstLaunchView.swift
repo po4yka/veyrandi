@@ -97,6 +97,11 @@ struct NativeFirstLaunchView: View {
                 .contains { FileManager.default.fileExists(atPath: $0.path) }
             let test = base.isolatedNamespace != nil
             let requestExample = ProcessInfo.processInfo.arguments.contains("-native-test-demo")
+            #if DEBUG
+                if test, !existing, !requestExample, let book = try NativeTestBook.requested() {
+                    try await NativeStoreLog.step("test book seed") { try await book.seed(base) }
+                }
+            #endif
             guard !choice, !existing, !test || requestExample else { selected = base; return }
             example = true; reachedExample = true
             let demonstration = try NativeStoreConfiguration.demonstration(beside: base)
