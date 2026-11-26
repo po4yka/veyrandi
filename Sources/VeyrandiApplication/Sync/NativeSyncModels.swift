@@ -12,6 +12,7 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     case missingKey
     case bookOnThisDevice
     case notRebuildable
+    case cloudRecoveryKeyUnavailable
     case cloudCopyRemoved
     case accessEnded
     case deviceRemoved
@@ -243,9 +244,9 @@ public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
 public struct NativeSyncDeviceIdentity: Sendable {
     public let id: UUID?
     public let name: String
-    public let participant: @Sendable () async -> String?
+    public let participant: @Sendable () async throws -> String?
     public init(
-        id: UUID? = nil, name: String = "Device", participant: @escaping @Sendable () async -> String? = { nil }
+        id: UUID? = nil, name: String = "Device", participant: @escaping @Sendable () async throws -> String? = { nil }
     ) {
         self.id = id
         self.name = name
@@ -341,7 +342,8 @@ public protocol NativeSyncTransport: Sendable {
     func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID>
     func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?)
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws
-    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) async throws
+        -> Bool
 }
 
 public enum NativeRecordAuthor {

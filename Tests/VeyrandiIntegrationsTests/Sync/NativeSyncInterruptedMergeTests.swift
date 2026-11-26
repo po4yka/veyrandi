@@ -28,8 +28,10 @@ private actor DeviceRecordFailingCloud: NativeSyncTransport {
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
         try await cloud.deleteCloudCopy(spaceID: spaceID, target: target)
     }
-    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool {
-        try await cloud.holdsCloudCopy(spaceID: spaceID, target: target)
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) async throws
+        -> Bool
+    {
+        try await cloud.holdsCloudCopy(spaceID: spaceID, target: target, includingRecoveryKey: includingRecoveryKey)
     }
 }
 

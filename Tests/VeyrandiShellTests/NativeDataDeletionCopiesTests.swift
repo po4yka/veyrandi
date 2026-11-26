@@ -27,7 +27,9 @@ private actor CopiesCloud: NativeSyncTransport {
         }
         holdsCopy = false
     }
-    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) -> Bool { holdsCopy }
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) -> Bool {
+        holdsCopy
+    }
 }
 
 private actor CopiesKeys: NativeSyncKeyStore {

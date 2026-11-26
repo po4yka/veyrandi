@@ -1,6 +1,8 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
+import VeyrandiPersistence
 
 actor NativeSharingTestCloud: NativeSharingAuthority {
     struct Person {
@@ -23,8 +25,32 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         people.first { $0.value.contact == currentContact }.map { ($0.key, $0.value) }
     }
 
-    func participants(spaceID: SpaceID) -> [NativeShareParticipant] {
-        people.map { .init(id: $0.key, name: $0.value.contact, role: $0.value.role, accepted: $0.value.accepted) }
+    private var failParticipants = false
+    func failNextParticipantLookup() { failParticipants = true }
+
+    func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) throws -> [NativeShareParticipant] {
+        if failParticipants {
+            failParticipants = false
+            throw NativeSharingError.transport
+        }
+        let currentID: String
+        if let sharedZone {
+            guard sharedZone.owner == ownerAccount, sharedZone.name == "synthetic-book",
+                let person = current(), person.person.accepted
+            else { return [] }
+            currentID = person.id
+        } else {
+            currentID = "owner-id"
+        }
+        let owner = NativeShareParticipant(
+            id: "owner-id", name: "Synthetic owner", role: .owner, accepted: true,
+            isCurrentUser: currentID == "owner-id")
+        return [owner]
+            + people.map {
+                .init(
+                    id: $0.key, name: $0.value.contact, role: $0.value.role, accepted: $0.value.accepted,
+                    isCurrentUser: $0.key == currentID)
+            }
     }
 
     func addParticipant(
@@ -132,7 +158,63 @@ struct NativeSharedZoneTransport: NativeSyncTransport {
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
         throw NativeSyncCopyFailure.denied
     }
-    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws -> Bool {
+    func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) async throws
+        -> Bool
+    {
         await cloud.hasAccess(contact: contact)
     }
+}
+
+struct SharingDevice {
+    let ledger: SwiftDataLedgerRepository
+    let engine: NativeSyncEngine
+    let service: NativeSharingService
+    let keys = NativeSyncTestKeys()
+    let access: NativeSpaceAccessDisk
+    let state: NativeSyncStateDisk
+    let space: SpaceID
+    let directory: URL
+    let deviceID = UUID()
+
+    init(space: SpaceID, cloud: NativeSharingTestCloud, contact: String?) throws {
+        self.space = space
+        directory = FileManager.default.temporaryDirectory.appending(path: "sharing-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        access = NativeSpaceAccessDisk(root: directory)
+        state = NativeSyncStateDisk(root: directory)
+        ledger = try SwiftDataLedgerRepository(
+            storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space,
+            localOwner: LocalIdentity(displayName: "Synthetic person"), access: access, syncRoot: directory,
+            clock: { NativeSyncRecords.clock })
+        service = NativeSharingService(
+            services: .init(
+                authority: cloud, crypto: CryptoKitSyncCrypto(), keys: keys, state: state, access: access))
+        let transport: any NativeSyncTransport =
+            if let contact { NativeSharedZoneTransport(cloud: cloud, contact: contact) } else { cloud.zone }
+        engine = NativeSyncEngine(
+            spaceID: space,
+            services: .init(
+                ledger: ledger, transport: transport, crypto: CryptoKitSyncCrypto(), keys: keys, state: state,
+                access: service,
+                device: .init(
+                    id: deviceID, name: "Synthetic device",
+                    participant: { [service] in
+                        try await service.currentParticipantID(spaceID: space)
+                    })))
+    }
+
+    func commit(_ operations: [LedgerCommandOperation], at instant: Date) async throws {
+        let read = try await ledger.read(spaceID: space)
+        let command = try LedgerCommand(
+            identity: .init(operationID: UUID(), payloadDigest: UUID().uuidString, expectedRevisions: []),
+            operations: operations, authorDeviceID: deviceID)
+        _ = try await ledger.commit(command, expectedBasis: read.basis, at: instant)
+    }
+
+    func commit(_ command: LedgerCommand, at instant: Date) async throws {
+        _ = try await ledger.commit(command, expectedBasis: try await ledger.read(spaceID: space).basis, at: instant)
+    }
+
+    func book() async throws -> LedgerBook { try await ledger.read(spaceID: space).ledger }
+    func remove() { try? FileManager.default.removeItem(at: directory) }
 }

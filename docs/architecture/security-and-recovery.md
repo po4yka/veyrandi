@@ -87,8 +87,8 @@ removal. It is not a key
 rotation, so a device that ignores the flag can still read records sealed under
 the current key. A conflict choice applies the rejected operations again as a
 new command against the current revisions; the book refuses them when they no
-longer apply. Background sync uses a refresh task and a silent push from a
-`CKDatabaseSubscription` of the private database; the push has no content.
+longer apply. Background sync uses a refresh task and silent pushes from separate
+`CKDatabaseSubscription` registrations in the private and shared databases.
 Low Power Mode skips both.
 
 Automatic backup and file sync (2026-11-11): the nightly backup is the encrypted

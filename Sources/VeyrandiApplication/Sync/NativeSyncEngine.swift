@@ -160,6 +160,7 @@ public actor NativeSyncEngine {
             let device = state.devices.first(where: { $0.id == id && !$0.removed && $0.account == own })
         else { throw DomainValidationError.invalidValue("sync device") }
         try await requireAccount()
+        try await requireCurrentKey()
         try await writeRemoval(of: id, removed: true)
         var removed = device
         removed.removed = true
@@ -203,6 +204,16 @@ extension NativeSyncEngine {
         guard let key = try await services.keys.key(spaceID: spaceID) else { throw NativeSyncError.missingKey }
         if try await services.access?.isMember(spaceID: spaceID) == true { return }
         guard let record = try await services.transport.keyRecord(spaceID: spaceID) else {
+            if let target = try await services.state.copyTarget(spaceID: spaceID) {
+                guard try await services.transport.accountIdentity() == target.account else {
+                    throw NativeSyncError.accountUnavailable
+                }
+                if try await services.transport.holdsCloudCopy(
+                    spaceID: spaceID, target: target, includingRecoveryKey: false)
+                {
+                    throw NativeSyncError.cloudRecoveryKeyUnavailable
+                }
+            }
             throw NativeSyncError.cloudCopyRemoved
         }
         guard let kit = try await services.keys.kit(spaceID: spaceID),

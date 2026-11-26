@@ -431,6 +431,16 @@
         }
       }
     },
+    "The iCloud recovery key is unavailable. Keep your recovery kit. Your changes are saved on this device.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ восстановления в iCloud недоступен. Сохраните комплект восстановления. Ваши изменения сохранены на этом устройстве."
+          }
+        }
+      }
+    },
     "This book cannot be rebuilt from its command history.": {
       "localizations": {
         "ru": {

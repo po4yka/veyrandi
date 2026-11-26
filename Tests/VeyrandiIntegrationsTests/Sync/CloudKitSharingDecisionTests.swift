@@ -59,14 +59,14 @@
             }
         }
 
-        @Test func theListHoldsPeopleWithAccessAndNotTheOwnerOrARemovedPerson() {
+        @Test func theListIncludesTheOwnerAndParticipantsWithAccess() {
             let editor = Authority.listed(role: .privateUser, status: .accepted, permission: .readWrite)
             #expect(editor?.role == .editor)
             #expect(editor?.accepted == true)
             let invited = Authority.listed(role: .privateUser, status: .pending, permission: .readOnly)
             #expect(invited?.role == .viewer)
             #expect(invited?.accepted == false)
-            #expect(Authority.listed(role: .owner, status: .accepted, permission: .readWrite) == nil)
+            #expect(Authority.listed(role: .owner, status: .accepted, permission: .readWrite)?.role == .owner)
             #expect(Authority.listed(role: .privateUser, status: .removed, permission: .readWrite) == nil)
             #expect(Authority.listed(role: .privateUser, status: .accepted, permission: .none) == nil)
             #expect(Authority.listed(role: .privateUser, status: .accepted, permission: .unknown) == nil)

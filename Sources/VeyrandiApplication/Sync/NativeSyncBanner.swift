@@ -6,6 +6,7 @@ public enum NativeSyncBanner: Hashable, Sendable {
     case removed
     case keyReplaced
     case keyMissing
+    case cloudKeyUnavailable
     case copyRemoved
     case cannotSync
 
@@ -23,6 +24,7 @@ public enum NativeSyncBanner: Hashable, Sendable {
         case .accountUnavailable: return .signedOut
         case .keyReplaced: return .keyReplaced
         case .missingKey: return .keyMissing
+        case .cloudRecoveryKeyUnavailable: return .cloudKeyUnavailable
         case .cloudCopyRemoved: return .copyRemoved
         case .notRebuildable, .operationConflict: return .cannotSync
         case .transport where waiting > 0: return .offline(waiting: waiting)

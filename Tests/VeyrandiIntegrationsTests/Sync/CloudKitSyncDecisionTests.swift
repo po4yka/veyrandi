@@ -11,6 +11,20 @@
         private typealias Transport = CloudKitSyncTransport
         private typealias Page = CloudKitSyncTransport.ZonePage<Int>
 
+        @Test(arguments: [CKDatabase.Scope.private, .shared])
+        func bothDatabasesRequestSilentChangesEvenIfOneSaveFails(failing: CKDatabase.Scope) async {
+            var requested: [CKDatabase.Scope: String] = [:]
+            await #expect(throws: NativeSyncError.transport) {
+                try await Transport.registerSubscriptions { scope, subscription in
+                    requested[scope] = subscription.subscriptionID
+                    #expect(subscription.notificationInfo?.shouldSendContentAvailable == true)
+                    #expect(subscription.notificationInfo?.alertBody == nil)
+                    if scope == failing { throw NativeSyncError.transport }
+                }
+            }
+            #expect(requested == [.private: "veyrandi-sync-changes", .shared: "veyrandi-shared-changes"])
+        }
+
         private let space = SpaceID(UUID())
         private let zone = CKRecordZone.ID(zoneName: "book-test", ownerName: CKCurrentUserDefaultName)
 

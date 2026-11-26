@@ -138,7 +138,9 @@
             role: CKShare.ParticipantRole, status: CKShare.ParticipantAcceptanceStatus,
             permission: CKShare.ParticipantPermission
         ) -> (role: NativeSpaceRole, accepted: Bool)? {
-            guard role != .owner, status != .removed, let held = self.role(permission) else { return nil }
+            guard status != .removed else { return nil }
+            if role == .owner { return (.owner, status == .accepted) }
+            guard let held = self.role(permission) else { return nil }
             return (held, status == .accepted)
         }
 
