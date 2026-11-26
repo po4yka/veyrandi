@@ -303,23 +303,23 @@ struct NativeSyncRelatedTests {
         #expect(try await theirs.life.read().shoppingLists.map(\.name) == ["Synthetic supplies"])
         #expect(try await theirs.attachments.attachments(for: .event(event.id)) == [attachment])
         let object = transport("member").id(.blob(attachment.id.rawValue), records.space)
-        let ciphertext = try #require(await storage.objects[object]?.1)
+        let ciphertext = try #require(await storage.ciphertext(object))
         #expect(ciphertext.range(of: bytes) == nil)
-        #expect(await storage.downloads[object] == nil)
+        #expect(await storage.downloadCount(object) == 0)
         let reader = try SwiftDataAttachmentStore(
             storeURL: member.directory.appending(path: NativeLocalBookStore.attachments.rawValue),
             spaceID: member.space,
             downloader: NativeRelatedAttachmentSource(transport: transport("member"), keys: member.keys))
         #expect(try await reader.content(of: attachment.id) == bytes)
         #expect(try await reader.content(of: attachment.id) == bytes)
-        #expect(await storage.downloads[object] == 1)
+        #expect(await storage.downloadCount(object) == 1)
         try await reader.remove(attachment.id)
         await storage.interruptNextBlobRemoval()
         await #expect(throws: NativeSyncError.transport) { try await member.engine.sync() }
-        #expect(await storage.objects[object] != nil)
+        #expect(await storage.ciphertext(object) != nil)
         _ = try await member.engine.sync()
         _ = try await owner.engine.sync()
-        #expect(await storage.objects[object] == nil)
+        #expect(await storage.ciphertext(object) == nil)
         let original = try await documents(owner)
         #expect(try await original.attachments.attachments(for: .event(event.id)).isEmpty)
     }

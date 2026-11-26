@@ -222,10 +222,13 @@ actor NativeRelatedTestStorage {
         let account: String?
     }
 
-    var objects: [RecordID: (NativeRelatedVersion, Data)] = [:]
-    var downloads: [RecordID: Int] = [:]
+    private var objects: [RecordID: (NativeRelatedVersion, Data)] = [:]
+    private var downloads: [RecordID: Int] = [:]
     private var stopDeletion = false
     func interruptNextBlobRemoval() { stopDeletion = true }
+
+    func ciphertext(_ id: RecordID) -> Data? { objects[id]?.1 }
+    func downloadCount(_ id: RecordID) -> Int { downloads[id, default: 0] }
 
     func version(_ id: RecordID) -> NativeRelatedVersion? { objects[id]?.0 }
 
