@@ -42,7 +42,7 @@ private actor CopiesState: NativeSyncStateStore {
     func turnOn(_ spaceID: SpaceID) { syncing.insert(spaceID) }
     func read(spaceID: SpaceID) -> NativeSyncState? { syncing.contains(spaceID) ? .init() : nil }
     func save(_ state: NativeSyncState, spaceID: SpaceID) { syncing.insert(spaceID) }
-    func remove(spaceID: SpaceID) { syncing.remove(spaceID) }
+    func remove(spaceID: SpaceID, deletingBook: Bool) { syncing.remove(spaceID) }
 }
 
 private actor CopiesStore: NativeSyncCopyDeletionStore {

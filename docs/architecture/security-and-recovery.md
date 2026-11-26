@@ -99,6 +99,16 @@ that the person picks; the provider gets ciphertext only. The person shows the
 code once and enters it on the other device. A file that changed since this
 device wrote it is never overwritten without an explicit Replace.
 
+In backup settings, **Delete a backup** lets the person select one local backup
+or choose an exported backup in Files. The backup settings are also available
+when the device has no sync session. The confirmation shows the filename.
+Deleting a local backup also removes its recovery code from the device Keychain.
+The app first renames the file in its directory. If key removal fails, it restores
+the file when its key is still available. After an interruption it completes the
+pending deletion when it next opens the backup list.
+For Files, the app checks the backup format and verifies that the selected file
+still has the same contents before it deletes it.
+
 ## Space deletion and copies
 
 Deleting a space removes the local store first, under its durable receipt. The

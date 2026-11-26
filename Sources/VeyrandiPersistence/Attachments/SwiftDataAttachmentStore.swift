@@ -25,6 +25,13 @@ final class StoredAttachment {
     }
 }
 
+@Model
+final class RetiredAttachmentOwner {
+    @Attribute(.unique) var eventID: UUID
+
+    init(_ eventID: UUID) { self.eventID = eventID }
+}
+
 public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentArchiveReading {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
@@ -33,7 +40,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
         gate = LedgerStoreGate.forStore(storeURL)
         self.spaceID = spaceID
-        let schema = Schema([StoredAttachment.self])
+        let schema = Schema([StoredAttachment.self, RetiredAttachmentOwner.self])
         let configuration = ModelConfiguration(
             "Attachments", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
         let gate = gate
@@ -75,10 +82,31 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         try gate.criticalSection.withLock { _ in
             try gate.requireActive(spaceID: spaceID)
             let context = makeContext()
+            if case .event(let event) = owner {
+                let id = event.rawValue
+                let retired = FetchDescriptor<RetiredAttachmentOwner>(predicate: #Predicate { $0.eventID == id })
+                guard try context.fetchCount(retired) == 0 else { throw DomainValidationError.expired }
+            }
             context.insert(StoredAttachment(value, body: data))
             do { try context.save() } catch { context.rollback(); throw NativeAttachmentFailure.storeUnavailable }
         }
         return value
+    }
+
+    func retireEvents(_ events: Set<EntityID<LedgerEvent>>) throws {
+        guard !events.isEmpty else { return }
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            let context = makeContext()
+            let retired = try Set(context.fetch(FetchDescriptor<RetiredAttachmentOwner>()).map(\.eventID))
+            for event in events where !retired.contains(event.rawValue) {
+                let id = event.rawValue
+                try context.delete(
+                    model: StoredAttachment.self, where: #Predicate { $0.ownerKind == "event" && $0.ownerID == id })
+                context.insert(RetiredAttachmentOwner(id))
+            }
+            if context.hasChanges { try context.save() }
+        }
     }
 
     public func remove(_ attachment: EntityID<Attachment>) async throws {

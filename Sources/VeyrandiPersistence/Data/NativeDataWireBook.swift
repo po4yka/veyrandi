@@ -5,6 +5,7 @@ import VeyrandiCore
 struct NativeDataWireOrigin: Codable {
     let archiveID: UUID
     let capturedAt: Date
+    let eventBindings: [String: UUID]
     let connectorBindings: [NativeDataConnectorBindingWire]
     let source: NativeDataWireRead
     let inputs: NativeDataWireInputs
@@ -15,6 +16,7 @@ struct NativeDataWireOrigin: Codable {
     init(_ value: NativeDataOriginalSource) throws {
         archiveID = value.archiveID
         capturedAt = value.capturedAt
+        eventBindings = Dictionary(uniqueKeysWithValues: value.eventBindings.map { ($0.key.uuidString, $0.value) })
         connectorBindings = value.connectorBindings.map(NativeDataConnectorBindingWire.init)
         source = try .init(value.source)
         inputs = .init(value.inputs)
@@ -25,10 +27,17 @@ struct NativeDataWireOrigin: Codable {
     }
     func value() throws -> NativeDataOriginalSource {
         let read = try source.value()
+        var events: [UUID: UUID] = [:]
+        for (key, id) in eventBindings {
+            guard let original = UUID(uuidString: key), original.uuidString == key else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            events[original] = id
+        }
         return try .init(
             context: .init(
                 archiveID: archiveID, capturedAt: capturedAt,
-                connectorBindings: connectorBindings.map { try $0.value() }),
+                connectorBindings: connectorBindings.map { try $0.value() }, eventBindings: events),
             book: .init(
                 source: read, connectors: connectors.value(), inputs: inputs.value(spaceID: read.basis.spaceID)),
             preferences: preferences.value(),

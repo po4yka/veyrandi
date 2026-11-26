@@ -53,3 +53,29 @@ struct DepositArchiveTests {
         }
     }
 }
+
+extension DepositArchiveTests {
+    @Test func restoringTwiceKeepsTheCashReturnAndItsPurgedSource() throws {
+        let deposit = try event(.depositExposure, usd: "100", eur: "-91.50", settles: nil)
+        let returned = try event(.depositReturn, usd: "100", eur: "91.50", settles: deposit)
+        let active = try book([deposit, returned])
+        let command = try LedgerCommand(
+            identity: CommandIdentity(
+                payloadDigest: "remove deposit",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: active.spaceID, id: deposit.id)), revision: .initial)
+                ]), operations: [.trashEvents([deposit.id])], authorDeviceID: UUID())
+        let trashed = try active.applying(command, at: fixture.metadata.createdAt).book
+        let cutoff = try #require(trashed.trash.first).group.purgeAfter
+        var copy = try trashed.purgingExpiredTrash(at: cutoff)
+        for _ in 0..<2 {
+            copy = try LedgerRestore.rebuild(copy, destination: SpaceID()).book
+            let survivor = try #require(copy.events.first)
+            let original = try #require(survivor.content.annotations.settles)
+            #expect(copy.events.count == 1)
+            #expect(copy.execution.purgedEventIDs == [original.id])
+            #expect(original.spaceID == copy.spaceID)
+            #expect(survivor.movements.first?.amount == (try Money("91.50", currency: .eur)))
+        }
+    }
+}

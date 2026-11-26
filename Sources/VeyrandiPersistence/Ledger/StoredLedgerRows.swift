@@ -23,6 +23,7 @@ final class StoredLedgerHead {
     @Attribute(.unique) var spaceID: UUID
     var generation: UInt64
     var token: UUID
+    var purgeSnapshot: Data?
     var orders: Data
     var newestOrder: UInt64
     var rowCount: Int
@@ -62,6 +63,10 @@ enum LedgerRows {
         _ book: LedgerBook, replacing old: LedgerBook, header: StoredLedgerHead, in context: ModelContext
     ) throws {
         let writer = LedgerRowWriter(header: header, context: context)
+        try writer.updateIDs(
+            "purgedEvents", old.execution.purgedEventIDs.map(\.rawValue), book.execution.purgedEventIDs.map(\.rawValue))
+        try writer.updateIDs(
+            "purgedOperations", Array(old.execution.purgedOperationIDs), Array(book.execution.purgedOperationIDs))
         try writer.update("accounts", old.accounts, book.accounts, LedgerWireAccount.init)
         try writer.update("units", old.units, book.units, LedgerWireUnit.init)
         try writer.update("openings", old.openings, book.openings, LedgerWireOpening.init)
@@ -110,6 +115,13 @@ private struct LedgerRowWriter {
     let context: ModelContext
     let encoder = JSONEncoder()
 
+    func updateIDs(_ section: String, _ old: [UUID], _ new: [UUID]) throws {
+        guard Set(old) != Set(new) else { return }
+        let previous = old.sorted { $0.uuidString < $1.uuidString }
+        let current = new.sorted { $0.uuidString < $1.uuidString }
+        try update(section, previous, current) { $0 }
+    }
+
     func update<Value: Equatable, Wire: Encodable>(
         _ section: String, _ before: [Value], _ after: [Value], _ wire: (Value) throws -> Wire
     ) throws {
@@ -157,6 +169,8 @@ extension LedgerWireBook {
         format = "veyrandi-local-ledger"
         space = header.spaceID
         generation = header.generation
+        purgedEvents = try read("purgedEvents")
+        purgedOperations = try read("purgedOperations")
         accounts = try read("accounts")
         units = try read("units")
         openings = try read("openings")

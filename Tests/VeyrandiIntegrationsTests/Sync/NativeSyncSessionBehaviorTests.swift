@@ -356,5 +356,5 @@ struct NativeSyncFailingState: NativeSyncStateStore {
 
     func read(spaceID: SpaceID) throws -> NativeSyncState? { throw error }
     func save(_ state: NativeSyncState, spaceID: SpaceID) throws { throw error }
-    func remove(spaceID: SpaceID) throws { throw error }
+    func remove(spaceID: SpaceID, deletingBook: Bool) throws { throw error }
 }

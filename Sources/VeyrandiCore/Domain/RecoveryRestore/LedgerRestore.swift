@@ -43,7 +43,11 @@ public enum LedgerRestore {
             + source.journal.map { try mapper.receipt($0, sourceUnits: source.units) }
         let execution = try LedgerExecutionState(
             trash: source.trash.map(mapper.trash), revisions: source.revisions.map(mapper.revision),
-            importedReceipts: receipts)
+            importedReceipts: receipts, purgedEventIDs: Set(source.execution.purgedEventIDs.map(mapper.id)),
+            purgedOperationIDs: Set(
+                source.execution.purgedOperationIDs.map {
+                    mapper.id(EntityID<CommandResult>($0)).rawValue
+                }))
         let book = try LedgerBook(
             spaceID: destination, accounts: accounts, units: units, openings: openings, events: events,
             reconciliations: source.reconciliations.map(mapper.reconciliation), catalog: catalog, planning: planning,

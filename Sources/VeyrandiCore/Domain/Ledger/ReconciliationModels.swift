@@ -86,7 +86,7 @@ extension LedgerBook {
         try PlanningValidation.unique(reconciliations.map(\.id))
         try PlanningValidation.unique(reconciliations.compactMap(\.adjustment))
         let unitIndex = Dictionary(uniqueKeysWithValues: units.map { ($0.id, $0) })
-        let eventIDs = Set(events.map(\.id))
+        let eventIDs = Set(events.map(\.id)).union(execution.purgedEventIDs)
         for record in reconciliations {
             try record.metadata.require(spaceID: spaceID)
             guard let unit = unitIndex[record.accountUnit.id] else {

@@ -127,7 +127,8 @@ struct NativeSyncTestDevice {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         ledger = try SwiftDataLedgerRepository(
             storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space,
-            localOwner: LocalIdentity(displayName: "Synthetic device owner"))
+            localOwner: LocalIdentity(displayName: "Synthetic device owner"), syncRoot: directory,
+            clock: { NativeSyncRecords.clock })
         engine = NativeSyncEngine(
             spaceID: space,
             services: .init(
@@ -156,7 +157,8 @@ struct NativeSyncTestDevice {
 
 struct NativeSyncRecords {
     let space = SpaceID()
-    let start = Date(timeIntervalSince1970: 1_790_208_000)
+    static let clock = Date(timeIntervalSince1970: 1_790_208_000)
+    let start = NativeSyncRecords.clock
     let day: FinancialDate
     let account: Account
     let unit: AccountUnit

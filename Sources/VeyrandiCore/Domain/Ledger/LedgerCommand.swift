@@ -151,6 +151,8 @@ public struct LedgerCommandApplication: Hashable, Sendable {
 }
 
 public struct LedgerExecutionState: Hashable, Sendable {
+    public let purgedEventIDs: Set<EntityID<LedgerEvent>>
+    public let purgedOperationIDs: Set<UUID>
     public let importedReceipts: [ImportedLedgerReceipt]
     public let journal: [LedgerCommandRecord]
     public let trash: [LedgerTrashEntry]
@@ -158,8 +160,11 @@ public struct LedgerExecutionState: Hashable, Sendable {
 
     public init(
         journal: [LedgerCommandRecord] = [], trash: [LedgerTrashEntry] = [], revisions: [RevisionRecord] = [],
-        importedReceipts: [ImportedLedgerReceipt] = []
+        importedReceipts: [ImportedLedgerReceipt] = [], purgedEventIDs: Set<EntityID<LedgerEvent>> = [],
+        purgedOperationIDs: Set<UUID> = []
     ) {
+        self.purgedEventIDs = purgedEventIDs
+        self.purgedOperationIDs = purgedOperationIDs
         self.importedReceipts = importedReceipts
         self.journal = journal
         self.trash = trash

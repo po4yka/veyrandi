@@ -186,9 +186,13 @@ struct NativeStoreConfiguration: Sendable {
         let ledger = try await NativeStoreLog.step(ledgerFile) {
             let ledger = try SwiftDataLedgerRepository(
                 storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
-                access: NativeSpaceAccessDisk(root: rootURL))
+                access: NativeSpaceAccessDisk(root: rootURL), attachmentsURL: book.storeURL(.attachments, in: rootURL),
+                syncRoot: rootURL)
             let source = try await ledger.read(spaceID: activeSpaceID)
             guard source.basis.storeID == book.storeID else { throw DomainValidationError.conflict }
+            if case .restored = book.location, !source.ledger.execution.purgedEventIDs.isEmpty {
+                _ = try await registry().importedSources(spaceID: book.spaceID)
+            }
             return ledger
         }
         let reviews = try await store(.reviews) {

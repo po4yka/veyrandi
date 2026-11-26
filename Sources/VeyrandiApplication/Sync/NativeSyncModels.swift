@@ -20,6 +20,8 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     case keyReplaced
 }
 
+public enum NativeSyncSnapshotError: Error, Equatable, Sendable { case incomplete }
+
 public struct NativeSyncKey: Hashable, Sendable {
     public let bytes: Data
     public init(bytes: Data) throws {
@@ -283,7 +285,7 @@ public struct NativeSyncState: Hashable, Sendable {
 public protocol NativeSyncStateStore: Sendable {
     func read(spaceID: SpaceID) async throws -> NativeSyncState?
     func save(_ state: NativeSyncState, spaceID: SpaceID) async throws
-    func remove(spaceID: SpaceID) async throws
+    func remove(spaceID: SpaceID, deletingBook: Bool) async throws
 }
 
 public struct NativeSyncStatus: Hashable, Sendable {

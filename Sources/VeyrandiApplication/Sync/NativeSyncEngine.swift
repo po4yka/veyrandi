@@ -90,7 +90,7 @@ public actor NativeSyncEngine {
 
     func stopped() async throws {
         try await services.keys.remove(spaceID: spaceID)
-        try await services.state.remove(spaceID: spaceID)
+        try await services.state.remove(spaceID: spaceID, deletingBook: false)
     }
 
     public func recoveryKit() async throws -> NativeSyncRecoveryKit? {
@@ -131,7 +131,7 @@ public actor NativeSyncEngine {
             state.clearedRemoval = true
             try await saveWhileEnabled(state)
         }
-        state = try await download(state, ring: try await keyRing())
+        state = try await downloadWithSnapshot(state, ring: try await keyRing())
         try await Task { [state] in try await self.saveWhileEnabled(state) }.value
         if state.devices.contains(where: { $0.id == state.deviceID && $0.removed }) {
             try await stopped()
@@ -220,7 +220,7 @@ public actor NativeSyncEngine {
     func saveWhileEnabled(_ state: NativeSyncState) async throws {
         try await services.state.save(state, spaceID: spaceID)
         guard try await services.keys.key(spaceID: spaceID) != nil else {
-            try await services.state.remove(spaceID: spaceID)
+            try await services.state.remove(spaceID: spaceID, deletingBook: false)
             throw NativeSyncError.missingKey
         }
     }
@@ -228,6 +228,18 @@ public actor NativeSyncEngine {
 }
 
 extension NativeSyncEngine {
+    private func downloadWithSnapshot(
+        _ state: NativeSyncState, ring: [Int: NativeSyncKey]
+    ) async throws -> NativeSyncState {
+        do {
+            return try await download(state, ring: ring)
+        } catch NativeSyncSnapshotError.incomplete where state.token != nil {
+            var full = state
+            full.token = nil
+            return try await download(full, ring: ring)
+        }
+    }
+
     private func download(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
         var state = current
         let arrived = state.keyWaits.filter { ring[$0.key] != nil }

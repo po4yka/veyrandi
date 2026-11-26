@@ -26,7 +26,8 @@ struct SharingDevice {
         state = NativeSyncStateDisk(root: directory)
         ledger = try SwiftDataLedgerRepository(
             storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space,
-            localOwner: LocalIdentity(displayName: "Synthetic person"), access: access)
+            localOwner: LocalIdentity(displayName: "Synthetic person"), access: access, syncRoot: directory,
+            clock: { NativeSyncRecords.clock })
         service = NativeSharingService(
             services: .init(
                 authority: cloud, crypto: CryptoKitSyncCrypto(), keys: keys, state: state, access: access))

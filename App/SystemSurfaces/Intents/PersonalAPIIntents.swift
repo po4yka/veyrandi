@@ -78,7 +78,8 @@ struct ReadRecordsAPIIntent: AppIntent {
         selected.selectedBook = book
         let repository = try SwiftDataLedgerRepository(
             storeURL: selected.activeURL, spaceID: book.spaceID, localOwner: base.localOwner,
-            access: NativeSpaceAccessDisk(root: base.rootURL))
+            access: NativeSpaceAccessDisk(root: base.rootURL),
+            attachmentsURL: book.storeURL(.attachments, in: base.rootURL), syncRoot: base.rootURL)
         return try await repository.read(spaceID: book.spaceID).ledger
     }
 }

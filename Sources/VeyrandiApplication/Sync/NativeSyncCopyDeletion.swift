@@ -173,7 +173,7 @@ public actor NativeSyncCopyDeletionService {
         var deletion = current
         do {
             try await services.keys.remove(spaceID: current.spaceID)
-            try await services.state.remove(spaceID: current.spaceID)
+            try await services.state.remove(spaceID: current.spaceID, deletingBook: true)
             try services.access?.remove(spaceID: current.spaceID)
             deletion.localSyncRemoved = true
         } catch {}

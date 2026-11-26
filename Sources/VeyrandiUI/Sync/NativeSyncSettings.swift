@@ -299,6 +299,7 @@
 
     struct NativeSyncLink: View {
         @Environment(\.nativeSyncSession) private var session
+        @Environment(\.nativeAutomaticBackupSession) private var backup
 
         var body: some View {
             if let session {
@@ -312,6 +313,14 @@
                     }
                 }
                 .accessibilityIdentifier("native.settings.sync")
+            } else if let backup {
+                NavigationLink {
+                    List { NativeAutomaticBackupSection(session: backup) }
+                        .navigationTitle(Text.shell("Backup"))
+                } label: {
+                    Text.shell("Backup")
+                }
+                .accessibilityIdentifier("native.settings.backup")
             }
         }
     }

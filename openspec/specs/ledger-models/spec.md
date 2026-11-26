@@ -1431,3 +1431,10 @@ The app SHALL use verified tariffs for supported models when available and expla
 
 - **WHEN** a model has no verified price and a monthly limit is active
 - **THEN** the app prevents selection for that limit and identifies the missing price.
+
+### Requirement: Saved statement comparison
+A confirmed statement comparison SHALL preserve its cutoff, currency, statement value, ledger value and read generation with its optional adjustment.
+
+#### Scenario: Saved statement comparison
+- **WHEN** a user confirms a statement that matches the book
+- **THEN** the saved comparison survives reopening without a cash movement

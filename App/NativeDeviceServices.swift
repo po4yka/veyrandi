@@ -1,9 +1,11 @@
 import Observation
 import SwiftUI
+import VeyrandiIntegrations
 import VeyrandiUI
 
 @MainActor @Observable
 final class NativeDeviceServices {
+    let exportedBackups = NativeExportedBackupDisk()
     private(set) var automaticBackup: NativeAutomaticBackupSession?
     private(set) var fileSync: NativeFileSyncSession?
     private(set) var readsMessages = false
@@ -24,7 +26,7 @@ extension View {
     func nativeDeviceServices(
         _ services: NativeDeviceServices, ledger: NativeLedgerSession?, shell: ShellState
     ) -> some View {
-        nativeAutomaticBackup(services.automaticBackup)
+        nativeAutomaticBackup(services.automaticBackup, files: services.exportedBackups)
             .nativeFileSync(services.fileSync)
             .modifier(NativeMessageCaptureHost(ledger: ledger, shell: shell, enabled: services.readsMessages))
     }

@@ -2,6 +2,9 @@ public import Foundation
 
 extension LedgerBook {
     public func applying(_ command: LedgerCommand, at instant: Date = Date()) throws -> LedgerCommandApplication {
+        guard !execution.purgedOperationIDs.contains(command.identity.operationID) else {
+            throw DomainValidationError.conflict
+        }
         if let prior = journal.first(where: { $0.command.identity.operationID == command.identity.operationID }) {
             guard prior.command == command else { throw DomainValidationError.conflict }
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
@@ -40,7 +43,8 @@ extension LedgerBook {
             capital: next.capitalCatalog,
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
-                importedReceipts: execution.importedReceipts))
+                importedReceipts: execution.importedReceipts, purgedEventIDs: execution.purgedEventIDs,
+                purgedOperationIDs: execution.purgedOperationIDs))
         return LedgerCommandApplication(book: book, result: result, replayed: false)
     }
 
@@ -63,6 +67,16 @@ extension LedgerBook {
                     command: resultReference, authorDeviceID: command.authorDeviceID, detailedChange: change))
         }
         return nextRevisions
+    }
+
+    public func referencesPurgedEvent(_ command: LedgerCommand) -> Bool {
+        guard !execution.purgedEventIDs.isEmpty else { return false }
+        let expected = command.identity.expectedRevisions.map(\.target)
+        let affected = command.operations.flatMap { (try? targets(of: $0)) ?? [] }
+        return (expected + affected).contains { target in
+            guard case .event(let reference) = target else { return false }
+            return execution.purgedEventIDs.contains(reference.id)
+        }
     }
 
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {

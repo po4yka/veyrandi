@@ -6,3 +6,5 @@ Validate links by component, direction and date. Carry future opening facts into
 
 ## Risks
 Exercise restart, replay, stale basis and lost acknowledgement. Compare the same Debug workloads before and after the storage change.
+
+Restored books retain source identity bindings so that expiry removes matching historical content. Existing backup files have a separate, explicit deletion operation.

@@ -120,10 +120,15 @@ extension SwiftDataLocalDataRegistry {
             try SwiftDataAttachmentStore.install(
                 original.attachments.map { try $0.restoring(from: original.source.basis.spaceID, using: restored) },
                 storeURL: destination.book.storeURL(.attachments, in: root), spaceID: destination.book.spaceID)
+            let eventBindings = try Dictionary(
+                uniqueKeysWithValues: original.source.ledger.events.map { event in
+                    let source = ScopedReference<LedgerEvent>(spaceID: original.source.basis.spaceID, id: event.id)
+                    return (event.id.rawValue, try restored.reference(for: source).id.rawValue)
+                })
             let origin = try NativeDataOriginalSource(
                 context: .init(
                     archiveID: review.archive.id, capturedAt: review.archive.capturedAt,
-                    connectorBindings: connectorBindings(original, restored: restored)),
+                    connectorBindings: connectorBindings(original, restored: restored), eventBindings: eventBindings),
                 book: original, preferences: review.archive.preferences,
                 evidence: .init(
                     protectedRestores: review.archive.protectedRestores.filter {

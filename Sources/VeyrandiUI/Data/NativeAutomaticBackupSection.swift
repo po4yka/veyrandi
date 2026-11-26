@@ -1,19 +1,23 @@
 #if os(iOS)
     public import SwiftUI
-    import VeyrandiApplication
+    public import VeyrandiApplication
 
     public extension EnvironmentValues {
         @Entry var nativeAutomaticBackupSession: NativeAutomaticBackupSession?
+        @Entry var nativeExportedBackupFiles: (any NativeExportedBackupDeleting)?
     }
 
     public extension View {
-        func nativeAutomaticBackup(_ session: NativeAutomaticBackupSession?) -> some View {
-            environment(\.nativeAutomaticBackupSession, session)
+        func nativeAutomaticBackup(_ session: NativeAutomaticBackupSession?, files: any NativeExportedBackupDeleting)
+            -> some View
+        {
+            environment(\.nativeAutomaticBackupSession, session).environment(\.nativeExportedBackupFiles, files)
         }
     }
 
     struct NativeAutomaticBackupSection: View {
         let session: NativeAutomaticBackupSession
+        @Environment(\.nativeExportedBackupFiles) private var files
         @Environment(\.nativeFileSyncSession) private var fileSync
 
         var body: some View {
@@ -37,6 +41,7 @@
                 .accessibilityIdentifier("native.backup.now")
                 if session.busy { ProgressView() }
                 NativeDataRestoreLink()
+                deleteLink
                 if let fileSync {
                     NavigationLink {
                         NativeFileSyncPage(session: fileSync)
@@ -61,9 +66,20 @@
             .task { await session.load() }
         }
 
+        @ViewBuilder private var deleteLink: some View {
+            if let files {
+                NavigationLink {
+                    NativeBackupDeletionPage(session: session, files: files)
+                } label: {
+                    Text.shell("Delete a backup")
+                }
+                .accessibilityIdentifier("native.backup.delete.open")
+            }
+        }
+
         private var lastBackup: some View {
             LabeledContent {
-                if let last = session.settings.lastBackup {
+                if let last = session.backups.first?.createdAt {
                     Text(last, format: .dateTime.day().month().hour().minute())
                 } else {
                     Text.shell("No backup yet")

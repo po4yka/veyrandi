@@ -9875,6 +9875,23 @@
         }
       }
     },
+    "Backup deleted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup deleted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная копия удалена"
+          }
+        }
+      }
+    },
     "Backup" : {
       "localizations" : {
         "en" : {
@@ -17916,6 +17933,23 @@
         }
       }
     },
+    "Delete a backup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete a backup"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить резервную копию"
+          }
+        }
+      }
+    },
     "Delete commitment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18013,6 +18047,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить шаблон"
+          }
+        }
+      }
+    },
+    "Delete this backup?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this backup?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить эту резервную копию?"
           }
         }
       }
@@ -51260,6 +51311,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Приложение, которое вы выберете"
+          }
+        }
+      }
+    },
+    "The backup could not be deleted." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup could not be deleted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить резервную копию."
           }
         }
       }

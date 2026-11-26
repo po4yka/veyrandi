@@ -65,6 +65,13 @@ public actor NativeAutomaticBackupService {
         try await store.recoveryCode(for: backup.id)
     }
 
+    public func remove(_ backup: NativeAutomaticBackup) async throws {
+        let matches = try await store.backups().filter { $0.id == backup.id }
+        guard !matches.isEmpty else { return }
+        guard matches == [backup] else { throw NativeBackupProtectionError.invalidEnvelope }
+        try await store.remove(backup.id)
+    }
+
     public func setEnabled(_ enabled: Bool) async throws {
         var value = try await store.settings()
         value.enabled = enabled

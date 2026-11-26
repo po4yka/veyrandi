@@ -38,6 +38,10 @@ public final class NativeAutomaticBackupSession {
         if let worked = await run({ _ = try await service.backUpNow(at: Date()) }) { backupFailed = !worked }
     }
 
+    public func remove(_ backup: NativeAutomaticBackup) async -> Bool {
+        await run { try await service.remove(backup) } == true
+    }
+
     public func recoveryCode(for backup: NativeAutomaticBackup) async -> NativeBackupRecoveryCode? {
         try? await service.recoveryCode(for: backup)
     }

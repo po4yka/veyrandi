@@ -27,6 +27,8 @@ struct LedgerWireBook: Codable {
     let format: String
     let space: UUID
     let generation: UInt64
+    let purgedEvents: [UUID]
+    let purgedOperations: [UUID]
     let accounts: [LedgerWireAccount]
     let units: [LedgerWireUnit]
     let openings: [LedgerWireOpening]
@@ -57,6 +59,8 @@ struct LedgerWireBook: Codable {
     let revisions: [LedgerWireRevision]
     init(_ value: LedgerBook) throws {
         format = "veyrandi-local-ledger"; space = value.spaceID.rawValue; generation = value.generation.rawValue
+        purgedEvents = value.execution.purgedEventIDs.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
+        purgedOperations = value.execution.purgedOperationIDs.sorted { $0.uuidString < $1.uuidString }
         accounts = value.accounts.map(LedgerWireAccount.init); units = value.units.map(LedgerWireUnit.init)
         openings = value.openings.map(LedgerWireOpening.init); events = value.events.map(LedgerWireEvent.init)
         reconciliations = value.reconciliations.map(LedgerWireReconciliation.init)
@@ -85,7 +89,9 @@ struct LedgerWireBook: Codable {
     }
     func value() throws -> LedgerBook {
         let decodedUnits = try units.map { try $0.value() }
-        guard Set(decodedUnits.map(\.id)).count == decodedUnits.count else {
+        guard Set(decodedUnits.map(\.id)).count == decodedUnits.count,
+            Set(purgedEvents).count == purgedEvents.count, Set(purgedOperations).count == purgedOperations.count
+        else {
             throw LedgerPersistenceError.invalidArchive
         }
         let lookup = Dictionary(uniqueKeysWithValues: decodedUnits.map { ($0.id.rawValue, $0) })
@@ -111,6 +117,8 @@ struct LedgerWireBook: Codable {
             execution: .init(
                 journal: journal.map { try $0.value(units: lookup) }, trash: trash.map { try $0.value(units: lookup) },
                 revisions: revisions.map { try $0.value(units: lookup) },
-                importedReceipts: importedReceipts.map { try $0.value() }))
+                importedReceipts: importedReceipts.map { try $0.value() },
+                purgedEventIDs: Set(purgedEvents.map(EntityID<LedgerEvent>.init)),
+                purgedOperationIDs: Set(purgedOperations)))
     }
 }

@@ -20,7 +20,9 @@ extension NativeDataSnapshotService {
             let input = try await readInputs(source.inputs, source: read)
             let connectors = try await source.connectors.provenance(expectedBasis: read.basis)
             try connectors.requireValid(source: read)
-            let provenance = try await registry.importedSources(spaceID: space)
+            if selected.count > 1, case .restored = descriptor.location, !read.ledger.execution.purgedEventIDs.isEmpty {
+                _ = try await registry.importedSources(spaceID: space)
+            }
             let attachments =
                 try await source.inputs.local.attachments?.archivedAttachments(
                     of: read.ledger.attachableOwners, includingContent: attachmentContent) ?? []
@@ -28,10 +30,18 @@ extension NativeDataSnapshotService {
             guard read == verified else { throw DomainValidationError.conflict }
             books.append(
                 try .init(
-                    source: read, connectors: connectors, inputs: input, importedSources: provenance,
+                    source: read, connectors: connectors, inputs: input.excludingPurgedEvents(in: read.ledger),
                     attachments: attachments))
         }
-        return books
+        var captured: [NativeDataBookSnapshot] = []
+        for book in books {
+            let provenance = try await registry.importedSources(spaceID: book.source.basis.spaceID)
+            captured.append(
+                try .init(
+                    source: book.source, connectors: book.connectors, inputs: book.inputs,
+                    importedSources: provenance, attachments: book.attachments))
+        }
+        return captured
     }
 
     private func readInputs(
