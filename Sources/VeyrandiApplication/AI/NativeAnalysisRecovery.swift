@@ -27,7 +27,7 @@ extension NativeAnalysisFailure {
     public var statesRoutePromise: Bool {
         switch self {
         case .rateLimited, .creditExhausted, .timedOut, .offline, .modelUnavailable, .cloudNotConfigured,
-            .providerFailed, .modelListOutdated:
+            .providerFailed, .modelListOutdated, .planLimitReached, .planUsageUnavailable:
             true
         default: false
         }

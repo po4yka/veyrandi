@@ -18,7 +18,12 @@ struct ChatGPTPlanRecord: Codable, Sendable {
     }
 }
 
-struct ChatGPTPlanVault {
+protocol ChatGPTPlanStorage: Sendable {
+    func read(_ name: String) throws -> Data?
+    func save(_ data: Data, as name: String) throws
+}
+
+struct ChatGPTPlanVault: ChatGPTPlanStorage {
     func read(_ name: String) throws -> Data? {
         var query = identity(name)
         query[kSecReturnData] = true

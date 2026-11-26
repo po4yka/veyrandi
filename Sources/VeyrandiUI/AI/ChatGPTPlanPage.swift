@@ -43,7 +43,7 @@
             }
             .disabled(session.busy != nil)
             .navigationTitle(Text.shell("ChatGPT plan"))
-            .task { await session.loadPlanAccount() }
+            .task { await session.openPlanSettings() }
             .sheet(
                 item: $browser, onDismiss: { authorization?.cancel() },
                 content: { item in

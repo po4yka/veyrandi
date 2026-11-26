@@ -167,7 +167,8 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             return fresh
         } catch let failure as NativeAIFailure {
             switch failure {
-            case .keyRejected, .permissionDenied, .missingKey: throw .keyRejected
+            case .keyRejected, .permissionDenied, .missingKey:
+                throw provider == .chatGPTPlan ? .planUsageUnavailable : .keyRejected
             case .keyStoreUnavailable: throw .cloudNotConfigured
             case .cancelled: throw .cancelled
             default: throw .modelListOutdated

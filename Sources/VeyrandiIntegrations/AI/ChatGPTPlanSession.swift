@@ -3,14 +3,17 @@ public import VeyrandiApplication
 
 actor ChatGPTPlanSession: ChatGPTPlanConnecting {
     private let transport: any SecureHTTPTransport
-    private let vault = ChatGPTPlanVault()
+    private let vault: any ChatGPTPlanStorage
     private var refreshTask: Task<ChatGPTPlanRecord, any Error>?
     private var pending: UUID?
     private static let issuer = "https://auth.openai.com"
     private static let resource = "https://api.openai.com/v1"
     private static let scope = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"
 
-    init(transport: any SecureHTTPTransport) { self.transport = transport }
+    init(transport: any SecureHTTPTransport, vault: any ChatGPTPlanStorage = ChatGPTPlanVault()) {
+        self.transport = transport
+        self.vault = vault
+    }
 
     private func record() throws -> ChatGPTPlanRecord? {
         try vault.read("session").map { try JSONDecoder().decode(ChatGPTPlanRecord.self, from: $0) }

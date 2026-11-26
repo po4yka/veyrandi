@@ -58,7 +58,9 @@
                     Text.shell(LocalizedStringKey(record.statusKey))
                         .accessibilityIdentifier("native.analysis.status")
                     if let failure = record.failure { NativeAnalysisCloudFailureText(failure: failure) }
-                    if let usage = record.withheldUsage { NativeAIUsageText(usage: usage) }
+                    if let usage = record.withheldUsage {
+                        NativeAIUsageText(usage: usage, usesPlan: record.prepared.model.provider == .chatGPTPlan)
+                    }
                     if record.mayStillCharge {
                         Text.shell("The provider may still charge for work already done.")
                             .font(.footnote).accessibilityIdentifier("native.analysis.mayCharge")

@@ -203,24 +203,37 @@ extension NativeAISettingsSession {
         do { planAccount = try await connection.account() } catch { failure = .keyStoreUnavailable }
     }
 
+    public func openPlanSettings() async {
+        await loadPlanAccount()
+        guard let account = planAccount, account.permitsUsage,
+            preferences.credentials[.chatGPTPlan]?.handle != account.handle
+        else { return }
+        await run(.chatGPTPlan) { try await self.bindPlanAccount(account) }
+    }
+
     public func connectPlan(switchAccount: Bool, open: @escaping @MainActor @Sendable (URL) -> Void) async {
         guard let connection = service as? any ChatGPTPlanConnecting else { failure = .signInFailed; return }
         await run(.chatGPTPlan) {
             let account = try await connection.authorize(switchAccount: switchAccount, open: open)
             self.planAccount = account
             self.remoteRevocationUnconfirmed = false
-            self.catalogs[.chatGPTPlan] = nil
-            guard
-                await self.update({ value in
-                    value.models[.chatGPTPlan] = nil
-                    value.credentials[.chatGPTPlan] =
-                        account.permitsUsage
-                        ? .init(handle: account.handle, suffix: "", origin: .signIn, validatedAt: self.now()) : nil
-                    if value.route == .cloud(.chatGPTPlan) { value.route = .off }
-                })
-            else { throw NativeAIFailure.keyStoreUnavailable }
+            try await self.bindPlanAccount(account)
             if account.permitsUsage { try await self.loadCatalog(.chatGPTPlan) }
         }
+    }
+
+    private func bindPlanAccount(_ account: ChatGPTPlanAccount) async throws {
+        try await store.saveCatalog(.init(provider: .chatGPTPlan, models: [], fetchedAt: .distantPast))
+        self.catalogs[.chatGPTPlan] = nil
+        guard
+            await self.update({ value in
+                value.models[.chatGPTPlan] = nil
+                value.credentials[.chatGPTPlan] =
+                    account.permitsUsage
+                    ? .init(handle: account.handle, suffix: "", origin: .signIn, validatedAt: self.now()) : nil
+                if value.route == .cloud(.chatGPTPlan) { value.route = .off }
+            })
+        else { throw NativeAIFailure.keyStoreUnavailable }
     }
 
     public func disconnectPlan() async {

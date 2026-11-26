@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 import VeyrandiApplication
 
@@ -12,7 +13,8 @@ struct ChatGPTPlanTests {
             model: "visible-model", instructions: "Use the facts.", input: "Reviewed facts",
             schemaName: "answer", schema: .object([.init("text", .string)]))
         let http = try adapter.generation(request, key: "test-token")
-        let body = try #require(try JSONSerialization.jsonObject(with: #require(http.body)) as? [String: Any])
+        let data = try #require(http.body)
+        let body = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(http.url.absoluteString == "https://api.openai.com/v1/responses")
         #expect(body["stream"] as? Bool == true)
         #expect(body["store"] as? Bool == false)
@@ -54,6 +56,40 @@ struct ChatGPTPlanTests {
         #expect(callback.host == "127.0.0.1")
         #expect(callback.path == "/auth/callback")
         #expect(callback.query == "state=expected")
+    }
+
+    private final class SessionStorage: ChatGPTPlanStorage {
+        private let records = Mutex<[String: Data]>([:])
+        func read(_ name: String) -> Data? { records.withLock { $0[name] } }
+        func save(_ data: Data, as name: String) { records.withLock { $0[name] = data } }
+    }
+
+    @Test func concurrentRenewalUsesOneGrantAndDisconnectRevokesItsReplacement() async throws {
+        let storage = SessionStorage()
+        let record = ChatGPTPlanRecord(
+            handle: UUID(), client: "synthetic-client", subject: "synthetic",
+            label: "Example", access: "expired", refresh: "first", idToken: "example-id",
+            scopes: ["chatgpt.tokens.use.direct"], expiry: .distantPast)
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let network = FXScriptedTransport { request in
+            let reply =
+                request.url.lastPathComponent == "token"
+                ? #"{"token_type":"Bearer","access_token":"renewed","refresh_token":"second","expires_in":3600}"# : ""
+            return .init(status: 200, data: Data(reply.utf8), headers: [:])
+        }
+        let session = ChatGPTPlanSession(transport: network, vault: storage)
+        await #expect(throws: NativeAIFailure.routeChanged) { try await session.token(expected: UUID()) }
+        async let first = session.token(expected: record.handle)
+        async let second = session.token(expected: record.handle)
+        let results = try await [first, second]
+        #expect(results == ["renewed", "renewed"])
+        #expect(try await session.disconnect())
+        #expect(try await session.account() == nil)
+        let requests = await network.recorded()
+        #expect(requests.map(\.url.lastPathComponent) == ["token", "revoke"])
+        let form = String(data: requests.last?.body ?? Data(), encoding: .utf8)
+        #expect(form?.contains("token=second") == true)
+        await #expect(throws: NativeAIFailure.permissionDenied) { try await session.token(expected: record.handle) }
     }
 
     @Test func pkceMatchesThePublishedS256TestVector() {
