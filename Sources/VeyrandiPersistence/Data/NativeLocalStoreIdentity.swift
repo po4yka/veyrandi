@@ -11,21 +11,29 @@ public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
 
     public static func loadOrCreate(root: URL, createIfMissing: Bool = true) throws -> Self {
         let url = root.appending(path: filename)
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
-        if FileManager.default.fileExists(atPath: url.path) {
-            let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize
-            guard let size, size <= 4 * 1024 else { throw LedgerPersistenceError.invalidArchive }
-            let bytes = try Data(contentsOf: url)
-            let value = try JSONDecoder().decode(Self.self, from: bytes)
-            guard value.format == format, try NativeStoredJSON.matches(bytes, encoded: encoder.encode(value)) else {
-                throw LedgerPersistenceError.invalidArchive
-            }
-            return value
-        }
+        if FileManager.default.fileExists(atPath: url.path) { return try read(url) }
         guard createIfMissing else { throw LedgerPersistenceError.readOnly }
-        try FileManager.default.createDirectory(
-            at: root, withIntermediateDirectories: true,
-            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        try NativeBookDirectory.create(root, withParents: true)
+        return try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+            if FileManager.default.fileExists(atPath: url.path) { return try read(url) }
+            return try create(at: url, root: root)
+        }
+    }
+
+    private static func read(_ url: URL) throws -> Self {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+        guard let size, size <= 4 * 1024 else { throw LedgerPersistenceError.invalidArchive }
+        let bytes = try Data(contentsOf: url)
+        let value = try JSONDecoder().decode(Self.self, from: bytes)
+        guard value.format == format, try NativeStoredJSON.matches(bytes, encoded: encoder.encode(value)) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
+        return value
+    }
+
+    private static func create(at url: URL, root: URL) throws -> Self {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         let existing = try FileManager.default.contentsOfDirectory(atPath: root.path)
         guard !existing.contains(where: { $0.contains(".sqlite") || $0 == "books" }) else {
             throw DomainValidationError.invalidState("local store identity missing")
