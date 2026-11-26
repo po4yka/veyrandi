@@ -597,7 +597,7 @@ private extension NativeOverviewTests {
     ) {
         let input = app.textFields[field]
         revealOverviewEditor(input, editor: editor, in: app); input.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, input]))
         if replacing {
             guard selectAllOverviewInput(input, field: field, editor: editor, in: app) else { return }
         }

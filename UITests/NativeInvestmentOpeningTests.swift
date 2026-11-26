@@ -316,7 +316,7 @@ extension NativeInvestmentOpeningTests {
         guard positionHoldingControl(field, in: app) else { return }
         let target = app.textFields[field]
         positionOpeningField(target, in: app); target.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, target]))
         let selectionFrame = target.frame, selectionValue = target.value as? String
         target.press(forDuration: 1)
         guard

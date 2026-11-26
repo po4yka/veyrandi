@@ -29,6 +29,10 @@ final class ThinkingOrbReduceMotionTests: XCTestCase {
         guard setMotion(true, control: control) else { return }
         app.activate()
         XCTAssertTrue(row.waitForExistence(timeout: 5))
+        _ = waitForImage(of: row) { first in
+            _ = XCTWaiter.wait(for: [XCTestExpectation(description: "Observe a still frame")], timeout: 0.5)
+            return ScreenshotDifference.changedPixels(first, row.screenshot().image) == 0
+        }
         XCTAssertEqual(frameDifference(row), 0, "Reduce Motion must keep one representative frame.")
         XCTAssertEqual(frameDifference(row), 0, "The representative frame must remain fixed.")
         XCTAssertTrue(app.staticTexts["orb.status"].exists)
@@ -64,7 +68,7 @@ final class ThinkingOrbReduceMotionTests: XCTestCase {
 
     @MainActor
     private func setMotion(_ enabled: Bool, control: XCUIElement) -> Bool {
-        guard control.waitForExistence(timeout: 5) else {
+        guard waitForSettled([control], timeout: 5) else {
             XCTFail("Settings must expose the Reduce Motion switch.")
             return false
         }

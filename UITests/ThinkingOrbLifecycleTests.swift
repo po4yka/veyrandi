@@ -25,6 +25,7 @@ final class ThinkingOrbLifecycleTests: XCTestCase {
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssertTrue(row.waitForExistence(timeout: 5))
+        _ = waitForImage(of: row) { ScreenshotDifference.changedPixels(paused, $0) == 0 }
         XCTAssertEqual(
             ScreenshotDifference.changedPixels(paused, row.screenshot().image), 0,
             "A paused phase must survive the background.")

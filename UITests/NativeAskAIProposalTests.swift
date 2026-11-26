@@ -40,7 +40,9 @@ extension NativeEntryTests {
         let review = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.review.")
         ).firstMatch
-        XCTAssertTrue(review.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([review]))
+        for _ in 0..<4 where !review.isHittable { app.swipeUp() }
+        XCTAssertTrue(review.isHittable)
         review.tap()
         XCTAssertTrue(app.buttons["native.analysis.preview.apply"].waitForExistence(timeout: shellTimeout))
     }

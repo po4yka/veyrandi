@@ -9,6 +9,7 @@ extension XCTestCase {
         XCTAssertTrue(composer.waitForExistence(timeout: shellTimeout))
         composer.tap()
         composer.typeText(text)
+        XCTAssertTrue(waitForValue(text, of: composer))
         let send = app.buttons["native.analysis.send"]
         XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
         send.tap()
@@ -154,7 +155,9 @@ extension NativeEntryTests {
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.review.")
         )
         .firstMatch
-        XCTAssertTrue(review.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([review]))
+        for _ in 0..<4 where !review.isHittable { app.swipeUp() }
+        XCTAssertTrue(review.isHittable)
         review.tap()
         let apply = app.buttons["native.analysis.preview.apply"]
         XCTAssertTrue(apply.waitForExistence(timeout: shellTimeout))
