@@ -55,7 +55,7 @@ private actor RecordingService: NativeAIService {
         counted.append(.init(request: request, provider: provider))
         return try count.get()
     }
-    func connect(key: String, provider: NativeAIProvider) throws -> NativeAIAccountFacts {
+    func connect(key: String, provider: NativeAIProvider, handle: UUID) throws -> NativeAIAccountFacts {
         throw NativeAIFailure.keyRejected
     }
     func account(_ provider: NativeAIProvider) throws -> NativeAIAccountFacts { throw NativeAIFailure.missingKey }
@@ -64,7 +64,7 @@ private actor RecordingService: NativeAIService {
         catalogReads += 1
         return .init(provider: provider, models: try list.get(), fetchedAt: instant)
     }
-    func exchangeOpenRouterCode(_ code: String, verifier: String) throws -> NativeAIAccountFacts {
+    func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) throws -> NativeAIAccountFacts {
         throw NativeAIFailure.signInFailed
     }
 }
@@ -243,7 +243,7 @@ struct NativeAIRouterFailureTests {
     private let ready = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
 
     @Test(arguments: [
-        (NativeAIFailure.missingKey, NativeAnalysisFailure.cloudNotConfigured),
+        (NativeAIFailure.missingKey, NativeAnalysisFailure.routeChanged),
         (.keyStoreUnavailable, .cloudNotConfigured), (.permissionDenied, .keyRejected), (.signInFailed, .keyRejected),
         (.spendLimit, .creditExhausted), (.overloaded, .rateLimited), (.timedOut, .timedOut), (.offline, .offline),
         (.refused, .refused), (.noPermittedEndpoint, .modelUnavailable), (.truncated, .invalidOutput),
@@ -298,7 +298,7 @@ struct NativeAIRouterCaptureRouteTests {
             route.recipient
                 == .init(
                     name: "Anthropic", payer: "Anthropic", provider: .anthropic, model: "claude-haiku-5-5",
-                    retainsData: false,
+                    credential: credential, retainsData: false,
                     pricing: NativeAIPriceList.pricing(provider: .anthropic, model: "claude-haiku-5-5")))
         #expect(route.recipient.pricing?.source == .priceTable)
         #expect(!route.isDefault && !route.reviewsBeforeSending)
@@ -354,7 +354,7 @@ struct NativeAIRouterCaptureRouteTests {
 
 struct CloudCaptureExtractorBehaviorTests {
     private func extractor(_ service: RecordingService) -> CloudCaptureExtractor {
-        CloudCaptureExtractor(service: service, provider: .openAI, model: "gpt-6.1-terra")
+        CloudCaptureExtractor(service: service, provider: .openAI, model: "gpt-6.1-terra", credentialHandle: UUID())
     }
 
     @Test func proposalNamesAndCategoriesTheParserItemAndKeepsItsAmount() async throws {
@@ -438,13 +438,13 @@ struct CloudCaptureExtractorBehaviorTests {
 }
 
 private func conversationInput(
-    provider: NativeAIProvider? = .anthropic, model: String = "claude-haiku-5-5"
+    provider: NativeAIProvider? = .anthropic, model: String = "claude-haiku-5-5", handle: UUID? = credential.handle
 ) throws -> NativeConversationInput {
     .init(
         question: "Why did I spend more?", language: .english,
         context: .init(thread: [], records: [], categories: []), values: [],
         window: try NativeSpendingWindow(cutoff: FinancialDate(year: 2026, month: 9, day: 24)), modelID: model,
-        provider: provider)
+        provider: provider, credentialHandle: provider == nil ? nil : handle)
 }
 
 struct NativeAILimitFailureTests {
@@ -469,6 +469,7 @@ struct NativeAIRouterConversationTests {
         #expect(selection.usage == usage)
         let sent = try #require(await service.generated.first)
         #expect(sent.provider == .anthropic && sent.request.schemaName == "conversation_reply")
+        #expect(sent.request.credentialHandle == credential.handle)
         #expect(await service.generated.count == 1)
     }
 
@@ -509,6 +510,19 @@ struct NativeAIRouterConversationTests {
             try await router(preferences(route: .onDevice), service: service).converse(conversationInput())
         }
         #expect(await service.generated.isEmpty)
+    }
+
+    @Test func changedCredentialRequiresAnotherReview() async {
+        let service = RecordingService(answer: .failure(.missingKey))
+        let subject = router(ready, service: service)
+        await #expect(throws: NativeAnalysisFailure.routeChanged) {
+            try await subject.converse(conversationInput(handle: UUID()))
+        }
+        #expect(await service.generated.isEmpty)
+        await #expect(throws: NativeAnalysisFailure.routeChanged) {
+            try await subject.converse(conversationInput())
+        }
+        #expect(await service.generated.count == 1)
     }
 
     @Test func deviceQuestionStaysOnTheDeviceModel() async {

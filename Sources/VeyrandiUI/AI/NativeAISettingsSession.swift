@@ -90,8 +90,9 @@ public final class NativeAISettingsSession {
     @discardableResult
     public func connect(key: String, provider: NativeAIProvider) async -> Bool {
         await run(provider) {
-            let facts = try await self.service.connect(key: key, provider: provider)
-            try await self.accept(facts, provider: provider, origin: .pasted)
+            let handle = UUID()
+            let facts = try await self.service.connect(key: key, provider: provider, handle: handle)
+            try await self.accept(facts, provider: provider, origin: .pasted, handle: handle)
         }
     }
 
@@ -135,18 +136,19 @@ public final class NativeAISettingsSession {
             return false
         }
         return await run(.openRouter) {
-            let facts = try await self.service.exchangeOpenRouterCode(code, verifier: pending.verifier)
-            try await self.accept(facts, provider: .openRouter, origin: .signIn)
+            let handle = UUID()
+            let facts = try await self.service.exchangeOpenRouterCode(code, verifier: pending.verifier, handle: handle)
+            try await self.accept(facts, provider: .openRouter, origin: .signIn, handle: handle)
         }
     }
 
     public func cancelOpenRouterSignIn() { pendingSignIn = nil }
 
     private func accept(
-        _ facts: NativeAIAccountFacts, provider: NativeAIProvider, origin: NativeAIKeyOrigin
+        _ facts: NativeAIAccountFacts, provider: NativeAIProvider, origin: NativeAIKeyOrigin, handle: UUID
     ) async throws {
         accounts[provider] = facts
-        let status = NativeAICredentialStatus(suffix: facts.suffix, origin: origin, validatedAt: now())
+        let status = NativeAICredentialStatus(handle: handle, suffix: facts.suffix, origin: origin, validatedAt: now())
         guard await update({ $0.credentials[provider] = status }) else {
             try? await service.removeKey(provider)
             accounts[provider] = nil

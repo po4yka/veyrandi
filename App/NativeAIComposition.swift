@@ -69,8 +69,14 @@ enum NativeAIComposition {
 
     private actor NativeAITestKeys: NativeAIKeyStore {
         private var keys: [NativeAIProvider: String] = [:]
-        func key(for provider: NativeAIProvider) -> String? { keys[provider] }
-        func save(_ key: String, for provider: NativeAIProvider) { keys[provider] = key }
+        private var handles: [NativeAIProvider: UUID] = [:]
+        func key(for provider: NativeAIProvider, matching handle: UUID? = nil) -> String? {
+            guard handle == nil || handles[provider] == handle else { return nil }
+            return keys[provider]
+        }
+        func save(_ key: String, for provider: NativeAIProvider, handle: UUID) {
+            keys[provider] = key; handles[provider] = handle
+        }
         func remove(for provider: NativeAIProvider) { keys[provider] = nil }
     }
 
@@ -158,7 +164,7 @@ enum NativeAIComposition {
         }
 
         private static func catalog(host: String, path: String) -> [String: Any] {
-            let structured = ["structured_outputs": true]
+            let structured = ["structured_outputs": ["supported": true]]
             switch (host, path) {
             case ("api.openai.com", _): return ["data": [["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"]]]
             case ("api.anthropic.com", _):

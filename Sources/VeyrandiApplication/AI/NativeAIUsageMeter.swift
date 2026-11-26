@@ -128,8 +128,10 @@ public struct NativeAIMeteredService: NativeAIService {
         try await base.countInputTokens(request, provider: provider)
     }
 
-    public func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
-        try await base.connect(key: key, provider: provider)
+    public func connect(key: String, provider: NativeAIProvider, handle: UUID) async throws
+        -> NativeAIAccountFacts
+    {
+        try await base.connect(key: key, provider: provider, handle: handle)
     }
 
     public func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
@@ -142,8 +144,10 @@ public struct NativeAIMeteredService: NativeAIService {
         try await base.catalog(provider, at: instant)
     }
 
-    public func exchangeOpenRouterCode(_ code: String, verifier: String) async throws -> NativeAIAccountFacts {
-        try await base.exchangeOpenRouterCode(code, verifier: verifier)
+    public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws
+        -> NativeAIAccountFacts
+    {
+        try await base.exchangeOpenRouterCode(code, verifier: verifier, handle: handle)
     }
 }
 

@@ -1309,3 +1309,26 @@ A bank import row SHALL have at most one record with financial effect across imp
 #### Scenario: Recover an undone import after reimport
 - **WHEN** the same source row was reimported after Undo import
 - **THEN** the old record cannot be restored while the new one is effective
+
+### Requirement: Anthropic model discovery
+
+The model list SHALL include eligible Anthropic models whose structured output capability reports support.
+
+#### Scenario: Catalog contains models with different capabilities
+
+- **WHEN** Anthropic lists models with supported, unsupported, and missing structured output capabilities
+- **THEN** only the supported models are available for selection.
+
+### Requirement: Credential changes during AI-assisted entry
+
+AI-assisted entry and Ask AI SHALL bind approval to the credential used to send the text. This includes a request to count tokens during AI-assisted entry.
+
+#### Scenario: Credential changes before transmission
+
+- **WHEN** the user reviews a cloud capture and the credential changes before generation or token counting
+- **THEN** no reviewed text is sent with the replacement credential and the user can review the current route.
+
+#### Scenario: Key replacement while Ask AI starts a reviewed request
+
+- **WHEN** the user approves an Ask AI request and the credential changes after the readiness check
+- **THEN** the request cannot use the replacement credential.

@@ -120,6 +120,12 @@ private actor CountGate {
     }
 }
 
+private actor CaptureRouting: NativeCaptureCloudRouting {
+    var route: NativeCaptureCloudRoute?
+    func current() -> NativeCaptureCloudRoute? { route }
+    func set(_ value: NativeCaptureCloudRoute?) { route = value }
+}
+
 private actor TripLinks {
     private(set) var tripIDs: [UUID?] = []
     func record(_ draft: NativeEntryDraft) { tripIDs.append(draft.overviewTripID) }
@@ -168,6 +174,7 @@ struct NativeCaptureSessionFlowTests {
     private func harness(
         source: NativeCaptureSource = .text, onDevice: [ExtractionScript.Outcome] = [.result(.init(items: []))],
         cloud: Cloud? = nil, cloudOutcomes: [ExtractionScript.Outcome] = [.result(.init(items: []))],
+        routingOverride: (any NativeCaptureCloudRouting)? = nil,
         attachments: (any NativeAttachmentStore)? = nil, linkTrip: ((NativeEntryDraft) async -> Bool)? = nil
     ) throws -> Harness {
         var book = try LedgerBook(spaceID: space)
@@ -204,7 +211,7 @@ struct NativeCaptureSessionFlowTests {
         }
         let services = NativeCaptureServices(
             onDevice: ScriptedExtractor(script: onDeviceScript), recognizer: StatementRecognizer(),
-            transcriber: QuietTranscriber(), cloud: routing)
+            transcriber: QuietTranscriber(), cloud: routingOverride ?? routing)
         let session = NativeCaptureSession(
             source: source, ledger: ledger, services: services, attachments: attachments,
             tripID: linkTrip == nil ? nil : UUID(), linkTrip: linkTrip.map { link in { draft, _ in await link(draft) } }
@@ -273,7 +280,7 @@ struct NativeCaptureSessionFlowTests {
         #expect(!harness.session.canCountTokens, "This recipient has no count endpoint")
         #expect(await harness.cloud.inputs.isEmpty, "Nothing leaves the device before Send")
 
-        harness.session.send()
+        harness.session.send(harness.session.envelope)
         #expect(harness.session.envelope == nil)
         await settle { harness.session.phase == .review }
         let sent = await harness.cloud.inputs
@@ -292,7 +299,7 @@ struct NativeCaptureSessionFlowTests {
             cloudOutcomes: [.failure(NativeCaptureFailure.cloudOffline)])
         await harness.session.loadDefaults()
         await review(harness.session)
-        harness.session.send()
+        harness.session.send(harness.session.envelope)
         harness.session.keepOnDevice(run: false)
         await settle { harness.session.failure != nil }
         #expect(harness.session.failure == .capture(.cloudOffline))
@@ -313,7 +320,7 @@ struct NativeCaptureSessionFlowTests {
         #expect(harness.session.route == .onDevice)
         #expect(harness.session.phase == .input)
         #expect(harness.session.cards.isEmpty)
-        harness.session.send()
+        harness.session.send(harness.session.envelope)
         #expect(harness.session.phase == .input)
 
         harness.session.route = .cloud
@@ -336,14 +343,68 @@ struct NativeCaptureSessionFlowTests {
         #expect(await harness.cloud.inputs.map(\.text) == ["Taxi 18"])
     }
 
+    @Test(arguments: [false, true])
+    func rotatedKeyRequiresAnotherReviewBeforeGenerationOrCounting(countFirst: Bool) async throws {
+        let routing = CaptureRouting()
+        let harness = try harness(routingOverride: routing)
+        func configured(_ id: UUID) -> NativeCaptureCloudRoute {
+            .init(
+                recipient: .init(
+                    name: "OpenAI", payer: "OpenAI", provider: .openAI, model: "model",
+                    credential: .init(handle: id, suffix: "1234", origin: .pasted, validatedAt: instant)),
+                reviewsBeforeSending: true, extractor: ScriptedExtractor(script: harness.cloud), isDefault: true,
+                countTokens: { _ in 42 })
+        }
+        await routing.set(configured(UUID()))
+        await harness.session.loadDefaults()
+        await review(harness.session)
+        let old = try #require(harness.session.envelope)
+        let new = configured(UUID())
+        await routing.set(new)
+        if countFirst { harness.session.countTokens(old) } else { harness.session.send(old) }
+        await settle { harness.session.failure == .capture(.cloudCredentialChanged) }
+        let fresh = try #require(harness.session.envelope)
+        #expect(fresh.recipient == new.recipient)
+        #expect(fresh.input == old.input)
+        #expect(harness.session.tokenCount == nil)
+        #expect(await harness.cloud.inputs.isEmpty)
+        harness.session.send(old)
+        #expect(harness.session.envelope == fresh)
+        harness.session.countTokens(fresh)
+        await settle { harness.session.tokenCount == .counted(42) }
+        harness.session.send(fresh)
+        await settle { harness.session.phase == .review }
+        #expect(await harness.cloud.inputs.map(\.text) == ["Coffee 4.50"])
+    }
+
+    @Test func disconnectingTheProviderClosesItsReviewAndSendsNothing() async throws {
+        let routing = CaptureRouting()
+        let harness = try harness(routingOverride: routing)
+        await routing.set(
+            .init(
+                recipient: .init(name: "OpenAI", payer: "User"), reviewsBeforeSending: true,
+                extractor: ScriptedExtractor(script: harness.cloud), isDefault: true))
+        await harness.session.loadDefaults()
+        await review(harness.session)
+        let shown = try #require(harness.session.envelope)
+        await routing.set(nil)
+        harness.session.send(shown)
+        await settle { harness.session.failure == .capture(.cloudCredentialChanged) }
+        #expect(harness.session.envelope == nil)
+        #expect(harness.session.cloud == nil)
+        #expect(harness.session.text == "Coffee 4.50")
+        #expect(await harness.cloud.inputs.isEmpty)
+        #expect(await harness.onDevice.inputs.isEmpty)
+    }
+
     @Test func tokenCountShowsTheRecipientCount() async throws {
         let harness = try harness(cloud: .init(isDefault: true, count: { $0.text.count * 10 }))
-        harness.session.countTokens()
+        harness.session.countTokens(harness.session.envelope)
         #expect(harness.session.tokenCount == nil, "No data review is open")
         await harness.session.loadDefaults()
         await review(harness.session, text: "Coffee 4.50")
         #expect(harness.session.canCountTokens)
-        harness.session.countTokens()
+        harness.session.countTokens(harness.session.envelope)
         #expect(harness.session.tokenCount == .counting)
         await settle { harness.session.tokenCount != .counting }
         #expect(harness.session.tokenCount == .counted(110))
@@ -357,10 +418,10 @@ struct NativeCaptureSessionFlowTests {
             cloudOutcomes: [.result(items([("Coffee", "4.50", nil)]))])
         await harness.session.loadDefaults()
         await review(harness.session)
-        harness.session.countTokens()
+        harness.session.countTokens(harness.session.envelope)
         await settle { harness.session.tokenCount != .counting }
         #expect(harness.session.tokenCount == .failed)
-        harness.session.send()
+        harness.session.send(harness.session.envelope)
         #expect(harness.session.tokenCount == nil)
         await settle { harness.session.phase == .review }
         #expect(await harness.cloud.inputs.count == 1)
@@ -371,7 +432,7 @@ struct NativeCaptureSessionFlowTests {
         let harness = try harness(cloud: .init(isDefault: true, count: { await gate.count($0) }))
         await harness.session.loadDefaults()
         await review(harness.session)
-        harness.session.countTokens()
+        harness.session.countTokens(harness.session.envelope)
         await gate.waitUntilHeld()
         #expect(harness.session.tokenCount == .counting)
         harness.session.keepOnDevice(run: false)

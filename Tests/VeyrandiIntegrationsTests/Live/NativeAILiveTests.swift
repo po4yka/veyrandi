@@ -1,8 +1,8 @@
 // swiftlint:disable:next unused_import
 import Foundation
 import Testing
-import VeyrandiApplication
 
+@testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
 
 #if VEYRANDI_LIVE_AI
@@ -17,7 +17,9 @@ import VeyrandiApplication
             return (provider, model, key)
         }
 
-        static func input(modelID: String, provider: NativeAIProvider?) throws -> NativeConversationInput {
+        static func input(modelID: String, provider: NativeAIProvider?, handle: UUID? = nil) throws
+            -> NativeConversationInput
+        {
             .init(
                 question: "Why did I spend more this month?", language: .english,
                 context: .init(thread: [], records: [], categories: []),
@@ -26,7 +28,7 @@ import VeyrandiApplication
                     .init(id: "v2", kind: .totalPrevious, name: "", money: try Money("70.00", currency: .eur)),
                 ],
                 window: try NativeSpendingWindow(cutoff: FinancialDate(year: 2026, month: 9, day: 24)),
-                modelID: modelID, provider: provider)
+                modelID: modelID, provider: provider, credentialHandle: handle)
         }
 
         static func check(_ selection: NativeAnalysisSelection) {
@@ -55,9 +57,14 @@ import VeyrandiApplication
             ))
         func cloudModelCountsAndRepliesWithTheSuppliedValues() async throws {
             let live = try #require(NativeAILive.cloud)
-            let client = try NativeAIClient.live(keys: NativeAIMemoryKeys([live.provider: live.key]))
+            let handle = UUID()
+            let keys = NativeAIMemoryKeys()
+            await keys.save(live.key, for: live.provider, handle: handle)
+            let client = try NativeAIClient.live(keys: keys)
             let selection = try await CloudAnalysisModel(service: client)
-                .converse(NativeAILive.input(modelID: live.model, provider: live.provider), provider: live.provider)
+                .converse(
+                    NativeAILive.input(modelID: live.model, provider: live.provider, handle: handle),
+                    provider: live.provider)
             NativeAILive.check(selection)
             let usage = try #require(selection.usage, "The provider reported no usage")
             #expect((usage.inputTokens ?? 0) > 0 && (usage.outputTokens ?? 0) > 0)

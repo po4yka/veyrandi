@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 
 @testable import VeyrandiIntegrations
 
@@ -16,8 +17,8 @@ private actor FailingTransport: SecureHTTPTransport {
 
 private struct LockedKeys: NativeAIKeyStore {
     let error: any Error
-    func key(for provider: NativeAIProvider) throws -> String? { throw error }
-    func save(_ key: String, for provider: NativeAIProvider) throws { throw error }
+    func key(for provider: NativeAIProvider, matching handle: UUID?) throws -> String? { throw error }
+    func save(_ key: String, for provider: NativeAIProvider, handle: UUID) throws { throw error }
     func remove(for provider: NativeAIProvider) throws { throw error }
 }
 
@@ -41,7 +42,9 @@ private func scripted(
     return (NativeAIClient(transport: transport, keys: store) { _ in }, transport, store)
 }
 
-private func structured(_ id: String) -> [String: Any] { ["id": id, "capabilities": ["structured_outputs": true]] }
+private func structured(_ id: String) -> [String: Any] {
+    ["id": id, "capabilities": ["structured_outputs": ["supported": true]]]
+}
 
 struct NativeAIClientTransportTests {
     @Test(arguments: [
@@ -131,19 +134,43 @@ struct NativeAIClientKeyTests {
     @Test(arguments: ["short", "sk-with space-1234", String(repeating: "k", count: 513)])
     func malformedKeyIsRejectedBeforeAnyRequest(key: String) async {
         let (client, transport, keys) = scripted([json([:])], keys: [:])
-        await #expect(throws: NativeAIFailure.keyRejected) { try await client.connect(key: key, provider: .anthropic) }
+        await #expect(throws: NativeAIFailure.keyRejected) {
+            try await client.connect(key: key, provider: .anthropic, handle: UUID())
+        }
         #expect(await transport.recorded().isEmpty)
         #expect(await keys.key(for: .anthropic) == nil)
     }
 
     @Test func acceptedAnthropicKeyIsCheckedWithAFreeModelRead() async throws {
         let (client, transport, keys) = scripted([json(["data": [structured("claude-haiku-5-5")]])], keys: [:])
-        let facts = try await client.connect(key: "sk-ant-new-0042", provider: .anthropic)
+        let facts = try await client.connect(key: "sk-ant-new-0042", provider: .anthropic, handle: UUID())
         #expect(facts == .init(suffix: "0042"))
         #expect(await keys.key(for: .anthropic) == "sk-ant-new-0042")
         let check = try #require(await transport.recorded().first)
         #expect(check.method == .get && check.url.absoluteString == "https://api.anthropic.com/v1/models?limit=1")
         #expect(check.headers["x-api-key"] == "sk-ant-new-0042" && check.body == nil)
+    }
+
+    @Test(arguments: [NativeAIProvider.openAI, .anthropic])
+    func captureNeverSendsWithAReplacedOrRemovedKey(provider: NativeAIProvider) async throws {
+        let (client, transport, _) = scripted([json(["data": []]), json(["data": []]), json(["input_tokens": 11])])
+        let original = UUID(), replacement = UUID()
+        _ = try await client.connect(key: "sk-original-1234", provider: provider, handle: original)
+        let stale = CloudCaptureExtractor(
+            service: client, provider: provider, model: "model", credentialHandle: original)
+        _ = try await client.connect(key: "sk-replacement-1234", provider: provider, handle: replacement)
+        let input = try NativeCaptureInput(
+            source: .text, text: "Coffee 4.50", today: .init(year: 2026, month: 11, day: 23), localeIdentifier: "en_US")
+        await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await stale.extract(input) }
+        await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await stale.countInputTokens(input) }
+        #expect(await transport.recorded().count == 2)
+        let fresh = CloudCaptureExtractor(
+            service: client, provider: provider, model: "model", credentialHandle: replacement)
+        #expect(try await fresh.countInputTokens(input) == 11)
+        try await client.removeKey(provider)
+        await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await fresh.extract(input) }
+        await #expect(throws: NativeCaptureFailure.cloudCredentialChanged) { try await fresh.countInputTokens(input) }
+        #expect(await transport.recorded().count == 3)
     }
 
     @Test func accountReadsTheStoredKeyAndNeverRetries() async throws {
@@ -249,8 +276,11 @@ struct AnthropicMessagesAdapterBehaviorTests {
         let retired = try adapter.parseCatalog(
             json([
                 "data": [
-                    ["id": "claude-3", "lifecycle": "retired", "capabilities": ["structured_outputs": true]],
-                    ["capabilities": ["structured_outputs": true]],
+                    [
+                        "id": "claude-3", "lifecycle": "retired",
+                        "capabilities": ["structured_outputs": ["supported": true]],
+                    ],
+                    ["capabilities": ["structured_outputs": ["supported": true]]],
                 ]
             ]))
         #expect(retired.models.isEmpty)

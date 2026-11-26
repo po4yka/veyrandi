@@ -223,6 +223,7 @@
                 .speechUnsupported: "Voice entry does not support this language. Use the Text card.",
                 .speechModelMissing: "The speech model is not on this iPhone yet. Download it, or use the Text card.",
                 .audio: "Recording stopped. Your text so far is kept.",
+                .cloudCredentialChanged: "The AI route changed after the review. Review the request again.",
                 .cloudKeyRejected: "The provider did not accept the key. Replace it in Settings > AI analysis.",
                 .cloudCredit: "The credit of your provider account is used up. Veyrandi did not switch routes.",
                 .cloudRateLimited: "The provider is busy. Try again in a minute. Veyrandi did not switch routes.",

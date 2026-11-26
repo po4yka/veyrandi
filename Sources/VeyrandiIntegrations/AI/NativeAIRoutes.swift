@@ -5,8 +5,10 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
     let service: any NativeAIService
     let provider: NativeAIProvider
     let model: String
+    let credentialHandle: UUID
 
-    public init(service: any NativeAIService, provider: NativeAIProvider, model: String) {
+    public init(service: any NativeAIService, provider: NativeAIProvider, model: String, credentialHandle: UUID) {
+        self.credentialHandle = credentialHandle
         self.service = service; self.provider = provider; self.model = model
     }
 
@@ -31,7 +33,7 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
             result.usage = response.usage
             return result
         } catch let failure as NativeAIFailure {
-            throw NativeCaptureFailure(failure)
+            throw failure == .missingKey ? NativeCaptureFailure.cloudCredentialChanged : NativeCaptureFailure(failure)
         }
     }
 
@@ -40,14 +42,15 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
         do {
             return try await service.countInputTokens(try request(input), provider: provider)
         } catch let failure as NativeAIFailure {
-            throw NativeCaptureFailure(failure)
+            throw failure == .missingKey ? NativeCaptureFailure.cloudCredentialChanged : NativeCaptureFailure(failure)
         }
     }
 
     func request(_ input: NativeCaptureInput) throws -> NativeAIStructuredRequest {
         .init(
             model: model, instructions: NativeCaptureProposals.instructions,
-            input: try NativeCaptureProposals.prompt(input), schemaName: "capture_passages", schema: Self.schema)
+            input: try NativeCaptureProposals.prompt(input), schemaName: "capture_passages", schema: Self.schema,
+            credentialHandle: credentialHandle)
     }
 }
 
@@ -96,7 +99,7 @@ extension CloudAnalysisModel {
                     throw NativeAnalysisFailure.planUsageUnavailable
                 }
             }
-            throw NativeAnalysisFailure(failure)
+            throw failure == .missingKey ? NativeAnalysisFailure.routeChanged : NativeAnalysisFailure(failure)
         }
     }
 }
@@ -199,7 +202,9 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             return try await onDevice.converse(input, partial: partial)
         }
         let cloud = await read().cloud
-        guard cloud?.provider == provider, cloud?.model == input.modelID else {
+        guard let cloud, cloud.provider == provider, cloud.model == input.modelID,
+            cloud.credential.handle == input.credentialHandle
+        else {
             throw NativeAnalysisFailure.routeChanged
         }
         return try await CloudAnalysisModel(service: service).converse(input, provider: provider, partial: partial)
@@ -217,15 +222,16 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             $0 != .chatGPTPlan && value.credentials[$0] != nil && value.models[$0] != nil
         }
         guard let provider = value.route.provider.flatMap({ ready.contains($0) ? $0 : nil }) ?? ready.first,
-            let model = value.models[provider]
+            let model = value.models[provider], let credential = value.credentials[provider]
         else { return nil }
         let catalog = try? await preferences.catalog(for: provider)
         let listed = catalog?.models.first { $0.id == model }
         let recipient = NativeCaptureRecipient(
             name: provider.name, payer: provider.name, provider: provider, model: model,
-            retainsData: listed?.requiresRetention,
+            credential: credential, retainsData: listed?.requiresRetention,
             pricing: NativeAIPriceList.pricing(provider: provider, model: model, catalog: catalog))
-        let extractor = CloudCaptureExtractor(service: service, provider: provider, model: model)
+        let extractor = CloudCaptureExtractor(
+            service: service, provider: provider, model: model, credentialHandle: credential.handle)
         let count: (@Sendable (NativeCaptureInput) async throws -> Int?)? =
             provider.countsTokens ? { @Sendable input in try await extractor.countInputTokens(input) } : nil
         return .init(
