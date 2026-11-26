@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
+@testable import VeyrandiPersistence
 
 struct NativeBookStoreRetirementTests {
     @Test("Accepted retirement blocks the attachment, life and purchase stores of the deleted book")
@@ -48,6 +48,15 @@ struct NativeBookStoreRetirementTests {
 }
 
 extension NativeBookStoreRetirementTests {
+    @Test func creatingAStoreDirectoryKeepsItsOriginalGate() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let first = LedgerStoreGate.forStore(directory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let opened = URL(filePath: directory.path, directoryHint: .isDirectory)
+        #expect(LedgerStoreGate.forStore(opened) === first)
+    }
+
     @Test("After a restart with deferred cleanup, the stores of the deleted book stay refused")
     func deferredCleanupKeepsTheBookRetiredAfterARestart() async throws {
         let fixture = try await NativeCaptureFixture.make()

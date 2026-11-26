@@ -22,7 +22,7 @@ final class LedgerStoreGate: Sendable {
     }
 
     static func withOrderedStores<Result: Sendable>(_ sourceURLs: [URL], body: () throws -> Result) throws -> Result {
-        let urls = Set(sourceURLs.map { $0.standardizedFileURL.resolvingSymlinksInPath() }).sorted { $0.path < $1.path }
+        let urls = Set(sourceURLs.map(canonicalURL)).sorted { $0.path < $1.path }
         func locked(_ index: Int) throws -> Result {
             guard index < urls.count else { return try body() }
             return try forStore(urls[index]).criticalSection.withLock { _ in try locked(index + 1) }
@@ -30,8 +30,12 @@ final class LedgerStoreGate: Sendable {
         return try locked(0)
     }
 
+    private static func canonicalURL(_ url: URL) -> URL {
+        URL(filePath: url.standardizedFileURL.resolvingSymlinksInPath().path, directoryHint: .notDirectory)
+    }
+
     static func forStore(_ url: URL) -> LedgerStoreGate {
-        let key = url.standardizedFileURL.resolvingSymlinksInPath()
+        let key = canonicalURL(url)
         return registry.withLock { values in
             if let existing = values[key] { return existing }
             let created = LedgerStoreGate(url: key)
