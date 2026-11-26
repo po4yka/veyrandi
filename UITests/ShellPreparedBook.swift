@@ -1,5 +1,9 @@
 import XCTest
 
+extension NativeTestBook {
+    static let shellFixture = NativeTestBook(currency: "EUR").account("Shell fixture account")
+}
+
 @MainActor
 extension XCTestCase {
     func launchPreparedShell(
@@ -11,5 +15,9 @@ extension XCTestCase {
             app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout),
             "The prepared book must open on Overview.", file: file, line: line)
         return app
+    }
+
+    func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
+        launchPreparedShell(.shellFixture, arguments)
     }
 }

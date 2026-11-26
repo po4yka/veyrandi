@@ -165,11 +165,7 @@ extension XCTestCase {
     ) async -> Bool {
         let observation = ShellSetupReadiness(
             identifier: identifier, requiresEnabled: true, requiresVisibleKeyboard: requiresVisibleKeyboard)
-        let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated { observation.evaluate(in: app) }
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
+        let result = pollUntil(holding: 3) { observation.evaluate(in: app) }
         observation.retain(result: result, name: "Native setup action same-evaluation readiness", in: self)
         return result == .completed
     }
