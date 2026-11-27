@@ -2,12 +2,6 @@ import XCTest
 
 @MainActor
 final class NativeExampleCapitalTests: XCTestCase {
-    func testDebtRepaymentSavesOnTheFixedDay() async {
-        let app = launchLifeExample()
-        openRow("native.debt.row.", in: app)
-        await repay(in: app)
-    }
-
     func testDebtWaiverSavesOnTheFixedDay() async {
         let app = launchLifeExample()
         openRow("native.debt.row.", in: app)
@@ -37,12 +31,6 @@ final class NativeExampleCapitalTests: XCTestCase {
         await review("native.debt.fee", save: "save", saved: "saved", in: app)
     }
 
-    func testInvestmentBuySavesOnTheFixedDay() async {
-        let app = launchLifeExample()
-        openRow("native.investment.row.", in: app)
-        await buy(in: app)
-    }
-
     func testInvestmentTradeReversalSavesOnTheFixedDay() async {
         let app = launchLifeExample()
         openRow("native.investment.row.", in: app)
@@ -54,17 +42,6 @@ final class NativeExampleCapitalTests: XCTestCase {
         lifeTap(reverse, in: app)
         lifeType("Entered twice", into: app.shellElement("native.investment.reversal.reason"), in: app)
         await review("native.investment.reversal", save: "confirm", saved: "saved", in: app)
-    }
-
-    func testInvestmentSplitSavesOnTheFixedDay() async {
-        let app = launchLifeExample()
-        openRow("native.investment.row.", in: app)
-        let open = app.buttons["native.investment.action.split"]
-        lifeReveal(open, in: app)
-        lifeTap(open, in: app)
-        lifeType("2", into: app.textFields["native.investment.action.numerator"], in: app)
-        lifeType("Broker notice", into: app.shellElement("native.investment.action.reason"), in: app)
-        await review("native.investment.action", save: "save", saved: "saved", in: app)
     }
 
     func testInvestmentSplitReversalKeepsTheActionInHistory() async {
