@@ -81,17 +81,8 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     }
 
     public func content(of attachment: EntityID<Attachment>) async throws -> Data {
-        let (metadata, local) = try gate.criticalSection.withLock { _ in
-            try gate.requireActive(spaceID: spaceID)
-            guard let row = try row(attachment.rawValue, in: makeContext()) else {
-                throw NativeAttachmentFailure.damaged
-            }
-            return (try value(row), row.body)
-        }
-        if let local {
-            _ = try NativeArchivedAttachment(attachment: metadata, content: local)
-            return local
-        }
+        let (metadata, local) = try stored(attachment)
+        if let local { return local }
         guard let downloader else { throw NativeAttachmentFailure.storeUnavailable }
         let body = try await downloader.download(metadata, spaceID: spaceID)
         _ = try NativeArchivedAttachment(attachment: metadata, content: body)
@@ -105,6 +96,22 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
             try context.save()
         }
         return body
+    }
+
+    func localContent(of attachment: EntityID<Attachment>) throws -> Data? {
+        try stored(attachment).body
+    }
+
+    private func stored(_ attachment: EntityID<Attachment>) throws -> (metadata: NativeAttachment, body: Data?) {
+        let (metadata, local) = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            guard let row = try row(attachment.rawValue, in: makeContext()) else {
+                throw NativeAttachmentFailure.damaged
+            }
+            return (try value(row), row.body)
+        }
+        if let local { _ = try NativeArchivedAttachment(attachment: metadata, content: local) }
+        return (metadata, local)
     }
 
     public func add(
