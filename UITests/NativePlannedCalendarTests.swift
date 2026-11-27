@@ -10,7 +10,7 @@ final class NativePlannedCalendarTests: XCTestCase {
 
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planned.row.payment/"))
         let row = rows.firstMatch
-        for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeDown() }
+        for _ in 0..<6 { guard !row.exists || !row.isHittable else { break }; app.swipeDown() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.hasPrefix("Rent 900, Planned, not paid, "), row.label)
         row.tap()
@@ -27,7 +27,7 @@ final class NativePlannedCalendarTests: XCTestCase {
         attach(app, "Planned view")
 
         let add = app.buttons["native.calendar.subscription.add"]
-        for _ in 0..<8 where !add.exists || !add.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !add.exists || !add.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         add.tap()
         await addSubscription(in: app)
@@ -35,7 +35,7 @@ final class NativePlannedCalendarTests: XCTestCase {
         let costRows = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.calendar.cost.row."))
         let costRow = costRows.firstMatch
-        for _ in 0..<8 where !costRow.exists || !costRow.isHittable { app.swipeDown() }
+        for _ in 0..<8 { guard !costRow.exists || !costRow.isHittable else { break }; app.swipeDown() }
         XCTAssertTrue(costRow.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.calendar.forecast").exists)
         costRow.tap()
@@ -47,7 +47,7 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
         setShellSwitch(amounts, to: "1")
         app.shellElement("shell.sheet.close").tap()
-        for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeDown() }
+        for _ in 0..<6 { guard !row.exists || !row.isHittable else { break }; app.swipeDown() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.hasPrefix("Repeating payment, Planned, not paid"), row.label)
         XCTAssertFalse(row.label.contains("100"), row.label)
@@ -76,7 +76,7 @@ final class NativePlannedCalendarTests: XCTestCase {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
             openSettingsPage("interface", in: app)
             let row = app.shellElement("native.settings.weekStart")
-            for _ in 0..<4 where !row.exists || !row.isHittable { app.swipeUp() }
+            for _ in 0..<4 { guard !row.exists || !row.isHittable else { break }; app.swipeUp() }
             row.tap()
             let option = app.buttons[choice]
             XCTAssertTrue(option.waitForExistence(timeout: shellTimeout), choice)
@@ -105,7 +105,7 @@ final class NativePlannedCalendarTests: XCTestCase {
         attach(app, "Largest text agenda")
         let expand = app.buttons["native.planning.agenda.expand"]
         lifeReveal(expand, in: app)
-        for _ in 0..<4 where expand.frame.minY < 160 { app.swipeDown() }
+        for _ in 0..<4 { guard expand.frame.minY < 160 else { break }; app.swipeDown() }
         XCTAssertLessThan(expand.frame.height, 120)
         expand.tap()
         XCTAssertTrue(app.shellElement("native.calendar.page").waitForExistence(timeout: shellTimeout))
@@ -171,7 +171,7 @@ final class NativePlannedCalendarTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("native.subscription.saved").waitForExistence(timeout: shellTimeout))
         let done = app.buttons["native.subscription.done"]
-        for _ in 0..<12 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<12 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
         let doneReady = await waitForNativeAction(done, in: app)
         XCTAssertTrue(doneReady, "Done must be ready.")
         done.tap()

@@ -65,7 +65,7 @@ final class NativeCashFundingTests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, above bar: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<4 where !element.exists || element.frame.maxY > bar.frame.minY { app.swipeUp() }
+        for _ in 0..<4 { guard !element.exists || element.frame.maxY > bar.frame.minY else { break }; app.swipeUp() }
     }
 
     private func keepRender(_ name: String, app: XCUIApplication) {

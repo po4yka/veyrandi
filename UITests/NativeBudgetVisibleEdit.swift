@@ -266,7 +266,7 @@ private extension NativeBudgetVisibleEdit {
             throw failure("The unique native editor is missing.")
         }
         let name = app.textFields["native.budget.name"]
-        for _ in 0..<10 where !name.exists || !name.isHittable { forms.firstMatch.swipeDown() }
+        for _ in 0..<10 { guard !name.exists || !name.isHittable else { break }; forms.firstMatch.swipeDown() }
         guard
             app.navigationBars.matching(identifier: "Edit budget").count == 1,
             app.textFields.matching(identifier: "native.budget.name").count == 1,
@@ -452,7 +452,7 @@ private extension NativeBudgetVisibleEdit {
         proof.editorBudget = original.budget; proof.originalFacts = true
         let form = app.collectionViews["native.budget.form"]
         let amount = app.textFields["native.budget.limit"]
-        for _ in 0..<10 where !amount.exists || !amount.isHittable { form.swipeDown() }
+        for _ in 0..<10 { guard !amount.exists || !amount.isHittable else { break }; form.swipeDown() }
         guard amount.exists, amount.isHittable else { throw failure("The exact original limit is not actionable.") }
         amount.tap()
         await test.replaceSoftwareBudgetInput(amount, with: "200", previous: "150.00", in: app)

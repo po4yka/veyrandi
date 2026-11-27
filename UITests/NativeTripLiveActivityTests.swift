@@ -87,7 +87,8 @@ final class NativeTripLiveActivityTests: XCTestCase {
     private func createTripForToday(in app: XCUIApplication) {
         selectShellRoot(.overview, in: app)
         let new = app.buttons["native.overview.trip.new"].firstMatch
-        for _ in 0..<10 where !(new.exists && new.isHittable) {
+        for _ in 0..<10 {
+            guard !(new.exists && new.isHittable) else { break }
             app.scrollViews.firstMatch.swipeUp(velocity: .slow)
         }
         attach("Overview before a new trip", app: app)
@@ -112,7 +113,8 @@ final class NativeTripLiveActivityTests: XCTestCase {
 
     private func removeOpenTrip(in app: XCUIApplication) {
         let remove = app.buttons["native.overview.trip.remove"]
-        for _ in 0..<10 where !(remove.exists && remove.isHittable) {
+        for _ in 0..<10 {
+            guard !(remove.exists && remove.isHittable) else { break }
             app.swipeUp(velocity: .slow)
         }
         remove.tap()
@@ -191,7 +193,8 @@ final class NativeTripLiveActivityTests: XCTestCase {
 
     private func unlockIfNeeded() {
         let locked = springboard.descendants(matching: .any)["lockscreen-date-view"]
-        for _ in 0..<3 where locked.waitForExistence(timeout: 2) {
+        for _ in 0..<3 {
+            guard locked.waitForExistence(timeout: 2) else { break }
             swipeUpFromBottom()
             _ = locked.waitForNonExistence(timeout: 1)
         }

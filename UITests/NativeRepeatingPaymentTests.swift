@@ -201,6 +201,6 @@ final class NativeRepeatingPaymentTests: XCTestCase {
     }
 
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<6 where !element.exists || !element.isHittable { app.swipeUp() }
+        for _ in 0..<6 { guard !element.exists || !element.isHittable else { break }; app.swipeUp() }
     }
 }

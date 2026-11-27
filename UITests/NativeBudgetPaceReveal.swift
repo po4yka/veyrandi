@@ -17,7 +17,8 @@ extension NativePlanningContrastTests {
 
     func revealBudgetFacts(_ facts: [XCUIElement], in app: XCUIApplication) throws {
         let window = app.windows.firstMatch.frame
-        for _ in 0..<8 where !facts.allSatisfy({ $0.exists && window.contains($0.frame) }) {
+        for _ in 0..<8 {
+            guard !facts.allSatisfy({ $0.exists && window.contains($0.frame) }) else { break }
             dragBudgetList(in: app, by: window.height / 3)
         }
         _ = try XCTUnwrap(

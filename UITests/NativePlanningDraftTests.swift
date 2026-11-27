@@ -62,7 +62,7 @@ final class NativePlanningDraftTests: XCTestCase {
             let done = app.buttons["Done"].firstMatch
             if done.waitForExistence(timeout: shellTimeout) { done.tap() }
             XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-            for _ in 0..<8 where !failure.waitForExistence(timeout: 2) { app.swipeUp() }
+            for _ in 0..<8 { guard !failure.waitForExistence(timeout: 2) else { break }; app.swipeUp() }
             XCTAssertTrue(failure.exists, "\(flag): the form must report the write.")
             app.buttons["native.planning.pause"].tap()
             XCTAssertFalse(

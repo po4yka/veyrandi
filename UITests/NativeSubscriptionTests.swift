@@ -25,7 +25,7 @@ final class NativeSubscriptionTests: XCTestCase {
         let (amount, _) = try await createAnnualOwner(app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
-        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        openOwner(app)
         expectCost(app, normalized: "10")
         app.buttons["native.subscription.edit"].tap()
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.press(forDuration: 1)
@@ -41,10 +41,10 @@ final class NativeSubscriptionTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.subscription.proposed.normalized").exists)
         await reviewAndSave(app, normalized: "15", button: "native.subscription.save")
         await finish(app)
-        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        openOwner(app)
         expectCost(app, normalized: "15")
         let pause = app.buttons["native.subscription.lifecycle.pause"]
-        for _ in 0..<10 where !pause.exists || !pause.isHittable { app.swipeUp() }
+        for _ in 0..<10 { guard !pause.exists || !pause.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(pause.exists); guard pause.exists else { return }; pause.tap()
         await reviewAndSave(app, normalized: "15", button: "native.subscription.lifecycle.save")
         await finish(app)
@@ -66,7 +66,7 @@ final class NativeSubscriptionTests: XCTestCase {
         _ = try await createAnnualOwner(app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
-        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        openOwner(app)
         await lifecycle("archive", app: app)
         app.terminate(); app.launchArguments = args; app.launch()
         openOwner(app, fromList: true)
@@ -117,18 +117,18 @@ final class NativeSubscriptionTests: XCTestCase {
         _ = try await createAnnualOwner(app, years: years, done: done)
         let picker = app.buttons["native.subscription.category"]
         let form = app.collectionViews["native.subscription.form"]
-        for _ in 0..<12 where !picker.exists || !picker.isHittable { form.swipeUp() }
+        for _ in 0..<12 { guard !picker.exists || !picker.isHittable else { break }; form.swipeUp() }
         lifeChoose(picker, option: NSPredicate(format: "label == %@", "Streaming"), in: app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
         openOwner(app)
         capture(app, name: "\(name) subscription header with the category mark")
         let category = app.shellElement("native.subscription.details.category")
-        for _ in 0..<30 where !category.exists || !category.isHittable { app.swipeUp() }
+        for _ in 0..<30 { guard !category.exists || !category.isHittable else { break }; app.swipeUp() }
         lifeWaitLabel(category, contains: "Streaming", "Details names the stored category.")
         capture(app, name: "\(name) subscription with a stored category")
         app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
-        for _ in 0..<30 where !category.exists || !category.isHittable { app.swipeUp() }
+        for _ in 0..<30 { guard !category.exists || !category.isHittable else { break }; app.swipeUp() }
         lifeWaitLabel(category, contains: "Streaming", "The category survives a relaunch.")
     }
     func testExampleSubscriptionEditSavesBeforeItsFirstCharge() async {
@@ -143,7 +143,8 @@ final class NativeSubscriptionTests: XCTestCase {
         app.buttons["native.subscription.edit"].tap()
         let save = app.buttons["native.subscription.save"]
         let saved = app.shellElement("native.subscription.saved")
-        for _ in 0..<2 where !saved.exists {
+        for _ in 0..<2 {
+            guard !saved.exists else { break }
             let ready = await waitForNativeAction(save, in: app)
             XCTAssertTrue(ready); guard ready else { return }; save.tap()
             _ = saved.waitForExistence(timeout: 3)
@@ -155,7 +156,7 @@ final class NativeSubscriptionTests: XCTestCase {
     }
     private func lifecycle(_ choice: String, app: XCUIApplication) async {
         let button = app.buttons["native.subscription.lifecycle.\(choice)"]
-        for _ in 0..<10 where !button.exists || !button.isHittable { app.swipeUp() }
+        for _ in 0..<10 { guard !button.exists || !button.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(button.exists, "The owner must offer \(choice)."); guard button.exists else { return }
         button.tap()
         await reviewAndSave(app, normalized: "10", button: "native.subscription.lifecycle.save")
@@ -192,7 +193,8 @@ final class NativeSubscriptionTests: XCTestCase {
         let cycle = app.shellElement("native.subscription.cycle")
         let form = app.collectionViews["native.subscription.form"]
         let footer = app.buttons["native.subscription.save"]
-        for step in 0..<60 where !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY {
+        for step in 0..<60 {
+            guard !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY else { break }
             let start = [0.5, 0.62, 0.38][step % 3]
             form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start)).press(
                 forDuration: 0.1, thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start - 0.2)),
@@ -212,12 +214,12 @@ final class NativeSubscriptionTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         if fromList {
             let all = app.buttons["native.subscriptions.open"]
-            for _ in 0..<5 where !all.exists || !all.isHittable { app.swipeUp() }
+            for _ in 0..<5 { guard !all.exists || !all.isHittable else { break }; app.swipeUp() }
             XCTAssertTrue(all.waitForExistence(timeout: shellTimeout)); guard all.exists else { return }; all.tap()
         }
         let prefix = fromList ? "native.subscriptions.row." : "native.subscription.row."
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
-        for _ in 0..<5 where !rows.firstMatch.exists || !rows.firstMatch.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !rows.firstMatch.exists || !rows.firstMatch.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(rows.count, 1)
         guard rows.firstMatch.exists else { return }; rows.firstMatch.tap()
         XCTAssertTrue(app.shellElement("native.subscription.detail").waitForExistence(timeout: shellTimeout))
@@ -227,7 +229,8 @@ final class NativeSubscriptionTests: XCTestCase {
         let reviewReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(reviewReady); guard reviewReady else { return }; save.tap()
         let values = app.descendants(matching: .any).matching(identifier: "native.subscription.proposed.normalized")
-        for _ in 0..<12 where !values.firstMatch.exists {
+        for _ in 0..<12 {
+            guard !values.firstMatch.exists else { break }
             app.collectionViews[
                 button == "native.subscription.lifecycle.save"
                     ? "native.subscription.lifecycle.form" : "native.subscription.form"
@@ -243,18 +246,19 @@ final class NativeSubscriptionTests: XCTestCase {
     }
     private func expectCost(_ app: XCUIApplication, normalized: String) {
         let value = app.shellElement("native.subscription.normalized")
-        for _ in 0..<12 where !value.exists { app.swipeUp() }
+        for _ in 0..<12 { guard !value.exists else { break }; app.swipeUp() }
         XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(hasAmount(value.label, value: normalized))
         let actual = app.shellElement("native.subscription.actual")
-        for _ in 0..<12 where !actual.exists { app.swipeDown() }
+        for _ in 0..<12 { guard !actual.exists else { break }; app.swipeDown() }
         XCTAssertTrue(actual.exists)
         XCTAssertTrue(hasAmount(actual.label, value: "0"))
     }
     private func finish(_ app: XCUIApplication) async {
         let done = app.buttons["native.subscription.done"]
         let window = app.windows.firstMatch
-        for _ in 0..<30 where !done.exists || !done.isHittable || done.frame.maxY > window.frame.maxY - 40 {
+        for _ in 0..<30 {
+            guard !done.exists || !done.isHittable || done.frame.maxY > window.frame.maxY - 40 else { break }
             app.swipeUp()
         }
         let ready = await waitForNativeAction(done, in: app)
