@@ -258,29 +258,29 @@ The app SHALL name the work time of a cost as life time that the person spent, f
 
 ### Requirement: Remaining-time counter
 
-The day count SHALL start from the median at the first available estimate, and restart only when an estimate input or applicable data version changes. It SHALL subtract one per elapsed calendar day down to zero, including across birthdays and restarts. The app SHALL show "about" with the count and the range with its calculation date. The current group estimate and cost share SHALL use the current age. The app SHALL NOT show a timer in hours, minutes, or seconds.
+The day count SHALL start from the median at the first available estimate, and restart only when an estimate input or applicable data version changes. It SHALL subtract one per elapsed calendar day down to zero, including across birthdays and restarts. The app SHALL show "≈" before the count, spoken as "about", and the range with its calculation date. The current group estimate and cost share SHALL use the current age. The app SHALL NOT show a timer in hours, minutes, or seconds.
 
 #### Scenario: Count of days
 
 - **WHEN** a person born in 1990 first saves the profile on 1 July 2026 and the group estimate at that age is 40 years with a range of 30 to 50 years
-- **THEN** the counter shows about 14,610 days
+- **THEN** the counter shows ≈ 14,610 days
 - **AND** the range of 30 to 50 years is next to it with the calculation date of 1 July 2026
 
 #### Scenario: Next day
 
 - **WHEN** the date changes to 2 July 2026 and no input changes
-- **THEN** the counter shows about 14,609 days
+- **THEN** the counter shows ≈ 14,609 days
 
 #### Scenario: Birthday after a restart
 
 - **WHEN** the person opens the app on 1 July 2027 with the same profile and data, one year after the initial count of 14,610 days
-- **THEN** the counter shows about 14,245 days even if the median at the new age is still 40 years
+- **THEN** the counter shows ≈ 14,245 days even if the median at the new age is still 40 years
 - **AND** the cost share uses the group range at the new age
 
 #### Scenario: Revised estimate
 
 - **WHEN** an edit to the profile produces a new median of 20 years
-- **THEN** the counter starts at about 7,305 days on the date of the edit and shows the range for that calculation
+- **THEN** the counter starts at ≈ 7,305 days on the date of the edit and shows the range for that calculation
 
 #### Scenario: Initial day count exhausted
 
@@ -305,7 +305,7 @@ The app SHALL let the person select one default earning basis for a space: one j
 #### Scenario: Select a rate
 
 - **WHEN** a person enters a default rate of 20 for each eligible hour
-- **THEN** a cost of 120 shows 6 hours of life
+- **THEN** a cost of 120 shows 6 hours of life in the life-time unit
 
 #### Scenario: No default basis
 
@@ -319,17 +319,67 @@ The app SHALL let the person select one default earning basis for a space: one j
 
 ### Requirement: Life time in cost views
 
-When the earning basis is available, the app SHALL show the life time spent next to the amount in each cost row and cost detail, and as a total for each period summary. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile.
+When the earning basis is available and the display unit is life time, the app SHALL show the life time in place of the amount in each cost row and in each period summary. The cost detail SHALL show the amount and the life time in both units. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile.
 
 #### Scenario: Period total
 
-- **WHEN** the costs of a month are 4,800 and the earning basis is 20 for each eligible hour
+- **WHEN** the display unit is life time, the costs of a month are 4,800, and the earning basis is 20 for each eligible hour
 - **THEN** the period summary shows 10 days of life
+
+#### Scenario: Cost row in the money unit
+
+- **WHEN** the display unit is money
+- **THEN** the cost row shows the amount and no life time
 
 #### Scenario: Cost row without an earning basis
 
 - **WHEN** the earning basis is unavailable
 - **THEN** the cost row shows the amount with no life time
+
+### Requirement: Display unit switch
+
+The Overview lead SHALL have one switch between the money unit and the life-time unit. The selected unit SHALL apply to the cost amounts on every screen and SHALL stay selected across launches on the device. While the life-time unit is selected, each root screen SHALL show the switch, so that one action returns to the money unit. An amount entry field SHALL always use money.
+
+#### Scenario: Select the life-time unit
+
+- **WHEN** a person selects the life-time unit on Overview and opens Transactions
+- **THEN** each cost row shows its life time
+- **AND** the switch is on the Transactions screen
+
+#### Scenario: Return in one action
+
+- **WHEN** the life-time unit is selected and a person uses the switch on any root screen
+- **THEN** each cost amount shows money again
+
+#### Scenario: Switch without a default earning basis
+
+- **WHEN** a person uses the switch and no default earning basis is selected
+- **THEN** the app opens the selection of the default earning basis
+- **AND** the unit stays money until a basis is selected
+
+### Requirement: Unit switch transition
+
+A change of the display unit SHALL start one effect of light at the switch that covers the whole screen, and each cost value SHALL change its unit as the effect passes it. While the life-time unit is selected, the light behind each root screen SHALL have its own mood, and each value SHALL carry its unit, so that the state is clear with no color.
+
+#### Scenario: State with no color
+
+- **WHEN** the life-time unit is selected and the light is at its lowest strength for Increase Contrast
+- **THEN** each cost value shows a time unit and the switch shows the life-time state
+
+### Requirement: Unit switch fallbacks
+
+With Reduce Motion the values and the light SHALL change with a cross-fade and no moving effect. With Hide amounts the values SHALL stay hidden and the light SHALL stay neutral.
+
+#### Scenario: Reduce Motion
+
+- **WHEN** Reduce Motion is on and a person changes the display unit
+- **THEN** the values and the light change with a cross-fade
+- **AND** no effect moves across the screen
+
+#### Scenario: Hide amounts in the life-time unit
+
+- **WHEN** the life-time unit is selected and a person turns on Hide amounts
+- **THEN** each cost value is hidden and the light has the neutral mood
 
 ### Requirement: Hide amounts in life-time views
 
@@ -343,18 +393,46 @@ Hide amounts SHALL take priority over every financial display rule in this chang
 
 #### Scenario: Reveal the period total
 
-- **WHEN** the person shows amounts again for a period with costs of 4,800 and an earning basis of 20 per hour
+- **WHEN** the display unit is life time and the person shows amounts again for a period with costs of 4,800 and an earning basis of 20 per hour
 - **THEN** the summary displays and speaks 10 days for that period
 
-### Requirement: Reflection before a planned cost
+### Requirement: Life time before a planned cost
 
-When a person checks a planned cost and the earning basis is available, the app SHALL show the life time that the cost represents and one question that asks whether the cost is worth that time. The question SHALL NOT block the cost and SHALL NOT recommend a decision.
+When a person checks a planned cost and the earning basis is available, the app SHALL show the life time that the cost represents, in each display unit. The check SHALL show no question and no recommendation about the cost.
 
 #### Scenario: Check a planned cost
 
 - **WHEN** a person checks a planned cost of 1,440 with an earning basis of 20 for each eligible hour
-- **THEN** the app shows 3 days of life and the question
+- **THEN** the app shows 3 days of life with no question
 - **AND** the person can continue or cancel with no further step
+
+### Requirement: Reflection question
+
+The app SHALL show one question that asks whether the time was worth it only in these places: the period total on Overview, the life-time page of the month review, and the detail of a cost of more than one day of life. The question SHALL follow the life time that it refers to. The app SHALL show no such question in the purchase check, in a widget, or in a reminder.
+
+#### Scenario: Cost of more than one day
+
+- **WHEN** a cost is 600 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 30 hours of life and the question
+
+#### Scenario: Cost of less than one day
+
+- **WHEN** a cost is 120 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 6 hours of life and no question
+
+### Requirement: Day-count block on Overview
+
+When a profile first has an estimate, the app SHALL add the day-count block to the Overview dashboard. The person SHALL be able to hide and reorder the block as each other block, and the app SHALL NOT add it again after the person hides it.
+
+#### Scenario: First estimate
+
+- **WHEN** a person saves a profile that has an estimate
+- **THEN** the Overview dashboard shows the day-count block
+
+#### Scenario: Hidden block
+
+- **WHEN** a person hides the block and then changes the profile
+- **THEN** the block stays hidden
 
 ### Requirement: Opt-in widget and reminder
 
@@ -469,17 +547,17 @@ The app SHALL show the estimated remaining healthy years, and the life-time shar
 
 ### Requirement: Life time by category
 
-When the default earning basis is available, the category report SHALL offer a unit switch between money and life time. In life time the report SHALL show the same categories, period, and order of calculation as in money, and each value SHALL be the category total divided by the earning basis.
+When the display unit is life time, the category report SHALL show the same categories, period, and order of calculation as in money, and each value SHALL be the category total divided by the earning basis.
 
-#### Scenario: Switch the unit
+#### Scenario: Category in the life-time unit
 
-- **WHEN** a category total for a month is 2,400 and the earning basis is 20 for each eligible hour
-- **THEN** the category shows 5 days of life in the life-time unit
+- **WHEN** the display unit is life time, a category total for a month is 2,400, and the earning basis is 20 for each eligible hour
+- **THEN** the category shows 5 days of life
 
-#### Scenario: No earning basis
+#### Scenario: Money unit
 
-- **WHEN** the earning basis is unavailable
-- **THEN** the report offers no unit switch
+- **WHEN** the display unit is money
+- **THEN** the report shows each category total as an amount
 
 ### Requirement: Life time in the month review
 

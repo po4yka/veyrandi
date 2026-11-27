@@ -158,7 +158,7 @@ The owner decided on 2026-11-27 to change the positioning: the app reminds the p
 - Surfaces: each cost row and detail, each period total, a question in the purchase check (F-260), a widget, and a local reminder. The life time in cost views needs only the earning basis; the counter and the share need the profile.
 - The widget and the reminder have separate opt-ins. Each explains that Apple may display the counter and period work-time total on a lock screen or paired device. The app publishes only display values and their dates to each enabled output. A widget marks them privacy sensitive and follows `show-amounts-in-widgets`. The app schedules local reminders for specific dates and refreshes them on relevant input changes. Each total identifies its period and last update.
 - Hide amounts applies before visual and spoken presentation. It covers work-time equivalents, cost shares, rates, conversions and financial independence figures on all screens, including period totals and planned costs. Showing amounts again uses the current calculation.
-- The question before a planned cost states the life time and asks whether the cost is worth it. It does not block and does not advise.
+- The purchase check states the life time with no question. The question "was it worth this time?" appears only after the fact: in the period total on Overview, in the month review, and in the detail of a cost of more than one day of life (owner answers of 2026-11-27, decision 15).
 
 Evidence limits, from the research: no study tested a price shown as life time; the effect of mortality reminders on spending did not replicate (Many Labs 4); no study measured distress from a personal remaining-life number. The effect of this positioning on behaviour and on wellbeing is therefore unknown.
 
@@ -170,14 +170,14 @@ Default earning basis. Today a work-time comparison takes its own price, net ear
 
 | Screen | Addition | Existing anchor |
 | --- | --- | --- |
-| Transactions list | The life time under the amount of an expense, in the short form "6 h" or "1.5 d" | `NativeTransactionRow` has a secondary caption line; `DESIGN.md` section 1 keeps a secondary line that carries a value |
+| Transactions list | In the life-time unit, the life time in place of the amount of an expense, in the short form "6 h" or "1.5 d" | `NativeTransactionRow`; the row keeps one value |
 | Transaction detail | One row with the life time and, from 0.01%, the share; the row opens the calculation | The detail page |
 | Overview lead | The period total as an inline chip of the summary sentence | Section 1: at most one summary sentence for each screen, with optional chips |
 | Overview dashboard | One block with the day count, the range, and the status word Estimate | The modular dashboard: add, hide, reorder |
 | Overview work comparison | The existing block with the life-time wording; its hours bar shows the share | `NativeOverviewInsightSection`, `NativeOverviewHoursBar` |
-| Analytics | The category report with a unit switch between money and life time | `NativeAnalyticsCategoriesPage` |
+| Analytics | The category report follows the display unit | `NativeAnalyticsCategoriesPage` |
 | Month review story | One page with the life time of the month | Story pages (F-049), section 7 |
-| Purchase check | The hours line becomes the life-time line with the question; the financial independence delay is one more line | "Before you buy" in `NativePurchaseCheckLines` has lines for hours, months of saving, and a goal delay |
+| Purchase check | The hours line becomes the life-time line, with no question; the financial independence delay is one more line | "Before you buy" in `NativePurchaseCheckLines` has lines for hours, months of saving, and a goal delay |
 | Converter | Time as one more unit: money to time and time to money | `NativeConverterSheet` |
 | Settings › Privacy › Personal facts | The default earning basis, the profile, the estimate detail with sources, the financial independence inputs, and the output switches | `NativePersonalFactsHub` |
 | First launch | One optional step: country, birth year, life-table choice, earning basis | After "Start with my data" in `NativeFirstLaunchView` |
@@ -187,7 +187,7 @@ Default earning basis. Today a work-time comparison takes its own price, net ear
 Rules from `DESIGN.md` that shape these additions:
 
 - No explaining caption. The block shows the status word Estimate; "a group, not a forecast" is in the detail. Section 1 keeps a status word and moves rule notes to the detail.
-- An estimated figure carries "≈" (section 7). The spec asks for the word "about"; the open question below selects one.
+- An estimated figure carries "≈" (section 7). The counter uses "≈", spoken as "about".
 - One question for each block and one scope for each screen (section 1). The day-count block answers only "how much time probably remains".
 - Hide amounts covers each value, as decision 13 states.
 
@@ -201,12 +201,44 @@ Order of work, so that each stage is usable alone:
 
 Not planned yet: the iPad and Mac layouts of these additions, and the exact visual form of the day-count block and of the row value. Those need a SwiftUI comparison under `.agents/skills/ios-ui-prototype/SKILL.md`.
 
+### 15. The display unit switch
+
+The owner decided on 2026-11-27: the list does not show two values. One switch changes the unit of each cost in the whole app between money and life time. It is in a prominent place on the main screen, it is a unique and visible element with color, Metal animation, and an effect on the whole screen, and one action always returns to money.
+
+The element:
+
+- Place: the Overview lead, next to the period control. It is a floating Liquid Glass control, which section 9 allows for a control. It has two states: the currency sign and an hourglass glyph.
+- While the life-time unit is selected, the same control is on each root screen in the same position. This gives the return in one action from each place.
+- Without a default earning basis, the control opens the selection of the basis. It has no helper text.
+
+The effect, built on what exists (`VeyrandiEffects.metal`, the aurora of the Lumen foundation):
+
+- The color comes from the light, not from new colored surfaces. The aurora has the moods `surplus`, `deficit`, and `neutral` today. The life-time unit adds one mood, `life`, on each root screen. The rule "neutral first" for content color stays.
+- On a change, a ring of light starts at the control and grows to the edges of the screen. Behind the ring the aurora has the new mood. The ring refracts the content a little as it passes, as one layer effect that runs only during the transition.
+- Each cost value changes its unit when the ring reaches it, with a numeric content transition. The current on Overview keeps its threads: the proportions are the same in each unit.
+- The return runs the same effect back to the control.
+- Soft and spring-like, as section 10 requires; about 0.9 seconds; one haptic at the start.
+
+Limits and fallbacks:
+
+- Reduce Motion: a cross-fade of the values and of the light, with no ring.
+- Low Power Mode or no shader support: the same cross-fade.
+- Reduce Transparency and Increase Contrast: the aurora rule of the Lumen foundation applies (40%, or lower for the contrast floor). The state stays clear by the unit on each value and by the control.
+- Hide amounts: the values stay hidden and the aurora stays neutral, as the mood table requires.
+- The `life` mood needs colors that pass `LumenAuroraContrastTests`; `color-tokens.json` owns the values.
+
+What changes unit: each cost amount and each total of costs. Amount entry always uses money. The unit is display state on the device; it is not synced and it does not change a record, an export, or an AI request.
+
+Rules of `DESIGN.md` that this decision changes, each with a decision-log entry: the tone test of section 1 for life-time text; "the other four roots show the neutral mood" in the Lumen foundation; the mood table; and section 10 for a whole-screen effect.
+
 ## Risks / Trade-offs
 
 - [The number looks more exact than it is] → Show a range first, whole years only, with the "group, not you" statement on the same screen.
 - [Distress from a remaining-life counter, a reminder, or life-time wording at each cost] → The profile, the widget, and the reminder are each opt-in; a saved “Show day count in Personal facts” switch controls the in-app count independently of widget and reminder choices; one action deletes the profile. The owner accepts this risk as part of the positioning. The research found no evidence in either direction.
 - [A widget or a notification shows a remaining-life number on the lock screen to other people] → Both outputs start off. Hide amounts and the app lock revoke the published values. The app removes its snapshots and notification requests, clears delivered life-time reminders, and requests a widget reload. A previous render can remain until the system refreshes it. The app cannot recall a value that a person has already seen.
-- [Life-time wording at each cost becomes noise] → Small costs show hours only; the question appears only in the purchase check. A third value in a row can still crowd it; the fallback is one unit switch between money and life time for the list, selected by a SwiftUI comparison.
+- [Life-time wording at each cost becomes noise] → A row shows one value; the unit switch selects it. The question appears only after the fact and only in three places.
+- [A whole-screen shader effect costs frames or battery] → It runs only during the transition; the fallback is a cross-fade. Measure it on a device before release.
+- [A person forgets that the life-time unit is on and misreads a value] → Each value carries its unit, the light has its own mood on each root screen, and the switch is on each root screen.
 - [Health data law can apply even on device] → The owner decided on 2026-11-27 that the app needs no legal review or approval: it is open and gives no medical recommendation. The profile inputs stay on the device. The creation screen explains storage, and each system output explains its display scope at opt-in. The privacy manifest and the App privacy answers are still reviewed, as `AGENTS.md` requires for collected data. The research did not confirm the legal status of on-device-only processing; this risk is accepted.
 - [The UN table for China, India, and other countries with incomplete death registration is a model estimate] → The estimate detail states it; the range is shown first.
 - [The licence notice was read in one WPP data file, not in the life table file itself] → Task 2.4 reads the notice in the life table file before the table is bundled. CC BY 3.0 IGO requires attribution and a statement that the data were adapted.
@@ -234,9 +266,17 @@ Resolved by the owner on 2026-11-27:
 
 Open:
 
-- This change now has six parts. Does the owner want one change, or separate changes for the rate, the delay, and healthy years? The tasks are grouped so that each part can be split out.
 - Which ages does Eurostat `hlth_hlye` give, and is a healthy-years value possible for other ages? Task 2.7 answers this.
-- `DESIGN.md` section 1 sets the tone as "curious and lively" and says that an insight "uses no judging word"; section 2 says that copy does not present an estimate as certainty. The positioning of decision 13 conflicts with the tone rule. Which text replaces it?
-- The question before a planned cost ("is it worth this time?") is close to a judging sentence. Does the owner keep the question, or state only the life time with the two actions?
-- Does the counter show "≈" as section 7 requires for an estimated figure, or the word "about" as the spec states now?
-- Does the row show the amount and the life time together, or does one unit switch change the whole list?
+- Do income amounts and account balances also change unit? In the life-time unit an income is time that the person worked, and a balance is time that the person has stored. Recommended: all amounts in the reporting currency, so that the app has one rule. The spec covers only costs until the owner answers.
+- Which colors does the `life` mood use? This needs a SwiftUI comparison on the light and dark page.
+- Do the widgets follow the display unit, or do they stay in money except for the day-count widget?
+
+Resolved by the owner on 2026-11-27 (second round):
+
+- Tone: direct challenge. The app addresses the person and can ask whether the time was worth it.
+- Purchase check: the life time only, with no question.
+- The question appears in the period total on Overview, in the month review, and in the detail of a cost of more than one day of life.
+- Counter: "≈".
+- List: one display unit switch for the whole app, as decision 15 describes.
+- Day-count block: added to Overview when the profile first has an estimate.
+- Change structure: split by stage into separate changes. Task 1.5 does the split.
