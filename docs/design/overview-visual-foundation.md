@@ -5,8 +5,9 @@ Overview root, and replaced its first edition with the second edition
 ("Halo") on the same day. On 2026-11-22 the owner extended it to each screen;
 [DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light) owns the
 three surface layers. The five root screens and the Places report show the
-layers now. Each other screen keeps its system surface until stage 2
-([stage boundary](spec/09-visual-system.md#stage-boundary)).
+layers. Since stage 2, each pushed page, sheet, form, and edge bar and the
+Settings cover show them too; the parts that are not built are in the
+[stage boundary](spec/09-visual-system.md#stage-boundary).
 This brief replaces the "no gradients" rule of DESIGN.md section 9 for the
 surfaces that it names. The gradient is not decoration: it encodes the state
 of the month.
@@ -30,8 +31,7 @@ data is the light:
 - The **aurora** is a set of slow, soft curtains of color behind the page. On the Overview
   root its color tells the state of the month before the person reads a
   number. The other four roots show it in the neutral mood (owner decision
-  2026-11-18), and so does each pushed page from stage 2 (owner decision
-  2026-11-22).
+  2026-11-18), and so does each pushed page (owner decision 2026-11-22).
 - The **current** is the one bright object on the screen (owner decision
   2026-11-18; it replaces the arc). It shows the cash flow as 24 fine threads
   of light, the rays of the aurora. The current is the larger of the income
@@ -194,7 +194,7 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   **Owner decisions (2026-11-23):** the loop also runs on a pushed page. It stops
   while a sheet is open above the page and continues from the same frame when
   the sheet closes. `LumenLoop` holds the time of the loop; `LumenPageBackdrop`
-  holds the conditions. No pushed page shows the light until its stage 2 slice.
+  holds the conditions.
 - The hero current is the second loop: it flows (owner decision 2026-11-18).
   This is an exception to the rule of DESIGN.md section 10 against loops and
   moving chart marks, for this mark only. A slow wave moves through the
@@ -279,6 +279,7 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | `LumenRootBackdrop` (in `rootChrome`), `LumenBackdrop` | The light: the aurora behind a root |
 | `lumenPage()` | The page color and the neutral light behind a pushed page or the Settings cover. In a sheet it shows no light and no page color: the page finds the presentation of its view controller, so a page that a sheet also shows needs no second modifier |
 | `LumenForm`, `LumenList` | A form or a list on the veil: the sections use `lumenListRows`, and the container uses `lumenPage()`. Use them for each form and list of a pushed page, the Settings cover, and a sheet |
+| `lumenSplitPage()` | One neutral light behind a whole iPad split view; its columns draw no light of their own |
 | `lumenSheet()` | A sheet with no light, for a list that states its rows itself: it removes the opaque background of a form or a list |
 | `lumenCard(padding:hue:)` | A veil card with the lit edge; `hue` adds the wash |
 | `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column. A section header and a section footer get the secondary ink |
@@ -289,6 +290,7 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | `lumenFloating(cornerRadius:)`, `lumenFloating(in:)` | Liquid Glass behind an element that floats; put no glass control on it |
 | `lumenFloating(_:)` with `LumenFloatingForm` | The form of a custom glass element: `.line` is a capsule, and `.block` is a rounded rectangle with the row radius |
 | `LumenFloatingGroup` | One glass container for floating elements that are adjacent |
+| `lumenPrimaryAction()` | The system glass button style of the one primary action, docked at the bottom of a sheet or a page |
 | `Lumen.tile(_:in:)`, `LumenTile` | The tile of an identity color on a card or a veil: the opaque card color with the color mixed in at the tile mix |
 | `Lumen.track(_:in:)`, `LumenTrack` | The track of a bar or a ring on a card or a veil: the opaque card color with the chart ink mixed in at the track opacity |
 | `lumenEntrance()` | The scroll entrance of a card |

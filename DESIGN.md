@@ -92,9 +92,8 @@ uses the lead sheet now.
 uncluttered. Each screen has three layers: the light behind the page, a
 translucent veil for content, and Liquid Glass for controls and each element that
 floats. [Section 9](docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
-owns the rules. The five root screens and the Places report show the layers now.
-Each other screen keeps its system surface until stage 2
-([stage boundary](docs/design/spec/09-visual-system.md#stage-boundary)).
+owns the rules. Each screen shows the layers; the parts that are not built are in
+the [stage boundary](docs/design/spec/09-visual-system.md#stage-boundary).
 
 **Owner decision (2026-11-22, Lumen wins):** where the
 [Lumen foundation](docs/design/overview-visual-foundation.md) and sections 2, 9,
