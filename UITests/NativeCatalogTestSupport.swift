@@ -156,7 +156,7 @@ extension XCTestCase {
                 distance = (searchUpward ? 1 : -1) * viewport.height * 0.4
             }
             let window = tree?.all(.window).first?.frame ?? app.windows.firstMatch.frame
-            guard let blocked = corePressBlockers(in: app, viewport: viewport, tree: tree) else {
+            guard let blocked = corePressBlockers(in: app, viewport: viewport) else {
                 pressFailure = "no scroll container under viewport \(viewport) takes touches"
                 break
             }
@@ -199,28 +199,20 @@ extension XCTestCase {
                 + "navigation bars: \(app.navigationBarFacts); \(pressFailure)")
     }
 
-    private func corePressBlockers(in app: XCUIApplication, viewport: CGRect, tree: NativeAXNode?) -> [CGRect]? {
-        guard let tree else { return nil }
-        let containers: [(node: NativeAXNode, element: XCUIElement)] = [
-            XCUIElement.ElementType.collectionView, .scrollView,
-        ].flatMap { type in
-            tree.all(type).enumerated().map { ($1, app.descendants(matching: type).element(boundBy: $0)) }
+    private func corePressBlockers(in app: XCUIApplication, viewport: CGRect) -> [CGRect]? {
+        let containers = app.collectionViews.allElementsBoundByIndex + app.scrollViews.allElementsBoundByIndex
+        let candidates = containers.filter { container in
+            container.frame.intersects(viewport)
+                && (container.isHittable
+                    || (container.buttons.allElementsBoundByIndex + container.switches.allElementsBoundByIndex
+                        + container.cells.allElementsBoundByIndex)
+                        .contains { $0.frame.intersects(viewport) && $0.isHittable })
         }
-        let ranked = containers.enumerated().filter { $0.element.node.frame.intersects(viewport) }.sorted {
-            let left = $0.element.node.frame.intersection(viewport).height
-            let right = $1.element.node.frame.intersection(viewport).height
-            return left != right ? left > right : $0.offset > $1.offset
-        }.map(\.element)
-        func takesTouches(_ container: (node: NativeAXNode, element: XCUIElement)) -> Bool {
-            if container.element.isHittable { return true }
-            return [XCUIElement.ElementType.button, .switch, .cell].contains { type in
-                container.node.all(type).enumerated().contains { index, child in
-                    child.frame.intersects(viewport)
-                        && container.element.descendants(matching: type).element(boundBy: index).isHittable
-                }
-            }
-        }
-        guard let container = ranked.first(where: takesTouches)?.element, let snapshot = try? container.snapshot()
+        guard
+            let container = candidates.max(by: {
+                $0.frame.intersection(viewport).height < $1.frame.intersection(viewport).height
+            }),
+            let snapshot = try? container.snapshot()
         else { return nil }
         let interactive: Set<XCUIElement.ElementType> = [
             .button, .switch, .toggle, .textField, .secureTextField, .textView, .picker, .pickerWheel, .slider,
