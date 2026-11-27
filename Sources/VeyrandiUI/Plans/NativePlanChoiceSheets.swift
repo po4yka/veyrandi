@@ -284,9 +284,8 @@
                 .onDelete { receipts.remove(atOffsets: $0) }
                 TextField(text: $receiptName) { Text.shell("Name") }
                     .accessibilityIdentifier("native.plan.scenario.receipt.name")
-                TextField(text: $receiptAmount) { Text.shell("Amount") }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.plan.scenario.receipt.amount")
+                NativeLifeAmountField(
+                    title: "Amount", text: $receiptAmount, identifier: "native.plan.scenario.receipt.amount")
                 DatePicker(selection: receiptDate, displayedComponents: .date) { Text.shell("Date") }
                 Button {
                     addReceipt()
