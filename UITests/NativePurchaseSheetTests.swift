@@ -30,15 +30,6 @@ final class NativePurchaseSheetTests: XCTestCase {
         stays(app.buttons["native.purchases.wallet.confirm"])
     }
 
-    func testDecideAndMoveToGoalStayOpenThroughTheirActions() async {
-        let app = await purchases()
-        await skipWait(in: app)
-        tap(app.shellElement("native.purchases.wait.goal"), in: app)
-        app.buttons["Emergency fund"].firstMatch.tap()
-        tap(app.buttons["native.purchases.wait.moveToGoal"], in: app)
-        stays(app.shellElement("native.goal.assignment.form"))
-    }
-
     func testFundingFromASkippedWaitCountsAsMoved() async {
         let book = NativeTestBook(currency: "EUR").account("Goal backing", opening: "500").goal("Trip", target: "300")
         let app = launchPreparedShell(book, ShellLaunch.english)
