@@ -21,7 +21,7 @@
     },
     "ios-build-test": {
       "files_sha256": {
-        "SKILL.md": "bc458c055ebcb4f6ad7bb6870814ea80972dfd2011907af8e4d4a74f8cbb147a",
+        "SKILL.md": "29279e5c7254e760becfbd58208fd78fb5f427d9f6f5304b98f86219d69647ff",
         "references/native-ui-quality.md": "75101ad33509ff09b8ed06df8ed33f553c4e5f5fe05757d28a81ccc4b9f1bade",
         "references/swift-boundaries.md": "d566c8a7cbed1f86252a64975ab3f14e5c6d7ca7574e1072a95c7b53e9b69b84"
       },
@@ -30,7 +30,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "29b2239060c93e1901da303dd406f38a3dfb7038018ae5eeccad6cb20154e101"
+      "tree_sha256": "9bbf416d1c5fcb53c08161e52d693f35d6d9d98a015ced19317c6f24ebfa8527"
     },
     "ios-motion-design": {
       "files_sha256": {
@@ -573,14 +573,14 @@
     },
     "ipados-adaptive": {
       "files_sha256": {
-        "SKILL.md": "b9e542ce80234962138549eea9c9a4e2bb94477a37b4e5752029d682c733e217"
+        "SKILL.md": "9f19ef9dff795f82158877ac3099acc9b1f5e0ff4cb68253c48311d32612ecec"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "982b7efdf85e2dd4be9ec2b44c01a406436cf032848a2f184e05dca634fdf3c2"
+      "tree_sha256": "679f142c5b4d4716a8545797b8aa9bad932b2c1c3e3c8f5b3086bf675255534e"
     },
     "macos-readiness": {
       "files_sha256": {

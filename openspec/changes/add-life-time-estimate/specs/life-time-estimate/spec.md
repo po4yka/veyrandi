@@ -7,7 +7,8 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 #### Scenario: No profile
 
 - **WHEN** a person has no life-time profile, amounts are visible, and a cost of 120 has an earning basis of 20 per eligible hour
-- **THEN** the cost shows 6 hours of life
+- **THEN** the transaction row shows only 120 in the money unit and only 6 hours in the life-time unit
+- **AND** the transaction detail shows the amount and its 6-hour equivalent in either unit
 - **AND** the remaining-life estimate, counter, and percentage are absent
 - **AND** existing earning-time and saving-time calculations retain their numeric results
 
@@ -32,7 +33,7 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 - **WHEN** a person deletes the life-time profile
 - **THEN** the app removes the profile and its in-app estimate
-- **AND** no in-app screen shows a life-time estimate or a life-time share and both system outputs are revoked
+- **AND** no in-app screen shows a life-time estimate or a life-time share
 
 ### Requirement: Optional profile inputs
 
@@ -93,7 +94,7 @@ The app SHALL calculate the baseline from a bundled life table for the country o
 
 - **WHEN** the profile names a country with no approved bundled table
 - **THEN** the estimate is unavailable with the reason that no approved data covers the country
-- **AND** each cost shows its earning-time equivalent with no life-time share
+- **AND** each cost row follows the selected display unit, and its detail shows the available earning-time equivalent without a share
 
 #### Scenario: No network
 
@@ -216,6 +217,11 @@ When the earning-time equivalent of a cost is available and the estimate is avai
 - **THEN** the work time is 4,383 hours
 - **AND** the life-time share is shown as 1.0% to 1.7%
 
+#### Scenario: Hide a share
+
+- **WHEN** a cost has a calculated life-time share and the person turns on Hide amounts
+- **THEN** neither the display nor VoiceOver reveals the work time or the percentage
+
 #### Scenario: Linked refund
 
 - **WHEN** a linked refund changes the net cost
@@ -244,43 +250,33 @@ When the earning-time equivalent or the estimate is unavailable, the life-time s
 #### Scenario: Estimate unavailable
 
 - **WHEN** the earning-time equivalent is available and the estimate is unavailable
-- **THEN** the cost shows its earning-time equivalent with no life-time share
-
-### Requirement: Life-time wording
-
-The app SHALL name the work time of a cost as life time that the person spent, for example "6 hours of your life". The app SHALL NOT state or imply that a purchase shortens life, that it changes the time of death, or that saving extends life.
-
-#### Scenario: Wording of a cost
-
-- **WHEN** the app shows the work time of a cost in English or in Russian
-- **THEN** the text names it as hours or days of the person's life
-- **AND** the text contains no statement that the purchase reduces the length of life
+- **THEN** the row follows the selected display unit and the detail shows its earning-time equivalent without a share
 
 ### Requirement: Remaining-time counter
 
-The day count SHALL start from the median at the first available estimate, and restart only when an estimate input or applicable data version changes. It SHALL subtract one per elapsed calendar day down to zero, including across birthdays and restarts. The app SHALL show "about" with the count and the range with its calculation date. The current group estimate and cost share SHALL use the current age. The app SHALL NOT show a timer in hours, minutes, or seconds.
+The day count SHALL start from the median at the first available estimate, and restart only when an estimate input or applicable data version changes. It SHALL subtract one per elapsed calendar day down to zero, including across birthdays and restarts. The app SHALL show "≈" before the count, spoken as "about", and the range with its calculation date. The current group estimate and cost share SHALL use the current age. The app SHALL NOT show a timer in hours, minutes, or seconds.
 
 #### Scenario: Count of days
 
 - **WHEN** a person born in 1990 first saves the profile on 1 July 2026 and the group estimate at that age is 40 years with a range of 30 to 50 years
-- **THEN** the counter shows about 14,610 days
+- **THEN** the counter shows ≈ 14,610 days
 - **AND** the range of 30 to 50 years is next to it with the calculation date of 1 July 2026
 
 #### Scenario: Next day
 
 - **WHEN** the date changes to 2 July 2026 and no input changes
-- **THEN** the counter shows about 14,609 days
+- **THEN** the counter shows ≈ 14,609 days
 
 #### Scenario: Birthday after a restart
 
 - **WHEN** the person opens the app on 1 July 2027 with the same profile and data, one year after the initial count of 14,610 days
-- **THEN** the counter shows about 14,245 days even if the median at the new age is still 40 years
+- **THEN** the counter shows ≈ 14,245 days even if the median at the new age is still 40 years
 - **AND** the cost share uses the group range at the new age
 
 #### Scenario: Revised estimate
 
 - **WHEN** an edit to the profile produces a new median of 20 years
-- **THEN** the counter starts at about 7,305 days on the date of the edit and shows the range for that calculation
+- **THEN** the counter starts at ≈ 7,305 days on the date of the edit and shows the range for that calculation
 
 #### Scenario: Initial day count exhausted
 
@@ -289,161 +285,24 @@ The day count SHALL start from the median at the first available estimate, and r
 
 ### Requirement: Day count in Personal facts
 
-Personal facts SHALL show the day count by default when a new profile has an estimate. Its switch SHALL hide the count there and keep the profile, the group estimate and the cost share. The device SHALL retain this choice across launches. The switch SHALL leave widget and reminder settings independent.
+Personal facts SHALL show the day count by default when a new profile has an estimate. Its switch SHALL hide the count there and keep the profile, the group estimate and the cost share. The device SHALL retain this choice across launches.
 
 #### Scenario: Hide and restore the day count
 
 - **WHEN** a person hides the count in Personal facts, closes the app and opens it the next day
 - **THEN** the count is absent from the screen and VoiceOver, and the group estimate and cost share are available
-- **AND** the widget and reminder each follow their own setting
 - **AND** turning the switch on shows the count for today from the original calculation date
 
-### Requirement: Life time in cost views
+### Requirement: Day-count block on Overview
 
-When the earning basis is available, the app SHALL show the life time spent next to the amount in each cost row and cost detail, and as a total for each period summary. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile.
+When a profile first has an estimate, the app SHALL add the day-count block to the Overview dashboard. The person SHALL be able to hide and reorder the block as each other block, and the app SHALL NOT add it again after the person hides it.
 
-#### Scenario: Period total
+#### Scenario: First estimate
 
-- **WHEN** the costs of a month are 4,800 and the earning basis is 20 for each eligible hour
-- **THEN** the period summary shows 10 days of life
+- **WHEN** a person saves a profile that has an estimate
+- **THEN** the Overview dashboard shows the day-count block
 
-#### Scenario: Cost row without an earning basis
+#### Scenario: Hidden block
 
-- **WHEN** the earning basis is unavailable
-- **THEN** the cost row shows the amount with no life time
-
-### Requirement: Hide amounts in life-time views
-
-Hide amounts SHALL take priority over every financial display rule in this change. Before rendering a screen, preview or accessibility element, the app SHALL suppress work hours and days, period totals, cost shares, money and time rates, conversion results, and financial independence figures. The active amount field SHALL use the existing entry privacy rule. The underlying calculation SHALL retain its inputs.
-
-#### Scenario: Hidden purchase with a known hourly rate
-
-- **WHEN** a cost is 120, the earning basis is 20 per hour, and the person turns on Hide amounts
-- **THEN** no cost row, detail, period summary, or planned-cost check displays or speaks the six hours or any equivalent in days or percent
-- **AND** this protection applies with or without a life-time profile
-
-#### Scenario: Reveal the period total
-
-- **WHEN** the person shows amounts again for a period with costs of 4,800 and an earning basis of 20 per hour
-- **THEN** the summary displays and speaks 10 days for that period
-
-### Requirement: Reflection before a planned cost
-
-When a person checks a planned cost and the earning basis is available, the app SHALL show the life time that the cost represents and one question that asks whether the cost is worth that time. The question SHALL NOT block the cost and SHALL NOT recommend a decision.
-
-#### Scenario: Check a planned cost
-
-- **WHEN** a person checks a planned cost of 1,440 with an earning basis of 20 for each eligible hour
-- **THEN** the app shows 3 days of life and the question
-- **AND** the person can continue or cancel with no further step
-
-### Requirement: Opt-in widget and reminder
-
-Each enabled widget or reminder SHALL show the available counter and period work-time total. Each SHALL have a separate opt-in, off by default, that explains these values can appear on a lock screen or paired device. The widget SHALL mark them privacy sensitive. The app SHALL schedule the reminder locally and send no life-time data to a server.
-
-#### Scenario: Enable only the widget
-
-- **WHEN** the person enables only the widget with an available counter and period total
-- **THEN** the widget shows both values for its timeline date and the app schedules no reminder
-
-#### Scenario: Widget before opt-in
-
-- **WHEN** a person adds the widget and has not turned on life-time values for widgets
-- **THEN** the widget shows no counter and no life-time value
-
-#### Scenario: Reminder turned on
-
-- **WHEN** a person turns on the reminder and selects a weekly schedule
-- **THEN** each scheduled notification uses the counter for its delivery date and identifies the period and as-of date of any total
-- **AND** a change to the profile, period costs, or earning basis refreshes the affected future values
-
-### Requirement: Revoke published life-time values
-
-The app SHALL revoke an output when its switch turns off. Hide amounts and the app lock SHALL suppress both outputs. Deleting the profile SHALL turn both off. Widget revocation SHALL clear its published values and request a timeline reload. Reminder revocation SHALL remove owned pending and delivered life-time notifications and their values from the app inbox.
-
-#### Scenario: Hide amounts or lock the app
-
-- **WHEN** either protection activates while both outputs are on
-- **THEN** the next widget render and its accessibility text contain no life-time value
-- **AND** no pending or delivered life-time reminder remains on the source device
-
-#### Scenario: Turn off the reminder
-
-- **WHEN** both outputs are enabled and the person turns off only the reminder
-- **THEN** its pending and delivered reminders are removed and the widget stays enabled
-
-#### Scenario: Profile deleted
-
-- **WHEN** the person deletes the profile after a reminder was delivered and a widget was rendered
-- **THEN** the app clears the snapshot, requests a widget reload and removes its pending and delivered life-time reminders
-- **AND** creating another profile leaves both outputs off
-
-### Requirement: Money and time rate
-
-When the earning basis is available, the app SHALL show the rate between money and work time in both directions: the work time for one unit of the earning currency, and the amount for one hour of work time. The app SHALL convert an entered amount to work time and an entered work time to an amount with this rate. When the earning basis is unavailable, the rate SHALL be unavailable.
-
-#### Scenario: Rate in both directions
-
-- **WHEN** the earning basis is 20 for each eligible hour
-- **THEN** the app shows 3 minutes for one currency unit
-- **AND** the app shows 20 for one hour
-
-#### Scenario: Convert time to an amount
-
-- **WHEN** the earning basis is 20 for each eligible hour and a person enters 90 minutes
-- **THEN** the app shows 30
-
-### Requirement: Financial independence delay
-
-The app SHALL show how long a cost delays financial independence when the person has entered the yearly spending, the yearly saving, the current savings, the withdrawal rate, and the real yearly return. The target SHALL be the yearly spending divided by the withdrawal rate. The delay SHALL be the time to reach the target with the cost minus the time without it. Each scenario at or above its target SHALL have a time of zero. The result SHALL show each assumption next to it.
-
-#### Scenario: One-time cost with zero real return
-
-- **WHEN** the yearly spending is 24,000, the withdrawal rate is 4%, the current savings are 100,000, the yearly saving is 20,000, the real return is 0%, and a one-time cost is 2,000
-- **THEN** the target is 600,000
-- **AND** the delay is 0.1 years
-
-#### Scenario: Cost leaves savings above the target
-
-- **WHEN** both targets are 600,000, savings are 650,000, yearly saving is 20,000, real return is zero, and a one-time cost is 2,000
-- **THEN** both times and the delay are zero
-
-#### Scenario: Cost takes savings below the target
-
-- **WHEN** the same person spends 60,000 once
-- **THEN** the time without the cost is zero and the delay is 0.5 years
-
-#### Scenario: Reachable target at a negative return
-
-- **WHEN** the target is 100, yearly saving is 20, real return is −10%, and a one-time cost reduces savings from 100 to 90
-- **THEN** the delay is about 0.905 years
-
-### Requirement: Unavailable financial independence delay
-
-The delay SHALL be unavailable with a reason when inputs are missing or nonfinite, spending or cost is negative, saving or withdrawal rate is nonpositive, real return is at or below −100%, or either scenario cannot reach its target in finite time.
-
-#### Scenario: Invalid withdrawal rate
-
-- **WHEN** the withdrawal rate is zero
-- **THEN** the delay is unavailable because the target cannot be calculated
-
-#### Scenario: Target reached only in the limit
-
-- **WHEN** savings are zero, yearly saving is 20, real return is −10%, and the target is 200
-- **THEN** the delay is unavailable because savings approach the target without reaching it
-
-#### Scenario: No positive saving
-
-- **WHEN** the yearly saving is zero
-- **THEN** the delay is unavailable
-- **AND** the app creates no goal contribution and no cash allocation
-
-### Requirement: Healthy years
-
-The app SHALL show the estimated remaining healthy years, and the life-time share against them, only when an approved source with recorded reuse terms gives healthy life years for the country, the life-table choice, and the age of the profile, or a recorded method derives them from that source. The healthy years SHALL be shown separately from the remaining life time. In every other case the healthy years SHALL be unavailable and the remaining life time SHALL still be shown.
-
-#### Scenario: Country without an approved healthy-years source
-
-- **WHEN** no approved source gives healthy life years for the profile country
-- **THEN** the healthy years are unavailable with a stated reason
-- **AND** the remaining life time and the life-time share are still shown
+- **WHEN** a person hides the block and then changes the profile
+- **THEN** the block stays hidden

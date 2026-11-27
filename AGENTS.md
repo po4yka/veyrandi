@@ -139,6 +139,10 @@ distribution need an explicit request and access.
 
 Batch related edits, then select checks and reuse passed results under
 `docs/testing.md`. `check.sh` already includes package tests.
+Run Simulator tests by name: `./tools/test-ios.sh ui VeyrandiUITests/Class[/method]`
+for the classes that cover the changed behavior (also `unit`, `e2e`, `snapshot`).
+One UI test takes 1 to 10 minutes, and the complete `ui` lane takes hours, so run
+a lane with no filter, or `all`, only when the owner asks or for release validation.
 Analysis already supplies compilation evidence for the affected targets.
 List Simulators before installation/tests and use a dedicated destination;
 ask before a device action that can affect unrelated work or personal data.
