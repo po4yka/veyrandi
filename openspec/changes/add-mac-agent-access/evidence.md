@@ -1,0 +1,417 @@
+# Evidence
+
+Logs are in `.local-output/add-mac-agent-access/`. The revision is the working tree on `main` at `9fd9b5e9e` plus the uncommitted change of `Mac/VeyrandiMacApp.swift`.
+
+## 1.1 Sandbox spike (2026-11-27)
+
+Outcome: passed for a Debug build with an ad-hoc signature. The app executable, started from a shell, applies its own sandbox and gets the container of the app.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Build | `build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac -configuration Debug -destination 'platform=macOS' -jobs 4 -derivedDataPath .local-output/mac-local VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build` | 0 | BUILD SUCCEEDED | `mac-build-1.log` |
+| Signature | `codesign -d --entitlements - Veyrandi.app` | 0 | `com.apple.security.app-sandbox` true, ad-hoc | not saved |
+| Agent mode | two JSON-RPC lines on stdin of `Veyrandi.app/Contents/MacOS/Veyrandi mcp`, with `VEYRANDI_MAC_TEST_BOOK` set to a new identifier | 0 | stdout: one discover result and one `-32601` error, one line each. stderr: sandbox `dev.po4yka.veyrandi.mac`, home `~/Library/Containers/dev.po4yka.veyrandi.mac/Data`, book store ready. The process exited at end of input | `spike-1.stdout`, `spike-1.stderr`, `spike-1.meta` |
+| No window, no listener | the same process with stdin held open for 8 seconds; `lsappinfo list`, `lsof -nP -p <pid>` | 0 | 0 app entries, 0 listening sockets; exit 0 after stdin closed | `spike-2.stdout`, `spike-2.stderr` |
+| Sandbox denials | `/usr/bin/log show --last 20m` for Sandbox, sandboxd, and kernel messages that name Veyrandi | 0 | 0 deny lines; the kernel logged the ad-hoc signature of the executable | `spike-sandbox-log.txt` |
+| Normal start | `Veyrandi.app/Contents/MacOS/Veyrandi` with no argument on the test book, stopped by its process identifier after 6 seconds | 143 (SIGTERM) | the process stayed alive and `lsappinfo list` held 1 entry for `dev.po4yka.veyrandi.mac` | `gui-1.stdout`, `gui-1.stderr` |
+| Lint | `swiftlint lint --strict --quiet Mac/VeyrandiMacApp.swift`, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict Mac/VeyrandiMacApp.swift` | 0, 0, 0 | no finding | `lint-1.log` |
+
+The spike used a test book of the Debug build, so it made no change to the personal book.
+
+Gaps:
+
+- Not checked: a Release build, a Developer ID or App Store signature, and the hardened runtime.
+- Not checked: Claude Code and Codex as the parent process. The parent here was the shell of an agent session; whether that shell is sandboxed is not known.
+- Not checked: agent mode while the window of the same app is open.
+- The first log query failed because `log` is a zsh builtin; the table holds the second query with `/usr/bin/log`.
+
+## 2. Protocol core (2026-11-27)
+
+Outcome: passed. `NativeAgentServer`, `NativeAgentTool`, and `NativeAgentJSON` are in `Sources/VeyrandiPersistence/Agent`. No tool is registered yet; each tool enters with its own task.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Build | `build-gate -- swift build --jobs 4 --target VeyrandiPersistenceTests` | 0 | Build complete | `persistence-build-2.log` |
+| Tests | `build-gate -- swift test --skip-build --filter NativeAgentServerTests` | 0 | 14 tests in 1 suite passed | `agent-server-tests-2.log` |
+| Lint | `swiftlint lint --strict --quiet` on the four new files, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict` on the four new files | 2, 0, 0 | no finding in the new files; SwiftLint reports one file length finding in `Sources/VeyrandiUI/AI/NativeAISettings.swift`, which this change does not touch | `lint-3.log` |
+
+Scenario map:
+
+| Scenario | Test |
+| --- | --- |
+| Stateless request without a handshake; Tool list on the stateless revision | `aStatelessToolListNeedsNoHandshake` |
+| Legacy handshake | `aLegacyHandshakeServesToolsWithoutModernFields` |
+| Unsupported revision | `anUnsupportedRevisionNamesTheSupportedOnes` |
+| Missing revision in a stateless request | `aRequestWithoutRevisionAndHandshakeFails` |
+| Agent starts the server (reply content only) | `discoverNamesRevisionsCapabilitiesAndInstructions` |
+| Two list requests; Read grant lists the tools | `theToolListIsStableAndFollowsTheLevel` |
+| Annotations (by effect; the real tools follow in their tasks) | `annotationsFollowTheEffectOfATool` |
+| Read grant calls a write tool (the forbidden result) | `aToolAboveTheLevelIsForbiddenAndNotCalled` |
+
+Gaps:
+
+- The first lint run found two findings in `NativeAgentServer.swift` (function length and complexity); the function was split and the build, tests, and lint were repeated. `lint-2.log` holds the first run.
+- The whole-package `swift test` and `./tools/check.sh` were not run: this host has no Metal toolchain.
+- A request is handled to its end before the next line is read, so `notifications/cancelled` is accepted and changes nothing. The test checks that it gets no reply.
+- The grant check is a closure of the host in this group. The token, the levels of a grant, and the refusal reasons follow in group 3.
+
+## 3. Grants (2026-11-27)
+
+Outcome: passed. The grant model holds the propose and edit levels, a book, and the last request time; `NativeAgentAccess` checks the token on each request.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Build | `build-gate -- swift build --jobs 4 --target VeyrandiPersistenceTests`, then the same for `VeyrandiApplicationTests` | 0, 0 | Build complete | `persistence-build-3.log`, `application-build-1.log` |
+| Tests | `build-gate -- swift test --skip-build --filter "NativeAgentAccessTests\|NativeAgentServerTests\|NativePersonalAPITests"` | 0 | 23 tests in 3 suites passed (14, 5, 4) | `grant-tests-1.log` |
+| Lint | `swiftlint lint --strict --quiet`, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict` on the four changed Swift files | 2, 0, 0 | no finding in the changed files; the same finding in `NativeAISettings.swift` as in group 2 | `lint-4.log` |
+| iPhone page | `git diff --stat -- Sources/VeyrandiUI/Automation/NativePersonalAPIPage.swift` | 0 | no change | not saved |
+| Documents | `git diff --check -- docs` and a manual read of the five changed documents against the spec | 0 | no whitespace finding | not saved |
+
+Scenario map:
+
+| Scenario | Test |
+| --- | --- |
+| Valid token | `eachGrantLevelGivesItsAgentLevel` |
+| Absent token; Grant expires between two requests | `anAbsentUnknownExpiredOrRevokedTokenIsRefusedWithItsReason` |
+| Revoked grant; Revoke during agent requests | `aRevocationDuringAgentRequestsStays` |
+| Last request time (the stored time; the page follows in 9.2) | `eachRequestRecordsItsTimeAndLeavesTheGrantFileAlone` |
+| A grant reaches one book (the refusal; the hosts follow in 8.1 and 9.1) | `aGrantOfAnotherBookOrOfNoBookIsRefused` |
+
+Gaps:
+
+- `VeyrandiUI` and the iPhone app were not compiled on this host. `NativePersonalAPIPage` calls `issue` without the new `book` argument, which has a default value.
+- The documents describe decisions; agent mode in the Mac app is still the spike stub of task 1.1, and the security document marks the agent paragraph as in work.
+
+## 4. Read tools (2026-11-27)
+
+Outcome: passed. Six read tools are registered: `overview`, `search_records`, `list`, `get`, `report`, and `parse_text`.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Build | `build-gate -- swift build --jobs 4 --target VeyrandiPersistenceTests` | 0 | Build complete | `persistence-build-9.log` |
+| Tests | `build-gate -- swift test --skip-build --filter "NativeAgent"` | 0 | 34 tests in 4 suites passed | `read-group-tests-final.log` |
+| Lint | `swiftlint lint --strict --quiet`, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict` on each agent source and test file | 2, 0, 0 | no finding in the agent files; the same finding in `NativeAISettings.swift` as before | `lint-9.log` |
+
+Scenario map (`agent-access`):
+
+| Scenario | Test |
+| --- | --- |
+| Summary of an empty book | `theOverviewOfAnEmptyBookHoldsNoAccountAndNoBalance` |
+| Read tools return exact book data (balances) | `theOverviewGivesExactBalancesAsDecimalStrings` |
+| Record search by date range | `aSearchByDateRangeReturnsOnlyRecordsOfThatRange` |
+| Record search with no match | `aSearchFiltersByCategoryAccountAndText` |
+| Search over the default page; Book changes between two pages | `aSearchPagesWithACursorThatSurvivesABookChange` (60 records, not 450) |
+| Limit over the maximum | `invalidSearchArgumentsNameTheirField` |
+| Unknown identifier | `anUnknownIdentifierOrKindIsAnInvalidCallThatNamesIt` |
+| Grant data is not readable (kinds outside the list are refused) | `anUnknownIdentifierOrKindIsAnInvalidCallThatNamesIt`, `listAndGetReturnCanonicalEntitiesWithIdentifierAndRevision` |
+| Spending by category | `aReportGivesTheTotalsOfThePeriodByCategoryAndAccount`, with totals worked out by hand |
+| Total not available | `aPeriodWithAnAbsentRateHoldsNoCombinedTotalAndStatesTheReason` |
+| Note that reads as an instruction | `recordTextIsOnlyTheValueOfADataField` |
+| Read grant lists the tools | `theReadLevelListsEveryReadTool` |
+
+Each tool result in these tests is checked against the output schema of its tool with a small schema check in the fixture (type, required, properties, items).
+
+Gaps:
+
+- Three intermediate runs failed and were repeated after a fix: a line length and a `String(decoding:)` lint finding, a nested `#require` that did not compile, and a typed-throws error in `parse_text`. One test run in between used the binary of the earlier build and is not counted; `read-tools-tests-2.log` holds it.
+- The paging test uses 60 records with the default page and a page of 25. The spec scenario names 450 records.
+- `report` takes the reporting currency from the agent and passes no rate list, because the Mac app has no rate source. A period in two currencies gives no total.
+- `list` does not page. A book with many entities of one kind returns them in one reply.
+- `list` and `get` encode the whole book for each call. A large book makes these calls slower; no measurement was made.
+
+## 5. Write tools, first part (2026-11-27)
+
+Outcome: task 5.1 passed. `add_records`, `update_records`, `trash_records`, and `restore` commit through the app builders. Tasks 5.2 to 5.6 are open.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Build | `build-gate -- swift build --jobs 4 --target VeyrandiPersistenceTests` | 0 | Build complete | `persistence-build-16.log` |
+| Tests | `build-gate -- swift test --skip-build --filter "NativeAgent"` | 0 | 45 tests in 5 suites passed | `write-group-tests-final.log` |
+| Lint | `swiftlint lint --strict --quiet`, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict` on each agent source and test file | 2, 0, 0 | no finding in the agent files; the same finding in `NativeAISettings.swift` as before | `lint-12.log` |
+
+Scenario map (`agent-access`):
+
+| Scenario | Test |
+| --- | --- |
+| Add an expense; Agent commits with a reason | `anAddedExpenseIsInTheBookWithItsGrantAndReason` |
+| Invalid amount text; Account without the currency; Transfer between two currencies | `invalidRowsNameTheirRowAndFieldAndAddNothing` |
+| Category change on a split record | `aCategoryChangeOnASplitRecordFailsAndChangesNoRecordOfTheCall` |
+| Change of a record in the trash; Trash and restore | `trashedRecordsLeaveTheSearchAndComeBackWithTheirValues` |
+| Preview of an add; Preview of an invalid call | `aPreviewShowsTheResultAndChangesNothing` |
+| Request sent again; Identifier used for a different input | `aRepeatedWriteChangesNothingAndADifferentInputConflicts` |
+| Entity changed in the Mac window; Unrelated change in the Mac window | `aCategoryChangeNeedsTheCurrentRevisionOfEachRecord` (the second writer is the same server, not a window) |
+| Statement imported two times; Intended duplicate; Permission for one row only | `likelyDuplicatesStopAnAddUnlessARowAllowsIt` |
+| Write rate; Call over the entity limit | `aCallOverALimitFailsAndNamesTheLimit` |
+| Read grant calls a write tool | `aGrantBelowTheEditLevelCannotWrite` |
+
+Unfinished states, marked so that they do not read as done:
+
+- Refusal only: a write under a propose grant, and a change of more than 20 entities under an edit grant. Both fail today; task 6.1 adds the proposal that the spec requires.
+- Task 5.2: `apply` is not written.
+- Task 5.3: no test for a purged identifier and none for two processes.
+- Task 5.4: the duplicate check does not cover transfers, because `NativeEntryDuplicate.match` skips them.
+- Task 5.5: the limit of 50 waiting proposals waits for the proposal store.
+- Task 5.6: a record that an agent created holds no mark yet.
+
+Gaps:
+
+- Intermediate failures that were fixed and repeated: a missing import, a transfer between two currencies that needed the rate basis of the app, and a closure layout lint finding. `write-tools-tests-1.log` holds the failed run.
+- `update_records` changes the category, the tags, or the account unit. It does not change a date, an amount, or a note.
+- The 500-row limit is checked on the row count before the build; the test sends 501 rows.
+
+## 5 and 6. Proposals and apply (2026-11-27)
+
+Outcome: tasks 5.2, 5.5, and 6.1 passed. A write under a propose grant, and a change of more than 20 entities under an edit grant, now becomes a proposal. The two refusal-only states of the earlier section are gone.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Build | `build-gate -- swift build --jobs 4 --target VeyrandiPersistenceTests` | 0 | Build complete | `persistence-build-22.log` |
+| Tests | `build-gate -- swift test --skip-build --filter "NativeAgent"` | 0 | 58 tests in 7 suites passed | `agent-tests-final-3.log` |
+| Lint | `swiftlint lint --strict --quiet`, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict` on each agent file and the two changed core files | 2, 0, 0 | no finding in these files; the same finding in `NativeAISettings.swift` as before | `lint-15.log` |
+
+Scenario map (`agent-access`):
+
+| Scenario | Test |
+| --- | --- |
+| Propose grant adds a record; Proposal sent again | `aWriteUnderAProposeGrantWaitsForReviewAndChangesNoBook` |
+| Edit grant changes 20 records; Edit grant changes 21 records | `anEditGrantCommitsTwentyEntitiesAndProposesTwentyOne` (with added records, not a category change) |
+| Approve; Agent reads the state | `anApprovedProposalIsInTheBookWithItsGrantAndTheAgentReadsItsState` |
+| Reject | `aRejectedProposalLeavesTheBookAndTheAgentReadsItsState` |
+| Record changed before the review; Unrelated change before the review | `aProposalIsOutdatedWhenItsRecordChangedAndStaysValidAfterAnUnrelatedChange` |
+| Waiting proposals | `aGrantHoldsAtMostFiftyWaitingProposals` |
+| Grant revoked with waiting proposals (the store part) | `resolvedProposalsLeaveAfterSevenDaysAndARevokedGrantRejectsItsWaitingOnes` |
+| Save a category and a tag | `applySavesANewEntityAndChangesAnExistingOneWithItsRevision` |
+| Review-bound operation | `eachOperationKindIsEitherForApplyOrRefusedByName` |
+| One invalid operation in a list | `oneInvalidOperationStopsEveryOperationOfTheCall` |
+| Entity of another book | `applyRefusesAnEntityOfAnotherBook` |
+| Read grant calls a write tool | `aReadGrantCannotWrite` |
+
+Changes outside the agent folder:
+
+- `LedgerCommandOperation.directTarget`, `LedgerBook.commandTargets(_:)`, and `LedgerBook.metadata(for:)` in `VeyrandiCore` are now public. The code of the three is unchanged.
+- The spec scenario for apply names a category and a tag. It named a budget before; no test builds a budget.
+
+Open:
+
+- Task 5.3: no test for a purged identifier and none for two processes.
+- Task 5.4: the duplicate check does not cover transfers.
+- Task 5.6: a record that an agent created holds no mark yet.
+- The review of a proposal has no screen yet. `NativeAgentProposalReview` gives the preview, the approval, and the outdated state for task 9.3.
+- `apply` was tested with categories, a tag, and a record. The other 19 kinds were tested only for their accept or reject class, with a value that is not valid.
+
+## 8. Command-line host and live check with Claude Code (2026-11-27)
+
+Outcome: tasks 8.1 and 8.2 passed. Task 8.3 is half done: Claude Code passed, Codex was not run. The live check used a synthetic book in the session scratchpad and no setting of the person changed.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Build | `build-gate -- swift build --jobs 4 --target VeyrandiCLITests`, then `--product veyrandi` | 0, 0 | Build complete | `cli-tests-build-2.log` |
+| Tests | `build-gate -- swift test --skip-build --filter "VeyrandiCLI\|NativeAgent\|NativePersonalAPITests"` | 0 | 73 tests passed: 58 agent, 11 command-line, 4 grant | `host-tests-final.log` |
+| Lint | `swiftlint lint --strict --quiet`, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict` on the four command-line and guidance files | 2, 0, 0 | no finding in these files after one fix (a tuple of four members); the same finding in `NativeAISettings.swift` as before | `lint-16.log` |
+| Skill integrity | `python3 tools/verify-skills.py` | 0 | Verified 44 skills | not saved |
+| Seed through `apply` | one `apply` call with an account, a unit, and an opening, then `overview`, on stdin of `veyrandi mcp` | 0 | committed; balance 500 EUR, basis anchored | `live/seed.jsonl`, `live/seed.out.jsonl` |
+| Claude Code, edit grant | `claude -p ... --mcp-config mcp-edit.json --strict-mcp-config --setting-sources local --tools "" --allowedTools mcp__veyrandi__overview mcp__veyrandi__add_records mcp__veyrandi__search_records --no-session-persistence --output-format json` | 0 | 5 turns. Balance 500, preview status preview with balance 487.5, add status committed, 1 record with amount 12.5 | `live/claude-edit.json`, `live/edit.in.jsonl`, `live/edit.out.jsonl` |
+| Claude Code, propose grant | the same command with `mcp-propose.json` and the `proposals` tool | 0 | 5 turns. Add status proposed, proposal state waiting, 1 record in the book (the earlier one), and the agent told the person that the change waits in the app | `live/claude-propose.json`, `live/propose.in.jsonl`, `live/propose.out.jsonl` |
+
+Facts from the recorded requests of Claude Code 2.1.332:
+
+- It sent `server/discover` first, with revision 2026-07-28 in the request metadata, and no `initialize`.
+- Each later request carried the revision, the client information, and the client capabilities.
+- It declared elicitation with the form and URL modes, and the Tasks extension. It did not declare the Skills extension in this headless run.
+- The server wrote nothing to standard error in both runs.
+
+Scenario map:
+
+| Scenario | Test or check |
+| --- | --- |
+| Agent starts the server; Input closes; Diagnostic text during a request; Failed write (logs) | `theProcessWritesOnlyProtocolLinesAndExitsWhenItsInputCloses` |
+| Two agent processes | `twoAgentProcessesBothAddTheirRecords` |
+| Absent token; a grant of a different book | `aRequestWithoutATokenOrWithAGrantOfAnotherBookIsRefused` |
+| Add an expense through a host | `anAgentWithAnEditGrantAddsARecordThroughTheHost` |
+
+Gaps:
+
+- The first run of the command-line tests waited more than 10 minutes for the shared build gate, which two other sessions held. The tests then passed.
+- Codex 0.172.0 is installed and was not run. A run sends the synthetic book to a second model provider, so it waits for the go-ahead of the owner.
+- The `claude mcp add` line of the skill was not run, because it changes the configuration of the person. The headless run used `--mcp-config` instead.
+- `apply` now has a real run for an account, a unit, and an opening, besides categories, a tag, and a record. The other 16 kinds have no run with a valid value.
+- Task 5.3 has its two-process test. The test for a purged identifier is still open.
+- Task 7.1 has its instructions text. The skill is not written.
+
+## 8.3 Live check with Codex, and the handshake revision (2026-11-27)
+
+Outcome: task 8.3 passed for both clients. Codex ran on the same synthetic book with the go-ahead of the owner. No configuration of the person changed: the run used `--ignore-user-config` and `-c` overrides.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Codex, edit grant | `codex exec --skip-git-repo-check --ephemeral --ignore-user-config -s read-only -C <dir> -c mcp_servers.veyrandi.command=<wrapper> -c mcp_servers.veyrandi.default_tools_approval_mode="approve" "<request>"` | 0 | Balance 487.5, preview status preview with balance 479.1, add status committed, 2 records | `live/codex-edit.out.txt`, `live/codex-edit.log`, `live/codex-edit.in.jsonl`, `live/codex-edit.out.jsonl` (the two record files hold the later recheck) |
+| Codex, propose grant | the same command with the propose wrapper | 0 | Add status proposed, proposal state waiting. Codex searched for the proposed record only and found 0, which is correct | `live/codex-propose.out.txt`, `live/codex-propose.log`, `live/codex-propose.in.jsonl`, `live/codex-propose.out.jsonl` |
+| Build and tests after the handshake change | `build-gate -- swift build` for `VeyrandiPersistenceTests`, `VeyrandiCLITests`, and `veyrandi`, then `build-gate -- swift test --skip-build --filter "VeyrandiCLI\|NativeAgent\|NativePersonalAPITests"` | 0 | 74 tests passed: 59 agent, 11 command-line, 4 grant | `persistence-build-23.log`, `host-tests-final-2.log` |
+| Lint | `swiftlint lint --strict --quiet`, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict` on the server and its test file | 2, 0, 0 | no finding in the two files; the same finding in `NativeAISettings.swift` as before | `lint-17.log` |
+| Codex recheck | one `overview` call through the rebuilt tool | 0 | requested revision 2025-06-18, answered revision 2025-06-18; balance 479.1, 2 records | `live/codex-recheck.out.txt`, `live/codex-recheck.log` |
+
+Facts from the recorded requests of Codex 0.172.0 (model gpt-6.2-sol in this run):
+
+- It sent `initialize` for revision 2025-06-18, then `notifications/initialized`, `tools/list`, and the tool calls, with no request metadata.
+- It declared elicitation with the form and URL modes and one experimental capability of its own.
+- The first run got revision 2025-11-25 in the handshake reply and continued. The server now answers with the requested revision when it is 2025-11-25 or 2025-06-18; the spec requirement and a test hold this.
+- In the non-interactive run the approval mode of the tools was set to approve, so no prompt appeared. The prompts of an interactive Codex session by tool annotation were not observed.
+- The server wrote nothing to standard error.
+
+Scenario map:
+
+| Scenario | Test or check |
+| --- | --- |
+| Legacy handshake; Handshake for an earlier revision | `aLegacyHandshakeServesToolsWithoutModernFields`, `aHandshakeAnswersWithTheRequestedRevisionWhenTheServerHasIt`, and the Codex recheck |
+| Stateless request without a handshake | the Claude Code runs of the section before |
+
+Gaps:
+
+- The approval prompts of both clients in an interactive session were not observed. Both runs were non-interactive with the tools allowed.
+- Each client ran each grant level one time. No run used `update_records`, `trash_records`, `restore`, `apply`, or `report` through a client.
+
+## 9. Mac host and grant page (2026-11-27)
+
+Outcome: written and built, not accepted. Tasks 9.1, 9.2, and 9.4 stay open, because the UI test that checks them did not start. This Mac needs the person to authenticate before a UI test can enable Automation Mode, and nobody answered the system request within its 60 seconds.
+
+What exists:
+
+- Agent mode of the Mac app is the real server. It reads the grant before it opens the book store, serves the book of the grant, and posts a change signal after a commit or a proposal. The spike stub and its diagnostic line are gone.
+- The window has an Agent access panel: the grants of the open book with their level, expiry, and last request; a form with name, level (propose selected), and lifetime; the disclosure statement; the token shown once with one command for Claude Code and one for Codex; and Revoke with a confirmation, which also rejects the waiting proposals of the grant.
+- The window reads the book again on the change signal.
+- 26 strings have a Russian translation in `Mac/Localizable.xcstrings`.
+- `MacUITests/MacAgentAccessTests.swift` checks the whole path: disclosure, default level, edit grant, token and commands, an expense from an agent process, the expense in the journal of the open window, revocation, and the refused request after it.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Project | `python3 tools/verify-project.py --write`, then `python3 tools/verify-project.py` | 0, 0 | Xcode project matches project.yml | not saved |
+| Mac build with tests | `build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac -configuration Debug -destination 'platform=macOS' -jobs 4 -derivedDataPath .local-output/mac-local VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build-for-testing` | 0 | TEST BUILD SUCCEEDED | `mac-build-5.log` |
+| UI test | the same command with `test-without-building -only-testing:VeyrandiMacUITests/MacAgentAccessTests` | 65 | did not start: "Timed out while enabling automation mode" | `mac-agent-ui-1.log` |
+| Automation Mode | `automationmodetool` | 0 | "Automation Mode is disabled. This device requires user authentication to enable Automation Mode." | not saved |
+| Agent mode without a grant | one `tools/list` line on stdin of `Veyrandi.app/Contents/MacOS/Veyrandi mcp` with a new test book, with no token and with an unknown token | 0, 0 | refused with the reasons `token-absent` and `token-unknown`; nothing on standard error | `mac-agent-absent.out`, `mac-agent-unknown.out` |
+| No window, no listener | the same process with stdin held open; `lsappinfo list`, `lsof -nP -p <pid>` | 0 | 0 app entries, 0 listening sockets; exit 0 after stdin closed | not saved |
+| Package tests after the change callback | `build-gate -- swift test --skip-build --filter "VeyrandiCLI\|NativeAgent\|NativePersonalAPITests"` after the three builds | 0 | 74 tests passed | `persistence-build-24.log`, `host-tests-final-3.log` |
+| Lint | `swiftlint lint --strict --quiet`, `python3 tools/swift_comments.py check`, `xcrun swift-format lint --strict` on the Mac files, the UI test, and the two changed agent files | 2, 0, 0 | no finding in these files after two fixes (import order and a long test function); the same finding in `NativeAISettings.swift` as before | `lint-18.log` |
+
+Not verified, because the UI test did not run:
+
+- The panel on screen, its texts, and its accessibility in a running window.
+- An expense of an agent process that appears in the open window (the change signal between two sandboxed processes).
+- Agent mode with a valid grant in the Mac store, a different book in the window, and a deleted book.
+- The revocation through the panel.
+
+Other gaps:
+
+- Three builds failed before the last one: a missing `notify` import, a missing `VeyrandiCore` import, and then the lint findings. The logs `mac-build-2.log` to `mac-build-4.log` hold them.
+- The grant page is a panel of the window, not a Settings scene. design.md and task 9.2 now say so.
+- Task 9.5: the new code uses no required-reason API, and the entitlements and the privacy manifest have no change. The review with the `ios-privacy` skill is not done.
+- The screen text test of DESIGN.md and the `ios-accessibility` and `ios-localization` skills were not applied to the panel yet.
+- The existing Mac UI tests were not run, for the same Automation Mode reason.
+
+## 9. UI test runs with Automation Mode enabled (2026-11-27)
+
+Outcome: not accepted. The person enabled Automation Mode, and the UI test started two times. Both runs failed at the same step. This section first named input from the person as the cause. That reading was wrong: the section after this one gives the probable cause, the keyboard layout.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| UI test, run 2 | `test-without-building -only-testing:VeyrandiMacUITests/MacAgentAccessTests` | 65 | failed after 15.9 s: no `agentMake` button | `mac-agent-ui-2.log` |
+| UI test, run 3, after the level choice was scoped to its pop-up menu | the same command after `build-for-testing` | 65 | failed after 14.0 s at the same step | `mac-build-6.log`, `mac-agent-ui-3.log` |
+
+What the screen recording of run 3 showed:
+
+- At 10.8 s the Agent access panel was on screen with its title, the name field, the level Edit with the text for that level, the expiry choice, the disclosure statement, the disabled Make token button, and Done. The steps before it passed: the disclosure text, the propose level as the default, and the change to Edit.
+- At 11.3 s, while the test typed the grant name, a second Veyrandi window was in front. The test then looked for the button in that window.
+- The account of the test book held text from the clipboard of the person as its name, not the name that the test typed.
+- Both facts fit key presses with the Command key: select all and paste in the name field, and a new window. The person did not make them. The test made them when it typed Latin letters while a different keyboard layout was active.
+
+Handling of the recording:
+
+- The recording showed the whole screen of the person and that clipboard text. The exported frames, the recording, and the three result bundles were deleted. No log and no repository file holds the text.
+- The text is still the name of an account in one throwaway test book in the app container. This session cannot read or delete that folder.
+
+Still not verified: everything in the list of the section before this one.
+
+## 9. UI test runs 4 to 6, and the two causes of the earlier failures (2026-11-27)
+
+Outcome: both UI tests pass in run 6. Task 9.2 is accepted. Tasks 9.1 and 9.4 are accepted in part; the open parts are in the list at the end of this section.
+
+All logs are in `.local-output/add-mac-agent-access/`. The test command is `build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac -configuration Debug -destination 'platform=macOS' -jobs 4 -derivedDataPath .local-output/mac-local VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- test-without-building -only-testing:VeyrandiMacUITests/MacAgentAccessTests`, on the working tree with no commit.
+
+| Check | Exit | Result | Log |
+| --- | --- | --- | --- |
+| Run 4: one test that started the agent process from the test runner | 65 | the grant was made; the agent process ended with status 5 | `mac-agent-ui-4.log` |
+| Run 5: two tests, the agent started by an outside driver | 65 | the first test failed at the Make token button; the second test was skipped | `mac-agent-ui-5.log` |
+| Build with digits as typed text, the flushed handoff line, and the revocation step | 0 | `TEST BUILD SUCCEEDED` | `mac-build-10.log` |
+| Run 6: the same two tests, `TEST_RUNNER_VEYRANDI_AGENT_HANDOFF=1` in the environment of `xcodebuild` | 0 | 2 tests, 0 failures, 49.986 s | `mac-agent-ui-6.log` |
+| Agent request with the token after the revocation in run 6, from a terminal | 0 | error -32600 with the reason `token-revoked`; stderr is empty | `mac-agent-revoked.json`, `mac-agent-revoked.stderr` |
+
+Cause of run 4, a crash of the agent process: the test runner of a sandboxed app is sandboxed. A child that it starts stops in the sandbox initialization (`_libsecinit_appsandbox`) before `main`, with a trace trap. The person saw this as a crash report of Veyrandi. The app in normal use is not affected: the sandbox spike of section 1.1 and both live checks started the agent from a process without App Sandbox. `ENABLE_APP_SANDBOX: "NO"` on the UI test target had no effect and is not in `project.yml`. design.md now holds this limit as a risk.
+
+Probable cause of runs 2, 3, and 5: the Russian keyboard layout was the selected input source (`defaults read com.apple.HIToolbox AppleSelectedInputSources` after run 5). A UI test that types Latin letters under that layout sends key presses with the Command key. This fits each observation: the account name held clipboard text (select all, then paste), a second window opened (new window), the digits of the amount arrived correctly, and run 4 passed this step. No controlled run with each layout was made, so this cause is probable, not proven. The tests now type digits only. Before run 6 the selected layout was ABC, so run 6 does not prove that digits arrive correctly under the Russian layout.
+
+Cause of the skipped test in run 5: `TEST_RUNNER_VEYRANDI_AGENT_HANDOFF=1` was an argument of `xcodebuild`. It must be a variable in the environment of the `xcodebuild` process.
+
+What run 6 proves:
+
+- Grant page: the disclosure statement, the propose level as the default, the text of the edit level, the token with the prefix `vyr_` shown one time, both connect commands, the grant in the list after Done, and the revocation with its confirmation (`testAGrantShowsItsTokenOnceAndCanBeRevoked`).
+- The window follows an agent: a process outside the test runner started `Veyrandi.app/Contents/MacOS/Veyrandi mcp` with the token of the test, read the overview, and added an expense with the note Agent expense. Both calls ended with exit 0 and an empty stderr, and the write returned `committed`. The open window showed the expense in the Journal with no action in the window (`testAnOpenWindowShowsAnExpenseOfAnAgentProcess`).
+- Revocation: after the test revoked the grant in the panel, the same token was refused with `token-revoked`.
+
+Handling of test data:
+
+- The token of run 6 is removed from `mac-agent-ui-6.log`. The grant is revoked, and its book is a throwaway test book.
+- The result bundles of runs 4 and 6 are deleted, because a result bundle can hold a recording of the whole screen. The four window screenshots of run 6 are in `mac-agent-ui-6-shots/`. They show only the app window with synthetic data and two revoked tokens.
+
+Review of the grant page against the screen text test of DESIGN.md section 1, with the screenshots of run 6:
+
+- Each remaining text is a title, a field label, a choice, a state, a value, an action, or a content caption. The level text states the consequence of the choice, and the disclosure statement states a privacy effect.
+- One helper sentence was removed: "Copy a command and run it in a terminal." The token view now states only that the token shows only now.
+
+Review with the `ios-accessibility` skill, from the source and the screenshots:
+
+- The page uses system controls and semantic colors only. The cover of the window hides the page and removes it from accessibility.
+- Done answers the Escape key, and Done of the token view answers the Return key. The revocation is a destructive action with a confirmation.
+- The Copy buttons now hold "Copy" as an input label for Voice Control beside their full spoken label.
+- Not checked: VoiceOver speech, larger text sizes, Increase Contrast, and Reduce Transparency in the running Mac app.
+
+Review with the `ios-localization` skill:
+
+- Each of the 26 new keys has an English and a Russian value with the same placeholders. No value holds an exclamation mark or an emoji. The dates are system formats inside one phrase.
+- The Russian values were read in the catalog. The Russian page was not rendered.
+
+Changes after run 6, compiled in `mac-build-11.log` (exit 0, `TEST BUILD SUCCEEDED`) and not run: the helper sentence is removed, the Copy buttons hold the input label, and the level of the form returns to Propose after a token is made, with a new assertion in the UI test. Automation Mode was disabled again after run 6, and a run needs the authentication of the person.
+
+Open parts:
+
+- Task 9.1: the search while the window shows a different book, and the refusal for a grant of a deleted book. The check for no listening socket was made with a refused token only (section 9, Mac host).
+- Task 9.4: the scenario of a new proposal needs the Review page of task 9.3. The sync test double is not written.
+- Tasks 9.3 and 9.5.
+- The existing Mac UI tests in `MacLedgerWindowTests` were not run after the window changes.
+
+## Checks before publication (2026-11-27)
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Project file with the pinned XcodeGen 2.46.0 | `mise exec -- python3 tools/verify-project.py --write`, then the same command without `--write` | 0 | `Xcode project matches project.yml.` | none |
+| Mac app and UI tests from that project | `build-for-testing` with the arguments of section 9 | 0 | `TEST BUILD SUCCEEDED` | `mac-build-12.log` |
+| SwiftLint on the 38 changed Swift files | `swiftlint lint --strict --quiet <files>` | 0 | no finding | `pr-swiftlint.log` |
+| Format of the same files | `xcrun swift-format lint --strict <files>` | 0 | no finding | `pr-format.log` |
+| Comment check | `python3 tools/swift_comments.py check` | 0 | passed | `pr-comments.log` |
+| Change validation | `./tools/openspec.sh validate add-mac-agent-access --strict --no-interactive` | 0 | valid | none |
+| Package tests of the agent, the command-line host, and the grants, on the last sources | `build-gate -- swift build --jobs 4 --target <target>` for `VeyrandiPersistenceTests`, `VeyrandiCLITests`, and `VeyrandiApplicationTests`, `--product veyrandi`, then `build-gate -- swift test --skip-build --filter "VeyrandiCLI\|NativeAgent\|NativePersonalAPITests"` | 0 | 59, 11, and 4 tests passed: 74. The run is after the review fixes. | `pr-package-tests-2.log` |
+| Skill lock | `python3 tools/verify-skills.py` | 1 | `Skill content differs from lock: ipados-adaptive` | `pr-skills.log` |
+
+Gaps:
+
+- An earlier `--write` used XcodeGen 2.49.0 from Homebrew and added one line to each of the three scheme files. The pinned version removed those lines. The UI tests of run 6 used the project of the earlier version; the project file has the same 52 added lines in both.
+- The skill lock failure is not from this change: commit `a3d1f47b4` changed the `ipados-adaptive` skill without its lock entry. The entry of `veyrandi-cli` holds the hashes of this change.
+- The whole package test suite did not run: it fails on this host for a reason outside this change (no Metal toolchain). CI runs it.
+- The UI tests did not run on the last build.
+
+Independent static review before publication:
+
+- The reviewer read `NativeAgentServer.swift`, `NativeAgentAccess.swift`, `NativeAgentWrite.swift`, and the agent-access spec completely, and parts of `NativePersonalAPI.swift` and the ledger command files. It did not read the other files of the change, and it ran nothing.
+- Fixed: the limit of 500 entities now applies before a preview (the row limits made this case not reachable, so no test changed); an approved proposal counts one time in the write rate; valid JSON that is not an object gets error -32600, with a new expectation in `NativeAgentServerTests`.
+- Not a defect, checked in the code: a stale revision names its record and the current revision in the builders of `NativeAgentRecordWrites.swift` and `NativeAgentApply.swift`; the input digest uses sorted keys; an approved proposal replays from the journal before the proposal state is read.
+- Accepted and not changed: the write rate counts by the grant name in the reason, so two grants with one name share it; the limit of waiting proposals is not atomic between two agent processes of one grant; the grant file has no lock, and one process writes it; an error text can hold the description of a validation error, which holds code text and identifiers and no name or amount of the book; `ping` is served after a handshake only; a request whose use time cannot be recorded is refused.
+- The Mac app was not built again after these three fixes. The package build compiled the changed files.
