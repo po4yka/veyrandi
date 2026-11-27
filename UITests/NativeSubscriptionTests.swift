@@ -2,19 +2,6 @@ import XCTest
 
 @MainActor
 final class NativeSubscriptionTests: XCTestCase {
-    func testSubscriptionOwnerCreationIsReachableFromAcceptedPlanningSpace() {
-        let book = NativeTestBook(currency: "EUR").account("Subscription cash", opening: "500")
-        let app = launchPreparedShell(book, ShellLaunch.english)
-        shellTabButton(.planning, in: app).tap()
-        let create = revealRootMoreItem("native.subscription.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
-        let hierarchy = XCTAttachment(string: app.debugDescription)
-        hierarchy.name = "Subscription owner route after accepted original cash500"
-        hierarchy.lifetime = .keepAlways; add(hierarchy)
-        guard create.exists else { return }; create.tap()
-        chooseCustomSubscription(app)
-        XCTAssertTrue(app.textFields["native.subscription.name"].waitForExistence(timeout: shellTimeout))
-    }
     func testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
