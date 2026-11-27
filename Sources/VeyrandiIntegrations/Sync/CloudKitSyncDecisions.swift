@@ -113,6 +113,9 @@
                     return .unreadable(header: header)
                 }
                 guard let url = asset.fileURL else { throw NativeSyncError.transport }
+                guard let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                    size <= NativeSyncEnvelope.assetLimit
+                else { return .unreadable(header: header) }
                 ciphertext = try Data(contentsOf: url, options: .mappedIfSafe)
             } else if let data = record["sealed"] as? Data, data.count <= NativeSyncEnvelope.inlineLimit {
                 ciphertext = data

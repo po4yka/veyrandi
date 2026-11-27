@@ -14,9 +14,17 @@ struct NativeLocalRegistryBootstrapTests {
         let space = SpaceID()
         let owner = try LocalIdentity(displayName: "Synthetic fresh owner")
         #expect(!FileManager.default.fileExists(atPath: url.path))
+        #expect(throws: LedgerPersistenceError.readOnly) {
+            try SwiftDataLocalDataRegistry(
+                rootURL: root, currentLedgerURL: url, currentSpaceID: space, owner: owner, storageAllowsSave: false)
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: root.path).isEmpty)
         let registry = try SwiftDataLocalDataRegistry(
             rootURL: root, currentLedgerURL: url, currentSpaceID: space, owner: owner)
         let registered = try await registry.read()
+        let reader = try SwiftDataLocalDataRegistry(
+            rootURL: root, currentLedgerURL: url, currentSpaceID: space, owner: owner, storageAllowsSave: false)
+        #expect(try await reader.read() == registered)
         let descriptor = try #require(registered.books.first)
         #expect(registered.books.count == 1)
         #expect(registered.selectedSpaceID == space)

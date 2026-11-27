@@ -100,13 +100,16 @@ public struct NativeSyncHeader: Hashable, Sendable {
 
 public struct NativeSyncEnvelope: Hashable, Sendable {
     public static let inlineLimit = 700_000
+    public static let assetLimit = 64 * 1024 * 1024
     public let header: NativeSyncHeader
     public let sealed: Data
     public let creator: String?
     public let writer: String?
 
     public init(header: NativeSyncHeader, sealed: Data, creator: String? = nil, writer: String? = nil) throws {
-        guard header.format == NativeSyncHeader.format || sealed.count <= Self.inlineLimit else {
+        guard sealed.count <= Self.assetLimit,
+            header.format == NativeSyncHeader.format || sealed.count <= Self.inlineLimit
+        else {
             throw NativeSyncError.damaged
         }
         self.header = header
@@ -142,10 +145,27 @@ public struct NativeSyncCommand: Codable, Hashable, Sendable {
         self.payload = payload
     }
 
-    public static func precedes(_ lhs: Self, _ rhs: Self) -> Bool {
-        (lhs.order, lhs.committedAt, lhs.operationID.uuidString)
-            < (rhs.order, rhs.committedAt, rhs.operationID.uuidString)
+    public struct Position: Comparable, Sendable {
+        public let order: UInt64
+        public let committedAt: Date
+        public let operationID: UUID
+
+        public init(order: UInt64, committedAt: Date, operationID: UUID) {
+            self.order = order
+            self.committedAt = committedAt
+            self.operationID = operationID
+        }
+
+        public static func < (lhs: Self, rhs: Self) -> Bool {
+            if lhs.order != rhs.order { return lhs.order < rhs.order }
+            if lhs.committedAt != rhs.committedAt { return lhs.committedAt < rhs.committedAt }
+            return lhs.operationID.uuidString < rhs.operationID.uuidString
+        }
     }
+
+    public var position: Position { .init(order: order, committedAt: committedAt, operationID: operationID) }
+
+    public static func precedes(_ lhs: Self, _ rhs: Self) -> Bool { lhs.position < rhs.position }
 }
 
 extension NativeSyncCommand: CustomDebugStringConvertible, CustomReflectable {
@@ -205,8 +225,8 @@ public protocol NativeSyncLedger: Sendable {
 public protocol NativeSyncCrypto: Sendable {
     func newKey() throws -> NativeSyncKey
     func newRecoveryKit(spaceID: SpaceID) throws -> NativeSyncRecoveryKit
-    func seal(_ key: NativeSyncKey, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord
-    func open(_ record: NativeSyncKeyRecord, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
+    func seal(_ key: NativeSyncKey, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord
+    func open(_ record: NativeSyncKeyRecord, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
     func seal(_ plaintext: Data, header: NativeSyncHeader, key: NativeSyncKey) throws -> NativeSyncEnvelope
     func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) throws -> Data
 }

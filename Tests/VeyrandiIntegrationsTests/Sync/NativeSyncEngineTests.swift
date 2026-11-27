@@ -380,6 +380,38 @@ extension NativeSyncRelatedTests {
         #expect(!FileManager.default.fileExists(atPath: directory.path))
     }
 
+    @Test func keepingThisDeviceDropsAnAttachmentWhoseBodyIsGoneEverywhere() async throws {
+        let first = try device("owner"), second = try device("owner")
+        defer { first.remove(); second.remove() }
+        let event = try records.expense("7")
+        try await first.commit(records.setup + [.event(event)], at: records.start)
+        let removed = try await populate(first, event: event)
+        let kept = try await documents(first).attachments.add(
+            Data("Synthetic kept payload".utf8), contentType: NativeAttachmentContent.pdf,
+            to: .event(event.id), at: records.start)
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        try await second.engine.join(kit)
+        _ = try await second.engine.sync()
+        let firstDocs = try await documents(first), secondDocs = try await documents(second)
+        try await firstDocs.attachments.remove(removed.id)
+        _ = try await first.engine.sync()
+        let added = try await secondDocs.attachments.add(
+            Data("Synthetic second payload".utf8), contentType: NativeAttachmentContent.pdf,
+            to: .event(event.id), at: records.start.addingTimeInterval(1))
+        var found: NativeRelatedConflict?
+        do { _ = try await second.engine.sync() } catch NativeSyncError.relatedConflict(let conflict) {
+            found = conflict
+        }
+        let conflict = try #require(found)
+        #expect(conflict.object == .attachments)
+        _ = try await second.engine.sync(relatedChoice: .init(conflict: conflict, keepLocal: true))
+        _ = try await first.engine.sync()
+        let expected: Set = [kept, added]
+        #expect(Set(try await secondDocs.attachments.attachments(for: .event(event.id))) == expected)
+        #expect(Set(try await firstDocs.attachments.attachments(for: .event(event.id))) == expected)
+    }
+
     @Test func personalDataCannotMoveToAnotherAccountAfterDisablingSync() async throws {
         let owner = try device("owner")
         defer { owner.remove() }

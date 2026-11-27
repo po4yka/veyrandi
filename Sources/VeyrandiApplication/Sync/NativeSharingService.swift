@@ -78,8 +78,8 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             try await updateDirectory(spaceID) { directory in
                 var complete = grant
                 for (epoch, sealed) in directory.epochs where complete.keys[epoch] == nil {
-                    guard let key = try? services.crypto.open(sealed, with: kit) else { continue }
-                    complete.keys[epoch] = try services.crypto.seal(key, with: secret)
+                    guard let key = try? services.crypto.open(sealed, epoch: epoch, with: kit) else { continue }
+                    complete.keys[epoch] = try services.crypto.seal(key, epoch: epoch, with: secret)
                 }
                 directory.grants[invitationID] = complete
             }
@@ -172,7 +172,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             guard preview.accepted || instant < terms.expiresAt else { throw NativeSharingError.expired }
             guard preview.accepted || terms.role == preview.role else { throw NativeSharingError.mismatch }
             guard let base = grant.keys[1] else { throw NativeSharingError.revoked }
-            let key = try open(base, with: link.secret)
+            let key = try open(base, epoch: 1, with: link.secret)
             try services.access.save(
                 .init(
                     spaceID: link.spaceID, role: preview.role, issuedAt: instant, sharedZone: sharedZone,
@@ -181,7 +181,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                 try await services.keys.save(key, kit: link.secret)
                 for (epoch, record) in grant.keys where epoch > 1 {
                     try await services.keys.saveEpochKey(
-                        try open(record, with: link.secret), epoch: epoch, spaceID: link.spaceID)
+                        try open(record, epoch: epoch, with: link.secret), epoch: epoch, spaceID: link.spaceID)
                 }
                 if try await services.state.read(spaceID: link.spaceID) == nil {
                     try await services.state.save(.init(), spaceID: link.spaceID)
@@ -196,7 +196,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
                 throw error
             }
         } catch {
-            try? await services.authority.leave(spaceID: link.spaceID, sharedZone: sharedZone)
+            if !preview.accepted { try? await services.authority.leave(spaceID: link.spaceID, sharedZone: sharedZone) }
             throw map(error)
         }
     }
@@ -295,18 +295,23 @@ extension NativeSharingService {
         var rotated: (key: NativeSyncKey, epoch: Int)?
         try await updateDirectory(spaceID) { directory in
             for id in removed { directory.grants[id] = nil }
-            for (epoch, key) in known where directory.epochs[epoch] == nil {
-                directory.epochs[epoch] = try services.crypto.seal(key, with: kit)
+            directory.epochs = directory.epochs.filter { epoch, sealed in
+                (try? services.crypto.open(sealed, epoch: epoch, with: kit)) != nil
             }
-            let epoch = (Array(directory.epochs.keys) + [1]).max().map { $0 + 1 } ?? 2
+            for (epoch, key) in known where directory.epochs[epoch] == nil {
+                directory.epochs[epoch] = try services.crypto.seal(key, epoch: epoch, with: kit)
+            }
+            let latest = (Array(directory.epochs.keys) + [1]).max() ?? 1
+            guard latest < Int.max else { throw NativeSyncError.damaged }
+            let epoch = latest + 1
             let key = try services.crypto.newKey()
-            directory.epochs[epoch] = try services.crypto.seal(key, with: kit)
+            directory.epochs[epoch] = try services.crypto.seal(key, epoch: epoch, with: kit)
             for (id, grant) in directory.grants {
                 guard let opened = openOwnerPart(grant, id: id, kit: kit) else {
                     directory.grants[id] = nil
                     continue
                 }
-                directory.grants[id]?.keys[epoch] = try services.crypto.seal(key, with: opened.secret)
+                directory.grants[id]?.keys[epoch] = try services.crypto.seal(key, epoch: epoch, with: opened.secret)
             }
             rotated = (key, epoch)
         }
@@ -323,7 +328,7 @@ extension NativeSharingService {
         else { return }
         let known = try await services.keys.epochKeys(spaceID: spaceID)
         for (epoch, record) in directory.epochs where known[epoch] == nil {
-            guard let key = try? services.crypto.open(record, with: kit) else { continue }
+            guard let key = try? services.crypto.open(record, epoch: epoch, with: kit) else { continue }
             try await services.keys.saveEpochKey(key, epoch: epoch, spaceID: spaceID)
         }
     }
@@ -335,7 +340,7 @@ extension NativeSharingService {
         else { return }
         let known = try await services.keys.epochKeys(spaceID: record.spaceID)
         for (epoch, sealed) in grant.keys where epoch > 1 && known[epoch] == nil {
-            guard let key = try? services.crypto.open(sealed, with: secret) else { continue }
+            guard let key = try? services.crypto.open(sealed, epoch: epoch, with: secret) else { continue }
             try await services.keys.saveEpochKey(key, epoch: epoch, spaceID: record.spaceID)
         }
     }
@@ -346,9 +351,9 @@ extension NativeSharingService {
         role: NativeSpaceRole, expiresAt: Date, spaceID: SpaceID
     ) async throws -> NativeShareGrant {
         guard let base = try await services.keys.key(spaceID: spaceID) else { throw NativeSharingError.syncRequired }
-        var keys = [1: try services.crypto.seal(base, with: secret)]
+        var keys = [1: try services.crypto.seal(base, epoch: 1, with: secret)]
         for (epoch, key) in try await services.keys.epochKeys(spaceID: spaceID) {
-            keys[epoch] = try services.crypto.seal(key, with: secret)
+            keys[epoch] = try services.crypto.seal(key, epoch: epoch, with: secret)
         }
         let terms = try JSONEncoder().encode(Terms(role: role, expiresAt: expiresAt.timeIntervalSince1970))
         let sealedTerms = try services.crypto.seal(

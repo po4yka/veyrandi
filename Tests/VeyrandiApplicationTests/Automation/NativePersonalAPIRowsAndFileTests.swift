@@ -19,6 +19,19 @@ struct NativePersonalAPIRowsAndFileTests {
         #expect(text.contains("Food"))
     }
 
+    @Test("The grant file stays out of device backups")
+    func grantFileIsExcludedFromBackup() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = NativePersonalAPIStore(url: url)
+        let issued = try store.issue(name: "Shortcut", scope: .read, lifetime: .days(1), at: Date())
+        #expect(try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        try store.revoke(issued.grant.id, at: Date())
+        var reread = url
+        reread.removeCachedResourceValue(forKey: .isExcludedFromBackupKey)
+        #expect(try reread.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+    }
+
     @Test("A grant file that cannot be read is not replaced")
     func unreadableFileStays() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString).json")

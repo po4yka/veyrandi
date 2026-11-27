@@ -77,9 +77,7 @@
                 } label: {
                     Text.shell("Stage type")
                 }
-                TextField(text: $amount) { Text.shell("Amount") }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.plan.stage.amount")
+                NativeLifeAmountField(title: "Amount", text: $amount, identifier: "native.plan.stage.amount")
                 if plan.stages.isEmpty || plan.stages == [stage].compactMap({ $0 }) {
                     NativePlanCurrencyPicker(selection: $currency, extra: currency)
                 }

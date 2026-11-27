@@ -15,20 +15,23 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
         try .init(spaceID: spaceID, code: SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) })
     }
 
-    public func seal(_ key: NativeSyncKey, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord {
+    public func seal(_ key: NativeSyncKey, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord {
         let salt = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
         let sealed = try AES.GCM.seal(
-            key.bytes, using: wrapping(kit, salt: salt), authenticating: Self.authenticated(kit.spaceID))
+            key.bytes, using: wrapping(kit, salt: salt), authenticating: Self.authenticated(kit.spaceID, epoch: epoch))
         guard let combined = sealed.combined else { throw NativeSyncError.damaged }
         return .init(salt: salt, sealed: combined)
     }
 
-    public func open(_ record: NativeSyncKeyRecord, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey {
+    public func open(
+        _ record: NativeSyncKeyRecord, epoch: Int, with kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncKey {
         guard record.salt.count == 32, record.sealed.count == 12 + 32 + 16 else { throw NativeSyncError.damaged }
         do {
             let box = try AES.GCM.SealedBox(combined: record.sealed)
             let bytes = try AES.GCM.open(
-                box, using: wrapping(kit, salt: record.salt), authenticating: Self.authenticated(kit.spaceID))
+                box, using: wrapping(kit, salt: record.salt),
+                authenticating: Self.authenticated(kit.spaceID, epoch: epoch))
             return try NativeSyncKey(bytes: bytes)
         } catch { throw NativeSyncError.wrongRecoveryKit }
     }
@@ -55,7 +58,7 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
             info: Self.keyRecordFormat + Data(kit.spaceID.rawValue.uuidString.utf8), outputByteCount: 32)
     }
 
-    private static func authenticated(_ spaceID: SpaceID) -> Data {
-        keyRecordFormat + Data("|\(spaceID.rawValue.uuidString)".utf8)
+    private static func authenticated(_ spaceID: SpaceID, epoch: Int) -> Data {
+        keyRecordFormat + Data("|\(spaceID.rawValue.uuidString)|\(epoch)".utf8)
     }
 }

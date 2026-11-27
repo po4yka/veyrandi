@@ -430,6 +430,29 @@ extension NativePlanWorkflowTests {
         #expect(try undatedReceipt.end == eur("590"), "An undated receipt never adds to the path.")
     }
 
+    @Test func aStagePaidByARecordInTheTrashIsUnpaidInAScenario() throws {
+        let stage = NativePlanStage(name: "Purchase", amount: try eur("90"), dueDate: try day(10))
+        var target = plan(stages: [stage], estimate: try eur("90"))
+        let (ledger, event) = try expense("90", on: book)
+        target = try NativePlanRecords.link(
+            .init(event, amount: eur("90"), stage: stage.id, role: .payment), plan: target, plans: [target],
+            read: fixture.read(ledger), context: linkContext
+        ).plan
+        let trash = try LedgerCommand(
+            identity: .init(
+                payloadDigest: "trash-paid-stage",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: fixture.space, id: event.id)), revision: .initial)
+                ]),
+            operations: [.trashEvents([event.id])], authorDeviceID: fixture.device)
+        let removed = try ledger.applying(trash, at: fixture.instant.addingTimeInterval(60)).book
+        let result = try NativePlanScenarioRun.evaluate(
+            .init(name: "Now", floor: eur("0")), plan: target, plans: [target], read: fixture.read(removed),
+            market: .init(cutoff: fixture.day, rates: [], reporting: .eur))
+        #expect(try result.start == eur("600"))
+        #expect(try result.end == eur("510"))
+    }
+
     @Test func applyingAScenarioRevisesStageDatesAndOptionOnly() throws {
         let stage = NativePlanStage(name: "Purchase", amount: try eur("90"), dueDate: try day(10))
         let option = NativePlanOption(name: "Option")

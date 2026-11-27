@@ -27,6 +27,7 @@ struct NativeAutomaticBackupDiskTests {
         #expect(try Data(contentsOf: kept.url) == sealed.bytes)
         #expect(try await reopened.recoveryCode(for: kept.id) == sealed.recoveryCode)
         #expect(try await reopened.settings() == .init(enabled: true, lastBackup: Date(timeIntervalSince1970: 1_000)))
+        #expect(try directory.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
         let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
         for name in files {
             let contents = try Data(contentsOf: directory.appending(path: name))

@@ -16,13 +16,8 @@
         @Environment(\.nativeCurrencySession) private var currency
         @State private var read: (input: RootMonthResults.Input, captions: [NativeStoryMonth: String])?
 
-        private var results: [NativeStoryMonth: String] {
-            guard let read, read.input == input else { return [:] }
-            return read.captions
-        }
-
-        private var input: RootMonthResults.Input? {
-            guard let read = ledger.financialRead, let preferences = currency?.value,
+        private func input(for months: [NativeStoryMonth]) -> RootMonthResults.Input? {
+            guard !hidden, let read = ledger.financialRead, let preferences = currency?.value,
                 let reporting = preferences.reportingCurrency
             else { return nil }
             return .init(
@@ -49,15 +44,19 @@
 
         var body: some View {
             let months = months
+            let input = input(for: months)
+            let results = read?.input == input ? read?.captions : nil
             let index = months.firstIndex(of: selected) ?? 0
             let name = names
             RootPeriodRow(
                 identifier: identifier,
                 items: months.enumerated().map { offset, month in
-                    RootPeriodItem(
-                        id: offset, name: name(month), caption: caption(month, selected: false),
-                        selectedCaption: caption(month, selected: true),
-                        spokenLabel: ["\(name(month)) \(month.year)", hidden ? nil : results[month]]
+                    let result = results?[month]
+                    let monthName = name(month)
+                    return RootPeriodItem(
+                        id: offset, name: monthName, caption: caption(month, result: result),
+                        selectedCaption: String(month.year),
+                        spokenLabel: ["\(monthName) \(month.year)", result]
                             .compactMap { $0 }.joined(separator: ", "))
                 },
                 selection: index,
@@ -113,10 +112,9 @@
             return { symbols[$0.month - 1] }
         }
 
-        private func caption(_ month: NativeStoryMonth, selected: Bool) -> String? {
+        private func caption(_ month: NativeStoryMonth, result: String?) -> String? {
             let year = String(month.year)
-            if selected { return year }
-            let text = [month.month == 12 ? year : nil, hidden ? nil : results[month]].compactMap { $0 }
+            let text = [month.month == 12 ? year : nil, result].compactMap { $0 }
                 .joined(separator: " · ")
             return text.isEmpty ? nil : text
         }

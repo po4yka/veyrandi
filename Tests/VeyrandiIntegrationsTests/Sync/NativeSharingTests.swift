@@ -518,11 +518,11 @@ extension NativeSharingTests {
         let directory = try #require(await cloud.storedDirectory())
         for (epoch, key) in mine {
             let sealed = try #require(directory.epochs[epoch])
-            #expect(try CryptoKitSyncCrypto().open(sealed, with: kit) == key)
+            #expect(try CryptoKitSyncCrypto().open(sealed, epoch: epoch, with: kit) == key)
         }
         for (epoch, key) in theirs {
             let sealed = try #require(directory.epochs[epoch])
-            #expect(try CryptoKitSyncCrypto().open(sealed, with: kit) == key)
+            #expect(try CryptoKitSyncCrypto().open(sealed, epoch: epoch, with: kit) == key)
         }
         owner.remove(); other.remove(); member.remove()
     }

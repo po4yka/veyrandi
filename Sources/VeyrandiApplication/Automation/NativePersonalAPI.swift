@@ -97,6 +97,10 @@ public struct NativePersonalAPIStore: Sendable {
     private func write(_ grants: [NativePersonalAPIGrant]) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(grants).write(to: url, options: [.atomic, .completeFileProtection])
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var file = url
+        try file.setResourceValues(values)
     }
 }
 

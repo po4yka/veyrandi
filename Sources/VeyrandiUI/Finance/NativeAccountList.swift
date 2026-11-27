@@ -349,7 +349,12 @@
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
-            guard !hidden, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            guard !hidden, let today = NativeFinancialDay.current(referenceDate),
+                let opening = book.openings.first(where: {
+                    $0.accountUnit.id == unit.id && $0.metadata.state.hasFinancialEffect
+                }),
+                today >= opening.date
+            else { return nil }
             return .statement(
                 unit, book: book, accountName: accountName(book: book, unit: unit), through: today, locale: locale)
         }

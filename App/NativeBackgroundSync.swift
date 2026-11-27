@@ -22,9 +22,16 @@ enum NativeBackgroundSync {
 
     @discardableResult
     static func run() async -> UIBackgroundFetchResult {
-        guard let base = try? NativeStoreConfiguration.current() else { return .failed }
-        guard base.isolatedNamespace == nil, !ProcessInfo.processInfo.isLowPowerModeEnabled else { return .noData }
-        guard let registry = try? await base.registry(), let books = try? await registry.read().books else {
+        guard !ProcessInfo.processInfo.isLowPowerModeEnabled else { return .noData }
+        let base: NativeStoreConfiguration
+        let books: [NativeLocalBook]
+        do {
+            base = try NativeStoreConfiguration.current(readOnly: true)
+            guard base.isolatedNamespace == nil else { return .noData }
+            books = try await base.registry(readOnly: true).read().books
+        } catch LedgerPersistenceError.readOnly {
+            return .noData
+        } catch {
             return .failed
         }
         let state = NativeSyncStateDisk(root: base.rootURL)

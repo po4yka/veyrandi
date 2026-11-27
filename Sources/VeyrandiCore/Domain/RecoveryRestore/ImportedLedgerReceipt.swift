@@ -40,22 +40,25 @@ public struct ImportedLedgerReceipt: Hashable, Sendable {
         let scope = try LedgerBook(spaceID: sourceSpace)
         try scope.validateCommandScope(source.command)
         try scope.validateCommitted(source)
-        try Self.requireHistoricalUnits(source.command, units: sourceUnits)
         self.source = source
-        self.sourceUnits = sourceUnits
+        self.sourceUnits = try Self.historicalUnits(source.command, from: sourceUnits)
         self.destinationResult = destinationResult
         self.targetBindings = targetBindings
     }
 }
 
 extension ImportedLedgerReceipt {
-    private static func requireHistoricalUnits(_ command: LedgerCommand, units: [AccountUnit]) throws {
+    private static func historicalUnits(
+        _ command: LedgerCommand, from units: [AccountUnit]
+    ) throws -> [AccountUnit] {
         let lookup = Dictionary(uniqueKeysWithValues: units.map { ($0.id, $0) })
+        var used: Set<EntityID<AccountUnit>> = []
         func require(_ reference: ScopedReference<AccountUnit>, _ amount: Money) throws {
             guard let unit = lookup[reference.id], unit.metadata.spaceID == reference.spaceID else {
                 throw DomainValidationError.missingReference("imported command unit")
             }
             guard unit.currency == amount.currency else { throw DomainValidationError.currencyMismatch }
+            used.insert(unit.id)
         }
         for operation in command.operations {
             switch operation {
@@ -63,8 +66,19 @@ extension ImportedLedgerReceipt {
             case .opening(let value): try require(value.accountUnit, value.amount)
             case .event(let value):
                 for movement in value.movements { try require(movement.accountUnit, movement.amount) }
-            default: break
+            default:
+                for movement in reviewedEvents(operation).flatMap(\.movements) { used.insert(movement.accountUnit.id) }
             }
+        }
+        return units.filter { used.contains($0.id) }
+    }
+
+    private static func reviewedEvents(_ operation: LedgerCommandOperation) -> [LedgerEvent] {
+        switch operation {
+        case .reviewedInvestmentTrade(let value): [value.event]
+        case .reviewedInvestmentAction(let value): [value.event].compactMap { $0 }
+        case .reviewedDebtSettlement(let value): [value.event]
+        default: []
         }
     }
 }

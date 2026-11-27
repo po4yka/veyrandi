@@ -95,6 +95,20 @@ public struct NativePlanPayment: Hashable, Sendable, Identifiable {
 }
 
 extension NativePlan {
+    func keepingPayments(of kept: Set<EntityID<LedgerEvent>>) -> Self {
+        var copy = self
+        copy.payments.removeAll { !kept.contains($0.event) }
+        return copy
+    }
+}
+
+extension LedgerBook {
+    var keptEventIDs: Set<EntityID<LedgerEvent>> {
+        Set(events.filter { $0.metadata.state.hasFinancialEffect }.map(\.id))
+    }
+}
+
+extension NativePlan {
     public var usesStatedEstimate: Bool { costs.isEmpty && selectedOption == nil }
 
     public var statedCost: EntityID<CostComponent> { .init(id) }

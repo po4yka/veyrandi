@@ -274,6 +274,34 @@ struct NativePurchaseSessionTests {
         #expect(try files.inbox.read().isEmpty)
     }
 
+    @Test("A second purchase save and an inbox merge wait for the whole run of the first save")
+    func aSecondSaveWaitsForTheWholeFirstSave() async throws {
+        let files = TemporaryInbox()
+        defer { files.dispose() }
+        let payment = entry("5.00", space: space)
+        try files.inbox.append(payment)
+        let store = MemoryPurchaseStore()
+        let session = NativePurchaseSession(store: store, inbox: files.inbox, spaceID: space)
+        await session.load()
+        await store.pauseSaves()
+        let running = Task { await session.holdingSave { await session.update { _ in } } }
+        while !(await store.hasPausedSave) { await Task.yield() }
+        #expect(session.isSaving)
+        var second = false
+        let refused = await session.holdingSave {
+            second = true
+            return true
+        }
+        #expect(!refused)
+        #expect(!second)
+        await session.receiveWalletPayments()
+        #expect(try files.inbox.read() == [payment])
+        await store.resumeSaves()
+        #expect(await running.value)
+        #expect(!session.isSaving)
+        #expect(await store.saves == 1)
+    }
+
     @Test("A payment that the book already holds leaves the inbox without a second draft")
     func walletRepeat() async throws {
         let files = TemporaryInbox()

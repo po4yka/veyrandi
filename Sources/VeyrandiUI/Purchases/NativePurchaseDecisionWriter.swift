@@ -8,6 +8,15 @@
             _ wait: NativePurchaseWait, installment: NativePlan? = nil, life: NativeLifeSession?,
             ledger: NativeLedgerSession, referenceDate: Date?
         ) async -> Bool {
+            await holdingSave {
+                await saveNow(wait, installment: installment, life: life, ledger: ledger, referenceDate: referenceDate)
+            }
+        }
+
+        private func saveNow(
+            _ wait: NativePurchaseWait, installment: NativePlan?, life: NativeLifeSession?,
+            ledger: NativeLedgerSession, referenceDate: Date?
+        ) async -> Bool {
             guard let life, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
             else { return false }
             let instant = NativeFinancialDay.instant(referenceDate)

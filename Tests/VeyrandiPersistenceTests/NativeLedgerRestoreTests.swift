@@ -75,7 +75,21 @@ struct NativeLedgerRestoreTests {
         }
         let repeated = try LedgerRestore.rebuild(decoded, destination: SpaceID())
         #expect(repeated.book.execution.importedReceipts.map(\.source) == source.journal)
-        #expect(repeated.book.execution.importedReceipts.map(\.sourceUnits) == source.journal.map { _ in source.units })
+        #expect(
+            repeated.book.execution.importedReceipts.map { Set($0.sourceUnits.map(\.id)) }
+                == source.journal.map { Self.units(in: $0.command) })
         #expect(repeated.book.journal.isEmpty)
+    }
+
+    private static func units(in command: LedgerCommand) -> Set<EntityID<AccountUnit>> {
+        Set(
+            command.operations.flatMap { operation -> [EntityID<AccountUnit>] in
+                switch operation {
+                case .opening(let value): [value.accountUnit.id]
+                case .reconciliation(let value): [value.accountUnit.id]
+                case .event(let value): value.movements.map(\.accountUnit.id)
+                default: []
+                }
+            })
     }
 }

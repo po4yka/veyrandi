@@ -11,13 +11,15 @@ public import VeyrandiCore
     var payloadDigest: Data
     var keyCleanupPending: Bool
     var retirementOperationID: UUID?
-    init(artifactID: UUID, context: Data, sealed: Data?, digest: Data) {
+    var completed: Bool
+    init(artifactID: UUID, context: Data, sealed: Data?, digest: Data, completed: Bool) {
         artifactKey = artifactID.uuidString
         contextBytes = context
         sealedBytes = sealed
         payloadDigest = digest
         keyCleanupPending = false
         retirementOperationID = nil
+        self.completed = completed
     }
 }
 
@@ -62,19 +64,25 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
                     $0.artifactKey == artifactID.uuidString
                 }),
                 try NativeDeferredDeliveryDisk.value(row) == stored,
-                row.payloadDigest == Data(SHA256.hash(data: plaintext))
+                row.payloadDigest == Data(SHA256.hash(data: plaintext)),
+                row.completed == (value.state == .completed)
             else { throw DomainValidationError.conflict }
             return value
         }
     }
     public func pending() async throws -> [NativeDeferredDataDelivery] {
         let identities = try locked { current in
-            try NativeDeferredDeliveryDisk.rows(NativeDeferredDeliveryDisk.context(root: root, allowsSave: allowsSave))
-                .compactMap { row in
-                    let value = try NativeDeferredDeliveryDisk.value(row)
-                    try NativeDeferredDeliveryDisk.requireIdentity(value.context.registry, current: current)
-                    return value.sealed == nil ? nil : value.context.artifactID
-                }
+            let books = Set(current.books.map(\.spaceID))
+            return try NativeDeferredDeliveryDisk.rows(
+                NativeDeferredDeliveryDisk.context(root: root, allowsSave: allowsSave)
+            )
+            .compactMap { row -> UUID? in
+                let value = try NativeDeferredDeliveryDisk.value(row)
+                try NativeDeferredDeliveryDisk.requireIdentity(value.context.registry, current: current)
+                guard value.sealed != nil, !row.completed, books.isSuperset(of: value.context.sourceSpaceIDs)
+                else { return nil }
+                return value.context.artifactID
+            }
         }
         var values: [NativeDeferredDataDelivery] = []
         for identity in identities {

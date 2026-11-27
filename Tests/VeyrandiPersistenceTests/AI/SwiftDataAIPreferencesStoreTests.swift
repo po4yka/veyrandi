@@ -8,7 +8,19 @@ struct SwiftDataAIPreferencesStoreTests {
     private func store() throws -> (SwiftDataAIPreferencesStore, URL) {
         let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-ai-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return (try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "ai.sqlite")), folder)
+        return (SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "ai.sqlite")), folder)
+    }
+
+    @Test func unavailableStoreOpensOnDemandAndRetriesAfterRepair() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "ai.sqlite")
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+        try Data([1]).write(to: url.appending(path: "marker"))
+        await #expect(throws: (any Error).self) { try await store.read() }
+        try FileManager.default.removeItem(at: url)
+        let saved = try await store.save(.init(route: .onDevice), expectedRevision: .initial)
+        #expect(try await store.read() == saved)
     }
 
     @Test func preferencesRoundTripAndKeepNoKey() async throws {
@@ -87,7 +99,7 @@ struct SwiftDataAIPreferencesStoreTests {
     @Test func anEarlierOrConcurrentCatalogCannotRestoreARemovedModel() async throws {
         let (store, folder) = try store()
         defer { try? FileManager.default.removeItem(at: folder) }
-        let reader = try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "ai.sqlite"))
+        let reader = SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "ai.sqlite"))
         let key = NativeAICredentialStatus(suffix: "1234", origin: .pasted, validatedAt: Date())
         _ = try await store.save(.init(credentials: [.anthropic: key]), expectedRevision: .initial)
         let newest = NativeAIModelCatalog(

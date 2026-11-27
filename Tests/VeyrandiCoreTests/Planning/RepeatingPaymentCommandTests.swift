@@ -196,6 +196,33 @@ struct RepeatingPaymentCommandTests {
         }
     }
 
+    @Test("A restored cross-currency link points at the rate of the restored book")
+    func restoredLinkRebindsItsRate() throws {
+        let scenario = try Scenario()
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.8"),
+            provenance: RateProvenance(source: "Synthetic", date: scenario.finance.day))
+        let event = try scenario.finance.expense("50")
+        let obligation = try scenario.obligation(Money("100", currency: .eur))
+        let due = try scenario.occurrence(
+            scenario.finance.day, .obligation(.init(spaceID: scenario.space, id: obligation.id)))
+        let link = try scenario.link(
+            obligation, event,
+            CoverageAmounts(
+                obligationMoney: Money("40", currency: .eur), actualMoney: scenario.usd("50"), exchangeRate: rate))
+        let book = try scenario.apply(
+            [
+                .event(event),
+                .repeatingPayment(scenario.plan(occurrences: [due], obligations: [obligation], coverage: [link])),
+            ], digest: "linked")
+        let restored = try LedgerRestore.rebuild(book, destination: SpaceID()).book
+        let coverage = try #require(restored.planning.repeatingPayments.first?.coverage.first)
+        let restoredRate = try #require(coverage.amounts.exchangeRate)
+        #expect(restoredRate.id != rate.id)
+        #expect(restoredRate.pair == rate.pair && restoredRate.rate == rate.rate)
+        #expect(restoredRate.provenance == rate.provenance)
+    }
+
     @Test("A due amount cannot go below the amount that its links pay")
     func aDueAmountCannotGoBelowItsLinks() throws {
         let scenario = try Scenario()

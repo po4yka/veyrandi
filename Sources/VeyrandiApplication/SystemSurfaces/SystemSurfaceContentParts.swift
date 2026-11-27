@@ -87,15 +87,17 @@ struct SystemSurfaceContentParts {
     func accounts() throws -> SystemSurfaceAccounts? {
         let book = read.ledger
         let positions = overview.capital.assets.map { ($0, false) } + overview.capital.liabilities.map { ($0, true) }
-        let rows = try book.units.filter { $0.metadata.state.isActive }.map { unit in
-            let balance = try book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today)
+        let balances = try read.balances(asOf: today)
+        let active = book.units.filter { $0.metadata.state.isActive }
+        let rows = try active.compactMap { unit -> SystemSurfaceAccounts.Row? in
+            guard let match = positions.first(where: { $0.0.accountUnitID == unit.id }) else { return nil }
+            let (position, liability) = match
             var original: SystemSurfaceAmount?
-            if case .anchored(let money) = balance.basis { original = .init(money) }
-            let match = positions.first { $0.0.accountUnitID == unit.id }
-            let converted = try match.flatMap { position, liability in
-                try position.amount.map {
-                    SystemSurfaceAmount(try liability ? $0.negated() : $0, isEstimated: position.isEstimated)
-                }
+            if case .anchored(let money) = balances[.init(spaceID: book.spaceID, id: unit.id)] {
+                original = .init(money)
+            }
+            let converted = try position.amount.map {
+                SystemSurfaceAmount(try liability ? $0.negated() : $0, isEstimated: position.isEstimated)
             }
             return SystemSurfaceAccounts.Row(
                 unitID: unit.id.rawValue,

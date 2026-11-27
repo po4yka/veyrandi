@@ -24,6 +24,33 @@ struct NativeRecordListingTests {
         #expect(balance.basis == .anchored(statement.closing))
     }
 
+    @Test func aStatementCountsArchivedRecordsLikeTheBookBalance() throws {
+        let unit = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        let transfer = try #require(book.events.first)
+        let metadata = try RecordMetadata(
+            spaceID: fixture.space, revision: transfer.metadata.revision, createdAt: transfer.metadata.createdAt,
+            updatedAt: transfer.metadata.updatedAt, state: .archived)
+        let archived = try LedgerEvent(
+            id: transfer.id, metadata: metadata, dates: transfer.dates, content: transfer.content)
+        let archivedBook = try LedgerBook(
+            spaceID: fixture.space, accounts: book.accounts, units: book.units, openings: book.openings,
+            events: [archived])
+        let statement = try NativeRecordListing.statement(unit, book: archivedBook, through: fixture.day)
+        #expect(statement.lines.map(\.event.id) == [transfer.id])
+        let balance = try archivedBook.balance(for: unit, asOf: fixture.day)
+        #expect(balance.basis == .anchored(statement.closing))
+        let balances = try archivedBook.balances(asOf: fixture.day)
+        #expect(balances.first { $0.unit == unit }?.basis == .anchored(statement.closing))
+    }
+
+    @Test func aStatementBeforeTheOpeningIsRefused() throws {
+        let unit = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        let opening = try #require(book.openings.first { $0.accountUnit.id == unit.id })
+        #expect(throws: DomainValidationError.outOfRange("statement date")) {
+            try NativeRecordListing.statement(unit, book: book, through: opening.date.adding(days: -1))
+        }
+    }
+
     @Test func theCSVHasOneQuotedRowPerRecordAndAccount() throws {
         let csv = try NativeRecordListing.csv(book.events, book: book)
         #expect(Data(csv.utf8).starts(with: NativeCSVCell.byteOrderMark))

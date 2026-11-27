@@ -61,7 +61,8 @@
             .environment(\.capitalMenu, menu)
             .sheet(isPresented: $growth) {
                 if let reporting = currency?.value?.reportingCurrency {
-                    NativeCapitalGrowthView(start: snapshot?.capital.netWorth, currency: reporting, locale: locale)
+                    NativeCapitalGrowthView(
+                        start: hidden ? nil : snapshot?.capital.netWorth, currency: reporting, locale: locale)
                 }
             }
             .sheet(isPresented: $addingAccount) {

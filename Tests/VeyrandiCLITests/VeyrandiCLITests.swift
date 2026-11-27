@@ -15,6 +15,11 @@ struct VeyrandiCLITests {
         let identity = try Data(contentsOf: folder.appending(path: "identity.json"))
         let book = try JSONDecoder().decode(Book.self, from: identity)
         #expect(try object(empty.text, "ledger", "accounts").isEmpty)
+        func mode(_ url: URL) throws -> Int? {
+            (try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? NSNumber)?.intValue
+        }
+        #expect(try mode(folder) == 0o700)
+        #expect(try mode(folder.appending(path: "identity.json")) == 0o600)
 
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: Date(timeIntervalSince1970: 1_790_208_000))

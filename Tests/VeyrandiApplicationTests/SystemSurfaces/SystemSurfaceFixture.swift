@@ -42,8 +42,13 @@ struct SystemSurfaceFixture {
         ]
     }
 
-    func read(_ events: [LedgerEvent]) throws -> FinancialEngineRead {
+    func read(_ events: [LedgerEvent], dollarsInTotals: Bool = true) throws -> FinancialEngineRead {
         let opened = try day(8, 1)
+        let dollars = try Account(
+            id: pace.dollarAccount.id, metadata: pace.dollarAccount.metadata, name: pace.dollarAccount.name,
+            type: pace.dollarAccount.type,
+            inclusion: .init(
+                liquidFunding: pace.dollarAccount.inclusion.liquidFunding, inTotals: dollarsInTotals))
         let openings = [
             try AccountOpening(
                 metadata: pace.metadata, unit: pace.unit, amount: Money("5000", currency: .eur), date: opened),
@@ -51,7 +56,7 @@ struct SystemSurfaceFixture {
                 metadata: pace.metadata, unit: pace.dollarUnit, amount: Money("1000", currency: .usd), date: opened),
         ]
         let book = try LedgerBook(
-            spaceID: space, accounts: [pace.account, pace.dollarAccount], units: [pace.unit, pace.dollarUnit],
+            spaceID: space, accounts: [pace.account, dollars], units: [pace.unit, pace.dollarUnit],
             openings: openings, events: events, planning: .init(budgets: budgets))
         return try .init(
             ledger: book,
@@ -78,9 +83,9 @@ struct SystemSurfaceFixture {
 
     func input(
         events: [LedgerEvent]? = nil, rates: [NativeManualRateFact] = [], trips: [NativeOverviewTrip] = [],
-        reporting: Currency? = .eur, hidden: Bool = false, locked: Bool = false
+        reporting: Currency? = .eur, hidden: Bool = false, locked: Bool = false, dollarsInTotals: Bool = true
     ) throws -> SystemSurfaceSnapshotBuilder.Input {
-        let read = try read(events ?? monthEvents())
+        let read = try read(events ?? monthEvents(), dollarsInTotals: dollarsInTotals)
         let overview = try NativeOverviewState(
             scope: .init(ownerID: principal, spaceID: space), trips: trips)
         return try .init(

@@ -174,7 +174,7 @@ extension NativeStoreConfiguration {
             interface: try await store("interface.sqlite") { try SwiftDataInterfaceStore(storeURL: $0) },
             currency: try await store("currency.sqlite") { try SwiftDataCurrencyStore(storeURL: $0) },
             notifications: try await store("notifications.sqlite") { try SwiftDataNotificationStore(storeURL: $0) },
-            aiPreferences: try await store("ai.sqlite") { try SwiftDataAIPreferencesStore(storeURL: $0) },
+            aiPreferences: SwiftDataAIPreferencesStore(storeURL: preferenceURL.appending(path: "ai.sqlite")),
             statistics: try await store("statistics.sqlite") { try SwiftDataStatisticsStore(storeURL: $0) })
     }
 

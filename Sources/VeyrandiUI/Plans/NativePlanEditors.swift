@@ -173,9 +173,7 @@
 
         @ViewBuilder private var priceSection: some View {
             Section {
-                TextField(text: $price) { Text.shell("Price each") }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.plan.cost.price")
+                NativeLifeAmountField(title: "Price each", text: $price, identifier: "native.plan.cost.price")
                 NativePlanCurrencyPicker(selection: $currency, extra: cost?.price?.currency ?? plan.currency)
                 Picker(selection: $frequency) {
                     ForEach(NativePlanCostFrequency.allCases, id: \.self) {

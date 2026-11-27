@@ -2,31 +2,63 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
+extension LedgerCommandRecord {
+    var operationID: UUID { command.identity.operationID }
+}
+
+enum LedgerReplayEntry {
+    case local(LedgerCommandRecord, order: UInt64)
+    case remote(NativeSyncCommand)
+
+    var position: NativeSyncCommand.Position {
+        switch self {
+        case .local(let record, let order):
+            .init(order: order, committedAt: record.result.metadata.createdAt, operationID: record.operationID)
+        case .remote(let wire): wire.position
+        }
+    }
+}
+
 struct LedgerCommandReplay {
     private struct Entry {
-        let wire: NativeSyncCommand
+        let order: UInt64
+        let time: Date
         let command: LedgerCommand
     }
 
     private(set) var book: LedgerBook
     private(set) var rejected: [UUID] = []
+    private let localUnits: [UUID: AccountUnit]
     private var newest: UInt64
     private var expenses: [Entry] = []
 
-    init(book: LedgerBook, newest: UInt64) {
+    init(book: LedgerBook, newest: UInt64, localUnits: [UUID: AccountUnit] = [:]) {
+        self.localUnits = localUnits
         self.book = book
         self.newest = newest
     }
 
     mutating func append(_ wire: NativeSyncCommand) {
-        guard let command = try? NativeSyncPayloadWire.decode(wire.payload, known: book.units),
-            command.identity.operationID == wire.operationID
-        else {
+        append(.remote(wire))
+    }
+
+    mutating func append(_ input: LedgerReplayEntry) {
+        let command: LedgerCommand
+        do {
+            switch input {
+            case .local(let record, _):
+                command = try NativeSyncPayloadWire.resolve(
+                    LedgerWireCommand(record.command), fallback: localUnits, known: book.units)
+            case .remote(let wire):
+                command = try NativeSyncPayloadWire.decode(wire.payload, known: book.units)
+            }
+            guard command.identity.operationID == input.position.operationID else { throw NativeSyncError.damaged }
+        } catch {
             flush()
-            rejected.append(wire.operationID)
+            rejected.append(input.position.operationID)
             return
         }
-        let entry = Entry(wire: wire, command: command)
+        let entry = Entry(order: input.position.order, time: input.position.committedAt, command: command)
         if command.independentExpense != nil {
             expenses.append(entry)
         } else {
@@ -37,7 +69,8 @@ struct LedgerCommandReplay {
 
     mutating func flush() {
         guard !expenses.isEmpty else { return }
-        if expenses.count > 1, book.capital == .init(), book.planning == .init(),
+        if expenses.count > 1, expenses.count > 8 || expenses.count >= book.events.count,
+            book.capital == .init(), book.planning == .init(),
             let result = try? applyingExpenses()
         {
             book = result.book
@@ -50,15 +83,14 @@ struct LedgerCommandReplay {
 
     private mutating func apply(_ entry: Entry) {
         do {
-            try Self.requireOrder(entry.wire.order, after: newest)
-            book = try book.applying(entry.command, at: entry.wire.committedAt).book
-            newest = max(newest, entry.wire.order)
-        } catch { rejected.append(entry.wire.operationID) }
+            guard Self.accepts(order: entry.order, after: newest) else { throw NativeSyncError.damaged }
+            book = try book.applying(entry.command, at: entry.time).book
+            newest = max(newest, entry.order)
+        } catch { rejected.append(entry.command.identity.operationID) }
     }
 
-    private static func requireOrder(_ order: UInt64, after newest: UInt64) throws {
-        guard order <= NativeSyncCommand.maximumOrder, order <= newest + NativeSyncCommand.maximumOrderGap
-        else { throw NativeSyncError.damaged }
+    static func accepts(order: UInt64, after newest: UInt64) -> Bool {
+        order <= NativeSyncCommand.maximumOrder && order <= newest + NativeSyncCommand.maximumOrderGap
     }
 
     private func applyingExpenses() throws -> (book: LedgerBook, order: UInt64) {
@@ -69,12 +101,12 @@ struct LedgerCommandReplay {
         var journal = book.journal
         var revisions = book.revisions
         for entry in expenses {
-            try Self.requireOrder(entry.wire.order, after: order)
-            let one = try accounts.applying(entry.command, at: entry.wire.committedAt).book
+            guard Self.accepts(order: entry.order, after: order) else { throw NativeSyncError.damaged }
+            let one = try accounts.applying(entry.command, at: entry.time).book
             events.append(contentsOf: one.events)
             journal.append(contentsOf: one.journal)
             revisions.append(contentsOf: one.revisions)
-            order = max(order, entry.wire.order)
+            order = max(order, entry.order)
             generation = try generation.advanced()
         }
         let ledger = try LedgerBook(

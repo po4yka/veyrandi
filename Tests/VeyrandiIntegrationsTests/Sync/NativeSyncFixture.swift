@@ -29,6 +29,8 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     private var onUpload: (@Sendable () async -> Void)?
     func observeDelete(_ observer: @escaping @Sendable () async -> Void) { onDelete = observer }
     func observeUpload(_ observer: @escaping @Sendable () async -> Void) { onUpload = observer }
+    private var onFetch: (@Sendable () async -> Void)?
+    func observeFetch(_ observer: @escaping @Sendable () async -> Void) { onFetch = observer }
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
         deleteRequests += 1
         await onDelete?()
@@ -80,7 +82,10 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         }
         return Set(values.map(\.header.objectID))
     }
-    func fetch(spaceID: SpaceID, after token: Data?) throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+    func fetch(
+        spaceID: SpaceID, after token: Data?
+    ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+        await onFetch?()
         guard hasZone else { throw NativeSyncError.cloudCopyRemoved }
         let since = token.flatMap { String(bytes: $0, encoding: .utf8) }.flatMap { Int($0) } ?? 0
         let changed = envelopes.values.filter { $0.change > since }.sorted { $0.change < $1.change }.map(\.envelope)

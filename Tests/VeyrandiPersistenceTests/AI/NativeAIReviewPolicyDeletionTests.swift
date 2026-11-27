@@ -10,7 +10,7 @@ struct NativeAIReviewPolicyDeletionTests {
         let fixture = try await NativeCaptureFixture.make()
         defer { fixture.dispose() }
         let source = try await fixture.disk.repository.read(spaceID: fixture.space)
-        let preferences = try SwiftDataAIPreferencesStore(storeURL: fixture.disk.directory.appending(path: "ai.sqlite"))
+        let preferences = SwiftDataAIPreferencesStore(storeURL: fixture.disk.directory.appending(path: "ai.sqlite"))
         let kept = try NativeAIReviewPolicy(spaceID: SpaceID(), name: "Other book", cadence: .weekly, paused: false)
         let removed = try NativeAIReviewPolicy(
             spaceID: fixture.space, name: "Deleted book", cadence: .weekly, paused: false)

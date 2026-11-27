@@ -104,6 +104,8 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var review: NativePurchaseReview?
         @State private var hasReturn = false
         @State private var returnBy = Date()
@@ -170,6 +172,24 @@
             if let refunds = review?.refunds, !refunds.isEmpty {
                 Text.shell("Recorded refunds: \(refunds.count)")
             }
+            if !hidden, let excess = overRefund {
+                LabeledContent {
+                    Text(verbatim: Localizer(locale: locale).money(excess)).monospacedDigit()
+                        .foregroundStyle(Lumen.secondaryInk)
+                } label: {
+                    Text.shell("Over-refund")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.purchases.review.overRefund")
+            }
+        }
+
+        private var overRefund: Money? {
+            guard let book = ledger.book, let event = book.events.first(where: { $0.id == purchase.event }) else {
+                return nil
+            }
+            return try? NativePurchaseRefund.overRefund(
+                of: event, earlier: session.book.review(for: purchase.event).refunds, in: book)
         }
 
         private func load() {

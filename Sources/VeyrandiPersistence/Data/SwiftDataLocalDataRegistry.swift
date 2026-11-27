@@ -36,6 +36,13 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
         registryURL = root.appending(path: "local-registry.sqlite"); observer = commitObserver
         self.cleanupObserver = cleanupObserver
         self.storageAllowsSave = storageAllowsSave
+        if !storageAllowsSave {
+            do {
+                _ = try registryURL.resourceValues(forKeys: [.isRegularFileKey])
+            } catch CocoaError.fileReadNoSuchFile {
+                throw LedgerPersistenceError.readOnly
+            }
+        }
         let schema = Schema([StoredNativeLocalRegistry.self, StoredNativeRestoreStaging.self])
         let configuration = ModelConfiguration(
             "NativeLocalRegistry", schema: schema, url: registryURL, allowsSave: storageAllowsSave,

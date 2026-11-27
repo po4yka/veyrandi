@@ -114,9 +114,7 @@
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("native.plan.funding.mode")
-                    TextField(text: $amount) { Text.shell("Amount") }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.plan.funding.amount")
+                    NativeLifeAmountField(title: "Amount", text: $amount, identifier: "native.plan.funding.amount")
                 } footer: {
                     if !releasing, let entered, let left = figures?.stillToPay, entered.amount > left.amount {
                         Text.shell("This is more than the plan needs. The extra stays reserved until you release it.")
@@ -247,9 +245,7 @@
                     Text.shell("Record")
                 }
                 Section {
-                    TextField(text: $amount) { Text.shell("Amount") }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.plan.record.amount")
+                    NativeLifeAmountField(title: "Amount", text: $amount, identifier: "native.plan.record.amount")
                     if role == .payment, !plan.stages.isEmpty {
                         Picker(selection: $selectedStage) {
                             Text.shell("No stage").tag(EntityID<PaymentStage>?.none)

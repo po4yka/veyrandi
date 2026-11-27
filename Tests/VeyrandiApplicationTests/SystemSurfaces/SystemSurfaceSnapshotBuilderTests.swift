@@ -53,6 +53,14 @@ struct SystemSurfaceSnapshotBuilderTests {
         #expect(converted.ratesDate == (try fixture.day(9, 20)))
     }
 
+    @Test func accountsLeaveOutAnAccountOutsideTotals() throws {
+        let fixture = try SystemSurfaceFixture()
+        let accounts = try #require(try fixture.content(fixture.input(dollarsInTotals: false))?.accounts)
+        #expect(accounts.rows.map(\.name) == ["Bank"])
+        #expect(accounts.total == .init(try fixture.eur("5899.50"), isEstimated: false))
+        #expect(accounts.missingRates == 0)
+    }
+
     @Test func upcomingKeepsTheFourteenDayHorizonAndOneCurrencyTotal() throws {
         let fixture = try SystemSurfaceFixture()
         let events =

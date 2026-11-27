@@ -102,6 +102,10 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
         try FileManager.default.createDirectory(
             at: directory, withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var folder = directory
+        try folder.setResourceValues(values)
     }
 
     private static let writeOptions: Data.WritingOptions = [

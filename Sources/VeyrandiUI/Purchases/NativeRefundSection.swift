@@ -31,13 +31,12 @@
                     }
                     .disabled(session.isSaving)
                 } else {
-                    TextField(text: $amount) { Text.shell("Refund amount") }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.purchases.refund.amount")
+                    NativeLifeAmountField(
+                        title: "Refund amount", text: $amount, identifier: "native.purchases.refund.amount")
                     if creditCurrency != nil {
-                        TextField(text: $credited) { Text.shell("Credited to the account") }
-                            .keyboardType(.decimalPad)
-                            .accessibilityIdentifier("native.purchases.refund.credited")
+                        NativeLifeAmountField(
+                            title: "Credited to the account", text: $credited,
+                            identifier: "native.purchases.refund.credited")
                     }
                     DatePicker(
                         selection: Binding {
@@ -70,7 +69,8 @@
 
         private func fillRemaining() {
             guard amount.isEmpty, let expense, let book = ledger.book,
-                let money = try? NativePurchaseRefund.remaining(of: expense, earlier: earlier, in: book)
+                let money = try? NativePurchaseRefund.remaining(of: expense, earlier: earlier, in: book),
+                !money.isNegative, !money.amount.isZero
             else { return }
             amount = NativeOverviewInputText.number(money.amount, locale: locale)
         }

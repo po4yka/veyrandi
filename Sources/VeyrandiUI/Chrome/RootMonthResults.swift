@@ -26,14 +26,18 @@
             }
 
             func captions() -> [NativeStoryMonth: String] {
+                guard !Task.isCancelled, !months.isEmpty,
+                    let context = try? FinancialCalculationContext(
+                        basis: read.basis, cutoff: today, reportingCurrency: reportingCurrency, rates: rates),
+                    let reports = try? FinancialReportEngine.MonthlyReports(
+                        source: .init(context: context, ledger: read.ledger))
+                else { return [:] }
                 let localizer = Localizer(locale: locale)
                 var captions: [NativeStoryMonth: String] = [:]
-                for month in months where !Task.isCancelled {
+                for month in months {
+                    if Task.isCancelled { return [:] }
                     guard let period = try? month.period,
-                        let query = try? NativeOverviewQuery(
-                            period: period, today: today, reportingCurrency: reportingCurrency, rates: rates,
-                            valuationInstant: Date(), timeZone: .current),
-                        let report = try? NativeOverviewProjection.report(read: read, query: query, period: period),
+                        let report = try? reports.report(in: period),
                         let summary = try? NativeDifferenceProjection.summary(report, hidden: false),
                         case .loaded(let totals) = summary.phase, totals.missingRates == nil,
                         totals.income != nil || totals.expense != nil

@@ -6,9 +6,57 @@ public enum FinancialReportEngine {
     ) throws -> FinancialCalculationResult<FinancialReport> {
         try read.source.context.requireCurrent(currentReadBasis)
         let index = try ReportSelectionValidation.validate(read)
+        let ordered = read.source.ledger.events.sorted { precedes($0, $1, basis: read.query.dateBasis) }
+        let context = try ReportAssociationValidation.capturedContext(read)
+        return try calculate(read, index: index, ordered: ordered, context: context)
+    }
+
+    private struct Month: Hashable {
+        let year: Int
+        let month: Int
+
+        init(_ day: FinancialDate) {
+            year = day.year
+            month = day.month
+        }
+    }
+
+    package struct MonthlyReports {
+        private let source: FinancialLedgerRead
+        private let index: ReportIndex
+        private let events: [Month: [LedgerEvent]]
+
+        package init(source: FinancialLedgerRead) throws {
+            self.source = source
+            let cutoff = source.context.cutoff
+            let query = try FinancialReportQuery(period: .init(start: cutoff, end: cutoff))
+            index = try ReportSelectionValidation.validate(.init(source: source, query: query))
+            var months: [Month: [LedgerEvent]] = [:]
+            for event in source.ledger.events {
+                try Task.checkCancellation()
+                let date = event.dates.financialDate
+                if event.metadata.state.hasFinancialEffect && date <= cutoff {
+                    months[Month(date), default: []].append(event)
+                }
+            }
+            events = months
+        }
+
+        package func report(in period: FinancialDateRange) throws -> FinancialCalculationResult<FinancialReport>? {
+            let month = Month(period.start)
+            guard month == Month(period.end) else { throw DomainValidationError.invalidValue("report month") }
+            guard let matching = events[month] else { return nil }
+            let read = FinancialReportRead(source: source, query: .init(period: period))
+            let ordered = matching.sorted { precedes($0, $1, basis: .financial) }
+            return try calculate(read, index: index, ordered: ordered, context: source.context)
+        }
+    }
+
+    private static func calculate(
+        _ read: FinancialReportRead, index: ReportIndex, ordered: [LedgerEvent], context: FinancialCalculationContext
+    ) throws -> FinancialCalculationResult<FinancialReport> {
         var state = FinancialReportState(read: read, index: index)
         if read.query.period.end > read.source.context.cutoff { state.gaps.append("report-future-period") }
-        let ordered = read.source.ledger.events.sorted { precedes($0, $1, basis: read.query.dateBasis) }
         for event in ordered where event.metadata.state.hasFinancialEffect {
             try Task.checkCancellation()
             try state.include(event)
@@ -17,7 +65,7 @@ public enum FinancialReportEngine {
             read: read, rows: state.rows, totals: state.totals(),
             flowTotalsComplete: state.flowTotalsComplete)
         return try .init(
-            context: ReportAssociationValidation.capturedContext(read), formula: "ledger-report", value: report,
+            context: context, formula: "ledger-report", value: report,
             gaps: state.gaps)
     }
 

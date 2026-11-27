@@ -84,6 +84,10 @@ struct SystemSurfaceHost: ViewModifier {
     }
 
     func body(content: Content) -> some View {
+        routing(publishing(content))
+    }
+
+    private func publishing(_ content: Content) -> some View {
         content
             .nativeSystemSurfaces(session)
             .onChange(of: trigger, initial: true) { old, new in
@@ -115,27 +119,10 @@ struct SystemSurfaceHost: ViewModifier {
             }
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in publish() }
             .onReceive(Self.timeChange) { _ in publish() }
-            .onChange(of: inbox.pending, initial: true) { openPendingLink() }
-            .onChange(of: mountedShell) { openPendingLink() }
-            .onChange(of: switchingSpace) { if !switchingSpace { openPendingLink() } }
-            .onChange(of: entryRequests.pending, initial: true) { openEntryRequests() }
-            .alert(
-                Text("This record could not be prepared. Nothing was saved.", tableName: "AppIntents"),
-                isPresented: $entryRequestFailed
-            ) {}
-            .onChange(of: input.localBooks?.value) { openPendingLink() }
-            .onChange(of: input.localBooks?.isBusy) { openPendingLink() }
-            .onChange(of: input.ledger?.isSaving) { openPendingLink() }
-            .onChange(of: input.ledger?.isLoading) { openPendingLink() }
-            .onChange(of: input.shell.sheet) { openPendingLink() }
-            .onChange(of: input.ledger?.financialRead?.basis) {
-                openPendingLink()
-                openEntryRequests()
-            }
     }
 
     private func openEntryRequests() {
-        guard !input.example, let ledger = input.ledger, let book = ledger.book else { return }
+        guard !input.example, !input.lock.shouldCover, let ledger = input.ledger, let book = ledger.book else { return }
         #if DEBUG
             NativeAutomationTesting.submitOnce(book: book, namespace: input.namespace)
         #endif
@@ -170,7 +157,8 @@ struct SystemSurfaceHost: ViewModifier {
     }
 
     private func openPendingLink() {
-        guard let ledger = input.ledger, let link = inbox.pending, !switchingSpace, ledger.financialRead != nil
+        guard !input.lock.shouldCover, let ledger = input.ledger, let link = inbox.pending, !switchingSpace,
+            ledger.financialRead != nil
         else { return }
         let mounted = ledger.spaceID.rawValue
         let spaces = input.localBooks?.value.map { Set($0.books.map(\.spaceID.rawValue)).subtracting([mounted]) }
@@ -228,6 +216,33 @@ struct SystemSurfaceHost: ViewModifier {
                     palette: input.palette))
         }
         return publication
+    }
+}
+
+extension SystemSurfaceHost {
+    private func routing(_ view: some View) -> some View {
+        view
+            .onChange(of: inbox.pending, initial: true) { openPendingLink() }
+            .onChange(of: mountedShell) { openPendingLink() }
+            .onChange(of: switchingSpace) { if !switchingSpace { openPendingLink() } }
+            .onChange(of: entryRequests.pending, initial: true) { openEntryRequests() }
+            .alert(
+                Text("This record could not be prepared. Nothing was saved.", tableName: "AppIntents"),
+                isPresented: $entryRequestFailed
+            ) {}
+            .onChange(of: input.localBooks?.value) { openPendingLink() }
+            .onChange(of: input.localBooks?.isBusy) { openPendingLink() }
+            .onChange(of: input.ledger?.isSaving) { openPendingLink() }
+            .onChange(of: input.ledger?.isLoading) { openPendingLink() }
+            .onChange(of: input.shell.sheet) { openPendingLink() }
+            .onChange(of: input.ledger?.financialRead?.basis) {
+                openPendingLink()
+                openEntryRequests()
+            }
+            .onChange(of: input.lock.shouldCover) {
+                openPendingLink()
+                openEntryRequests()
+            }
     }
 }
 
