@@ -104,7 +104,8 @@ public enum NativePlanFundingPreparation {
         _ plan: NativePlan, currency: Currency, read: FinancialEngineRead
     ) throws -> [(allocation: FundingAllocation, left: Money)] {
         let owned = read.ledger.planning.allocations.filter {
-            $0.target.id == plan.fundingTarget && $0.assignment.money.currency == currency
+            $0.metadata.state.hasFinancialEffect && $0.target.id == plan.fundingTarget
+                && $0.assignment.money.currency == currency
         }
         var result: [(allocation: FundingAllocation, left: Money)] = []
         for allocation in owned {
