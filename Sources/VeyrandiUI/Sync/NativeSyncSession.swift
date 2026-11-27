@@ -5,13 +5,15 @@ public import VeyrandiCore
 @MainActor @Observable
 public final class NativeSyncSession {
     public private(set) var status: NativeSyncStatus = .off
-    public private(set) var busy = false
+    public var busy: Bool { running || turningOff }
     public private(set) var failure: NativeSyncError?
     public private(set) var revealedKit: NativeSyncRecoveryKit?
     public var spaceID: SpaceID { engine.spaceID }
     private var syncing = false
+    private var running = false
+    private var turningOff = false
     @ObservationIgnored private var turnOffs = 0
-    public var canTurnOff: Bool { !busy || syncing }
+    public var canTurnOff: Bool { !turningOff && (!running || syncing) }
     private let engine: NativeSyncEngine
     private let ledger: NativeLedgerSession
     private let joinOtherBook: @MainActor (NativeSyncRecoveryKit) async -> NativeSyncError?
@@ -41,8 +43,8 @@ public final class NativeSyncSession {
         guard let kit = try? NativeSyncRecoveryKit(text: text) else { failure = .wrongRecoveryKit; return false }
         guard kit.spaceID == engine.spaceID else {
             guard !busy else { return false }
-            busy = true
-            defer { busy = false }
+            running = true
+            defer { running = false }
             failure = await joinOtherBook(kit)
             return failure == nil
         }
@@ -60,18 +62,21 @@ public final class NativeSyncSession {
         defer { syncing = false }
         let before = turnOffs
         await run {
-            publish(try await engine.sync(relatedChoice: choice))
+            let synced = try await engine.sync(relatedChoice: choice)
+            guard turnOffs == before, !turningOff else { return }
+            publish(synced)
             await ledger.load()
-            publish(try await engine.status())
+            let current = try await engine.status()
+            guard turnOffs == before, !turningOff else { return }
+            publish(current)
         }
         if turnOffs != before { failure = nil }
     }
 
     public func disable() async {
         guard canTurnOff else { return }
-        let owns = !busy
-        if owns { busy = true }
-        defer { if owns { busy = false } }
+        turningOff = true
+        defer { turningOff = false }
         do {
             try await engine.disable()
             turnOffs += 1
@@ -131,8 +136,9 @@ public final class NativeSyncSession {
     @discardableResult
     private func run(_ work: () async throws -> Void) async -> Bool {
         guard !busy else { return false }
-        busy = true
-        defer { busy = false }
+        running = true
+        defer { running = false }
+        let before = turnOffs
         do {
             try await work()
             failure = nil
@@ -141,7 +147,7 @@ public final class NativeSyncSession {
             return false
         } catch {
             failure = error as? NativeSyncError ?? .transport
-            if let current = try? await engine.status() { publish(current) }
+            if let current = try? await engine.status(), turnOffs == before, !turningOff { publish(current) }
             return false
         }
     }
