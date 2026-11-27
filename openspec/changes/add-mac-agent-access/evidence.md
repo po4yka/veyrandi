@@ -415,3 +415,8 @@ Independent static review before publication:
 - Not a defect, checked in the code: a stale revision names its record and the current revision in the builders of `NativeAgentRecordWrites.swift` and `NativeAgentApply.swift`; the input digest uses sorted keys; an approved proposal replays from the journal before the proposal state is read.
 - Accepted and not changed: the write rate counts by the grant name in the reason, so two grants with one name share it; the limit of waiting proposals is not atomic between two agent processes of one grant; the grant file has no lock, and one process writes it; an error text can hold the description of a validation error, which holds code text and identifiers and no name or amount of the book; `ping` is served after a handshake only; a request whose use time cannot be recorded is refused.
 - The Mac app was not built again after these three fixes. The package build compiled the changed files.
+
+CI after the publication:
+
+- The source check of CI (run 46006679137) stopped in the package test build: `NativeAgentFixture.swift` held a `#require` that checked nothing, and CI builds with `-warnings-as-errors`. The local builds before the publication did not use that flag. The helper now binds a non-optional value.
+- After the fix, `build-gate -- swift build --jobs 4 --target <target> -Xswiftc -warnings-as-errors` ended with exit 0 for `VeyrandiPersistenceTests`, `VeyrandiCLITests`, `VeyrandiApplicationTests`, and the product `veyrandi`, in a clean checkout of the branch (`pr-wt-werror.log`). The 74 tests passed again in the main checkout (`pr-package-tests-3.log`).

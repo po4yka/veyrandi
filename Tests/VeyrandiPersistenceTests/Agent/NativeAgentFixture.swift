@@ -159,7 +159,8 @@ struct NativeAgentFixture {
             let text = try #require(result["content"]?.items?.first?["text"]?.text)
             return (nil, try JSONDecoder().decode(NativeAgentJSON.self, from: Data(text.utf8)))
         }
-        return (try #require(result["structuredContent"]), nil)
+        let value: NativeAgentJSON = try #require(result["structuredContent"])
+        return (value, nil)
     }
 
     static func schemas(_ server: NativeAgentServer) async throws -> [String: NativeAgentJSON] {
