@@ -1,6 +1,8 @@
 ## Context
 
-Veyrandi shows a cost as an earning-time equivalent today. The value types are in `Sources/VeyrandiCore/Domain/Analytics/FinancialEquivalentModels.swift`, and the entry point is Settings › Privacy › Personal facts (`Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift`). The project documents state that this is a monetary equivalent and not life that was lost, and `docs/brand-origin.md` states that the app does not measure a remaining lifespan.
+This is stage 2 of the life-time work. It adds the opt-in life-time profile, the life-table baseline, the risk adjustment, the group range, the share of a cost, the remaining-time counter, and the day-count block. It depends on `add-life-time-display`: the share uses the default earning basis of that change, and the wording of that change names the work time. The earlier single change was split by stage, as the owner decided on 2026-11-27.
+
+The entry point is Settings › Privacy › Personal facts (`Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift`). `docs/brand-origin.md` states today that the app does not measure a remaining lifespan; this change reverses that statement.
 
 The research for this change was done on 2026-11-27. Its reports and notes stay local, as `.gitignore` requires for research reports; this document cites each primary source that a decision uses. Its findings that constrain this design:
 
@@ -23,7 +25,7 @@ The research for this change was done on 2026-11-27. Its reports and notes stay 
 **Non-Goals:**
 
 - A forecast for one person, a date of death, or a timer to the second.
-- A claim that a purchase or a saving changes the length of life. Naming the work time of a cost as spent life is a goal, not this claim.
+- A claim that a purchase or a saving changes the length of life. Naming the work time of a cost as spent life is a goal of `add-life-time-display`, not this claim.
 - Inputs without a verified coefficient or with a double-count risk: country of birth, occupation, diet, sleep, chronic conditions.
 - Per-unit health effects of purchase categories.
 - Free-time denominators and cohort tables with projected mortality.
@@ -71,7 +73,7 @@ One source gives one converter, one file shape, and a combined table for each co
 
 Alternative: national and regional sources (Eurostat, ONS, CDC NCHS) for the countries that have them. Deferred, because each adds a converter and a file shape. They stay as approved fallback sources with confirmed terms, and the tool test compares the WPP result with them.
 
-### 5a. All countries use the UN table, and the estimate states its quality
+### 6. All countries use the UN table, and the estimate states its quality
 
 The country research covered the EU, the United Kingdom, China, and India.
 
@@ -90,7 +92,7 @@ The WPP single-age table ends with the open class 100+. Bundle its start age and
 
 Within each tail interval of constant multiplier `m`, survival after `k` years is `S_start × exp(-k × M × m)`. For an unreached survival threshold `p`, the first whole year in the interval that crosses it is `ceil(log(S_start / p) / (M × m))`. If the interval ends earlier, carry survival to the next interval. This also handles a profile that starts inside the open class, with initial survival 1. A source with an invalid open-class rate cannot be bundled.
 
-### 5b. Coefficients are regional
+### 7. Coefficients are regional
 
 The verified figures show that one coefficient set cannot serve all countries:
 
@@ -107,7 +109,7 @@ Candidate sources for regional calibration follow. Decision 3 governs every enab
 
 The body-mass bands for a country come from the row set of that country, so the band limits can differ.
 
-### 6. The profile is in a device-only store
+### 8. The profile is in a device-only store
 
 The profile is not part of the ledger book, so it cannot enter personal sync, shared books, or book exports. It is a small encrypted file in the app's device-only storage area, excluded from device backup in the same way as the other device-only files. The app calculates the estimate on demand. Only the enabled widget snapshot and scheduled reminder hold display values. Profile deletion also revokes those outputs.
 
@@ -115,15 +117,15 @@ State ownership: one main-actor observable model in `VeyrandiApplication` owns t
 
 Alternative: store the profile in the ledger book and filter it from sync. Rejected, because one missed filter would send health data to iCloud.
 
-### 7. Two entry points
+### 9. Two entry points
 
 The owner selected both paths. The first-launch flow (`App/NativeFirstLaunchView.swift`, F-067) gets one optional step that offers the minimal profile: country, birth year, life-table choice, with a skip action. It asks for no habit. The full profile, with the optional inputs, the estimate, and its detail, is a new part of Settings › Privacy › Personal facts. The share appears where the earning-time equivalent appears today.
 
-### 8. No schema compatibility work
+### 10. No schema compatibility work
 
 The profile file and the bundled resources are new. The pre-release policy applies: no migration and no reader for an older format.
 
-### 9. Activity and alcohol are profile inputs
+### 11. Activity and alcohol are profile inputs
 
 The owner selected physical activity and alcohol in addition to smoking and body mass.
 
@@ -132,42 +134,16 @@ The owner selected physical activity and alcohol in addition to smoking and body
 
 Physical activity and body mass can share effects. Use both only where the model validates that combination. Independent published ratios do not establish their joint effect.
 
-### 10. Money and time rate
+### 12. Day count and interface placement
 
-The owner asked for minutes of life for each unit of money, and the reverse. This is the earning basis of F-144 shown as a rate: minutes for one currency unit, and the amount for one hour, with a two-way converter. It needs no profile and no table. The wording rule of the spec applies: the text names work time.
+Store the calculation date, time zone, and data version with the profile. Use 1 July of the birth year for the birthday. Round the median years × 365.25 to the nearest day, with halves up. Subtract elapsed Gregorian calendar days in the saved zone. Use zero as the lower bound for elapsed days and for the result. Restart the count only when an estimate input or the applicable data version changes. Show "≈" and label the range with its calculation date. Use the current age for the group estimate and the cost share.
 
-### 11. Financial independence delay
-
-Use the person's yearly spending `E`, yearly saving `S`, current savings `P`, withdrawal rate `w` and real yearly return `r`. Require finite inputs, nonnegative spending and cost, positive saving and withdrawal rate, and a return above −100%. A one-time cost reduces `P` by its amount. A recurring yearly cost increases `E` and reduces `S` by its amount. Check the inputs again after the cost.
-
-For each scenario set the target to `T = E / w`. If `P ≥ T`, the time to target is zero. Otherwise use end-of-year saving and report fractional years. At zero return use `N = (T - P) / S`. At nonzero return, the target is unreachable if `S + rP ≤ 0`, or if `r < 0` and `T ≥ S / (−r)`. For a reachable target use `N = log1p(r × (T − P) / (S + rP)) / log1p(r)`. Report the difference between the two times (with cost minus without cost). Report an unavailable reason if either scenario is invalid or has no finite time to target.
-
-The app has no hidden default for `w` and `r`. The input screen shows two published reference values for `w`: 4% (Bengen 1994, United States data) and 2.31% (Anarkulova et al. 2025, 38 developed countries, 5% chance of ruin). The result is a scenario and is labelled as one; it reuses the saving inputs of F-145 where they exist.
-
-### 12. Healthy years
-
-Healthy years need a source that gives healthy life years by age, or ill-health prevalence by age for the Sullivan method. Eurostat `hlth_hlye` (2024, EU-27 except Luxembourg) has confirmed reuse terms; the research did not read which ages it gives. WHO healthy life expectancy has conflicting terms and is not used. The first slice therefore shows healthy years only where task 2.7 confirms an approved source and a method, and shows "unavailable" elsewhere. The remaining life time does not depend on it.
-
-### 13. Positioning: fatalism and self-reflection
-
-The owner decided on 2026-11-27 to change the positioning: the app reminds the person that time is finite and asks the person to reflect on a cost. This replaces the earlier rule that a cost is only a monetary equivalent.
-
-- Wording: the work time of a cost is "hours of your life" and "days of your life". One day of life is 24 hours of work time, so 240 work hours read as 10 days. This is the larger and more direct number, and it is literal: the person lived those hours at work.
-- The truth boundary stays: the app does not say that a purchase shortens life or moves the time of death. The research found no causal support (Cesarini et al., QJE 2016), so such a text would be false.
-- Counter: keep the calculation date, its time zone and the data version in the profile. Set them on the first available estimate, on a change to an estimate input, or when a new applicable table or coefficient version first takes effect. Calculate the median and range at the age on that date, using 1 July of the birth year for the birthday. Round the median years × 365.25 to the nearest day, with halves up. Subtract elapsed Gregorian calendar days in that time zone, with a floor of zero for elapsed days and for the result. A birthday, relaunch or clock change does not reset the calculation date. Show "about" and the range labelled with its calculation date next to the count. The current-age estimate and the cost share continue to use today's age.
-- Surfaces: each cost row and detail, each period total, a question in the purchase check (F-260), a widget, and a local reminder. The life time in cost views needs only the earning basis; the counter and the share need the profile.
-- The widget and the reminder have separate opt-ins. Each explains that Apple may display the counter and period work-time total on a lock screen or paired device. The app publishes only display values and their dates to each enabled output. A widget marks them privacy sensitive and follows `show-amounts-in-widgets`. The app schedules local reminders for specific dates and refreshes them on relevant input changes. Each total identifies its period and last update.
-- Hide amounts applies before visual and spoken presentation. It covers work-time equivalents, cost shares, rates, conversions and financial independence figures on all screens, including period totals and planned costs. Showing amounts again uses the current calculation.
-- The question before a planned cost states the life time and asks whether the cost is worth it. It does not block and does not advise.
-
-Evidence limits, from the research: no study tested a price shown as life time; the effect of mortality reminders on spending did not replicate (Many Labs 4); no study measured distress from a personal remaining-life number. The effect of this positioning on behaviour and on wellbeing is therefore unknown.
+Personal facts holds the profile, group estimate and day count. First launch offers the minimal profile. The Overview dashboard holds the day-count block. Compare its SwiftUI variants on iPhone and iPad and record the selected layout here. For the cost share, use the default earning basis from the `life-time-display` capability.
 
 ## Risks / Trade-offs
 
 - [The number looks more exact than it is] → Show a range first, whole years only, with the "group, not you" statement on the same screen.
 - [Distress from a remaining-life counter, a reminder, or life-time wording at each cost] → The profile, the widget, and the reminder are each opt-in; a saved “Show day count in Personal facts” switch controls the in-app count independently of widget and reminder choices; one action deletes the profile. The owner accepts this risk as part of the positioning. The research found no evidence in either direction.
-- [A widget or a notification shows a remaining-life number on the lock screen to other people] → Both outputs start off. Hide amounts and the app lock revoke the published values. The app removes its snapshots and notification requests, clears delivered life-time reminders, and requests a widget reload. A previous render can remain until the system refreshes it. The app cannot recall a value that a person has already seen.
-- [Life-time wording at each cost becomes noise] → Small costs show hours only; the question appears only in the purchase check.
 - [Health data law can apply even on device] → The owner decided on 2026-11-27 that the app needs no legal review or approval: it is open and gives no medical recommendation. The profile inputs stay on the device. The creation screen explains storage, and each system output explains its display scope at opt-in. The privacy manifest and the App privacy answers are still reviewed, as `AGENTS.md` requires for collected data. The research did not confirm the legal status of on-device-only processing; this risk is accepted.
 - [The UN table for China, India, and other countries with incomplete death registration is a model estimate] → The estimate detail states it; the range is shown first.
 - [The licence notice was read in one WPP data file, not in the life table file itself] → Task 2.4 reads the notice in the life table file before the table is bundled. CC BY 3.0 IGO requires attribution and a statement that the data were adapted.
@@ -189,11 +165,12 @@ Resolved by the owner on 2026-11-27:
 - Legal review: not required.
 - Extra factors: physical activity and alcohol.
 - Table type: the period table for 2023.
-- Extra methods: the money and time rate, the financial independence delay, and healthy years.
 - Countries: the UN table for all countries.
-- Positioning: spent-life wording, a day counter from the median, and life time at each cost, in period totals, before a planned cost, in a widget, and in a reminder.
 
-Open:
+Resolved by the owner on 2026-11-27 (second round):
 
-- This change now has six parts. Does the owner want one change, or separate changes for the rate, the delay, and healthy years? The tasks are grouped so that each part can be split out.
-- Which ages does Eurostat `hlth_hlye` give, and is a healthy-years value possible for other ages? Task 2.7 answers this.
+- Counter: "≈".
+- Day-count block: added to Overview when the profile first has an estimate.
+- Change structure: split by stage into five changes: `add-life-time-display`, `add-life-time-estimate`, `add-life-time-reports`, `add-life-time-outputs`, and `add-life-time-scenarios`. The split is complete, so the task that asked for it is removed from the task list.
+
+Open: none.
