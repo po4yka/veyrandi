@@ -154,7 +154,7 @@ When a person checks a planned cost and the earning basis is available, the app 
 
 ### Requirement: Reflection question
 
-The app SHALL show one question that asks whether the time was worth it only in these places: the period total on Overview, the life-time page of the month review, and the detail of a cost of more than one day of life. The question SHALL follow the life time that it refers to. The app SHALL show no such question in the purchase check, in a widget, or in a reminder.
+The app SHALL show one question that asks whether the time was worth it only in these places: the period total on Overview, the life-time page of the month review, and the detail of a cost of more than one day of life. The question SHALL follow its visible life-time value. Hide amounts SHALL suppress the question, its layout space and its accessibility element in both display units. The app SHALL show no such question in the purchase check, in a widget, or in a reminder.
 
 #### Scenario: Cost of more than one day
 
@@ -165,6 +165,17 @@ The app SHALL show one question that asks whether the time was worth it only in 
 
 - **WHEN** a cost is 120 and the earning basis is 20 for each eligible hour
 - **THEN** the cost detail shows 6 hours of life and no question
+
+#### Scenario: Hidden costs on either side of the threshold
+
+- **WHEN** the same cost detail is opened with Hide amounts on, at 20 per hour, for costs of 120, 480 and 600
+- **THEN** all three details have the same visible and accessible financial content, layout and actions in either display unit
+- **AND** none shows or speaks the question, its time or a hint that the cost exceeds 24 hours
+
+#### Scenario: Hide a visible reflection
+
+- **WHEN** Hide amounts turns on while the question is on the screen
+- **THEN** the value and the question disappear together from the screen and VoiceOver, including on Overview and in the month review
 
 ### Requirement: Money and time rate
 
