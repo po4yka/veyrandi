@@ -26,10 +26,13 @@ struct MacLedgerWindow: View {
                     .accessibilityHidden(covered)
                     .disabled(covered)
             }
-            if showingSync && !covered {
+            if showingSync {
                 MacBookSyncView(ledger: ledger) { showingSync = false }
                     .id(ledger.read?.ledger.spaceID)
                     .background(.background)
+                    .opacity(covered ? 0 : 1)
+                    .accessibilityHidden(covered)
+                    .disabled(covered)
             }
             if covered {
                 VStack(spacing: 16) {
@@ -152,7 +155,9 @@ struct MacLedgerWindow: View {
             ProgressView("Opening book")
         }
     }
+}
 
+extension MacLedgerWindow {
     private func overview(_ book: LedgerBook, unit: AccountUnit, account: Account) -> some View {
         TimelineView(.everyMinute) { context in
             VStack(alignment: .leading, spacing: 10) {
