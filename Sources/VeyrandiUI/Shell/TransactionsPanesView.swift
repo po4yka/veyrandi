@@ -16,11 +16,13 @@
             } detail: {
                 NavigationStack(path: panePath) {
                     pane
+                        .lumenPage()
                         .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
                 }
                 .environment(\.inRecordPane, true)
             }
             .navigationSplitViewStyle(.balanced)
+            .lumenSplitPage()
             .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
             .onChange(of: ledger.book?.generation, initial: true) { _, _ in
                 guard let book = ledger.book else { return }
