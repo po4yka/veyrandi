@@ -11,8 +11,18 @@
     enum DifferenceRenderSupport {
         struct Result {
             let image: CGImage
-            let text: String
+            let readings: [String]
             let lines: [VNRecognizedTextObservation]
+
+            func contains(_ phrase: String) -> Bool {
+                let expected = normalized(phrase)
+                return readings.contains { normalized($0).contains(expected) }
+            }
+
+            private func normalized(_ value: String) -> String {
+                value.replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: "—", with: "-")
+                    .replacingOccurrences(of: "–", with: "-").lowercased().filter { !$0.isWhitespace }
+            }
         }
 
         static func render(_ fixture: DifferenceRenderFixture, name: String, width: CGFloat = 335) throws -> Result {
@@ -37,9 +47,10 @@
             request.usesLanguageCorrection = true
             try VNImageRequestHandler(cgImage: image).perform([request])
             let lines = request.results ?? []
-            let text = try lines.map { try recognizedLine($0, in: image, languages: request.recognitionLanguages) }
+            let full = lines.compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+            let cropped = try lines.map { try recognizedLine($0, in: image, languages: request.recognitionLanguages) }
                 .joined(separator: " ")
-            return .init(image: image, text: text, lines: lines)
+            return .init(image: image, readings: [full, cropped], lines: lines)
         }
 
         private static func recognizedLine(
@@ -59,11 +70,6 @@
             request.usesLanguageCorrection = true
             try VNImageRequestHandler(cgImage: pixels).perform([request])
             return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
-        }
-
-        static func normalized(_ value: String) -> String {
-            value.replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: "—", with: "-")
-                .replacingOccurrences(of: "–", with: "-").lowercased().filter { !$0.isWhitespace }
         }
 
         private static func export(_ image: CGImage, name: String) throws {
