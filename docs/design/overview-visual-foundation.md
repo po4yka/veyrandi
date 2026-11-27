@@ -282,7 +282,7 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | `lumenSplitPage()` | One neutral light behind a whole iPad split view; its columns draw no light of their own |
 | `lumenSheet()` | A sheet with no light, for a list that states its rows itself: it removes the opaque background of a form or a list |
 | `lumenCard(padding:hue:)` | A veil card with the lit edge; `hue` adds the wash |
-| `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column. A section header and a section footer get the secondary ink |
+| `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column. A section header, a section footer, and the value of each `LabeledContent` get the secondary ink |
 | `lumenListRow(_:separate:)` with `LumenRowPlace` | One row on its part of the section veil, for a long list of records |
 | `lumenSwipeRow` | A row with swipe actions on its part of the section veil |
 | `lumenOpenRows()` | Rows on the open page, with no surface and no separator. In `lumenListRows` such a row has no place in the veil of its section |
