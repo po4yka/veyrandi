@@ -206,9 +206,11 @@ extension XCTestCase {
         ].flatMap { type in
             tree.all(type).enumerated().map { ($1, app.descendants(matching: type).element(boundBy: $0)) }
         }
-        let ranked = containers.filter { $0.node.frame.intersects(viewport) }.sorted {
-            $0.node.frame.intersection(viewport).height > $1.node.frame.intersection(viewport).height
-        }
+        let ranked = containers.enumerated().filter { $0.element.node.frame.intersects(viewport) }.sorted {
+            let left = $0.element.node.frame.intersection(viewport).height
+            let right = $1.element.node.frame.intersection(viewport).height
+            return left != right ? left > right : $0.offset > $1.offset
+        }.map(\.element)
         func takesTouches(_ container: (node: NativeAXNode, element: XCUIElement)) -> Bool {
             if container.element.isHittable { return true }
             return [XCUIElement.ElementType.button, .switch, .cell].contains { type in
