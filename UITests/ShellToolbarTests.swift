@@ -4,18 +4,9 @@ import XCTest
 final class ShellToolbarTests: XCTestCase {
     private static let englishContextLabels = ["Hide amounts", "Search", "Hide amounts", "Hide amounts", "Ask AI"]
 
-    func testEveryRootShowsItsAcceptedContent() async {
+    func testEveryRootShowsItsAcceptedContentAndToolbar() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         for root in ShellRoot.allCases { showRoot(root, language: 0, in: app) }
-    }
-
-    func testRootsShowRussianAcceptedContent() async {
-        let app = await launchAcceptedShell(ShellLaunch.russian)
-        for root in ShellRoot.allCases { showRoot(root, language: 1, in: app) }
-    }
-
-    func testEveryRootShowsItsToolbar() async {
-        let app = await launchAcceptedShell(ShellLaunch.english)
 
         for (root, label) in zip(ShellRoot.allCases, Self.englishContextLabels) {
             selectShellRoot(root, in: app)
@@ -23,8 +14,10 @@ final class ShellToolbarTests: XCTestCase {
         }
     }
 
-    func testRussianAskAIKeepsAddLabeled() async {
+    func testRootsShowRussianAcceptedContentAndAskAIKeepsAddLabeled() async {
         let app = await launchAcceptedShell(ShellLaunch.russian)
+        for root in ShellRoot.allCases { showRoot(root, language: 1, in: app) }
+
         selectShellRoot(.analytics, in: app)
 
         let context = shellContextItem(.analytics, in: app)
