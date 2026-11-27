@@ -8,10 +8,11 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
     }
 
-    private func launchWithRecordAndTag(_ extra: [String] = ["-native-test-analysis", "ready"]) async
-        -> XCUIApplication
-    {
-        let app = launchPreparedShell(.entrySource.capturedExample.tag("Trip"), ShellLaunch.english + extra)
+    private func launchWithRecordAndTag(
+        _ extra: [String] = ["-native-test-analysis", "ready"],
+        book: NativeTestBook = .entrySource.capturedExample.tag("Trip")
+    ) async -> XCUIApplication {
+        let app = launchPreparedShell(book, ShellLaunch.english + extra)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         return app
     }
@@ -46,27 +47,8 @@ extension NativeEntryTests {
     }
 
     func testAnAccountMoveShowsBothBalanceChangesBeforeApply() async {
-        let app = await launchWithRecordAndTag()
-        let addAccount = app.buttons["native.accounts.add"]
-        revealNativeOverview(addAccount, in: app)
-        addAccount.tap()
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Wallet")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("20")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(
-            app.buttons["native.setup.save"].waitForNonExistence(timeout: shellTimeout),
-            "The account setup must close after Save.")
-        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-
+        let app = await launchWithRecordAndTag(
+            book: .entrySource.capturedExample.tag("Trip").account("Wallet", opening: "20"))
         openAskAIPage(app)
         askNativeQuestion("Move this to my wallet", in: app)
         openFirstPreview(app)
