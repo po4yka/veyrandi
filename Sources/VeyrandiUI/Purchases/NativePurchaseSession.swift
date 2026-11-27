@@ -9,7 +9,9 @@ public final class NativePurchaseSession {
     public private(set) var book = NativePurchaseBook()
     public private(set) var loaded = false
     public private(set) var failed = false
-    public private(set) var isSaving = false
+    public var isSaving: Bool { updating || holding }
+    private var updating = false
+    private var holding = false
     private let store: any NativePurchaseDecisionStore
     private let inbox: NativeWalletInbox?
     private let spaceID: UUID
@@ -50,11 +52,11 @@ public final class NativePurchaseSession {
 
     @discardableResult
     public func update(_ change: (inout NativePurchaseBook) throws -> Void) async -> Bool {
-        guard loaded, !isSaving else { return false }
+        guard loaded, !updating else { return false }
         var next = book
         do { try change(&next) } catch { return false }
-        isSaving = true
-        defer { isSaving = false }
+        updating = true
+        defer { updating = false }
         do {
             book = try await store.save(next, expectedRevision: book.revision)
             failed = false
@@ -66,8 +68,15 @@ public final class NativePurchaseSession {
         }
     }
 
+    func holdingSave(_ work: () async -> Bool) async -> Bool {
+        guard !isSaving else { return false }
+        holding = true
+        defer { holding = false }
+        return await work()
+    }
+
     public func receiveWalletPayments() async {
-        guard let inbox, loaded, let entries = try? inbox.read(), !entries.isEmpty else { return }
+        guard let inbox, loaded, !holding, let entries = try? inbox.read(), !entries.isEmpty else { return }
         let mine = entries.filter { NativeWalletInbox.belongs($0, to: spaceID) }
         guard !mine.isEmpty else { return }
         var added = 0
