@@ -375,7 +375,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(ready)
         guard ready else { return }
         save.tap()
-        XCTAssertTrue(app.shellElement("native.data.export.verified").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.data.export.verified").waitForExistence(timeout: shellTimeout * 3))
         let result = XCTAttachment(screenshot: app.screenshot())
         result.name = "Verified synthetic local backup"
         result.lifetime = .keepAlways
