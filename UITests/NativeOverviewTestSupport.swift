@@ -124,7 +124,20 @@ extension NativeOverviewTests {
         XCTAssertTrue(app.buttons["native.overview.trip.new"].waitForExistence(timeout: shellTimeout))
     }
 
+    func approachOverviewCommand(_ owner: XCUIElement, in app: XCUIApplication) {
+        guard app.scrollViews["native.accounts"].firstMatch.waitForExistence(timeout: shellTimeout) else { return }
+        let window = app.windows.firstMatch
+        let bottom = window.frame.maxY - 100
+        for _ in 0..<10 {
+            guard !owner.exists || owner.frame.minY >= bottom else { return }
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.8)).press(
+                forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2)),
+                withVelocity: .fast, thenHoldForDuration: 0.1)
+        }
+    }
+
     func overviewInputCommand(_ owner: XCUIElement, largest: Bool, in app: XCUIApplication) -> XCUIElement? {
+        approachOverviewCommand(owner, in: app)
         if !largest {
             revealNativeOverview(owner, in: app)
             return owner
