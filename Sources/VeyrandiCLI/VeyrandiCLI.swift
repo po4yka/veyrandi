@@ -9,7 +9,10 @@ struct VeyrandiCLI {
         usage: veyrandi read [--book DIR]
                veyrandi commit [--book DIR] < command.json
                veyrandi capture [--book DIR] <text>
+               veyrandi grant [--book DIR] [--name NAME] [--level read|propose|edit] [--days N]
+               veyrandi mcp [--book DIR]
         The book folder is --book, then VEYRANDI_BOOK, then .local-output/veyrandi-book.
+        mcp serves the Model Context Protocol on stdin and stdout with the token of VEYRANDI_AGENT_TOKEN.
         """
 
     struct Output {
@@ -23,8 +26,15 @@ struct VeyrandiCLI {
 
     static func main() async {
         do {
-            let output = try await run(
-                Array(CommandLine.arguments.dropFirst()), input: { FileHandle.standardInput.readDataToEndOfFile() })
+            var arguments = Array(CommandLine.arguments.dropFirst())
+            if arguments.first == "mcp" {
+                let book = try folder(&arguments)
+                guard arguments == ["mcp"] else { throw Failure(description: usage) }
+                return try await serve(
+                    book: book, token: ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable],
+                    lines: FileHandle.standardInput.bytes.lines, write: FileHandle.standardOutput.write)
+            }
+            let output = try await run(arguments, input: { FileHandle.standardInput.readDataToEndOfFile() })
             if let note = output.note { FileHandle.standardError.write(Data("\(note)\n".utf8)) }
             print(output.text)
         } catch {
@@ -35,13 +45,7 @@ struct VeyrandiCLI {
 
     static func run(_ arguments: [String], input: () -> Data) async throws -> Output {
         var rest = arguments
-        var folder = ProcessInfo.processInfo.environment["VEYRANDI_BOOK"] ?? ".local-output/veyrandi-book"
-        if let index = rest.firstIndex(of: "--book") {
-            guard rest.indices.contains(index + 1) else { throw Failure(description: usage) }
-            folder = rest[index + 1]
-            rest.removeSubrange(index...index + 1)
-        }
-        let book = URL(filePath: folder, directoryHint: .isDirectory)
+        let book = try folder(&rest)
         if let verb = rest.first, verb == "read" || verb == "commit", rest.count > 1 {
             throw Failure(description: usage)
         }
@@ -60,6 +64,8 @@ struct VeyrandiCLI {
             return try Output(
                 text: json(NativeLedgerJSON.encode(accepted.read)),
                 note: accepted.application.replayed ? "replayed \(command.identity.operationID)" : nil)
+        case "grant":
+            return try grant(Array(rest.dropFirst()), book: book)
         case "capture":
             let components = Calendar.current.dateComponents([.year, .month, .day], from: Date())
             let today = try FinancialDate(
@@ -71,6 +77,16 @@ struct VeyrandiCLI {
         default:
             throw Failure(description: usage)
         }
+    }
+
+    static func folder(_ rest: inout [String]) throws -> URL {
+        var folder = ProcessInfo.processInfo.environment["VEYRANDI_BOOK"] ?? ".local-output/veyrandi-book"
+        if let index = rest.firstIndex(of: "--book") {
+            guard rest.indices.contains(index + 1) else { throw Failure(description: usage) }
+            folder = rest[index + 1]
+            rest.removeSubrange(index...index + 1)
+        }
+        return URL(filePath: folder, directoryHint: .isDirectory)
     }
 
     private static func json(_ bytes: Data) throws -> String {

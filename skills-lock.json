@@ -731,7 +731,7 @@
     },
     "veyrandi-cli": {
       "files_sha256": {
-        "SKILL.md": "708ea320d296229e21934bf23236f6ba260815b3c9624088f842b082f1b6ead7",
+        "SKILL.md": "8ecfb1038f85dc2654da34d141f05d6009cf1eb023181cae3898e5a57c010877",
         "references/open-account.json": "9f07edbea5f9acf8cfdf8b3f44275b5628852b119e1e452ce6c3b0648d58c62c"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -739,7 +739,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "7d8370d2e1087c65b6d6a321b6f35ae9bd69273ef46864d96e7165b15cf6ef86"
+      "tree_sha256": "a210f567a4c8cb0bcc70de363bb12dc29552e90f2f14e8a2c931b1186325e765"
     },
     "axe": {
       "files_sha256": {
