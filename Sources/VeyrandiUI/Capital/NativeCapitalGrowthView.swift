@@ -75,7 +75,7 @@
 
         private func field(_ title: LocalizedStringKey, text: Binding<String>, id: String) -> some View {
             LabeledContent {
-                TextField(text: text) { Text(verbatim: "0") }
+                TextField(text: text) { Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     .accessibilityIdentifier(id).accessibilityLabel(Text.shell(title))
             } label: {

@@ -140,7 +140,7 @@
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.restore.discardOriginal")
                 }
-                SecureField(text: $code) { Text.shell("Recovery code") }
+                SecureField(text: $code) { Text.shell("Recovery code").foregroundStyle(Lumen.secondaryInk) }
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .keyboardType(.asciiCapable).focused($editingCode)
                     .accessibilityIdentifier("native.data.restore.code")
@@ -179,7 +179,7 @@
                             ? Localizer(locale: locale)("Backup file") : file.lastPathComponent
                     ).font(.footnote)
                 }
-                TextField(text: nameBinding) { Text.shell("New local space name") }
+                TextField(text: nameBinding) { Text.shell("New local space name").foregroundStyle(Lumen.secondaryInk) }
                     .disabled(session.hasOriginalPreparation || hidden || session.replacing != nil)
                     .accessibilityIdentifier("native.data.restore.name")
                 NativeRestoreChoices(

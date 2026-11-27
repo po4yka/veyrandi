@@ -44,7 +44,7 @@
                             text.wrappedValue = $0; typed = id
                         })
                 ) {
-                    Text.shell(hidden ? "Amounts are hidden" : "Value")
+                    Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
                 .keyboardType(.decimalPad).focused($focused, equals: id).accessibilityIdentifier(id)
                 .accessibilityLabel(Text.shell(title))

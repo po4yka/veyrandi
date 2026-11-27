@@ -180,7 +180,7 @@
                                         texts[line.asset] = $0; reset()
                                     })
                             ) {
-                                Text.shell("Optional")
+                                Text.shell("Optional").foregroundStyle(Lumen.secondaryInk)
                             }
                             .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                             .disabled(pending != nil)

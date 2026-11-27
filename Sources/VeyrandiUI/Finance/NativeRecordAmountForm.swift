@@ -40,7 +40,7 @@
             LumenForm {
                 NativeRecordCommitFailure(commit: commit) { save() }
                 Section {
-                    TextField(text: shownAmount) { Text.shell("Amount") }
+                    TextField(text: shownAmount) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .focused($focused)
                         .monospacedDigit()

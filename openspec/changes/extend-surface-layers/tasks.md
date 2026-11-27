@@ -7,7 +7,7 @@ Slice order: the contrast gate and the design system first, then the screens in 
 - [x] 1.1 Extend `LumenAuroraContrastTests` with text on the open page and on a card over each aurora mix at 4.5:1; verify that the new cases run and that a lowered value fails with the pair named
 - [x] 1.2 Add the graphic marks (chart ink, neutral, each category color, the track, the category tile mix) on the open page, the card, and the veil at 3:1; give a mark that fails a new color in `docs/design/color-tokens.json`; verify with `python3 tools/color_tokens.py --check --gate` and the test
 - [x] 1.3 Add the Increase Contrast cases at 7:1 on each surface and make the aurora strength for Increase Contrast a bounded value; verify that a raised strength fails the test
-- [ ] 1.4 Add the contrast case for `.secondary` text on each surface; verify with the test. Owner decision (2026-11-24): slices 3 to 5 replace `.secondary` with `Lumen.secondaryInk` on each screen that they move; remove the known issue from the test when no such use is left
+- [x] 1.4 Add the contrast case for `.secondary` text on each surface; verify with the test. Owner decision (2026-11-24): slices 3 to 5 replace `.secondary` with `Lumen.secondaryInk` on each screen that they move; remove the known issue from the test when no such use is left
 
 ## 2. Design system
 

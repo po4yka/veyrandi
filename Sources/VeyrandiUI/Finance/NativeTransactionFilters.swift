@@ -199,10 +199,10 @@
 
         fileprivate func amountFields(_ currency: Currency) -> some View {
             Section {
-                TextField(text: $minimumText) { Text.shell("Minimum") }
+                TextField(text: $minimumText) { Text.shell("Minimum").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.transactions.filter.minimum")
-                TextField(text: $maximumText) { Text.shell("Maximum") }
+                TextField(text: $maximumText) { Text.shell("Maximum").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.transactions.filter.maximum")
             } header: {

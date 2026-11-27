@@ -194,7 +194,7 @@
                             guard !hidden || focused else { return }
                             typedAmount = true; amountText = value
                         })
-                ) { Text.shell("Assignment amount") }
+                ) { Text.shell("Assignment amount").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                 .focused($focused).accessibilityIdentifier("native.budget.cash.assignment.amount")
             } label: {

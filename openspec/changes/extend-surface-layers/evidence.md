@@ -848,3 +848,130 @@ which is the same style. It was not run on `0e16e3f36`.
   translucent fill that a screen sets; the rule does not match it. Open for the owner.
 - Unrelated finding from earlier slices: `NativeAISettings.swift` length; `./tools/lint.sh` reports no finding
   on this revision.
+
+## Slice 9: system secondary labels and final checks (2026-11-27 and 2026-11-28)
+
+Revision: branch `claude/heuristic-franklin-316981` on `602829c0f` (`main`); commits `d2790f654` (code and
+tests) and `5150ca1cc` (documents). Logs, captures, and result bundles are in the shared notes folder of the
+session group, `surface-close/`. Dedicated Simulators, created for this slice and deleted after it: iPhone 17,
+iPhone 18 Pro Max, and iPad Pro 11-inch (M5), all iOS 27.0 (24A434). Load is the 1-minute load average at the
+end of each run.
+
+### Keyboard focus error ("Neither element nor any descendant has keyboard focus")
+
+Cause: on an iPhone 17 (874 points high), the docked "Create account" strip of the setup form (the reason line
+and the glass action) moves up with the keyboard and covers the balance row. A test that types the account name
+and then taps `native.setup.opening` at its frame taps the strip. The focus stays on the account field, and
+`typeText` fails. The screen recording of the failure shows the covered row.
+
+| Run | Revision, Simulator | Exit | Load | Result |
+| --- | --- | --- | --- | --- |
+| `NativeBackupTests/testDeletingAManagedBackupRequiresConfirmationForItsFile` | `602829c0f`, new iPhone 17 | 1 | 87 | Same error |
+| The same test | `602829c0f`, new iPhone 18 Pro Max | 0 | 151 | Passed |
+
+- Not the Simulator setup: the hardware keyboard is off, the software keyboard shows, and a new tall Simulator
+  passes. The long-used Simulator of earlier lanes is an iPhone 18 Pro Max, where the row stays above the strip.
+- Not this change: the error occurs on `9a72e257` (before the strips moved to `safeAreaBar`) and on `602829c0f`.
+- The shared helper `typeSetupOpening` (`UITests/ShellUITestSupport.swift`) already moves the field above the
+  strip before the tap (`prepareNativeSetupControl`). The failing tests have their own inline setup.
+- A fix of the same error is on the branches of the UI test speed sessions, not on `main`: they start these
+  tests in prepared books (`launchPreparedShell`), with no setup typing: `claude/ui-speed-capital-9c83f4`
+  (`c41657c77`: NativeBackupTests, NativeAccountRowIdentityTests), `claude/ui-speed-records-945c8a`
+  (`9eab76555`: NativeRecordPageTests, NativeCatalogTests, part of NativeEntryTests), and
+  `claude/ui-speed-planning-49a0c9` (NativeDebtTests). This slice adds no second fix. The tests that still
+  type the setup inline fail on an iPhone 17 until those branches land.
+
+### `VeyrandiCardTests` case `positive`
+
+Corrected on `main` by `36fe7e7da` ("test(card): retain full-image text alongside line crops"): the OCR of the
+line crops lost "You earned". `build-gate -- swift test --jobs 4 --filter VeyrandiCardTests` on `602829c0f`:
+exit 0 three times (84 tests). Not in the area of this change.
+
+### 1.4 System secondary label
+
+| Kind | Result | Change |
+| --- | --- | --- |
+| Value of a labeled row (`LabeledContent`) | Ink | `LumenLabeledContentStyle` in `lumenListRows()`: the value gets `Lumen.secondaryInk`; the label does not change |
+| Value of a menu picker and of a default picker | Tint, not the system secondary label, on `main` and on the branch | None |
+| Button row and `NavigationLink` row | Tint kept | None |
+| Text field and secure field placeholder (150 fields) | Ink | The label or the prompt of each field gets the ink; SwiftUI has no environment value for the placeholder color |
+| Price of the wait decision, crop amount | Ink | The types are split for the SwiftLint length limits |
+
+The first try, one `.foregroundStyle(.primary, Lumen.secondaryInk)` on the rows, did not reach the placeholders
+and changed the tinted "Import a bank file" button to black (18.39:1 against 5.91:1 for the tint). The second
+try, `LabeledContent(configuration).foregroundStyle(.primary, ink)` in a style, made the value "No limit" black
+(19.17:1). The final style sets the ink on the value only.
+
+`NativeSystemLabelContrastTests` (new) measures, with `NativeExactValuePixels.assertVeilTextContrast` and the
+same pixel rule for the two placeholders: the setup form, and the appearance, interface, and AI analysis pages of
+Settings, in light and dark appearance.
+
+| Reading (light / dark) | Before | After |
+| --- | --- | --- |
+| Placeholder "Account name" | 1.69:1 / 2.46:1 | 4.88 to 5.01:1 / 6.91:1 |
+| Placeholder "Balance on …" | not measured | 4.97 to 5.04:1 / 7.16:1 |
+| "No limit" (labeled value in a condition, in a `NavigationLink`) | 3.32:1 / not measured | 5.18:1 / 7.0 to 7.3:1 |
+| Menu picker values "System setting", "Slate" | | 5.93 to 6.04:1 / 8.19 to 8.39:1 |
+| Default picker value "Bank" | | 5.94 to 5.97:1 / 8.18:1 |
+| "Import a bank file" (tint) | | 5.91 to 5.99:1 / 8.85:1 |
+
+`LumenAuroraContrastTests`: the test `systemSecondaryTextKeepsItsContrast` and its known issue are removed; the
+secondary ink stays in `textKeepsItsContrast`.
+
+| Check | Exit | Load | Result |
+| --- | --- | --- | --- |
+| `tools/test-ios.sh unit VeyrandiShellTests/LumenAuroraContrastTests` | 0 | 8.5 | Passed |
+| The same, light ink alpha 0.770 lowered to 0.600 | 1 | 11.3 | Fails: "secondary ink on the page is 3.04" |
+| `tools/test-ios.sh ui VeyrandiUITests/NativeSystemLabelContrastTests` | 0 | 9.9 | 2 passed |
+| The light case with the lowered ink | 1 | 18.2 | Fails: placeholder 3.24:1 |
+
+The color set was restored after the mutation runs (`git status` clean for it).
+
+### Independent review
+
+One `reviewer` pass on `d2790f654` (the patch, the acceptance criteria, and the check results): no defect in the
+Swift code; each rewrapped modifier stays on its field. Two stale documents (section 9 still described the known
+issue; `docs/comment-issues.md` listed it as open) are corrected in `5150ca1cc`, and the Lumen foundation names
+the value ink. Risks that it could not confirm: the typed text of a field inside a labeled row now uses the ink
+(the system drew it with the secondary label before), a control inside a labeled value, and the Ask AI composer
+placeholder on glass (not measured).
+
+### 8.3 Checks
+
+| Check | Exit | Load | Result |
+| --- | --- | --- | --- |
+| `./tools/lint.sh` | 0 | 44.9 | No finding |
+| `build-gate -- swift test --jobs 4` | 0 | 21.5 | 1456 tests passed |
+| `tools/test-ios.sh ipad` (iPad Pro 11-inch) | 0 | 12.3 | 16 of 16 passed |
+| `ui` NativeSystemLabelContrastTests, NativeBackupTests, NativeDebtTests, NativeCatalogTests, NativeRecordPageTests, NativeAccountRowIdentityTests (iPhone 17) | 1 | 10.9 | 2 passed; 24 fail with the keyboard focus error in the setup |
+| `ui` NativeEntryTests (iPhone 17), in two runs (the slot stopped the first at 45 minutes, exit 137) | 1 | 11.9, 26.4 | 55 passed; 3 keyboard focus error; 4 "The failure feedback must be available." |
+| `ui` NativeBudgetInputTests, NativePlanningContrastTests (iPhone 17) | 1 | 13.1 | 5 passed; 2 rotation cases fail ("Keep the complete active Limit clear …"); 3 keyboard focus error |
+| `ui` the setup-blocked classes on the iPhone 18 Pro Max, in batches | 1 | 7.0 to 11.6 | 22 passed (NativeBackupTests 11 of 12, NativeRecordPageTests 10, NativeCatalogTests, NativeAccountRowIdentityTests); NativeDebtTests fails; one backup case hangs (below) |
+| `ui` NativePlanningContrastTests (iPhone 18 Pro Max) | 1 | 11.0 | 2 passed; the light budget case fails ("The installed app must answer its actual request.") |
+
+Classification of each remaining failure:
+
+| Failure | Proof |
+| --- | --- |
+| Keyboard focus error in the setup (iPhone 17) | Fails on `602829c0f` on a new iPhone 17; cause above; fix on the UI test speed branches |
+| 4 NativeEntryTests failure feedback cases | All four fail in the same way on `602829c0f` (exit 1, load 11.1 and 16.0) |
+| `testDoneDismissesLimitKeyboardAcrossRotationAtLargestTextSize` | Fails in the same way on `602829c0f` (exit 1, load 10.2) |
+| `testDoneDismissesLimitKeyboardAcrossRotation` | Unstable: alone on the branch, fail then pass (load 10.2, 14.8); passes on `602829c0f` |
+| `NativeDebtTests` (after the relaunch the Capital tab does not open) | Fails on the branch two times alone and in the same way on `602829c0f` (exit 1, load 8.9) |
+| `testLightBudgetRegularLimitAndMeaningfulCaptionContrast` (no app response in 10 seconds) | Fails on the branch three times and in the same way on `602829c0f` (exit 1, load 8.3) |
+| `testLostAcknowledgementRestorePreparationCanReviewOriginalAgain` (the app does not become idle after the relaunch) | Unstable: on the branch it hangs three times and passes one time; on `602829c0f` it passes one time and hangs one time |
+
+`./tools/analyze.sh --changed-since refs/heads/main` did not finish. The new UI test file changes
+`Veyrandi.xcodeproj/project.pbxproj`, so the scope is all 2833 files. With 4 groups the slot stopped the run at 45
+minutes (exit 137, load 46.3) after the build of all targets and about 775 of the analyzed files; with 12 groups
+the rate stayed near 17 files a minute, and the run was stopped. The build had one compiler warning, in the
+existing test call `NativeRadialPlanChart.targetsFit` (main actor call in `#expect`), which this change does not
+touch. Not run: the e2e and snapshot lanes (the snapshot baselines show the root shell only).
+
+Task 1.4 is complete. Task 8.3 stays open: each UI failure is shown outside this change above, but the selected
+analysis lane did not complete inside the 45-minute slot. The change is not archived.
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | Valid |
+| `npm run spec:check` | 0 | 0 blocking issues |

@@ -65,9 +65,9 @@
                 title: existing == nil ? "New shopping list" : "Edit shopping list", session: session, error: error,
                 identifier: "native.life.list.save", save: save
             ) {
-                TextField(text: $name) { Text.shell("List name") }
+                TextField(text: $name) { Text.shell("List name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.list.name")
-                TextField(text: $note, axis: .vertical) { Text.shell("Note") }
+                TextField(text: $note, axis: .vertical) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
                 if existing == nil {
                     NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
                 }

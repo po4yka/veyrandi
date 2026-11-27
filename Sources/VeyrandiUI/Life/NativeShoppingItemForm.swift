@@ -26,12 +26,12 @@
                 title: existing == nil ? "Add item" : "Edit item", session: session, error: error,
                 identifier: "native.life.item.save", save: save
             ) {
-                TextField(text: $name) { Text.shell("Item name") }
+                TextField(text: $name) { Text.shell("Item name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.item.name")
-                TextField(text: $quantity) { Text.shell("Quantity") }
+                TextField(text: $quantity) { Text.shell("Quantity").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.item.quantity")
-                TextField(text: $unit) { Text.shell("Unit") }
+                TextField(text: $unit) { Text.shell("Unit").foregroundStyle(Lumen.secondaryInk) }
                 NativeLifeAmountField(
                     title: "Estimated unit price \u{00B7} optional", text: $price, identifier: "native.life.item.price")
                 LabeledContent {
@@ -40,7 +40,7 @@
                     Text.shell("Currency")
                 }
                 NativeLifeAmountField(title: "Line discount", text: $discount, identifier: "native.life.item.discount")
-                TextField(text: $tax) { Text.shell("User tax rate") }
+                TextField(text: $tax) { Text.shell("User tax rate").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.item.tax")
                 Toggle(isOn: $inBasket) { Text.shell("In basket") }

@@ -70,7 +70,7 @@
                     ) { Text.shell("Date") }
                     .accessibilityIdentifier("\(identifier).date")
                 }
-                TextField(text: $reason, axis: .vertical) { Text.shell("Reason") }
+                TextField(text: $reason, axis: .vertical) { Text.shell("Reason").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "\(identifier).reason")
                     .accessibilityIdentifier("\(identifier).reason")
             }

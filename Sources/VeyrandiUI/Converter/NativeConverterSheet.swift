@@ -24,7 +24,7 @@
             NavigationStack {
                 LumenForm {
                     Section {
-                        TextField(text: $amount) { Text.shell("Amount") }
+                        TextField(text: $amount) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("native.converter.amount")
                         currencyPicker("From currency", selection: $source, identifier: "native.converter.from")
@@ -41,13 +41,7 @@
                         .accessibilityIdentifier("native.converter.swap")
                     }
                     result
-                    Section {
-                        TextField(text: $enteredRate) { Text.shell("Rate for this calculation") }
-                            .keyboardType(.decimalPad)
-                            .accessibilityIdentifier("native.converter.rate")
-                    } footer: {
-                        Text.shell("Leave it empty to use the saved rates. An estimate adds no record.")
-                    }
+                    rateSection
                 }
                 .navigationTitle(Text.shell("Currency converter"))
                 .toolbarTitleDisplayMode(.inline)
@@ -62,6 +56,18 @@
                 }
                 .accessibilityIdentifier("native.converter")
                 .task { if session?.hasLoaded == false { await session?.load() } }
+            }
+        }
+
+        private var rateSection: some View {
+            Section {
+                TextField(text: $enteredRate) {
+                    Text.shell("Rate for this calculation").foregroundStyle(Lumen.secondaryInk)
+                }
+                .keyboardType(.decimalPad)
+                .accessibilityIdentifier("native.converter.rate")
+            } footer: {
+                Text.shell("Leave it empty to use the saved rates. An estimate adds no record.")
             }
         }
 

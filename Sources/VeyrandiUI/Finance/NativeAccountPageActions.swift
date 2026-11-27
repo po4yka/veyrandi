@@ -233,7 +233,7 @@
         private var inputSection: some View {
             Section {
                 DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
-                TextField(text: $statementText) { Text.shell("Statement balance") }
+                TextField(text: $statementText) { Text.shell("Statement balance").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad).monospacedDigit()
                     .accessibilityIdentifier("native.account.reconcile.statement")
             } footer: {

@@ -26,7 +26,7 @@
                     .onDelete { offsets in Task { await remove(offsets) } }
                 }
                 Section {
-                    TextField(text: $name) { Text.shell("Name") }
+                    TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.overview.trip.memberName")
                     Button {
                         Task { await add() }

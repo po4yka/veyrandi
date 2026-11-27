@@ -155,7 +155,7 @@
 
         @ViewBuilder private var nameSection: some View {
             Section {
-                TextField(text: $name) { Text.shell("Name") }
+                TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.plan.cost.name")
                 Picker(selection: $kind) {
                     ForEach(NativePlanText.costKinds, id: \.self) {

@@ -40,7 +40,7 @@
                 title: existing == nil ? "New habit" : "Edit habit", session: session, error: error,
                 identifier: "native.life.habit.save", save: save
             ) {
-                TextField(text: $name) { Text.shell("Habit name") }
+                TextField(text: $name) { Text.shell("Habit name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.habit.name")
                 Picker(selection: $frequency) {
                     ForEach(NativeHabitFrequency.allCases) { Text.shell($0.title).tag($0) }

@@ -19,9 +19,11 @@
         var body: some View {
             LumenForm {
                 Section {
-                    TextField(text: $text, prompt: Text.shell("No limit")) { Text.shell("Limit in US dollars") }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.ai.limit.field")
+                    TextField(text: $text, prompt: Text.shell("No limit").foregroundStyle(Lumen.secondaryInk)) {
+                        Text.shell("Limit in US dollars")
+                    }
+                    .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("native.ai.limit.field")
                     LabeledContent {
                         Text(verbatim: dollars(session.monthSpentUSD)).foregroundStyle(Lumen.secondaryInk)
                     } label: {

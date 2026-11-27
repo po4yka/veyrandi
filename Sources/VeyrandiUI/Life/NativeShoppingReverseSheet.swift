@@ -25,9 +25,11 @@
                         NativeLifeMoneyRow(
                             title: "Reverse checkout", value: checkout.amount,
                             identifier: "native.life.reverse.amount")
-                        TextField(text: $reason, axis: .vertical) { Text.shell("Correction reason") }
-                            .disabled(prepared != nil)
-                            .accessibilityIdentifier("native.life.reverse.reason")
+                        TextField(text: $reason, axis: .vertical) {
+                            Text.shell("Correction reason").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .disabled(prepared != nil)
+                        .accessibilityIdentifier("native.life.reverse.reason")
                     } footer: {
                         Text.shell("The linked expense moves to Trash. The list keeps the reason.")
                     }

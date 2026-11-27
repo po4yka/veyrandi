@@ -20,26 +20,7 @@
         var body: some View {
             NavigationStack {
                 LumenForm {
-                    Section {
-                        LabeledContent {
-                            Text(verbatim: text.money(current.price)).monospacedDigit()
-                        } label: {
-                            Text(verbatim: current.name)
-                        }
-                        LabeledContent {
-                            Text(verbatim: text.instant(current.endsAt)).foregroundStyle(Lumen.secondaryInk)
-                        } label: {
-                            Text.shell("Wait ends")
-                        }
-                        if let start = current.desireAtStart {
-                            LabeledContent {
-                                Text(verbatim: String(start)).foregroundStyle(Lumen.secondaryInk)
-                            } label: {
-                                Text.shell("Desire at the start")
-                            }
-                        }
-                        outcome
-                    }
+                    summary
                     if current.outcome == nil || current.outcome == .skipped || current.outcome == .bought(event: nil) {
                         decisions
                     }
@@ -110,6 +91,30 @@
                     .first(where: { $0.purpose == .expense })?.amount
             else { return nil }
             return try? NativeWaitDecisions.variance(current, actual: actual)
+        }
+
+        private var summary: some View {
+            Section {
+                LabeledContent {
+                    Text(verbatim: text.money(current.price)).monospacedDigit()
+                        .foregroundStyle(Lumen.secondaryInk)
+                } label: {
+                    Text(verbatim: current.name)
+                }
+                LabeledContent {
+                    Text(verbatim: text.instant(current.endsAt)).foregroundStyle(Lumen.secondaryInk)
+                } label: {
+                    Text.shell("Wait ends")
+                }
+                if let start = current.desireAtStart {
+                    LabeledContent {
+                        Text(verbatim: String(start)).foregroundStyle(Lumen.secondaryInk)
+                    } label: {
+                        Text.shell("Desire at the start")
+                    }
+                }
+                outcome
+            }
         }
 
         @ViewBuilder private var outcome: some View {

@@ -103,7 +103,7 @@
 
         private var fields: some View {
             Group {
-                TextField(text: $input.name) { Text.shell("Name") }
+                TextField(text: $input.name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: .name).accessibilityIdentifier("native.catalog.name")
                 if route.isCategory { categoryFields }
                 if route.kind == .template, let book = source?.ledger {

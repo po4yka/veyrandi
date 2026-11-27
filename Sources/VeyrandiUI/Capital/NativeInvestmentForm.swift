@@ -116,14 +116,18 @@
 
         private var identitySection: some View {
             Section {
-                TextField(text: $input.name) { Text.shell("Name") }.focused($focused, equals: .name)
-                    .accessibilityIdentifier("native.investment.name").id(Field.name)
-                TextField(text: $input.symbol) { Text.shell("Symbol (optional)") }.focused(
-                    $focused, equals: .symbol
-                ).id(Field.symbol)
-                TextField(text: $input.unitName) { Text.shell("Quantity unit") }.focused(
-                    $focused, equals: .unitName
-                ).accessibilityIdentifier("native.investment.unitName").id(Field.unitName)
+                TextField(text: $input.name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }.focused(
+                    $focused, equals: .name
+                )
+                .accessibilityIdentifier("native.investment.name").id(Field.name)
+                TextField(text: $input.symbol) { Text.shell("Symbol (optional)").foregroundStyle(Lumen.secondaryInk) }
+                    .focused(
+                        $focused, equals: .symbol
+                    ).id(Field.symbol)
+                TextField(text: $input.unitName) { Text.shell("Quantity unit").foregroundStyle(Lumen.secondaryInk) }
+                    .focused(
+                        $focused, equals: .unitName
+                    ).accessibilityIdentifier("native.investment.unitName").id(Field.unitName)
                 Picker(selection: $input.kind) {
                     Text.shell("Shares").tag(AssetKind.share)
                     Text.shell("Fund").tag(AssetKind.fund)
@@ -195,10 +199,12 @@
                 })
             return NativeInvestmentFieldLayout {
                 Text.shell(title).fixedSize(horizontal: false, vertical: true)
-                TextField(text: binding) { Text.shell(hidden ? "Amounts are hidden" : "Value") }
-                    .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: field)
-                    .accessibilityIdentifier(id)
-                    .accessibilityLabel(Text.shell(title))
+                TextField(text: binding) {
+                    Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
+                }
+                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: field)
+                .accessibilityIdentifier(id)
+                .accessibilityLabel(Text.shell(title))
             }.id(field)
         }
     }

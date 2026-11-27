@@ -111,7 +111,10 @@
 
         private var questionSection: some View {
             Section {
-                TextField(text: $question, prompt: Text.shell("Ask about this scope"), axis: .vertical) {
+                TextField(
+                    text: $question, prompt: Text.shell("Ask about this scope").foregroundStyle(Lumen.secondaryInk),
+                    axis: .vertical
+                ) {
                     Text.shell("Question")
                 }
                 .lineLimit(2...6)

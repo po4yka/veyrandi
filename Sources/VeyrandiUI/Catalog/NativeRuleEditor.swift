@@ -102,7 +102,7 @@
                 NativeRuleActionFields(input: $input, book: book)
                 Section {
                     LabeledContent {
-                        TextField(text: $input.rank) { Text.shell("Priority") }
+                        TextField(text: $input.rank) { Text.shell("Priority").foregroundStyle(Lumen.secondaryInk) }
                             .keyboardType(.numbersAndPunctuation).focused($focused)
                             .accessibilityIdentifier("native.rules.rank")
                     } label: {

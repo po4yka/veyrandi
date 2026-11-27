@@ -135,7 +135,7 @@
                     set: {
                         rate = $0; typedWhileFocused = true
                     })
-            ) { Text.shell("Rate") }
+            ) { Text.shell("Rate").foregroundStyle(Lumen.secondaryInk) }
             .keyboardType(.decimalPad)
             .focused($focused)
             .disabled(session.isSaving)

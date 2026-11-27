@@ -287,7 +287,7 @@
 
         @ViewBuilder private var form: some View {
             Section {
-                TextField(text: $contact) { Text.shell("Email or phone") }
+                TextField(text: $contact) { Text.shell("Email or phone").foregroundStyle(Lumen.secondaryInk) }
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -354,7 +354,7 @@
                         preview(joining.link, joining.preview)
                     } else {
                         Section {
-                            TextField(text: $text) { Text.shell("Invitation link") }
+                            TextField(text: $text) { Text.shell("Invitation link").foregroundStyle(Lumen.secondaryInk) }
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .accessibilityIdentifier("native.members.joinLink")

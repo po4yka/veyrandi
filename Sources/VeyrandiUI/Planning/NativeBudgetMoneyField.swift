@@ -21,7 +21,7 @@
                             guard !hidden || focused.wrappedValue == identifier else { return }
                             typedFields.insert(identifier); text = value
                         })
-                ) { label }
+                ) { label.foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .focused(focused, equals: identifier).accessibilityIdentifier(identifier)
             } label: {

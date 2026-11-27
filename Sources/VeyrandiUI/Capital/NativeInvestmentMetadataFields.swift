@@ -20,7 +20,7 @@
                 .accessibilityIdentifier("native.investment.asset.precision")
                 LabeledContent {
                     TextField(value: $input.manualFreshnessDays, format: .number.locale(locale)) {
-                        Text.shell("Days")
+                        Text.shell("Days").foregroundStyle(Lumen.secondaryInk)
                     }
                     .keyboardType(.numberPad).multilineTextAlignment(.trailing).monospacedDigit()
                     .focused($focused, equals: "native.investment.asset.freshness")
@@ -42,8 +42,10 @@
                 })
             return VStack(alignment: .leading, spacing: 8) {
                 Text.shell(title).fixedSize(horizontal: false, vertical: true)
-                TextField(text: binding) { Text.shell(hidden ? "Amounts are hidden" : "Value") }
-                    .focused($focused, equals: id).accessibilityIdentifier(id).accessibilityLabel(Text.shell(title))
+                TextField(text: binding) {
+                    Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
+                }
+                .focused($focused, equals: id).accessibilityIdentifier(id).accessibilityLabel(Text.shell(title))
             }
         }
     }

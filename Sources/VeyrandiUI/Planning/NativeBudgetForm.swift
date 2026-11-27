@@ -251,7 +251,7 @@
             Section {
                 Text(verbatim: shell.space.name)
                 Text.shell("Expense limit").font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                TextField(text: nameText) { Text.shell("Name") }
+                TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
                     .id("native.budget.name")
                 Picker(

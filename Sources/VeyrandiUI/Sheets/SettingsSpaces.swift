@@ -137,7 +137,7 @@
 
         @ViewBuilder private var nameSection: some View {
             Section {
-                TextField(text: $name) { Text.shell("Name") }
+                TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused)
                     .submitLabel(.done)
                     .accessibilityIdentifier("native.space.name")

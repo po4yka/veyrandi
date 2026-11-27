@@ -292,8 +292,9 @@ gate: it checks the secondary ink, the status text, and each tint at 4.5:1, the
 chart ink, the neutral chart color, and each category color at 3:1, and the
 text at 7:1 with Increase Contrast, on the page, the card, and the veil. It also
 checks each category color on its tile and on the track. The system `.secondary`
-style is below 4.5:1 in light appearance on each of these surfaces; the test
-keeps it as a known issue until the screens use the secondary ink.
+style is below 4.5:1 in light appearance on each of these surfaces, so no text
+on them uses it; `NativeSystemLabelContrastTests` measures the labeled values and
+the placeholders that the system draws.
 
 **Owner decision (2026-10-04):** Veyrandi's in-app surfaces use no gradients. They have no gradient
 element, gradient zone, gradient block, gradient cover, or animated gradient, and
@@ -413,16 +414,14 @@ The three layers came in two stages.
   Ask AI and the two banners of the sharing presentation are floating glass; the
   footer of the AI change preview is the one glass action of its sheet. On iPad, a split view
   has one light behind the list column and the detail pane. The rules above apply
-  to these screens.
+  to these screens. The value of a labeled row in a veil list or form uses the
+  secondary ink through the design system style of `lumenListRows()`; a button
+  row and the value of a picker keep the tint. Each text field gives its
+  placeholder the secondary ink through its label or its prompt (2026-11-27).
 - **Not built:**
   - These docked actions keep the bordered style and are not glass: the space
     name sheet, the two budget cover forms, the two investment price forms, the
     found-subscription review, and the Ask by voice dock.
-  - The system draws its own secondary label, which is below the contrast floor
-    on the veil in light appearance: in a labeled row whose value is not one plain
-    text, in the value of a menu picker, and in a text field placeholder. Two
-    labeled values keep the system style: the price of the wait decision sheet and
-    the crop amount of an image capture.
   - A bar next to the undo banner is not in one glass container with it.
   - The contrast of text next to the glass action in a docked strip, over
     scrolled content, is not measured.
