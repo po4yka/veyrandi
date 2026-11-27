@@ -205,7 +205,7 @@ struct NativeAIRouterModelCheckTests {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let store = try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "preferences.store"))
+        let store = SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "preferences.store"))
         let handle = UUID()
         let model = NativeAIModelDescriptor(id: "plan-only", displayName: "Plan model")
         let catalog = NativeAIModelCatalog(
@@ -258,7 +258,7 @@ struct NativeAIRouterModelCheckTests {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let store = try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "prefs.sqlite"))
+        let store = SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "prefs.sqlite"))
         _ = try await store.save(chosen, expectedRevision: .initial)
         let newest = NativeAIModelCatalog(
             provider: .anthropic, models: [], fetchedAt: fetchedAt.addingTimeInterval(1),

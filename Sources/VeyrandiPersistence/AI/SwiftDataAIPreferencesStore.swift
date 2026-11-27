@@ -13,15 +13,15 @@ final class StoredAIPreferences {
 
 public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     private static let preferencesID = "ai-preferences"
-    private let container: ModelContainer
+    private var container: ModelContainer?
+    private let storeURL: URL
+    private let storageAllowsSave: Bool
     private let gate: LedgerStoreGate
 
-    public init(storeURL: URL, storageAllowsSave: Bool = true) throws {
+    public init(storeURL: URL, storageAllowsSave: Bool = true) {
         gate = LedgerStoreGate.forStore(storeURL)
-        let schema = Schema([StoredAIPreferences.self])
-        let configuration = ModelConfiguration(
-            "AIPreferences", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        self.storeURL = storeURL
+        self.storageAllowsSave = storageAllowsSave
     }
 
     public func read() async throws -> NativeAIPreferences {
@@ -34,7 +34,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     public func save(_ value: NativeAIPreferences, expectedRevision: Revision) async throws -> NativeAIPreferences {
         try gate.criticalSection.withLock { _ in
             try Task.checkCancellation()
-            let context = makeContext()
+            let context = try makeContext()
             let preferencesRow = try row(Self.preferencesID, in: context)
             let current = try preferencesRow.map {
                 try JSONDecoder().decode(AIWirePreferences.self, from: $0.contents).value()
@@ -71,7 +71,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
 
     public func saveCatalog(_ catalog: NativeAIModelCatalog) async throws -> NativeAIModelCatalog {
         try gate.criticalSection.withLock { _ in
-            let context = makeContext()
+            let context = try makeContext()
             let preferenceRow = try row(Self.preferencesID, in: context)
             let current = try preferenceRow.map {
                 try JSONDecoder().decode(AIWirePreferences.self, from: $0.contents).value()
@@ -111,7 +111,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         _ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth
     ) async throws {
         try gate.criticalSection.withLock { _ in
-            let context = makeContext()
+            let context = try makeContext()
             try change(provider, month, in: context) { $0.add(usage) }
             do { try context.save() } catch { context.rollback(); throw error }
         }
@@ -121,7 +121,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         approximateUSD: Decimal?, provider: NativeAIProvider, month: NativeAIUsageMonth
     ) async throws {
         try gate.criticalSection.withLock { _ in
-            let context = makeContext()
+            let context = try makeContext()
             try change(provider, month, in: context) {
                 $0.unknownRequests += 1
                 $0.approximateUnknownUSD += approximateUSD ?? 0
@@ -134,7 +134,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
     ) async throws -> Bool {
         try gate.criticalSection.withLock { _ in
-            let context = makeContext()
+            let context = try makeContext()
             var used: Decimal = 0
             for each in NativeAIProvider.allCases {
                 guard let row = try row(Self.usageID(each, month), in: context) else { continue }
@@ -152,7 +152,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth
     ) async throws {
         try gate.criticalSection.withLock { _ in
-            let context = makeContext()
+            let context = try makeContext()
             try change(provider, month, in: context) { $0.heldUSD = max(0, $0.heldUSD - estimate) }
             do { try context.save() } catch { context.rollback(); throw error }
         }
@@ -179,8 +179,18 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         "ai-usage." + provider.rawValue + "." + month.key
     }
 
-    private func makeContext() -> ModelContext {
-        let context = ModelContext(container)
+    private func makeContext() throws -> ModelContext {
+        let opened: ModelContainer
+        if let container {
+            opened = container
+        } else {
+            let schema = Schema([StoredAIPreferences.self])
+            let configuration = ModelConfiguration(
+                "AIPreferences", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
+            opened = try ModelContainer(for: schema, configurations: [configuration])
+            container = opened
+        }
+        let context = ModelContext(opened)
         context.autosaveEnabled = false
         return context
     }
