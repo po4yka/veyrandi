@@ -9,7 +9,7 @@
 
 ## 2. Complete lane on clones
 
-- [ ] 2.1 Default the complete local `ui` lane to eight workers; keep one device for filtered runs and other lanes; cover it in `tools/tests/test_test_lanes.py`.
+- [x] 2.1 Default the complete local `ui` lane to four workers; keep one device for filtered runs and other lanes; cover it in `tools/tests/test_test_lanes.py`.
 - [ ] 2.2 Update `docs/testing.md` and the ADRs.
 
 ## 3. Evidence

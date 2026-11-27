@@ -76,8 +76,11 @@ if [ "${#filters[@]}" -gt 0 ]; then
     selection=(-parallel-testing-enabled NO)
     for filter in "${filters[@]}"; do selection+=("-only-testing:$filter"); done
 fi
-# Local opt-in: UI test classes run on this many clones of the dedicated Simulator. CI keeps one worker.
-workers="${VEYRANDI_TEST_WORKERS:-1}"
+# The complete local ui lane runs its test classes on four clones of the dedicated Simulator.
+# A filtered run and every other lane use one device; CI does not use this script and keeps one worker.
+default_workers=1
+if [ "$lane" = ui ] && [ "${#filters[@]}" -eq 0 ]; then default_workers=4; fi
+workers="${VEYRANDI_TEST_WORKERS:-$default_workers}"
 case "$workers" in
     [1-8]) ;;
     *) echo "VEYRANDI_TEST_WORKERS must be a number from 1 to 8." >&2; exit 1 ;;
