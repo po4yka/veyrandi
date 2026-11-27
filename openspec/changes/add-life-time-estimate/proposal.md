@@ -6,17 +6,19 @@ The research for this change (2026-11-27; the reports stay local, as `.gitignore
 
 ## What Changes
 
-- **Product decision reversed:** the app can estimate remaining life time for a person who opts in. The estimate is a population average with a range. The rule that a purchase is never shown as lost or shortened life stays.
+- **Product decision reversed:** the app can estimate remaining life time for a person who opts in. The estimate is a population average with a range. The rule that a cost is not named as life changes: the app names the work time of a cost as life that the person spent. The app still never states that a purchase shortens life.
 - Add an optional, local-only life-time profile: country of residence, birth year, life-table choice, and optional smoking, alcohol, body-mass, and physical activity bands. The first-launch flow offers the minimal profile with a skip action; the full profile is in Personal facts.
 - Add a baseline estimate from a bundled life table. Each table has a recorded source, reference year, and approved commercial reuse terms. The first source is the United Nations World Population Prospects 2024 for all countries. A country without an approved table gives an unavailable result.
 - Add a risk adjustment that applies published hazard ratios to the life table. Only coefficients that were read in the primary paper are enabled.
-- Show the estimate as a median with a 10th to 90th percentile range, with its sources and method, and with no date of death and no countdown.
+- Show the estimate as a median with a 10th to 90th percentile range, with its sources and method, and as a count of days that decreases each day. There is no date of death and no timer to the second.
 - Extend the earning-time equivalent: show the work time of a purchase or period cost as a share of the estimated remaining life time.
 - Show a cost below 0.01% of remaining life as work time only.
 - Add the rate between money and work time in both directions, with a converter.
 - Add the delay of financial independence for a cost, with each assumption shown.
 - Add remaining healthy years where an approved source exists.
-- Keep the profile and the estimate out of sync, sharing, AI requests, widgets, logs, and diagnostics.
+- **Positioning changed by the owner:** the app speaks about spent life, for fatalism and self-reflection. The work time of a cost is named "hours of your life". It appears in each cost row, in each period total, and as a question before a planned cost.
+- Add an opt-in widget and an opt-in local reminder with the counter.
+- Keep the profile and the estimate out of sync, sharing, AI requests, logs, and diagnostics.
 - Update the documents that now forbid a remaining-lifespan estimate.
 
 Acceptance criteria:
@@ -26,6 +28,7 @@ Acceptance criteria:
 - The same profile and table always give the same estimate, and a multiplier of 1 gives the baseline table result.
 - A purchase with an available earning basis and an available estimate shows its work time and its share of remaining life as a range.
 - No text states or implies that a purchase changes the length of life.
+- A cost of 120 at 20 for each hour reads as 6 hours of the person's life.
 
 Out of scope for this change:
 
@@ -39,7 +42,7 @@ Out of scope for this change:
 
 ### New Capabilities
 
-- `life-time-estimate`: the opt-in life-time profile and its first-launch offer, the life-table baseline, the risk adjustment, the presentation of the estimate, the life-time share of a cost, the money and time rate, the financial independence delay, healthy years, and the privacy boundary of this data.
+- `life-time-estimate`: the opt-in life-time profile and its first-launch offer, the life-table baseline, the risk adjustment, the presentation of the estimate, the life-time share of a cost, the wording and the reflection question, the counter, the widget and the reminder, the money and time rate, the financial independence delay, healthy years, and the privacy boundary of this data.
 
 ### Modified Capabilities
 
@@ -47,8 +50,8 @@ None. No requirement in `openspec/specs/` forbids the estimate today. The curren
 
 ## Impact
 
-- **Documents with a changed contract:** `docs/brand-origin.md` (section "What hours of life means"), `docs/insights/README.md`, `docs/insights/calculation-rules.md`, `docs/architecture/ai-and-insights.md`, `docs/features/insights/f-144-purchase-wage-equivalents.md`, `docs/features/planned-spending/f-208-plan-comparison.md`, `docs/journeys/insights/j-074-purchase-work-equivalent.md`, `docs/product-decisions.md`, and a new feature note F-270 with its entry in `docs/features/README.md`.
-- **Code:** a new pure calculation area in `Sources/VeyrandiCore/Domain`, next to `Analytics/FinancialEquivalentModels.swift`; a device-only profile store; a new part in `Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift`; one optional step in `App/NativeFirstLaunchView.swift`; the earning-equivalent presentation.
+- **Documents with a changed contract:** `docs/brand-origin.md` (section "What hours of life means"), `docs/brand-research/time-metaphor-and-language.md`, `DESIGN.md` (voice of screen text), `docs/insights/README.md`, `docs/insights/calculation-rules.md`, `docs/architecture/ai-and-insights.md`, `docs/features/insights/f-144-purchase-wage-equivalents.md`, `docs/features/planned-spending/f-208-plan-comparison.md`, `docs/journeys/insights/j-074-purchase-work-equivalent.md`, `docs/product-decisions.md`, and a new feature note F-270 with its entry in `docs/features/README.md`.
+- **Code:** a new pure calculation area in `Sources/VeyrandiCore/Domain`, next to `Analytics/FinancialEquivalentModels.swift`; a device-only profile store; a new part in `Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift`; one optional step in `App/NativeFirstLaunchView.swift`; cost rows, period summaries, and the purchase check (F-260); the widget and the notification services; the earning-equivalent presentation.
 - **Data:** a bundled compact life table resource from one source for all countries: the United Nations World Population Prospects 2024 single-age life tables, under CC BY 3.0 IGO (notice read inside a WPP 2024 data file). This covers the EU, the United Kingdom, the United States, China, India, Russia, and Georgia. Eurostat, ONS, and CDC NCHS tables are the cross-check.
 - **Model estimates:** for China, India, and other countries with incomplete death registration the UN table is a model estimate, and the estimate detail states this.
 - **Regional coefficients:** smoking and body-mass coefficients differ between the United States and Europe, India, and China, so each coefficient records the countries, the sex, and the ages to which it applies. India uses Indian cohort studies. China has no enabled coefficient yet.

@@ -60,7 +60,7 @@ At first launch the app SHALL offer the minimal profile once: the country of res
 
 ### Requirement: Local-only life-time data
 
-The life-time profile and each estimate derived from it SHALL stay on the device where the person entered them. The app SHALL NOT put this data in personal book sync, a shared book, an export for another person, an AI request, a widget, a notification, a log, or a diagnostic report.
+The life-time profile and each estimate derived from it SHALL stay on the device where the person entered them. The app SHALL NOT put this data in personal book sync, a shared book, an export for another person, an AI request, a log, or a diagnostic report. A widget or a local notification on the same device SHALL show life-time values only after the person turns that output on.
 
 #### Scenario: Sync with a profile
 
@@ -171,7 +171,7 @@ For each age the adjusted death probability SHALL be `1 - (1 - q)^m`, where `q` 
 
 ### Requirement: Estimate shown as a group range
 
-The app SHALL show the remaining life time as a median with a range from the 10th to the 90th percentile of the adjusted table, in whole years. The app SHALL state that the result describes a group of people with the same inputs and is not a forecast for one person. The app SHALL NOT show a date of death, a countdown, or a single year of death. The estimate detail SHALL show each input, each source with its reference year, the method, and a statement that the estimate is not medical advice.
+The app SHALL show the remaining life time as a median with a range from the 10th to the 90th percentile of the adjusted table, in whole years. The app SHALL state that the result describes a group of people with the same inputs and is not a forecast for one person. The app SHALL NOT show a date of death or a single year of death. The estimate detail SHALL show each input, each source with its reference year, the method, and a statement that the estimate is not medical advice.
 
 #### Scenario: Show the estimate
 
@@ -183,7 +183,7 @@ The app SHALL show the remaining life time as a median with a range from the 10t
 
 - **WHEN** a person opens the detail of the estimate
 - **THEN** the detail lists the profile inputs, the table source and year, each applied coefficient with its citation, and the method
-- **AND** the detail contains no date and no countdown
+- **AND** the detail contains no date of death
 
 ### Requirement: Life-time share of a cost
 
@@ -202,12 +202,12 @@ When the earning-time equivalent of a cost is available and the estimate is avai
 
 ### Requirement: Small life-time share
 
-When the upper bound of the life-time share of a cost is below 0.01%, the app SHALL show the work time of the cost and SHALL NOT show a percent.
+When the upper bound of the life-time share of a cost is below 0.01%, the app SHALL show the life time of the cost and SHALL NOT show a percent.
 
 #### Scenario: Small cost
 
 - **WHEN** a cost of 120 has an earning basis of 20 for each eligible hour and the estimate has a range of 30 to 50 years
-- **THEN** the app shows 6 hours of work time
+- **THEN** the app shows 6 hours of life
 - **AND** the app shows no life-time percent for this cost
 
 ### Requirement: Unavailable life-time share
@@ -227,13 +227,71 @@ When the earning-time equivalent or the estimate is unavailable, the life-time s
 
 ### Requirement: Life-time wording
 
-The app SHALL NOT state or imply that a purchase shortens life, that saving extends life, or that a cost is life that was lost.
+The app SHALL name the work time of a cost as life time that the person spent, for example "6 hours of your life". The app SHALL NOT state or imply that a purchase shortens life, that it changes the time of death, or that saving extends life.
 
-#### Scenario: Wording of the share
+#### Scenario: Wording of a cost
 
-- **WHEN** the app shows a life-time share in English or in Russian
-- **THEN** the text describes work time in relation to the estimated remaining time
+- **WHEN** the app shows the work time of a cost in English or in Russian
+- **THEN** the text names it as hours or days of the person's life
 - **AND** the text contains no statement that the purchase reduces the length of life
+
+### Requirement: Remaining-time counter
+
+When the estimate is available, the app SHALL show the median remaining life time as a count of days with the word "about", and the range next to it. The count SHALL use 1 July of the birth year as the birth date and SHALL decrease by one each day. The app SHALL NOT show a timer in hours, minutes, or seconds.
+
+#### Scenario: Count of days
+
+- **WHEN** the birth year is 1990, the date is 1 July 2026, and the median remaining life time is 40 years
+- **THEN** the counter shows about 14,610 days
+- **AND** the range of 30 to 50 years is next to it
+
+#### Scenario: Next day
+
+- **WHEN** the date changes to 2 July 2026 and no input changes
+- **THEN** the counter shows about 14,609 days
+
+### Requirement: Life time in cost views
+
+When the earning basis is available, the app SHALL show the life time spent next to the amount in each cost row and cost detail, and as a total for each period summary. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile.
+
+#### Scenario: Period total
+
+- **WHEN** the costs of a month are 4,800 and the earning basis is 20 for each eligible hour
+- **THEN** the period summary shows 10 days of life
+
+#### Scenario: Cost row without an earning basis
+
+- **WHEN** the earning basis is unavailable
+- **THEN** the cost row shows the amount with no life time
+
+### Requirement: Reflection before a planned cost
+
+When a person checks a planned cost and the earning basis is available, the app SHALL show the life time that the cost represents and one question that asks whether the cost is worth that time. The question SHALL NOT block the cost and SHALL NOT recommend a decision.
+
+#### Scenario: Check a planned cost
+
+- **WHEN** a person checks a planned cost of 1,440 with an earning basis of 20 for each eligible hour
+- **THEN** the app shows 3 days of life and the question
+- **AND** the person can continue or cancel with no further step
+
+### Requirement: Opt-in widget and reminder
+
+The remaining-time counter and the life time of the current period SHALL be available in a widget and in a local reminder notification. Each SHALL be off until the person turns it on, and each SHALL have its own switch. A reminder SHALL be a local notification that the device schedules; the app SHALL send no life-time value to a server. When amounts are hidden in widgets, the widget SHALL hide the life-time values too.
+
+#### Scenario: Widget before opt-in
+
+- **WHEN** a person adds the widget and has not turned on life-time values for widgets
+- **THEN** the widget shows no counter and no life-time value
+
+#### Scenario: Reminder turned on
+
+- **WHEN** a person turns on the reminder and selects a weekly schedule
+- **THEN** the device schedules a local notification with the counter for each week
+
+#### Scenario: Profile deleted
+
+- **WHEN** a person deletes the life-time profile
+- **THEN** the widget shows no counter and the app cancels each scheduled reminder
 
 ### Requirement: Money and time rate
 

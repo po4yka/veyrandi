@@ -2,7 +2,7 @@
 
 - [x] 1.1 Record the owner's answers to the open questions in `design.md`. Check: the "Open Questions" section lists each answer of 2026-11-27.
 - [ ] 1.2 Add feature note F-270 "Life-time estimate" under `docs/features/insights/` and its row in `docs/features/README.md` and `docs/insights/README.md`. Check: link review and `git diff --check`.
-- [ ] 1.3 Change the statements that forbid a remaining-lifespan estimate in `docs/brand-origin.md`, `docs/insights/README.md`, `docs/insights/calculation-rules.md`, `docs/architecture/ai-and-insights.md`, `docs/features/insights/f-144-purchase-wage-equivalents.md`, `docs/features/planned-spending/f-208-plan-comparison.md`, `docs/journeys/insights/j-074-purchase-work-equivalent.md`, and add the decision to `docs/product-decisions.md`. Keep the rule that a cost is not lost life. Check: `rg -n -i 'remaining lifespan|biological life|life lost'` shows no statement that conflicts with the spec.
+- [ ] 1.3 Change the statements that forbid a remaining-lifespan estimate and that forbid life-time wording in `docs/brand-origin.md`, `docs/brand-research/time-metaphor-and-language.md`, `docs/insights/README.md`, `docs/insights/calculation-rules.md`, `docs/architecture/ai-and-insights.md`, `docs/features/insights/f-144-purchase-wage-equivalents.md`, `docs/features/planned-spending/f-208-plan-comparison.md`, `docs/journeys/insights/j-074-purchase-work-equivalent.md`, and `docs/mascot-concept-research.md`; add the positioning decision to `docs/product-decisions.md` and the voice rule to `DESIGN.md`. Keep the rule that no text says a purchase shortens life. Check: `rg -n -i 'remaining lifespan|biological life|life lost|lost life'` shows no statement that conflicts with the spec.
 - [ ] 1.4 Add the formulas and one synthetic example to `docs/insights/calculation-rules.md`. Check: the example values match the spec scenarios.
 
 ## 2. Verified data
@@ -27,10 +27,12 @@
 - [ ] 3.6 Add the financial independence delay engine. Check: Swift Testing cases for "Financial independence delay" and "Unavailable financial independence delay" pass, including the 600,000 target and the 0.1 year delay, and one case with a positive real return checked against a hand calculation.
 - [ ] 3.7 Add healthy years as task 2.7 decides. Check: a Swift Testing case for "Healthy years" passes.
 
+- [ ] 3.8 Add the day counter with the 1 July birth date and the day-of-life unit of 24 work hours. Check: Swift Testing cases for "Remaining-time counter" (14,610 and 14,609) and for the period total of 10 days pass.
+
 ## 4. Profile and privacy boundary
 
 - [ ] 4.1 Add the device-only profile store and the main-actor model that publishes the estimate. Check: tests for create, change, delete, and invalid birth year pass against a fresh test store.
-- [ ] 4.2 Prove the boundary: the profile and the estimate are absent from personal sync data, book export, AI request scope, widget data, logs, and diagnostics. Check: one test for each output with a profile present; `veyrandi-automation:privacy-reviewer` reports no finding.
+- [ ] 4.2 Prove the boundary: the profile and the estimate are absent from personal sync data, book export, AI request scope, logs, and diagnostics, and absent from widget data and notifications until the person turns each on. Check: one test for each output with a profile present; `veyrandi-automation:privacy-reviewer` reports no finding.
 - [ ] 4.3 Review the privacy manifest, the App privacy answers, and the text at profile creation that states what is stored. No legal review is required (owner decision of 2026-11-27). Check: the review result is in `evidence.md`.
 
 ## 5. Interface
@@ -41,6 +43,11 @@
 - [ ] 5.2 Show the life-time share where the earning-time equivalent appears. Check: a UI test with a synthetic profile shows the range; with no profile the screen is equal to the current reference.
 - [ ] 5.3 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
 - [ ] 5.4 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.
+
+- [ ] 5.5 Show the life time in each cost row and detail and in each period summary, with the wording of "Life-time wording", in English and Russian. Check: UI tests for "Life time in cost views"; `.agents/skills/ux-writing` review of both languages; the screen text test in `DESIGN.md` section 1.
+- [ ] 5.6 Add the reflection question to the purchase check (F-260). Check: a UI test for "Check a planned cost" passes; continue and cancel need no further step.
+- [ ] 5.7 Add the counter to the Personal facts hub and the opt-in widget. Check: tests for "Widget before opt-in" and "Profile deleted"; the widget hides the values when amounts are hidden.
+- [ ] 5.8 Add the opt-in local reminder. Check: a test for "Reminder turned on" confirms a local schedule and no network request; deleting the profile cancels it.
 
 ## 6. Verification
 

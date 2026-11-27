@@ -22,8 +22,8 @@ The research for this change was done on 2026-11-27. Its reports and notes stay 
 
 **Non-Goals:**
 
-- A forecast for one person, a date of death, or a countdown.
-- A claim that a purchase or a saving changes the length of life.
+- A forecast for one person, a date of death, or a timer to the second.
+- A claim that a purchase or a saving changes the length of life. Naming the work time of a cost as spent life is a goal, not this claim.
 - Inputs without a verified coefficient or with a double-count risk: country of birth, occupation, diet, sleep, chronic conditions.
 - Per-unit health effects of purchase categories.
 - Free-time denominators and cohort tables with projected mortality.
@@ -33,7 +33,7 @@ The research for this change was done on 2026-11-27. Its reports and notes stay 
 
 ### 1. The share uses work time, not a health effect
 
-The life-time share is `work hours / (remaining years × 8,766)`. The numerator is the F-144 earning-time equivalent, so the statement is "the time you worked for this, compared with the time that probably remains". This keeps the existing rule that a cost is not lost life.
+The life-time share is `work hours / (remaining years × 8,766)`. The numerator is the F-144 earning-time equivalent, so the statement is "the life you spent to earn this, compared with the life that probably remains". The time was really spent, so the statement is literal. It is not a claim about health.
 
 Alternative: attach a health effect to a purchase category. Rejected, because only tobacco has a usable estimate and its primary figures were not read.
 
@@ -144,10 +144,25 @@ The app has no hidden default for `w` and `r`. The input screen shows two publis
 
 Healthy years need a source that gives healthy life years by age, or ill-health prevalence by age for the Sullivan method. Eurostat `hlth_hlye` (2024, EU-27 except Luxembourg) has confirmed reuse terms; the research did not read which ages it gives. WHO healthy life expectancy has conflicting terms and is not used. The first slice therefore shows healthy years only where task 2.7 confirms an approved source and a method, and shows "unavailable" elsewhere. The remaining life time does not depend on it.
 
+### 13. Positioning: fatalism and self-reflection
+
+The owner decided on 2026-11-27 to change the positioning: the app reminds the person that time is finite and asks the person to reflect on a cost. This replaces the earlier rule that a cost is only a monetary equivalent.
+
+- Wording: the work time of a cost is "hours of your life" and "days of your life". One day of life is 24 hours of work time, so 240 work hours read as 10 days. This is the larger and more direct number, and it is literal: the person lived those hours at work.
+- The truth boundary stays: the app does not say that a purchase shortens life or moves the time of death. The research found no causal support (Cesarini et al., QJE 2016), so such a text would be false.
+- Counter: the median remaining life time as a count of days with the word "about" and the range next to it. The profile has only a birth year, so the count takes 1 July as the birth date; this avoids a jump when the person opens the app on another day. There is no date of death and no timer to the second, because the spread of the age at death is tens of years and such precision would be false.
+- Surfaces: each cost row and detail, each period total, a question in the purchase check (F-260), a widget, and a local reminder. The life time in cost views needs only the earning basis; the counter and the share need the profile.
+- Widget and reminder: each is off until the person turns it on. The reminder is a local notification; no server is used. The widget follows the hidden-amounts setting of the active change `show-amounts-in-widgets`. The profile inputs stay device-only; the widget receives only the derived counter and totals.
+- The question before a planned cost states the life time and asks whether the cost is worth it. It does not block and does not advise.
+
+Evidence limits, from the research: no study tested a price shown as life time; the effect of mortality reminders on spending did not replicate (Many Labs 4); no study measured distress from a personal remaining-life number. The effect of this positioning on behaviour and on wellbeing is therefore unknown.
+
 ## Risks / Trade-offs
 
 - [The number looks more exact than it is] → Show a range first, whole years only, with the "group, not you" statement on the same screen.
-- [Distress from a remaining-life number] → Opt-in, no countdown, no date, no notification, no widget, and one action to delete.
+- [Distress from a remaining-life counter, a reminder, or life-time wording at each cost] → The profile, the widget, and the reminder are each opt-in; one switch turns the counter off; one action deletes the profile. The owner accepts this risk as part of the positioning. The research found no evidence in either direction.
+- [A widget or a notification shows a remaining-life number on the lock screen to other people] → Off by default; follows the hidden-amounts setting.
+- [Life-time wording at each cost becomes noise] → Small costs show hours only; the question appears only in the purchase check.
 - [Health data law can apply even on device] → The owner decided on 2026-11-27 that the app needs no legal review or approval: it is open and gives no medical recommendation. The technical boundary stays: local-only data and a plain statement of what is stored at profile creation. The privacy manifest and the App privacy answers are still reviewed, as `AGENTS.md` requires for collected data. The research did not confirm the legal status of on-device-only processing; this risk is accepted.
 - [The UN table for China, India, and other countries with incomplete death registration is a model estimate] → The estimate detail states it; the range is shown first.
 - [The licence notice was read in one WPP data file, not in the life table file itself] → Task 2.4 reads the notice in the life table file before the table is bundled. CC BY 3.0 IGO requires attribution and a statement that the data were adapted.
@@ -171,6 +186,7 @@ Resolved by the owner on 2026-11-27:
 - Table type: the period table for 2023.
 - Extra methods: the money and time rate, the financial independence delay, and healthy years.
 - Countries: the UN table for all countries.
+- Positioning: spent-life wording, a day counter from the median, and life time at each cost, in period totals, before a planned cost, in a widget, and in a reminder.
 
 Open:
 
