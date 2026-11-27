@@ -404,7 +404,7 @@ Open parts:
 Gaps:
 
 - An earlier `--write` used XcodeGen 2.49.0 from Homebrew and added one line to each of the three scheme files. The pinned version removed those lines. The UI tests of run 6 used the project of the earlier version; the project file has the same 52 added lines in both.
-- The skill lock failure is not from this change: commit `a3d1f47b4` changed the `ipados-adaptive` skill without its lock entry. The entry of `veyrandi-cli` holds the hashes of this change.
+- The skill lock failure is not from this change: commit `a3d1f47b4` changed the `ipados-adaptive` skill without its lock entry. The entry of `veyrandi-cli` holds the hashes of this change. The source check of CI stopped on that entry for the pull request (run 46005372612), so a separate commit of the pull request updates it; after that, `python3 tools/verify-skills.py` verified 44 skills and `mise exec -- python3 tools/run-python-tests.py` ran 498 tests with no failure, both in a clean checkout of the branch.
 - The whole package test suite did not run: it fails on this host for a reason outside this change (no Metal toolchain). CI runs it.
 - The UI tests did not run on the last build.
 
