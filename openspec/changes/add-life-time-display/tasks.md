@@ -8,6 +8,8 @@
 
 - [ ] 2.2 Apply the currency and date rules to the rate and to each equivalent. Check: the EUR 100 example gives 6.25 hours, a later quote cannot change it, and a missing quote leaves the amount visible with no complete time total.
 
+- [ ] 2.3 Apply the dated job rate to each record and sum the unrounded equivalents. Check: the two purchases give 12 and 6 hours, the report gives 18, a full refund reverses 12 after the raise, and fixed pay without reference hours has no equivalent.
+
 ## 3. Interface
 
 - [ ] 3.1 Add the default earning basis to Personal facts and to the first-launch offer, and show the life time in the transaction row, the transaction detail, the purchase check lines, and the converter. Check: Swift Testing cases for "Default earning basis"; UI tests for a row with and without a basis; the Mac ledger row shows the same value.

@@ -29,9 +29,38 @@ The app SHALL let the person select one default earning basis for a space: one j
 - **WHEN** a person changes the default earning basis
 - **THEN** a saved work-time comparison shows the same result as before the change
 
+### Requirement: Dated job rate
+
+For a selected job the app SHALL use its net pay terms effective on the record date, balance as-of date, or calculation date for a planned cost or converter. Fixed and piece pay SHALL use the reference hours of those terms. Missing terms, missing required reference hours, or a nonpositive net rate SHALL make the equivalent unavailable. An entered rate SHALL use the selected rate directly.
+
+#### Scenario: Pay changes after a purchase
+
+- **WHEN** a job pays EUR 10 net per hour in January and EUR 20 from February and purchases of EUR 120 occur in each month
+- **THEN** the January purchase represents 12 hours and the February purchase represents 6 hours
+- **AND** reopening January after the raise still gives 12 hours
+
+#### Scenario: Job with no applicable rate
+
+- **WHEN** the selected job has fixed pay with no reference hours on the date of a purchase
+- **THEN** the app shows the monetary value and identifies the missing hours in the detail
+
+### Requirement: Period totals across rate changes
+
+The app SHALL sum exact signed time equivalents for the records included by the monetary report and round only the total for display. A linked refund SHALL reverse the covered part at the original purchase's pay and exchange basis, in the period where the monetary report includes the refund. A missing equivalent for any included record SHALL make the complete time total unavailable.
+
+#### Scenario: Two rates in one report
+
+- **WHEN** a report includes the January and February purchases above
+- **THEN** the period total is 18 hours
+
+#### Scenario: Full refund after a raise
+
+- **WHEN** the January purchase of EUR 120 is fully refunded in February
+- **THEN** the refund subtracts 12 hours from the February total and the two records together contribute zero hours
+
 ### Requirement: Currency of the earning basis
 
-The hourly rate SHALL be positive and carry its currency. Before division the app SHALL align currencies with the space's accepted FX policy at the record date, balance as-of date, or calculation date for a planned cost or converter. Matching currencies need no quote. The app SHALL retain the source and date of each quote and round only for display.
+The hourly rate SHALL be positive and carry its currency. Before division the app SHALL align currencies with the space's accepted FX policy at the record date (original purchase date for the covered part of a linked refund), balance as-of date, or calculation date for a planned cost or converter. Matching currencies need no quote. The app SHALL retain the source and date of each quote and round only for display.
 
 #### Scenario: Pay and purchase in different currencies
 

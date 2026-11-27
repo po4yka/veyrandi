@@ -2,12 +2,18 @@
 
 ### Requirement: Life time by category
 
-When the display unit is life time, the category report SHALL show the same categories, period, and order of calculation as in money, and each value SHALL be the category total divided by the earning basis.
+When the display unit is life time, the category report SHALL show the same categories, period, and order of calculation as in money, and each time total SHALL add the exact signed equivalents of its included records with the dated rate, refund, and completeness rules of the life-time display.
 
 #### Scenario: Category in the life-time unit
 
 - **WHEN** the display unit is life time, a category total for a month is 2,400, and the earning basis is 20 for each eligible hour
 - **THEN** the category shows 5 days of life
+
+#### Scenario: Category across a pay change
+
+- **WHEN** two costs of EUR 120 in one category use rates of EUR 10 and EUR 20 per hour on their respective dates
+- **THEN** the category shows 18 hours
+- **AND** the matching month or period total includes the same 18 hours
 
 #### Scenario: Money unit
 

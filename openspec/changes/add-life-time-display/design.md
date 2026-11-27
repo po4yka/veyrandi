@@ -50,6 +50,10 @@ No new root destination. Each value appears in a screen that exists. The placeme
 
 Default earning basis. Today a work-time comparison takes its own price, net earnings, and paid hours, or one job from Life tools (`NativeOverviewWorkInsightEditor`). A life time at each cost needs one basis for the whole space. The person selects one job or enters one rate; the choice is in Personal facts and in the first-launch offer. Each existing comparison keeps its own inputs.
 
+For a selected job, use the effective terms and net hourly rate rules of `NativeWorkRecords.purchaseHours`, including reference hours for fixed and piece pay. Use the financial date of the row, the valuation date of a balance, or the calculation date of a planned cost or converter. A later pay change applies from its effective date. A correction to historical terms recalculates the affected rows. An entered rate applies directly to all dates while selected.
+
+A cost or income total adds the exact time equivalents of its included records. Keep the monetary report's scope, signs and dates. A linked refund offsets the covered purchase amount at the purchase's original basis. Convert a balance as one stock at its as-of date.
+
 | Screen | Addition | Existing anchor |
 | --- | --- | --- |
 | Transactions list | In the life-time unit, the life time in place of the amount of an expense, in the short form "6 h" or "1.5 d" | `NativeTransactionRow`; the row keeps one value |

@@ -22,6 +22,8 @@ The category report is `NativeAnalyticsCategoriesPage`. The month review is a st
 
 This change takes from `openspec/changes/add-life-time-display/design.md`, decision 3 (interface placement), the Analytics row (the category report follows the display unit) and the Month review story row (one page with the life time of the month). Each value follows decision 4 of that file: time is one more display currency in the reporting currency.
 
+Category and month totals sum the signed time equivalents of their records. Use the same date and refund basis as the corresponding cost rows. Show a complete time total only when all included records have an equivalent.
+
 The question "was it worth this time?" appears in the month review, as decision 2 of that file states.
 
 ## Risks / Trade-offs
