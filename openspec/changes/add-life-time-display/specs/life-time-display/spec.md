@@ -71,7 +71,7 @@ The Overview lead SHALL have one switch between the money unit and the life-time
 
 ### Requirement: Life time for income and balances
 
-In the life-time unit an income amount SHALL be named as time that the person worked, and a balance SHALL be named as time that the person has stored. Each value SHALL be the amount divided by the default earning basis, with one day as 24 hours. A negative balance SHALL keep its sign.
+In the life-time unit an income amount SHALL show its work-time equivalent at the selected earning rate, and a balance SHALL be named as time that the person has stored. Each value SHALL be the amount divided by the default earning basis, with one day as 24 hours. A negative balance SHALL keep its sign.
 
 #### Scenario: Balance
 
@@ -81,7 +81,13 @@ In the life-time unit an income amount SHALL be named as time that the person wo
 #### Scenario: Income
 
 - **WHEN** the display unit is life time, an income is 2,400, and the earning basis is 20 for each eligible hour
-- **THEN** the income shows 5 days
+- **THEN** the income shows the equivalent of 5 days at the selected rate
+
+#### Scenario: Interest and mixed income
+
+- **WHEN** a person receives 240 in interest and 240 in pay, in the earning currency at 20 per hour
+- **THEN** the interest shows the equivalent of 12 hours and the income total shows the equivalent of 24 hours
+- **AND** the visible and spoken labels identify both as equivalents
 
 #### Scenario: Negative balance
 
