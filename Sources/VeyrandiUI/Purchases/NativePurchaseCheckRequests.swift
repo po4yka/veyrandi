@@ -60,7 +60,7 @@
             guard let purchases else { return nil }
             let (ledger, currency, hidden, referenceDate, lock) = (ledger, currency, hidden, referenceDate, lock)
             return { request in
-                guard lock?.isLocked != true, let price = request.price, let read = ledger.financialRead,
+                guard lock?.preference.isEnabled != true, let price = request.price, let read = ledger.financialRead,
                     let today = NativeFinancialDay.current(referenceDate)
                 else { return .generic }
                 let input = NativePurchaseCheckInput(
