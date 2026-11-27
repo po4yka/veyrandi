@@ -14,7 +14,10 @@ extension NativeEntryTests {
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.run."))
         let run = runs.firstMatch
         XCTAssertTrue(run.waitForExistence(timeout: shellTimeout))
-        for _ in 0..<4 where !run.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !run.isHittable else { break }
+            app.swipeUp()
+        }
         run.tap()
 
         let export = app.buttons["native.analysis.history.export"]
@@ -34,7 +37,10 @@ extension NativeEntryTests {
         XCTAssertTrue(trash.waitForExistence(timeout: shellTimeout), "Delete must return to Analysis runs.")
         XCTAssertFalse(runs.firstMatch.waitForExistence(timeout: 2), "A deleted run must leave the history.")
 
-        for _ in 0..<4 where !trash.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !trash.isHittable else { break }
+            app.swipeUp()
+        }
         trash.tap()
         let trashed = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.trash.run.")

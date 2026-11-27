@@ -17,7 +17,10 @@ extension XCTestCase {
 
     @MainActor func openAnalysisRuns(_ app: XCUIApplication) {
         let link = app.buttons["native.analysis.runs"]
-        for _ in 0..<6 where !link.exists || !link.isHittable { app.swipeDown() }
+        for _ in 0..<6 {
+            guard !link.exists || !link.isHittable else { break }
+            app.swipeDown()
+        }
         XCTAssertTrue(link.waitForExistence(timeout: shellTimeout))
         link.tap()
         XCTAssertTrue(app.navigationBars.element(boundBy: 0).waitForExistence(timeout: shellTimeout))
@@ -112,7 +115,10 @@ extension NativeEntryTests {
         ).firstMatch
         XCTAssertTrue(run.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(run.label.contains("And last month?") || run.label.contains("Why did I spend more?"))
-        for _ in 0..<6 where !run.isHittable { app.swipeUp() }
+        for _ in 0..<6 {
+            guard !run.isHittable else { break }
+            app.swipeUp()
+        }
         run.tap()
         XCTAssertTrue(app.shellElement("native.analysis.history.detail").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(sentences(app).firstMatch.waitForExistence(timeout: shellTimeout))
@@ -143,7 +149,10 @@ extension NativeEntryTests {
         )
         .firstMatch
         XCTAssertTrue(waitForSettled([review]))
-        for _ in 0..<4 where !review.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !review.isHittable else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(review.isHittable)
         review.tap()
         let apply = app.buttons["native.analysis.preview.apply"]

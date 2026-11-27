@@ -29,7 +29,10 @@ extension NativeEntryTests {
         app.terminate(); app.launch()
         openShellSheet(from: "shell.toolbar.add", in: app)
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
-        for _ in 0..<3 where !drafts.firstMatch.exists { app.swipeUp() }
+        for _ in 0..<3 {
+            guard !drafts.firstMatch.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
         drafts.firstMatch.tap()
         XCTAssertTrue(app.shellElement("native.entry.accountAmount").waitForExistence(timeout: shellTimeout))
@@ -131,7 +134,10 @@ extension NativeEntryTests {
     }
 
     private func checkPlannedRow(_ row: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
+        for _ in 0..<6 {
+            guard !row.exists || !row.isHittable else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.contains("Dentist"), row.label)
         XCTAssertTrue(row.label.contains("€80.25"), row.label)

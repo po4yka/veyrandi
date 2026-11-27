@@ -50,7 +50,10 @@ extension NativeEntryTests {
         XCTAssertTrue(column.label.contains("Repeat"), "The Repeat header maps to the Repeat column: \(column.label)")
         capture(app, name: "Native bank import Repeat column EN")
         let next = app.buttons["native.import.next"]
-        for _ in 0..<6 where !next.isHittable { app.swipeUp() }
+        for _ in 0..<6 {
+            guard !next.isHittable else { break }
+            app.swipeUp()
+        }
         next.tap()
         let tick = app.switches["native.import.repeat.row 1"]
         XCTAssertTrue(tick.waitForExistence(timeout: shellTimeout), "Landlord monthly is a proposal.")
@@ -59,11 +62,17 @@ extension NativeEntryTests {
         setShellSwitch(tick, to: "1")
         let unknown = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Repeat not recognised")).firstMatch
-        for _ in 0..<4 where !unknown.exists { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !unknown.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(unknown.exists, "The Cafe row says that its repeat word is not known.")
         capture(app, name: "Native bank import repeating payments review EN")
         let commit = app.buttons["native.import.commit"]
-        for _ in 0..<4 where !commit.isHittable { app.swipeDown() }
+        for _ in 0..<4 {
+            guard !commit.isHittable else { break }
+            app.swipeDown()
+        }
         commit.tap()
         XCTAssertTrue(app.shellElement("native.import.done").waitForExistence(timeout: shellTimeout))
         capture(app, name: "Native bank import repeating payments result EN")

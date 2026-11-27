@@ -159,7 +159,10 @@ final class NativeExampleCapitalTests: XCTestCase {
         }
         guard await review("native.investment.trade", save: "save", saved: "saved", in: app) else { return false }
         let done = app.buttons["native.investment.trade.done"]
-        for _ in 0..<8 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<8 {
+            guard !done.exists || !done.isHittable else { break }
+            app.swipeUp()
+        }
         lifeTap(done, in: app, inSheet: true)
         return true
     }

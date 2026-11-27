@@ -72,7 +72,10 @@ final class NativeReportTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("currency", in: app)
         let currency = app.shellElement("native.settings.reportingCurrency")
-        for _ in 0..<4 where !(currency.exists && currency.isHittable) { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !(currency.exists && currency.isHittable) else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout)); guard currency.exists else { return }
         currency.tap()
         app.buttons["native.settings.reportingCurrency.USD"].tap()
@@ -88,7 +91,10 @@ final class NativeReportTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("currency", in: app)
         let addRate = app.buttons["native.settings.addManualRate"]
-        for _ in 0..<4 where !(addRate.exists && addRate.isHittable) { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !(addRate.exists && addRate.isHittable) else { break }
+            app.swipeUp()
+        }
         addRate.tap()
         XCTAssertTrue(app.shellElement("native.settings.manualRate.source").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.settings.manualRate.source").tap()

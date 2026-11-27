@@ -201,7 +201,8 @@ final class NativeTransactionFiltersTests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication, downward: Bool = false) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) {
+        for _ in 0..<8 {
+            guard !(element.exists && element.isHittable) else { break }
             let list = app.collectionViews.firstMatch
             if downward { list.swipeDown() } else { list.swipeUp() }
         }

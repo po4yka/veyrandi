@@ -14,7 +14,10 @@ extension NativeEntryTests {
         app.buttons["native.ai.key.save"].tap()
         XCTAssertTrue(app.shellElement("native.ai.key.stored").waitForExistence(timeout: shellTimeout))
         let use = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !use.isHittable else { break }
+            app.swipeUp()
+        }
         use.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()

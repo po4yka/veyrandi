@@ -258,7 +258,10 @@ final class NativeTemplateTests: XCTestCase {
         showCoreControl(selectedAccount, in: app, completeFrame: true)
         captureCore(app, "Template entry full account \(capture)")
         let form = app.collectionViews["native.entry.form"]
-        for _ in 0..<4 where !input.exists { form.swipeUp(velocity: .slow) }
+        for _ in 0..<4 {
+            guard !input.exists else { break }
+            form.swipeUp(velocity: .slow)
+        }
         showCoreControl(input, in: app)
         XCTAssertTrue(input.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(input.value as? String, rawAmount)

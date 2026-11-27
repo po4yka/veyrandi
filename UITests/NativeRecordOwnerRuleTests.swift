@@ -85,7 +85,10 @@ extension NativeRecordPageTests {
         XCTAssertTrue(app.shellElement("native.transaction.refundNet").waitForExistence(timeout: shellTimeout))
         app.shellRootControl(.overview).tap()
         let balance = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "495.80")).firstMatch
-        for _ in 0..<4 where !balance.exists { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !balance.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(balance.waitForExistence(timeout: shellTimeout))
     }
 

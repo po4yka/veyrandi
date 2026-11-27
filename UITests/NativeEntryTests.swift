@@ -401,7 +401,10 @@ extension NativeEntryTests {
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
         let chooser = app.shellElement("native.entry.chooser")
-        for _ in 0..<4 where !recent.exists { chooser.swipeUp() }
+        for _ in 0..<4 {
+            guard !recent.exists else { break }
+            chooser.swipeUp()
+        }
         if !recent.exists {
             let hierarchy = XCTAttachment(string: app.debugDescription)
             hierarchy.name = "Unreadable drafts chooser after bounded Recent positioning"

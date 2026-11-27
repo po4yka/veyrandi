@@ -21,7 +21,10 @@ extension NativeEntryTests {
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.review.")
         ).firstMatch
         XCTAssertTrue(waitForSettled([review]))
-        for _ in 0..<4 where !review.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !review.isHittable else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(review.isHittable)
         review.tap()
         XCTAssertTrue(app.buttons["native.analysis.preview.apply"].waitForExistence(timeout: shellTimeout))
@@ -94,7 +97,10 @@ extension NativeEntryTests {
         app.buttons["native.ai.key.save"].tap()
         XCTAssertTrue(app.shellElement("native.ai.key.stored").waitForExistence(timeout: shellTimeout))
         let use = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !use.isHittable else { break }
+            app.swipeUp()
+        }
         use.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
@@ -105,7 +111,10 @@ extension NativeEntryTests {
         askNativeQuestion("Tag my trip records", in: app)
         XCTAssertTrue(app.buttons["native.analysis.review.send"].waitForExistence(timeout: shellTimeout))
         let tags = app.shellElement("native.analysis.review.tags")
-        for _ in 0..<4 where !tags.exists { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !tags.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(tags.exists)
         XCTAssertTrue(tags.label.contains("Trip"), tags.label)
         let accounts = app.shellElement("native.analysis.review.accounts")

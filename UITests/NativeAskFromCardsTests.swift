@@ -16,7 +16,10 @@ final class NativeAskFromCardsTests: XCTestCase {
     }
 
     private func show(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<12 where !(element.exists && element.isHittable) { app.swipeUp() }
+        for _ in 0..<12 {
+            guard !(element.exists && element.isHittable) else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(element.exists && element.isHittable, "\(element)")
     }
 

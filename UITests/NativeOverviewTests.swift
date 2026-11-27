@@ -432,7 +432,10 @@ extension NativeOverviewTests {
         }
         deletionReview.tap()
         let confirmation = app.buttons["native.data.delete.requestConfirmation"]
-        for _ in 0..<10 where !confirmation.isHittable { app.swipeUp() }
+        for _ in 0..<10 {
+            guard !confirmation.isHittable else { break }
+            app.swipeUp()
+        }
         guard await waitForNativeAction(confirmation, in: app) else {
             XCTFail("Deletion review must be ready"); return false
         }
