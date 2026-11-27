@@ -136,21 +136,40 @@ installed iPad app interaction, and are separate from the installed-app `ipad` l
 
 ## Mac ledger
 
-Run the `VeyrandiMac` scheme on a Mac desktop. Its two
-[UI tests](../MacUITests/MacLedgerWindowTests.swift) use isolated books. One checks
+Build the `VeyrandiMac` scheme on a Mac desktop. Run both test groups with the
+Mac runner. Give each run a new results folder. The
+[window tests](../MacUITests/MacLedgerWindowTests.swift) use isolated books. One checks
 expense entry, invalid amounts, two windows, the privacy cover and relaunch. The other
 opens the sync panel in a local build and then creates an account.
 
 ```sh
 build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac \
-  -destination 'platform=macOS' -jobs 4 \
-  VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- test
+  -destination 'platform=macOS' -jobs 4 -derivedDataPath .local-output/mac-local \
+  VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- \
+  build-for-testing
+build-gate -- python3 tools/test-mac.py \
+  .local-output/mac-local/Build/Products/VeyrandiMac_*.xctestrun \
+  --results .local-output/mac-tests
 ```
 
 [PersonalBookRoundTripTests](../Tests/VeyrandiIntegrationsTests/Sync/PersonalBookRoundTripTests.swift)
 use two disk stores, production encryption and an in-memory transport. With either peer as
 the origin, each expense arrived once after offline entry, replay and reopening the stores.
 Run this check with `build-gate -- swift test --jobs 4 --filter PersonalBookRoundTripTests`.
+
+[MacAgentAccessTests](../MacUITests/MacAgentAccessTests.swift) type digits only, because
+a UI test that types Latin letters under a different keyboard layout sends Command
+shortcuts. The runner runs this group with a private test configuration.
+A direct test action skips the grant tests to protect the token.
+
+The runner starts the app in agent mode outside the test sandbox. It reads the
+grant from a temporary owner-only FIFO, adds an expense, and checks that the
+app refuses the revoked grant. The window tests keep their result bundle.
+The grant tests use a temporary result bundle because XCTest can attach a
+view hierarchy on failure. The runner saves only the test status and counts
+in `grants.json` and deletes the temporary bundle. The handoff line holds the
+book identifier and the FIFO path. To read the token in a shell client, use
+`IFS= read -r VEYRANDI_AGENT_TOKEN < "$fifo"` and export the variable.
 
 Live Mac–iPhone delivery through iCloud remains unverified.
 For a live check, sign both apps for

@@ -297,6 +297,20 @@ sync holds. The Shortcuts actions check the token before they read the open book
 or open an expense for review. There is no network endpoint; a shortcut that
 sends the result elsewhere is the person's choice.
 
+Agent access (2026-11-27, in work): a grant that the Mac page makes also holds
+one book and one level: read, propose, or edit. A local agent starts the Mac app
+executable in agent mode and uses its standard streams; there is still no
+network endpoint. The token comes from the environment of that process, and each
+request checks it again, so a revocation ends the access at the next request.
+The time of the last request of a grant is a separate device file, so the agent
+process never writes the grant file. What an agent reads leaves the device for
+the model provider of that agent. This is an authorized disclosure outside the
+sync encryption boundary, and the grant form states it before it makes a grant.
+A change under a propose grant, and each change of more than 20 entities, waits
+for review in the Mac app. An edit grant commits a smaller change without that
+review. A record that an agent created holds a mark. The reason of each agent
+command, with the grant name, is book data and syncs with the encrypted journal.
+
 ## Required implementation evidence
 
 Before enabling personal sync, observe enrollment with and without Advanced Data
