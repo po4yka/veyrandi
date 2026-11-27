@@ -1,0 +1,281 @@
+## ADDED Requirements
+
+### Requirement: Opt-in life-time profile
+
+The app SHALL keep the life-time estimate off until the person creates a life-time profile. The profile SHALL require only the country of residence, the birth year, and a life-table choice. The app SHALL offer only the choices that the table of that country provides, from female, male, and combined. The person SHALL be able to change or delete the profile at any time.
+
+#### Scenario: No profile
+
+- **WHEN** a person uses the app and has no life-time profile
+- **THEN** no screen shows a life-time estimate or a life-time share
+- **AND** each earning-time and saving-time equivalent shows the same result as before this change
+
+#### Scenario: Create a minimal profile
+
+- **WHEN** a person enters a country of residence, a birth year, and the combined life table, and states no optional input
+- **THEN** the app saves the profile
+- **AND** the estimate uses the baseline life table with no risk adjustment
+
+#### Scenario: Country without a combined table
+
+- **WHEN** the table of the selected country has a female table and a male table and no combined table
+- **THEN** the profile offers only the female and the male choice
+
+#### Scenario: Invalid birth year
+
+- **WHEN** a person enters a birth year that is in the future or that gives an age outside the ages of the selected table
+- **THEN** the app does not save the profile
+- **AND** the app shows which input is not valid
+
+#### Scenario: Delete the profile
+
+- **WHEN** a person deletes the life-time profile
+- **THEN** the app removes the profile and each estimate derived from it
+- **AND** no screen shows a life-time estimate or a life-time share
+
+### Requirement: Optional profile inputs
+
+The smoking status, the weekly alcohol band, the body-mass band, and the physical activity band SHALL be optional, and each SHALL have a "not stated" value. The app SHALL NOT request location, Health, or contacts permission for the profile.
+
+#### Scenario: Leave an optional input empty
+
+- **WHEN** a person saves a profile and does not select a smoking status
+- **THEN** the smoking status is "not stated"
+- **AND** the app shows no permission request
+
+### Requirement: First-launch offer
+
+At first launch the app SHALL offer the minimal profile once: the country of residence, the birth year, and the life-table choice. The offer SHALL have a skip action and SHALL NOT ask for an optional input. The full profile SHALL stay available in the personal facts area.
+
+#### Scenario: Skip the offer
+
+- **WHEN** a person selects the skip action in the first-launch offer
+- **THEN** the app saves no profile and continues to its first screen
+- **AND** the app does not show the offer again
+
+#### Scenario: Accept the offer
+
+- **WHEN** a person completes the first-launch offer with valid inputs
+- **THEN** the app saves the minimal profile with each optional input "not stated"
+
+### Requirement: Local-only life-time data
+
+The life-time profile and each estimate derived from it SHALL stay on the device where the person entered them. The app SHALL NOT put this data in personal book sync, a shared book, an export for another person, an AI request, a widget, a notification, a log, or a diagnostic report.
+
+#### Scenario: Sync with a profile
+
+- **WHEN** a device with a life-time profile completes a personal book sync
+- **THEN** the synced data contains no profile input and no estimate
+- **AND** a second device of the same person shows no life-time estimate until a profile is created on that device
+
+#### Scenario: AI request from a cost card
+
+- **WHEN** a person opens Ask AI from a card that shows a life-time share
+- **THEN** the request scope contains no profile input, no estimate, and no life-time share
+
+### Requirement: Baseline from an approved life table
+
+The app SHALL calculate the baseline from a bundled life table for the country of residence and the selected life-table choice. Each bundled table SHALL record its source, its reference year, and the reuse terms that permit distribution in a commercial app. The app SHALL NOT use a table of another country, a regional average, or a network request as a substitute. When no approved table covers the profile, the estimate SHALL be unavailable and the app SHALL state the reason.
+
+#### Scenario: Supported country
+
+- **WHEN** the profile names a country with an approved bundled table
+- **THEN** the estimate uses that table
+- **AND** the estimate detail shows the source name and the reference year of the table
+
+#### Scenario: Table that is a model estimate
+
+- **WHEN** the source marks the mortality data of the profile country as estimated from incomplete death registration or from surveys
+- **THEN** the estimate detail states that the table is a model estimate
+
+#### Scenario: Unsupported country
+
+- **WHEN** the profile names a country with no approved bundled table
+- **THEN** the estimate is unavailable with the reason that no approved data covers the country
+- **AND** each cost shows its earning-time equivalent with no life-time share
+
+#### Scenario: No network
+
+- **WHEN** the device has no network connection
+- **THEN** the estimate for a supported country is the same as with a connection
+
+### Requirement: Single-age table coverage
+
+Each bundled table SHALL give a death probability for each single age from 0 to its last age. When the source table ends with an open age class, each age in that class SHALL use `1 - exp(-M)`, where `M` is the death rate of the open class in the source. The estimate detail SHALL state the age from which the table was extended.
+
+#### Scenario: Open top age class
+
+- **WHEN** the source table gives single ages to 99 and an open class from age 100 with a death rate of 0.30
+- **THEN** the bundled table gives a death probability of 0.2592 for age 100 and for each later age
+- **AND** the estimate detail states that ages from 100 use an extension of the source table
+
+#### Scenario: Source without single ages
+
+- **WHEN** a source gives only five-year age groups and no recorded method converts them to single ages
+- **THEN** the app bundles no table from that source
+
+### Requirement: Verified risk coefficients
+
+The app SHALL adjust the baseline only with factors whose coefficient was read in the primary publication and is recorded with its citation, study population, and reference group.
+
+#### Scenario: Coefficient without a verified source
+
+- **WHEN** a factor has no coefficient that was read in its primary publication
+- **THEN** the profile does not offer that factor
+
+#### Scenario: Coefficient record without a citation
+
+- **WHEN** a coefficient record has no citation
+- **THEN** the app does not load that record
+
+### Requirement: Coefficient applicability
+
+Each coefficient SHALL record the countries, the life-table choice, and the age range to which it applies. The app SHALL apply a coefficient only to a profile whose country and life-table choice are in that record, and only at ages inside that range. At an age outside the range the factor SHALL have the multiplier 1. The app SHALL NOT apply a coefficient from one study population to a country that its record does not list.
+
+#### Scenario: Factor with no coefficient for the country
+
+- **WHEN** the profile country is China and each smoking coefficient lists only other countries
+- **THEN** the profile does not offer the smoking factor
+- **AND** the estimate uses the baseline table for that factor
+
+#### Scenario: Age outside the coefficient range
+
+- **WHEN** a stated factor has a coefficient for ages 25 to 79 and the calculation reaches age 80
+- **THEN** the multiplier of that factor is 1 from age 80
+
+### Requirement: Risk adjustment calculation
+
+For each age the adjusted death probability SHALL be `1 - (1 - q)^m`, where `q` is the baseline death probability and `m` is the product of the multipliers of the stated factors. A factor with the value "not stated" SHALL have the multiplier 1. The app SHALL limit `m` to the range 0.5 to 5. The same profile and the same table SHALL always give the same result.
+
+#### Scenario: No stated factor
+
+- **WHEN** each optional factor is "not stated"
+- **THEN** `m` is 1
+- **AND** the adjusted table is equal to the baseline table
+
+#### Scenario: One stated factor
+
+- **WHEN** the baseline death probability at an age is 0.010 and the only stated factor has the multiplier 2
+- **THEN** the adjusted death probability at that age is 0.0199
+
+#### Scenario: Multiplier above the limit
+
+- **WHEN** the product of the stated multipliers is 6
+- **THEN** the calculation uses 5
+- **AND** the estimate detail states that the limit was applied
+
+#### Scenario: Multiplier below the limit
+
+- **WHEN** the product of the stated multipliers is 0.4
+- **THEN** the calculation uses 0.5
+
+### Requirement: Estimate shown as a group range
+
+The app SHALL show the remaining life time as a median with a range from the 10th to the 90th percentile of the adjusted table, in whole years. The app SHALL state that the result describes a group of people with the same inputs and is not a forecast for one person. The app SHALL NOT show a date of death, a countdown, or a single year of death. The estimate detail SHALL show each input, each source with its reference year, the method, and a statement that the estimate is not medical advice.
+
+#### Scenario: Show the estimate
+
+- **WHEN** the adjusted table gives the survival of the group from the current age as 0.9 after 30 years, 0.5 after 40 years, and 0.1 after 50 years
+- **THEN** the app shows a median of 40 years and a range of 30 to 50 years
+- **AND** the text states that the result is a group average and not a personal forecast
+
+#### Scenario: Open the estimate detail
+
+- **WHEN** a person opens the detail of the estimate
+- **THEN** the detail lists the profile inputs, the table source and year, each applied coefficient with its citation, and the method
+- **AND** the detail contains no date and no countdown
+
+### Requirement: Life-time share of a cost
+
+When the earning-time equivalent of a cost is available and the estimate is available, the app SHALL show the work time of the cost as a share of the estimated remaining life time. The share SHALL be the work hours divided by the remaining years multiplied by 8,766 hours. The app SHALL show the share as a range that uses the 90th and the 10th percentile of the remaining years, together with the work time itself.
+
+#### Scenario: Share of a large cost
+
+- **WHEN** a cost of 87,660 has an earning basis of 20 for each eligible hour and the estimate has a range of 30 to 50 years
+- **THEN** the work time is 4,383 hours
+- **AND** the life-time share is shown as 1.0% to 1.7%
+
+#### Scenario: Linked refund
+
+- **WHEN** a linked refund changes the net cost
+- **THEN** the work time and the life-time share use the net cost
+
+### Requirement: Small life-time share
+
+When the upper bound of the life-time share of a cost is below 0.01%, the app SHALL show the work time of the cost and SHALL NOT show a percent.
+
+#### Scenario: Small cost
+
+- **WHEN** a cost of 120 has an earning basis of 20 for each eligible hour and the estimate has a range of 30 to 50 years
+- **THEN** the app shows 6 hours of work time
+- **AND** the app shows no life-time percent for this cost
+
+### Requirement: Unavailable life-time share
+
+When the earning-time equivalent or the estimate is unavailable, the life-time share SHALL be unavailable and the cost record SHALL NOT change.
+
+#### Scenario: Earning basis unavailable
+
+- **WHEN** the pay input is zero, negative, missing, or incompatible
+- **THEN** the earning-time equivalent and the life-time share are unavailable
+- **AND** the cost record does not change
+
+#### Scenario: Estimate unavailable
+
+- **WHEN** the earning-time equivalent is available and the estimate is unavailable
+- **THEN** the cost shows its earning-time equivalent with no life-time share
+
+### Requirement: Life-time wording
+
+The app SHALL NOT state or imply that a purchase shortens life, that saving extends life, or that a cost is life that was lost.
+
+#### Scenario: Wording of the share
+
+- **WHEN** the app shows a life-time share in English or in Russian
+- **THEN** the text describes work time in relation to the estimated remaining time
+- **AND** the text contains no statement that the purchase reduces the length of life
+
+### Requirement: Money and time rate
+
+When the earning basis is available, the app SHALL show the rate between money and work time in both directions: the work time for one unit of the earning currency, and the amount for one hour of work time. The app SHALL convert an entered amount to work time and an entered work time to an amount with this rate. When the earning basis is unavailable, the rate SHALL be unavailable.
+
+#### Scenario: Rate in both directions
+
+- **WHEN** the earning basis is 20 for each eligible hour
+- **THEN** the app shows 3 minutes for one currency unit
+- **AND** the app shows 20 for one hour
+
+#### Scenario: Convert time to an amount
+
+- **WHEN** the earning basis is 20 for each eligible hour and a person enters 90 minutes
+- **THEN** the app shows 30
+
+### Requirement: Financial independence delay
+
+The app SHALL show how long a cost delays financial independence when the person has entered the yearly spending, the yearly saving, the current savings, the withdrawal rate, and the real yearly return. The target SHALL be the yearly spending divided by the withdrawal rate. The delay SHALL be the time to reach the target with the cost minus the time without it. The result SHALL show each assumption next to it.
+
+#### Scenario: One-time cost with zero real return
+
+- **WHEN** the yearly spending is 24,000, the withdrawal rate is 4%, the current savings are 100,000, the yearly saving is 20,000, the real return is 0%, and a one-time cost is 2,000
+- **THEN** the target is 600,000
+- **AND** the delay is 0.1 years
+
+### Requirement: Unavailable financial independence delay
+
+When the yearly saving is zero or negative, or an input is missing, the financial independence delay SHALL be unavailable.
+
+#### Scenario: No positive saving
+
+- **WHEN** the yearly saving is zero
+- **THEN** the delay is unavailable
+- **AND** the app creates no goal contribution and no cash allocation
+
+### Requirement: Healthy years
+
+The app SHALL show the estimated remaining healthy years, and the life-time share against them, only when an approved source with recorded reuse terms gives healthy life years for the country, the life-table choice, and the age of the profile, or a recorded method derives them from that source. The healthy years SHALL be shown separately from the remaining life time. In every other case the healthy years SHALL be unavailable and the remaining life time SHALL still be shown.
+
+#### Scenario: Country without an approved healthy-years source
+
+- **WHEN** no approved source gives healthy life years for the profile country
+- **THEN** the healthy years are unavailable with a stated reason
+- **AND** the remaining life time and the life-time share are still shown
