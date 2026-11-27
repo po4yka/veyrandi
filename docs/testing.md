@@ -345,6 +345,32 @@ the real first-account setup. To request a new
 part of a prepared book, add one item to `NativeTestBook`, write it with the
 application command that the screen uses, and extend `ShellPreparedBookTests`.
 
+### Reveal an element that is out of view
+
+The shared reveal helpers use one policy: `revealNativeOverview` and
+`revealLazyRow` (`UITests/ShellUITestSupport.swift`,
+`UITests/ShellUITestWaits.swift`), and `revealRootMoreItem`
+(`UITests/ShellRootHeaderTestSupport.swift`).
+
+- Move far while the target is absent or lies fully below the visible area.
+  The Overview moves 65% of its visible height at fast velocity with a 0.1 s
+  hold that stops the fling. A target below the visible area cannot pass the
+  top in one such move.
+- The More menu is the exception: it moves less than one row on each drag. Each
+  drag starts and ends inside the first row, at the place where that row was
+  when the menu opened. Longer drags from other rows closed the menu at the
+  largest text size, and in landscape the menu shows only two or three rows.
+- Move precisely for the last step, by the distance that the target lies
+  outside the visible area.
+- Look for the target after each move. When a screenshot of the window does
+  not change, the list is at its end: `revealNativeOverview` stops, and
+  `revealLazyRow` turns back and keeps the last direction for that element.
+- Read the target once for each pass, with a snapshot, not with separate
+  queries for existence, frame, and hit point.
+- Drag only inside the container that scrolls. Before each More menu drag, the
+  helper checks that the menu is open and fails when it is closed, so a drag
+  never scrolls the root list behind the menu.
+
 Shell identifiers have the form `shell.<area>.<element>` and do not depend on the
 language. The system exposes the tab identifiers to XCUITest late or not at all,
 so a UI test finds a tab by its position and label and does not assert the tab

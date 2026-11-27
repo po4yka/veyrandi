@@ -11,7 +11,13 @@ The complete `ui` lane (477 tests) takes about 11 hours of test time on one Simu
 
 ## Real first-account setup coverage
 
-These UI tests save the first account through the native setup screen and keep doing so: `NativeSetupTests` (testFirstLaunchRequiresCurrencyAndAccountBeforeDashboard, testAcceptedOpeningSurvivesRelaunchAndOpensScopedDetail, testSecondAccountIsCreatedAndRetainedWithoutReplacingTheFirst), `NativeLockTests/testBackgroundLockKeepsTheUnsavedFirstAccountFields`, `NativeOverviewTests` (testFirstLaunchDemoIsSeparateAndStartOwnDataPersists, testEmptyReplacementExampleKeepsExitBeforeFirstAccount), and `NativeSubscriptionTests/testSubscriptionOwnerCreationIsReachableFromAcceptedPlanningSpace`. The e2e lane (`AppLifecycleTests`, `ShellPrivacyCoverTests`) keeps it through `launchSetUpShell`. On 2026-11-26, 71 UI test files still type the setup in their own helpers; the area sessions move the ones that do not check the setup to prepared books.
+On 2026-11-27 (this branch and the planning, capital, and records branches), the first-account screen has this UI coverage:
+
+- Save the first account through the screen: `NativeSetupTests` (testFirstLaunchRequiresCurrencyAndAccountBeforeDashboard, testAcceptedOpeningSurvivesRelaunchAndOpensScopedDetail, testSecondAccountIsCreatedAndRetainedWithoutReplacingTheFirst) and `NativeOverviewTests/testRelaunchKeepsReplacementExampleBookAndAcceptedRecord`.
+- Type into the screen without a save: `NativeLockTests/testBackgroundLockKeepsTheUnsavedFirstAccountFields`.
+- Reach the screen from the example book without a save: `NativeOverviewTests` (testFirstLaunchDemoIsSeparateAndStartOwnDataPersists, testEmptyReplacementExampleKeepsExitBeforeFirstAccount).
+
+The e2e lane (`AppLifecycleTests`, `ShellPrivacyCoverTests`) saves it through `launchSetUpShell`. No other UI test is named here as setup coverage: the area sessions move tests that type the setup only to reach their own state to prepared books.
 
 ## Capabilities
 

@@ -659,30 +659,30 @@ extension XCTestCase {
         ShellMoreMenu.isScrolled = false
         let first = app.shellElement("shell.more.amounts")
         guard first.waitForExistence(timeout: shellTimeout) else { return item }
-        scrollRootMoreMenu(to: item, in: app)
+        ShellMoreMenu.anchor = first.frame
+        for _ in 0..<30 {
+            guard !isInRootMoreMenu(item, in: app) else { break }
+            guard dragRootMoreMenu(by: 24 - ShellMoreMenu.anchor.height, from: 1, in: app) else {
+                XCTFail("The More menu must stay open while it scrolls; a drag would move the root list instead.")
+                break
+            }
+            ShellMoreMenu.isScrolled = true
+        }
         return item
     }
 
-    private func scrollRootMoreMenu(to item: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<12 where !isInRootMoreMenu(item, in: app) {
-            ShellMoreMenu.isScrolled = true
-            guard dragRootMoreMenu(upward: true, in: app) else { return }
-        }
-    }
-
-    private func dragRootMoreMenu(upward: Bool, in app: XCUIApplication) -> Bool {
-        let rows = app.buttons.matching(ShellMoreMenu.rows).allElementsBoundByIndex
-            .filter { isInRootMoreMenu($0, in: app) }.map(\.frame)
-        guard let low = rows.max(by: { $0.midY < $1.midY }), let high = rows.min(by: { $0.midY < $1.midY })
+    private func dragRootMoreMenu(by distance: CGFloat, from fraction: CGFloat, in app: XCUIApplication) -> Bool {
+        let anchor = ShellMoreMenu.anchor
+        guard !anchor.isEmpty, !app.shellElement("shell.toolbar.more").exists,
+            app.collectionViews.containing(ShellMoreMenu.rows).firstMatch.exists
         else { return false }
-        let span = max(low.midY - high.midY, low.height - 24)
-        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
-        let window = app.windows.firstMatch.frame
-        let start = upward ? low : high
-        let from = origin.withOffset(CGVector(dx: start.midX - window.minX, dy: start.midY - window.minY))
-        from.press(
-            forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: upward ? -span : span)),
-            withVelocity: .slow, thenHoldForDuration: 0.1)
+        let window = app.windows.firstMatch
+        let point = CGPoint(x: anchor.midX, y: anchor.minY + anchor.height * fraction - 12 * (fraction * 2 - 1))
+        let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: point.x - window.frame.minX, dy: point.y - window.frame.minY))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+            withVelocity: .slow, thenHoldForDuration: 0.2)
         return true
     }
 
@@ -697,8 +697,10 @@ extension XCTestCase {
     private func scrollRootMoreMenuToTop(in app: XCUIApplication) {
         let first = app.shellElement("shell.more.amounts")
         ShellMoreMenu.isScrolled = false
-        for _ in 0..<12 where !isInRootMoreMenu(first, in: app) {
-            guard dragRootMoreMenu(upward: false, in: app) else { return }
+        for _ in 0..<30 {
+            guard !isInRootMoreMenu(first, in: app),
+                dragRootMoreMenu(by: ShellMoreMenu.anchor.height - 24, from: 0, in: app)
+            else { break }
         }
     }
 
@@ -731,5 +733,6 @@ extension XCTestCase {
 @MainActor
 private enum ShellMoreMenu {
     static var isScrolled = false
+    static var anchor = CGRect.null
     static let rows = NSPredicate(format: "identifier BEGINSWITH 'native.' OR identifier BEGINSWITH 'shell.more.'")
 }
