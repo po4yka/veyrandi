@@ -40,6 +40,23 @@ struct NativePersonalAPITests {
         #expect(throws: NativePersonalAPIError.unknown) { try store.authorize("not-a-token", for: .read, at: now) }
     }
 
+    @Test("An agent grant keeps its book, gives no Shortcuts add right, and records its last request")
+    func agentGrant() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = NativePersonalAPIStore(url: folder.appending(path: "api-grants.json"))
+        let book = UUID()
+        for scope in [NativePersonalAPIScope.readAndPropose, .readAndEdit] {
+            let issued = try store.issue(name: "Agent", scope: scope, lifetime: .days(1), book: book, at: now)
+            #expect(try store.authorize(issued.token, for: .read, at: now).book == book)
+            #expect(throws: NativePersonalAPIError.scope) { try store.authorize(issued.token, for: .add, at: now) }
+            #expect(store.lastUse(issued.grant.id) == nil)
+            try store.recordUse(issued.grant.id, at: now)
+            #expect(store.lastUse(issued.grant.id) == now)
+        }
+        #expect(store.grants().allSatisfy { $0.book == book })
+    }
+
     @Test("Read records returns the active records of the period, without amounts of deleted records")
     func readRecords() throws {
         let entry = try NativeEntryFixture()

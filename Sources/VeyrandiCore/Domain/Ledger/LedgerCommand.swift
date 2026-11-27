@@ -40,7 +40,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case trashEvents(Set<EntityID<LedgerEvent>>)
     case restore(EntityID<TrashGroup>)
 
-    var directTarget: LedgerEntityReference? {
+    public var directTarget: LedgerEntityReference? {
         switch self {
         case .account(let value): .account(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .unit(let value): .unit(.init(spaceID: value.metadata.spaceID, id: value.id))
