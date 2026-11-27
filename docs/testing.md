@@ -154,10 +154,21 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh ui
 ```
 
-For a faster local `ui` run, set `VEYRANDI_TEST_WORKERS` to a number from 2 to 8.
-Xcode then runs the UI test classes on that many clones of the dedicated
-Simulator. Each clone is a separate booted device, so use only as many workers
-as memory and CPU allow. The default is one worker, and CI keeps one worker.
+The complete local `ui` lane is one command with one build. Xcode runs its test
+classes on four clones of the dedicated Simulator. A filtered run and every other
+lane use the dedicated Simulator alone. `VEYRANDI_TEST_WORKERS` (1 to 8) sets
+another count for the `ui` lane, for example 1 to reproduce a failure on one
+device. CI does not use this script and keeps one worker. Each clone is a copy of
+the dedicated Simulator when the run starts, so it has the staged fixtures. A test
+that changes a system setting or the orientation changes only its own clone.
+
+Four is the measured default on the reference Mac (14 cores, 48 GB) while other
+sessions also run builds and Simulators. On 2026-11-27, three and four clones
+passed every Shell class test except one, and eight clones failed 63 of 104 tests
+at a load average near 850. A clone can give no VoiceOver speech, so
+`ShellSheetTests/testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable`
+can fail on a clone. Run it again on the dedicated Simulator alone before you report
+a failure of it in a complete run.
 
 The `ui` and `all` lanes first run `tools/stage-ui-fixtures.py`. It boots the
 dedicated Simulator, copies the synthetic files of `tools/ui-test-fixtures/` into
@@ -240,6 +251,13 @@ directory on a volume with enough free space for a full run. Paths with spaces
 are supported. This setting does not change DerivedData, the selected tests, or
 strict result acceptance. Concurrent runs still need distinct DerivedData and
 dedicated Simulators.
+
+On the reference Mac, a host tool deletes each top-level entry of `.local-output`
+when no file in it changed for 60 minutes and no file in it is open. A long UI
+run does not change DerivedData after the build, and a run that waits for the
+shared build slot can look idle. For a run that can take more than an hour, set
+`VEYRANDI_DERIVED_DATA` and `VEYRANDI_TEST_OUTPUT_ROOT` to a directory outside
+`.local-output`, for example under `~/Library/Caches`.
 
 ```sh
 ./tools/test-ios.sh unit

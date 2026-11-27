@@ -442,6 +442,26 @@ done
         selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests"])
 
+    def test_complete_ui_lane_uses_four_clones_and_a_filtered_run_uses_one_device(self):
+        cases = [((), None, ["-parallel-testing-enabled", "YES", "-parallel-testing-worker-count", "4"]),
+                 (("VeyrandiUITests/LaunchTests",), None, ["-parallel-testing-enabled", "NO"]),
+                 ((), "1", ["-parallel-testing-enabled", "NO"]),
+                 (("VeyrandiUITests/LaunchTests",), "3",
+                  ["-parallel-testing-enabled", "YES", "-parallel-testing-worker-count", "3"])]
+        for filters, workers, expected in cases:
+            with self.subTest(filters=filters, workers=workers):
+                environment = dict(self.environment)
+                environment.pop("VEYRANDI_TEST_WORKERS", None)
+                if workers is not None:
+                    environment["VEYRANDI_TEST_WORKERS"] = workers
+                result = self.run_lane("ui", "iPhone-17", environment=environment, filters=filters)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                arguments = self.arguments.read_text().splitlines()
+                parallel = [argument for index, argument in enumerate(arguments)
+                            if argument.startswith("-parallel-testing")
+                            or arguments[index - 1].startswith("-parallel-testing")]
+                self.assertEqual(parallel, expected)
+
     def test_filters_replace_the_lane_selection(self):
         result = self.run_lane("ui", "iPhone-17", filters=(
             "VeyrandiUITests/NativeTransactionsTests", "VeyrandiUITests/ShellPrivacyTests/testHidden"))
