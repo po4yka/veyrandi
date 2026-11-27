@@ -167,7 +167,9 @@
         private static func encode(_ image: UIImage) async -> Data? {
             image.jpegData(compressionQuality: 0.9)
         }
+    }
 
+    extension NativeCaptureImageInput {
         private var cropEdges: some View {
             VStack(alignment: .leading, spacing: 12) {
                 cropControl(
@@ -199,7 +201,8 @@
             let amount = Double(value.wrappedValue).formatted(.percent.precision(.fractionLength(0)).locale(locale))
             return Stepper(value: value, in: range, step: 0.01) {
                 LabeledContent {
-                    Text(verbatim: amount).monospacedDigit().accessibilityHidden(true)
+                    Text(verbatim: amount).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityHidden(true)
                 } label: {
                     Text.shell(title)
                 }

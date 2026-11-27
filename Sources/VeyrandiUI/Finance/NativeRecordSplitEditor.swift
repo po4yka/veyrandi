@@ -196,7 +196,7 @@
     extension NativeRecordSplitEditor {
         private func partSection(_ index: Int) -> some View {
             Section {
-                TextField(text: amountBinding(index)) { Text.shell("Amount") }
+                TextField(text: amountBinding(index)) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .focused($focused, equals: .amount(parts[index].id))
                     .monospacedDigit()
@@ -311,7 +311,7 @@
                         get: { parts.indices.contains(index) ? parts[index].note : "" },
                         set: { if parts.indices.contains(index) { parts[index].note = $0 } }),
                     axis: .vertical
-                ) { Text.shell("Note") }
+                ) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
                 .focused($focused, equals: .note(parts[index].id))
                 .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
                 .accessibilityIdentifier("native.record.split.note.\(index)")

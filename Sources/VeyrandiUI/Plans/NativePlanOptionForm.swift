@@ -43,7 +43,7 @@
 
         @ViewBuilder private var nameSection: some View {
             Section {
-                TextField(text: $name) { Text.shell("Name") }
+                TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.plan.option.name")
             }
         }

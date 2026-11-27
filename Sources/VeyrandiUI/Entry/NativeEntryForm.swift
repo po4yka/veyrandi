@@ -160,9 +160,11 @@
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Note").accessibilityHidden(true)
-                    TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
-                        .focused($focusedField, equals: "native.entry.note")
-                        .accessibilityIdentifier("native.entry.note").id("native.entry.note")
+                    TextField(text: binding(\.note, fallback: ""), axis: .vertical) {
+                        Text.shell("Note").foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .focused($focusedField, equals: "native.entry.note")
+                    .accessibilityIdentifier("native.entry.note").id("native.entry.note")
                 }
             }
         }
@@ -201,7 +203,7 @@
                 if crossCurrency {
                     amountField("Received amount", keyPath: \.receivedText, identifier: "native.entry.received")
                     TextField(text: projectedInput(\.rateText, identifier: "native.entry.rate")) {
-                        Text.shell("Destination per source")
+                        Text.shell("Destination per source").foregroundStyle(Lumen.secondaryInk)
                     }
                     .keyboardType(.numbersAndPunctuation).accessibilityIdentifier("native.entry.rate")
                     .focused($focusedField, equals: "native.entry.rate").id("native.entry.rate")
@@ -399,10 +401,12 @@
         ) -> some View {
             LabeledContent {
                 HStack {
-                    TextField(text: projectedInput(keyPath, identifier: identifier)) { Text.shell(title) }
-                        .keyboardType(keyboard(for: keyPath)).multilineTextAlignment(.trailing)
-                        .accessibilityIdentifier(identifier)
-                        .focused($focusedField, equals: identifier).id(identifier)
+                    TextField(text: projectedInput(keyPath, identifier: identifier)) {
+                        Text.shell(title).foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .keyboardType(keyboard(for: keyPath)).multilineTextAlignment(.trailing)
+                    .accessibilityIdentifier(identifier)
+                    .focused($focusedField, equals: identifier).id(identifier)
                     Text(
                         verbatim: (keyPath == \.amountText ? entry.draft?.foreignCurrency?.code : nil)
                             ?? unit(keyPath == \.receivedText ? entry.draft?.destination : entry.draft?.source)?
@@ -415,10 +419,5 @@
             }
             .labeledContentStyle(NativeEntryCompactLabeledContentStyle())
         }
-        private func keyboard(for keyPath: WritableKeyPath<NativeEntryDraft, String>) -> UIKeyboardType {
-            guard keyPath == \.amountText, let defaults = entry.defaults else { return .numbersAndPunctuation }
-            return defaults.keypad == .decimal && !defaults.arithmetic ? .decimalPad : .numbersAndPunctuation
-        }
-
     }
 #endif

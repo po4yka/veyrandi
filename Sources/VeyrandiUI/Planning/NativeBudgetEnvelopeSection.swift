@@ -163,7 +163,7 @@
             NavigationStack {
                 LumenList {
                     Section {
-                        TextField(text: $typed) { Text.shell("New category") }
+                        TextField(text: $typed) { Text.shell("New category").foregroundStyle(Lumen.secondaryInk) }
                             .accessibilityIdentifier("native.budget.envelope.category.new")
                         Button {
                             if let typedName { create(typedName); dismiss() }

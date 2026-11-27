@@ -20,7 +20,7 @@
             case .payee: payeePicker
             case .account: accountPicker
             case .currency:
-                TextField(text: $input.currency) { Text.shell("Currency code") }
+                TextField(text: $input.currency) { Text.shell("Currency code").foregroundStyle(Lumen.secondaryInk) }
                     .textInputAutocapitalization(.characters).autocorrectionDisabled().focused(focused)
             case .purpose:
                 Picker(selection: $input.purpose) {
@@ -32,7 +32,7 @@
                 }
                 .accessibilityIdentifier("native.rules.purpose")
             case .payeeContains:
-                TextField(text: $input.text) { Text.shell("Payee name contains") }
+                TextField(text: $input.text) { Text.shell("Payee name contains").foregroundStyle(Lumen.secondaryInk) }
                     .focused(focused).accessibilityIdentifier("native.rules.text")
                 Text.shell("Name matching ignores case and accents.")
             }

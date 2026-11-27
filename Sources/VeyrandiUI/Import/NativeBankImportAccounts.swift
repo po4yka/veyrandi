@@ -21,8 +21,10 @@
                     }
                     .accessibilityIdentifier("native.import.plan.\(plan.key)")
                     if plan.choice == .create {
-                        TextField(text: edit(plan, \.name)) { Text.shell("Account name") }
-                            .accessibilityIdentifier("native.import.plan.name.\(plan.key)")
+                        TextField(text: edit(plan, \.name)) {
+                            Text.shell("Account name").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .accessibilityIdentifier("native.import.plan.name.\(plan.key)")
                         Picker(selection: edit(plan, \.type)) {
                             ForEach(AccountType.allCases, id: \.self) { type in
                                 Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)

@@ -98,10 +98,12 @@
                 })
             return NativeInvestmentFieldLayout {
                 Text.shell(title).fixedSize(horizontal: false, vertical: true)
-                TextField(text: binding) { Text.shell(hidden ? "Amounts are hidden" : "Value") }
-                    .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: id)
-                    .accessibilityIdentifier(id)
-                    .accessibilityLabel(Text.shell(title))
+                TextField(text: binding) {
+                    Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
+                }
+                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: id)
+                .accessibilityIdentifier(id)
+                .accessibilityLabel(Text.shell(title))
             }.id(id)
         }
         var parsed: NativeInvestmentOpening? {

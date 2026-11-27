@@ -42,7 +42,7 @@
                     Text.shell("Remind me")
                 }
                 .accessibilityIdentifier("native.subscription.reminder")
-                TextField(text: $fields.website) { Text.shell("Website") }
+                TextField(text: $fields.website) { Text.shell("Website").foregroundStyle(Lumen.secondaryInk) }
                     .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("native.subscription.website")

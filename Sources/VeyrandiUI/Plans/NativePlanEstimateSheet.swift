@@ -35,6 +35,25 @@
             _confidence = State(initialValue: plan.quote.confidence)
         }
 
+        private var quote: some View {
+            Section {
+                TextField(text: $source) { Text.shell("Source").foregroundStyle(Lumen.secondaryInk) }
+                    .accessibilityIdentifier("native.plan.estimate.source")
+                optionalDay("Observed on", $observed)
+                optionalDay("Valid until", $validUntil)
+                Picker(selection: $confidence) {
+                    Text.shell("None").tag(NativePlanConfidence?.none)
+                    ForEach(NativePlanConfidence.allCases, id: \.self) {
+                        Text.shell(LocalizedStringKey(NativePlanText.confidence($0))).tag(Optional($0))
+                    }
+                } label: {
+                    Text.shell("Confidence")
+                }
+            } header: {
+                Text.shell("Quote")
+            }
+        }
+
         private var currency: Currency? { plan.currency ?? chosen }
 
         var body: some View {
@@ -55,25 +74,12 @@
                 } footer: {
                     if ranged { Text.shell("The target is an assumption between the lowest and the highest price.") }
                 }
+                quote
                 Section {
-                    TextField(text: $source) { Text.shell("Source") }
-                        .accessibilityIdentifier("native.plan.estimate.source")
-                    optionalDay("Observed on", $observed)
-                    optionalDay("Valid until", $validUntil)
-                    Picker(selection: $confidence) {
-                        Text.shell("None").tag(NativePlanConfidence?.none)
-                        ForEach(NativePlanConfidence.allCases, id: \.self) {
-                            Text.shell(LocalizedStringKey(NativePlanText.confidence($0))).tag(Optional($0))
-                        }
-                    } label: {
-                        Text.shell("Confidence")
+                    TextField(text: $reason, axis: .vertical) {
+                        Text.shell("Why it changed").foregroundStyle(Lumen.secondaryInk)
                     }
-                } header: {
-                    Text.shell("Quote")
-                }
-                Section {
-                    TextField(text: $reason, axis: .vertical) { Text.shell("Why it changed") }
-                        .accessibilityIdentifier("native.plan.estimate.reason")
+                    .accessibilityIdentifier("native.plan.estimate.reason")
                 } footer: {
                     Text.shell("Payments you recorded do not change.")
                 }

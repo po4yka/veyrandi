@@ -21,7 +21,7 @@
                 canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty, save: save
             ) {
                 Section {
-                    TextField(text: $name) { Text.shell("Name") }
+                    TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.plan.template.name")
                 } footer: {
                     Text.shell("Dates, links, funding and history are not saved in a template.")

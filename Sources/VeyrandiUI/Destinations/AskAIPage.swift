@@ -252,13 +252,13 @@
         }
         private var composer: some View {
             HStack(alignment: .bottom, spacing: 8) {
-                TextField(text: $draft, axis: .vertical) { Text.shell("Ask about your money") }
-                    .lineLimit(1...5)
-                    .focused($composing)
-                    .textFieldStyle(.plain)
-                    .padding(.leading, 16).padding(.vertical, 12)
-                    .disabled(session == nil || !ready)
-                    .accessibilityIdentifier("native.analysis.composer")
+                TextField(text: $draft, axis: .vertical) {
+                    Text.shell("Ask about your money").foregroundStyle(Lumen.secondaryInk)
+                }
+                .lineLimit(1...5).focused($composing).textFieldStyle(.plain)
+                .padding(.leading, 16).padding(.vertical, 12)
+                .disabled(session == nil || !ready)
+                .accessibilityIdentifier("native.analysis.composer")
                 if capture?.transcriber != nil {
                     Button {
                         composing = false; voiceSheet = true

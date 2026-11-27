@@ -215,7 +215,7 @@
                             guard !hidden || focused.wrappedValue == id else { return }
                             text = value
                         })
-                ) { Text.shell(hidden ? "Amounts are hidden" : title) }
+                ) { Text.shell(hidden ? "Amounts are hidden" : title).foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                 .focused(focused, equals: id).accessibilityIdentifier(id)
             } label: {

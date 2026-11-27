@@ -155,7 +155,7 @@
 
         @ViewBuilder private var fields: some View {
             Section {
-                TextField(text: $input.name) { Text.shell("Name") }
+                TextField(text: $input.name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.noncash.name")
                 labeled("Ownership percent", text: $ownershipText, id: "native.noncash.ownership")
                 labeled("Freshness, days", text: $freshnessText, id: "native.noncash.freshness", integer: true)
@@ -191,14 +191,14 @@
                     }
                     .disabled(input.corrects != nil)
                     .accessibilityIdentifier("native.noncash.date")
-                    TextField(text: $input.valuationSource) { Text.shell("Source") }
+                    TextField(text: $input.valuationSource) { Text.shell("Source").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.noncash.source")
                 } header: {
                     Text.shell("Valuation")
                 }
             }
             Section {
-                TextField(text: $input.note, axis: .vertical) { Text.shell("Note") }
+                TextField(text: $input.note, axis: .vertical) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.noncash.note")
             }
         }
@@ -220,7 +220,7 @@
                     text: Binding(
                         get: { secret && hidden && !focused ? "" : text.wrappedValue }, set: { text.wrappedValue = $0 })
                 ) {
-                    Text.shell(secret && hidden ? "Amounts are hidden" : "Value")
+                    Text.shell(secret && hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
                 .keyboardType(integer ? .numberPad : .decimalPad).multilineTextAlignment(.trailing).focused($focused)
                 .accessibilityIdentifier(id).accessibilityLabel(Text.shell(title))

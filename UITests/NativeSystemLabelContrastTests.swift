@@ -1,0 +1,72 @@
+import XCTest
+
+@MainActor
+final class NativeSystemLabelContrastTests: XCTestCase {
+    func testLightSystemLabelsKeepTheVeilContrast() async throws {
+        try await systemLabels(.light, name: "Light")
+    }
+
+    func testDarkSystemLabelsKeepTheVeilContrast() async throws {
+        try await systemLabels(.dark, name: "Dark")
+    }
+
+    private func systemLabels(_ appearance: XCUIDevice.Appearance, name: String) async throws {
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(appearance)
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-auth", "authenticated", "-native-test-ai",
+                "ready",
+            ])
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
+        let account = app.textFields["native.setup.account"]
+        let opening = app.textFields["native.setup.opening"]
+        XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
+        let canvas = try await waitForShellCanvas(in: account, appearance: appearance)
+        XCTAssertTrue(canvas, "Measure the requested canvas, not the requested OS setting alone.")
+        let placeholders = try [account, opening].map { field in
+            (field.identifier, try NativeExactValuePixels.veilContrast(XCTUnwrap(field.screenshot().image.cgImage)))
+        }
+        keep(
+            XCTAttachment(string: placeholders.map { "\($0.1):1 \($0.0)" }.joined(separator: "\n")),
+            name: "\(name) placeholder contrast")
+        for (identifier, ratio) in placeholders {
+            XCTAssertGreaterThanOrEqual(
+                ratio, 4.5, "The placeholder of \(identifier) has \(ratio):1 on the veil; the floor is 4.5:1.")
+        }
+        keep(XCTAttachment(screenshot: app.screenshot()), name: "\(name) setup form")
+        NativeExactValuePixels.assertVeilTextContrast(
+            in: app.collectionViews.firstMatch, app: app, name: "\(name) setup form")
+        account.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        account.typeText("Contrast account")
+        XCTAssertTrue(waitForValue("Contrast account", of: account))
+        guard await typeSetupOpening("0", in: app) else { return }
+        let ready = await waitForNativeSetupAction("native.setup.save", in: app, requiresVisibleKeyboard: true)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        app.buttons["native.setup.save"].tap()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        for page in ["appearance", "interface", "aiAnalysis"] {
+            openSettingsPage(page, in: app)
+            let form = app.collectionViews["native.settings.page.\(page)"]
+            XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
+            if page == "aiAnalysis" {
+                let limit = app.buttons["native.ai.limit"]
+                showCoreControl(limit, in: app)
+                XCTAssertTrue(limit.isHittable, "The monthly limit row must be on screen to measure its value.")
+            }
+            keep(XCTAttachment(screenshot: app.screenshot()), name: "\(name) \(page) settings")
+            NativeExactValuePixels.assertVeilTextContrast(in: form, app: app, name: "\(name) \(page) settings")
+            returnToSettingsRoot(in: app)
+        }
+    }
+
+    private func keep(_ attachment: XCTAttachment, name: String) {
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

@@ -175,7 +175,7 @@
                         set: {
                             income = $0; typedWhileFocused = true
                         })
-                ) { Text.shell("Household income a month, after tax") }
+                ) { Text.shell("Household income a month, after tax").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad)
                 .focused($focused)
                 .accessibilityIdentifier("native.statistics.income")

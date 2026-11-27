@@ -59,9 +59,11 @@
                 }
                 .disabled(original != nil)
                 .accessibilityIdentifier("native.purchases.commitment.kind")
-                TextField(text: $amount) { Text.shell(isCap ? "Cap" : "From amount") }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.commitment.amount")
+                TextField(text: $amount) {
+                    Text.shell(isCap ? "Cap" : "From amount").foregroundStyle(Lumen.secondaryInk)
+                }
+                .keyboardType(.decimalPad)
+                .accessibilityIdentifier("native.purchases.commitment.amount")
                 Picker(selection: $currency) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {

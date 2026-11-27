@@ -182,7 +182,7 @@
                     .accessibilityIdentifier("native.purchases.payJob")
                 }
                 HStack {
-                    TextField(text: $pay) { Text.shell("Net pay an hour") }
+                    TextField(text: $pay) { Text.shell("Net pay an hour").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.purchases.payBasis")
                     Button {
@@ -193,8 +193,10 @@
                     .buttonStyle(.borderless)
                 }
                 HStack {
-                    TextField(text: $threshold) { Text.shell("Small purchase limit") }
-                        .keyboardType(.decimalPad)
+                    TextField(text: $threshold) {
+                        Text.shell("Small purchase limit").foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .keyboardType(.decimalPad)
                     Button {
                         Task { await saveThreshold() }
                     } label: {

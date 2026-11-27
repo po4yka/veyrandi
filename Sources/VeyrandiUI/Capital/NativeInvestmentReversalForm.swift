@@ -100,7 +100,7 @@
                 } else {
                     Section {
                         TextField(text: $reason, axis: .vertical) {
-                            Text.shell("Correction reason")
+                            Text.shell("Correction reason").foregroundStyle(Lumen.secondaryInk)
                         }
                         .focused($reasonFocused)
                         .onChange(of: reason) { _, value in

@@ -107,7 +107,7 @@
 
         private func amount(_ binding: Binding<String>, currency: Currency, id: String) -> some View {
             LabeledContent {
-                TextField(currency.code, text: binding)
+                TextField(text: binding) { Text(verbatim: currency.code).foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     .accessibilityIdentifier(id)
             } label: {

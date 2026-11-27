@@ -330,7 +330,7 @@
         var body: some View {
             NativePlanEditor(title: title, message: message, canSave: life?.isSaving == false, save: save) {
                 Section {
-                    TextField(text: $reason) { Text.shell("Reason (optional)") }
+                    TextField(text: $reason) { Text.shell("Reason (optional)").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.plan.status.reason")
                 } footer: {
                     if status == .cancelled {

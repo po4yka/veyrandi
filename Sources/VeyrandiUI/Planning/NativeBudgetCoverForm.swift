@@ -122,7 +122,7 @@
                     }
                     .accessibilityIdentifier("native.budget.cover.source")
                     LabeledContent {
-                        TextField(text: $amountText) { amountLabel }
+                        TextField(text: $amountText) { amountLabel.foregroundStyle(Lumen.secondaryInk) }
                             .keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
                             .multilineTextAlignment(.trailing).focused($amountFocused)
                             .accessibilityIdentifier("native.budget.cover.amount")

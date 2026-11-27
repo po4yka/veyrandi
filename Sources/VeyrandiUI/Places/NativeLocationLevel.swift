@@ -52,7 +52,7 @@
             LumenList {
                 status
                 Section {
-                    TextField(text: typedName) { Text.shell("Place") }
+                    TextField(text: typedName) { Text.shell("Place").foregroundStyle(Lumen.secondaryInk) }
                         .submitLabel(.done)
                         .onSubmit(saveChoice)
                         .disabled(locked)

@@ -14,7 +14,8 @@
             LumenForm {
                 Section {
                     TextField(
-                        text: limited($session.text), prompt: Text.shell("Coffee 4.50, lunch 12 yesterday"),
+                        text: limited($session.text),
+                        prompt: Text.shell("Coffee 4.50, lunch 12 yesterday").foregroundStyle(Lumen.secondaryInk),
                         axis: .vertical
                     ) {
                         Text.shell("What did you pay or receive?")

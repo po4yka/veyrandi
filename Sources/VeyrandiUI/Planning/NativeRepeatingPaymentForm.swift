@@ -127,7 +127,7 @@
 
         @ViewBuilder private var formContent: some View {
             Section {
-                TextField(text: nameText) { Text.shell("Name") }
+                TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focus, equals: "native.repeating.name")
                     .accessibilityIdentifier("native.repeating.name")
                 NativeBudgetMoneyField(
@@ -140,7 +140,7 @@
             }
             if showsSchedule { scheduleSection }
             Section {
-                TextField(text: $note, axis: .vertical) { Text.shell("Note") }
+                TextField(text: $note, axis: .vertical) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
             }
             if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
             if invalid || submission?.failure != nil {

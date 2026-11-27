@@ -123,7 +123,7 @@
             LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
-                    TextField(text: nameText) { Text.shell("Name") }
+                    TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .focused($focused, equals: "name").accessibilityIdentifier("native.budget.cash.name")
                     Picker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
@@ -134,9 +134,11 @@
                     .disabled(input.original != nil).accessibilityIdentifier("native.budget.cash.currency")
                     categoryPicker
                     if categoryKey == "new" {
-                        TextField(text: $categoryName) { Text.shell("Category name") }
-                            .focused($focused, equals: "category").accessibilityIdentifier(
-                                "native.budget.cash.categoryName")
+                        TextField(text: $categoryName) {
+                            Text.shell("Category name").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .focused($focused, equals: "category").accessibilityIdentifier(
+                            "native.budget.cash.categoryName")
                     }
                     scheduleFields
                 }.disabled(busy || prepared != nil)

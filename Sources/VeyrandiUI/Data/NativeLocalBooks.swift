@@ -41,7 +41,7 @@
         private var creation: some View {
             Section {
                 Text.shell("Create a local space to start recording.")
-                TextField(text: nameBinding) { Text.shell("Name") }
+                TextField(text: nameBinding) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .disabled(session.isBusy || session.creationReview != nil || hidden)
                     .accessibilityIdentifier("native.localBooks.name")
                 if let review = session.creationReview {

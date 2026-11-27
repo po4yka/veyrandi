@@ -53,9 +53,15 @@
         var separate: Bool
 
         func body(content: Content) -> some View {
-            if !active {
+            if active {
+                rows(content).labeledContentStyle(LumenLabeledContentStyle())
+            } else {
                 content
-            } else if separate {
+            }
+        }
+
+        @ViewBuilder private func rows(_ content: Content) -> some View {
+            if separate {
                 content.lumenListRow(.only, separate: true)
             } else {
                 ForEach(sections: content) { section in
@@ -76,6 +82,17 @@
                     }
                 }
             }
+        }
+    }
+
+    private struct LumenLabeledContentStyle: LabeledContentStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            LabeledContent {
+                configuration.content.foregroundStyle(Lumen.secondaryInk)
+            } label: {
+                configuration.label
+            }
+            .labeledContentStyle(.automatic)
         }
     }
 

@@ -229,9 +229,9 @@
                 title: existing == nil ? "New owned item" : "Edit item", session: session, error: error,
                 identifier: "native.life.item.save", save: save
             ) {
-                TextField(text: $name) { Text.shell("Item name") }
+                TextField(text: $name) { Text.shell("Item name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.item.name")
-                TextField(text: $quantity) { Text.shell("Quantity") }
+                TextField(text: $quantity) { Text.shell("Quantity").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.item.quantity")
                 Toggle(isOn: $hasAcquired) { Text.shell("Has an acquired date") }
@@ -310,8 +310,10 @@
                     DatePicker(selection: $expires, displayedComponents: .date) { Text.shell("Last covered day") }
                         .accessibilityIdentifier("native.life.warranty.expires")
                 }
-                TextField(text: $conditions, axis: .vertical) { Text.shell("Stated terms") }
-                    .accessibilityIdentifier("native.life.warranty.conditions")
+                TextField(text: $conditions, axis: .vertical) {
+                    Text.shell("Stated terms").foregroundStyle(Lumen.secondaryInk)
+                }
+                .accessibilityIdentifier("native.life.warranty.conditions")
                 if hasEnd {
                     Toggle(isOn: $remind) { Text.shell("Remind me") }
                         .accessibilityIdentifier("native.life.warranty.remind")

@@ -84,12 +84,14 @@
             picker(
                 "Destination account", selection: $destination,
                 choices: choices.filter { $0.id.spaceID != source?.spaceID })
-            TextField(text: $amount) { Text.shell("Amount") }.keyboardType(.decimalPad)
+            TextField(text: $amount) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }.keyboardType(
+                .decimalPad)
             if let source = chosen(source), let destination = chosen(destination),
                 source.unit.currency != destination.unit.currency
             {
-                TextField(text: $credited) { Text.shell("Credited to the account") }.keyboardType(
-                    .decimalPad)
+                TextField(text: $credited) { Text.shell("Credited to the account").foregroundStyle(Lumen.secondaryInk) }
+                    .keyboardType(
+                        .decimalPad)
             }
             DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
             Button {

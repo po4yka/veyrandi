@@ -193,7 +193,7 @@
                         text = value
                     })
             ) {
-                Text.shell(title)
+                Text.shell(title).foregroundStyle(Lumen.secondaryInk)
             }
             .keyboardType(.decimalPad)
             .focused($focused)

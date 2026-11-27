@@ -124,7 +124,7 @@
         private var accountForm: some View {
             LumenForm {
                 Section {
-                    TextField(text: $name) { Text.shell("Account name") }
+                    TextField(text: $name) { Text.shell("Account name").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.setup.account")
                     Picker(selection: $accountType) {
                         ForEach(AccountType.allCases, id: \.self) { type in
@@ -139,7 +139,7 @@
                         Text.shell("Currency")
                     }
                     DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
-                    TextField(text: $opening) { balanceLabel }
+                    TextField(text: $opening) { balanceLabel.foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.numbersAndPunctuation)
                         .accessibilityIdentifier("native.setup.opening")
                 } header: {

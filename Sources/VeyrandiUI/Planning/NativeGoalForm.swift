@@ -134,7 +134,7 @@
             LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
-                    TextField(text: nameText) { Text.shell("Name") }
+                    TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .focused($focused, equals: "native.goal.name").accessibilityIdentifier("native.goal.name")
                     currencyPicker
                     LabeledContent {
@@ -195,7 +195,7 @@
                             guard !hidden || focused == "native.goal.amount" else { return }
                             typedAmount = true; amountText = value
                         })
-                ) { Text.shell("Target amount") }
+                ) { Text.shell("Target amount").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .focused($focused, equals: "native.goal.amount").accessibilityIdentifier("native.goal.amount")
             } label: {
@@ -362,7 +362,7 @@
                             guard !hidden || focused == identifier else { return }
                             text.wrappedValue = value
                         })
-                ) { Text.shell(title) }
+                ) { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .focused($focused, equals: identifier).accessibilityIdentifier(identifier)
             } label: {

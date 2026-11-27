@@ -168,7 +168,7 @@
                             title: "Contribution remaining", value: route.remaining,
                             identifier: "native.goal.release.remaining")
                         if route.reversal {
-                            TextField(text: $reason) { Text.shell("Reason") }
+                            TextField(text: $reason) { Text.shell("Reason").foregroundStyle(Lumen.secondaryInk) }
                                 .accessibilityIdentifier("native.goal.release.reason")
                         } else {
                             NativeLifeAmountField(

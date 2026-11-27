@@ -86,11 +86,13 @@
                     }
                     .accessibilityIdentifier("native.investment.price.currency")
                     LabeledContent {
-                        TextField(text: priceBinding) { Text.shell(hidden ? "Amounts are hidden" : "Value") }
-                            .keyboardType(.decimalPad).focused($focused).accessibilityIdentifier(
-                                "native.investment.price.amount"
-                            )
-                            .accessibilityLabel(Text.shell("Unit price"))
+                        TextField(text: priceBinding) {
+                            Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .keyboardType(.decimalPad).focused($focused).accessibilityIdentifier(
+                            "native.investment.price.amount"
+                        )
+                        .accessibilityLabel(Text.shell("Unit price"))
                     } label: {
                         Text.shell("Unit price")
                     }

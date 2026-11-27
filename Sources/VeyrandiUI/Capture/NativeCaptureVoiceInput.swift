@@ -169,7 +169,7 @@
                         set: { session.text = String($0.prefix(NativeCaptureInput.textLimit)) }),
                     axis: .vertical
                 ) {
-                    Text.shell("Transcript")
+                    Text.shell("Transcript").foregroundStyle(Lumen.secondaryInk)
                 }
                 .lineLimit(3...10)
                 .focused($editing)

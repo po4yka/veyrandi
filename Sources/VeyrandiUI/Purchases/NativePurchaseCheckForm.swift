@@ -110,9 +110,9 @@
 
         private var inputSection: some View {
             Section {
-                TextField(text: $name) { Text.shell("Item") }
+                TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.purchases.check.name")
-                TextField(text: $amount) { Text.shell("Price") }
+                TextField(text: $amount) { Text.shell("Price").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.purchases.check.price")
                 Picker(selection: $currency) {
@@ -130,9 +130,11 @@
                     Text.shell("Category")
                 }
                 .accessibilityIdentifier("native.purchases.check.category")
-                TextField(text: $note, axis: .vertical) { Text.shell("Link or note") }
-                    .textContentType(.URL)
-                    .accessibilityIdentifier("native.purchases.check.note")
+                TextField(text: $note, axis: .vertical) {
+                    Text.shell("Link or note").foregroundStyle(Lumen.secondaryInk)
+                }
+                .textContentType(.URL)
+                .accessibilityIdentifier("native.purchases.check.note")
                 Picker(selection: $repeats) {
                     Text.shell("Does not repeat").tag(NativeRepeat?.none)
                     Text.shell("Every week").tag(Optional(NativeRepeat.weekly))

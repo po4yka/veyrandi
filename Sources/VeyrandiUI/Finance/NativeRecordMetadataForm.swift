@@ -64,7 +64,7 @@
                     componentPicker
                     payeePicker
                     if payeeChoice == "new" {
-                        TextField(text: $payeeName) { Text.shell("Payee name") }
+                        TextField(text: $payeeName) { Text.shell("Payee name").foregroundStyle(Lumen.secondaryInk) }
                             .focused($focused, equals: "payee").accessibilityIdentifier("native.recordMetadata.payee")
                         Picker(selection: $role) {
                             ForEach(CounterpartyRole.allCases, id: \.self) { value in
@@ -81,8 +81,10 @@
                             Text.shell("Note")
                         }
                     } else {
-                        TextField(text: $input.note, axis: .vertical) { Text.shell("Note") }
-                            .focused($focused, equals: "note").accessibilityIdentifier("native.recordMetadata.note")
+                        TextField(text: $input.note, axis: .vertical) {
+                            Text.shell("Note").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .focused($focused, equals: "note").accessibilityIdentifier("native.recordMetadata.note")
                     }
                     Toggle(isOn: $input.excludedFromReports) { Text.shell("Exclude from reports") }
                         .accessibilityIdentifier("native.recordMetadata.excluded")

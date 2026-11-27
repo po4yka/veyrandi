@@ -42,14 +42,16 @@
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Note").accessibilityHidden(true)
-                    TextField(text: $input.note, axis: .vertical) { Text.shell("Note") }
-                        .focused(focused, equals: .note).accessibilityIdentifier(
-                            "native.templates.note")
+                    TextField(text: $input.note, axis: .vertical) {
+                        Text.shell("Note").foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .focused(focused, equals: .note).accessibilityIdentifier(
+                        "native.templates.note")
                 }
                 currencyPicker
             }
             Section {
-                TextField(text: $input.amount) { Text.shell("Amount (optional)") }
+                TextField(text: $input.amount) { Text.shell("Amount (optional)").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.numbersAndPunctuation).focused(focused, equals: .amount)
                     .multilineTextAlignment(.trailing).accessibilityIdentifier("native.templates.amount")
             } header: {

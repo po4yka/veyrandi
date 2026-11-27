@@ -99,7 +99,7 @@
         private var editor: some View {
             LumenForm {
                 Section {
-                    TextField(text: nameText) { Text.shell("Name") }
+                    TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .focused($focused, equals: "native.debt.name").accessibilityIdentifier("native.debt.name")
                     Picker(selection: direction) {
                         Text.shell("Choose direction").tag(Optional<DebtDirection>.none)
@@ -180,7 +180,7 @@
                             typed = true
                         }
                     )
-                ) { Text.shell(hidden ? "Amounts are hidden" : "Principal") }
+                ) { Text.shell(hidden ? "Amounts are hidden" : "Principal").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad).focused($focused, equals: "native.debt.principal").accessibilityIdentifier(
                     "native.debt.principal")
             } label: {
