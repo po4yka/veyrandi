@@ -7,7 +7,8 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 #### Scenario: No profile
 
 - **WHEN** a person has no life-time profile, amounts are visible, and a cost of 120 has an earning basis of 20 per eligible hour
-- **THEN** the cost shows 6 hours of life
+- **THEN** the transaction row shows only 120 in the money unit and only 6 hours in the life-time unit
+- **AND** the transaction detail shows the amount and its 6-hour equivalent in either unit
 - **AND** the remaining-life estimate, counter, and percentage are absent
 - **AND** existing earning-time and saving-time calculations retain their numeric results
 
@@ -93,7 +94,7 @@ The app SHALL calculate the baseline from a bundled life table for the country o
 
 - **WHEN** the profile names a country with no approved bundled table
 - **THEN** the estimate is unavailable with the reason that no approved data covers the country
-- **AND** each cost shows its earning-time equivalent with no life-time share
+- **AND** each cost row follows the selected display unit, and its detail shows the available earning-time equivalent without a share
 
 #### Scenario: No network
 
@@ -244,7 +245,7 @@ When the earning-time equivalent or the estimate is unavailable, the life-time s
 #### Scenario: Estimate unavailable
 
 - **WHEN** the earning-time equivalent is available and the estimate is unavailable
-- **THEN** the cost shows its earning-time equivalent with no life-time share
+- **THEN** the row follows the selected display unit and the detail shows its earning-time equivalent without a share
 
 ### Requirement: Remaining-time counter
 

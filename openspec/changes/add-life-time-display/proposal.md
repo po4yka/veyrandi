@@ -17,8 +17,8 @@ This is stage 1 of five. It needs no life-time profile and depends on no other c
 
 Acceptance criteria:
 
-- With no profile, earning-time and saving-time calculations keep their values. When amounts are visible and the earning basis is available, costs show the work-time equivalent.
-- With amounts visible, a cost of 120 at 20 for each hour reads as 6 hours of the person's life. Hide amounts also hides financial equivalents from the screen and VoiceOver.
+- With no profile, earning-time and saving-time calculations keep their values. When amounts are visible and the earning basis is available, each cost row shows the selected unit and its detail shows both units.
+- With amounts visible, a row for a cost of 120 at 20 per hour reads as 6 hours in the life-time unit and as 120 in the money unit. Hide amounts also hides financial equivalents from the screen and VoiceOver.
 - No text states or implies that a purchase changes the length of life.
 
 Out of scope for this change:

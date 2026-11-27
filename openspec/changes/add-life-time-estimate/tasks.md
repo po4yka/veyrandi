@@ -32,7 +32,7 @@
 
 - [ ] 5.1 Add the profile form and the estimate with its detail to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; String Catalog entries for both languages; UI tests cover creation, deletion and "Hide and restore the day count", including a relaunch and independent widget and reminder settings.
 - [ ] 5.2 Add the optional minimal-profile step to the first-launch flow in `App/NativeFirstLaunchView.swift`. Check: UI tests for "Skip the offer" and "Accept the offer" pass on the dedicated Simulator.
-- [ ] 5.3 Show the life-time share where the earning-time equivalent appears. Check: a UI test with a synthetic profile shows the range; with no profile and visible amounts, a cost of 120 at 20 per eligible hour shows 6 hours of life and no remaining-life estimate, counter, or percentage.
+- [ ] 5.3 Show the life-time share where the earning-time equivalent appears. Check: a UI test with a synthetic profile shows the range; with no profile and visible amounts, check the same cost of 120 at 20 per hour in both units. The row shows only the selected unit, the detail shows 120 and 6 hours, and the remaining-life estimate, counter, and percentage are absent.
 - [ ] 5.4 Add the counter to the Personal facts hub. Check: tests cover "Remaining-time counter" and "Day count in Personal facts", including the accessibility label.
 - [ ] 5.5 Add the day-count block to the Overview dashboard and the period chip to the Overview lead. Check: the block can be added, hidden, and reordered; with no profile the block is not offered; a UI test shows the chip for a period with costs.
 - [ ] 5.6 Add tests for "Day-count block on Overview". Check: the tests pass.
