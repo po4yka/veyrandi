@@ -39,7 +39,7 @@ Slice order: the contrast gate and the design system first, then the screens in 
 
 ## 7. iPad
 
-- [ ] 7.1 Show one light behind the list column and the detail pane, with no veil on the navigation sidebar rows; verify on the dedicated iPad Simulator at full screen and in a narrow window
+- [x] 7.1 Show one light behind the list column and the detail pane, with no veil on the navigation sidebar rows; verify on the dedicated iPad Simulator at full screen and in a narrow window
 
 ## 8. Checks and documents
 
