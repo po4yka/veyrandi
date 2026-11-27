@@ -74,7 +74,7 @@
                     .accessibilityIdentifier("native.analysis.preview.apply")
                 }
             }
-            .buttonStyle(.glassProminent).padding()
+            .lumenPrimaryAction().padding()
         }
 
         private func actionLabel(_ text: Text) -> some View {

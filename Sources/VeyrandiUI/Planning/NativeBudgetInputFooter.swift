@@ -24,7 +24,7 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(saveUnavailable)
                 .accessibilityHint(Text(verbatim: reason ?? ""))
                 .accessibilityIdentifier("native.budget.save")

@@ -222,7 +222,7 @@
                         .foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
-                .buttonStyle(.glassProminent).disabled(!enabled)
+                .lumenPrimaryAction().disabled(!enabled)
                 .accessibilityIdentifier(identifier)
             }
             .padding()

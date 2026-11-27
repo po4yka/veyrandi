@@ -125,7 +125,7 @@
                             .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                             .frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.glassProminent)
+                        .lumenPrimaryAction()
                         .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && !hasInput))
                         .accessibilityIdentifier(
                             retained ? "native.investment.asset.save" : "native.investment.asset.review")

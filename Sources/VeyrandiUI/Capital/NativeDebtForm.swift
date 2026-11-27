@@ -148,7 +148,7 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(
                     busy || ledger.isLoading || ledger.isSaving
                         || (pending == nil && (principal == nil || composed == nil))

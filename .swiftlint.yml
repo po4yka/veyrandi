@@ -135,12 +135,12 @@ custom_rules:
     message: 'DESIGN.md section 9, Hierarchy, shape, and artwork: only the sticker tile has a shadow.'
   native_surface_material:
     name: Native surface material
-    regex: '\.glassEffect\(|\.(?:ultraThin|thin|regular|thick|ultraThick)Material\b|\bMaterial\.(?:ultraThin|thin|regular|thick|ultraThick|bar)\b|\(\s*\.bar\b'
+    regex: '\.glassEffect\(|\.(?:ultraThin|thin|regular|thick|ultraThick)Material\b|\bMaterial\.(?:ultraThin|thin|regular|thick|ultraThick|bar)\b|\(\s*\.bar\b|\.(?:background|fill|listRowBackground|presentationBackground|containerBackground)\s*(?:\(\s*(?:\)|in:)|[({]\s*(?:Color\((?:uiColor:\s*)?(?:UIColor)?|UIColor)?\.(?:background\b(?!\.opacity\()|(?:system|secondarySystem|tertiarySystem)(?:Grouped)?Background\b))|\bbackgroundColor\s*=\s*(?:UIColor)?\.(?:system|secondarySystem|tertiarySystem)(?:Grouped)?Background\b|\.buttonStyle\(\s*\.glassProminent\b|\bGlassProminentButtonStyle\b'
     included: '/(App|Sources/VeyrandiUI|Widgets)/'
-    # The design system owns the veil and the floating glass surface.
-    excluded: '/Sources/VeyrandiUI/DesignSystem/'
+    # The design system owns the veil and the floating glass surface. The privacy cover, the lock view, and the widget background stay opaque (docs/code-quality.md).
+    excluded: '/Sources/VeyrandiUI/(?:DesignSystem/|Privacy/(?:PrivacyCover|NativeLockView)\.swift$)|/Widgets/SurfaceChrome\.swift$'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
-    message: 'DESIGN.md section 9, Surfaces, glass, and light: content uses lumenCard or lumenListRows; a floating element uses lumenFloating.'
+    message: 'DESIGN.md section 9, Surfaces, glass, and light: content uses lumenCard or lumenListRows; a floating element uses lumenFloating; the one docked action uses lumenPrimaryAction. No opaque surface fill.'
   native_repeat_forever:
     name: Native endless animation
     regex: '\.repeatForever\('
