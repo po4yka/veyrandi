@@ -2,6 +2,18 @@ import XCTest
 
 @MainActor
 final class MacLedgerWindowTests: XCTestCase {
+    private static let note = "2026 1127"
+
+    func testAgentRefreshResumesOnceWhenTheCurrentBookOperationEnds() {
+        var refresh = MacLedgerRefresh()
+        XCTAssertTrue(refresh.request(whileBusy: false))
+        XCTAssertFalse(refresh.request(whileBusy: true))
+        XCTAssertFalse(refresh.request(whileBusy: true))
+        XCTAssertFalse(refresh.take(whileBusy: true))
+        XCTAssertTrue(refresh.take(whileBusy: false))
+        XCTAssertFalse(refresh.take(whileBusy: false))
+    }
+
     func testExpenseAcrossWindowsAndRelaunch() {
         let app = launchBook()
         let overview = app.windows[app.windows.firstMatch.identifier]
@@ -19,13 +31,13 @@ final class MacLedgerWindowTests: XCTestCase {
         app.menuBars.menuBarItems["File"].click()
         app.menuItems["New expense"].click()
         enterExpense(in: journal, app: app)
-        XCTAssertTrue(journal.staticTexts["Train ticket"].waitForExistence(timeout: 6))
+        XCTAssertTrue(journal.staticTexts[Self.note].waitForExistence(timeout: 6))
         XCTAssertTrue(balance.valueDescription.contains("87.66"))
 
         journal.buttons["Hide book"].click()
         XCTAssertTrue(journal.buttons["Show book"].waitForExistence(timeout: 5))
         XCTAssertFalse(balance.exists)
-        XCTAssertFalse(journal.staticTexts["Train ticket"].exists)
+        XCTAssertFalse(journal.staticTexts[Self.note].exists)
         journal.buttons["Show book"].click()
         XCTAssertTrue(balance.waitForExistence(timeout: 5))
         let attachment = XCTAttachment(screenshot: journal.screenshot())
@@ -41,7 +53,7 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(reopened.waitForExistence(timeout: 8))
         XCTAssertTrue(reopened.valueDescription.contains("87.66"))
         window.staticTexts["Journal"].click()
-        XCTAssertTrue(window.staticTexts["Train ticket"].waitForExistence(timeout: 5))
+        XCTAssertTrue(window.staticTexts[Self.note].waitForExistence(timeout: 5))
     }
 
     func testSyncPanelOnLocalBuild() {
@@ -83,7 +95,7 @@ final class MacLedgerWindowTests: XCTestCase {
         let name = window.textFields["accountName"]
         XCTAssertTrue(name.waitForExistence(timeout: 12))
         name.click()
-        name.typeText("Travel")
+        name.typeText("101")
         let opening = window.textFields["amount"]
         opening.click()
         opening.typeText("100")
@@ -110,14 +122,14 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertEqual(input.value as? String, "12.34")
         let note = window.textFields["expenseNote"]
         note.click()
-        app.typeText("Train ticket")
-        XCTAssertEqual(note.value as? String, "Train ticket")
+        note.typeText(Self.note)
+        XCTAssertEqual(note.value as? String, Self.note)
         XCUIApplication(bundleIdentifier: "com.apple.finder").activate()
         XCTAssertTrue(note.waitForNonExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["accountBalance"].exists)
         app.activate()
         XCTAssertTrue(note.waitForExistence(timeout: 5))
-        XCTAssertEqual(note.value as? String, "Train ticket")
+        XCTAssertEqual(note.value as? String, Self.note)
         window.buttons["saveEntry"].click()
     }
 }

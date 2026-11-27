@@ -12,18 +12,21 @@ struct MacBookStore: Sendable {
     let registry: SwiftDataLocalDataRegistry
     let cloudAvailable: Bool
 
-    @concurrent static func open() async throws -> Self {
+    static func location() throws -> (root: URL, test: Bool) {
         let support = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        var root = support.appending(path: "Veyrandi/Personal", directoryHint: .isDirectory)
-        var available = hasCloudEntitlement
         #if DEBUG
             if let key = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] {
                 guard let id = UUID(uuidString: key) else { throw DomainValidationError.invalidValue("test book") }
-                root = support.appending(path: "Veyrandi/UITests").appending(path: id.uuidString)
-                available = false
+                return (support.appending(path: "Veyrandi/UITests").appending(path: id.uuidString), true)
             }
         #endif
+        return (support.appending(path: "Veyrandi/Personal", directoryHint: .isDirectory), false)
+    }
+
+    @concurrent static func open() async throws -> Self {
+        let (root, test) = try location()
+        let available = hasCloudEntitlement && !test
         let identity = try NativeLocalStoreIdentity.loadOrCreate(root: root)
         let owner = try LocalIdentity(id: .init(identity.ownerID), displayName: "Personal")
         let registry = try SwiftDataLocalDataRegistry(

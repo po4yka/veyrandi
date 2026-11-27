@@ -109,7 +109,7 @@ extension LedgerBook {
         }
     }
 
-    func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
+    public func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
         try command.operations.flatMap { try targets(of: $0) }
     }
 
@@ -191,7 +191,7 @@ extension LedgerBook {
 }
 
 extension LedgerBook {
-    func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
+    public func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
         case .asset, .assetPosition, .debt, .noncashPosition, .capitalSnapshot: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata

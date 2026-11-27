@@ -40,7 +40,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case trashEvents(Set<EntityID<LedgerEvent>>)
     case restore(EntityID<TrashGroup>)
 
-    var directTarget: LedgerEntityReference? {
+    public var directTarget: LedgerEntityReference? {
         switch self {
         case .account(let value): .account(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .unit(let value): .unit(.init(spaceID: value.metadata.spaceID, id: value.id))
@@ -96,16 +96,29 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     }
 }
 
+public struct LedgerAgentReceipt: Codable, Hashable, Sendable {
+    public let grantID: UUID
+    public let records: Data
+    public let trashGroupID: UUID?
+
+    public init(grantID: UUID, records: Data, trashGroupID: UUID?) {
+        self.grantID = grantID
+        self.records = records
+        self.trashGroupID = trashGroupID
+    }
+}
+
 public struct LedgerCommand: Hashable, Sendable {
     public let identity: CommandIdentity
     public let operations: [LedgerCommandOperation]
     public let authorDeviceID: UUID
     public let detailedHistory: Bool
     public let reason: String?
+    public let agentReceipt: LedgerAgentReceipt?
 
     public init(
         identity: CommandIdentity, operations: [LedgerCommandOperation], authorDeviceID: UUID,
-        detailedHistory: Bool = false, reason: String? = nil
+        detailedHistory: Bool = false, reason: String? = nil, agentReceipt: LedgerAgentReceipt? = nil
     ) throws {
         guard !operations.isEmpty else { throw DomainValidationError.invalidValue("empty ledger command") }
         self.identity = identity
@@ -113,6 +126,7 @@ public struct LedgerCommand: Hashable, Sendable {
         self.authorDeviceID = authorDeviceID
         self.detailedHistory = detailedHistory
         self.reason = reason
+        self.agentReceipt = agentReceipt
     }
 }
 
