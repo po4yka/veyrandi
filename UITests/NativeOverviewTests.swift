@@ -769,7 +769,6 @@ private extension NativeOverviewTests {
             app.buttons["native.overview.trip.edit"].tap()
         } else {
             let insight = app.buttons["native.overview.insight.open"]
-            approachOverviewCommand(insight, in: app)
             revealNativeOverview(insight, in: app)
             XCTAssertTrue(insight.label.contains("Studio laptop")); insight.tap()
             XCTAssertTrue(

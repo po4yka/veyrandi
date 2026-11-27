@@ -137,11 +137,11 @@ extension NativeOverviewTests {
     }
 
     func overviewInputCommand(_ owner: XCUIElement, largest: Bool, in app: XCUIApplication) -> XCUIElement? {
-        approachOverviewCommand(owner, in: app)
         if !largest {
             revealNativeOverview(owner, in: app)
             return owner
         }
+        approachOverviewCommand(owner, in: app)
         guard owner.exists else {
             retainOverviewInputRoute(in: app, owner: owner, facts: ["The original route owner is absent."])
             XCTFail("The original Overview input command must exist.")
