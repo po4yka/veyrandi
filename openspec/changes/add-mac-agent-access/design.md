@@ -82,12 +82,12 @@ Each tool sets the open-world annotation to false. `apply` takes no trash or res
 
 ### Write flow
 
-1. Read the book. Find the operation identifier in the journal and in the proposal store. An entry with the same input digest returns the stored result as a replay; a different digest or a purged identifier gives `conflict`. The digest is SHA-256 of the canonical tool input and is the command `payloadDigest`. This check runs before a command is built, so a retry does not depend on equal timestamps or generated identifiers.
+1. Check the input types and field names before a write. Serialize agent writes for each book. Read the book and find the operation identifier in the journal, the proposal store, or the local receipts for unchanged requests. An entry with the same input digest returns the stored result as a replay; a different digest or a purged identifier gives `conflict`. The digest is SHA-256 of the canonical tool input and is the command `payloadDigest`. This check runs before a command is built, so a retry does not depend on equal timestamps or generated identifiers.
 2. Compare the revision of each record in the tool input with the current book; a difference gives `conflict` with the current revision. Then build with the app builders, and make the command again with the operation identifier, the input digest, and the reason of the call.
 3. Validate with `LedgerBook.applying`. A conflict here is a stale entity; the error names the entity and its current revision.
-4. With the preview flag, return the changes and balances of that application and stop.
+4. With the Boolean preview flag, return the changes and balances of that application and stop. An apply preview returns each changed entity in canonical form. A reorder takes an ordered list of objects with the identifier and revision of each member.
 5. Count the entities that the command creates, changes, trashes, or restores; a reorder counts as one. Over 500 gives `invalid`. For a propose grant, or over 20 for an edit grant, store a proposal and return `proposed`.
-6. Commit with the basis of the read. A conflict here means that a different process committed first: read again and repeat from step 1, three times at most.
+6. Store the grant identifier and the original reply rows with the journal command in the same commit. A request with no financial change stores only its input digest and grant identifier in a book-specific local receipt. Commit financial changes with the basis of the read. A conflict here means that a different process committed first: read again and repeat from step 1, three times at most.
 7. Post the change signal.
 
 The command `reason` is `Agent <grant name>: <agent reason>`. It is book data: it syncs with the encrypted journal and follows journal retention.
@@ -98,7 +98,7 @@ The write rate comes from the journal and the proposal store: the commands and p
 
 ### Proposals and the review queue
 
-A proposal is one JSON file for each operation identifier in a `Proposals` folder beside the grant file, with complete file protection, outside backup and sync. It holds the grant identifier and name, the reason, the creation time, the input digest, the command in the canonical form, and the state: waiting, approved, rejected. The agent process only creates a file. The app only rewrites a file. No lock is needed. A resolved proposal stays for seven days for the `proposals` tool. When the person revokes a grant, the app rewrites its waiting proposals as rejected. Outdated is not a stored state; the page derives it from the current book.
+A proposal is one JSON file for each operation identifier in a `Proposals` folder beside the grant file, with complete file protection, outside backup and sync. It holds the grant identifier and name, the reason, the creation time, the input digest, the command in the canonical form, and the state: waiting, approved, rejected. Creation, approval and revocation use the same file lock across processes. Creation and approval check the stored grant under the lock. Reading the queue recovers pending rejections and removes resolved proposals after seven days. When the person revokes a grant, the app rewrites its waiting proposals as rejected. Outdated is not a stored state; the page derives it from the current book.
 
 The review store for reviewed commands is not used: its commands count as reviewed, the app recovers them, and the archive holds them.
 
@@ -110,9 +110,9 @@ The Mac window gets a Review page in the sidebar with the count of waiting propo
 
 `NativePersonalAPIPage` is compiled for iOS only and stays as it is, with read and read-and-add for the Shortcuts actions. The Mac gets its own grant page in `Mac/`, which offers read, propose, and edit, with propose selected.
 
-The last request time is one small file for each grant in a `Usage` folder beside the grant file, which only agent processes write. The grant file keeps one writer, the app, so a revocation cannot be lost. A request whose time cannot be recorded is refused.
+The last request time is one small file for each grant in a `Usage` folder beside the grant file, which only agent processes write. Grant creation and revocation coordinate updates to the grant file across processes. A request whose time cannot be recorded is refused.
 
-The host selects the book before it makes the server: it reads the grant, finds its book, and opens that repository. When the book is absent, the host makes the server with a check that refuses each request.
+The host selects the book before it makes the server: it reads the grant, finds its book, and opens that repository. The Mac host checks the registry for the granted book on each request, including requests on an open connection.
 
 ### Guidance
 

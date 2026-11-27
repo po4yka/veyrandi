@@ -273,6 +273,15 @@ struct NativeAgentWriteToolsTests {
         #expect(rate["code"] == "rate")
         #expect(rate["message"]?.text?.contains("60") == true)
         #expect(try await fixture.records(server).count == 60)
+        let second = try fixture.grants.issue(
+            name: "Laptop agent", scope: .readAndEdit, lifetime: .days(30), book: fixture.space.rawValue,
+            at: NativeAgentFixture.instant)
+        let book = NativeAgentBook(
+            repository: fixture.repository, space: fixture.space, grant: second.grant.id, agent: "Laptop agent",
+            device: NativeAgentFixture.device, proposals: fixture.proposals, today: { fixture.today },
+            now: { NativeAgentFixture.instant })
+        let other = fixture.server(tools: NativeAgentWriteTools.tools(book))
+        #expect(try await NativeAgentFixture.call(other, "add_records", next).value?["status"] == "committed")
     }
 
     @Test func aReadGrantCannotWrite() async throws {
@@ -287,6 +296,6 @@ struct NativeAgentWriteToolsTests {
             ).failure)
         #expect(failure["code"] == "forbidden")
         #expect(try await fixture.records(server).isEmpty)
-        #expect(fixture.proposals.all(at: NativeAgentFixture.instant).isEmpty)
+        #expect(try await fixture.proposals.all(at: NativeAgentFixture.instant).isEmpty)
     }
 }

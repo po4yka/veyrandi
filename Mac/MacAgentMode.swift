@@ -25,7 +25,8 @@ enum MacAgentFiles {
     }
 
     static func proposals(root: URL) -> NativeAgentProposalStore {
-        NativeAgentProposalStore(folder: root.appending(path: "Automation").appending(path: "Proposals"))
+        NativeAgentProposalStore(
+            folder: root.appending(path: "Automation").appending(path: "Proposals"), grants: grants(root: root))
     }
 }
 
@@ -80,7 +81,7 @@ enum MacAgentMode {
         return NativeAgentServer(
             version: version, instructions: NativeAgentGuidance.instructions,
             tools: NativeAgentReadTools.tools(context) + NativeAgentWriteTools.tools(context)
-        ) { () throws(NativeAgentRefusal) in try access.level(serving: id) }
+        ) { () async throws(NativeAgentRefusal) in try await access.level(serving: id, in: store.registry) }
     }
 
     private static func refusing(_ reason: String) -> NativeAgentServer {

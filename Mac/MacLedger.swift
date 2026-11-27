@@ -7,7 +7,7 @@ import VeyrandiPersistence
 @MainActor @Observable
 final class MacLedger {
     private(set) var read: FinancialEngineRead?
-    private(set) var busy = false
+    private(set) var busy = false { didSet { resumePendingReload() } }
     private(set) var openFailed = false
     private var repository: SwiftDataLedgerRepository?
     private var store: MacBookStore?
@@ -15,7 +15,8 @@ final class MacLedger {
     private(set) var books: [NativeLocalBook] = []
     private(set) var status = NativeSyncStatus.off
     private(set) var syncFailure: NativeSyncError?
-    private(set) var syncing = false
+    private(set) var syncing = false { didSet { resumePendingReload() } }
+    private var agentRefresh = MacLedgerRefresh()
     private var syncAfterSave = false
 
     var cloudAvailable: Bool { engine != nil }
@@ -58,13 +59,21 @@ final class MacLedger {
     var agentRoot: URL? { store?.root }
 
     func reload() async {
-        guard !busy, let repository, let space = read?.ledger.spaceID else { return }
+        guard agentRefresh.request(whileBusy: changingBook) else { return }
+        guard let repository, let space = read?.ledger.spaceID else { return }
+        busy = true
         do {
             read = try await repository.read(spaceID: space)
         } catch {
             record(error)
         }
+        busy = false
         await sync()
+    }
+
+    private func resumePendingReload() {
+        guard agentRefresh.take(whileBusy: changingBook) else { return }
+        Task { await reload() }
     }
 
     private func reloadStatus() async {

@@ -56,7 +56,8 @@ extension VeyrandiCLI {
         let context = NativeAgentBook(
             repository: repository, space: identity.spaceID, grant: grant?.id ?? UUID(), agent: grant?.name ?? "",
             device: identity.owner,
-            proposals: NativeAgentProposalStore(folder: automation(book).appending(path: "Proposals")),
+            proposals: NativeAgentProposalStore(
+                folder: automation(book).appending(path: "Proposals"), grants: grants(book)),
             today: {
                 let parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
                 return try FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
@@ -70,6 +71,9 @@ extension VeyrandiCLI {
     static func serve(
         book: URL, token: String?, lines: some AsyncSequence<String, any Error>, write: (Data) -> Void
     ) async throws {
+        try await NativeAgentProposalStore(
+            folder: automation(book).appending(path: "Proposals"), grants: grants(book)
+        ).cleanUp(at: Date())
         let server = try server(book: book, token: token)
         for try await line in lines where !line.isEmpty {
             if let reply = await server.handle(Data(line.utf8)) { write(reply + Data("\n".utf8)) }

@@ -1,5 +1,6 @@
 public import Foundation
 public import VeyrandiApplication
+import VeyrandiCore
 
 public struct NativeAgentAccess: Sendable {
     public static let tokenVariable = "VEYRANDI_AGENT_TOKEN"
@@ -35,6 +36,22 @@ public struct NativeAgentAccess: Sendable {
             throw NativeAgentRefusal(reason: "usage-not-recorded")
         }
         return grant
+    }
+
+    public func level(serving book: UUID, in registry: any NativeLocalDataRegistry) async throws(NativeAgentRefusal)
+        -> NativeAgentLevel
+    {
+        let level = try level(serving: book)
+        let books: [NativeLocalBook]
+        do {
+            books = try await registry.read().books
+        } catch {
+            throw NativeAgentRefusal(reason: "book-store")
+        }
+        guard books.contains(where: { $0.spaceID.rawValue == book }) else {
+            throw NativeAgentRefusal(reason: "book-absent")
+        }
+        return level
     }
 
     public func level(serving book: UUID) throws(NativeAgentRefusal) -> NativeAgentLevel {

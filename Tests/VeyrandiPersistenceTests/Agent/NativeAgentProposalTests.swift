@@ -68,7 +68,7 @@ struct NativeAgentProposalTests {
         let rows = (1...3).map { NativeAgentFixture.row("\($0)", day: $0, account: unit) }.joined(separator: ",")
         let call = NativeAgentFixture.add(rows, reason: "Import of three")
         _ = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
-        let proposal = try #require(fixture.proposals.all(at: NativeAgentFixture.instant).first)
+        let proposal = try #require(try await fixture.proposals.all(at: NativeAgentFixture.instant).first)
         let preview = try NativeAgentProposalReview.preview(
             proposal, in: try await fixture.repository.read(spaceID: fixture.space).ledger,
             at: NativeAgentFixture.instant)
@@ -95,8 +95,8 @@ struct NativeAgentProposalTests {
         let server = fixture.writer(level: .propose)
         let call = NativeAgentFixture.add(NativeAgentFixture.row("12.50", account: unit))
         _ = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
-        let proposal = try #require(fixture.proposals.all(at: NativeAgentFixture.instant).first)
-        try fixture.proposals.resolve(proposal.id, as: .rejected, at: NativeAgentFixture.instant)
+        let proposal = try #require(try await fixture.proposals.all(at: NativeAgentFixture.instant).first)
+        try await fixture.proposals.reject(proposal.id, at: NativeAgentFixture.instant)
         #expect(try await fixture.records(server).isEmpty)
         #expect(try await Self.proposals(server).first?["state"] == "rejected")
         let again = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
@@ -121,7 +121,7 @@ struct NativeAgentProposalTests {
         let first = try #require(read.first)
         let second = try #require(read.last)
         _ = try #require(try await NativeAgentFixture.call(proposer, "update_records", update(first)).value)
-        let proposal = try #require(fixture.proposals.all(at: NativeAgentFixture.instant).first)
+        let proposal = try #require(try await fixture.proposals.all(at: NativeAgentFixture.instant).first)
         try await fixture.expense("5", day: 3, unit: unit)
         _ = try #require(try await NativeAgentFixture.call(editor, "update_records", update(second)).value)
         let unrelated = try await fixture.repository.read(spaceID: fixture.space).ledger
@@ -135,7 +135,7 @@ struct NativeAgentProposalTests {
             try await NativeAgentProposalReview.approve(
                 proposal, store: fixture.proposals, repository: fixture.repository, at: NativeAgentFixture.instant)
         }
-        #expect(fixture.proposals.find(proposal.id)?.state == .waiting)
+        #expect(try await fixture.proposals.find(proposal.id, at: NativeAgentFixture.instant)?.state == .waiting)
     }
 
     @Test func aGrantHoldsAtMostFiftyWaitingProposals() async throws {
@@ -143,16 +143,65 @@ struct NativeAgentProposalTests {
         defer { fixture.remove() }
         let (unit, _) = try await fixture.setUp()
         let server = fixture.writer(level: .propose)
-        for index in 0..<50 {
+        for index in 0..<49 {
             let call = NativeAgentFixture.add(
                 NativeAgentFixture.row("\(index + 1)", day: 1 + index % 28, account: unit))
             _ = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
         }
+        let another = fixture.writer(level: .propose)
+        let last = NativeAgentFixture.add(NativeAgentFixture.row("998", account: unit))
         let next = NativeAgentFixture.add(NativeAgentFixture.row("999", account: unit))
-        let failure = try #require(try await NativeAgentFixture.call(server, "add_records", next).failure)
+        async let left = NativeAgentFixture.call(server, "add_records", last)
+        async let right = NativeAgentFixture.call(another, "add_records", next)
+        let results = try await [left, right]
+        #expect(results.compactMap(\.value).count == 1)
+        let failure = try #require(results.compactMap(\.failure).first)
         #expect(failure["code"] == "rate")
         #expect(failure["message"]?.text?.contains("50 proposals") == true)
-        #expect(fixture.proposals.all(at: NativeAgentFixture.instant).count == 50)
+        #expect(try await fixture.proposals.all(at: NativeAgentFixture.instant).count == 50)
+    }
+
+    @Test func revokeStopsAWriteAlreadyAdmittedByTheServer() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        let now = NativeAgentFixture.instant
+        let server = NativeAgentServer(
+            version: "test", instructions: "", tools: NativeAgentWriteTools.tools(fixture.book)
+        ) {
+            () async throws(NativeAgentRefusal) in
+            do {
+                _ = try fixture.grants.grant(id: fixture.grant)
+                try await fixture.proposals.revoke(grant: fixture.grant, at: now)
+            } catch {
+                throw NativeAgentRefusal(reason: "setup")
+            }
+            return .propose
+        }
+        let call = NativeAgentFixture.add(NativeAgentFixture.row("12", account: unit))
+        let response = try await NativeAgentFixture.call(server, "add_records", call)
+        #expect(response.failure?["code"] == "forbidden")
+        #expect(try await fixture.proposals.all(at: now).isEmpty)
+        #expect(try await fixture.records(fixture.server()).isEmpty)
+    }
+
+    @Test func approvalRechecksTheGrantWhenRevocationDidNotFinishUpdatingTheQueue() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        let now = NativeAgentFixture.instant
+        let server = fixture.writer(level: .propose)
+        let call = NativeAgentFixture.add(NativeAgentFixture.row("3", account: unit))
+        _ = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
+        let proposal = try #require(try await fixture.proposals.all(at: now).first)
+        try fixture.grants.revoke(fixture.grant, at: now)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await NativeAgentProposalReview.approve(
+                proposal, store: fixture.proposals,
+                repository: fixture.repository, at: now)
+        }
+        #expect(try await fixture.proposals.find(proposal.id, at: now)?.state == .rejected)
+        #expect(try await fixture.records(server).isEmpty)
     }
 
     @Test func resolvedProposalsLeaveAfterSevenDaysAndARevokedGrantRejectsItsWaitingOnes() async throws {
@@ -166,15 +215,18 @@ struct NativeAgentProposalTests {
         }
         let store = fixture.proposals
         let now = NativeAgentFixture.instant
-        try store.reject(grant: NativeAgentFixture.grant, at: now)
-        #expect(store.all(at: now).allSatisfy { $0.state == .rejected })
-        #expect(store.all(at: now.addingTimeInterval(6 * 86_400)).count == 2)
+        try await store.revoke(grant: fixture.grant, at: now)
+        #expect(try await store.all(at: now).allSatisfy { $0.state == .rejected })
+        #expect(try await store.all(at: now.addingTimeInterval(6 * 86_400)).count == 2)
         let later = now.addingTimeInterval(7 * 86_400)
-        #expect(store.all(at: later).isEmpty)
-        try store.prune(at: later)
-        #expect(store.all(at: now).isEmpty)
-        #expect(throws: DomainValidationError.conflict) {
-            try store.resolve(UUID(), as: .approved, at: now)
+        let reader = fixture.server(tools: NativeAgentWriteTools.tools(fixture.book(at: later)))
+        #expect(try await Self.proposals(reader).isEmpty)
+        let files = try FileManager.default.contentsOfDirectory(
+            atPath: fixture.folder.appending(path: "Proposals").path)
+        #expect(files.isEmpty)
+        #expect(try await store.all(at: now).isEmpty)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await store.reject(UUID(), at: now)
         }
     }
 }

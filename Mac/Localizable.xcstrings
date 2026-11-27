@@ -681,12 +681,12 @@
         }
       }
     },
-    "The token could not be made.": {
+    "Agent access could not be updated.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось создать токен."
+            "value": "Не удалось обновить доступ агента."
           }
         }
       }

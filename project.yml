@@ -79,6 +79,7 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - MacUITests
+      - Mac/MacLedgerRefresh.swift
     dependencies:
       - target: VeyrandiMac
     settings:

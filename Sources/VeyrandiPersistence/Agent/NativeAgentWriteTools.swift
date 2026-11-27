@@ -14,7 +14,7 @@ public enum NativeAgentWriteTools {
             level: .propose, effect: .read, input: ["type": "object", "additionalProperties": false],
             output: NativeAgentWriteSchemas.proposals
         ) { (_, _) async throws(NativeAgentToolError) in
-            let rows = book.proposals.all(at: book.now()).filter { $0.grant == book.grant }.map {
+            let rows = try await book.proposals.all(at: book.now()).filter { $0.grant == book.grant }.map {
                 [
                     "id": NativeAgentValue.id($0.id), "tool": .string($0.tool), "reason": .string($0.reason),
                     "state": .string($0.state.rawValue), "entities": .integer($0.entities),
@@ -194,7 +194,8 @@ enum NativeAgentWriteSchemas {
                     "properties": [
                         "kind": ["type": "string", "enum": .array(NativeAgentApply.kinds.map { .string($0) })],
                         "value": [
-                            "description": "The entity in the canonical form, or a list of identifiers to reorder."
+                            "description":
+                                "Canonical entity, or an ordered list of objects with id and revision."
                         ],
                         "revision": [
                             "type": "integer", "description": "The revision of an existing entity from the read.",
@@ -236,6 +237,13 @@ enum NativeAgentWriteSchemas {
             ],
             "operation": text, "trashGroup": text, "records": ["type": "array", "items": ["type": "object"]],
             "balances": ["type": "array", "items": ["type": "object"]],
+            "entities": [
+                "type": "array",
+                "items": [
+                    "type": "object", "required": ["kind", "value"],
+                    "properties": ["kind": text, "value": ["type": "object"]],
+                ],
+            ],
         ],
     ]
 }

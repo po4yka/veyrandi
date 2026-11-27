@@ -44,6 +44,11 @@ public struct NativePersonalAPIStore: Sendable {
         ((try? stored()) ?? []).sorted { $0.createdAt > $1.createdAt }
     }
 
+    public func grant(id: UUID) throws -> NativePersonalAPIGrant {
+        guard let grant = try stored().first(where: { $0.id == id }) else { throw NativePersonalAPIError.unknown }
+        return grant
+    }
+
     private func stored() throws -> [NativePersonalAPIGrant] {
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
         return try JSONDecoder().decode([NativePersonalAPIGrant].self, from: Data(contentsOf: url))
@@ -69,7 +74,7 @@ public struct NativePersonalAPIStore: Sendable {
             id: UUID(), name: label, scope: scope, createdAt: instant,
             expiresAt: instant.addingTimeInterval(lifetime.seconds), revokedAt: nil, book: book,
             digest: Self.digest(token))
-        try write(stored() + [grant])
+        try change { $0 + [grant] }
         return .init(grant: grant, token: token)
     }
 
@@ -85,12 +90,13 @@ public struct NativePersonalAPIStore: Sendable {
     }
 
     public func revoke(_ id: UUID, at instant: Date) throws {
-        try write(
-            stored().map { grant in
+        try change { grants in
+            grants.map { grant in
                 var value = grant
                 if value.id == id, value.revokedAt == nil { value.revokedAt = instant }
                 return value
-            })
+            }
+        }
     }
 
     public func recordUse(_ id: UUID, at instant: Date) throws {
@@ -117,6 +123,18 @@ public struct NativePersonalAPIStore: Sendable {
 
     private static func digest(_ token: String) -> String {
         SHA256.hash(data: Data(token.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func change(_ edit: ([NativePersonalAPIGrant]) -> [NativePersonalAPIGrant]) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        var coordinationError: NSError?
+        var outcome: Result<Void, any Error>?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { _ in
+            outcome = Result { try write(edit(stored())) }
+        }
+        if let coordinationError { throw coordinationError }
+        guard let outcome else { throw CocoaError(.fileWriteUnknown) }
+        try outcome.get()
     }
 
     private func write(_ grants: [NativePersonalAPIGrant]) throws {

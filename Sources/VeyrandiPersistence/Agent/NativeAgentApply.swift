@@ -62,15 +62,18 @@ enum NativeAgentApply {
                 .unsupported, index, kind,
                 "The kind \(kind) is not for apply. A review flow of the app makes it, or a record tool does.")
         }
-        if case .object(var fields) = value {
-            if fields["id"] == nil { fields["id"] = NativeAgentValue.id(UUID()) }
-            let fresh = try? RecordMetadata(spaceID: book.spaceID, createdAt: instant)
-            if fields["metadata"] == nil, let fresh {
-                fields["metadata"] = try? JSONDecoder().decode(
-                    NativeAgentJSON.self, from: JSONEncoder().encode(LedgerWireMetadata(fresh)))
+        switch kind {
+        case "reorderCategories":
+            value = try order(value, index: index) {
+                book.metadata(for: .category(.init(spaceID: book.spaceID, id: .init($0))))
             }
-            value = .object(fields)
+        case "reorderAccounts":
+            value = try order(value, index: index) {
+                book.metadata(for: .account(.init(spaceID: book.spaceID, id: .init($0))))
+            }
+        default: break
         }
+        value = filled(value, book: book, instant: instant)
         do {
             return try JSONDecoder().decode(
                 LedgerWireOperation.self, from: NativeAgentJSON.object([kind: ["_0": value]]).encoded())
@@ -79,6 +82,44 @@ enum NativeAgentApply {
         } catch {
             throw failure(.invalid, index, "value", "The value could not be read.")
         }
+    }
+
+    private static func filled(_ value: NativeAgentJSON, book: LedgerBook, instant: Date) -> NativeAgentJSON {
+        if case .object(var fields) = value {
+            if fields["id"] == nil { fields["id"] = NativeAgentValue.id(UUID()) }
+            let fresh = try? RecordMetadata(spaceID: book.spaceID, createdAt: instant)
+            if fields["metadata"] == nil, let fresh {
+                fields["metadata"] = try? JSONDecoder().decode(
+                    NativeAgentJSON.self, from: JSONEncoder().encode(LedgerWireMetadata(fresh)))
+            }
+            return .object(fields)
+        }
+        return value
+    }
+
+    private static func order(
+        _ value: NativeAgentJSON, index: Int, metadata: (UUID) -> RecordMetadata?
+    ) throws(NativeAgentToolError) -> NativeAgentJSON {
+        guard let items = value.items else {
+            throw failure(.invalid, index, "value", "A reorder needs a list of entities with id and revision.")
+        }
+        var identifiers: [NativeAgentJSON] = []
+        for item in items {
+            guard let id = item["id"]?.text.flatMap(UUID.init(uuidString:)), let sent = item["revision"]?.whole else {
+                throw failure(
+                    .invalid, index, "value", "Each reordered entity needs its id and revision from the read.")
+            }
+            let current = metadata(id).map(NativeAgentValue.revision)
+            guard current == .integer(sent) else {
+                throw NativeAgentToolError(
+                    .conflict, "A reordered entity changed. Read the order again.",
+                    items: [
+                        ["operation": .integer(index), "id": NativeAgentValue.id(id), "revision": current ?? .null]
+                    ])
+            }
+            identifiers.append(NativeAgentValue.id(id))
+        }
+        return .array(identifiers)
     }
 
     private static func values(_ wires: [LedgerWireOperation], book: LedgerBook) throws(NativeAgentToolError)

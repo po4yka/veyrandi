@@ -1,7 +1,15 @@
+import Darwin
 import XCTest
 
 @MainActor
 final class MacAgentAccessTests: XCTestCase {
+    override func setUpWithError() throws {
+        try super.setUpWithError()
+        try XCTSkipUnless(
+            ProcessInfo.processInfo.environment["VEYRANDI_PRIVATE_GRANT_TESTS"] == "1",
+            "Run tools/test-mac.py to keep the grant out of test artifacts.")
+    }
+
     func testAGrantShowsItsTokenOnceAndCanBeRevoked() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -18,9 +26,6 @@ final class MacAgentAccessTests: XCTestCase {
     }
 
     func testAnOpenWindowShowsAnExpenseOfAnAgentProcess() throws {
-        guard ProcessInfo.processInfo.environment["VEYRANDI_AGENT_HANDOFF"] == "1" else {
-            throw XCTSkip("An agent process must start outside the sandbox of the test runner. See docs/testing.md.")
-        }
         continueAfterFailure = false
         let book = UUID().uuidString
         let app = XCUIApplication()
@@ -28,7 +33,15 @@ final class MacAgentAccessTests: XCTestCase {
         let token = makeEditGrant(in: window, app: app)
         window.buttons["Done"].click()
         window.staticTexts["Journal"].click()
-        print("VEYRANDI_AGENT_HANDOFF book=\(book) token=\(token)")
+        let pipe = FileManager.default.temporaryDirectory.appending(path: "agent-handoff-\(book)")
+        guard mkfifo(pipe.path, 0o600) == 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
+        defer { unlink(pipe.path) }
+        let descriptor = open(pipe.path, O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW)
+        guard descriptor >= 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
+        let handoff = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        defer { try? handoff.close() }
+        try handoff.write(contentsOf: Data((token + "\n").utf8))
+        print("VEYRANDI_AGENT_HANDOFF book=\(book) fifo=\(pipe.path)")
         fflush(stdout)
         XCTAssertTrue(window.staticTexts["Agent expense"].waitForExistence(timeout: 120))
         attach(window, name: "Mac journal after an agent expense")
@@ -73,6 +86,24 @@ final class MacAgentAccessTests: XCTestCase {
         let name = window.textFields["agentName"]
         name.click()
         name.typeText("2026")
+        addTeardownBlock { @MainActor [weak self] in
+            guard let self, let run = testRun, run.failureCount + run.unexpectedExceptionCount > 0 else { return }
+            app.terminate()
+            app.launch()
+            app.activate()
+            let restored = app.windows.firstMatch
+            let panel = restored.buttons["Agent access"]
+            XCTAssertTrue(panel.waitForExistence(timeout: 10))
+            panel.click()
+            let revoke = restored.buttons["Revoke"]
+            if revoke.exists {
+                revoke.click()
+                let confirm = restored.sheets.buttons["Revoke"]
+                XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+                confirm.click()
+                XCTAssertTrue(restored.staticTexts["Revoked"].waitForExistence(timeout: 5))
+            }
+        }
         window.buttons["agentMake"].click()
         let shown = window.staticTexts["agentToken"]
         XCTAssertTrue(shown.waitForExistence(timeout: 5))
@@ -81,7 +112,6 @@ final class MacAgentAccessTests: XCTestCase {
         XCTAssertTrue(
             text(window.staticTexts["agentCommandClaude"]).hasPrefix("claude mcp add --transport stdio veyrandi"))
         XCTAssertTrue(text(window.staticTexts["agentCommandCodex"]).hasPrefix("codex mcp add veyrandi"))
-        attach(window, name: "Mac agent access with a new token")
         window.buttons["Done"].click()
         XCTAssertTrue(window.staticTexts["2026"].waitForExistence(timeout: 5))
         XCTAssertFalse(shown.exists)

@@ -12,12 +12,12 @@ public actor NativeAgentServer {
     private let version: String
     private let instructions: String
     private let tools: [NativeAgentTool]
-    private let authorize: @Sendable () throws(NativeAgentRefusal) -> NativeAgentLevel
+    private let authorize: @Sendable () async throws(NativeAgentRefusal) -> NativeAgentLevel
     private var handshake = false
 
     public init(
         version: String, instructions: String, tools: [NativeAgentTool],
-        authorize: @escaping @Sendable () throws(NativeAgentRefusal) -> NativeAgentLevel
+        authorize: @escaping @Sendable () async throws(NativeAgentRefusal) -> NativeAgentLevel
     ) {
         self.version = version
         self.instructions = instructions
@@ -43,7 +43,7 @@ public actor NativeAgentServer {
     private func respond(id: NativeAgentJSON, method: String, params: NativeAgentJSON) async -> NativeAgentJSON {
         let level: NativeAgentLevel
         do {
-            level = try authorize()
+            level = try await authorize()
         } catch {
             return Self.failure(id, -32600, "Not authorized", data: ["reason": .string(error.reason)])
         }
@@ -116,6 +116,7 @@ public actor NativeAgentServer {
             guard tool.level <= level else {
                 throw NativeAgentToolError(.forbidden, "The grant does not permit this tool.")
             }
+            try arguments.requireInputShape(tool.input)
             let value = try await tool.call(arguments, level)
             return ["content": [Self.text(value)], "structuredContent": value, "isError": false]
         } catch {

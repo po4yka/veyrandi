@@ -35,12 +35,17 @@ struct MacAgentAccessView: View {
             }
         }
         .formStyle(.grouped)
-        .task { load() }
+        .task {
+            load()
+            if let root = ledger.agentRoot {
+                do { try await MacAgentFiles.proposals(root: root).cleanUp(at: Date()) } catch { failed = true }
+            }
+        }
         .confirmationDialog(
             "Revoke this token?", isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }),
             presenting: revoking
         ) { grant in
-            Button("Revoke", role: .destructive) { revoke(grant) }
+            Button("Revoke", role: .destructive) { Task { await revoke(grant) } }
         } message: { _ in
             Text("The agent loses access at its next request. Its changes that wait for review are rejected.")
         }
@@ -62,7 +67,7 @@ struct MacAgentAccessView: View {
         }
         Text("The agent sends what it reads from this book to its model provider.")
             .accessibilityIdentifier("agentDisclosure")
-        if failed { Text("The token could not be made.") }
+        if failed { Text("Agent access could not be updated.") }
         Button("Make token") { issue() }
             .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || book == nil)
             .accessibilityIdentifier("agentMake")
@@ -161,11 +166,10 @@ struct MacAgentAccessView: View {
         }
     }
 
-    private func revoke(_ grant: NativePersonalAPIGrant) {
-        guard let store, let root = ledger.agentRoot else { return }
+    private func revoke(_ grant: NativePersonalAPIGrant) async {
+        guard let root = ledger.agentRoot else { return }
         do {
-            try store.revoke(grant.id, at: Date())
-            try MacAgentFiles.proposals(root: root).reject(grant: grant.id, at: Date())
+            try await MacAgentFiles.proposals(root: root).revoke(grant: grant.id, at: Date())
             failed = false
         } catch {
             failed = true

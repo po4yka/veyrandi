@@ -7,7 +7,8 @@ import VeyrandiPersistence
 struct NativeAgentFixture {
     static let instant = Date(timeIntervalSince1970: 1_800_000_000)
     static let device = UUID()
-    static let grant = UUID()
+    let grant: UUID
+    let grants: NativePersonalAPIStore
 
     let folder: URL
     let space = SpaceID()
@@ -17,6 +18,11 @@ struct NativeAgentFixture {
     init() throws {
         folder = FileManager.default.temporaryDirectory.appending(path: "agent-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        grants = NativePersonalAPIStore(url: folder.appending(path: "api-grants.json"))
+        grant = try grants.issue(
+            name: "Laptop agent", scope: .readAndEdit, lifetime: .days(30),
+            book: space.rawValue, at: Self.instant
+        ).grant.id
         repository = try SwiftDataLedgerRepository(
             storeURL: folder.appending(path: "ledger.sqlite"), spaceID: space,
             localOwner: LocalIdentity(id: .init(UUID()), displayName: "Local owner"))
@@ -25,13 +31,17 @@ struct NativeAgentFixture {
 
     func remove() { try? FileManager.default.removeItem(at: folder) }
 
-    var proposals: NativeAgentProposalStore { NativeAgentProposalStore(folder: folder.appending(path: "Proposals")) }
+    var proposals: NativeAgentProposalStore {
+        NativeAgentProposalStore(folder: folder.appending(path: "Proposals"), grants: grants)
+    }
 
-    var book: NativeAgentBook {
+    var book: NativeAgentBook { book(at: Self.instant) }
+
+    func book(at instant: Date) -> NativeAgentBook {
         let today = today
         return NativeAgentBook(
-            repository: repository, space: space, grant: Self.grant, agent: "Laptop agent", device: Self.device,
-            proposals: proposals, today: { today }, now: { Self.instant })
+            repository: repository, space: space, grant: grant, agent: "Laptop agent", device: Self.device,
+            proposals: proposals, today: { today }, now: { instant })
     }
 
     func server(level: NativeAgentLevel = .edit, tools: [NativeAgentTool]? = nil) -> NativeAgentServer {

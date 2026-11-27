@@ -48,37 +48,67 @@ struct NativeAgentWrite {
         let digest: String
     }
 
-    func run(
-        _ arguments: NativeAgentJSON,
-        build: (FinancialEngineRead, UUID, Date) throws(NativeAgentToolError) -> NativeAgentChange
-    ) async throws(NativeAgentToolError) -> NativeAgentJSON {
+    typealias Build = @Sendable (FinancialEngineRead, UUID, Date) throws(NativeAgentToolError) -> NativeAgentChange
+
+    func run(_ arguments: NativeAgentJSON, build: @escaping Build) async throws(NativeAgentToolError)
+        -> NativeAgentJSON
+    {
         let request = try request(arguments)
+        let files = NativeAgentOperationFiles(book: book)
+        if request.preview { return try await execute(request, files: files, build: build) }
+        do {
+            return try await NativeAgentFileLock.withLock(at: files.lockURL) {
+                try await execute(request, files: files, build: build)
+            }
+        } catch let error as NativeAgentToolError {
+            throw error
+        } catch {
+            throw NativeAgentToolError(.unavailable, "The book could not start the write.")
+        }
+    }
+
+    private func execute(_ request: Request, files: NativeAgentOperationFiles, build: Build)
+        async throws(NativeAgentToolError) -> NativeAgentJSON
+    {
         for _ in 0..<Self.attempts {
             let read = try await book.read()
-            if let earlier = try replay(request, in: read.ledger) { return earlier }
-            if let waiting = try proposed(request, in: read.ledger) { return waiting }
+            if let earlier = try replay(request, in: read.ledger, files: files) { return earlier }
             let instant = book.now()
+            if let proposal = try await book.proposals.find(request.operation, at: instant) {
+                return try proposalResponse(proposal, request)
+            }
             let change = try build(read, request.operation, instant)
-            guard !change.operations.isEmpty else { return reply("unchanged", request, [], in: read.ledger) }
+            guard !change.operations.isEmpty else {
+                if request.preview {
+                    return try NativeAgentWritePreview.result(
+                        operation: request.operation, book: read.ledger, events: [], targets: [], today: book.day())
+                }
+                try files.record(.init(grant: book.grant, digest: request.digest), for: request.operation)
+                return emptyResponse(request, status: "unchanged")
+            }
             guard change.entities <= Self.entityLimit else {
                 throw NativeAgentToolError(.invalid, "One call changes at most \(Self.entityLimit) entities.")
             }
-            let command = try command(change, request)
-            let next = try applied(command, to: read.ledger, at: instant)
-            if request.preview { return try preview(request, change, next) }
-            try limit(in: read.ledger, at: instant)
+            let draft = try command(change, request)
+            let next = try applied(draft, to: read.ledger, at: instant)
+            if request.preview {
+                return try NativeAgentWritePreview.result(
+                    operation: request.operation, book: next.book, events: change.events,
+                    targets: NativeAgentWritePreview.targets(of: next, for: tool), today: book.day())
+            }
+            try await limit(in: read.ledger, at: instant)
+            let receipt = try receipt(request, events: change.events, in: next.book)
+            let command = try command(change, request, receipt: receipt)
             if level < .edit || change.entities > Self.reviewLimit {
-                return try propose(command, request, change, next, at: instant)
+                return try await propose(command, request, change, at: instant)
             }
             do {
-                let accepted = try await book.repository.commit(command, expectedBasis: read.basis, at: instant)
-                book.changed()
-                return reply("committed", request, change.events, in: accepted.read.ledger)
-            } catch DomainValidationError.conflict {
-                continue
-            } catch {
+                _ = try await book.repository.commit(command, expectedBasis: read.basis, at: instant)
+            } catch DomainValidationError.conflict { continue } catch {
                 throw NativeAgentToolError(.unavailable, "The book could not save the change.")
             }
+            book.changed()
+            return try receipt.response(status: "committed", operation: request.operation)
         }
         throw NativeAgentToolError(.conflict, "The book changed during the write. Send the same call again.")
     }
@@ -105,27 +135,35 @@ struct NativeAgentWrite {
             operation: operation, reason: reason, preview: arguments["preview"] == true, digest: digest)
     }
 
-    private func replay(_ request: Request, in ledger: LedgerBook) throws(NativeAgentToolError) -> NativeAgentJSON? {
+    private func replay(_ request: Request, in ledger: LedgerBook, files: NativeAgentOperationFiles)
+        throws(NativeAgentToolError) -> NativeAgentJSON?
+    {
         guard !ledger.execution.purgedOperationIDs.contains(request.operation) else {
             throw NativeAgentToolError(
                 .conflict, "The book no longer holds this operationId. Use a new operationId.",
                 items: ["operationId"])
         }
-        guard let prior = ledger.journal.first(where: { $0.command.identity.operationID == request.operation })
-        else { return nil }
-        guard prior.command.identity.payloadDigest == request.digest else {
-            throw NativeAgentToolError(
-                .conflict, "A different call already used this operationId.", items: ["operationId"])
+        if let prior = ledger.journal.first(where: { $0.command.identity.operationID == request.operation }) {
+            guard prior.command.identity.payloadDigest == request.digest, let receipt = prior.command.agentReceipt,
+                receipt.grantID == book.grant
+            else { throw Self.identifierConflict }
+            return try receipt.response(status: "replayed", operation: request.operation)
         }
-        var events: [EntityID<LedgerEvent>] = []
-        if case .committed(let targets) = prior.result.outcome {
-            events = targets.compactMap { if case .event(let event) = $0 { event.id } else { nil } }
-        }
-        return reply("replayed", request, events, in: ledger)
+        guard let unchanged = try files.unchanged(request.operation) else { return nil }
+        guard unchanged.digest == request.digest, unchanged.grant == book.grant else { throw Self.identifierConflict }
+        return emptyResponse(request, status: "replayed")
     }
 
-    private func command(_ change: NativeAgentChange, _ request: Request) throws(NativeAgentToolError)
-        -> LedgerCommand
+    private static var identifierConflict: NativeAgentToolError {
+        NativeAgentToolError(.conflict, "A different call already used this operationId.", items: ["operationId"])
+    }
+
+    private func emptyResponse(_ request: Request, status: String) -> NativeAgentJSON {
+        ["status": .string(status), "operation": NativeAgentValue.id(request.operation), "records": []]
+    }
+
+    private func command(_ change: NativeAgentChange, _ request: Request, receipt: LedgerAgentReceipt? = nil)
+        throws(NativeAgentToolError) -> LedgerCommand
     {
         do {
             return try LedgerCommand(
@@ -133,17 +171,17 @@ struct NativeAgentWrite {
                     operationID: request.operation, payloadDigest: request.digest,
                     expectedRevisions: change.expected),
                 operations: change.operations, authorDeviceID: book.device, detailedHistory: change.detailed,
-                reason: "Agent \(book.agent): \(request.reason)")
+                reason: "Agent \(book.agent): \(request.reason)", agentReceipt: receipt)
         } catch {
             throw NativeAgentToolError(.invalid, "The book does not accept this change: \(error).")
         }
     }
 
     private func applied(_ command: LedgerCommand, to ledger: LedgerBook, at instant: Date)
-        throws(NativeAgentToolError) -> LedgerBook
+        throws(NativeAgentToolError) -> LedgerCommandApplication
     {
         do {
-            return try ledger.applying(command, at: instant).book
+            return try ledger.applying(command, at: instant)
         } catch DomainValidationError.conflict {
             throw NativeAgentToolError(.conflict, "An entity of this change has a different revision. Read it again.")
         } catch {
@@ -151,91 +189,61 @@ struct NativeAgentWrite {
         }
     }
 
-    private func limit(in ledger: LedgerBook, at instant: Date) throws(NativeAgentToolError) {
-        let prefix = "Agent \(book.agent): "
-        let recent =
-            ledger.journal.filter {
-                $0.command.reason?.hasPrefix(prefix) == true
-                    && instant.timeIntervalSince($0.result.metadata.createdAt) < 60
-            }.map(\.result.metadata.createdAt)
-            + book.proposals.all(at: instant).filter {
-                $0.grant == book.grant && $0.state != .approved && instant.timeIntervalSince($0.createdAt) < 60
-            }.map(\.createdAt)
+    private func receipt(_ request: Request, events: [EntityID<LedgerEvent>], in ledger: LedgerBook)
+        throws(NativeAgentToolError) -> LedgerAgentReceipt
+    {
+        do {
+            return try LedgerAgentReceipt(
+                grant: book.grant, operation: request.operation, events: events, ledger: ledger)
+        } catch {
+            throw NativeAgentToolError(.unavailable, "The result of the write could not be recorded.")
+        }
+    }
+}
+
+extension NativeAgentWrite {
+    private func limit(in ledger: LedgerBook, at instant: Date) async throws(NativeAgentToolError) {
+        let commits = ledger.journal.filter {
+            $0.command.agentReceipt?.grantID == book.grant
+                && instant.timeIntervalSince($0.result.metadata.createdAt) < 60
+        }
+        let committedIDs = Set(commits.map { $0.command.identity.operationID })
+        let proposals = try await book.proposals.all(at: instant).filter {
+            $0.grant == book.grant && !committedIDs.contains($0.id) && instant.timeIntervalSince($0.createdAt) < 60
+        }
+        let recent = commits.map(\.result.metadata.createdAt) + proposals.map(\.createdAt)
         guard recent.count >= Self.writesPerMinute, let oldest = recent.min() else { return }
         let wait = max(1, Int((60 - instant.timeIntervalSince(oldest)).rounded(.up)))
         throw NativeAgentToolError(
             .rate, "A grant makes at most \(Self.writesPerMinute) writes in one minute. Wait \(wait) seconds.")
     }
 
-    private func proposed(_ request: Request, in ledger: LedgerBook) throws(NativeAgentToolError)
-        -> NativeAgentJSON?
+    private func proposalResponse(_ proposal: NativeAgentProposal, _ request: Request)
+        throws(NativeAgentToolError) -> NativeAgentJSON
     {
-        guard let proposal = book.proposals.find(request.operation) else { return nil }
-        guard proposal.digest == request.digest, proposal.grant == book.grant else {
-            throw NativeAgentToolError(
-                .conflict, "A different call already used this operationId.", items: ["operationId"])
-        }
-        return reply(proposal.state == .rejected ? "rejected" : "proposed", request, [], in: ledger)
+        guard proposal.digest == request.digest, proposal.grant == book.grant, proposal.book == book.space.rawValue
+        else { throw Self.identifierConflict }
+        let status: String =
+            switch proposal.state {
+            case .waiting: "proposed"
+            case .approved: "replayed"
+            case .rejected: "rejected"
+            }
+        return try LedgerAgentReceipt.from(proposal).response(status: status, operation: request.operation)
     }
 
     private func propose(
-        _ command: LedgerCommand, _ request: Request, _ change: NativeAgentChange, _ next: LedgerBook,
-        at instant: Date
-    ) throws(NativeAgentToolError) -> NativeAgentJSON {
-        let waiting = book.proposals.all(at: instant).filter { $0.grant == book.grant && $0.state == .waiting }
-        guard waiting.count < NativeAgentProposalStore.waitingLimit else {
-            throw NativeAgentToolError(
-                .rate,
-                "The grant holds \(waiting.count) proposals that wait for review. "
-                    + "The person must review them in Veyrandi before a new one.")
+        _ command: LedgerCommand, _ request: Request, _ change: NativeAgentChange, at instant: Date
+    ) async throws(NativeAgentToolError) -> NativeAgentJSON {
+        guard let bytes = try? NativeLedgerJSON.encode(command) else {
+            throw NativeAgentToolError(.unavailable, "The proposal could not be encoded.")
         }
-        do {
-            try book.proposals.create(
-                NativeAgentProposal(
-                    id: request.operation, book: book.space.rawValue, grant: book.grant, agent: book.agent,
-                    tool: tool, reason: request.reason, digest: request.digest, createdAt: instant,
-                    entities: change.entities, command: NativeLedgerJSON.encode(command), state: .waiting,
-                    resolvedAt: nil))
-        } catch {
-            throw NativeAgentToolError(.unavailable, "The proposal could not be saved.")
-        }
+        let proposal = try await book.proposals.create(
+            NativeAgentProposal(
+                id: request.operation, book: book.space.rawValue, grant: book.grant, agent: book.agent,
+                tool: tool, reason: request.reason, digest: request.digest, createdAt: instant,
+                entities: change.entities, command: bytes, state: .waiting, resolvedAt: nil))
         book.changed()
-        return reply("proposed", request, change.events, in: next)
-    }
-
-    private func preview(_ request: Request, _ change: NativeAgentChange, _ next: LedgerBook)
-        throws(NativeAgentToolError) -> NativeAgentJSON
-    {
-        let today = try book.day()
-        let balances: [LedgerUnitBalance]
-        do {
-            balances = try next.balances(asOf: today)
-        } catch {
-            throw NativeAgentToolError(.unavailable, "The balances could not be calculated.")
-        }
-        guard case .object(var fields) = reply("preview", request, change.events, in: next) else {
-            throw NativeAgentToolError(.unavailable, "The preview could not be made.")
-        }
-        fields["balances"] = .array(
-            next.units.map { unit in
-                NativeAgentReadTools.balance(
-                    of: unit, in: next, basis: balances.first { $0.unit.id == unit.id }?.basis)
-            })
-        return .object(fields)
-    }
-
-    private func reply(
-        _ status: String, _ request: Request, _ events: [EntityID<LedgerEvent>], in ledger: LedgerBook
-    ) -> NativeAgentJSON {
-        let rows = NativeAgentRecordRows(ledger)
-        let chosen = Set(events)
-        var fields: [String: NativeAgentJSON] = [
-            "status": .string(status), "operation": NativeAgentValue.id(request.operation),
-            "records": .array(ledger.events.filter { chosen.contains($0.id) }.map(rows.row)),
-        ]
-        if let group = ledger.trash.first(where: { $0.group.removalCommand.id.rawValue == request.operation }) {
-            fields["trashGroup"] = NativeAgentValue.id(group.group.id.rawValue)
-        }
-        return .object(fields)
+        return try proposalResponse(proposal, request)
     }
 }

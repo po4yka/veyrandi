@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 import VeyrandiPersistence
 
 struct NativeAgentAccessTests {
@@ -69,6 +70,29 @@ struct NativeAgentAccessTests {
                 Self.reason { () throws(NativeAgentRefusal) in _ = try access.level(serving: Self.book) }
                     == "book-absent")
         }
+    }
+
+    @Test func anOpenServerRefusesRequestsAfterTheGrantedBookIsDeleted() async throws {
+        let fixture = try await RegistryRecoveryFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.disk.directory) }
+        let registry = try fixture.registry()
+        let store = NativePersonalAPIStore(url: fixture.disk.directory.appending(path: "grants.json"))
+        let book = fixture.source.basis.spaceID.rawValue
+        let issued = try store.issue(name: "Agent", scope: .read, lifetime: .days(1), book: book, at: Self.now)
+        let access = NativeAgentAccess(store: store, token: issued.token) { Self.now }
+        let server = NativeAgentServer(version: "test", instructions: "", tools: []) {
+            () async throws(NativeAgentRefusal) in try await access.level(serving: book, in: registry)
+        }
+        let ping = Data(#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#.utf8)
+        _ = await server.handle(Data(#"{"jsonrpc":"2.0","id":1,"method":"initialize"}"#.utf8))
+        let first = try #require(await server.handle(ping))
+        #expect(try JSONDecoder().decode(NativeAgentJSON.self, from: first)["result"] != nil)
+        let writer = try fixture.registry()
+        let review = try await writer.prepareDeletion(source: fixture.source.basis, replacementSpaceID: nil)
+        _ = try await writer.delete(review, at: Self.now)
+        let next = try #require(await server.handle(ping))
+        let denial = try JSONDecoder().decode(NativeAgentJSON.self, from: next)
+        #expect(denial["error"]?["data"]?["reason"] == "book-absent")
     }
 
     @Test func eachRequestRecordsItsTimeAndLeavesTheGrantFileAlone() throws {

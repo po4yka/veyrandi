@@ -190,7 +190,7 @@ struct NativeAgentApplyTests {
             ).value)
         #expect(proposed["status"] == "proposed")
         #expect(try await Self.categories(server) == before)
-        let proposal = try #require(fixture.proposals.all(at: NativeAgentFixture.instant).first)
+        let proposal = try #require(try await fixture.proposals.all(at: NativeAgentFixture.instant).first)
         #expect(proposal.entities == 1)
         _ = try await NativeAgentProposalReview.approve(
             proposal, store: fixture.proposals, repository: fixture.repository, at: NativeAgentFixture.instant)

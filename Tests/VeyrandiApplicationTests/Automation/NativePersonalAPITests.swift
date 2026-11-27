@@ -40,6 +40,26 @@ struct NativePersonalAPITests {
         #expect(throws: NativePersonalAPIError.unknown) { try store.authorize("not-a-token", for: .read, at: now) }
     }
 
+    @Test("Concurrent grant issues preserve a revocation and each new grant")
+    func concurrentGrantChanges() async throws {
+        let (store, url) = store()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let now = self.now
+        let original = try store.issue(name: "Original", scope: .read, lifetime: .days(1), at: now)
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask { try store.revoke(original.grant.id, at: now) }
+            for index in 0..<8 {
+                group.addTask {
+                    let writer = NativePersonalAPIStore(url: url)
+                    _ = try writer.issue(name: "Reader \(index)", scope: .read, lifetime: .days(1), at: now)
+                }
+            }
+            try await group.waitForAll()
+        }
+        #expect(Set(store.grants().map(\.id)).count == 9)
+        #expect(throws: NativePersonalAPIError.revoked) { try store.authorize(original.token, for: .read, at: now) }
+    }
+
     @Test("An agent grant keeps its book, gives no Shortcuts add right, and records its last request")
     func agentGrant() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString)")
