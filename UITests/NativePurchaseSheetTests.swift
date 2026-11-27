@@ -2,14 +2,13 @@ import XCTest
 
 @MainActor
 final class NativePurchaseSheetTests: XCTestCase {
-    func testAddChallengeStaysOpen() async {
+    func testAddChallengeAndAddCommitmentStayOpen() async {
         let app = await purchases()
+        let challenge = app.buttons["native.purchases.challenge.save"]
         tap(app.buttons["native.purchases.challenge.add"], in: app)
-        stays(app.buttons["native.purchases.challenge.save"])
-    }
-
-    func testAddCommitmentStaysOpen() async {
-        let app = await purchases()
+        stays(challenge)
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(challenge.waitForNonExistence(timeout: shellTimeout), "Cancel must close Add challenge.")
         tap(app.buttons["native.purchases.commitment.add"], in: app)
         stays(app.buttons["native.purchases.commitment.save"])
     }

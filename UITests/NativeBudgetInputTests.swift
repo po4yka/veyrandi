@@ -2,20 +2,12 @@ import XCTest
 
 @MainActor
 final class NativeBudgetInputTests: XCTestCase {
-    func testDoneDismissesLimitKeyboardAndRetainsInput() async throws {
+    func testDoneDismissesLimitKeyboardAndRetainsInputAcrossRotation() async throws {
         try await assertLimitInputCompletion(ShellLaunch.english)
     }
 
-    func testDoneDismissesLimitKeyboardAndRetainsInputAtLargestTextSize() async throws {
+    func testDoneDismissesLimitKeyboardAndRetainsInputAcrossRotationAtLargestTextSize() async throws {
         try await assertLimitInputCompletion(ShellLaunch.english + ShellLaunch.largestText)
-    }
-
-    func testDoneDismissesLimitKeyboardAcrossRotation() async throws {
-        try await assertRotatingLimitInput(ShellLaunch.english)
-    }
-
-    func testDoneDismissesLimitKeyboardAcrossRotationAtLargestTextSize() async throws {
-        try await assertRotatingLimitInput(ShellLaunch.english + ShellLaunch.largestText)
     }
 
     func testEnglishDecimalInputRetainsInvalidTextAndSaveEligibility() async throws {
@@ -93,46 +85,6 @@ final class NativeBudgetInputTests: XCTestCase {
         }
     }
 
-    private func assertRotatingLimitInput(_ arguments: [String]) async throws {
-        restoreShellPortrait()
-        addTeardownBlock { restoreShellPortrait() }
-        let appearance = try ShellSystemAppearance()
-        defer { appearance.restore() }
-        try appearance.set(.light)
-        let app = await launchAcceptedShell(arguments)
-        shellTabButton(.planning, in: app).tap()
-        let create = revealRootMoreItem("native.budget.new", in: app)
-        create.tap()
-        let form = app.shellElement("native.budget.form")
-        XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
-        let limit = app.textFields["native.budget.limit"]
-        let matches = app.buttons.matching(identifier: "native.budget.inputDone")
-        for landscape in [true, false] {
-            revealLimit(limit, form: form, app: app)
-            limit.tap()
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
-            if landscape { limit.typeText("150") }
-            XCTAssertEqual(limit.value as? String, "150")
-            XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: shellTimeout))
-            XCTAssertEqual(matches.count, 1)
-            retainInputState(
-                app, done: matches.firstMatch,
-                name: "Budget active input before \(landscape ? "landscape" : "portrait") rotation")
-            XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
-            XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
-            XCTAssertEqual(limit.value as? String, "150", "Rotation must retain the active raw input.")
-            XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: shellTimeout))
-            XCTAssertEqual(matches.count, 1, "Rotation must retain one focused-input Done action.")
-            try assertActiveLimitVisible(limit, form: form, done: matches.firstMatch, app: app)
-            await completeLocalizedInput(in: app, expectedTitle: "Done")
-            XCTAssertEqual(limit.value as? String, "150")
-            XCTAssertTrue(form.exists)
-            XCTAssertFalse(app.shellElement("native.budget.saved").exists)
-            XCTAssertFalse(app.buttons["native.budget.save"].isEnabled)
-        }
-    }
-
     private func assertLimitInputCompletion(_ arguments: [String]) async throws {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
@@ -179,6 +131,29 @@ final class NativeBudgetInputTests: XCTestCase {
             XCTAssertTrue(form.exists, "Completing input must keep the unfinished Budget editor open.")
             XCTAssertFalse(app.shellElement("native.budget.saved").exists)
             XCTAssertFalse(app.buttons["native.budget.save"].isEnabled, "Done must not complete missing Budget fields.")
+        }
+        for landscape in [true, false] {
+            revealLimit(limit, form: form, app: app)
+            limit.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(limit.value as? String, "150")
+            XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(matches.count, 1)
+            retainInputState(
+                app, done: matches.firstMatch,
+                name: "Budget active input before \(landscape ? "landscape" : "portrait") rotation")
+            XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+            XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(limit.value as? String, "150", "Rotation must retain the active raw input.")
+            XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(matches.count, 1, "Rotation must retain one focused-input Done action.")
+            try assertActiveLimitVisible(limit, form: form, done: matches.firstMatch, app: app)
+            await completeLocalizedInput(in: app, expectedTitle: "Done")
+            XCTAssertEqual(limit.value as? String, "150")
+            XCTAssertTrue(form.exists)
+            XCTAssertFalse(app.shellElement("native.budget.saved").exists)
+            XCTAssertFalse(app.buttons["native.budget.save"].isEnabled)
         }
     }
 
