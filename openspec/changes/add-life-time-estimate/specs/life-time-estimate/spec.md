@@ -102,13 +102,23 @@ The app SHALL calculate the baseline from a bundled life table for the country o
 
 ### Requirement: Single-age table coverage
 
-Each bundled table SHALL give a death probability for each single age from 0 to its last age. When the source table ends with an open age class, each age in that class SHALL use `1 - exp(-M)`, where `M` is the death rate of the open class in the source. The estimate detail SHALL state the age from which the table was extended.
+The table SHALL give single-age probabilities up to the open class. For a valid open class, the baseline probability at every later age SHALL be `1 - exp(-M)`, with finite positive source death rate `M`. Profiles may start at ages 0 through 110. Survival SHALL continue beyond the maximum entry age until it crosses all three percentile thresholds. The detail SHALL give the start age of the extension.
 
 #### Scenario: Open top age class
 
 - **WHEN** the source table gives single ages to 99 and an open class from age 100 with a death rate of 0.30
 - **THEN** the bundled table gives a death probability of 0.2592 for age 100 and for each later age
 - **AND** the estimate detail states that ages from 100 use an extension of the source table
+
+#### Scenario: Profile near the maximum entry age
+
+- **WHEN** a profile starts at age 109 inside an open class with rate 0.30 and multiplier 1
+- **THEN** the remaining-time median is 3 years and the 10th to 90th percentile range is 1 to 8 years
+
+#### Scenario: Open class without a usable death rate
+
+- **WHEN** the source open-class rate is absent, nonfinite, zero, or negative
+- **THEN** the app bundles no table from that source and uses the unsupported-country result if no approved table remains
 
 #### Scenario: Source without single ages
 

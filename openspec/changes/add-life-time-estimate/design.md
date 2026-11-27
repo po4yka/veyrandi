@@ -86,7 +86,9 @@ The country research covered the EU, the United Kingdom, China, and India.
 
 For China and India the UN table is a model estimate, because death registration is not complete in these countries. The estimate detail states this for each country where the UN marks the mortality data as estimated from incomplete registration or from surveys. The research did not read the WPP data-source notes for each country; task 2.4 reads them.
 
-Table completion: the WPP single-age table ends with the open class 100+. From age 100 use `1 - exp(-M)` with the death rate of the open class. The engine stops at age 110.
+The WPP single-age table ends with the open class 100+. Bundle its start age and finite positive death rate `M` once. The supported age at entry remains 0 through 110. Continue survival beyond age 110 until each required percentile is known. Use the annual probability `1 - exp(-M)` in the open class and apply the matched age-specific adjustment from decision 3.
+
+Within each tail interval of constant multiplier `m`, survival after `k` years is `S_start × exp(-k × M × m)`. For an unreached survival threshold `p`, the first whole year in the interval that crosses it is `ceil(log(S_start / p) / (M × m))`. If the interval ends earlier, carry survival to the next interval. This also handles a profile that starts inside the open class, with initial survival 1. A source with an invalid open-class rate cannot be bundled.
 
 ### 5b. Coefficients are regional
 
@@ -109,7 +111,7 @@ The body-mass bands for a country come from the row set of that country, so the 
 
 The profile is not part of the ledger book, so it cannot enter personal sync, shared books, or book exports. It is a small encrypted file in the app's device-only storage area, excluded from device backup in the same way as the other device-only files. The estimate is not stored; the app derives it when a screen needs it. Deleting the file deletes everything.
 
-State ownership: one main-actor observable model in `VeyrandiApplication` owns the loaded profile and publishes the current estimate. Views read it. The engine call is synchronous and cheap (at most about 110 multiplications), so it needs no task and no cancellation.
+State ownership: one main-actor observable model in `VeyrandiApplication` owns the loaded profile and publishes the current estimate. Views read it. The engine call is synchronous and cheap (one pass over the age rows and a closed-form tail), so it needs no task and no cancellation.
 
 Alternative: store the profile in the ledger book and filter it from sync. Rejected, because one missed filter would send health data to iCloud.
 
