@@ -54,11 +54,6 @@ public struct DifferenceCard: View {
             }
         }
         .padding(surface == .page ? 16 : 0)
-        .background {
-            if surface == .page {
-                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.background.secondary)
-            }
-        }
         .transaction(value: summary.isHidden) { transaction in
             transaction.animation = summary.isHidden || reduceMotion ? nil : Motion.fade
         }

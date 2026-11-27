@@ -27,7 +27,7 @@
                         .foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(saveUnavailable)
                 .accessibilityIdentifier("native.entry.save")
             }

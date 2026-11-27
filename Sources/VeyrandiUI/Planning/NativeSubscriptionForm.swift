@@ -159,7 +159,7 @@
                         )
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
-                    }.buttonStyle(.glassProminent).disabled(
+                    }.lumenPrimaryAction().disabled(
                         ledger.isLoading || ledger.isSaving || submission?.isSubmitting == true
                     )
                     .accessibilityIdentifier("native.subscription.save")

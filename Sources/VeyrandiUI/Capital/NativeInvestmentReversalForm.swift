@@ -154,7 +154,7 @@
                     .font(.headline.weight(.bold)).foregroundStyle(retained ? .white : ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .lumenPrimaryAction()
             .tint(retained ? .red : nil)
             .disabled(busy || ledger.isSaving || ledger.isLoading)
             .accessibilityIdentifier(

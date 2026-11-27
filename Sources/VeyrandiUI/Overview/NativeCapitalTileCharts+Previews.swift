@@ -51,8 +51,7 @@
                 Text(verbatim: title).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 content.frame(height: 100)
             }
-            .padding(16)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 22))
+            .lumenCard(padding: 16)
         }
     }
 

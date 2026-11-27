@@ -225,7 +225,7 @@
                 Text.shell(unknown ? "Check save status" : "Save holding")
                     .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
             }
-            .buttonStyle(.glassProminent).controlSize(.large).frame(maxWidth: .infinity)
+            .lumenPrimaryAction().controlSize(.large).frame(maxWidth: .infinity)
             .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))
             .accessibilityIdentifier("native.investment.save")
         }

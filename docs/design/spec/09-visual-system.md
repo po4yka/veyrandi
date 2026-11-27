@@ -390,43 +390,45 @@ A screen has three layers:
   surface. The
   [component list](../overview-visual-foundation.md#components-sourcesveyrandiuidesignsystem)
   of the Lumen foundation names the modifiers for a card, a list, the open page,
-  and a floating element. The `native_surface_material` lint rule finds a material
-  or a `glassEffect` outside the design system.
+  and a floating element. The `native_surface_material` lint rule finds a material,
+  a `glassEffect`, an opaque surface fill, or a glass button style outside the
+  design system. The one docked action uses `lumenPrimaryAction()`.
 - **Evidence.** A hosted snapshot draws no glass ([testing](../../testing.md)).
   Review a changed screen in the Simulator in light and dark appearance, and with
   Reduce Transparency and Increase Contrast.
 
 #### Stage boundary
 
-The three layers come in two stages.
+The three layers came in two stages.
 
 - **Stage 1, built (2026-11-22):** the five root screens show the light, the
   veil, and glass. The example-data band of a root sits on the open page. On the
   Places report, the card and the pin labels are glass. The undo banners are
   glass.
-- **Stage 2, not built:** each pushed page, each sheet and form, the Settings
-  cover and the four edge bars keep their earlier system
-  surface. The four edge bars are the footer of the AI change preview, the
-  composer of Ask AI, and the two banners of the sharing presentation; they keep
-  the system bar material.
-- **Order of stage 2 (owner decision 2026-11-22):** by frequency, in three
-  changes. First the detail pages: transaction, account, budget, and goal. Then
-  the Analytics reports and the Overview details. Then the rest. A form and a
-  list on a pushed page get the section veil.
-- **Built in the design system (2026-11-24), on no stage 2 screen yet:** the
-  neutral light of a pushed page that moves with its page (section 10), the
-  section veil of a sheet, the two forms of the floating glass surface with one
-  glass container, and the extended contrast gate.
-- **Decided on 2026-11-22 and not built:** the rules above for sheets and covers,
-  edge bars and the space name, and the one light of an iPad window.
-- "Earlier surface" means the system grouped list or form, with the system
-  background and the system row background. It does not mean the lead sheet,
-  which no screen uses now.
-- A stage 2 screen does not show the light and uses no veil. Do not give it a
-  part of the layers. A later change moves one screen group at a time, and the
-  rules above then apply to it.
-- The layer table and the rules above give the target for stage 2. The points
-  that are still open are in [section 15](15-remaining-implementation-decisions.md).
+- **Stage 2, built (2026-11-24 to 2026-11-27):** in the owner order of
+  2026-11-22, each pushed page and the Settings cover show the neutral light and
+  the veil, and each sheet and form has veil sections and no light. A docked save
+  strip is the one glass action of its sheet (`lumenPrimaryAction()`). An empty
+  state or an error of the whole screen sits on the open page. The composer of
+  Ask AI and the two banners of the sharing presentation are floating glass; the
+  footer of the AI change preview is the one glass action of its sheet. On iPad, a split view
+  has one light behind the list column and the detail pane. The rules above apply
+  to these screens.
+- **Not built:**
+  - These docked actions keep the bordered style and are not glass: the space
+    name sheet, the two budget cover forms, the two investment price forms, the
+    found-subscription review, and the Ask by voice dock.
+  - The system draws its own secondary label, which is below the contrast floor
+    on the veil in light appearance: in a labeled row whose value is not one plain
+    text, in the value of a menu picker, and in a text field placeholder. Two
+    labeled values keep the system style: the price of the wait decision sheet and
+    the crop amount of an image capture.
+  - A bar next to the undo banner is not in one glass container with it.
+  - The contrast of text next to the glass action in a docked strip, over
+    scrolled content, is not measured.
+  - The one light of an iPad window is checked on the 11-inch iPad only.
+- The points that are still open are in
+  [section 15](15-remaining-implementation-decisions.md).
 
 Widgets keep the rules of [section 16](16-widgets.md).
 

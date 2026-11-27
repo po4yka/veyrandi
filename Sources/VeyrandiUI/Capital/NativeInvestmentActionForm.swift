@@ -99,7 +99,7 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && kind == nil))
                 .accessibilityIdentifier(retained ? "native.investment.action.save" : "native.investment.action.review")
                 .padding()

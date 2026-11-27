@@ -40,16 +40,18 @@
         }
 
         var body: some View {
-            Form {
+            LumenForm {
                 if !hidden {
                     if let reviewed {
                         LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(reviewed.correlation.source.amount))
+                                .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: label(source))
                         }
                         LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(reviewed.correlation.destination.amount))
+                                .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: label(destination))
                         }

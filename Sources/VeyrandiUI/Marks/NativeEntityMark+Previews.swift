@@ -32,7 +32,6 @@
             }
             .padding()
             .frame(width: 390)
-            .background(Color(uiColor: .systemBackground))
         }
 
         private static let category = EntityID<VeyrandiCore.Category>()

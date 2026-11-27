@@ -155,7 +155,7 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && !hasFields))
                 .accessibilityIdentifier("native.budget.cash.save").padding()
             }

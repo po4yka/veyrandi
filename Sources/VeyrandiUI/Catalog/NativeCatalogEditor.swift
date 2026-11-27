@@ -162,7 +162,7 @@
                 Text.shell("Review").font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .lumenPrimaryAction()
             .disabled(
                 input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil
                     || templateHint != nil
