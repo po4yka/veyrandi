@@ -162,7 +162,7 @@ Evidence limits, from the research: no study tested a price shown as life time; 
 ## Risks / Trade-offs
 
 - [The number looks more exact than it is] → Show a range first, whole years only, with the "group, not you" statement on the same screen.
-- [Distress from a remaining-life counter, a reminder, or life-time wording at each cost] → The profile, the widget, and the reminder are each opt-in; one switch turns the counter off; one action deletes the profile. The owner accepts this risk as part of the positioning. The research found no evidence in either direction.
+- [Distress from a remaining-life counter, a reminder, or life-time wording at each cost] → The profile, the widget, and the reminder are each opt-in; a saved “Show day count in Personal facts” switch controls the in-app count independently of widget and reminder choices; one action deletes the profile. The owner accepts this risk as part of the positioning. The research found no evidence in either direction.
 - [A widget or a notification shows a remaining-life number on the lock screen to other people] → Off by default; follows the hidden-amounts setting.
 - [Life-time wording at each cost becomes noise] → Small costs show hours only; the question appears only in the purchase check.
 - [Health data law can apply even on device] → The owner decided on 2026-11-27 that the app needs no legal review or approval: it is open and gives no medical recommendation. The technical boundary stays: local-only data and a plain statement of what is stored at profile creation. The privacy manifest and the App privacy answers are still reviewed, as `AGENTS.md` requires for collected data. The research did not confirm the legal status of on-device-only processing; this risk is accepted.

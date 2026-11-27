@@ -277,6 +277,17 @@ The day count SHALL start from the median at the first available estimate, and r
 - **WHEN** the elapsed calendar days equal or exceed the initial day count
 - **THEN** the counter stays at zero and the app still calculates the group estimate for the current age
 
+### Requirement: Day count in Personal facts
+
+Personal facts SHALL show the day count by default when a new profile has an estimate. Its switch SHALL hide the count there and keep the profile, the group estimate and the cost share. The device SHALL retain this choice across launches. The switch SHALL leave widget and reminder settings independent.
+
+#### Scenario: Hide and restore the day count
+
+- **WHEN** a person hides the count in Personal facts, closes the app and opens it the next day
+- **THEN** the count is absent from the screen and VoiceOver, and the group estimate and cost share are available
+- **AND** the widget and reminder each follow their own setting
+- **AND** turning the switch on shows the count for today from the original calculation date
+
 ### Requirement: Life time in cost views
 
 When the earning basis is available, the app SHALL show the life time spent next to the amount in each cost row and cost detail, and as a total for each period summary. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile.

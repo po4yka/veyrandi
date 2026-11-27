@@ -37,7 +37,7 @@
 
 ## 5. Interface
 
-- [ ] 5.1 Add the profile form and the estimate with its detail to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; String Catalog entries for both languages; the UI test for create and delete passes on the dedicated Simulator.
+- [ ] 5.1 Add the profile form and the estimate with its detail to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; String Catalog entries for both languages; UI tests cover creation, deletion and "Hide and restore the day count", including a relaunch and independent widget and reminder settings.
 - [ ] 5.1a Add the optional minimal-profile step to the first-launch flow in `App/NativeFirstLaunchView.swift`. Check: UI tests for "Skip the offer" and "Accept the offer" pass on the dedicated Simulator.
 - [ ] 5.1b Add the money and time rate, the financial independence delay inputs and result, and healthy years to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; a UI test shows each result with synthetic inputs.
 - [ ] 5.2 Show the life-time share where the earning-time equivalent appears. Check: a UI test with a synthetic profile shows the range; with no profile and visible amounts, a cost of 120 at 20 per eligible hour shows 6 hours of life and no remaining-life estimate, counter, or percentage.
