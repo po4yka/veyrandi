@@ -28,6 +28,8 @@ The research for the full life-time work was done on 2026-11-27. Its reports and
 
 The owner asked for minutes of life for each unit of money, and the reverse. This is the earning basis of F-144 shown as a rate: minutes for one currency unit, and the amount for one hour, with a two-way converter. It needs no profile and no table. The wording rule of the spec applies: the text names work time.
 
+Store the currency with the hourly rate. Use the same accepted and dated exchange basis as the monetary read. When currencies differ, convert the rate into the currency of the amount before division. A missing quote makes the time equivalent unavailable. Keep each available monetary figure and its existing completeness status.
+
 ### 2. Positioning: fatalism and self-reflection
 
 The owner decided on 2026-11-27 to change the positioning: the app reminds the person that time is finite and asks the person to reflect on a cost. This replaces the earlier rule that a cost is only a monetary equivalent.

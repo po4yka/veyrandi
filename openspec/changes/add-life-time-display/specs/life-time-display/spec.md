@@ -29,6 +29,22 @@ The app SHALL let the person select one default earning basis for a space: one j
 - **WHEN** a person changes the default earning basis
 - **THEN** a saved work-time comparison shows the same result as before the change
 
+### Requirement: Currency of the earning basis
+
+The hourly rate SHALL be positive and carry its currency. Before division the app SHALL align currencies with the space's accepted FX policy at the record date, balance as-of date, or calculation date for a planned cost or converter. Matching currencies need no quote. The app SHALL retain the source and date of each quote and round only for display.
+
+#### Scenario: Pay and purchase in different currencies
+
+- **WHEN** a purchase is EUR 100, the basis is USD 20 per hour, and the accepted quote on the purchase date is EUR 0.80 for USD 1
+- **THEN** the rate in EUR is 16 per hour and the purchase represents 6.25 hours
+- **AND** a new quote for a later date does not change the purchase equivalent
+
+#### Scenario: Missing or future quote
+
+- **WHEN** the only quote for that purchase is dated after the purchase
+- **THEN** the purchase shows EUR 100 and the detail identifies the missing quote
+- **AND** a category or period that includes this purchase shows no complete time total
+
 ### Requirement: Life time in cost views
 
 When the earning basis is available and the display unit is life time, the app SHALL show the life time in place of the amount in each cost row and in each period summary. The cost detail SHALL show the amount and the life time in both units. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile.
