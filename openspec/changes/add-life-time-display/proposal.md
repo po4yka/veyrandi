@@ -35,7 +35,7 @@ Out of scope for this change:
 
 ### Modified Capabilities
 
-None. No requirement in `openspec/specs/` forbids this wording today. The current restriction is in the documents listed under Impact.
+- `summary-card`: the Overview hero, summary and spoken values follow the selected display unit. Hidden mode masks both units.
 
 ## Impact
 

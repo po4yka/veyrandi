@@ -41,7 +41,7 @@ Out of scope for this change:
 
 ### Modified Capabilities
 
-None. No requirement in `openspec/specs/` forbids the estimate today. The current restriction is in the documents listed under Impact.
+- `summary-card`: the Overview period chip styles the expense time in the summary. The category chip keeps its entity and action.
 
 ## Impact
 

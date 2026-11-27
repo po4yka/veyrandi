@@ -58,7 +58,7 @@ A cost or income total adds the exact time equivalents of its included records. 
 | --- | --- | --- |
 | Transactions list | In the life-time unit, the life time in place of the amount of an expense, in the short form "6 h" or "1.5 d" | `NativeTransactionRow`; the row keeps one value |
 | Transaction detail | One row with the life time and, from 0.01%, the share; the row opens the calculation | The detail page |
-| Overview lead | The period total as an inline chip of the summary sentence | Section 1: at most one summary sentence for each screen, with optional chips |
+| Overview lead | The signed Difference in the hero and the expense time in the summary sentence. Stage 2 styles that expense value as the period chip. The category chip still names its entity | Section 1: at most one summary sentence for each screen, with optional chips |
 | Overview dashboard | One block with the day count, the range, and the status word Estimate | The modular dashboard: add, hide, reorder |
 | Overview work comparison | The existing block with the life-time wording; its hours bar shows the share | `NativeOverviewInsightSection`, `NativeOverviewHoursBar` |
 | Analytics | The category report follows the display unit | `NativeAnalyticsCategoriesPage` |
@@ -103,7 +103,7 @@ The effect, built on what exists (`VeyrandiEffects.metal`, the aurora of the Lum
 
 - The color comes from the light, not from new colored surfaces. The aurora has the moods `surplus`, `deficit`, and `neutral` today. The life-time unit adds one mood, `life`, on each root screen. The rule "neutral first" for content color stays.
 - On a change, a ring of light starts at the control and grows to the edges of the screen. Behind the ring the aurora has the new mood. The ring refracts the content a little as it passes, as one layer effect that runs only during the transition.
-- Each cost value changes its unit when the ring reaches it, with a numeric content transition. The current on Overview keeps its threads: the proportions are the same in each unit.
+- Each cost value changes its unit when the ring reaches it, with a numeric content transition. The Overview current keeps its threads. Their proportions, the signed Difference, and the largest category use totals in the selected unit. Historical rates can change the proportions and the top category when the unit changes.
 - The return runs the same effect back to the control.
 - Soft and spring-like, as section 10 requires; about 0.9 seconds; one haptic at the start.
 

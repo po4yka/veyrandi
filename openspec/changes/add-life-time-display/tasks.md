@@ -22,6 +22,7 @@
 - [ ] 3.8 Update `DESIGN.md` for the owner answers of 2026-11-27: the tone test of section 1, section 10 for a whole-screen effect, the mood table and the "other roots are neutral" rule of the Lumen foundation, with decision-log entries. Check: each changed rule has a decision-log entry.
 - [ ] 3.9 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
 - [ ] 3.10 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.
+- [ ] 3.11 Update the Overview Difference card for the summary-card delta. Check the signed and zero hero, summary, category ranking, hidden mask, and VoiceOver on the same records in both display units and both languages.
 
 ## 4. Verification
 
