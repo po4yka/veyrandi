@@ -17,14 +17,14 @@ The research for this change (2026-11-27; the reports stay local, as `.gitignore
 - Add the delay of financial independence for a cost, with each assumption shown.
 - Add remaining healthy years where an approved source exists.
 - **Positioning changed by the owner:** the app speaks about spent life, for fatalism and self-reflection. The work time of a cost is named "hours of your life". It appears in each cost row, in each period total, and as a question before a planned cost.
-- Add an opt-in widget and an opt-in local reminder with the counter.
-- Keep the profile and the estimate out of sync, sharing, AI requests, logs, and diagnostics.
+- Offer the counter and the period work-time total in a widget and a locally scheduled reminder. Each opt-in explains that the system can show those values on a lock screen or a paired device.
+- Keep the profile on the device. Exclude profile inputs and estimates from book sync, sharing, exports, AI requests, logs, and diagnostics.
 - Update the documents that now forbid a remaining-lifespan estimate.
 
 Acceptance criteria:
 
 - With no profile, earning-time and saving-time calculations keep their values. When amounts are visible and the earning basis is available, costs show the work-time equivalent. The remaining-life estimate, counter and percentage require a profile.
-- A person can create, change, and delete the profile, and deletion removes each derived estimate.
+- A person can create, change, and delete the profile, and deletion clears the local estimate and revokes both system outputs.
 - The same profile and table always give the same estimate, and a multiplier of 1 gives the baseline table result.
 - A purchase with an available earning basis and an available estimate shows its work time and its share of remaining life as a range.
 - No text states or implies that a purchase changes the length of life.
@@ -49,6 +49,8 @@ Out of scope for this change:
 None. No requirement in `openspec/specs/` forbids the estimate today. The current restriction is in the documents listed under Impact.
 
 ## Impact
+
+- Update the generic notification rule in `docs/design/spec/12-setup-spaces-and-privacy.md` for this opt-in reminder and the widget privacy rules in section 16.
 
 - **Documents with a changed contract:** `docs/brand-origin.md` (section "What hours of life means"), `docs/brand-research/time-metaphor-and-language.md`, `DESIGN.md` (voice of screen text), `docs/insights/README.md`, `docs/insights/calculation-rules.md`, `docs/architecture/ai-and-insights.md`, `docs/features/insights/f-144-purchase-wage-equivalents.md`, `docs/features/planned-spending/f-208-plan-comparison.md`, `docs/journeys/insights/j-074-purchase-work-equivalent.md`, `docs/product-decisions.md`, and a new feature note F-270 with its entry in `docs/features/README.md`.
 - **Code:** a new pure calculation area in `Sources/VeyrandiCore/Domain`, next to `Analytics/FinancialEquivalentModels.swift`; a device-only profile store; a new part in `Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift`; one optional step in `App/NativeFirstLaunchView.swift`; cost rows, period summaries, and the purchase check (F-260); the widget and the notification services; the earning-equivalent presentation.

@@ -32,7 +32,7 @@
 ## 4. Profile and privacy boundary
 
 - [ ] 4.1 Add the device-only profile store and the main-actor model that publishes the estimate. Check: tests for create, change, delete, and invalid birth year pass against a fresh test store.
-- [ ] 4.2 Prove the boundary: the profile and the estimate are absent from personal sync data, book export, AI request scope, logs, and diagnostics, and absent from widget data and notifications until the person turns each on. Check: one test for each output with a profile present; `veyrandi-automation:privacy-reviewer` reports no finding.
+- [ ] 4.2 Prove the boundary: the profile and the estimate are absent from personal sync data, book export, AI request scope, logs, and diagnostics, and profile inputs never enter system outputs. Inspect the actual widget snapshot and notification content with each output off and on. Check: one test for each output with a profile present; `veyrandi-automation:privacy-reviewer` reports no finding.
 - [ ] 4.3 Review the privacy manifest, the App privacy answers, and the text at profile creation that states what is stored. No legal review is required (owner decision of 2026-11-27). Check: the review result is in `evidence.md`.
 
 ## 5. Interface
@@ -46,8 +46,8 @@
 
 - [ ] 5.5 Show the life time in each cost row and detail and in each period summary, with the wording of "Life-time wording", in English and Russian. Check: UI tests for "Life time in cost views"; `.agents/skills/ux-writing` review of both languages; the screen text test in `DESIGN.md` section 1.
 - [ ] 5.6 Add the reflection question to the purchase check (F-260). Check: a UI test for "Check a planned cost" passes; continue and cancel need no further step.
-- [ ] 5.7 Add the counter to the Personal facts hub and the opt-in widget. Check: tests for "Widget before opt-in" and "Profile deleted"; the widget hides the values when amounts are hidden.
-- [ ] 5.8 Add the opt-in local reminder. Check: a test for "Reminder turned on" confirms a local schedule and no network request; deleting the profile cancels it.
+- [ ] 5.7 Add the counter to the Personal facts hub and the opt-in widget. Check: tests cover each switch independently, the opt-in disclosure, protected rendering, the accessibility label, snapshot removal and a timeline reload.
+- [ ] 5.8 Add the opt-in local reminder. Update the design rules for this reminder and widget. Check: inspect two weekly delivery dates, refresh after a change, and removal of owned pending and delivered notifications on opt-out, Hide amounts, app lock and profile deletion.
 
 ## 6. Verification
 

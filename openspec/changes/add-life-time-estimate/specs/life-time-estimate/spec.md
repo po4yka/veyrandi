@@ -31,8 +31,8 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 #### Scenario: Delete the profile
 
 - **WHEN** a person deletes the life-time profile
-- **THEN** the app removes the profile and each estimate derived from it
-- **AND** no screen shows a life-time estimate or a life-time share
+- **THEN** the app removes the profile and its in-app estimate
+- **AND** no in-app screen shows a life-time estimate or a life-time share and both system outputs are revoked
 
 ### Requirement: Optional profile inputs
 
@@ -59,15 +59,15 @@ At first launch the app SHALL offer the minimal profile once: the country of res
 - **WHEN** a person completes the first-launch offer with valid inputs
 - **THEN** the app saves the minimal profile with each optional input "not stated"
 
-### Requirement: Local-only life-time data
+### Requirement: Device-only profile and restricted display values
 
-The life-time profile and each estimate derived from it SHALL stay on the device where the person entered them. The app SHALL NOT put this data in personal book sync, a shared book, an export for another person, an AI request, a log, or a diagnostic report. A widget or a local notification on the same device SHALL show life-time values only after the person turns that output on.
+The app SHALL store profile inputs only on the device of entry. It SHALL exclude inputs and estimates from book sync, shared books, exports, AI requests, logs and diagnostics. For an enabled widget or reminder, it MAY give the system the counter, the period work-time total and their display dates. Its payload SHALL contain no profile inputs or ledger records.
 
 #### Scenario: Sync with a profile
 
 - **WHEN** a device with a life-time profile completes a personal book sync
 - **THEN** the synced data contains no profile input and no estimate
-- **AND** a second device of the same person shows no life-time estimate until a profile is created on that device
+- **AND** the app on a second device cannot calculate the estimate from the synced book
 
 #### Scenario: AI request from a cost card
 
@@ -324,7 +324,12 @@ When a person checks a planned cost and the earning basis is available, the app 
 
 ### Requirement: Opt-in widget and reminder
 
-The remaining-time counter and the life time of the current period SHALL be available in a widget and in a local reminder notification. Each SHALL be off until the person turns it on, and each SHALL have its own switch. A reminder SHALL be a local notification that the device schedules; the app SHALL send no life-time value to a server. When amounts are hidden in widgets, the widget SHALL hide the life-time values too.
+Each enabled widget or reminder SHALL show the available counter and period work-time total. Each SHALL have a separate opt-in, off by default, that explains these values can appear on a lock screen or paired device. The widget SHALL mark them privacy sensitive. The app SHALL schedule the reminder locally and send no life-time data to a server.
+
+#### Scenario: Enable only the widget
+
+- **WHEN** the person enables only the widget with an available counter and period total
+- **THEN** the widget shows both values for its timeline date and the app schedules no reminder
 
 #### Scenario: Widget before opt-in
 
@@ -334,12 +339,29 @@ The remaining-time counter and the life time of the current period SHALL be avai
 #### Scenario: Reminder turned on
 
 - **WHEN** a person turns on the reminder and selects a weekly schedule
-- **THEN** the device schedules a local notification with the counter for each week
+- **THEN** each scheduled notification uses the counter for its delivery date and identifies the period and as-of date of any total
+- **AND** a change to the profile, period costs, or earning basis refreshes the affected future values
+
+### Requirement: Revoke published life-time values
+
+The app SHALL revoke an output when its switch turns off. Hide amounts and the app lock SHALL suppress both outputs. Deleting the profile SHALL turn both off. Widget revocation SHALL clear its published values and request a timeline reload. Reminder revocation SHALL remove owned pending and delivered life-time notifications and their values from the app inbox.
+
+#### Scenario: Hide amounts or lock the app
+
+- **WHEN** either protection activates while both outputs are on
+- **THEN** the next widget render and its accessibility text contain no life-time value
+- **AND** no pending or delivered life-time reminder remains on the source device
+
+#### Scenario: Turn off the reminder
+
+- **WHEN** both outputs are enabled and the person turns off only the reminder
+- **THEN** its pending and delivered reminders are removed and the widget stays enabled
 
 #### Scenario: Profile deleted
 
-- **WHEN** a person deletes the life-time profile
-- **THEN** the widget shows no counter and the app cancels each scheduled reminder
+- **WHEN** the person deletes the profile after a reminder was delivered and a widget was rendered
+- **THEN** the app clears the snapshot, requests a widget reload and removes its pending and delivered life-time reminders
+- **AND** creating another profile leaves both outputs off
 
 ### Requirement: Money and time rate
 
