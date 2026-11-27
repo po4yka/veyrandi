@@ -33,6 +33,8 @@ final class ThinkingOrbTests: XCTestCase {
         XCTAssertGreaterThan(ScreenshotDifference.changedPixels(working, example.screenshot().image), 20)
         playback.tap()
         XCTAssertEqual(playback.label, "Pause")
+        playback.tap()
+        XCTAssertEqual(playback.label, "Play")
         app.buttons["orb.complete"].tap()
         let outcome = app.staticTexts["orb.outcome"]
         XCTAssertTrue(outcome.waitForExistence(timeout: 3))
@@ -40,6 +42,7 @@ final class ThinkingOrbTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["orb.status"].exists)
         app.buttons["orb.restart"].tap()
         XCTAssertTrue(app.staticTexts["orb.status"].waitForExistence(timeout: 3))
+        XCTAssertEqual(playback.label, "Pause")
         app.buttons["orb.fail"].tap()
         XCTAssertTrue(outcome.waitForExistence(timeout: 3))
         XCTAssertEqual(outcome.label, "Preview failed")
@@ -52,40 +55,17 @@ final class ThinkingOrbTests: XCTestCase {
     }
 
     @MainActor
-    func testRestartResumesAPausedPreview() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-show-thinking-orbs", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
-        let playback = app.buttons["orb.playback"]
-        XCTAssertTrue(playback.waitForExistence(timeout: 5))
-        playback.tap()
-        XCTAssertEqual(playback.label, "Play")
-        app.buttons["orb.complete"].tap()
-        XCTAssertTrue(app.staticTexts["orb.outcome"].waitForExistence(timeout: 3))
-        app.buttons["orb.restart"].tap()
-        XCTAssertTrue(app.staticTexts["orb.status"].waitForExistence(timeout: 3))
-        XCTAssertEqual(playback.label, "Pause")
-    }
-
-    @MainActor
-    func testCancelUsesANativeTouchTarget() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-show-thinking-orbs", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
-        let cancel = app.buttons["orb.cancel"]
-        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
-        XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
-        XCTAssertLessThanOrEqual(cancel.frame.height, 52)
-    }
-
-    @MainActor
     func testNativeAccessibility() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-show-thinking-orbs", "-AppleLanguages", "(en)"]
+        app.launchArguments = ["-show-thinking-orbs", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         XCTAssertTrue(app.staticTexts["orb.status"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts.matching(identifier: "orb.status").count, 1)
         XCTAssertEqual(app.buttons.matching(identifier: "orb.cancel").count, 1)
+        let cancel = app.buttons["orb.cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
+        XCTAssertLessThanOrEqual(cancel.frame.height, 52)
         try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .textClipped, .hitRegion])
     }
 }
