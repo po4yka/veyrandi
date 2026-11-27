@@ -338,7 +338,7 @@ When the earning basis is available and the display unit is life time, the app S
 
 ### Requirement: Display unit switch
 
-The Overview lead SHALL have one switch between the money unit and the life-time unit. The selected unit SHALL apply to the cost amounts on every screen and SHALL stay selected across launches on the device. While the life-time unit is selected, each root screen SHALL show the switch, so that one action returns to the money unit. An amount entry field SHALL always use money.
+The Overview lead SHALL have one switch between the money unit and the life-time unit. The selected unit SHALL apply on every screen to each amount that the app shows in the reporting currency: costs, income, and balances. It SHALL stay selected across launches on the device. While the life-time unit is selected, each root screen SHALL show the switch, so that one action returns to the money unit. An amount entry field SHALL always use money.
 
 #### Scenario: Select the life-time unit
 
@@ -349,7 +349,7 @@ The Overview lead SHALL have one switch between the money unit and the life-time
 #### Scenario: Return in one action
 
 - **WHEN** the life-time unit is selected and a person uses the switch on any root screen
-- **THEN** each cost amount shows money again
+- **THEN** each amount shows money again
 
 #### Scenario: Switch without a default earning basis
 
@@ -357,9 +357,37 @@ The Overview lead SHALL have one switch between the money unit and the life-time
 - **THEN** the app opens the selection of the default earning basis
 - **AND** the unit stays money until a basis is selected
 
+### Requirement: Life time for income and balances
+
+In the life-time unit an income amount SHALL be named as time that the person worked, and a balance SHALL be named as time that the person has stored. Each value SHALL be the amount divided by the default earning basis, with one day as 24 hours. A negative balance SHALL keep its sign.
+
+#### Scenario: Balance
+
+- **WHEN** the display unit is life time, a balance is 9,600, and the earning basis is 20 for each eligible hour
+- **THEN** the balance shows 20 days
+
+#### Scenario: Income
+
+- **WHEN** the display unit is life time, an income is 2,400, and the earning basis is 20 for each eligible hour
+- **THEN** the income shows 5 days
+
+#### Scenario: Negative balance
+
+- **WHEN** the display unit is life time, a balance is -480, and the earning basis is 20 for each eligible hour
+- **THEN** the balance shows -1 day
+
+### Requirement: Money widgets keep the money unit
+
+A widget that shows amounts SHALL show money in each display unit. Only the day-count widget SHALL show life-time values, under its own opt-in.
+
+#### Scenario: Life-time unit with a cash flow widget
+
+- **WHEN** the life-time unit is selected in the app
+- **THEN** the cash flow widget shows its amounts in money
+
 ### Requirement: Unit switch transition
 
-A change of the display unit SHALL start one effect of light at the switch that covers the whole screen, and each cost value SHALL change its unit as the effect passes it. While the life-time unit is selected, the light behind each root screen SHALL have its own mood, and each value SHALL carry its unit, so that the state is clear with no color.
+A change of the display unit SHALL start one effect of light at the switch that covers the whole screen, and each amount SHALL change its unit as the effect passes it. While the life-time unit is selected, the light behind each root screen SHALL have its own mood, and each value SHALL carry its unit, so that the state is clear with no color.
 
 #### Scenario: State with no color
 

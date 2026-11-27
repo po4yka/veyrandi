@@ -225,9 +225,9 @@ Limits and fallbacks:
 - Low Power Mode or no shader support: the same cross-fade.
 - Reduce Transparency and Increase Contrast: the aurora rule of the Lumen foundation applies (40%, or lower for the contrast floor). The state stays clear by the unit on each value and by the control.
 - Hide amounts: the values stay hidden and the aurora stays neutral, as the mood table requires.
-- The `life` mood needs colors that pass `LumenAuroraContrastTests`; `color-tokens.json` owns the values.
+- The `life` mood is dusk (owner answer of 2026-11-27): indigo, deep purple, and cool silver. It is close to the `neutral` mood (azure, violet, sky), so the values must make the two moods different at a glance; the SwiftUI comparison of task 5.10 checks this in light and dark. The colors must pass `LumenAuroraContrastTests`; `color-tokens.json` owns the values.
 
-What changes unit: each cost amount and each total of costs. Amount entry always uses money. The unit is display state on the device; it is not synced and it does not change a record, an export, or an AI request.
+What changes unit (owner answer of 2026-11-27): each amount in the reporting currency. A cost is life that the person spent, an income is time that the person worked, and a balance is time that the person has stored, for example "4 months on the accounts". A negative balance keeps its sign. This is one rule for the whole app: time behaves as one more display currency. An amount in an original currency next to it stays in that currency. Amount entry always uses money. Widgets that show amounts stay in money in each unit; only the day-count widget shows life-time values. The unit is display state on the device; it is not synced and it does not change a record, an export, or an AI request.
 
 Rules of `DESIGN.md` that this decision changes, each with a decision-log entry: the tone test of section 1 for life-time text; "the other four roots show the neutral mood" in the Lumen foundation; the mood table; and section 10 for a whole-screen effect.
 
@@ -267,9 +267,6 @@ Resolved by the owner on 2026-11-27:
 Open:
 
 - Which ages does Eurostat `hlth_hlye` give, and is a healthy-years value possible for other ages? Task 2.7 answers this.
-- Do income amounts and account balances also change unit? In the life-time unit an income is time that the person worked, and a balance is time that the person has stored. Recommended: all amounts in the reporting currency, so that the app has one rule. The spec covers only costs until the owner answers.
-- Which colors does the `life` mood use? This needs a SwiftUI comparison on the light and dark page.
-- Do the widgets follow the display unit, or do they stay in money except for the day-count widget?
 
 Resolved by the owner on 2026-11-27 (second round):
 
@@ -280,3 +277,6 @@ Resolved by the owner on 2026-11-27 (second round):
 - List: one display unit switch for the whole app, as decision 15 describes.
 - Day-count block: added to Overview when the profile first has an estimate.
 - Change structure: split by stage into separate changes. Task 1.5 does the split.
+- Scope of the unit: all amounts in the reporting currency.
+- The `life` mood: dusk.
+- Widgets: money widgets stay in money.
