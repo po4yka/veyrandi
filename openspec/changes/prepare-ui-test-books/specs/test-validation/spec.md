@@ -22,12 +22,12 @@ In DEBUG builds only, a UI test SHALL start in an accepted book that the app wri
 
 ### Requirement: Complete local UI lane on Simulator clones
 
-The complete local `ui` lane SHALL run as one command with one build on eight clones of the dedicated Simulator unless `VEYRANDI_TEST_WORKERS` sets another count from 1 to 8. A filtered run and every other lane SHALL use one device unless that variable sets the count for the `ui` lane. CI SHALL keep one worker.
+The complete local `ui` lane SHALL run as one command with one build on four clones of the dedicated Simulator unless `VEYRANDI_TEST_WORKERS` sets another count from 1 to 8. A filtered run and every other lane SHALL use one device unless that variable sets the count for the `ui` lane. CI SHALL keep one worker.
 
 #### Scenario: Complete and filtered runs
 
 - **WHEN** `tools/test-ios.sh ui` runs with no filter and no worker count
-- **THEN** xcodebuild receives parallel testing with eight workers
+- **THEN** xcodebuild receives parallel testing with four workers
 - **AND** a filtered `ui` run without a worker count receives parallel testing disabled
 
 ## MODIFIED Requirements
