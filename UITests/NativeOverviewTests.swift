@@ -264,6 +264,7 @@ extension NativeOverviewTests {
         capture(app, name: "Native trip retains edited budget and accepted event link")
         if largest { verifyTripLinkedRecordAmountPixels(in: app) }
         if !largest {
+            app.navigationBars["Link existing records"].buttons.firstMatch.tap()
             verifyHiddenOverviewInput(
                 in: app, editor: editor, arguments: arguments,
                 values: [("name", "Lake weekend revised"), ("budget", "350.25")])
@@ -685,8 +686,10 @@ private extension NativeOverviewTests {
     func verifyHiddenOverviewInput(
         in app: XCUIApplication, editor: String, arguments: [String], values: [(String, String)]
     ) {
-        app.terminate(); app.launchArguments = arguments; app.launch()
-        openAcceptedOverviewEditor(editor, in: app)
+        if !app.shellElement(editor).exists {
+            app.terminate(); app.launchArguments = arguments; app.launch()
+            openAcceptedOverviewEditor(editor, in: app)
+        }
         let saveID = editor.replacingOccurrences(of: ".editor", with: ".save")
         let visibleBars = app.navigationBars.containing(.button, identifier: saveID)
         XCTAssertEqual(visibleBars.count, 1); guard visibleBars.count == 1 else { return }
