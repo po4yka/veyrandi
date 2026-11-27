@@ -36,7 +36,7 @@
 - [ ] 5.4 Add the counter to the Personal facts hub. Check: tests cover "Remaining-time counter" and "Day count in Personal facts", including the accessibility label.
 - [ ] 5.5 Add the day-count block to the Overview dashboard and the period chip to the Overview lead. Check: the block can be added, hidden, and reordered; with no profile the block is not offered; a UI test shows the chip for a period with costs.
 - [ ] 5.6 Add tests for "Day-count block on Overview". Check: the tests pass.
-- [ ] 5.7 Compare SwiftUI variants with `.agents/skills/ios-ui-prototype/SKILL.md`, on iPhone and iPad, in light and dark: the day-count block. Check: the selected variant is recorded in `openspec/changes/add-life-time-display/design.md` decision 3.
+- [ ] 5.7 Compare SwiftUI variants with `.agents/skills/ios-ui-prototype/SKILL.md`, on iPhone and iPad, in light and dark: the day-count block. Check: the selected variant is recorded in this change’s `design.md` decision 12.
 - [ ] 5.8 Update `DESIGN.md` section 7 for "≈" on the counter, with a decision-log entry. Check: the changed rule has a decision-log entry.
 - [ ] 5.9 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
 - [ ] 5.10 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.

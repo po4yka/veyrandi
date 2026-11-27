@@ -224,7 +224,7 @@ The app SHALL show one question that asks whether the time was worth it after th
 #### Scenario: Hide a visible reflection
 
 - **WHEN** Hide amounts turns on while the question is on the screen
-- **THEN** the value and the question disappear together from the screen and VoiceOver, including on Overview and in the month review
+- **THEN** the value and the question disappear together from the screen and VoiceOver, on Overview and in the cost detail
 
 ### Requirement: Money and time rate
 

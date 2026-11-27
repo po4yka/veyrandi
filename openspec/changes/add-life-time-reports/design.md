@@ -18,18 +18,16 @@ The category report is `NativeAnalyticsCategoriesPage`. The month review is a st
 
 ## Decisions
 
-### 1. Shared decisions from the display change
+### 1. Interface placement
 
-This change takes from `openspec/changes/add-life-time-display/design.md`, decision 3 (interface placement), the Analytics row (the category report follows the display unit) and the Month review story row (one page with the life time of the month). Each value follows decision 4 of that file: time is one more display currency in the reporting currency.
+The category report uses the reporting currency and the unit selected under the `life-time-display` capability. The month review story has one page for the life time of that month's costs. The reflection question follows the total.
 
 Category and month totals sum the signed time equivalents of their records. Use the same date and refund basis as the corresponding cost rows. Show a complete time total only when all included records have an equivalent.
 
-The question "was it worth this time?" appears in the month review, as decision 2 of that file states.
-
 ## Risks / Trade-offs
 
-The earlier change recorded no risk that is specific to this stage. The risks of `openspec/changes/add-life-time-display/design.md` apply to each value that follows the display unit.
+Include the unit with each total so a person can distinguish money from work time.
 
 ## Open Questions
 
-None. The owner answers that apply are in `openspec/changes/add-life-time-display/design.md`.
+None.

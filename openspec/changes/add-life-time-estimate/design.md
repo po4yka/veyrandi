@@ -134,11 +134,11 @@ The owner selected physical activity and alcohol in addition to smoking and body
 
 Physical activity and body mass can share effects. Use both only where the model validates that combination. Independent published ratios do not establish their joint effect.
 
-### 12. Shared decisions from the display change
+### 12. Day count and interface placement
 
-This change takes from `openspec/changes/add-life-time-display/design.md`, decision 2 (positioning), the counter rule: the calculation date, its time zone and the data version in the profile, the day rounding, and the "≈" sign. It also takes the evidence limits of that decision.
+Store the calculation date, time zone, and data version with the profile. Use 1 July of the birth year for the birthday. Round the median years × 365.25 to the nearest day, with halves up. Subtract elapsed Gregorian calendar days in the saved zone. Use zero as the lower bound for elapsed days and for the result. Restart the count only when an estimate input or the applicable data version changes. Show "≈" and label the range with its calculation date. Use the current age for the group estimate and the cost share.
 
-From decision 3 (interface placement) in the same file it takes the Overview dashboard row for the day-count block, the Personal facts row, and the first-launch row. It reuses the default earning basis of the display change as the basis of the share.
+Personal facts holds the profile, group estimate and day count. First launch offers the minimal profile. The Overview dashboard holds the day-count block. Compare its SwiftUI variants on iPhone and iPad and record the selected layout here. For the cost share, use the default earning basis from the `life-time-display` capability.
 
 ## Risks / Trade-offs
 

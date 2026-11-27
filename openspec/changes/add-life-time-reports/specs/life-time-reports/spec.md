@@ -28,3 +28,8 @@ When the default earning basis is available, the month review story SHALL have o
 
 - **WHEN** the costs of the reviewed month are 4,800 and the earning basis is 20 for each eligible hour
 - **THEN** the page states 10 days of life for that month and then asks whether the time was worth it
+
+#### Scenario: Hide the month review values
+
+- **WHEN** Hide amounts turns on while the month review shows the cost time and reflection question
+- **THEN** the hidden story state removes both from the screen, layout and VoiceOver

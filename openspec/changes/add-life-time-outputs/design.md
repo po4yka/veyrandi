@@ -19,11 +19,9 @@ The widget rules are in `DESIGN.md` section 16. The reminder is one type in `Nat
 
 ## Decisions
 
-### 1. Shared decisions from the display change
+### 1. System outputs
 
-This change takes from `openspec/changes/add-life-time-display/design.md`, decision 2 (positioning), the bullet on the widget and the reminder: separate opt-ins, a disclosure that Apple may display the values on a lock screen or paired device, privacy-sensitive marking, `show-amounts-in-widgets`, local reminders for specific dates, and the period and last update of each total.
-
-From decision 3 (interface placement) in the same file it takes the Widget row (the day count, in the small family and in the Lock Screen families) and the Notifications row (one reminder type with the day count and the period total).
+The widget uses the small and Lock Screen families. The notification settings offer one reminder type for the day count and period total. Each output has its own opt-in that explains where the system can show its values, including on the lock screen or a paired device. Mark widget values as privacy sensitive and honor the widget amount-visibility setting. Schedule each reminder locally for its delivery date. Include the period and the date of the last update with each total.
 
 ## Risks / Trade-offs
 
@@ -31,4 +29,4 @@ From decision 3 (interface placement) in the same file it takes the Widget row (
 
 ## Open Questions
 
-None. The owner answers that apply are in `openspec/changes/add-life-time-display/design.md` and `openspec/changes/add-life-time-estimate/design.md`.
+None.

@@ -31,15 +31,13 @@ The app has no hidden default for `w` and `r`. The input screen shows two publis
 
 Healthy years need a source that gives healthy life years by age, or ill-health prevalence by age for the Sullivan method. Eurostat `hlth_hlye` (2024, EU-27 except Luxembourg) has confirmed reuse terms; the research did not read which ages it gives. WHO healthy life expectancy has conflicting terms and is not used. The first slice therefore shows healthy years only where task 1.1 confirms an approved source and a method, and shows "unavailable" elsewhere. The remaining life time does not depend on it.
 
-### 3. Shared decisions from the display change
+### 3. Interface placement
 
-This change takes from `openspec/changes/add-life-time-display/design.md`, decision 3 (interface placement), the purchase check row (the delay is one more line) and the Personal facts row. It follows decision 2 of that file: the text names work time and never states that a purchase changes the length of life.
-
-Hide amounts covers each financial independence figure, as decision 2 of that file states.
+Add the delay as a line in the purchase check. Personal facts holds the scenario inputs and results. Apply the wording and Hide amounts rules of the `life-time-display` capability to each financial result.
 
 ## Risks / Trade-offs
 
-The earlier change recorded no risk that is specific to this stage. The risks of `openspec/changes/add-life-time-display/design.md` apply to each value that follows the display unit.
+Show the assumptions with the result so that a person can identify the inputs used for the scenario.
 
 ## Open Questions
 
