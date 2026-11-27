@@ -10,10 +10,12 @@ extension XCTestCase {
             "access", "interface", "notifications", "connections", "aiAnalysis", "localBooks", "whatsNew", "guides",
             "diagnostics", "about",
         ]
-        let window = app.windows.firstMatch.frame
+        let tree = app.accessibilityTree
+        let window = tree?.all(.window).first?.frame ?? app.windows.firstMatch.frame
         let visible = order.indices.filter { index in
-            let row = app.buttons["native.settings.\(order[index])"]
-            return row.exists && row.isHittable && window.intersects(row.frame)
+            tree?.all(.button, "native.settings.\(order[index])").contains {
+                window.intersects($0.frame) && !$0.frame.isEmpty
+            } ?? false
         }
         let upward =
             order.firstIndex(of: identifier).map { target in
@@ -136,10 +138,11 @@ extension XCTestCase {
     ) {
         var pressFailure = ""
         for _ in 0..<12 {
-            let viewport = coreControlViewport(in: app, for: element)
+            let tree = app.accessibilityTree
+            let viewport = coreControlViewport(in: app, for: element, tree: tree)
             let frame = element.exists ? element.frame : .zero
             let rendered = !frame.isEmpty && frame.minY.isFinite && frame.maxY.isFinite
-            let activation = completeFrame ? frame : (rendered ? coreActivationFrame(element) : .zero)
+            let activation = completeFrame ? frame : (rendered ? coreActivationFrame(frame) : .zero)
             if rendered && element.isHittable && viewport.contains(activation) {
                 print("Core target \(element.identifier): frame \(frame); viewport \(viewport)")
                 return
@@ -152,8 +155,8 @@ extension XCTestCase {
             } else {
                 distance = (searchUpward ? 1 : -1) * viewport.height * 0.4
             }
-            let window = app.windows.firstMatch.frame
-            guard let blocked = corePressBlockers(in: app, viewport: viewport) else {
+            let window = tree?.all(.window).first?.frame ?? app.windows.firstMatch.frame
+            guard let blocked = corePressBlockers(in: app, viewport: viewport, tree: tree) else {
                 pressFailure = "no scroll container under viewport \(viewport) takes touches"
                 break
             }
@@ -196,20 +199,26 @@ extension XCTestCase {
                 + "navigation bars: \(app.navigationBarFacts); \(pressFailure)")
     }
 
-    private func corePressBlockers(in app: XCUIApplication, viewport: CGRect) -> [CGRect]? {
-        let containers = app.collectionViews.allElementsBoundByIndex + app.scrollViews.allElementsBoundByIndex
-        let candidates = containers.filter { container in
-            container.frame.intersects(viewport)
-                && (container.isHittable
-                    || (container.buttons.allElementsBoundByIndex + container.switches.allElementsBoundByIndex
-                        + container.cells.allElementsBoundByIndex)
-                        .contains { $0.frame.intersects(viewport) && $0.isHittable })
+    private func corePressBlockers(in app: XCUIApplication, viewport: CGRect, tree: NativeAXNode?) -> [CGRect]? {
+        guard let tree else { return nil }
+        let containers: [(node: NativeAXNode, element: XCUIElement)] = [
+            XCUIElement.ElementType.collectionView, .scrollView,
+        ].flatMap { type in
+            tree.all(type).enumerated().map { ($1, app.descendants(matching: type).element(boundBy: $0)) }
         }
-        guard
-            let container = candidates.max(by: {
-                $0.frame.intersection(viewport).height < $1.frame.intersection(viewport).height
-            }),
-            let snapshot = try? container.snapshot()
+        let ranked = containers.filter { $0.node.frame.intersects(viewport) }.sorted {
+            $0.node.frame.intersection(viewport).height > $1.node.frame.intersection(viewport).height
+        }
+        func takesTouches(_ container: (node: NativeAXNode, element: XCUIElement)) -> Bool {
+            if container.element.isHittable { return true }
+            return [XCUIElement.ElementType.button, .switch, .cell].contains { type in
+                container.node.all(type).enumerated().contains { index, child in
+                    child.frame.intersects(viewport)
+                        && container.element.descendants(matching: type).element(boundBy: index).isHittable
+                }
+            }
+        }
+        guard let container = ranked.first(where: takesTouches)?.element, let snapshot = try? container.snapshot()
         else { return nil }
         let interactive: Set<XCUIElement.ElementType> = [
             .button, .switch, .toggle, .textField, .secureTextField, .textView, .picker, .pickerWheel, .slider,
@@ -225,25 +234,27 @@ extension XCTestCase {
         return frames
     }
 
-    private func coreActivationFrame(_ element: XCUIElement) -> CGRect {
-        let frame = element.frame
+    private func coreActivationFrame(_ frame: CGRect) -> CGRect {
         let width = min(44, frame.width), height = min(44, frame.height)
         return CGRect(x: frame.midX - width / 2, y: frame.midY - height / 2, width: width, height: height)
     }
 
-    private func coreControlViewport(in app: XCUIApplication, for element: XCUIElement) -> CGRect {
-        let window = app.windows.firstMatch.frame
+    private func coreControlViewport(
+        in app: XCUIApplication, for element: XCUIElement, tree: NativeAXNode? = nil
+    ) -> CGRect {
+        guard let tree = tree ?? app.accessibilityTree else { return .null }
+        let window = tree.all(.window).first?.frame ?? app.windows.firstMatch.frame
         guard let navigation = app.visibleNavigationBarBottom() else { return .null }
         let top = max(window.minY, navigation)
         var bottom = window.maxY
         let targetIdentifier = element.exists ? element.identifier : ""
         for identifier in ["native.entry.save", "native.rules.review", "native.catalog.review"]
         where identifier != targetIdentifier {
-            let footer = app.buttons[identifier].firstMatch
-            if footer.exists, footer.frame.intersects(window) { bottom = min(bottom, footer.frame.minY) }
+            if let footer = tree.all(.button, identifier).first, footer.frame.intersects(window) {
+                bottom = min(bottom, footer.frame.minY)
+            }
         }
-        let keyboard = app.keyboards.firstMatch
-        if keyboard.exists { bottom = min(bottom, keyboard.frame.minY) }
+        if let keyboard = tree.all(.keyboard).first { bottom = min(bottom, keyboard.frame.minY) }
         return CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
     }
 
