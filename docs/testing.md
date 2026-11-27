@@ -252,6 +252,13 @@ are supported. This setting does not change DerivedData, the selected tests, or
 strict result acceptance. Concurrent runs still need distinct DerivedData and
 dedicated Simulators.
 
+On the reference Mac, a host tool deletes each top-level entry of `.local-output`
+when no file in it changed for 60 minutes and no file in it is open. A long UI
+run does not change DerivedData after the build, and a run that waits for the
+shared build slot can look idle. For a run that can take more than an hour, set
+`VEYRANDI_DERIVED_DATA` and `VEYRANDI_TEST_OUTPUT_ROOT` to a directory outside
+`.local-output`, for example under `~/Library/Caches`.
+
 ```sh
 ./tools/test-ios.sh unit
 ./tools/test-ios.sh ui
