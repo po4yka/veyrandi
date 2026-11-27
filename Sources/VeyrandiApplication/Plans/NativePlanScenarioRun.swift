@@ -50,7 +50,10 @@ public enum NativePlanScenarioRun {
         guard let floor = try context.converted(stated).map(money) else {
             throw DomainValidationError.missingReference("scenario floor rate")
         }
-        var complete = try appendObligations(scenario, plan: plan, plans: plans, to: &records, metadata: metadata)
+        let kept = read.ledger.keptEventIDs
+        var complete = try appendObligations(
+            scenario, plan: plan.keepingPayments(of: kept), plans: plans.map { $0.keepingPayments(of: kept) },
+            to: &records, metadata: metadata)
         complete =
             try appendUnstagedCosts(
                 scenario, plan: plan, plans: plans, to: &records, read: read, market: market, metadata: metadata)

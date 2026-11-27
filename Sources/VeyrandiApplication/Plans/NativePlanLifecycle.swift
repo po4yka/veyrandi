@@ -53,8 +53,9 @@ public enum NativePlanLifecycle {
             throw DomainValidationError.invalidState("plan completion")
         }
         let seen = Set(input.records.stages.map(\.id))
+        let counted = plan.keepingPayments(of: read.ledger.keptEventIDs)
         let loose = try plan.stages.filter { stage in
-            let paid = try plan.payments.filter { $0.stage == stage.id && $0.role == .payment }
+            let paid = try counted.payments.filter { $0.stage == stage.id && $0.role == .payment }
                 .reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
             return !seen.contains(stage.id) && !plan.waivedStages.contains(stage.id)
                 && paid.amount < stage.amount.amount
