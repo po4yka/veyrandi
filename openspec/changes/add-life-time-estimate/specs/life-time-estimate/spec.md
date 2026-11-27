@@ -248,18 +248,34 @@ The app SHALL name the work time of a cost as life time that the person spent, f
 
 ### Requirement: Remaining-time counter
 
-When the estimate is available, the app SHALL show the median remaining life time as a count of days with the word "about", and the range next to it. The count SHALL use 1 July of the birth year as the birth date and SHALL decrease by one each day. The app SHALL NOT show a timer in hours, minutes, or seconds.
+The day count SHALL start from the median at the first available estimate, and restart only when an estimate input or applicable data version changes. It SHALL subtract one per elapsed calendar day down to zero, including across birthdays and restarts. The app SHALL show "about" with the count and the range with its calculation date. The current group estimate and cost share SHALL use the current age. The app SHALL NOT show a timer in hours, minutes, or seconds.
 
 #### Scenario: Count of days
 
-- **WHEN** the birth year is 1990, the date is 1 July 2026, and the median remaining life time is 40 years
+- **WHEN** a person born in 1990 first saves the profile on 1 July 2026 and the group estimate at that age is 40 years with a range of 30 to 50 years
 - **THEN** the counter shows about 14,610 days
-- **AND** the range of 30 to 50 years is next to it
+- **AND** the range of 30 to 50 years is next to it with the calculation date of 1 July 2026
 
 #### Scenario: Next day
 
 - **WHEN** the date changes to 2 July 2026 and no input changes
 - **THEN** the counter shows about 14,609 days
+
+#### Scenario: Birthday after a restart
+
+- **WHEN** the person opens the app on 1 July 2027 with the same profile and data, one year after the initial count of 14,610 days
+- **THEN** the counter shows about 14,245 days even if the median at the new age is still 40 years
+- **AND** the cost share uses the group range at the new age
+
+#### Scenario: Revised estimate
+
+- **WHEN** an edit to the profile produces a new median of 20 years
+- **THEN** the counter starts at about 7,305 days on the date of the edit and shows the range for that calculation
+
+#### Scenario: Initial day count exhausted
+
+- **WHEN** the elapsed calendar days equal or exceed the initial day count
+- **THEN** the counter stays at zero and the app still calculates the group estimate for the current age
 
 ### Requirement: Life time in cost views
 

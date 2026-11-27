@@ -10,7 +10,7 @@ The research for this change (2026-11-27; the reports stay local, as `.gitignore
 - Add an optional, local-only life-time profile: country of residence, birth year, life-table choice, and optional smoking, alcohol, body-mass, and physical activity bands. The first-launch flow offers the minimal profile with a skip action; the full profile is in Personal facts.
 - Add a baseline estimate from a bundled life table. Each table has a recorded source, reference year, and approved commercial reuse terms. The first source is the United Nations World Population Prospects 2024 for all countries. A country without an approved table gives an unavailable result.
 - Use the population table until a verified model maps the stated factors to absolute risk for that table. Enable an adjustment only for the countries, ages, life-table choices, and factor combinations covered by its calibration.
-- Show the estimate as a median with a 10th to 90th percentile range, with its sources and method, and as a count of days that decreases each day. There is no date of death and no timer to the second.
+- Show the estimate as a median with a 10th to 90th percentile range, with its sources and method, and as a day count based on the estimate at profile creation or revision. The count decreases by one each calendar day until zero. There is no date of death and no timer to the second.
 - Extend the earning-time equivalent: show the work time of a purchase or period cost as a share of the estimated remaining life time.
 - Show a cost below 0.01% of remaining life as work time only.
 - Add the rate between money and work time in both directions, with a converter.

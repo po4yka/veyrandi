@@ -27,7 +27,7 @@
 - [ ] 3.6 Add the financial independence delay engine. Check each delay scenario, including a cost that crosses the target, a reachable negative-return target, an unreachable target, and invalid inputs before or after a recurring cost.
 - [ ] 3.7 Add healthy years as task 2.7 decides. Check: a Swift Testing case for "Healthy years" passes.
 
-- [ ] 3.8 Add the day counter with the 1 July birth date and the day-of-life unit of 24 work hours. Check: Swift Testing cases for "Remaining-time counter" (14,610 and 14,609) and for the period total of 10 days pass.
+- [ ] 3.8 Add the day counter, its saved calculation date, zone and data version, and the day-of-life unit of 24 work hours. Check the next day, a birthday after relaunch, profile and data revisions, a daylight-saving transition, and zero under "Remaining-time counter". Verify the period total of 10 days.
 
 ## 4. Profile and privacy boundary
 
