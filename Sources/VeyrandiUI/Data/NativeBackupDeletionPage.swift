@@ -26,14 +26,15 @@
         }
 
         var body: some View {
-            List {
+            LumenList {
                 ForEach(session.backups) { backup in
                     Button {
                         select(.managed(backup))
                     } label: {
                         VStack(alignment: .leading) {
                             Text(backup.createdAt, format: .dateTime.year().month().day().hour().minute())
-                            Text(verbatim: backup.url.lastPathComponent).font(.footnote).foregroundStyle(.secondary)
+                            Text(verbatim: backup.url.lastPathComponent).font(.footnote)
+                                .foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .accessibilityIdentifier("native.backup.delete.managed")

@@ -122,14 +122,16 @@
         @Environment(\.dismiss) private var dismiss
 
         var body: some View {
-            List(candidates, id: \.id) { event in
-                Button {
-                    select(event)
-                    dismiss()
-                } label: {
-                    NativeTransactionRow(event: event)
+            LumenList {
+                ForEach(candidates, id: \.id) { event in
+                    Button {
+                        select(event)
+                        dismiss()
+                    } label: {
+                        NativeTransactionRow(event: event)
+                    }
+                    .accessibilityIdentifier("native.record.refund.choice.\(event.id.rawValue)")
                 }
-                .accessibilityIdentifier("native.record.refund.choice.\(event.id.rawValue)")
             }
             .navigationTitle(Text.shell("Add purchase"))
         }
