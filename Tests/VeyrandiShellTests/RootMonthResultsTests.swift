@@ -111,6 +111,22 @@
             #expect(try captions[book.month(3)] == nil)
         }
 
+        @Test("A long history keeps equal month numbers in different years separate")
+        func sparseHistory() throws {
+            let book = try MonthBook()
+            let input = try book.input(events: [book.event(.expense, "12", month: 7)])
+            var month = NativeStoryMonth(containing: input.today)
+            var months = [month]
+            for _ in 1..<120 {
+                month = try month.previous()
+                months.append(month)
+            }
+            let history = RootMonthResults.Input(
+                read: input.read, reportingCurrency: input.reportingCurrency, rates: input.rates,
+                today: input.today, months: months, locale: input.locale)
+            #expect(try history.captions() == [book.month(7): "\u{2212}€12.00"])
+        }
+
         @Test("A month after today has no result, also with a record in it")
         func futureMonth() throws {
             let book = try MonthBook()
