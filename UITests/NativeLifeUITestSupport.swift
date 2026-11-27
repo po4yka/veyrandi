@@ -20,9 +20,10 @@ extension XCTestCase {
     func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
         for step in 0..<16 {
             if element.exists, element.isHittable {
+                guard inSheet else { return }
                 let keyboard = app.keyboards.firstMatch
                 let limit = keyboard.exists ? keyboard.frame.minY - 88 : .infinity
-                if !inSheet || element.frame.maxY <= limit { return }
+                if element.frame.maxY <= limit { return }
                 let window = app.windows.firstMatch
                 let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                     CGVector(dx: window.frame.midX, dy: max(limit - 140, window.frame.minY + 200)))
