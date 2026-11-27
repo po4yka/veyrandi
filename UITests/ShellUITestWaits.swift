@@ -91,7 +91,10 @@ extension XCTestCase {
     @discardableResult
     func revealRootTop(in app: XCUIApplication) -> XCUIElement {
         let avatar = app.shellElement("shell.toolbar.avatar")
-        for _ in 0..<12 where !avatar.waitForExistence(timeout: 1) { app.swipeDown() }
+        for _ in 0..<12 {
+            guard !avatar.waitForExistence(timeout: 1) else { break }
+            app.swipeDown()
+        }
         return avatar
     }
 
