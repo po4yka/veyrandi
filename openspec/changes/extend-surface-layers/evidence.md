@@ -635,3 +635,103 @@ measurement of `NativeRootAccessBanner`, the identifiers, and the project rules 
 - The disabled Apply action (no included change) and the composer while a request runs have no capture. The
   rendering cost of glass on the bars (design.md, risks) was not measured. No iPad capture.
 
+## Slice 7: iPad (2026-11-27)
+
+Revision: branch `claude/magical-hofstadter-ddf13a`, two code commits on `1a41decfc` (`28cf7b54f` the light,
+`ce4a175ef` the undo banner). Dedicated Simulators, created for this slice and deleted after it: iPad Pro
+11-inch (M5), iOS 27.0 (24A434), and iPhone 17, iOS 27.0, for the iPhone comparison. All data in the captures
+is synthetic (the example book, and a test store with one synthetic account and record).
+
+### Before the change
+
+Captured with an app built from `1a41decfc`. On the record panes of Transactions (`TransactionsPanesView`):
+
+- The list column and the detail pane each drew their own light (`LumenPageBackdrop` of the root and of the
+  record page), so the light broke at the column divider.
+- A white band (y 0 to 96 pt in portrait) was under the tab bar, above the split view.
+- With no selection, the detail pane was white.
+- The undo banner covered the access banner and its OK: the access banner at y 1140 to 1182 (x 16 to 304), the
+  Undo and Close buttons of the undo banner at y 1134 to 1178.
+
+### The change
+
+- `LumenPageBackdrop` reads a new environment value, `lumenLightBehind`. When it is set, the page draws no light
+  and no page color, and it clears the `.navigation` and `.navigationSplitView` container backgrounds.
+- `lumenSplitPage()` draws one neutral light behind the whole split view and sets `lumenLightBehind` for its
+  columns. `TransactionsPanesView` uses it, and puts `lumenPage()` on the root of the pane, so the empty pane
+  is on the light.
+- Separate commit: `TransactionsPanesView` measures the undo banner and sets `nativeRecordUndoBannerHeight`, as
+  `DestinationStack` does. No file of the root chrome or of the period row changed.
+
+### Captures
+
+`axe screenshot` after `axe settings set`; landscape through the Simulator control. Folder: `ipad-light/cap/`
+in the shared notes folder of the session group; captures before the change are in `ipad-light/base/`. Each
+capture was inspected.
+
+| Capture | Result |
+| --- | --- |
+| `sheet-appearance.png` (portrait record panes: light, dark, Reduce Transparency, Increase Contrast, Increase Contrast in dark appearance) | One light from the top of the window through both columns. No white band. The content of both columns is on the veil |
+| `pad-portrait-light-emptypane.png`, `pad-portrait-light-banners.png` | The empty pane is on the same light. The access banner at y 1080 to 1122, the undo banner from y 1130: no overlap |
+| `sheet-landscape.png` | Landscape with the navigation sidebar shown and hidden. The sidebar is system glass and its rows have no veil |
+| `pad-landscape-reducemotion-*.png` | With Reduce Motion, two frames 3 s apart are the same (the loop does not run). Sidebar shown and hidden: the light has the same color at the same window points, so it does not jump |
+| `rm-scroll-0.png`, `rm-scroll-1.png` | With Reduce Motion, the list scrolled: the light behind the pane does not change (2 levels or less) |
+| `sheet-narrow.png` | A narrow window (Windowed Apps, compact width) shows the iPhone surfaces: the tab bar, the list on the veil, one light |
+| `sheet-phone-before-after.png` | iPhone 17, the Transactions root and the record page before and after: the same layout and surfaces |
+| `sheet-trash-compare.png`, `base/sheet-trash-pad-base.png` | The Move to Trash sheet, opened from the pane, before and after: the same sheet color (248, 248, 247) |
+
+### Open item: the glass of the list column
+
+`NavigationSplitView` on iOS 27 puts a system glass panel behind the list column. LLDB on the running app shows
+a `_UIMultiLayer` with a `CASDFLayer` and a `CABackdropLayer` of 320 × 1114 pt in the column view of UIKit, not
+in SwiftUI content. `UIKitSplitViewController.primaryBackgroundStyle` is 1 (sidebar); a change at runtime to 0
+does not hold, and `.listStyle(.insetGrouped)` on the list column does not remove the panel.
+
+The panel makes a step at the column divider. Measured as the largest difference of one color channel across
+the divider, from y 125 to 1200 pt in portrait: 15 in light, 29 in dark, 11 with Reduce Transparency, 13 with
+Increase Contrast, 39 with Increase Contrast in dark appearance. With the panel layers hidden at runtime (LLDB,
+test only), the step is 3 or less. So the panel is the only edge between the columns. Removing it needs a
+replacement of the native split view with a custom two-pane layout, or the owner accepts the system glass of
+the list column. Task 7.1 stays open for this item.
+
+### Checks
+
+| Command | Exit code | Result |
+| --- | --- | --- |
+| `./tools/build.sh` (final code) | 0 | The Simulator build passed |
+| `./tools/lint.sh` (before and after the merge of `refs/heads/main`) | 2 | One finding, not of this slice: `Sources/VeyrandiUI/AI/NativeAISettings.swift` has 401 lines (`file_length`); the file is the same on `refs/heads/main` |
+| `./tools/analyze.sh --changed-since refs/heads/main` | 0 | "Unsigned test build and Swift semantic analysis passed" (2 files) |
+| `./tools/test-ios.sh ipad`, run 1 (before the merge) | 1 | 10 of 16 passed. The 6 failures ran in an app window of 834 × 1210 pt at x 1 in portrait and of 964 × 834 pt in landscape, which the window resize of the narrow-window capture left in SpringBoard ("The launch animation must end before geometry checks"; ""Manual" must lie inside the window … in (124.0, 0.0, 964.0, 834.0)"). The Simulator was erased after this run |
+| `./tools/test-ios.sh ipad`, run 2 (merged tree, erased Simulator) | 137 | The 45-minute limit of the build slot stopped the run. 6 cases passed; `ShellAddInkTests/testAddInkInDarkAppearance` and `testAddInkInLightAppearance` failed because the Settings app did not start on the new Simulator ("Failed to activate application 'com.apple.Preferences'") |
+| `./tools/test-ios.sh ui` with the 4 cases that had no pass on the merged tree and the 2 Add ink cases (merged tree) | 0 | 6 of 6 passed |
+| `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | Valid |
+| `npm run spec:check` | 0 | Passed |
+
+Each of the 16 cases of the `ipad` lane passed on this code: 12 on the merged tree, and
+`ShellIPadWorkspaceTests` (Trash, Overview columns, readable columns) and `ShellOrientationTests` in run 1. The
+merge changed no file of this slice. No test value and no test file changed.
+
+### Independent review
+
+One static review by the `reviewer` agent with the patch, the acceptance criteria, and the check results. No
+blocker. Findings:
+
+- The light now takes its top and its scroll from the split view, not from a column page (major, likely). The
+  captures above show that the light in the split view does not follow the scroll of a column, so a push or pop
+  in the pane cannot move it. The strong part of the light now starts under the tab bar of the window and not
+  under the bars of the list column. Not changed: one light for two columns that scroll on their own cannot
+  follow both; the owner can decide otherwise.
+- `lumenLightBehind` also reaches sheets that open from the panes (minor). The Move to Trash sheet has the same
+  color before and after. Not changed.
+- DESIGN.md section 10 says that each page has its own light that moves with the page; in the split view a page
+  of the pane has no light of its own. For group 8 (documents).
+
+The review found no defect in the loop pause, the Reduce Motion behavior, the mood, the undo banner height, the
+empty pane, the iPhone and compact paths, or the project rules.
+
+### Limits of this slice
+
+- The example book has no linked records, so no page was pushed inside the pane. The pages of the pane draw no
+  light, and the light of the split view did not change with a scroll; a push in the pane was not captured.
+- The transition of the sidebar was not captured frame by frame; only the end states were compared.
+- Only one iPad model (11-inch) was used. The 13-inch iPad and Stage Manager were not checked.
