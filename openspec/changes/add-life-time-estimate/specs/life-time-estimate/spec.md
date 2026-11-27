@@ -117,12 +117,22 @@ Each bundled table SHALL give a death probability for each single age from 0 to 
 
 ### Requirement: Verified risk coefficients
 
-The app SHALL adjust the baseline only with factors whose coefficient was read in the primary publication and is recorded with its citation, study population, and reference group.
+A model SHALL have a primary citation, study population, reference group, and evidence that its bounded adjustments reproduce observed absolute risk for its table population and covered factor combinations. A reference-group hazard ratio alone SHALL NOT enable a factor.
 
 #### Scenario: Coefficient without a verified source
 
 - **WHEN** a factor has no coefficient that was read in its primary publication
 - **THEN** the profile does not offer that factor
+
+#### Scenario: Relative risk without calibration
+
+- **WHEN** the only evidence for a factor is a published hazard ratio of 2 against a reference group
+- **THEN** the profile does not offer the factor, and the estimate uses the population median and range
+
+#### Scenario: Unvalidated combination
+
+- **WHEN** the person states two factors and the table has only single-factor calibrations for that age
+- **THEN** the engine uses the population probability and the detail identifies that age as unadjusted
 
 #### Scenario: Coefficient record without a citation
 
@@ -131,7 +141,7 @@ The app SHALL adjust the baseline only with factors whose coefficient was read i
 
 ### Requirement: Coefficient applicability
 
-Each coefficient SHALL record the countries, the life-table choice, and the age range to which it applies. The app SHALL apply a coefficient only to a profile whose country and life-table choice are in that record, and only at ages inside that range. At an age outside the range the factor SHALL have the multiplier 1. The app SHALL NOT apply a coefficient from one study population to a country that its record does not list.
+A model SHALL match the country, life-table choice, table version, age, and combination of stated levels. The profile SHALL offer only levels with verified calibration for its population. At ages without a matching model the app SHALL use the population probability and state this in the detail.
 
 #### Scenario: Factor with no coefficient for the country
 
@@ -146,7 +156,7 @@ Each coefficient SHALL record the countries, the life-table choice, and the age 
 
 ### Requirement: Risk adjustment calculation
 
-For each age the adjusted death probability SHALL be `1 - (1 - q)^m`, where `q` is the baseline death probability and `m` is the product of the multipliers of the stated factors. A factor with the value "not stated" SHALL have the multiplier 1. The app SHALL limit `m` to the range 0.5 to 5. The same profile and the same table SHALL always give the same result.
+For each age use the adjusted probability `1 - (1 - q)^m`, where `q` is the population probability. The multiplier SHALL be the matched model’s ratio of group to population cumulative hazard, limited to 0.5 to 5. With no stated factor or no matching model the multiplier SHALL be 1.
 
 #### Scenario: No stated factor
 
@@ -156,23 +166,23 @@ For each age the adjusted death probability SHALL be `1 - (1 - q)^m`, where `q` 
 
 #### Scenario: One stated factor
 
-- **WHEN** the baseline death probability at an age is 0.010 and the only stated factor has the multiplier 2
+- **WHEN** the baseline death probability at an age is 0.010 and the calibrated group-to-population multiplier for the only stated factor is 2
 - **THEN** the adjusted death probability at that age is 0.0199
 
 #### Scenario: Multiplier above the limit
 
-- **WHEN** the product of the stated multipliers is 6
+- **WHEN** the matching model gives a multiplier of 6 and its calibration covers the upper limit
 - **THEN** the calculation uses 5
 - **AND** the estimate detail states that the limit was applied
 
 #### Scenario: Multiplier below the limit
 
-- **WHEN** the product of the stated multipliers is 0.4
+- **WHEN** the matching model gives a multiplier of 0.4 and its calibration covers the lower limit
 - **THEN** the calculation uses 0.5
 
 ### Requirement: Estimate shown as a group range
 
-The app SHALL show the remaining life time as a median with a range from the 10th to the 90th percentile of the adjusted table, in whole years. The app SHALL state that the result describes a group of people with the same inputs and is not a forecast for one person. The app SHALL NOT show a date of death or a single year of death. The estimate detail SHALL show each input, each source with its reference year, the method, and a statement that the estimate is not medical advice.
+The app SHALL show a median and the 10th and 90th percentiles in whole years. The label SHALL name the population and identify any adjustments used. The detail SHALL list each input, the sources and years, the method, and a statement that this group estimate is not medical advice or a personal forecast. The app SHALL NOT show a date or single year of death.
 
 #### Scenario: Show the estimate
 

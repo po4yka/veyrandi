@@ -51,17 +51,17 @@ Calculation:
 
 Alternative: a Gompertz shortcut ("hazard ratio 2 is about 7.7 years of age"). Rejected, because the table rebuild is exact, small, and does not need a fitted slope for each country.
 
-### 3. Multipliers are relative to a reference group, and the bias is stated
+### 3. Adjust only with a model calibrated to the population table
 
-Published hazard ratios compare with a low-risk reference group, and the baseline table describes the whole population. An exact correction divides each multiplier by the population mean relative hazard, which needs prevalence data for each country, age, and sex. That data is not verified. The first slice applies the published multiplier and states in the estimate detail that the baseline is a population average, so the result for a person with no risk factor is too low and the result for a person with a risk factor is too low by a larger amount. The limit on `m` bounds the error.
+A published ratio against a reference group cannot directly scale a whole-population hazard. Use a model only when the source supports absolute all-cause risk for the stated combination of factors and the target table population. Record the table version, country, sex choice, ages, factor levels, calibration method, and validation against observed absolute risk in those groups, including the effect of the 0.5 to 5 limits. A combined-sex table needs its own calibration.
 
-Alternative: rescale with prevalence data. Deferred until a source with approved terms exists.
+For each covered age use the validated group-to-population cumulative hazard ratio. If no model covers the stated combination at an age, use the table probability at that age and identify the baseline ages in the detail. With no calibrated model the median, range, share, and counter all use the population table. No calibration for the proposed country tables has been verified.
 
-### 4. Smoking and body mass are enabled first
+### 4. Smoking and body mass are candidate inputs
 
-Smoking status (never, former, current) and body-mass band use the hazard ratios that were read in the primary abstracts. The former-smoker multiplier needs the Jha full text; until it is read, the profile offers only "never" and "current". The alcohol band stays in the profile requirement, but its coefficient set is empty until an all-cause hazard ratio for each band is read in Wood et al. An empty set means the profile does not offer the factor, as the spec requires.
+Smoking and body-mass studies supply candidate factors. The former-smoker and alcohol bands also need verification in the full papers. Offer a level only when its coefficient source and applicable calibration are both available.
 
-The coefficient set is a bundled data file, not code. Each row has: factor, level, multiplier, citation, study population, reference group, and the date the source was read.
+The bundled model records the primary publication, study population, reference group, and read date with the calibration record in decision 3.
 
 ### 5. Tables are a bundled compact resource with a terms record
 
@@ -92,11 +92,11 @@ Table completion: the WPP single-age table ends with the open class 100+. From a
 
 The verified figures show that one coefficient set cannot serve all countries:
 
-- Smoking, current against never: about 2.8 to 3.0 in the United States (Jha et al., NEJM 2013) and 2.76 in UK women (Pirie et al., Lancet 2013). These agree, so one row serves the United States, the EU, and the UK for ages 25 to 79. For ages 60 and over the CHANCES consortium reports about 2.
+- Smoking, current against never: the reported ratios are about 2.8 to 3.0 in the United States (Jha et al., NEJM 2013) and 2.76 in UK women (Pirie et al., Lancet 2013). For ages 60 and over the CHANCES consortium reports about 2. Each target table requires its own calibration evidence.
 - Smoking in India: 1.7 for men and 2.0 for women at ages 30 to 69 (Jha et al., NEJM 2008). Smoking in China: 1.65 for urban men and 1.22 for rural men (Chen et al., Lancet 2015).
 - Body mass: in Europe the hazard rises above 25 (Global BMI Mortality Collaboration, Lancet 2016). In Indian cohorts underweight carries the excess and a high body mass shows no excess (Pednekar et al., Int J Epidemiol 2008; Zheng et al., NEJM 2011). A rule that raises the hazard above 25 would contradict the Indian data.
 
-Each coefficient row therefore records its country set, its sex, and its age range, and the engine applies it only inside all three. The first coefficient sets:
+Candidate sources for regional calibration follow. Decision 3 governs every enabled model.
 
 - United States, EU-27, United Kingdom: smoking and body-mass rows from Jha 2013, Pirie 2013, and the Global BMI Mortality Collaboration.
 - India: smoking rows from Jha et al., NEJM 2008 (ages 30 to 69, by sex) and body-mass rows from Pednekar et al. 2008 (underweight bands; no excess above 25).
@@ -126,9 +126,9 @@ The profile file and the bundled resources are new. The pre-release policy appli
 The owner selected physical activity and alcohol in addition to smoking and body mass.
 
 - Physical activity: rows from Arem et al. (JAMA Intern Med 2015; pooled cohorts from the United States and Europe) for the United States, the EU-27, and the United Kingdom. The bands are multiples of the recommended minimum of activity. The figures were read in the abstract; task 2.1 records each band.
-- Alcohol: Wood et al. (Lancet 2018) gives years lost at age 40 for each band, and the abstract gives no all-cause hazard ratio for each band. The factor stays off until task 2.1 reads the full text.
+- Alcohol: Wood et al. (Lancet 2018) gives years lost at age 40 for each band. Task 2.1 checks the full text. Decision 3 applies even if the paper gives a relative hazard.
 
-Physical activity and body mass are related, so their product can count one effect twice. The limit on `m` (0.5 to 5, selected by the owner) bounds this.
+Physical activity and body mass can share effects. Use both only where the model validates that combination. Independent published ratios do not establish their joint effect.
 
 ### 10. Money and time rate
 
@@ -170,7 +170,7 @@ Evidence limits, from the research: no study tested a price shown as life time; 
 - [The licence notice was read in one WPP data file, not in the life table file itself] → Task 2.4 reads the notice in the life table file before the table is bundled. CC BY 3.0 IGO requires attribution and a statement that the data were adapted.
 - [China: health data is sensitive personal information under PIPL Article 28, with separate consent (Article 29) and a prior impact assessment (Article 55); the App Store in mainland China requires an ICP filing number for some apps] → The risk factors stay off in China until these rules are reviewed; the baseline needs only country, birth year, and life-table choice. Whether a developer is a handler when data stays on the device is not settled by the sources.
 - [India: the Digital Personal Data Protection Act 2023 has no health category, and most of its Rules take effect about May 2027; the older rules that treat health information as sensitive stay in force until then] → Review before India support.
-- [Published multipliers on a population table bias the result downward] → Stated in the detail; limit on `m`; rescaling deferred.
+- [Reference-group ratios can distort population survival] → Use the population table until the target group has a validated calibration.
 - [Coefficients come from US and European cohorts] → The detail shows the study population of each coefficient.
 - [A small share such as 0.002% has little meaning for a small purchase] → Period totals give the larger, more useful values. The precision for a very small share is an open question; the spec has no display threshold until the owner decides.
 - [Review rejection under guideline 1.4.1] → Sources and method are in the app; no accuracy claim; not-medical-advice statement.
