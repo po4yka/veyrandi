@@ -9,7 +9,7 @@
 
 ## 3. Interface
 
-- [ ] 3.1 Add the financial independence delay inputs and result, and healthy years to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; a UI test shows each result with synthetic inputs.
+- [ ] 3.1 Add the financial independence delay inputs and result, and healthy years to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; UI tests show each result with synthetic inputs and check "Hide a known delay" on both screens.
 - [ ] 3.2 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
 - [ ] 3.3 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.
 

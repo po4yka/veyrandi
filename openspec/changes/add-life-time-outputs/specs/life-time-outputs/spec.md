@@ -2,12 +2,17 @@
 
 ### Requirement: Opt-in widget and reminder
 
-Each enabled widget or reminder SHALL show the available counter and period work-time total. Each SHALL have a separate opt-in, off by default, that explains these values can appear on a lock screen or paired device. The widget SHALL mark them privacy sensitive. The app SHALL schedule the reminder locally and send no life-time data to a server.
+Each enabled widget or reminder SHALL show the available counter and period work-time total. Each SHALL have a separate opt-in, off by default, that explains these values can appear on a lock screen or paired device. Each output SHALL follow its own setting when the person hides or restores the day count in Personal facts. The widget SHALL mark them privacy sensitive. The app SHALL schedule the reminder locally and send no life-time data to a server.
 
 #### Scenario: Enable only the widget
 
 - **WHEN** the person enables only the widget with an available counter and period total
 - **THEN** the widget shows both values for its timeline date and the app schedules no reminder
+
+#### Scenario: Hide the day count in Personal facts
+
+- **WHEN** the widget is on, the reminder is off, and the person hides the day count in Personal facts and relaunches the app
+- **THEN** the widget still shows the counter and no reminder is scheduled
 
 #### Scenario: Widget before opt-in
 

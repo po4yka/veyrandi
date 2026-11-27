@@ -33,7 +33,7 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 - **WHEN** a person deletes the life-time profile
 - **THEN** the app removes the profile and its in-app estimate
-- **AND** no in-app screen shows a life-time estimate or a life-time share and both system outputs are revoked
+- **AND** no in-app screen shows a life-time estimate or a life-time share
 
 ### Requirement: Optional profile inputs
 
@@ -217,6 +217,11 @@ When the earning-time equivalent of a cost is available and the estimate is avai
 - **THEN** the work time is 4,383 hours
 - **AND** the life-time share is shown as 1.0% to 1.7%
 
+#### Scenario: Hide a share
+
+- **WHEN** a cost has a calculated life-time share and the person turns on Hide amounts
+- **THEN** neither the display nor VoiceOver reveals the work time or the percentage
+
 #### Scenario: Linked refund
 
 - **WHEN** a linked refund changes the net cost
@@ -280,13 +285,12 @@ The day count SHALL start from the median at the first available estimate, and r
 
 ### Requirement: Day count in Personal facts
 
-Personal facts SHALL show the day count by default when a new profile has an estimate. Its switch SHALL hide the count there and keep the profile, the group estimate and the cost share. The device SHALL retain this choice across launches. The switch SHALL leave widget and reminder settings independent.
+Personal facts SHALL show the day count by default when a new profile has an estimate. Its switch SHALL hide the count there and keep the profile, the group estimate and the cost share. The device SHALL retain this choice across launches.
 
 #### Scenario: Hide and restore the day count
 
 - **WHEN** a person hides the count in Personal facts, closes the app and opens it the next day
 - **THEN** the count is absent from the screen and VoiceOver, and the group estimate and cost share are available
-- **AND** the widget and reminder each follow their own setting
 - **AND** turning the switch on shows the count for today from the original calculation date
 
 ### Requirement: Day-count block on Overview

@@ -22,9 +22,9 @@ When the display unit is life time, the category report SHALL show the same cate
 
 ### Requirement: Life time in the month review
 
-When the default earning basis is available, the month review story SHALL have one page that states the life time of the costs of that month. The page SHALL follow the story rules: it opens only on a person's action and it states its period.
+When the default earning basis is available, the month review story SHALL have one page that states the life time of the costs of that month. The page SHALL follow the story rules: it opens only on a person's action and it states its period. The reflection question SHALL follow the life time of the month.
 
 #### Scenario: Month page
 
 - **WHEN** the costs of the reviewed month are 4,800 and the earning basis is 20 for each eligible hour
-- **THEN** the page states 10 days of life for that month
+- **THEN** the page states 10 days of life for that month and then asks whether the time was worth it

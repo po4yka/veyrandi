@@ -174,13 +174,12 @@ With Reduce Motion the values and the light SHALL change with a cross-fade and n
 
 ### Requirement: Hide amounts in life-time views
 
-Hide amounts SHALL take priority over every financial display rule in this change. Before rendering a screen, preview or accessibility element, the app SHALL suppress work hours and days, period totals, cost shares, money and time rates, conversion results, and financial independence figures. The active amount field SHALL use the existing entry privacy rule. The underlying calculation SHALL retain its inputs.
+Hide amounts SHALL take priority over every financial display rule in this change. Before rendering a screen, preview or accessibility element, the app SHALL suppress work hours and days, period totals, money and time rates, and conversion results. The active amount field SHALL use the existing entry privacy rule. The underlying calculation SHALL retain its inputs.
 
 #### Scenario: Hidden purchase with a known hourly rate
 
 - **WHEN** a cost is 120, the earning basis is 20 per hour, and the person turns on Hide amounts
-- **THEN** no cost row, detail, period summary, or planned-cost check displays or speaks the six hours or any equivalent in days or percent
-- **AND** this protection applies with or without a life-time profile
+- **THEN** no cost row, detail, period summary, or planned-cost check displays or speaks the six hours or any equivalent in days
 
 #### Scenario: Reveal the period total
 
@@ -199,7 +198,12 @@ When a person checks a planned cost and the earning basis is available, the app 
 
 ### Requirement: Reflection question
 
-The app SHALL show one question that asks whether the time was worth it only in these places: the period total on Overview, the life-time page of the month review, and the detail of a cost of more than one day of life. The question SHALL follow its visible life-time value. Hide amounts SHALL suppress the question, its layout space and its accessibility element in both display units. The app SHALL show no such question in the purchase check, in a widget, or in a reminder.
+The app SHALL show one question that asks whether the time was worth it after the period total on Overview and in the detail of a cost of more than one day of life. The question SHALL follow its visible time value. Hide amounts SHALL suppress the question, its layout space and its accessibility element in both display units. The only other surface permitted to show it is the life-time page provided by the life-time-reports capability.
+
+#### Scenario: Review the Overview total
+
+- **WHEN** a person views the visible period total in life time on Overview
+- **THEN** the reflection question follows that total
 
 #### Scenario: Cost of more than one day
 

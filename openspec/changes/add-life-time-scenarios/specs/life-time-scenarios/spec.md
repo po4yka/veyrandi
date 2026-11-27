@@ -4,6 +4,11 @@
 
 The app SHALL show how long a cost delays financial independence when the person has entered the yearly spending, the yearly saving, the current savings, the withdrawal rate, and the real yearly return. The target SHALL be the yearly spending divided by the withdrawal rate. The delay SHALL be the time to reach the target with the cost minus the time without it. Each scenario at or above its target SHALL have a time of zero. The result SHALL show each assumption next to it.
 
+#### Scenario: Hide a known delay
+
+- **WHEN** a person has a calculated delay and turns on Hide amounts
+- **THEN** the purchase check and Personal facts suppress the delay and its financial inputs in both visible and spoken results
+
 #### Scenario: One-time cost with zero real return
 
 - **WHEN** the yearly spending is 24,000, the withdrawal rate is 4%, the current savings are 100,000, the yearly saving is 20,000, the real return is 0%, and a one-time cost is 2,000
