@@ -40,7 +40,7 @@
 - [ ] 5.1 Add the profile form and the estimate with its detail to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; String Catalog entries for both languages; the UI test for create and delete passes on the dedicated Simulator.
 - [ ] 5.1a Add the optional minimal-profile step to the first-launch flow in `App/NativeFirstLaunchView.swift`. Check: UI tests for "Skip the offer" and "Accept the offer" pass on the dedicated Simulator.
 - [ ] 5.1b Add the money and time rate, the financial independence delay inputs and result, and healthy years to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; a UI test shows each result with synthetic inputs.
-- [ ] 5.2 Show the life-time share where the earning-time equivalent appears. Check: a UI test with a synthetic profile shows the range; with no profile the screen is equal to the current reference.
+- [ ] 5.2 Show the life-time share where the earning-time equivalent appears. Check: a UI test with a synthetic profile shows the range; with no profile and visible amounts, a cost of 120 at 20 per eligible hour shows 6 hours of life and no remaining-life estimate, counter, or percentage.
 - [ ] 5.3 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
 - [ ] 5.4 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.
 

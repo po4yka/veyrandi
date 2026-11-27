@@ -6,9 +6,10 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 #### Scenario: No profile
 
-- **WHEN** a person uses the app and has no life-time profile
-- **THEN** no screen shows a life-time estimate or a life-time share
-- **AND** each earning-time and saving-time equivalent shows the same result as before this change
+- **WHEN** a person has no life-time profile, amounts are visible, and a cost of 120 has an earning basis of 20 per eligible hour
+- **THEN** the cost shows 6 hours of life
+- **AND** the remaining-life estimate, counter, and percentage are absent
+- **AND** existing earning-time and saving-time calculations retain their numeric results
 
 #### Scenario: Create a minimal profile
 

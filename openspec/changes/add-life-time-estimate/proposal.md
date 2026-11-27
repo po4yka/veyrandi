@@ -23,7 +23,7 @@ The research for this change (2026-11-27; the reports stay local, as `.gitignore
 
 Acceptance criteria:
 
-- With no profile, each existing screen and calculation behaves as it does today.
+- With no profile, earning-time and saving-time calculations keep their values. When amounts are visible and the earning basis is available, costs show the work-time equivalent. The remaining-life estimate, counter and percentage require a profile.
 - A person can create, change, and delete the profile, and deletion removes each derived estimate.
 - The same profile and table always give the same estimate, and a multiplier of 1 gives the baseline table result.
 - A purchase with an available earning basis and an available estimate shows its work time and its share of remaining life as a range.
