@@ -28,7 +28,7 @@ Acceptance criteria:
 - The same profile and table always give the same estimate, and a multiplier of 1 gives the baseline table result.
 - A purchase with an available earning basis and an available estimate shows its work time and its share of remaining life as a range.
 - No text states or implies that a purchase changes the length of life.
-- A cost of 120 at 20 for each hour reads as 6 hours of the person's life.
+- With amounts visible, a cost of 120 at 20 for each hour reads as 6 hours of the person's life. Hide amounts also hides financial equivalents from the screen and VoiceOver.
 
 Out of scope for this change:
 

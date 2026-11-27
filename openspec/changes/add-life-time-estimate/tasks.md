@@ -44,7 +44,7 @@
 - [ ] 5.3 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
 - [ ] 5.4 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.
 
-- [ ] 5.5 Show the life time in each cost row and detail and in each period summary, with the wording of "Life-time wording", in English and Russian. Check: UI tests for "Life time in cost views"; `.agents/skills/ux-writing` review of both languages; the screen text test in `DESIGN.md` section 1.
+- [ ] 5.5 Show the life time in each cost row and detail and in each period summary, with the wording of "Life-time wording", in English and Russian. Check: UI tests for "Life time in cost views" and "Hide amounts in life-time views" cover visible and spoken values, including planned costs, rates and delay results; `.agents/skills/ux-writing` review of both languages; the screen text test in `DESIGN.md` section 1.
 - [ ] 5.6 Add the reflection question to the purchase check (F-260). Check: a UI test for "Check a planned cost" passes; continue and cancel need no further step.
 - [ ] 5.7 Add the counter to the Personal facts hub and the opt-in widget. Check: tests cover each switch independently, the opt-in disclosure, protected rendering, the accessibility label, snapshot removal and a timeline reload.
 - [ ] 5.8 Add the opt-in local reminder. Update the design rules for this reminder and widget. Check: inspect two weekly delivery dates, refresh after a change, and removal of owned pending and delivered notifications on opt-out, Hide amounts, app lock and profile deletion.

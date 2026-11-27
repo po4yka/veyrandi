@@ -312,6 +312,21 @@ When the earning basis is available, the app SHALL show the life time spent next
 - **WHEN** the earning basis is unavailable
 - **THEN** the cost row shows the amount with no life time
 
+### Requirement: Hide amounts in life-time views
+
+Hide amounts SHALL take priority over every financial display rule in this change. Before rendering a screen, preview or accessibility element, the app SHALL suppress work hours and days, period totals, cost shares, money and time rates, conversion results, and financial independence figures. The active amount field SHALL use the existing entry privacy rule. The underlying calculation SHALL retain its inputs.
+
+#### Scenario: Hidden purchase with a known hourly rate
+
+- **WHEN** a cost is 120, the earning basis is 20 per hour, and the person turns on Hide amounts
+- **THEN** no cost row, detail, period summary, or planned-cost check displays or speaks the six hours or any equivalent in days or percent
+- **AND** this protection applies with or without a life-time profile
+
+#### Scenario: Reveal the period total
+
+- **WHEN** the person shows amounts again for a period with costs of 4,800 and an earning basis of 20 per hour
+- **THEN** the summary displays and speaks 10 days for that period
+
 ### Requirement: Reflection before a planned cost
 
 When a person checks a planned cost and the earning basis is available, the app SHALL show the life time that the cost represents and one question that asks whether the cost is worth that time. The question SHALL NOT block the cost and SHALL NOT recommend a decision.
