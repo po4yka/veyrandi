@@ -68,7 +68,10 @@ final class ShellCollapsedTitleFitTests: XCTestCase {
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         let wordWidth = add.frame.width
         let avatar = app.shellElement("shell.toolbar.avatar")
-        for _ in 0..<6 where avatar.exists && avatar.isHittable { container.swipeUp(velocity: .slow) }
+        for _ in 0..<6 {
+            guard avatar.exists && avatar.isHittable else { break }
+            container.swipeUp(velocity: .slow)
+        }
         XCTAssertFalse(avatar.exists && avatar.isHittable, "The bar of \(root) must collapse.")
         return (add, wordWidth)
     }

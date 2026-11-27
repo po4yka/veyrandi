@@ -464,7 +464,10 @@ private extension XCTestCase {
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
         guard detail.exists else { return false }
         let summary = app.shellElement("native.transaction.summary")
-        for _ in 0..<8 where !summary.exists { detail.swipeUp() }
+        for _ in 0..<8 {
+            guard !summary.exists else { break }
+            detail.swipeUp()
+        }
         XCTAssertTrue(summary.exists)
         let opened = summary.staticTexts.allElementsBoundByIndex.map(\.label)
         XCTAssertEqual(opened.count, original.count, "Opening the matching record must retain all three facts.")

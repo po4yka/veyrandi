@@ -38,7 +38,10 @@ final class ShellEmptyStateTests: XCTestCase {
                 let message = app.staticTexts[title].firstMatch
                 let nativeScroll = app.collectionViews.matching(identifier: root.acceptedContentIdentifier).firstMatch
                 let scroll = nativeScroll.exists ? nativeScroll : nil
-                for _ in 0..<12 where !message.waitForExistence(timeout: 1) { dragTowardEnd(in: app) }
+                for _ in 0..<12 {
+                    guard !message.waitForExistence(timeout: 1) else { break }
+                    dragTowardEnd(in: app)
+                }
                 XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
                 XCTAssertEqual(message.label, title)
                 let titleViewport = try revealRootText(message, in: scroll, app: app)
