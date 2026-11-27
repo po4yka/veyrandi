@@ -111,8 +111,19 @@
         @State private var covered = false
         @State private var inSheet = false
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        @Environment(\.lumenLightBehind) private var lightBehind
 
         func body(content: Content) -> some View {
+            if lightBehind {
+                content.scrollContentBackground(.hidden)
+                    .containerBackground(.clear, for: .navigation)
+                    .containerBackground(.clear, for: .navigationSplitView)
+            } else {
+                lit(content)
+            }
+        }
+
+        @ViewBuilder private func lit(_ content: Content) -> some View {
             let animated = LumenLoop.runs(
                 onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet,
                 reduceMotion: reduceMotion, lowPower: lowPower)
@@ -206,9 +217,17 @@
         }
     }
 
+    extension EnvironmentValues {
+        @Entry var lumenLightBehind = false
+    }
+
     extension View {
         func lumenPage() -> some View {
             modifier(LumenPageBackdrop(mood: .neutral, fadesIn: true))
+        }
+
+        func lumenSplitPage() -> some View {
+            environment(\.lumenLightBehind, true).modifier(LumenPageBackdrop(mood: .neutral))
         }
 
         func lumenSheet() -> some View {
