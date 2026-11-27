@@ -52,6 +52,46 @@ def add_expense(executable, book, fifo):
     return env
 
 
+def grant_tests(plan, results, command, selection):
+    products = plan.resolve().parent
+    config = plistlib.loads(plan.read_bytes())
+    target = config["VeyrandiMacUITests"]
+    target["SystemAttachmentLifetime"] = "keepNever"
+    target["UserAttachmentLifetime"] = "keepNever"
+    target["PreferredScreenCaptureFormat"] = "screenshots"
+    target["EnvironmentVariables"]["VEYRANDI_PRIVATE_GRANT_TESTS"] = "1"
+    executable = Path(target["UITargetAppPath"].replace("__TESTROOT__", str(products))) / "Contents/MacOS/Veyrandi"
+    with tempfile.NamedTemporaryFile(dir=products, suffix=".xctestrun") as private_run, \
+            tempfile.TemporaryDirectory(prefix="veyrandi-grant-test-") as private_results:
+        plistlib.dump(config, private_run)
+        private_run.flush()
+        bundle = Path(private_results) / "grants.xcresult"
+        arguments = ["-xctestrun", private_run.name, "-only-testing:" + selection,
+                     "-collect-test-diagnostics", "never", "-resultBundlePath", str(bundle)]
+        granted = None
+        with subprocess.Popen(command + arguments, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as build:
+            for line in build.stdout:
+                print(re.sub(r"vyr_[a-zA-Z0-9_-]{43}", "[redacted]", line), end="", flush=True)
+                handoff = re.search(r"VEYRANDI_AGENT_HANDOFF book=([a-fA-F0-9-]+) fifo=(.+)", line)
+                if handoff:
+                    granted = add_expense(executable, handoff[1], handoff[2].strip())
+            status = build.wait()
+        if bundle.exists():
+            summary = json.loads(subprocess.check_output(
+                ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(bundle)]))
+            counts = {key: summary[key] for key in ("result", "passedTests", "failedTests", "skippedTests")}
+            (results / "grants.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
+        if status:
+            return status
+        if not granted:
+            raise RuntimeError("The test did not hand off a grant")
+        reply = request(executable, granted, "overview", {})
+        if reply.get("error", {}).get("data", {}).get("reason") != "token-revoked":
+            raise RuntimeError("The agent accepted the revoked grant")
+        print("The agent committed the expense and refused the revoked grant.")
+        return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("xctestrun", type=Path)
@@ -61,37 +101,11 @@ def main():
     destination = f"platform=macOS,arch={platform.machine()}"
     command = ["xcodebuild", "test-without-building", "-destination", destination,
                "-parallel-testing-enabled", "NO"]
-    grant_tests = "VeyrandiMacUITests/MacAgentAccessTests"
-    ledger = subprocess.run(command + ["-xctestrun", str(args.xctestrun), "-skip-testing:" + grant_tests,
+    selection = "VeyrandiMacUITests/MacAgentAccessTests"
+    ledger = subprocess.run(command + ["-xctestrun", str(args.xctestrun), "-skip-testing:" + selection,
                                         "-resultBundlePath", str(args.results / "ledger.xcresult")])
-    products = args.xctestrun.resolve().parent
-    config = plistlib.loads(args.xctestrun.read_bytes())
-    target = config["VeyrandiMacUITests"]
-    target["SystemAttachmentLifetime"] = "keepNever"
-    target["PreferredScreenCaptureFormat"] = "screenshots"
-    target["EnvironmentVariables"]["VEYRANDI_PRIVATE_GRANT_TESTS"] = "1"
-    executable = Path(target["UITargetAppPath"].replace("__TESTROOT__", str(products))) / "Contents/MacOS/Veyrandi"
-    with tempfile.NamedTemporaryFile(dir=products, suffix=".xctestrun") as private_run:
-        plistlib.dump(config, private_run)
-        private_run.flush()
-        command += ["-xctestrun", private_run.name, "-only-testing:" + grant_tests,
-                    "-resultBundlePath", str(args.results / "grants.xcresult")]
-        granted = None
-        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as build:
-            for line in build.stdout:
-                print(re.sub(r"vyr_[a-zA-Z0-9_-]{43}", "[redacted]", line), end="", flush=True)
-                handoff = re.search(r"VEYRANDI_AGENT_HANDOFF book=([a-fA-F0-9-]+) fifo=(.+)", line)
-                if handoff:
-                    granted = add_expense(executable, handoff[1], handoff[2].strip())
-            if build.wait():
-                raise SystemExit(build.returncode)
-        if not granted:
-            raise RuntimeError("The test did not hand off a grant")
-        reply = request(executable, granted, "overview", {})
-        if reply.get("error", {}).get("data", {}).get("reason") != "token-revoked":
-            raise RuntimeError("The agent accepted the revoked grant")
-        print("The agent committed the expense and refused the revoked grant.")
-    return ledger.returncode
+    grant_status = grant_tests(args.xctestrun, args.results, command, selection)
+    return ledger.returncode or grant_status
 
 
 if __name__ == "__main__":

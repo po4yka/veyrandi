@@ -164,8 +164,10 @@ A direct test action skips the grant tests to protect the token.
 
 The runner starts the app in agent mode outside the test sandbox. It reads the
 grant from a temporary owner-only FIFO, adds an expense, and checks that the
-app refuses the revoked grant. Only this test run discards automatic XCTest
-screenshots and recordings, including on failure. The handoff line holds the
+app refuses the revoked grant. The window tests keep their result bundle.
+The grant tests use a temporary result bundle because XCTest can attach a
+view hierarchy on failure. The runner saves only the test status and counts
+in `grants.json` and deletes the temporary bundle. The handoff line holds the
 book identifier and the FIFO path. To read the token in a shell client, use
 `IFS= read -r VEYRANDI_AGENT_TOKEN < "$fifo"` and export the variable.
 
