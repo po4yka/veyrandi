@@ -103,57 +103,57 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         let current = try load(context)
         let held = try held + Self.heldCommands(current.record?.rejectedCommands)
         if incoming.isEmpty && held.isEmpty { return .init(held: [], replayed: false) }
-        let local = try Self.syncCommands(current.book, orders: current.record?.orders)
-        if let merged = try mergeSnapshot(incoming, held: held, local: local, current: current, in: context) {
-            return merged
-        }
+        if let merged = try mergeSnapshot(incoming, held: held, current: current, in: context) { return merged }
+        let journal = current.book.journal
+        var orders = try Self.orders(current.record?.orders, journal: journal)
         let incoming = incoming.filter { !LedgerSyncSnapshot.isBlock($0) }
-        let known = Set(local.map(\.operationID))
-        guard (incoming + held).allSatisfy({ $0.order <= NativeSyncCommand.maximumOrder }) else {
-            throw NativeSyncError.damaged
-        }
-        try NativeSyncPayloadWire.requireConsistentReceipts(local: local, held: held, incoming: incoming)
-        let fresh = Self.unique(incoming.filter { !known.contains($0.operationID) }).sorted(
+        try Self.validateReceipts(incoming, held: held, in: current.book, orders: orders)
+        let fresh = Self.unique(incoming.filter { orders[$0.operationID] == nil }).sorted(
             by: NativeSyncCommand.precedes)
         guard !fresh.isEmpty else {
-            return .init(held: Self.unique(held.filter { !known.contains($0.operationID) }), replayed: false)
+            return .init(held: Self.unique(held.filter { orders[$0.operationID] == nil }), replayed: false)
         }
         let freshIDs = Set(fresh.map(\.operationID))
-        let retry = held.filter { !known.contains($0.operationID) && !freshIDs.contains($0.operationID) }
+        let retry = held.filter { orders[$0.operationID] == nil && !freshIDs.contains($0.operationID) }
+        let newest = orders.values.max() ?? 0
         let sortsLast =
-            local.max(by: NativeSyncCommand.precedes).map { NativeSyncCommand.precedes($0, fresh[0]) } ?? true
+            newest < fresh[0].order
+            || journal.allSatisfy { record in
+                guard let order = orders[record.operationID] else { return false }
+                return LedgerReplayEntry.local(record, order: order).position < fresh[0].position
+            }
         var appendable = sortsLast && retry.isEmpty
-        let tail = local.map(\.order).max() ?? 0
         var result: (book: LedgerBook, rejected: [UUID])
         if appendable {
-            result = try Self.apply(fresh, to: current.book, after: tail)
+            result = try Self.apply(fresh, to: current.book, after: newest)
         } else {
-            result = try Self.replay(local: local, adding: fresh + retry, current: current.book)
-            if sortsLast, try Self.apply(fresh, to: current.book, after: tail).book == result.book {
+            result = try Self.replay(orders: orders, adding: fresh + retry, current: current.book)
+            if sortsLast, try Self.apply(fresh, to: current.book, after: newest).book == result.book {
                 appendable = true
             }
         }
         let identity = current.identity ?? makeIdentity()
         if !appendable { identity.accessGeneration += 1 }
-        var orders = Dictionary(uniqueKeysWithValues: local.map { ($0.operationID, $0.order) })
         for command in fresh + retry { orders[command.operationID] = command.order }
-        let journal = Set(result.book.journal.map(\.command.identity.operationID))
-        let unresolved = Self.unresolved(result.rejected, in: local + fresh + retry)
+        let accepted = Set(result.book.journal.map(\.operationID))
+        let rejectedLocal = try Self.syncCommands(in: Set(result.rejected), book: current.book, orders: orders)
+        let unresolved = Self.unresolved(result.rejected, in: rejectedLocal + fresh + retry)
         try save(
-            result.book, replacing: current.book, orders: orders.filter { journal.contains($0.key) },
+            result.book, replacing: current.book, orders: orders.filter { accepted.contains($0.key) },
             record: current.record, held: unresolved,
             identity: identity, isNew: current.identity == nil, in: context)
         return .init(held: unresolved, replayed: !appendable)
     }
 
     nonisolated private func mergeSnapshot(
-        _ incoming: [NativeSyncCommand], held: [NativeSyncCommand], local: [NativeSyncCommand],
+        _ incoming: [NativeSyncCommand], held: [NativeSyncCommand],
         current: (book: LedgerBook, record: StoredLedgerHead?, identity: StoredLocalLedgerIdentity?),
         in context: ModelContext
     ) throws -> NativeSyncMerge? {
         let pending = incoming + held
         let snapshot = current.record?.syncSnapshot
         guard snapshot != nil || pending.contains(where: LedgerSyncSnapshot.isBlock) else { return nil }
+        let local = try Self.syncCommands(current.book, orders: current.record?.orders)
         guard let basis = try LedgerSyncSnapshot.basis(local: snapshot, incoming: pending, space: spaceID)
         else { return nil }
         if snapshot == nil, !Self.sameRecords(try Self.rebuild(local, spaceID: spaceID).book, current.book) {
@@ -202,6 +202,28 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
 }
 
 extension SwiftDataLedgerRepository {
+    private static func validateReceipts(
+        _ incoming: [NativeSyncCommand], held: [NativeSyncCommand], in book: LedgerBook, orders: [UUID: UInt64]
+    ) throws {
+        let pending = incoming + held
+        guard pending.allSatisfy({ $0.order <= NativeSyncCommand.maximumOrder }) else {
+            throw NativeSyncError.damaged
+        }
+        let overlap = Set(pending.lazy.map(\.operationID).filter { orders[$0] != nil })
+        let matching = try syncCommands(in: overlap, book: book, orders: orders)
+        try NativeSyncPayloadWire.requireConsistentReceipts(local: matching, held: held, incoming: incoming)
+    }
+
+    private static func syncCommands(in ids: Set<UUID>, book: LedgerBook, orders: [UUID: UInt64]) throws
+        -> [NativeSyncCommand]
+    {
+        guard !ids.isEmpty else { return [] }
+        return try book.journal.compactMap {
+            guard ids.contains($0.operationID) else { return nil }
+            return try syncCommand($0, units: book.units, orders: orders)
+        }
+    }
+
     private static func unresolved(_ ids: [UUID], in commands: [NativeSyncCommand]) -> [NativeSyncCommand] {
         let rejected = Set(ids)
         return unique(commands).filter { rejected.contains($0.operationID) }.sorted(by: NativeSyncCommand.precedes)
@@ -276,18 +298,55 @@ extension SwiftDataLedgerRepository {
         return (replay.book, replay.rejected)
     }
 
-    private static func replay(local: [NativeSyncCommand], adding incoming: [NativeSyncCommand], current: LedgerBook)
+    private static func replay(orders: [UUID: UInt64], adding incoming: [NativeSyncCommand], current: LedgerBook)
         throws -> (book: LedgerBook, rejected: [UUID])
     {
-        let original = local.sorted(by: NativeSyncCommand.precedes)
-        let merged = unique(original + incoming).sorted(by: NativeSyncCommand.precedes)
-        let common = zip(original, merged).prefix { $0.operationID == $1.operationID }.count
-        let prefix = try apply(Array(original.prefix(common)), to: LedgerBook(spaceID: current.spaceID), after: 0)
+        var local = try current.journal.map { record in
+            guard let order = orders[record.operationID] else { throw LedgerPersistenceError.invalidArchive }
+            return LedgerReplayEntry.local(record, order: order)
+        }
+        let ordered = !zip(local, local.dropFirst()).contains(where: { $1.position < $0.position })
+        if !ordered {
+            local.sort { $0.position < $1.position }
+        }
+        let added = unique(incoming).map(LedgerReplayEntry.remote)
+        guard let first = added.map(\.position).min() else { return (current, []) }
+        let common = local.firstIndex { first < $0.position } ?? local.endIndex
+        let suffix = (local[common...] + added).sorted { $0.position < $1.position }
+        var prefix = try verifiedPrefix(of: current, local: local, count: common, ordered: ordered)
+        for entry in suffix { prefix.append(entry) }
+        prefix.flush()
+        return (prefix.book, prefix.rejected)
+    }
+
+    private static func verifiedPrefix(
+        of current: LedgerBook, local: [LedgerReplayEntry], count: Int, ordered: Bool
+    ) throws -> LedgerCommandReplay {
+        let units = Dictionary(uniqueKeysWithValues: current.units.map { ($0.id.rawValue, $0) })
+        var prefix = LedgerCommandReplay(book: try LedgerBook(spaceID: current.spaceID), newest: 0, localUnits: units)
+        let start =
+            ordered ? current.journal.lastIndex { $0.command.independentExpense == nil }.map { $0 + 1 } ?? 0 : count
+        let boundary = min(start, count)
+        for entry in local[..<boundary] { prefix.append(entry) }
+        prefix.flush()
         guard prefix.rejected.isEmpty else { throw NativeSyncError.notRebuildable }
-        let newest = common > 0 ? original[common - 1].order : 0
-        let prior = try apply(Array(original.dropFirst(common)), to: prefix.book, after: newest)
+        if boundary < count {
+            let reachable = (boundary..<local.count).allSatisfy { index in
+                let prior = index == 0 ? 0 : local[index - 1].position.order
+                return LedgerCommandReplay.accepts(order: local[index].position.order, after: prior)
+            }
+            if reachable, let book = current.expenseReplayCheckpoint(after: prefix.book, retaining: count) {
+                return LedgerCommandReplay(book: book, newest: local[count - 1].position.order, localUnits: units)
+            }
+        }
+        for entry in local[boundary..<count] { prefix.append(entry) }
+        prefix.flush()
+        guard prefix.rejected.isEmpty else { throw NativeSyncError.notRebuildable }
+        var prior = prefix
+        for entry in local[count...] { prior.append(entry) }
+        prior.flush()
         guard sameRecords(prior.book, current) else { throw NativeSyncError.notRebuildable }
-        return try apply(Array(merged.dropFirst(common)), to: prefix.book, after: newest)
+        return prefix
     }
 
     static func rebuild(
