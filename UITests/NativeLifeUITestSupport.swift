@@ -106,11 +106,6 @@ extension XCTestCase {
         XCTAssertTrue(choice.waitForNonExistence(timeout: shellTimeout), "The calendar must close.")
     }
 
-    func revealUpperRow(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        for _ in 0..<12 where !element.exists { app.swipeDown() }
-        return revealLazyRow(element, in: app)
-    }
-
     func lifeRetain(_ name: String, in app: XCUIApplication) {
         let tree = XCTAttachment(string: app.debugDescription)
         tree.name = name + " hierarchy"

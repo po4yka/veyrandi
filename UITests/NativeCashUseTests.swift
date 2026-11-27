@@ -34,9 +34,9 @@ final class NativeCashUseTests: XCTestCase {
         confirm.tap()
         XCTAssertTrue(app.shellElement("native.budget.cash.assignment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.assignment.done"].tap()
-        XCTAssertTrue(revealUpperRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
+        XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
         guard await addClassifiedExpense(in: app) else { return }
-        XCTAssertTrue(revealUpperRow(pool, in: app)); XCTAssertTrue(pool.label.contains("370.00"))
+        XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("370.00"))
         let consume = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.consume.")
         ).firstMatch
@@ -63,14 +63,14 @@ final class NativeCashUseTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.cash.use.saved").waitForExistence(timeout: shellTimeout))
         keepRender("Consumption accepted", app: app)
         app.buttons["native.budget.cash.use.done"].tap()
-        XCTAssertTrue(revealUpperRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
+        XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         let remaining = app.shellElement("native.budget.cash.period.remaining.0")
         XCTAssertTrue(revealLazyRow(remaining, in: app))
         XCTAssertTrue(remaining.label.contains("70.00"))
-        XCTAssertTrue(revealUpperRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
+        XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
         shellTabButton(.overview, in: app).tap()
         let retained = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch

@@ -98,7 +98,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         let undo = app.buttons["native.budget.undo"]
         XCTAssertTrue(undo.waitForExistence(timeout: shellTimeout)); undo.tap()
         XCTAssertTrue(notice.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(budget.waitForExistence(timeout: shellTimeout)); budget.tap()
+        XCTAssertTrue(revealLazyRow(budget, in: app)); budget.tap()
         XCTAssertTrue(envelopeRows.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(
             app.shellElement("native.budget.envelope.row.\(eatingOut)").waitForExistence(timeout: shellTimeout),

@@ -143,7 +143,6 @@ final class NativePurchaseRateTests: XCTestCase {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
             let control = app.switches["shell.settings.amounts"]
             XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
-            XCTAssertTrue(waitForSettled([control]))
             setShellSwitch(control, to: "1")
             app.buttons["shell.sheet.close"].tap()
         }

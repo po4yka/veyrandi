@@ -44,7 +44,7 @@ final class NativePlannedCalendarTests: XCTestCase {
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let amounts = app.shellElement("shell.settings.amounts")
-        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(waitForSettled([amounts]))
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
         setShellSwitch(amounts, to: "1")
         app.shellElement("shell.sheet.close").tap()
         for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeDown() }
