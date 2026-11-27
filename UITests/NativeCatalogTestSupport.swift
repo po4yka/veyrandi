@@ -184,7 +184,7 @@ extension XCTestCase {
             if tiled {
                 start.press(forDuration: 0.1, thenDragTo: end)
             } else {
-                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.1)
+                start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
             }
         }
         captureCore(app, "Control visibility failure")
