@@ -43,6 +43,6 @@ Slice order: the contrast gate and the design system first, then the screens in 
 
 ## 8. Checks and documents
 
-- [ ] 8.1 Extend the `native_surface_material` lint rule to an opaque fill on a surface and to a glass button style outside the one sheet action; verify that `./tools/lint.sh` reports no finding on the final code
-- [ ] 8.2 Remove the "not built" notes of DESIGN.md section 9, section 10, and the Lumen foundation for each slice that is built; verify with `git diff` that no built rule keeps the note
+- [x] 8.1 Extend the `native_surface_material` lint rule to an opaque fill on a surface and to a glass button style outside the one sheet action; verify that `./tools/lint.sh` reports no finding on the final code
+- [x] 8.2 Remove the "not built" notes of DESIGN.md section 9, section 10, and the Lumen foundation for each slice that is built; verify with `git diff` that no built rule keeps the note
 - [ ] 8.3 Run the selected lanes of `docs/testing.md` for the final revision and `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive`

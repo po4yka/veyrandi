@@ -739,3 +739,112 @@ empty pane, the iPhone and compact paths, or the project rules.
   light, and the light of the split view did not change with a scroll; a push in the pane was not captured.
 - The transition of the sidebar was not captured frame by frame; only the end states were compared.
 - Only one iPad model (11-inch) was used. The 13-inch iPad and Stage Manager were not checked.
+
+## Slice 8: checks and documents (2026-11-27)
+
+Revision: branch `claude/elated-burnell-619403` on `0e16e3f36`; commits `e45dbed25` (lint rule), `4f3a7bf3a`
+(four pages), `aa4cb2048` (documents). Logs are in the shared notes folder of the session group,
+`surface-final/`. Dedicated Simulator: iPhone 17, iOS 27.0 (24A434), created for this slice and deleted after it.
+
+### 8.1 The lint rule
+
+`native_surface_material` (`.swiftlint.yml`) also finds:
+
+- An opaque surface fill: the `.background` style or a system background color (`systemBackground`,
+  `secondarySystemBackground`, the grouped forms) in `.background`, `.fill`, `.listRowBackground`,
+  `.presentationBackground`, or `.containerBackground`; `.background()` and `.background(in:)`, which draw the
+  default background; a UIKit `backgroundColor` set to a system background color. A translucent
+  `.background.opacity(` is not matched.
+- The prominent glass button style (`.buttonStyle(.glassProminent)`, `GlassProminentButtonStyle`) outside the
+  design system. The one docked action uses the new `lumenPrimaryAction()` of `LumenSurface.swift`. The neutral
+  `.glass` style of a control stays allowed (parent decision of 2026-11-27: a control on a page or a bar is glass
+  by the layer table of DESIGN section 9).
+
+Exclusions (parent decision of 2026-11-27, each one file): `Sources/VeyrandiUI/Privacy/PrivacyCover.swift` and
+`Sources/VeyrandiUI/Privacy/NativeLockView.swift` (opaque, to hide the content), `Widgets/SurfaceChrome.swift`
+(the system widget background, DESIGN section 16). `docs/code-quality.md` gives each reason.
+
+Uses that the rule found and that were corrected: 26 docked actions (`.buttonStyle(.glassProminent)` to
+`lumenPrimaryAction()`, the same style), two previews (`NativeCapitalTileCharts+Previews.swift` to `lumenCard`,
+`NativeEntityMark+Previews.swift` with no background), and the opaque fill of the `.page` variant of
+`DifferenceCard` (removed; the app uses `NativeOverviewHero`, whose page variant has no surface).
+
+Mutation proof (one run of `./tools/lint.sh` with three added lines, then the files were restored):
+
+| Added line | Result |
+| --- | --- |
+| `.background(.background)` in `NativeBackupDeletionPage.swift:63` | Reported: `Native surface material Violation` at line 63 |
+| `.buttonStyle(.glassProminent)` in `NativeDebtForm.swift:151` | Reported: `Native surface material Violation` at line 151 |
+| `.buttonStyle(.glass)` after a second action style in the same form | Not reported, as decided |
+
+The rule reads one line pattern in one file. It cannot see a second `lumenPrimaryAction()` or a second glass
+action in one sheet; the design review finds that case. The rule cases are in
+`tools/tests/test_code_quality.py` (hits, clean lines, and the four excluded paths with a sibling path that is not
+excluded).
+
+### Four pages from `main` with no veil
+
+Commits of other sessions on 2026-11-26 added four pages with a plain `Form` or `List`: the ChatGPT plan page, the
+book transfer form, the backup deletion page, and the purchase choice of a refund. They use `LumenForm` or
+`LumenList` now, and their plain labeled values and one caption use `Lumen.secondaryInk`. Text, actions, and
+identifiers did not change.
+
+### 8.2 Documents
+
+DESIGN.md, section 9 (stage boundary and the lint note), section 10 (light in a transition: an iPad split view
+has one light), the Lumen foundation (status, aurora loop, component table with `lumenSplitPage()` and
+`lumenPrimaryAction()`), `docs/code-quality.md`, and `docs/comment-issues.md` (four resolved bar material items
+removed). `git diff 0e16e3f36 -- DESIGN.md docs/design` was read: the notes "not built", "until stage 2", and "no
+pushed page shows the light" are gone from built parts. The section 9 list "Not built" keeps the bordered docked
+actions, the system secondary label, the bar next to the undo banner, the unmeasured contrast of the docked-strip
+text, and the iPad check on the 11-inch model only.
+
+### 1.4 System secondary label
+
+Explicit `.secondary` text in `Sources/VeyrandiUI` after this slice: none on a page, a veil, or a card. One
+chevron glyph in `Chrome/SpaceMenu.swift:79` (root chrome of another session group, a glyph on a control) and the
+chevron of the `DifferenceCard` page variant (`.tertiary`, previews and the Mac render test only) remain.
+
+The system still draws its own secondary label (counts from a source search, approximate):
+
+| Kind | Count | Smallest fix | Cost |
+| --- | --- | --- | --- |
+| Labeled row whose value is not one plain text (a value in a condition, a value with a modifier, a field) | about 269 of 473 `LabeledContent`; 204 already have the ink | Set the hierarchical styles once in `LumenForm` and `LumenList`: `.foregroundStyle(.primary, Lumen.secondaryInk)`, if the system value uses the hierarchical secondary style | One line in the design system; not verified. Needs a veil contrast UI test (`assertVeilTextContrast`) on one form with such rows |
+| Value of a menu picker | 14 explicit menu pickers; the default style of about 170 more pickers in a form | The same line, if the picker value uses the hierarchical style; else a design system picker row | As above; not verified |
+| Text field placeholder | 150 text fields | A `prompt:` with the ink for each field, or a design system field | 150 call sites, or one new component |
+| Two labeled values that stayed on the system style for a length limit | 2 (`NativeWaitDecisionSheet.swift`, `NativeCaptureImageInput.swift`) | Split the line or the file, then add the ink | Two small edits |
+
+Task 1.4 stays open; the known issue stays in `LumenAuroraContrastTests`.
+
+### 8.3 Checks
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `./tools/lint.sh` (final code) | 0 | No finding |
+| `./tools/lint.sh` (mutation) | 2 | The two expected findings, above |
+| `python3 -m pytest -q tools/tests/test_code_quality.py` | 0 | 13 passed, 20 subtests |
+| `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | Valid |
+| `npm run spec:check` | 0 | 0 blocking issues |
+| `git diff --check` | 0 | No finding |
+| `swift test --filter VeyrandiCardTests` | 1 | One case fails: `DifferenceCardRenderTests` `positive` (OCR misses "You earned"). The same case fails on `0e16e3f36` with the original card. With the padding of the page variant removed, `estimateDark` failed too; the padding is kept and `estimateDark` passes |
+| `tools/test-ios.sh ui` NativeBackupTests, NativeRecordPageTests, NativeDebtTests, NativeBudgetInputTests, NativeEntryTests, NativeCatalogTests | 137 | The slot stopped the run at 45 minutes. 19 passed, 15 failed; NativeRecordPageTests did not start |
+| `tools/test-ios.sh ui` with the 7 failed or not run tests | 1 | 7 failed |
+| `tools/test-ios.sh ui` NativeBackupTests and NativeDebtTests cases on `0e16e3f36` | 1 | Both fail with the same error |
+
+Classification of the UI failures (first run; the rerun gives the same errors, and the refund test fails in the same way): 14 of 15 fail with "Neither element nor any descendant has keyboard focus" when
+a test types into a text field of the setup or of a form. Two of them fail in the same way on `0e16e3f36`, the
+revision before this slice, on the same Simulator: known on `main` (or this Simulator), not caused by this change.
+`NativeBudgetInputTests/testDoneDismissesLimitKeyboardAcrossRotationAtLargestTextSize` fails on the visible Limit
+label after a rotation, in both runs; this slice does not change that form other than the docked action style,
+which is the same style. It was not run on `0e16e3f36`.
+
+### Limits of this slice
+
+- The four moved pages and the refund choice list have no passed UI test and no capture: their tests stop at the
+  keyboard failure before they open the page. The build of the UI runs compiles them.
+- Not run: the complete UI lane, the iPad lane, the e2e and snapshot lanes, the analysis lane, and
+  `./tools/check.sh`. The iPad split view and the root chrome did not change in this slice.
+- The 70% halo behind the ring amounts of `NativeRadialPlanChart.swift:117` (`.background.opacity(0.7)`) is a
+  translucent fill that a screen sets; the rule does not match it. Open for the owner.
+- Unrelated finding from earlier slices: `NativeAISettings.swift` length; `./tools/lint.sh` reports no finding
+  on this revision.
