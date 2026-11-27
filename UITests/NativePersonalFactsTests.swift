@@ -52,7 +52,7 @@ final class NativePersonalFactsTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("privacy", in: app)
         let row = app.shellElement("native.settings.personalFacts")
-        for _ in 0..<8 where !(row.exists && row.isHittable) { app.swipeUp() }
+        for _ in 0..<8 { guard !(row.exists && row.isHittable) else { break }; app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "Privacy must offer Personal facts.")
         attach("Privacy with Personal facts", app: app)
         row.tap()

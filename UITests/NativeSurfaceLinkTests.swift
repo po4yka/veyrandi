@@ -27,12 +27,12 @@ extension NativeBackupTests {
         let secondName = "Second space"
         await createVerifiedLocalBackup(in: app)
         let restore = app.buttons["native.data.restore.open"]
-        for _ in 0..<8 where !restore.isHittable { app.swipeDown() }
+        repeatAction(8, while: !restore.isHittable) { app.swipeDown() }
         let restoreReady = await waitForNativeAction(restore, in: app)
         XCTAssertTrue(restoreReady); guard restoreReady else { return }; restore.tap()
         guard await prepareOriginalRestore(in: app, name: secondName) else { return }
         let confirm = app.buttons["native.data.restore.confirm"]
-        for _ in 0..<8 where !confirm.isHittable { app.swipeUp() }
+        repeatAction(8, while: !confirm.isHittable) { app.swipeUp() }
         let confirmReady = await waitForNativeAction(confirm, in: app)
         XCTAssertTrue(confirmReady); guard confirmReady else { return }; confirm.tap()
         XCTAssertTrue(app.shellElement("native.data.restore.saved").waitForExistence(timeout: shellTimeout))

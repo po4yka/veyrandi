@@ -172,7 +172,7 @@ extension NativeChartTests {
         XCTAssertNotEqual(menu.label, first, "The menu shows the chosen period.")
         XCTAssertFalse(next.isEnabled, "Next stays off beyond the latest period with a record.")
         attach(app, "Budget pace chart of a later period", hierarchy: false)
-        for _ in 0..<14 where previous.isEnabled { previous.tap() }
+        for _ in 0..<14 { guard previous.isEnabled else { break }; previous.tap() }
         waitUntil("Previous leads back to the current period.") { menu.label == first }
     }
 }
@@ -205,7 +205,7 @@ extension NativeChartTests {
         save.tap()
         XCTAssertTrue(app.shellElement("native.subscription.saved").waitForExistence(timeout: shellTimeout))
         let done = app.buttons["native.subscription.done"]
-        for _ in 0..<12 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<12 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
         let doneReady = await waitForNativeAction(done, in: app)
         XCTAssertTrue(doneReady, "Done must be ready.")
         done.tap()

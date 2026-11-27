@@ -7,12 +7,12 @@ extension NativeBackupTests {
         let secondName = "Second space"
         await createVerifiedLocalBackup(in: app)
         let restore = app.buttons["native.data.restore.open"]
-        for _ in 0..<8 where !restore.isHittable { app.swipeDown() }
+        for _ in 0..<8 { guard !restore.isHittable else { break }; app.swipeDown() }
         let restoreReady = await waitForNativeAction(restore, in: app)
         XCTAssertTrue(restoreReady); guard restoreReady else { return }; restore.tap()
         guard await prepareOriginalRestore(in: app, name: secondName) else { return }
         let confirm = app.buttons["native.data.restore.confirm"]
-        for _ in 0..<8 where !confirm.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !confirm.isHittable else { break }; app.swipeUp() }
         let confirmReady = await waitForNativeAction(confirm, in: app)
         XCTAssertTrue(confirmReady); guard confirmReady else { return }; confirm.tap()
         XCTAssertTrue(app.shellElement("native.data.restore.saved").waitForExistence(timeout: shellTimeout))
@@ -81,9 +81,9 @@ extension NativeBackupTests {
 
     private func scopeReveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.shellElement(identifier)
-        for _ in 0..<4 where !element.waitForExistence(timeout: 5) { app.swipeUp() }
+        for _ in 0..<4 { guard !element.waitForExistence(timeout: 5) else { break }; app.swipeUp() }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), identifier)
-        for _ in 0..<4 where !element.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !element.isHittable else { break }; app.swipeUp() }
         return element
     }
 

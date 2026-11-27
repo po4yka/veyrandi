@@ -93,7 +93,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.investment.opening.saved").waitForExistence(timeout: shellTimeout))
         attach(app, named: "Opening correction accepted EN")
         let done = app.buttons["native.investment.opening.done"]
-        for _ in 0..<8 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
         done.tap()
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
@@ -323,7 +323,8 @@ extension NativeInvestmentOpeningTests {
         _ target: XCUIElement, in app: XCUIApplication, observe: ((String) -> Void)? = nil
     ) {
         observe?("Before original reach")
-        for movement in 0..<4 where !target.exists || !target.isHittable {
+        for movement in 0..<4 {
+            guard !target.exists || !target.isHittable else { break }
             observe?("Before original gesture \(movement + 1)/4")
             app.swipeUp()
         }

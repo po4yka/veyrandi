@@ -6,7 +6,7 @@ final class NativeDataDeletionTests: XCTestCase {
         let app = launchPreparedShell(.deletionSource, ShellLaunch.english)
         guard await openDeletionReview(app) else { return }
         let confirmation = app.buttons["native.data.delete.requestConfirmation"]
-        for _ in 0..<5 where !confirmation.exists || !confirmation.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !confirmation.exists || !confirmation.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(confirmation.waitForExistence(timeout: shellTimeout))
         confirmation.tap()
         let confirm = app.buttons["native.data.delete.confirm"].firstMatch
@@ -28,7 +28,7 @@ final class NativeDataDeletionTests: XCTestCase {
         let app = launchPreparedShell(.deletionSource, ShellLaunch.english + ["-native-test-icloud-deletion"])
         guard await openDeletionReview(app) else { return }
         let toggle = app.switches["native.data.delete.icloud"]
-        for _ in 0..<5 where !toggle.exists || !toggle.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !toggle.exists || !toggle.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.data.delete.icloud.kept").exists)
         toggle.switches.firstMatch.tap()
@@ -38,7 +38,7 @@ final class NativeDataDeletionTests: XCTestCase {
         scope.lifetime = .keepAlways
         add(scope)
         let confirmation = app.buttons["native.data.delete.requestConfirmation"]
-        for _ in 0..<5 where !confirmation.exists || !confirmation.isHittable { app.swipeDown() }
+        for _ in 0..<5 { guard !confirmation.exists || !confirmation.isHittable else { break }; app.swipeDown() }
         confirmation.tap()
         let confirm = app.buttons["native.data.delete.confirm"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
@@ -73,7 +73,7 @@ final class NativeDataDeletionTests: XCTestCase {
         XCTAssertTrue(account.label.contains("€500.00"))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let existingData = app.buttons["native.settings.data"]
-        for _ in 0..<5 where !existingData.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !existingData.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(existingData.waitForExistence(timeout: shellTimeout))
         let deletion = app.buttons["native.data.delete.open"]
         showCoreControl(deletion, in: app)

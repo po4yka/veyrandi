@@ -130,7 +130,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     }
     private func assertHolding(in app: XCUIApplication) {
         let quantity = app.shellElement("native.investment.currentQuantity")
-        for _ in 0..<4 where !quantity.exists { app.swipeDown() }
+        for _ in 0..<4 { guard !quantity.exists else { break }; app.swipeDown() }
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentOwnership", includes: "50%", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
@@ -208,7 +208,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     }
 
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<4 where !target.exists || !target.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !target.exists || !target.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(target.exists); XCTAssertTrue(target.isHittable)
     }
     private func assertValue(_ id: String, includes expected: String, in app: XCUIApplication) {

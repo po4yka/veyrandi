@@ -6,7 +6,7 @@ extension NativeEntryTests {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("aiAnalysis", in: app)
         let reviews = app.buttons["native.ai.reviews"]
-        for _ in 0..<6 where !reviews.isHittable { app.swipeUp() }
+        for _ in 0..<6 { guard !reviews.isHittable else { break }; app.swipeUp() }
         reviews.tap()
         XCTAssertTrue(app.buttons["native.ai.review.new"].waitForExistence(timeout: shellTimeout))
     }

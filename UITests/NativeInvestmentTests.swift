@@ -83,7 +83,7 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         let buy = app.buttons["native.investment.trade.buy"]
-        for _ in 0..<4 where !buy.exists || !buy.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !buy.exists || !buy.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(buy.waitForExistence(timeout: shellTimeout))
         guard buy.exists else {
             let hierarchy = XCTAttachment(string: app.debugDescription)
@@ -146,7 +146,7 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout)); save.tap()
         XCTAssertTrue(app.shellElement("native.investment.trade.saved").waitForExistence(timeout: shellTimeout))
         let done = app.buttons["native.investment.trade.done"]
-        for _ in 0..<8 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout)); done.tap()
     }
     private func tradeInput(_ text: String, id: String, in app: XCUIApplication) async {
@@ -158,7 +158,7 @@ final class NativeInvestmentTests: XCTestCase {
     }
 
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        if !target.exists { for _ in 0..<6 where !target.exists { app.swipeDown() } }
+        if !target.exists { for _ in 0..<6 { guard !target.exists else { break }; app.swipeDown() } }
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)
         for _ in 0..<12 {
             if target.exists && target.isHittable && viewport.contains(target.frame) { break }

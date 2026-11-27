@@ -26,7 +26,7 @@ final class NativePendingReviewTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let reviews = app.buttons["native.settings.reviews"]
-        for _ in 0..<5 where !reviews.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !reviews.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
         let retained = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review."))
             .firstMatch

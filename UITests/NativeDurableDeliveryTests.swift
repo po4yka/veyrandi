@@ -88,7 +88,7 @@ final class NativeDurableDeliveryTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.data.export.verified").waitForExistence(timeout: shellTimeout))
     }
     private func reach(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<8 where !element.exists || !element.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !element.exists || !element.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(element.exists); XCTAssertTrue(element.isHittable)
     }
     private func attach(_ app: XCUIApplication, named name: String) {

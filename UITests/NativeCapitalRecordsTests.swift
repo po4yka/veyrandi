@@ -103,7 +103,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("currency", in: app)
         let addRate = app.buttons["native.settings.addManualRate"]
-        for _ in 0..<4 where !(addRate.exists && addRate.isHittable) { app.swipeUp() }
+        for _ in 0..<4 { guard !(addRate.exists && addRate.isHittable) else { break }; app.swipeUp() }
         addRate.tap()
         XCTAssertTrue(app.shellElement("native.settings.manualRate.source").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.settings.manualRate.source").tap()
@@ -132,9 +132,10 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeReveal(basis, in: app)
         XCTAssertTrue(
             basis.waitForExistence(timeout: shellTimeout), "An estimated or incomplete net worth names its basis.")
-        for _ in 0..<4 where basis.frame.minY < 200 { app.swipeDown() }
+        for _ in 0..<4 { guard basis.frame.minY < 200 else { break }; app.swipeDown() }
         let scope = app.shellElement("native.capital.basis.scope")
-        for _ in 0..<2 where !scope.exists {
+        for _ in 0..<2 {
+            guard !scope.exists else { break }
             basis.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             _ = scope.waitForExistence(timeout: shellTimeout)
         }

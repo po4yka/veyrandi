@@ -15,7 +15,8 @@ extension NativeInvestmentTests {
         let top = max(window.minY, navigation ?? window.maxY) + 8
         let bottom = min(window.maxY, tabs.frame.minY) - 8
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
-        for _ in 0..<8 where !quantity.exists || !viewport.contains(quantity.frame) {
+        for _ in 0..<8 {
+            guard !quantity.exists || !viewport.contains(quantity.frame) else { break }
             app.swipeDown()
         }
         let dateRow = app.shellElement("native.investment.positionDate")

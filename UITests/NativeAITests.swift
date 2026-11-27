@@ -29,7 +29,7 @@ extension NativeEntryTests {
         XCTAssertTrue(stored.label.contains("1234"))
         XCTAssertTrue(app.staticTexts["gpt-6.1-terra"].waitForExistence(timeout: shellTimeout))
         let useProvider = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !useProvider.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !useProvider.isHittable else { break }; app.swipeUp() }
         useProvider.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         capture(app, name: "Native AI OpenAI route EN")
@@ -50,7 +50,7 @@ extension NativeEntryTests {
         XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(sentence.label.contains("OpenAI"), "Send review sentence: \(sentence.label)")
         let retention = app.shellElement("native.capture.send.retention")
-        for _ in 0..<3 where !retention.exists { app.swipeUp() }
+        for _ in 0..<3 { guard !retention.exists else { break }; app.swipeUp() }
         XCTAssertTrue(retention.exists)
         app.buttons["native.capture.send.count"].tap()
         let counted = app.shellElement("native.ai.counted")
@@ -78,13 +78,13 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.ai.modelDetail.context").waitForExistence(timeout: shellTimeout))
         capture(app, name: "Native AI model detail EN")
         let use = app.buttons["native.ai.modelDetail.use"]
-        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !use.isHittable else { break }; app.swipeUp() }
         use.tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["gpt-6-astra"].waitForExistence(timeout: shellTimeout))
         let useRoute = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !useRoute.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !useRoute.isHittable else { break }; app.swipeUp() }
         useRoute.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()

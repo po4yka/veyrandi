@@ -15,13 +15,13 @@ extension NativeEntryTests {
         app.buttons["native.ai.key.save"].tap()
         XCTAssertTrue(app.shellElement("native.ai.key.stored").waitForExistence(timeout: shellTimeout))
         let use = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !use.isHittable else { break }; app.swipeUp() }
         use.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
 
         let limit = app.buttons["native.ai.limit"]
-        for _ in 0..<6 where !limit.isHittable { app.swipeUp() }
+        for _ in 0..<6 { guard !limit.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(limit.label.contains("No limit"), limit.label)
         limit.tap()
         let field = app.textFields["native.ai.limit.field"]
@@ -65,7 +65,7 @@ extension NativeEntryTests {
         app.buttons["native.ai.key.save"].tap()
         XCTAssertTrue(app.shellElement("native.ai.key.stored").waitForExistence(timeout: shellTimeout))
         let use = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !use.isHittable else { break }; app.swipeUp() }
         use.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
@@ -84,7 +84,7 @@ extension NativeEntryTests {
         ).firstMatch
         XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
         let estimate = app.shellElement("native.analysis.turn.estimate")
-        for _ in 0..<4 where !estimate.exists { app.swipeUp() }
+        for _ in 0..<4 { guard !estimate.exists else { break }; app.swipeUp() }
         XCTAssertTrue(estimate.exists, "A cloud run must keep the estimate made before the send.")
         XCTAssertTrue(estimate.label.contains("Estimate before sending: at most $"), estimate.label)
         let usage = app.shellElement("native.ai.usage")

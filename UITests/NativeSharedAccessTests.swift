@@ -19,7 +19,7 @@ final class NativeSharedAccessTests: XCTestCase {
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let members = app.buttons["native.settings.members"].firstMatch
-        for _ in 0..<5 where !members.exists || !members.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !members.exists || !members.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(members.waitForExistence(timeout: shellTimeout))
         members.tap()
         XCTAssertTrue(app.staticTexts["Viewer"].waitForExistence(timeout: shellTimeout))

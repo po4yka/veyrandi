@@ -12,7 +12,10 @@ extension NativeInvestmentTests {
             "The exact English date label must retain its explicit semantic prefix.")
         let originalHeader = app.staticTexts["Original price"]
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 140)
-        for _ in 0..<10 where !originalHeader.exists || !viewport.contains(originalHeader.frame) { app.swipeDown() }
+        for _ in 0..<10 {
+            guard !originalHeader.exists || !viewport.contains(originalHeader.frame) else { break }
+            app.swipeDown()
+        }
         for (header, identifier, price) in [
             ("Original price", "native.investment.price.review.original", "€20.00"),
             ("Proposed price", "native.investment.price.review", "€25.00"),

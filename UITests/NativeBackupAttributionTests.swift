@@ -16,7 +16,7 @@ extension NativeBackupTests {
 
     private func hideBookNames(in app: XCUIApplication) async -> Bool {
         let hidden = app.shellElement("shell.settings.amounts")
-        for _ in 0..<8 where !hidden.isHittable { app.swipeDown() }
+        for _ in 0..<8 { guard !hidden.isHittable else { break }; app.swipeDown() }
         let hiddenReady = await waitForNativeAction(hidden, in: app)
         XCTAssertTrue(hiddenReady)
         guard hiddenReady else { return false }
@@ -60,14 +60,14 @@ extension NativeBackupTests {
 
     private func restoreNamedCopy(in app: XCUIApplication, name: String) async -> Bool {
         let restore = app.buttons["native.data.restore.open"]
-        for _ in 0..<8 where !restore.isHittable { app.swipeDown() }
+        for _ in 0..<8 { guard !restore.isHittable else { break }; app.swipeDown() }
         let restoreReady = await waitForNativeAction(restore, in: app)
         XCTAssertTrue(restoreReady)
         guard restoreReady else { return false }
         restore.tap()
         guard await prepareOriginalRestore(in: app, name: name) else { return false }
         let confirm = app.buttons["native.data.restore.confirm"]
-        for _ in 0..<12 where !confirm.exists || !confirm.isHittable { app.swipeUp() }
+        for _ in 0..<12 { guard !confirm.exists || !confirm.isHittable else { break }; app.swipeUp() }
         let confirmReady = await waitForNativeAction(confirm, in: app)
         XCTAssertTrue(confirmReady)
         guard confirmReady else { return false }
@@ -92,7 +92,7 @@ extension NativeBackupTests {
 
     private func openLocalBookChoices(in app: XCUIApplication) async -> Bool {
         let choices = app.buttons["native.settings.localBooks"]
-        for _ in 0..<8 where !choices.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !choices.isHittable else { break }; app.swipeUp() }
         let ready = await waitForNativeAction(choices, in: app)
         XCTAssertTrue(ready)
         if ready { choices.tap() }

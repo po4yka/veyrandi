@@ -80,7 +80,7 @@ final class NativeTradeReversalTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout)); save.tap()
         XCTAssertTrue(app.shellElement("native.investment.trade.saved").waitForExistence(timeout: shellTimeout))
         let done = app.buttons["native.investment.trade.done"]
-        for _ in 0..<8 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout)); done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
         assertValue("native.investment.currentQuantity", includes: "15", in: app)
@@ -105,7 +105,7 @@ final class NativeTradeReversalTests: XCTestCase {
     }
 
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        if !target.exists { for _ in 0..<6 where !target.exists { app.swipeDown() } }
+        if !target.exists { for _ in 0..<6 { guard !target.exists else { break }; app.swipeDown() } }
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)
         for _ in 0..<12 {
             if target.exists && target.isHittable && viewport.contains(target.frame) { break }

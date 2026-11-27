@@ -11,7 +11,7 @@ final class NativeExportScopeTests: XCTestCase {
         assertAcceptedOpening(in: app, phase: "After accepted setup")
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let data = app.buttons["native.settings.data"]
-        for _ in 0..<8 where !data.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !data.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(data.isHittable)
         data.tap()
         let scope = app.switches.firstMatch

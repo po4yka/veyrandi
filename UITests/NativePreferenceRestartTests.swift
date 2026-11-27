@@ -74,9 +74,9 @@ final class NativePreferenceRestartTests: XCTestCase {
 
     private func reveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.shellElement(identifier)
-        for _ in 0..<4 where !element.waitForExistence(timeout: 5) { app.swipeUp() }
+        for _ in 0..<4 { guard !element.waitForExistence(timeout: 5) else { break }; app.swipeUp() }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), identifier)
-        for _ in 0..<4 where !element.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !element.isHittable else { break }; app.swipeUp() }
         return element
     }
 
