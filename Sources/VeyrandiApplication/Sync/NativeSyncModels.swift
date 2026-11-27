@@ -100,13 +100,16 @@ public struct NativeSyncHeader: Hashable, Sendable {
 
 public struct NativeSyncEnvelope: Hashable, Sendable {
     public static let inlineLimit = 700_000
+    public static let assetLimit = 64 * 1024 * 1024
     public let header: NativeSyncHeader
     public let sealed: Data
     public let creator: String?
     public let writer: String?
 
     public init(header: NativeSyncHeader, sealed: Data, creator: String? = nil, writer: String? = nil) throws {
-        guard header.format == NativeSyncHeader.format || sealed.count <= Self.inlineLimit else {
+        guard sealed.count <= Self.assetLimit,
+            header.format == NativeSyncHeader.format || sealed.count <= Self.inlineLimit
+        else {
             throw NativeSyncError.damaged
         }
         self.header = header
@@ -222,8 +225,8 @@ public protocol NativeSyncLedger: Sendable {
 public protocol NativeSyncCrypto: Sendable {
     func newKey() throws -> NativeSyncKey
     func newRecoveryKit(spaceID: SpaceID) throws -> NativeSyncRecoveryKit
-    func seal(_ key: NativeSyncKey, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord
-    func open(_ record: NativeSyncKeyRecord, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
+    func seal(_ key: NativeSyncKey, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord
+    func open(_ record: NativeSyncKeyRecord, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
     func seal(_ plaintext: Data, header: NativeSyncHeader, key: NativeSyncKey) throws -> NativeSyncEnvelope
     func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) throws -> Data
 }

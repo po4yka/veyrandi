@@ -24,19 +24,20 @@ struct CryptoKitSyncCryptoTests {
         #expect(throws: NativeSyncError.damaged) { try crypto.open(envelope, key: crypto.newKey()) }
     }
 
-    @Test func keyRecordOpensOnlyWithItsKitAndBook() throws {
+    @Test func keyRecordOpensOnlyWithItsKitBookAndEpoch() throws {
         let space = SpaceID()
         let key = try crypto.newKey()
         let kit = try crypto.newRecoveryKit(spaceID: space)
-        let record = try crypto.seal(key, with: kit)
-        #expect(try crypto.open(record, with: kit) == key)
+        let record = try crypto.seal(key, epoch: 2, with: kit)
+        #expect(try crypto.open(record, epoch: 2, with: kit) == key)
         #expect(record.sealed.range(of: key.bytes) == nil)
         #expect(throws: NativeSyncError.wrongRecoveryKit) {
-            try crypto.open(record, with: crypto.newRecoveryKit(spaceID: space))
+            try crypto.open(record, epoch: 2, with: crypto.newRecoveryKit(spaceID: space))
         }
         #expect(throws: NativeSyncError.wrongRecoveryKit) {
-            try crypto.open(record, with: NativeSyncRecoveryKit(spaceID: SpaceID(), code: kit.code))
+            try crypto.open(record, epoch: 2, with: NativeSyncRecoveryKit(spaceID: SpaceID(), code: kit.code))
         }
+        #expect(throws: NativeSyncError.wrongRecoveryKit) { try crypto.open(record, epoch: 3, with: kit) }
         #expect(String(describing: kit) == "<redacted recovery kit>")
         #expect(String(describing: key) == "<redacted sync key>")
     }

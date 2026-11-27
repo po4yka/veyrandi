@@ -28,15 +28,17 @@ struct NativeSharingInterruptionTests {
         return kit
     }
 
-    private func invited(_ role: NativeSpaceRole) async throws -> (NativeSharingInvitationLink, SharingDevice) {
+    private func invited(
+        _ role: NativeSpaceRole, contact: String = Self.person
+    ) async throws -> (NativeSharingInvitationLink, SharingDevice) {
         let link = try await owner.service.invite(
-            try .init(Self.person), role: role, bookName: "Synthetic book", spaceID: records.space, at: now)
-        await cloud.signIn(contact: Self.person)
-        return (link, try SharingDevice(space: records.space, cloud: cloud, contact: Self.person))
+            try .init(contact), role: role, bookName: "Synthetic book", spaceID: records.space, at: now)
+        await cloud.signIn(contact: contact)
+        return (link, try SharingDevice(space: records.space, cloud: cloud, contact: contact))
     }
 
-    private func joined(_ role: NativeSpaceRole) async throws -> SharingDevice {
-        let (link, device) = try await invited(role)
+    private func joined(_ role: NativeSpaceRole, contact: String = Self.person) async throws -> SharingDevice {
+        let (link, device) = try await invited(role, contact: contact)
         try await device.service.join(link, at: now)
         _ = try await device.engine.sync(at: now)
         return device
@@ -118,8 +120,45 @@ struct NativeSharingInterruptionTests {
         #expect(directory.epochs[2] != nil, "The rotation landed first")
         let grant = try #require(directory.grants[link.invitationID])
         #expect(Set(grant.keys.keys) == Set(directory.epochs.keys).union([1]))
-        let granted = try CryptoKitSyncCrypto().open(try #require(grant.keys[2]), with: link.secret)
+        let granted = try CryptoKitSyncCrypto().open(try #require(grant.keys[2]), epoch: 2, with: link.secret)
         #expect(await other.keys.epochKeys(spaceID: records.space)[2] == granted)
+    }
+
+    @Test("A failed join on a second device keeps the access that the person already has")
+    func failedSecondDeviceJoinKeepsAccess() async throws {
+        _ = try await ownerBook()
+        let (link, first) = try await invited(.editor)
+        try await first.service.join(link, at: now)
+        let second = try SharingDevice(space: records.space, cloud: cloud, contact: Self.person)
+        await cloud.replaceDirectory(.init())
+        let service = second.service, moment = now
+        await #expect(throws: NativeSharingError.revoked) { try await service.join(link, at: moment) }
+        #expect(await cloud.hasAccess(contact: Self.person))
+        owner.remove(); first.remove(); second.remove()
+    }
+
+    @Test("Moved key records do not open, and the next rotation replaces them without reusing an epoch")
+    func movedEpochRecords() async throws {
+        _ = try await ownerBook()
+        let first = try await joined(.editor, contact: "first@example.com")
+        let second = try await joined(.editor)
+        let firstID = try #require(await cloud.people.first { $0.value.contact == "first@example.com" }?.key)
+        try await owner.service.remove(participantID: firstID, spaceID: records.space, at: now)
+        let known = try #require(await owner.keys.epochKeys(spaceID: records.space)[2])
+        var directory = try #require(await cloud.storedDirectory())
+        let original: NativeSyncKeyRecord = try #require(directory.epochs[2])
+        let foreign: NativeSyncKeyRecord = try #require(directory.grants.values.first?.keys[2])
+        directory.epochs[Int.max] = original
+        directory.epochs[2] = foreign
+        await cloud.replaceDirectory(directory)
+        let secondID = try #require(await cloud.people.first { $0.value.contact == Self.person }?.key)
+        try await owner.service.remove(participantID: secondID, spaceID: records.space, at: now)
+        let after = try #require(await cloud.storedDirectory())
+        let kit = try #require(await owner.keys.kit(spaceID: records.space))
+        #expect(after.epochs.keys.sorted() == [2, 3])
+        #expect(try CryptoKitSyncCrypto().open(try #require(after.epochs[2]), epoch: 2, with: kit) == known)
+        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] == known)
+        owner.remove(); first.remove(); second.remove()
     }
 }
 
@@ -153,5 +192,4 @@ struct SharedCommandPermissionTests {
         try await owner.commit(mixed, at: now)
         #expect(try await owner.book().events.filter { $0.metadata.state.hasFinancialEffect }.count == 2)
     }
-
 }

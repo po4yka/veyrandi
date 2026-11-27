@@ -50,7 +50,7 @@ public actor NativeSyncEngine {
         try await ledger().requireRebuildable(spaceID: spaceID)
         if let existing = try await services.transport.keyRecord(spaceID: spaceID) {
             guard let kit = try await services.keys.kit(spaceID: spaceID),
-                let key = try? services.crypto.open(existing, with: kit),
+                let key = try? services.crypto.open(existing, epoch: 1, with: kit),
                 try await services.keys.key(spaceID: spaceID) == key
             else { throw NativeSyncError.alreadyEnabled }
             try await remember(existing, account: account)
@@ -62,7 +62,7 @@ public actor NativeSyncEngine {
         let key = try services.crypto.newKey()
         let kit = try services.crypto.newRecoveryKit(spaceID: spaceID)
         try await services.keys.save(key, kit: kit)
-        let record = try services.crypto.seal(key, with: kit)
+        let record = try services.crypto.seal(key, epoch: 1, with: kit)
         do {
             try await services.transport.createKeyRecord(record, spaceID: spaceID)
         } catch NativeSyncError.alreadyEnabled {
@@ -86,7 +86,7 @@ public actor NativeSyncEngine {
         guard let record = try await services.transport.keyRecord(spaceID: spaceID) else {
             throw NativeSyncError.notEnabled
         }
-        let key = try services.crypto.open(record, with: kit)
+        let key = try services.crypto.open(record, epoch: 1, with: kit)
         try await services.keys.save(key, kit: kit)
         try await remember(record, account: account)
         try await services.state.save(freshState(), spaceID: spaceID)
@@ -153,10 +153,14 @@ public actor NativeSyncEngine {
             guard let account = try await services.transport.accountIdentity() else {
                 throw NativeSyncError.accountUnavailable
             }
+            try await requireEnabled()
             try await related.exchange(keys: ring, account: account, canWriteBook: canUpload, choice: choice)
         }
         state.lastSync = instant
-        if canUpload { state = try await announce(state, ring: ring, at: instant) }
+        if canUpload {
+            try await requireEnabled()
+            state = try await announce(state, ring: ring, at: instant)
+        }
         try await saveWhileEnabled(state)
         return try await status()
     }
@@ -229,7 +233,7 @@ extension NativeSyncEngine {
             throw NativeSyncError.cloudCopyRemoved
         }
         guard let kit = try await services.keys.kit(spaceID: spaceID),
-            let current = try? services.crypto.open(record, with: kit), current == key
+            let current = try? services.crypto.open(record, epoch: 1, with: kit), current == key
         else { throw NativeSyncError.keyReplaced }
     }
 
@@ -260,9 +264,14 @@ extension NativeSyncEngine {
 
     private func send(_ batch: [NativeSyncEnvelope], in current: NativeSyncState) async throws -> NativeSyncState {
         var state = current
+        try await requireEnabled()
         state.uploaded.formUnion(try await services.transport.upload(batch, spaceID: spaceID))
         try await saveWhileEnabled(state)
         return state
+    }
+
+    private func requireEnabled() async throws {
+        guard try await services.keys.key(spaceID: spaceID) != nil else { throw NativeSyncError.missingKey }
     }
 
     func saveWhileEnabled(_ state: NativeSyncState) async throws {
@@ -317,6 +326,7 @@ extension NativeSyncEngine {
             incoming.append(command)
         }
         state = applyDeviceRecords(deviceRecords, to: state, ring: ring)
+        try await requireEnabled()
         let known = try await incoming.isEmpty ? [] : Set(ledger().journalEvents(spaceID: spaceID).map(\.operationID))
         let fresh = incoming.filter { !known.contains($0.operationID) }
         let merge = try await ledger().merge(incoming, held: state.held, spaceID: spaceID)

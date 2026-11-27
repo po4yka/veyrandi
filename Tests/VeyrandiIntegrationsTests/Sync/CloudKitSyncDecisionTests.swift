@@ -294,6 +294,24 @@
             #expect(throws: (any Error).self) { try envelope(source, id) }
         }
 
+        @Test func anOversizedAssetIsUnreadableWithoutBeingRead() throws {
+            let id = UUID()
+            let source = record(id.uuidString)
+            source["format"] = NativeSyncHeader.format
+            source["sealed"] = nil
+            let staging = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: staging) }
+            try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+            let url = staging.appending(path: "oversized")
+            #expect(FileManager.default.createFile(atPath: url.path, contents: nil))
+            let handle = try FileHandle(forWritingTo: url)
+            try handle.truncate(atOffset: UInt64(NativeSyncEnvelope.assetLimit + 1))
+            try handle.close()
+            source["sealedAsset"] = CKAsset(fileURL: url)
+            let header = NativeSyncHeader(spaceID: space, objectID: id, epoch: 3, format: NativeSyncHeader.format)
+            #expect(try envelope(source, id) == .unreadable(header: header))
+        }
+
         @Test func aRecordWithMissingOrOversizedFieldsIsUnreadableAndNotSkipped() throws {
             let object = UUID()
             let empty = CKRecord(

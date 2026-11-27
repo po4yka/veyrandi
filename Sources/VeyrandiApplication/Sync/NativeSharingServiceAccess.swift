@@ -20,8 +20,10 @@ extension NativeSharingService {
         } catch { throw NativeSharingError.mismatch }
     }
 
-    func open(_ record: NativeSyncKeyRecord, with secret: NativeSyncRecoveryKit) throws -> NativeSyncKey {
-        do { return try services.crypto.open(record, with: secret) } catch { throw NativeSharingError.mismatch }
+    func open(_ record: NativeSyncKeyRecord, epoch: Int, with secret: NativeSyncRecoveryKit) throws -> NativeSyncKey {
+        do {
+            return try services.crypto.open(record, epoch: epoch, with: secret)
+        } catch { throw NativeSharingError.mismatch }
     }
 
     func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws {

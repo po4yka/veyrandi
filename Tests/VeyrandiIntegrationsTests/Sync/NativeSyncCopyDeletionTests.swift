@@ -28,7 +28,7 @@ private struct CopyDeletionHarness {
             deletedStoreID: UUID(), deletedDirectoryID: nil, replacementSpaceID: nil,
             acceptedAt: Date(timeIntervalSince1970: 1_790_208_000))
         let crypto = CryptoKitSyncCrypto()
-        let key = try crypto.seal(crypto.newKey(), with: crypto.newRecoveryKit(spaceID: space))
+        let key = try crypto.seal(crypto.newKey(), epoch: 1, with: crypto.newRecoveryKit(spaceID: space))
         try await cloud.createKeyRecord(key, spaceID: space)
         try await state.setCopyTarget(.init(account: "account-a", generation: key.generation), spaceID: space)
     }
@@ -245,7 +245,8 @@ struct NativeSyncCopyDeletionTests {
             _ = try await harness.service.deleteCloudCopy(harness.receipt)
             if !lostReply { try await harness.cloud.removeCurrentCopy(spaceID: harness.space) }
             let crypto = CryptoKitSyncCrypto()
-            let replacement = try crypto.seal(crypto.newKey(), with: crypto.newRecoveryKit(spaceID: harness.space))
+            let replacement = try crypto.seal(
+                crypto.newKey(), epoch: 1, with: crypto.newRecoveryKit(spaceID: harness.space))
             try await harness.cloud.createKeyRecord(replacement, spaceID: harness.space)
             let result =
                 lostReply
@@ -325,6 +326,23 @@ struct NativeSyncCopyDeletionTests {
         await cloud.observeUpload { try? await engine.disable() }
         await #expect(throws: NativeSyncError.missingKey) { _ = try await first.engine.sync() }
         #expect(try await first.engine.status() == .off)
+    }
+
+    @Test func turnOffDuringFetchLeavesTheBookUnchanged() async throws {
+        let records = try NativeSyncRecords()
+        let cloud = NativeSyncTestCloud()
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { first.remove(); second.remove() }
+        try await first.commit(records.setup, at: records.start)
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        try await second.engine.join(kit)
+        let engine = second.engine
+        await cloud.observeFetch { try? await engine.disable() }
+        await #expect(throws: NativeSyncError.missingKey) { _ = try await second.engine.sync() }
+        #expect(try await second.book().journal.isEmpty)
+        #expect(try await second.engine.status() == .off)
     }
 }
 

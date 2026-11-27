@@ -168,7 +168,7 @@ struct NativeSyncDevicesTests {
             _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
         }
         let kit = try #require(try await first.engine.recoveryKit())
-        let key = try CryptoKitSyncCrypto().open(try #require(await cloud.key), with: kit)
+        let key = try CryptoKitSyncCrypto().open(try #require(await cloud.key), epoch: 1, with: kit)
         await second.keys.save(key, kit: kit)
         try await second.state.save(.init(deviceID: second.deviceID), spaceID: records.space)
         #expect(try await second.engine.sync(at: records.start.addingTimeInterval(240)).enabled)
