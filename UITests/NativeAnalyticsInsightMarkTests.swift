@@ -53,12 +53,12 @@ final class NativeAnalyticsInsightMarkTests: XCTestCase {
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<8 {
             guard !(element.exists && element.isHittable) else { break }
-            app.swipeUp()
+            app.scrollStep(up: true)
             _ = element.waitForExistence(timeout: 1)
         }
         for _ in 0..<12 {
             guard !(element.exists && element.isHittable) else { break }
-            app.swipeDown()
+            app.scrollStep(up: false)
             _ = element.waitForExistence(timeout: 1)
         }
         XCTAssertTrue(element.exists && element.isHittable, element.identifier)

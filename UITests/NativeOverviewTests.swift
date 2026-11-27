@@ -434,7 +434,7 @@ extension NativeOverviewTests {
         let confirmation = app.buttons["native.data.delete.requestConfirmation"]
         for _ in 0..<10 {
             guard !confirmation.isHittable else { break }
-            app.swipeUp()
+            app.scrollStep(up: true)
         }
         guard await waitForNativeAction(confirmation, in: app) else {
             XCTFail("Deletion review must be ready"); return false
@@ -465,7 +465,7 @@ extension NativeOverviewTests {
     func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<16 {
             if element.exists && element.isHittable { return }
-            if element.exists && element.frame.maxY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
+            if element.exists && element.frame.maxY < app.frame.midY { app.scrollStep(up: false) } else { app.scrollStep(up: true) }
         }
         XCTAssertTrue(element.exists && element.isHittable)
     }
@@ -570,14 +570,14 @@ private extension NativeOverviewTests {
                 let target = element.frame
                 if element.isHittable && visible.contains(target) { return }
                 if target.minY < visible.minY {
-                    form.swipeDown()
+                    form.scrollStep(up: false)
                 } else if target.maxY > visible.maxY {
-                    form.swipeUp()
+                    form.scrollStep(up: true)
                 } else {
                     break
                 }
             } else {
-                form.swipeUp()
+                form.scrollStep(up: true)
             }
         }
         if element.exists && element.isHittable && viewport().contains(element.frame) { return }

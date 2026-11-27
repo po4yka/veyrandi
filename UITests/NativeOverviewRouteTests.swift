@@ -85,7 +85,7 @@ final class NativeOverviewRouteTests: XCTestCase {
         for _ in 0..<16 {
             let isClear = !composer.exists || element.frame.maxY <= composer.frame.minY
             if element.exists && element.isHittable && isClear { return }
-            if element.exists && element.frame.maxY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
+            if element.exists && element.frame.maxY < app.frame.midY { app.scrollStep(up: false) } else { app.scrollStep(up: true) }
         }
         XCTAssertTrue(element.exists && element.isHittable)
     }

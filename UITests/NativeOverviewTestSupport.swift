@@ -826,3 +826,13 @@ private struct TripLinkedRecordObservation {
             && barFrame == original.barFrame && viewport == original.viewport
     }
 }
+
+extension XCUIElement {
+    func scrollStep(up: Bool) {
+        let travel = frame.height * 0.3
+        let center = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let start = center.withOffset(CGVector(dx: 0, dy: up ? travel : -travel))
+        let end = center.withOffset(CGVector(dx: 0, dy: up ? -travel : travel))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.1)
+    }
+}
