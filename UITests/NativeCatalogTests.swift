@@ -128,7 +128,7 @@ final class NativePayeeRuleTests: XCTestCase {
     private func ruleJourney(
         arguments: [String], categoryLabel: String, captureName: String, darkLabel: String? = nil
     ) async {
-        let app = await launchAcceptedShell(arguments)
+        let app = launchPreparedShell(.shellFixture.category("Rule food").tag("Rule work"), arguments)
         if let darkLabel {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
             openSettingsPage("appearance", in: app)
@@ -139,10 +139,6 @@ final class NativePayeeRuleTests: XCTestCase {
             closeShellSheet(in: app)
         }
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("catalog", in: app)
-        await createCoreCatalogItem("Rule food", button: "native.catalog.category.new", in: app)
-        await createCoreCatalogItem("Rule work", button: "native.catalog.tag.new", in: app)
-        app.navigationBars.buttons.firstMatch.tap()
         openSettingsPage("payees", in: app)
         await createCoreCatalogItem("Exact shop", button: "native.payees.new", in: app)
         let add = app.buttons["native.rules.new"]
