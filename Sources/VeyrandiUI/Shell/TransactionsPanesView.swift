@@ -6,6 +6,7 @@
     struct TransactionsPanesView: View {
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
+        @State private var bannerHeight: CGFloat = 0
 
         var body: some View {
             NavigationSplitView(columnVisibility: .constant(.all)) {
@@ -23,7 +24,15 @@
             }
             .navigationSplitViewStyle(.balanced)
             .lumenSplitPage()
-            .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
+            .environment(\.nativeRecordUndoBannerHeight, bannerHeight)
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 0) { NativeRecordUndoBanner() }
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: {
+                        bannerHeight = $0
+                    }
+            }
             .onChange(of: ledger.book?.generation, initial: true) { _, _ in
                 guard let book = ledger.book else { return }
                 shell.closeOpenRecord(
