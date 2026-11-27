@@ -353,7 +353,10 @@ A screen has three layers:
 - **iPad.** **Owner decision (2026-11-22):** a window has one light. It does not
   break between the columns. The navigation sidebar is system glass above the
   light, and its rows have no veil. The list column and the detail pane use the
-  veil. A popover stays a system popover.
+  veil. A popover stays a system popover. **Owner decision (2026-11-27):** the
+  system glass that `NavigationSplitView` puts behind the list column stays. It
+  lightens the one light behind that column and makes a soft edge at the column
+  divider; do not replace the native split view to remove it.
 - **Whole-screen states.** An empty state or an error of the whole screen sits on
   the open page ([section 13](13-state-and-recovery-design.md)).
 - **Charts on the veil.** **Owner decision (2026-11-22):** a chart stays on the

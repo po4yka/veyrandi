@@ -54,7 +54,8 @@ to avoid resizing. Every screen must work at every window size the system allows
 - The sidebar and the bars are system glass, and a sidebar row has no veil. A window
   has one light that does not break between the columns. The list column and the
   detail pane put content on the veil, and a popover stays a system popover (owner
-  decision 2026-11-22). [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
+  decision 2026-11-22). The system glass of the list column of a split view stays
+  (owner decision 2026-11-27). [DESIGN.md section 9](../../../docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
   owns the surfaces; do not give a column or a pane a background of its own.
 
 ## Menu bar, keyboard, and pointer

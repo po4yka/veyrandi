@@ -204,3 +204,11 @@ The owner answered the open questions of the period row change (section 3; the `
 - The by-hand VoiceOver check is the evidence for the adjustable action of the period row; XCUITest cannot send that adjustment.
 - The collapsed bar shows the period as the system navigation subtitle: small and in the secondary style, below the title. The owner compared five SwiftUI variants; the earlier toolbar subtitle item drew the period larger than the title.
 
+
+## 2026-11-27
+
+The owner answered the open item of the iPad slice of `extend-surface-layers` (section 9, iPad).
+
+- On iOS 27, `NavigationSplitView` puts a system glass panel behind the list column. The owner accepts it: the
+  native split view stays, and the one light of the window shows through that glass. The soft edge at the column
+  divider is not a defect.
