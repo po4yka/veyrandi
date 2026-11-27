@@ -6,7 +6,7 @@ This is stage 1 of five. It needs no life-time profile and depends on no other c
 
 ## What Changes
 
-- **Positioning changed by the owner:** the app speaks about spent life, for fatalism and self-reflection. The work time of a cost is named "hours of your life". It appears in each cost row, in each period total, and as a question before a planned cost. The tone is a direct challenge. The app still never states that a purchase shortens life.
+- **Positioning changed by the owner:** the app speaks about spent life, for fatalism and self-reflection. The work time of a cost is named "hours of your life". The purchase check shows the work time of the planned cost. The tone is a direct challenge. The app still never states that a purchase shortens life.
 - Add one default earning basis for the whole space: one job or one rate, chosen in Personal facts and in the first-launch offer. Each existing comparison keeps its own inputs.
 - Show the life time of a cost in the transaction row, the transaction detail, the period summaries, the purchase check lines, and the converter.
 - Add one display unit switch that changes the unit of each amount in the reporting currency between money and life time, with a `life` mood of the aurora, a ring effect, and fallbacks. Income and balances change unit too. Money widgets stay in money.
