@@ -310,7 +310,7 @@ When the earning basis is available, the app SHALL show the rate between money a
 
 ### Requirement: Financial independence delay
 
-The app SHALL show how long a cost delays financial independence when the person has entered the yearly spending, the yearly saving, the current savings, the withdrawal rate, and the real yearly return. The target SHALL be the yearly spending divided by the withdrawal rate. The delay SHALL be the time to reach the target with the cost minus the time without it. The result SHALL show each assumption next to it.
+The app SHALL show how long a cost delays financial independence when the person has entered the yearly spending, the yearly saving, the current savings, the withdrawal rate, and the real yearly return. The target SHALL be the yearly spending divided by the withdrawal rate. The delay SHALL be the time to reach the target with the cost minus the time without it. Each scenario at or above its target SHALL have a time of zero. The result SHALL show each assumption next to it.
 
 #### Scenario: One-time cost with zero real return
 
@@ -318,9 +318,34 @@ The app SHALL show how long a cost delays financial independence when the person
 - **THEN** the target is 600,000
 - **AND** the delay is 0.1 years
 
+#### Scenario: Cost leaves savings above the target
+
+- **WHEN** both targets are 600,000, savings are 650,000, yearly saving is 20,000, real return is zero, and a one-time cost is 2,000
+- **THEN** both times and the delay are zero
+
+#### Scenario: Cost takes savings below the target
+
+- **WHEN** the same person spends 60,000 once
+- **THEN** the time without the cost is zero and the delay is 0.5 years
+
+#### Scenario: Reachable target at a negative return
+
+- **WHEN** the target is 100, yearly saving is 20, real return is −10%, and a one-time cost reduces savings from 100 to 90
+- **THEN** the delay is about 0.905 years
+
 ### Requirement: Unavailable financial independence delay
 
-When the yearly saving is zero or negative, or an input is missing, the financial independence delay SHALL be unavailable.
+The delay SHALL be unavailable with a reason when inputs are missing or nonfinite, spending or cost is negative, saving or withdrawal rate is nonpositive, real return is at or below −100%, or either scenario cannot reach its target in finite time.
+
+#### Scenario: Invalid withdrawal rate
+
+- **WHEN** the withdrawal rate is zero
+- **THEN** the delay is unavailable because the target cannot be calculated
+
+#### Scenario: Target reached only in the limit
+
+- **WHEN** savings are zero, yearly saving is 20, real return is −10%, and the target is 200
+- **THEN** the delay is unavailable because savings approach the target without reaching it
 
 #### Scenario: No positive saving
 

@@ -136,7 +136,9 @@ The owner asked for minutes of life for each unit of money, and the reverse. Thi
 
 ### 11. Financial independence delay
 
-Inputs, all entered or confirmed by the person: yearly spending `E`, yearly saving `S`, current savings `P`, withdrawal rate `w`, real yearly return `r`. Target `T = E / w`. Years to the target: `N = (T - P) / S` when `r = 0`, and `N = ln((T·r + S) / (P·r + S)) / ln(1 + r)` when `r > 0`. A one-time cost `C` lowers `P` by `C`. A recurring yearly cost `c` raises `E` by `c` and lowers `S` by `c`. The delay is `N` with the cost minus `N` without it. These formulas are compound-interest algebra from this project, not a quotation from a source.
+Use the person's yearly spending `E`, yearly saving `S`, current savings `P`, withdrawal rate `w` and real yearly return `r`. Require finite inputs, nonnegative spending and cost, positive saving and withdrawal rate, and a return above −100%. A one-time cost reduces `P` by its amount. A recurring yearly cost increases `E` and reduces `S` by its amount. Check the inputs again after the cost.
+
+For each scenario set the target to `T = E / w`. If `P ≥ T`, the time to target is zero. Otherwise use end-of-year saving and report fractional years. At zero return use `N = (T - P) / S`. At nonzero return, the target is unreachable if `S + rP ≤ 0`, or if `r < 0` and `T ≥ S / (−r)`. For a reachable target use `N = log1p(r × (T − P) / (S + rP)) / log1p(r)`. Report the difference between the two times (with cost minus without cost). Report an unavailable reason if either scenario is invalid or has no finite time to target.
 
 The app has no hidden default for `w` and `r`. The input screen shows two published reference values for `w`: 4% (Bengen 1994, United States data) and 2.31% (Anarkulova et al. 2025, 38 developed countries, 5% chance of ruin). The result is a scenario and is labelled as one; it reuses the saving inputs of F-145 where they exist.
 

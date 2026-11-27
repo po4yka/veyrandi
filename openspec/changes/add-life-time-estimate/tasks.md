@@ -24,7 +24,7 @@
 
 - [ ] 3.4 Add the small-share rule and the limits 0.5 to 5. Check: Swift Testing cases for "Small life-time share" and the two limit scenarios pass.
 - [ ] 3.5 Add the money and time rate with its converter. Check: Swift Testing cases for each scenario in "Money and time rate" pass.
-- [ ] 3.6 Add the financial independence delay engine. Check: Swift Testing cases for "Financial independence delay" and "Unavailable financial independence delay" pass, including the 600,000 target and the 0.1 year delay, and one case with a positive real return checked against a hand calculation.
+- [ ] 3.6 Add the financial independence delay engine. Check each delay scenario, including a cost that crosses the target, a reachable negative-return target, an unreachable target, and invalid inputs before or after a recurring cost.
 - [ ] 3.7 Add healthy years as task 2.7 decides. Check: a Swift Testing case for "Healthy years" passes.
 
 - [ ] 3.8 Add the day counter with the 1 July birth date and the day-of-life unit of 24 work hours. Check: Swift Testing cases for "Remaining-time counter" (14,610 and 14,609) and for the period total of 10 days pass.
